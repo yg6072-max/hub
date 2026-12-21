@@ -2334,17 +2334,21 @@
   body.mode-pc .summary-split-row {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
-    gap: 12px;
+    gap: 10px;
     align-items: stretch;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   body.mode-pc .summary-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 7px;
     margin-bottom: 0;
   }
   body.mode-pc .summary-grid .stat-card {
-    padding: 10px 12px;
+    padding: 7px 10px;
+  }
+  body.mode-pc .summary-grid .stat-value {
+    font-size: 18px;
+    margin-top: 2px;
   }
   .region-dash-card {
     display: none;
@@ -2355,22 +2359,22 @@
     justify-content: space-between;
     background: #FFFFFF;
     border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 16px;
-    padding: 13px 15px;
+    border-radius: 14px;
+    padding: 9px 12px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
   }
   .region-dash-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: 6px;
+    margin-bottom: 5px;
   }
   .region-dash-title {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: #0D253F;
   }
@@ -2378,9 +2382,9 @@
     border: 1px solid rgba(0, 81, 179, 0.22);
     background: #EFF6FF;
     color: #0051B3;
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 11px;
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -2391,21 +2395,21 @@
   .region-dash-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 10px;
-    min-height: 26px;
+    gap: 4px;
+    margin-bottom: 6px;
+    min-height: 22px;
     align-items: center;
   }
   .region-dash-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
+    gap: 3px;
+    padding: 2px 7px;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: #F8FAFC;
     color: #334155;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.14s ease;
@@ -2422,8 +2426,8 @@
     color: #FFFFFF;
   }
   .region-dash-chip .cnt {
-    font-size: 10px;
-    padding: 0 5px;
+    font-size: 9.5px;
+    padding: 0 4px;
     border-radius: 999px;
     background: rgba(15, 23, 42, 0.08);
     color: inherit;
@@ -2435,13 +2439,13 @@
   .region-dash-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
   }
   .region-dash-stat {
     background: #F8FAFC;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 8px;
+    border-radius: 8px;
+    padding: 4px 6px;
     text-align: center;
     cursor: pointer;
     transition: all 0.14s ease;
@@ -2451,13 +2455,13 @@
     background: #EFF6FF;
   }
   .region-dash-stat-label {
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--quiet);
     font-weight: 600;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
   .region-dash-stat-val {
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #0D253F;
   }
@@ -4073,7 +4077,11 @@ function renderAll() {
         const top5 = sorted.slice(0, 5);
         const rest = sorted.length - top5.length;
         pcDashFavChips.innerHTML = top5.map(r => {
-          const shortName = r.replace("세종 세종특별자치시", "세종시").split(" ").slice(1).join(" ") || r;
+          const restParts = r.replace("세종 세종특별자치시", "세종시").split(" ").slice(1);
+          let shortName = restParts.join(" ") || r;
+          if (restParts.length === 2 && restParts[0].endsWith("시")) {
+            shortName = `${restParts[0].slice(0, -1)}(${restParts[1]})`;
+          }
           const cnt = countByRegion[r] || 0;
           const isAct = state.selectedFavRegions.includes(r);
           return `<button type="button" class="region-dash-chip ${isAct ? "active" : ""}" onclick="selectFavRegion('${r}')" title="${r} 공고만 보기"><span>${shortName}</span><span class="cnt">${cnt}</span></button>`;
