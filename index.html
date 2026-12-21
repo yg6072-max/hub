@@ -4316,8 +4316,29 @@ function highlightMatch(text, query) {
   const s = String(text || "");
   const q = (query || "").trim();
   if (!q) return s;
-  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return s.replace(new RegExp(`(${esc})`, "gi"), `<mark class="search-hl">$1</mark>`);
+  const tokens = new Set();
+  tokens.add(q);
+  q.split(/\s+/).filter(Boolean).forEach(t => tokens.add(t));
+  const qc = q.replace(/[()\s-]/g, "").toLowerCase();
+  if (qc.includes("gs25") || qc === "gs" || qc.includes("지에스")) {
+    ["gs25", "gs", "25", "지에스25", "지에스"].forEach(a => tokens.add(a));
+  }
+  if (qc.includes("cu") || qc.includes("씨유")) {
+    ["cu", "씨유"].forEach(a => tokens.add(a));
+  }
+  if (qc.includes("e24") || qc.includes("이마트24")) {
+    ["e24", "이마트24", "24"].forEach(a => tokens.add(a));
+  }
+  if (qc.includes("711") || qc.includes("세븐")) {
+    ["7-11", "711", "세븐일레븐", "세븐"].forEach(a => tokens.add(a));
+  }
+  if (qc.includes("미니스톱") || qc === "ms") {
+    ["미니스톱", "ms"].forEach(a => tokens.add(a));
+  }
+  const sorted = Array.from(tokens).filter(t => t.length >= 1).sort((a, b) => b.length - a.length);
+  if (!sorted.length) return s;
+  const pattern = sorted.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return s.replace(new RegExp(`(${pattern})`, "gi"), `<mark class="search-hl">$1</mark>`);
 }
 
 function clearNoticeSearch() {
