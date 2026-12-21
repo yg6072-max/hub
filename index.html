@@ -2610,6 +2610,16 @@ function formatDateKR(dateStr) {
   return `${dateStr.slice(2, 4)}-${dateStr.slice(5, 7)}-${dateStr.slice(8, 10)}(${DAYS_KR[d.getDay()]})`;
 }
 
+function formatDateRangeKR(startStr, endStr) {
+  const s = formatDateKR(startStr);
+  const e = formatDateKR(endStr);
+  if (!startStr || !endStr || startStr.length < 4 || endStr.length < 4) return `${s} ~ ${e}`;
+  if (startStr.slice(0, 4) === endStr.slice(0, 4)) {
+    return `${s} ~ ${e.replace(/^\d{2}-/, "")}`;
+  }
+  return `${s} ~ ${e}`;
+}
+
 function daysDiff(dateStr) {
   const t = new Date(TODAY + "T00:00:00+09:00").getTime();
   const d = new Date(dateStr + "T00:00:00+09:00").getTime();
@@ -2789,7 +2799,7 @@ function renderNotices() {
           <div class="info-label">관할 지자체</div>
           <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
           <div class="info-label">신청기간</div>
-          <div class="info-val"><strong>${formatDateKR(n.applyStart)} ~ ${formatDateKR(n.applyEnd)}</strong></div>
+          <div class="info-val"><strong>${formatDateRangeKR(n.applyStart, n.applyEnd)}</strong></div>
           <div class="info-label">대상·위치</div>
           <div class="info-val addr-val">${addrActionHtml}</div>
           <div class="info-label">선정·비고</div>
@@ -3092,7 +3102,7 @@ function renderCalendar(list) {
               <div style="font-size:13px;font-weight:700;color:var(--text)">${n.storeName || n.title}</div>
               <div style="font-size:12px;color:var(--quiet)">${n.targetPlace}</div>
               <div class="cal-item-foot">
-                <span style="font-size:11px;color:var(--quiet)">${formatDateKR(n.applyStart)} ~ ${formatDateKR(n.applyEnd)}</span>
+                <span style="font-size:11px;color:var(--quiet)">${formatDateRangeKR(n.applyStart, n.applyEnd)}</span>
                 <button type="button" class="cal-go-detail" onclick="event.stopPropagation();focusNoticeFromSchedule('${n.id}')">목록에서 보기 →</button>
               </div>
             </div>
@@ -3338,7 +3348,7 @@ function openDocModal(noticeId) {
       ``,
       `3. 공고 및 신청기간`,
       `- 공고일: ${formatDateKR(n.noticeDate)}`,
-      `- 신청기간: ${formatDateKR(n.applyStart)} ~ ${formatDateKR(n.applyEnd)}`,
+      `- 신청기간: ${formatDateRangeKR(n.applyStart, n.applyEnd)}`,
       ``,
       `4. 선정 및 비고`,
       `- ${n.method}`
