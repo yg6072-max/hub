@@ -2258,6 +2258,7 @@
     border-color: #0047A0;
   }
   body.mode-pc.pc-panel-collapsed .container {
+    max-width: 1240px;
     grid-template-columns: minmax(0, 1fr);
   }
   body.mode-pc.pc-panel-collapsed .region-top-panel {
@@ -2306,7 +2307,7 @@
     max-width: 1440px;
     padding: 18px 24px 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 270px;
+    grid-template-columns: minmax(0, 1fr) 390px;
     gap: 18px;
     align-items: start;
   }
@@ -2315,69 +2316,47 @@
     grid-row: 1;
     position: sticky;
     top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
     margin-bottom: 0;
     padding: 16px;
   }
-  body.mode-pc .region-top-panel .region-top-head {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+  body.mode-pc .region-top-panel .region-picker-drawer,
+  body.mode-pc .region-top-panel .region-picker-drawer.hidden {
+    display: block !important;
   }
   body.mode-pc #region-drawer-btn {
-    display: inline-flex !important;
-    width: 100%;
-    justify-content: center;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: #0051B3;
-    color: #FFFFFF;
-    border: 1px solid #0051B3;
-    font-size: 12.5px;
-    font-weight: 700;
-    box-shadow: 0 2px 6px rgba(0, 81, 179, 0.22);
-  }
-  body.mode-pc #region-drawer-btn:hover {
-    background: #003F8A;
-    border-color: #003F8A;
-  }
-  .region-modal-head {
-    display: none;
-  }
-  body.mode-pc .region-top-panel .region-picker-drawer.hidden {
     display: none !important;
   }
-  body.mode-pc .region-top-panel .region-picker-drawer:not(.hidden) {
-    position: fixed;
-    inset: 0;
-    z-index: 950;
-    background: rgba(15, 23, 42, 0.48);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    margin: 0;
-    border: none;
+  .region-modal-head {
+    display: none !important;
   }
-  body.mode-pc .region-modal-sheet {
-    width: 100%;
-    max-width: 740px;
-    max-height: 86vh;
-    overflow-y: auto;
-    background: #FFFFFF;
-    border-radius: 20px;
-    padding: 20px 22px;
-    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
-    border: 1px solid rgba(0, 0, 0, 0.08);
+  .pc-region-dash-box {
+    display: none;
   }
-  body.mode-pc .region-modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--line);
+  body.mode-pc .pc-region-dash-box {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .pc-region-dash-item {
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .pc-region-dash-label {
+    font-size: 10.5px;
+    color: var(--quiet);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .pc-region-dash-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0D253F;
   }
   body.mode-pc #view-notices {
     grid-column: 1;
@@ -2717,7 +2696,22 @@
 
     <div class="fav-quick-bar" id="fav-quick-bar" style="margin-top:0;padding-top:0;border-top:none;"></div>
 
-    <div id="region-picker-drawer" class="region-picker-drawer hidden" onclick="if(event.target===this && document.body.classList.contains('mode-pc')) toggleRegionDrawer(false)">
+    <div class="pc-region-dash-box" aria-label="담당지역 대시보드 현황">
+      <div class="pc-region-dash-item">
+        <div class="pc-region-dash-label">담당지역 진행</div>
+        <div class="pc-region-dash-val" id="pc-dash-fav-open" style="color:#0051B3;">0건</div>
+      </div>
+      <div class="pc-region-dash-item">
+        <div class="pc-region-dash-label">오늘 마감</div>
+        <div class="pc-region-dash-val" id="pc-dash-fav-today" style="color:#D92D20;">0건</div>
+      </div>
+      <div class="pc-region-dash-item">
+        <div class="pc-region-dash-label">전국 진행</div>
+        <div class="pc-region-dash-val" id="pc-dash-all-open">0건</div>
+      </div>
+    </div>
+
+    <div id="region-picker-drawer" class="region-picker-drawer hidden">
       <div class="region-modal-sheet">
         <div class="region-modal-head">
           <strong style="font-size:15px;color:#0D253F;display:flex;align-items:center;gap:6px;">⚙️ 담당지역(Area) 상세 설정</strong>
@@ -3934,6 +3928,18 @@ function renderAll() {
   renderNotices();
   renderRegions();
   document.getElementById("fav-count-badge").textContent = favRegions.length;
+
+  const pcDashFavOpen = document.getElementById("pc-dash-fav-open");
+  const pcDashFavToday = document.getElementById("pc-dash-fav-today");
+  const pcDashAllOpen = document.getElementById("pc-dash-all-open");
+  if (pcDashFavOpen && pcDashFavToday && pcDashAllOpen) {
+    const allOpen = INITIAL_NOTICES.filter(n => getNoticeStatus(n).code !== "done");
+    const favOpen = allOpen.filter(n => isFavNotice(n));
+    const favToday = favOpen.filter(n => n.applyEnd === TODAY);
+    pcDashFavOpen.textContent = `${favOpen.length}건`;
+    pcDashFavToday.textContent = `${favToday.length}건`;
+    pcDashAllOpen.textContent = `${allOpen.length}건`;
+  }
 }
 
 function renderSummary() {
