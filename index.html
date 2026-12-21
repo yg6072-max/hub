@@ -1835,6 +1835,8 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     overflow: hidden;
+    position: relative;
+    transition: opacity .15s, border-color .15s;
   }
   .t15-day-card.is-today {
     border-color: #93C5FD;
@@ -1843,6 +1845,90 @@
   .t15-day-card.is-empty {
     opacity: 0.72;
   }
+  .timeline15-wrap.has-focus .t15-day-card.is-dimmed {
+    opacity: 0.22;
+  }
+  .t15-day-card.is-in-range {
+    opacity: 1 !important;
+    border-color: #60A5FA;
+    border-left: 5px solid #0047A0;
+    background: #F8FBFF;
+  }
+  .t15-day-card.is-in-range .t15-day-head {
+    background: #EFF6FF;
+    color: #0047A0;
+  }
+  .t15-day-card.is-deadline {
+    opacity: 1 !important;
+    border: 2px solid #D92D20;
+    border-left: 6px solid #D92D20;
+    box-shadow: 0 4px 14px rgba(217, 45, 32, 0.14);
+  }
+  .t15-day-card.is-deadline .t15-day-head {
+    background: #FEF3F2;
+    color: #B42318;
+  }
+  .timeline15-wrap.has-focus .t15-row.is-dimmed-row {
+    opacity: 0.2;
+  }
+  .t15-row.is-selected-row {
+    opacity: 1 !important;
+    background: #FFF5F5;
+  }
+  .t15-detail-drawer {
+    background: #FFFFFF;
+    border-top: 1px dashed #FCA5A5;
+    padding: 10px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .t15-detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    color: #334155;
+    font-size: 12px;
+  }
+  .t15-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .t15-act-btn {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #0F172A;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .t15-act-btn.primary {
+    background: #0047A0;
+    color: #FFFFFF;
+    border-color: #0047A0;
+  }
+  .t15-act-btn.close {
+    margin-left: auto;
+    background: #FFFFFF;
+    color: #64748B;
+  }
+  .t15-rail-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+  .t15-rail-start { background: #DBEAFE; color: #1E40AF; }
+  .t15-rail-mid { background: #E0F2FE; color: #0369A1; }
+  .t15-rail-end { background: #D92D20; color: #FFFFFF; }
   .t15-day-head {
     display: flex;
     align-items: center;
@@ -3629,18 +3715,14 @@ function renderTimeline15(list) {
   let focusBarHtml = "";
   if (focused) {
     const st = getNoticeStatus(focused);
-    const periodFull = `${focused.applyStart} ~ ${focused.applyEnd}`;
     focusBarHtml = `
       <div class="t15-focus-bar">
         <div>
           <b>${focused.storeName || focused.title}</b>
-          <span style="margin-left:8px;color:#FDE68A;font-weight:700;">마감 ${focused.applyEnd} (${st.label})</span>
-          <span style="margin-left:8px;color:#CBD5E1;font-size:11.5px;">기간: ${periodFull}</span>
+          <span style="margin-left:8px;color:#FDE68A;font-weight:700;">${focused.applyStart.slice(5).replace("-",".")} 시작 → ${focused.applyEnd.slice(5).replace("-",".")} 마감 (${st.label})</span>
         </div>
         <div class="t15-focus-actions">
-          <button type="button" class="t15-focus-btn" onclick="openDocModal('${focused.id}')">공고문</button>
-          <button type="button" class="t15-focus-btn" onclick="openMapWithNotice('${focused.id}')">지도</button>
-          <button type="button" class="t15-focus-btn primary" onclick="selectT15Notice(null)">선택 해제</button>
+          <button type="button" class="t15-focus-btn primary" onclick="selectT15Notice(null)">전체 보기</button>
         </div>
       </div>
     `;
@@ -3654,14 +3736,22 @@ function renderTimeline15(list) {
 
     let inRange = false;
     let isDeadline = false;
+    let isStart = false;
     if (focused) {
       inRange = (day.dateStr >= focused.applyStart && day.dateStr <= focused.applyEnd);
       isDeadline = (day.dateStr === focused.applyEnd);
+      isStart = (day.dateStr === focused.applyStart);
     }
 
-    const deadlineBadge = isDeadline
-      ? `<span style="background:#D92D20;color:#FFFFFF;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;">이 날 마감 (${getNoticeStatus(focused).label})</span>`
-      : (inRange ? `<span style="background:#DBEAFE;color:#1E40AF;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;">공고 진행중</span>` : "");
+    let railBadge = "";
+    if (focused && isDeadline) {
+      railBadge = `<span class="t15-rail-pill t15-rail-end">■ 이 날 마감 (${getNoticeStatus(focused).label})</span>`;
+    } else if (focused && isStart) {
+      railBadge = `<span class="t15-rail-pill t15-rail-start">▶ 공고 시작</span>`;
+    } else if (focused && inRange) {
+      const preNote = (day.isToday && focused.applyStart < TODAY) ? ` (${focused.applyStart.slice(5).replace("-",".")}부터 진행중)` : "";
+      railBadge = `<span class="t15-rail-pill t15-rail-mid">│ 진행중${preNote}</span>`;
+    }
 
     const countText = day.items.length
       ? `<span class="t15-day-meta has-items">마감 ${day.items.length}건</span>`
@@ -3672,7 +3762,31 @@ function renderTimeline15(list) {
           const typeLbl = n.type === "폐업" ? "폐업" : (n.type === "신축" ? "신축" : (n.type === "위치이전" ? "위치이전" : "지정취소"));
           const typeCls = n.type === "폐업" ? "badge-close" : (n.type === "신축" ? "badge-newbuild" : (n.type === "위치이전" ? "badge-move" : "badge-revoke"));
           const period = `${(n.applyStart || "").slice(5).replace("-", ".")}~${(n.applyEnd || "").slice(5).replace("-", ".")}`;
-          const rowCls = focused ? (focused.id === n.id ? "is-selected-row" : "is-dimmed-row") : "";
+          const isSel = focused && focused.id === n.id;
+          const rowCls = focused ? (isSel ? "is-selected-row" : "is-dimmed-row") : "";
+
+          let detailHtml = "";
+          if (isSel) {
+            const union = getUnionForNotice(n);
+            const retailTxt = n.type === "신축" ? "추후 일반·구내 소매인 판정 필요" : getRetailDisplayText(n);
+            detailHtml = `
+              <div class="t15-detail-drawer" onclick="event.stopPropagation()">
+                <div class="t15-detail-meta">
+                  <span><b>관할</b> ${n.sido} ${n.sigungu} (${n.noticeNo || "-"})</span>
+                  <span><b>구분</b> ${retailTxt}</span>
+                  <span><b>전체 주소</b> ${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu), true)}</span>
+                </div>
+                <div class="t15-detail-actions">
+                  <button type="button" class="t15-act-btn primary" onclick="openDocModal('${n.id}')">📄 공고문 PDF 보기</button>
+                  <button type="button" class="t15-act-btn" onclick="openMapWithNotice('${n.id}')">📍 네이버 지도</button>
+                  ${n.phone ? `<button type="button" class="t15-act-btn" onclick="openCallModal('${n.sido} ${n.sigungu} 담당자', '${n.phone}')">📞 구청 ${n.phone}</button>` : ""}
+                  ${union && union.phone ? `<button type="button" class="t15-act-btn" onclick="openCallModal('${union.name}', '${union.phone}')">📞 ${union.name}</button>` : ""}
+                  <button type="button" class="t15-act-btn close" onclick="selectT15Notice(null)">닫기</button>
+                </div>
+              </div>
+            `;
+          }
+
           return `
             <div class="t15-row ${rowCls}" onclick="selectT15Notice('${n.id}')" style="cursor:pointer;">
               <div><span class="badge ${typeCls}" style="font-size:10px;padding:2px 6px;white-space:nowrap;">${typeLbl}</span></div>
@@ -3680,6 +3794,7 @@ function renderTimeline15(list) {
               <div class="t15-store" title="${n.storeName || n.title}">${n.storeName || n.title}</div>
               <div class="t15-addr" title="${n.targetPlace || (n.sido + ' ' + n.sigungu)}">${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu), true)}</div>
             </div>
+            ${detailHtml}
           `;
         }).join("") + `</div>`
       : "";
@@ -3691,7 +3806,7 @@ function renderTimeline15(list) {
     return `
       <div class="t15-day-card ${day.isToday ? 'is-today' : ''} ${day.items.length === 0 ? 'is-empty' : ''} ${cardStateCls}">
         <div class="t15-day-head">
-          <span style="${dowColor ? 'color:' + dowColor : ''}">${day.label}${todayBadge}${deadlineBadge}</span>
+          <span style="${dowColor ? 'color:' + dowColor : ''}">${day.label}${todayBadge}${railBadge}</span>
           ${countText}
         </div>
         ${rowsHtml}
