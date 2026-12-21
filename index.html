@@ -2873,10 +2873,39 @@ function getBuildingTypeText(n) {
   return label;
 }
 
-function getCategoryText(n) {
+function getCategoryHtml(n) {
   if (!n) return "-";
-  if (n.type === "신축") return getBuildingTypeText(n);
-  return getRetailTypeText(n) || "일반 소매인";
+  if (n.type === "신축") {
+    const bt = n.buildingType || "일반 상가";
+    const clsMap = {
+      "아파트": "btype-apt", "아파트 상가": "btype-apt", "아파트 단지상가": "btype-apt",
+      "집합": "btype-complex", "집합상가": "btype-complex", "집합 상가": "btype-complex",
+      "다가구내 단독상가": "btype-multi",
+      "일반": "btype-solo", "일반 상가": "btype-solo", "독립상가": "btype-solo"
+    };
+    const labelMap = {
+      "아파트": "아파트 단지상가", "아파트 상가": "아파트 단지상가", "아파트 단지상가": "아파트 단지상가",
+      "집합": "집합 상가", "집합상가": "집합 상가", "집합 상가": "집합 상가",
+      "다가구내 단독상가": "다가구내 단독 상가",
+      "일반": "일반 상가", "일반 상가": "일반 상가", "독립상가": "일반 상가"
+    };
+    const cls = clsMap[bt] || "btype-solo";
+    const label = labelMap[bt] || bt;
+    let sub = "";
+    if ((bt === "아파트" || bt === "아파트 상가" || bt === "아파트 단지상가") && n.aptName) {
+      const m = String(n.aptName).match(/^(.*?)\s*\(([\d,]+)\s*세대\)\s*$/);
+      if (m) {
+        sub = `<div style="margin-top:3px;font-size:11px;font-weight:600;color:#0F172A;line-height:1.4;">${m[1]}<br>(세대수 : ${m[2]})</div>`;
+      } else {
+        sub = `<div style="margin-top:3px;font-size:11px;font-weight:600;color:#0F172A;line-height:1.4;">${n.aptName}</div>`;
+      }
+    }
+    return `<div><span class="btype-tag ${cls}">${label}</span></div>${sub}`;
+  }
+  const rt = getRetailTypeText(n) || "일반 소매인";
+  if (rt === "구내 소매인") return `<span class="btype-tag btype-gunnae">구내 소매인</span>`;
+  if (rt === "일반 소매인 · 구내 소매인") return `<span>일반 소매인 · </span><span class="btype-tag btype-gunnae">구내 소매인</span>`;
+  return rt;
 }
 
 function toggleGeneralRetail() {
@@ -3161,7 +3190,7 @@ function renderNotices() {
           <div class="info-label">상호</div>
           <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName)}<strong>${n.storeName || "공고 원문 참고"}</strong></span></div>
           <div class="info-label">소매인 구분</div>
-          <div class="info-val">${getCategoryText(n)}</div>
+          <div class="info-val">${getCategoryHtml(n)}</div>
           <div class="info-label">관할 지자체</div>
           <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
           <div class="info-label">신청기간</div>
