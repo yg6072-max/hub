@@ -237,24 +237,22 @@
         <span style="font-size:10px;color:var(--quiet);font-weight:600;">⚪동일 🔴직접 🔵AI</span>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <div style="min-width:0;border:1px solid var(--line);border-radius:10px;padding:5px;background:var(--fill);">
-          <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin-bottom:3px;">
-            <span>직접 동선</span><span id="map-man-sub" style="color:var(--quiet);"></span>
+        <div id="map-card-man" role="button" tabindex="0" onclick="setStrategy(true)" style="min-width:0;border:2px solid var(--line);border-radius:11px;padding:5px;background:var(--fill);cursor:pointer;transition:all 0.15s;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;margin-bottom:3px;">
+            <span>직접 동선 <span id="map-man-sel" class="hidden" style="font-size:9px;padding:1px 5px;border-radius:999px;background:var(--red);color:#fff;margin-left:2px;">선택됨</span></span>
+            <span id="map-man-sub" style="color:var(--quiet);font-size:9.5px;"></span>
           </div>
           <canvas id="cv-man" class="route-cv" width="320" height="320"></canvas>
         </div>
-        <div style="min-width:0;border:1px solid var(--key);border-radius:10px;padding:5px;background:var(--key-soft);">
-          <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--key);margin-bottom:3px;">
-            <span>AI 추천</span><span id="map-ai-sub"></span>
+        <div id="map-card-ai" role="button" tabindex="0" onclick="setStrategy(false)" style="min-width:0;border:2px solid var(--key);border-radius:11px;padding:5px;background:var(--key-soft);cursor:pointer;transition:all 0.15s;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:var(--key);margin-bottom:3px;">
+            <span>AI 추천 <span id="map-ai-sel" style="font-size:9px;padding:1px 5px;border-radius:999px;background:var(--key);color:#fff;margin-left:2px;">선택됨</span></span>
+            <span id="map-ai-sub" style="font-size:9.5px;"></span>
           </div>
           <canvas id="cv-ai" class="route-cv" width="320" height="320"></canvas>
         </div>
       </div>
       <div id="dash-navi-box" class="hidden" style="margin-top:8px;"></div>
-      <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-top:6px;">
-        <button type="button" id="d-strat-man" style="min-height:28px;font-size:11px;padding:0 6px;" onclick="setStrategy(true)">직접 입력</button>
-        <button type="button" id="d-strat-ai" class="active" style="min-height:28px;font-size:11px;padding:0 6px;" onclick="setStrategy(false)">AI 자동 맞춤 (기본)</button>
-      </div>
     </section>
   </div>
 
@@ -998,10 +996,17 @@ function renderAll() {
   document.getElementById("stop-cnt").textContent = state.stops.length;
   document.getElementById("strat-man").classList.toggle("active", state.manualOrder);
   document.getElementById("strat-ai").classList.toggle("active", !state.manualOrder);
-  const dsMan = document.getElementById("d-strat-man"), dsAi = document.getElementById("d-strat-ai");
-  if (dsMan && dsAi) {
-    dsMan.classList.toggle("active", state.manualOrder);
-    dsAi.classList.toggle("active", !state.manualOrder);
+  const mcMan = document.getElementById("map-card-man"), mcAi = document.getElementById("map-card-ai");
+  const msMan = document.getElementById("map-man-sel"), msAi = document.getElementById("map-ai-sel");
+  if (mcMan && mcAi) {
+    mcMan.style.borderColor = state.manualOrder ? "var(--red)" : "var(--line)";
+    mcMan.style.background = state.manualOrder ? "var(--red-soft)" : "var(--fill)";
+    mcAi.style.borderColor = !state.manualOrder ? "var(--key)" : "var(--line)";
+    mcAi.style.background = !state.manualOrder ? "var(--key-soft)" : "var(--fill)";
+  }
+  if (msMan && msAi) {
+    msMan.classList.toggle("hidden", !state.manualOrder);
+    msAi.classList.toggle("hidden", state.manualOrder);
   }
   document.getElementById("header-chip").textContent =
     (state.mode === "car" ? (state.toll === "free" ? "자차 · 무료" : "자차 · 고속") : state.mode === "transit" ? "대중교통" : "도보") + (state.stops.length ? ` · ${state.stops.length}곳` : "");
