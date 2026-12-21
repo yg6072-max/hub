@@ -2388,14 +2388,49 @@
   .region-dash-go-btn:hover {
     background: #DBEAFE;
   }
-  .region-dash-sub {
-    font-size: 11.5px;
-    color: var(--quiet);
-    line-height: 1.4;
+  .region-dash-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
     margin-bottom: 10px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-height: 26px;
+    align-items: center;
+  }
+  .region-dash-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #F8FAFC;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
     white-space: nowrap;
+  }
+  .region-dash-chip:hover {
+    border-color: #93C5FD;
+    background: #EFF6FF;
+    color: #0051B3;
+  }
+  .region-dash-chip.active {
+    background: #0051B3;
+    border-color: #0051B3;
+    color: #FFFFFF;
+  }
+  .region-dash-chip .cnt {
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+    font-weight: 800;
+  }
+  .region-dash-chip.active .cnt {
+    background: rgba(255, 255, 255, 0.24);
   }
   .region-dash-stats {
     display: grid;
@@ -2408,6 +2443,12 @@
     border-radius: 10px;
     padding: 7px 8px;
     text-align: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .region-dash-stat:hover {
+    border-color: #93C5FD;
+    background: #EFF6FF;
   }
   .region-dash-stat-label {
     font-size: 10.5px;
@@ -2837,21 +2878,21 @@
             </div>
             <button type="button" class="region-dash-go-btn" onclick="openPcRegionPanelFromDash()">지역 설정 ❯</button>
           </div>
-          <div class="region-dash-sub" id="pc-dash-fav-names">등록된 담당지역(Area)이 없습니다.</div>
+          <div class="region-dash-chips" id="pc-dash-fav-chips"></div>
         </div>
         <div class="region-dash-stats">
-          <div class="region-dash-stat">
+          <button type="button" class="region-dash-stat" onclick="selectFavRegion('')" title="담당지역 전체 공고 보기">
             <div class="region-dash-stat-label">담당지역 진행</div>
             <div class="region-dash-stat-val" id="pc-dash-fav-open" style="color:#0051B3;">0건</div>
-          </div>
-          <div class="region-dash-stat">
-            <div class="region-dash-stat-label">오늘 마감</div>
-            <div class="region-dash-stat-val" id="pc-dash-fav-today" style="color:#D92D20;">0건</div>
-          </div>
-          <div class="region-dash-stat">
+          </button>
+          <button type="button" class="region-dash-stat" onclick="filterUrgentFromDash()" title="마감 임박(D-3 이내) 공고만 보기">
+            <div class="region-dash-stat-label">마감 임박 (D-3)</div>
+            <div class="region-dash-stat-val" id="pc-dash-fav-urgent" style="color:#D92D20;">0건</div>
+          </button>
+          <button type="button" class="region-dash-stat" onclick="setScopeAllFromDash()" title="전국 전체 공고 보기">
             <div class="region-dash-stat-label">전국 진행</div>
             <div class="region-dash-stat-val" id="pc-dash-all-open">0건</div>
-          </div>
+          </button>
         </div>
       </div>
     </div>
@@ -4007,24 +4048,53 @@ function renderAll() {
   document.getElementById("fav-count-badge").textContent = favRegions.length;
 
   const pcDashFavOpen = document.getElementById("pc-dash-fav-open");
-  const pcDashFavToday = document.getElementById("pc-dash-fav-today");
+  const pcDashFavUrgent = document.getElementById("pc-dash-fav-urgent");
   const pcDashAllOpen = document.getElementById("pc-dash-all-open");
   const pcDashFavCount = document.getElementById("pc-dash-fav-count");
-  const pcDashFavNames = document.getElementById("pc-dash-fav-names");
-  if (pcDashFavOpen && pcDashFavToday && pcDashAllOpen) {
+  const pcDashFavChips = document.getElementById("pc-dash-fav-chips");
+  if (pcDashFavOpen && pcDashFavUrgent && pcDashAllOpen) {
     const allOpen = INITIAL_NOTICES.filter(n => getNoticeStatus(n).code !== "done");
     const favOpen = allOpen.filter(n => isFavNotice(n));
-    const favToday = favOpen.filter(n => n.applyEnd === TODAY);
+    const favUrgent = favOpen.filter(n => getNoticeStatus(n).code === "urgent");
     pcDashFavOpen.textContent = `${favOpen.length}건`;
-    pcDashFavToday.textContent = `${favToday.length}건`;
+    pcDashFavUrgent.textContent = `${favUrgent.length}건`;
     pcDashAllOpen.textContent = `${allOpen.length}건`;
     if (pcDashFavCount) pcDashFavCount.textContent = favRegions.length;
-    if (pcDashFavNames) {
-      pcDashFavNames.textContent = favRegions.length > 0
-        ? formatSelectedRegionNames(favRegions)
-        : "등록된 담당지역이 없습니다. 오른쪽 '지역 설정'을 눌러 추가하세요.";
+    if (pcDashFavChips) {
+      if (!favRegions.length) {
+        pcDashFavChips.innerHTML = `<span style="font-size:11.5px;color:var(--quiet);">등록된 담당지역이 없습니다. <b>지역 설정 ❯</b>을 눌러 추가하세요.</span>`;
+      } else {
+        const countByRegion = {};
+        allOpen.forEach(n => {
+          const key = `${n.sido} ${n.sigungu}`;
+          countByRegion[key] = (countByRegion[key] || 0) + 1;
+        });
+        const sorted = [...favRegions].sort((a, b) => (countByRegion[b] || 0) - (countByRegion[a] || 0));
+        const top5 = sorted.slice(0, 5);
+        const rest = sorted.length - top5.length;
+        pcDashFavChips.innerHTML = top5.map(r => {
+          const shortName = r.replace("세종 세종특별자치시", "세종시").split(" ").slice(1).join(" ") || r;
+          const cnt = countByRegion[r] || 0;
+          const isAct = state.selectedFavRegions.includes(r);
+          return `<button type="button" class="region-dash-chip ${isAct ? "active" : ""}" onclick="selectFavRegion('${r}')" title="${r} 공고만 보기"><span>${shortName}</span><span class="cnt">${cnt}</span></button>`;
+        }).join("") + (rest > 0 ? `<button type="button" class="region-dash-chip" onclick="openPcRegionPanelFromDash()" title="전체 담당지역 보기">+${rest}곳</button>` : "");
+      }
     }
   }
+}
+
+function filterUrgentFromDash() {
+  state.status = (state.status === "urgent") ? "open" : "urgent";
+  syncFilterChips();
+  renderAll();
+}
+
+function setScopeAllFromDash() {
+  state.scope = "all";
+  state.selectedFavRegions = [];
+  state.status = "open";
+  syncFilterChips();
+  renderAll();
 }
 
 function openPcRegionPanelFromDash() {
