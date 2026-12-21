@@ -4404,6 +4404,7 @@ function closeAfterHoursModal() {
     clearInterval(afterHoursTimer);
     afterHoursTimer = null;
   }
+  checkNewFavNotices();
 }
 function checkAfterHours() {
   const now = new Date();
@@ -4419,10 +4420,79 @@ function checkAfterHours() {
   }
 }
 
+const SEEN_NOTICE_KEY = "tobacco_seen_notice_ids_v1";
+let pendingNewNotices = [];
+
+function markAllNoticesSeen() {
+  try {
+    const allIds = INITIAL_NOTICES.map(n => n.id);
+    localStorage.setItem(SEEN_NOTICE_KEY, JSON.stringify(allIds));
+  } catch (e) {}
+}
+
+function checkNewFavNotices() {
+  const ah = document.getElementById("after-hours-modal");
+  if (ah && !ah.classList.contains("hidden")) return;
+  let seen = null;
+  try {
+    const raw = localStorage.getItem(SEEN_NOTICE_KEY);
+    if (raw) seen = JSON.parse(raw);
+  } catch (e) {}
+  if (!Array.isArray(seen)) {
+    markAllNoticesSeen();
+    return;
+  }
+  const seenSet = new Set(seen);
+  const favs = Array.isArray(state.favs) ? state.favs : [];
+  const newOnes = INITIAL_NOTICES.filter(n => {
+    if (seenSet.has(n.id)) return false;
+    if (favs.length === 0) return true;
+    const regionKey = `${n.sido} ${n.sigungu}`;
+    return favs.some(f => regionKey.includes(f) || f === regionKey || f === n.sido);
+  });
+  if (newOnes.length === 0) {
+    markAllNoticesSeen();
+    return;
+  }
+  pendingNewNotices = newOnes;
+  const titleEl = document.getElementById("new-notice-title");
+  const subEl = document.getElementById("new-notice-sub");
+  const listEl = document.getElementById("new-notice-list");
+  if (titleEl) titleEl.textContent = favs.length > 0 ? `담당지역(Area) 신규 공고 ${newOnes.length}건` : `신규 공고 ${newOnes.length}건`;
+  if (subEl) subEl.textContent = favs.length > 0 ? "설정하신 담당지역에 새로운 공고가 등록되었습니다." : "새로운 담배소매인 공고가 등록되었습니다.";
+  if (listEl) {
+    listEl.innerHTML = newOnes.slice(0, 5).map(n => `
+      <div style="padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;font-size:12px;line-height:1.45;">
+        <div style="font-weight:700;color:#0F172A;">[${n.type}] ${n.sido} ${n.sigungu} · ${n.storeName || "상호 원문 참고"}</div>
+        <div style="color:#475569;margin-top:2px;">마감: ${n.applyEnd || "-"}</div>
+      </div>
+    `).join("") + (newOnes.length > 5 ? `<div style="font-size:11.5px;color:#64748B;text-align:center;padding-top:2px;">외 ${newOnes.length - 5}건 더 있음</div>` : "");
+  }
+  const modal = document.getElementById("new-notice-modal");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function closeNewNoticeModal(goToList) {
+  markAllNoticesSeen();
+  const modal = document.getElementById("new-notice-modal");
+  if (modal) modal.classList.add("hidden");
+  if (goToList) {
+    state.viewMode = "list";
+    state.sortBy = "latest";
+    if (Array.isArray(state.favs) && state.favs.length > 0) {
+      state.favOnly = true;
+    }
+    renderAll();
+    const listWrap = document.getElementById("notice-list");
+    if (listWrap) listWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 function initModals() {
   const cm = document.getElementById("call-confirm-modal");
   if (cm) cm.addEventListener("click", e => { if (e.target.id === "call-confirm-modal") closeCallModal(); });
   checkAfterHours();
+  checkNewFavNotices();
 }
 
 renderAll();
@@ -4464,6 +4534,23 @@ if (document.readyState === "loading") {
       </p>
       <div class="modal-actions" style="grid-template-columns:1fr;margin-top:0;">
         <button type="button" class="modal-go" onclick="closeAfterHoursModal()" style="border:none;cursor:pointer;background:#0047A0;color:#FFFFFF;font-family:inherit;font-size:14px;min-height:44px;">확인하고 계속 보기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="new-notice-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="new-notice-title" style="z-index:9998;background:rgba(15,23,42,0.62);backdrop-filter:blur(3px);">
+  <div class="modal-sheet" style="max-width:360px;padding:0;gap:0;overflow:hidden;background:#FFFFFF;color:#111827;border:2px solid var(--gov-blue);box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+    <div style="background:linear-gradient(135deg,#0B2F6B 0%,#0047A0 100%);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:8px;">
+      <svg class="glyph" style="width:18px;height:18px;color:#FDE047;flex-shrink:0;"><use href="#glyph-bell"></use></svg>
+      <h3 class="modal-title" id="new-notice-title" style="margin:0;color:#fff;font-size:15px;">담당지역 신규 공고</h3>
+    </div>
+    <div style="padding:16px 18px;background:#FFFFFF;color:#111827;">
+      <p id="new-notice-sub" style="margin:0 0 10px;font-size:12.5px;color:#334155;font-weight:600;"></p>
+      <div id="new-notice-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;margin-bottom:14px;"></div>
+      <div class="modal-actions" style="gap:8px;margin-top:0;">
+        <button type="button" class="modal-close" onclick="closeNewNoticeModal(false)" style="min-height:44px;font-size:13.5px;font-weight:700;background:#F1F5F9;color:#334155;border:1px solid #CBD5E1;border-radius:10px;">확인</button>
+        <button type="button" class="modal-go" onclick="closeNewNoticeModal(true)" style="border:none;cursor:pointer;background:#0047A0;color:#FFFFFF;font-family:inherit;font-size:13.5px;font-weight:800;min-height:44px;border-radius:10px;">공고 바로보기</button>
       </div>
     </div>
   </div>
