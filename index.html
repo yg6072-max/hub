@@ -275,17 +275,25 @@
   }
   .korea-map-svg {
     width: 100%;
-    max-width: 340px;
+    max-width: 380px;
     height: auto;
     display: block;
     user-select: none;
   }
   .sido-shape {
     cursor: pointer;
-    transition: opacity 120ms ease, transform 120ms ease;
+    transition: opacity 120ms ease;
   }
-  .sido-shape:hover { opacity: 0.88; }
+  .sido-shape:hover { opacity: 0.86; }
   .sido-shape text {
+    pointer-events: none;
+    font-family: Pretendard, system-ui, sans-serif;
+  }
+  .sido-callout {
+    cursor: pointer;
+  }
+  .sido-callout:hover rect { opacity: 0.9; }
+  .sido-callout text {
     pointer-events: none;
     font-family: Pretendard, system-ui, sans-serif;
   }
@@ -3028,24 +3036,27 @@ function renderCalendar(list) {
   `;
 }
 
+// 대한민국 17개 시·도 한반도 지형 + 광역시 안내선 콜아웃 (viewBox 0 0 380 430)
 const SIDO_MAP_NODES = [
-  { sido: "인천", label: "인천", path: "M28,72 L78,72 L78,128 L28,128 Z", lx: 53, ly: 96 },
-  { sido: "서울", label: "서울", path: "M84,74 L132,74 L132,114 L84,114 Z", lx: 108, ly: 92 },
-  { sido: "경기", label: "경기", path: "M84,32 L176,32 L176,144 L84,144 L84,118 L136,118 L136,70 L84,70 Z", lx: 148, ly: 58 },
-  { sido: "강원", label: "강원", path: "M182,24 L298,24 L318,136 L182,136 Z", lx: 244, ly: 76 },
-  { sido: "충남", label: "충남", path: "M34,150 L132,150 L132,238 L46,238 Z", lx: 80, ly: 190 },
-  { sido: "세종", label: "세종", path: "M138,150 L180,150 L180,188 L138,188 Z", lx: 159, ly: 168 },
-  { sido: "대전", label: "대전", path: "M138,194 L182,194 L182,236 L138,236 Z", lx: 160, ly: 213 },
-  { sido: "충북", label: "충북", path: "M188,142 L248,142 L236,232 L188,232 Z", lx: 214, ly: 184 },
-  { sido: "경북", label: "경북", path: "M246,142 L336,142 L336,262 L274,262 L274,218 L240,218 L240,262 L232,262 Z", lx: 288, ly: 188 },
-  { sido: "대구", label: "대구", path: "M244,224 L270,224 L270,260 L244,260 Z", lx: 257, ly: 241 },
-  { sido: "전북", label: "전북", path: "M48,244 L182,244 L182,304 L48,304 Z", lx: 115, ly: 272 },
-  { sido: "광주", label: "광주", path: "M68,310 L114,310 L114,344 L68,344 Z", lx: 91, ly: 326 },
-  { sido: "전남", label: "전남", path: "M38,310 L62,310 L62,348 L120,348 L120,310 L176,310 L176,392 L38,392 Z", lx: 138, ly: 366 },
-  { sido: "경남", label: "경남", path: "M182,268 L278,268 L278,366 L182,366 Z", lx: 226, ly: 312 },
-  { sido: "울산", label: "울산", path: "M284,268 L336,268 L336,314 L284,314 Z", lx: 310, ly: 290 },
-  { sido: "부산", label: "부산", path: "M284,320 L336,320 L336,366 L284,366 Z", lx: 310, ly: 342 },
-  { sido: "제주", label: "제주", path: "M64,412 L152,412 L152,448 L64,448 Z", lx: 108, ly: 429 }
+  // 도 지역 (내부 라벨)
+  { sido: "경기", path: "M138,44 L172,34 L196,52 L192,88 L196,120 L174,132 L144,126 L132,102 L124,78 Z", lx: 168, ly: 70 },
+  { sido: "강원", path: "M172,34 L218,22 L248,48 L272,96 L280,126 L234,130 L196,120 L192,88 L196,52 Z", lx: 228, ly: 82 },
+  { sido: "충남", path: "M122,130 L144,126 L166,132 L168,162 L174,186 L154,196 L124,186 L112,158 Z", lx: 140, ly: 160 },
+  { sido: "충북", path: "M174,132 L196,120 L234,130 L226,158 L206,184 L188,200 L174,186 L168,162 Z", lx: 200, ly: 156 },
+  { sido: "경북", path: "M234,130 L280,126 L290,174 L288,226 L262,230 L246,214 L224,228 L206,184 L226,158 Z", lx: 256, ly: 176 },
+  { sido: "전북", path: "M124,186 L154,196 L188,200 L206,212 L196,246 L146,252 L120,238 L116,210 Z", lx: 158, ly: 224 },
+  { sido: "전남", path: "M116,244 L146,252 L196,246 L192,294 L164,322 L120,330 L102,306 L108,266 Z", lx: 152, ly: 294 },
+  { sido: "경남", path: "M196,246 L224,228 L262,230 L282,254 L276,288 L244,308 L206,302 L192,294 Z", lx: 232, ly: 272 },
+  { sido: "제주", path: "M108,376 L146,368 L174,376 L170,398 L130,404 L106,394 Z", lx: 140, ly: 386 },
+  // 광역시·특별자치시 (지형 내 영역 + 외곽 안내선 콜아웃)
+  { sido: "인천", path: "M114,76 L132,78 L134,102 L116,104 Z", ax: 124, ay: 90, bx: 10, by: 56, align: "left" },
+  { sido: "서울", path: "M142,80 L164,80 L164,98 L142,98 Z", ax: 153, ay: 89, bx: 10, by: 94, align: "left" },
+  { sido: "세종", path: "M162,146 L176,146 L176,164 L162,164 Z", ax: 169, ay: 155, bx: 10, by: 142, align: "left" },
+  { sido: "대전", path: "M168,172 L184,172 L184,190 L168,190 Z", ax: 176, ay: 181, bx: 10, by: 184, align: "left" },
+  { sido: "광주", path: "M130,264 L152,264 L152,282 L130,282 Z", ax: 141, ay: 273, bx: 10, by: 266, align: "left" },
+  { sido: "대구", path: "M242,208 L266,208 L266,228 L242,228 Z", ax: 254, ay: 218, bx: 298, by: 204, align: "right" },
+  { sido: "울산", path: "M272,240 L292,240 L292,262 L272,262 Z", ax: 282, ay: 251, bx: 298, by: 248, align: "right" },
+  { sido: "부산", path: "M258,270 L282,270 L282,292 L258,292 Z", ax: 270, ay: 281, bx: 298, by: 292, align: "right" }
 ];
 
 function renderKoreaMap() {
@@ -3057,12 +3068,12 @@ function renderKoreaMap() {
     if (st.code !== "done") noticeCounts[n.sido] = (noticeCounts[n.sido] || 0) + 1;
   });
   const favCounts = {};
-  state.favs.forEach(fid => {
-    const sido = fid.split(" ")[0];
+  (favRegions || []).forEach(fid => {
+    const sido = String(fid).split(" ")[0];
     favCounts[sido] = (favCounts[sido] || 0) + 1;
   });
 
-  const shapes = SIDO_MAP_NODES.map(node => {
+  const polygons = SIDO_MAP_NODES.map(node => {
     const isSel = state.regionSido === node.sido;
     const cnt = noticeCounts[node.sido] || 0;
     const favCnt = favCounts[node.sido] || 0;
@@ -3070,12 +3081,42 @@ function renderKoreaMap() {
     const stroke = isSel ? "#0B2F6B" : (cnt > 0 ? "#60A5FA" : "#CBD5E1");
     const txtColor = isSel ? "#FFFFFF" : "#1E293B";
     const subColor = isSel ? "#FDE047" : (cnt > 0 ? "#0047A0" : "#94A3B8");
+    const innerLabel = node.lx != null ? `
+      ${favCnt > 0 ? `<circle cx="${node.lx + 15}" cy="${node.ly - 10}" r="3" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1"/>` : ""}
+      <text x="${node.lx}" y="${node.ly - 1}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${txtColor}">${node.sido}</text>
+      <text x="${node.lx}" y="${node.ly + 11}" text-anchor="middle" font-size="9" font-weight="700" fill="${subColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
+    ` : "";
     return `
       <g class="sido-shape" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건">
-        <path d="${node.path}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2 : 1.2}" stroke-linejoin="round" />
-        ${favCnt > 0 ? `<circle cx="${node.lx + 15}" cy="${node.ly - 10}" r="3.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1"/>` : ""}
-        <text x="${node.lx}" y="${node.ly - 2}" text-anchor="middle" font-size="11" font-weight="700" fill="${txtColor}">${node.label}</text>
-        <text x="${node.lx}" y="${node.ly + 11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${subColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
+        <path d="${node.path}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 1.8 : 1.1}" stroke-linejoin="round" />
+        ${innerLabel}
+      </g>
+    `;
+  }).join("");
+
+  const callouts = SIDO_MAP_NODES.filter(n => n.ax != null).map(node => {
+    const isSel = state.regionSido === node.sido;
+    const cnt = noticeCounts[node.sido] || 0;
+    const favCnt = favCounts[node.sido] || 0;
+    const w = 72, h = 24;
+    const rx = node.bx;
+    const ry = node.by;
+    const lineEndX = node.align === "left" ? rx + w : rx;
+    const lineEndY = ry + h / 2;
+    const midX = node.align === "left" ? lineEndX + 10 : lineEndX - 10;
+    const lineColor = isSel ? "#0047A0" : (cnt > 0 ? "#3B82F6" : "#94A3B8");
+    const boxFill = isSel ? "#0047A0" : (cnt > 0 ? "#EFF6FF" : "#FFFFFF");
+    const boxStroke = isSel ? "#0B2F6B" : (cnt > 0 ? "#60A5FA" : "#CBD5E1");
+    const nameColor = isSel ? "#FFFFFF" : "#1E293B";
+    const cntColor = isSel ? "#FDE047" : (cnt > 0 ? "#0047A0" : "#94A3B8");
+    return `
+      <g class="sido-callout" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건">
+        <polyline points="${node.ax},${node.ay} ${midX},${lineEndY} ${lineEndX},${lineEndY}" fill="none" stroke="${lineColor}" stroke-width="${isSel ? 1.5 : 1}" stroke-dasharray="${isSel ? 'none' : '2.5,2'}" />
+        <circle cx="${node.ax}" cy="${node.ay}" r="2.5" fill="${lineColor}" />
+        <rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="6" fill="${boxFill}" stroke="${boxStroke}" stroke-width="${isSel ? 1.6 : 1}" />
+        ${favCnt > 0 ? `<circle cx="${rx + 7}" cy="${ry + 6}" r="2.5" fill="#F59E0B"/>` : ""}
+        <text x="${rx + 12}" y="${ry + 15.5}" font-size="10.5" font-weight="700" fill="${nameColor}">${node.sido}</text>
+        <text x="${rx + w - 8}" y="${ry + 15.5}" text-anchor="end" font-size="10" font-weight="800" fill="${cntColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
       </g>
     `;
   }).join("");
@@ -3084,7 +3125,7 @@ function renderKoreaMap() {
     <div class="korea-map-head">
       <div class="korea-map-title">
         <svg class="glyph" style="width:14px;height:14px;color:var(--gov-blue)"><use href="#glyph-map-pin"></use></svg>
-        <span>전국 시·도 지도 선택</span>
+        <span>지역별 공고 현황 · 지도 선택</span>
       </div>
       <div class="korea-map-legend">
         <span><i class="korea-legend-dot" style="background:#0047A0"></i>선택</span>
@@ -3093,8 +3134,9 @@ function renderKoreaMap() {
       </div>
     </div>
     <div class="korea-map-body">
-      <svg class="korea-map-svg" viewBox="10 14 342 444" aria-label="대한민국 17개 시·도 선택 지도">
-        ${shapes}
+      <svg class="korea-map-svg" viewBox="0 10 380 408" aria-label="대한민국 17개 시·도 지역별 공고 현황 지도">
+        ${polygons}
+        ${callouts}
       </svg>
     </div>
   `;
