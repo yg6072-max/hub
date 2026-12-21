@@ -1959,6 +1959,7 @@
         <button class="chip" data-type="지정취소">지정취소·처분 공고</button>
         <button class="chip" data-type="위치이전">위치이전</button>
         <button class="chip" data-status="done" id="chip-done-btn">마감 공고 (0)</button>
+        <button class="chip active" id="chip-retail-btn" onclick="toggleGeneralRetail()">일반소매인 포함</button>
       </div>
     </div>
 
@@ -2792,6 +2793,7 @@ let state = {
   scope: "fav", // fav | all
   type: "all",        // all | 폐업 | 신축 | 지정취소 | 기타
   status: "open",     // open | done | urgent
+  includeGeneralRetail: true,
   sortBy: "urgent",   // urgent | latest
   viewMode: "list",   // list | gantt | calendar
   calYear: 2026,
@@ -2842,6 +2844,46 @@ function getRetailTypeText(n) {
   }
   const isGunnae = /구내|제7조의3\s*제?3항/i.test(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""}`);
   return isGunnae ? "구내 소매인" : "일반 소매인";
+}
+
+function getBuildingTypeText(n) {
+  if (!n) return "일반 상가";
+  const bt = n.buildingType || "일반 상가";
+  const labelMap = {
+    "아파트": "아파트 단지상가",
+    "아파트 상가": "아파트 단지상가",
+    "아파트 단지상가": "아파트 단지상가",
+    "집합": "집합 상가",
+    "집합상가": "집합 상가",
+    "집합 상가": "집합 상가",
+    "다가구내 단독상가": "다가구내 단독 상가",
+    "일반": "일반 상가",
+    "일반 상가": "일반 상가",
+    "독립상가": "일반 상가"
+  };
+  let label = labelMap[bt] || bt;
+  if ((bt === "아파트" || bt === "아파트 상가" || bt === "아파트 단지상가") && n.aptName) {
+    const m = String(n.aptName).match(/^(.*?)\s*\(([\d,]+)\s*세대\)\s*$/);
+    if (m) {
+      label = `아파트 단지상가 · ${m[1]}<br>(세대수 : ${m[2]})`;
+    } else {
+      label = `아파트 단지상가 · ${n.aptName}`;
+    }
+  }
+  return label;
+}
+
+function getCategoryText(n) {
+  if (!n) return "-";
+  if (n.type === "신축") return getBuildingTypeText(n);
+  return getRetailTypeText(n) || "일반 소매인";
+}
+
+function toggleGeneralRetail() {
+  state.includeGeneralRetail = !state.includeGeneralRetail;
+  const btn = document.getElementById("chip-retail-btn");
+  if (btn) btn.classList.toggle("active", state.includeGeneralRetail);
+  renderAll();
 }
 
 function getBuildingTypeHtml(n) {
@@ -3032,6 +3074,9 @@ function renderNotices() {
     if (state.type !== "all" && n.type !== state.type) {
       return false;
     }
+    if (!state.includeGeneralRetail && n.type !== "신축" && getRetailTypeText(n) === "일반 소매인") {
+      return false;
+    }
     const st = getNoticeStatus(n);
     if (!q && state.status === "open" && st.code === "done") return false;
     if (state.status === "done" && st.code !== "done") return false;
@@ -3114,12 +3159,13 @@ function renderNotices() {
 
         <div class="info-table">
           <div class="info-label">상호</div>
-          <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName)}<strong>${n.storeName || "공고 원문 참고"}</strong></span>${getBuildingTypeHtml(n)}</div>
+          <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName)}<strong>${n.storeName || "공고 원문 참고"}</strong></span></div>
+          <div class="info-label">소매인 구분</div>
+          <div class="info-val">${getCategoryText(n)}</div>
           <div class="info-label">관할 지자체</div>
           <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
           <div class="info-label">신청기간</div>
           <div class="info-val"><strong>${formatDateRangeKR(n.applyStart, n.applyEnd)}</strong></div>
-          ${n.type !== "신축" ? `<div class="info-label">소매인 구분</div><div class="info-val">${getRetailTypeText(n)}</div>` : ""}
           <div class="info-label">대상·위치</div>
           <div class="info-val addr-val">${addrActionHtml}</div>
           <div class="info-label">선정·결과</div>
