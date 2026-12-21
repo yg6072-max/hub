@@ -3999,13 +3999,28 @@ function getRetailTypeText(n) {
   const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
   if (multi && multi.length > 1) {
     const order = [];
+    const grouped = { "일반소매인": [], "구내소매인": [] };
     multi.forEach(m => {
       const r0 = classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`);
       const r = (r0 === "지자체 문의 필요" && docHasGeneralLaw) ? "일반소매인" : r0;
-      if ((r === "일반소매인" || r === "구내소매인") && !order.includes(r)) order.push(r);
+      if (r === "일반소매인" || r === "구내소매인") {
+        if (!order.includes(r)) order.push(r);
+        grouped[r].push(m.store || m.label || "");
+      }
     });
     if (order.length === 1) return `${order[0]}(${multi.length}개소)`;
-    if (order.length > 1) return order.join("/");
+    if (order.length > 1) {
+      return order.map(r => {
+        const list = grouped[r];
+        if (r === "구내소매인") {
+          const firstName = list[0] ? list[0].trim() : "";
+          return list.length === 1 && firstName
+            ? `구내소매인(${firstName})`
+            : `구내소매인(${list.length}개소)`;
+        }
+        return `일반소매인(${list.length}개소)`;
+      }).join("/");
+    }
     return "지자체 문의 필요";
   }
   return classifyRetailSingle(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""} ${docTxt}`);
@@ -4080,7 +4095,7 @@ function getCategoryHtml(n) {
     if (part === "지자체 문의 필요") return `<span style="color:#64748B;white-space:nowrap;">지자체 문의 필요</span>`;
     return `<span style="white-space:nowrap;">${part}</span>`;
   }).join(`<span style="color:#94A3B8;margin:0 3px;">/</span>`);
-  return `<span style="display:inline-flex;align-items:center;white-space:nowrap;flex-wrap:nowrap;font-size:11px;letter-spacing:-0.02em;">${inner}</span>`;
+  return `<span style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:11px;letter-spacing:-0.02em;">${inner}</span>`;
 }
 
 function toggleGeneralRetail() {
