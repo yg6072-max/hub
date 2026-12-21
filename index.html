@@ -2789,7 +2789,7 @@ let favRegions = loadJson(FAV_KEY, DEFAULT_FAVS);
 let devFeedback = loadJson(DEV_KEY, {});
 
 let state = {
-  scope: favRegions.length > 0 ? "fav" : "all", // fav | all
+  scope: "fav", // fav | all
   type: "all",        // all | 폐업 | 신축 | 지정취소 | 기타
   status: "open",     // open | done | urgent
   sortBy: "urgent",   // urgent | latest
@@ -3065,7 +3065,7 @@ function renderNotices() {
   const wrap = document.getElementById("notice-list");
   if (!list.length) {
     const emptyMsg = (state.scope === "fav" && favRegions.length === 0)
-      ? `등록된 담당지역(Area)이 없습니다.<br>위 <b>+ 담당지역(Area) 추가</b>에서 지역을 추가하거나 <b>전국 전체</b>를 눌러 보세요.`
+      ? `등록된 담당지역(Area)이 없습니다.<br>위 지도에서 담당지역(Area)을 선택하거나 <b>전국 전체</b>를 눌러 보세요.`
       : `조건에 맞는 담배소매인 공고가 없습니다.<br>검색어나 필터를 초기화해 보세요.`;
     wrap.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
     renderGantt(list);
@@ -4218,14 +4218,11 @@ function zoomToSido(s) {
 }
 
 function toggleFav(regionId) {
-  const wasEmpty = favRegions.length === 0;
   if (favRegions.includes(regionId)) {
     favRegions = favRegions.filter(x => x !== regionId);
     state.selectedFavRegions = state.selectedFavRegions.filter(x => x !== regionId);
-    if (favRegions.length === 0) state.scope = "all";
   } else {
     favRegions = [regionId, ...favRegions];
-    if (wasEmpty) state.scope = "fav";
   }
   saveJson(FAV_KEY, favRegions);
   if (typeof syncFilterChips === "function") syncFilterChips();
@@ -4445,10 +4442,13 @@ function checkNewFavNotices() {
     return;
   }
   const seenSet = new Set(seen);
-  const favs = Array.isArray(state.favs) ? state.favs : [];
+  const favs = Array.isArray(favRegions) ? favRegions : [];
+  if (favs.length === 0) {
+    markAllNoticesSeen();
+    return;
+  }
   const newOnes = INITIAL_NOTICES.filter(n => {
     if (seenSet.has(n.id)) return false;
-    if (favs.length === 0) return true;
     const regionKey = `${n.sido} ${n.sigungu}`;
     return favs.some(f => regionKey.includes(f) || f === regionKey || f === n.sido);
   });
@@ -4481,9 +4481,8 @@ function closeNewNoticeModal(goToList) {
   if (goToList) {
     state.viewMode = "list";
     state.sortBy = "latest";
-    if (Array.isArray(state.favs) && state.favs.length > 0) {
-      state.favOnly = true;
-    }
+    state.scope = "fav";
+    if (typeof syncFilterChips === "function") syncFilterChips();
     renderAll();
     const listWrap = document.getElementById("notice-list");
     if (listWrap) listWrap.scrollIntoView({ behavior: "smooth", block: "start" });
