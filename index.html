@@ -1816,6 +1816,7 @@
       <button class="stat-card active" data-stat="all">
         <div class="stat-label"><span>진행중 전체</span></div>
         <div class="stat-value" id="stat-open">0</div>
+        <div id="stat-done-sub" style="font-size:10px;color:var(--quiet);margin-top:2px;font-weight:600;">마감 0건</div>
       </button>
       <button class="stat-card" data-stat="폐업">
         <div class="stat-label"><span>폐업공고</span></div>
@@ -1848,6 +1849,7 @@
         <button class="chip" data-type="폐업">폐업공고(위치이전)</button>
         <button class="chip" data-type="신축">신축공고</button>
         <button class="chip" data-type="지정취소">지정취소·처분 공고</button>
+        <button class="chip" data-status="done" id="chip-done-btn">마감 공고 (0)</button>
       </div>
     </div>
 
@@ -2721,12 +2723,17 @@ function renderAll() {
 function renderSummary() {
   const scoped = getScopedNotices();
   const openItems = scoped.filter(n => getNoticeStatus(n).code !== "done");
+  const doneItems = scoped.filter(n => getNoticeStatus(n).code === "done");
   const pureCloseItems = openItems.filter(n => n.type === "폐업");
   const moveItems = openItems.filter(n => n.type === "위치이전");
   const newbuildItems = openItems.filter(n => n.type === "신축");
   const revokeItems = openItems.filter(n => n.type === "지정취소");
 
   document.getElementById("stat-open").textContent = openItems.length;
+  const doneSub = document.getElementById("stat-done-sub");
+  if (doneSub) doneSub.textContent = `마감 ${doneItems.length}건`;
+  const chipDone = document.getElementById("chip-done-btn");
+  if (chipDone) chipDone.textContent = `마감 공고 (${doneItems.length})`;
   document.getElementById("stat-close").innerHTML = moveItems.length > 0
     ? `${pureCloseItems.length}<span style="font-size:13px;font-weight:700;color:#6D28D9;margin-left:2px;">(${moveItems.length}건)</span>`
     : `${pureCloseItems.length}`;
@@ -2775,6 +2782,7 @@ function renderNotices() {
     }
     const st = getNoticeStatus(n);
     if (state.status === "open" && st.code === "done") return false;
+    if (state.status === "done" && st.code !== "done") return false;
     if (state.status === "urgent" && st.code !== "urgent") return false;
     if (q) {
       const hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.noticeNo} ${n.dept}`.toLowerCase();
