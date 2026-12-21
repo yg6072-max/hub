@@ -132,18 +132,34 @@
     padding: 14px 14px 0;
   }
 
-  /* 상단 요약 지표 (4칸) */
+  /* 상단 요약 지표 (3칸 x 2줄) */
   .summary-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 12px;
   }
   @media (max-width: 640px) {
     .summary-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .summary-grid .stat-card {
+      padding: 10px 9px;
+    }
+    .summary-grid .stat-label {
+      font-size: 10.5px;
+    }
+    .summary-grid .stat-value {
+      font-size: 18px;
     }
   }
+  .stat-card.stat-done {
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+  }
+  .stat-value.purple { color: #6D28D9; }
+  .stat-value.gray { color: #475569; }
   .stat-card {
     background: var(--card);
     border: 1px solid var(--line);
@@ -1816,7 +1832,6 @@
       <button class="stat-card active" data-stat="all">
         <div class="stat-label"><span>진행중 전체</span></div>
         <div class="stat-value" id="stat-open">0</div>
-        <div id="stat-done-sub" style="font-size:10px;color:var(--quiet);margin-top:2px;font-weight:600;">마감 0건</div>
       </button>
       <button class="stat-card" data-stat="폐업">
         <div class="stat-label"><span>폐업공고</span></div>
@@ -1829,6 +1844,14 @@
       <button class="stat-card" data-stat="지정취소">
         <div class="stat-label"><span>지정취소·처분 공고</span></div>
         <div class="stat-value amber" id="stat-revoke">0</div>
+      </button>
+      <button class="stat-card" data-stat="위치이전">
+        <div class="stat-label"><span>위치이전</span></div>
+        <div class="stat-value purple" id="stat-move">0</div>
+      </button>
+      <button class="stat-card stat-done" data-stat="done">
+        <div class="stat-label"><span>마감 공고</span></div>
+        <div class="stat-value gray" id="stat-done">0</div>
       </button>
     </div>
 
@@ -2730,21 +2753,22 @@ function renderSummary() {
   const revokeItems = openItems.filter(n => n.type === "지정취소");
 
   document.getElementById("stat-open").textContent = openItems.length;
-  const doneSub = document.getElementById("stat-done-sub");
-  if (doneSub) doneSub.textContent = `마감 ${doneItems.length}건`;
   const chipDone = document.getElementById("chip-done-btn");
   if (chipDone) chipDone.textContent = `마감 공고 (${doneItems.length})`;
-  document.getElementById("stat-close").innerHTML = moveItems.length > 0
-    ? `${pureCloseItems.length}<span style="font-size:13px;font-weight:700;color:#6D28D9;margin-left:2px;">(${moveItems.length}건)</span>`
-    : `${pureCloseItems.length}`;
+  document.getElementById("stat-close").textContent = pureCloseItems.length;
   document.getElementById("stat-newbuild").textContent = newbuildItems.length;
   document.getElementById("stat-revoke").textContent = revokeItems.length;
+  const statMove = document.getElementById("stat-move");
+  if (statMove) statMove.textContent = moveItems.length;
+  const statDone = document.getElementById("stat-done");
+  if (statDone) statDone.textContent = doneItems.length;
 
   document.querySelectorAll(".stat-card").forEach(btn => {
     const k = btn.dataset.stat;
     const isActive =
       (k === "all" && state.status === "all" && state.type === "all") ||
-      (k === state.type);
+      (k === "done" && state.status === "done") ||
+      (k !== "all" && k !== "done" && k === state.type && state.status !== "done");
     btn.classList.toggle("active", isActive);
   });
 }
@@ -3988,6 +4012,7 @@ document.querySelectorAll(".stat-card").forEach(btn => {
   btn.addEventListener("click", () => {
     const k = btn.dataset.stat;
     if (k === "all") { state.type = "all"; state.status = "all"; }
+    else if (k === "done") { state.status = (state.status === "done" ? "all" : "done"); state.type = "all"; }
     else { state.type = (state.type === k ? "all" : k); state.status = "all"; }
     syncFilterChips();
     renderAll();
