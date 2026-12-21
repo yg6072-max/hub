@@ -2849,15 +2849,13 @@ function getRetailTypeText(n) {
   const docHasGeneralLaw = /제7조의3\s*제?[12]항|일반\s*소매인/i.test(`${n.method || ""} ${docTxt}`);
   const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
   if (multi && multi.length > 1) {
-    const types = new Set(multi.map(m => {
-      const r = classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`);
-      return (r === "지자체 문의 필요" && docHasGeneralLaw) ? "일반소매인" : r;
-    }));
-    const hasGen = types.has("일반소매인");
-    const hasGun = types.has("구내소매인");
-    if (hasGen && hasGun) return "일반소매인/구내소매인";
-    if (hasGen) return "일반소매인";
-    if (hasGun) return "구내소매인";
+    const order = [];
+    multi.forEach(m => {
+      const r0 = classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`);
+      const r = (r0 === "지자체 문의 필요" && docHasGeneralLaw) ? "일반소매인" : r0;
+      if ((r === "일반소매인" || r === "구내소매인") && !order.includes(r)) order.push(r);
+    });
+    if (order.length > 0) return order.join("/");
     return "지자체 문의 필요";
   }
   return classifyRetailSingle(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""} ${docTxt}`);
