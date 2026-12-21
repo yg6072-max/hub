@@ -4405,7 +4405,11 @@ function renderNotices() {
     const addrDisplay = (multiList && multiList.length > 1)
       ? `<span style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;"><span style="font-weight:700;color:var(--gov-blue);">다수 주소 포함건 (총 ${multiList.length}개소)</span><span style="font-size:10px;color:var(--quiet);">눌러서 개별 주소·지도 선택</span></span>`
       : `<span class="addr-text">${highlightMatch(formatShortAddr(n.targetPlace), qText)}</span>`;
-    const addrActionHtml = `<button type="button" class="table-addr-link" onclick="openMapWithNotice('${n.id}')">
+    const isMultiAddr = !!(multiList && multiList.length > 1);
+    const addrTipText = isMultiAddr
+      ? "클릭하여 개별 주소를 선택하고 네이버 지도에서 위치를 엽니다"
+      : "클릭하면 네이버 지도에서 해당 위치를 엽니다";
+    const addrActionHtml = `<button type="button" class="table-addr-link" data-tip="${addrTipText}" onclick="openMapWithNotice('${n.id}')">
            <svg class="glyph table-addr-pin" style="width:13px;height:13px"><use href="#glyph-map-pin"></use></svg>
            ${addrDisplay}
          </button>`;
@@ -6150,6 +6154,17 @@ if (document.readyState === "loading") {
   }
 
   document.addEventListener("mouseover", (e) => {
+    const fixedTarget = e.target.closest("[data-tip]");
+    if (fixedTarget) {
+      const txt = fixedTarget.getAttribute("data-tip");
+      if (txt) {
+        activeEl = fixedTarget;
+        tip.textContent = txt;
+        tip.classList.add("show");
+        positionTip(fixedTarget);
+        return;
+      }
+    }
     const target = e.target.closest("[data-full-tip]");
     if (!target) return;
     const isTruncated = target.scrollWidth > target.clientWidth + 1 || target.scrollHeight > target.clientHeight + 1;
@@ -6164,7 +6179,7 @@ if (document.readyState === "loading") {
 
   document.addEventListener("mouseout", (e) => {
     if (!activeEl) return;
-    const rel = e.relatedTarget ? e.relatedTarget.closest("[data-full-tip]") : null;
+    const rel = e.relatedTarget ? e.relatedTarget.closest("[data-full-tip], [data-tip]") : null;
     if (rel !== activeEl) {
       activeEl = null;
       tip.classList.remove("show");
