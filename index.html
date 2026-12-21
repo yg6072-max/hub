@@ -4406,10 +4406,20 @@ function closeAfterHoursModal() {
   }
   checkNewFavNotices();
 }
+const KR_HOLIDAYS = new Set([
+  "2026-12-25", "2027-01-01", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09",
+  "2027-03-01", "2027-05-05", "2027-05-13", "2027-06-06", "2027-08-15", "2027-08-16",
+  "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-03", "2027-10-04", "2027-10-09",
+  "2027-10-11", "2027-12-25"
+]);
 function checkAfterHours() {
   const now = new Date();
-  const kstHour = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000).getHours();
-  if (kstHour >= 18 || kstHour < 9) {
+  const kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+  const kstHour = kst.getHours();
+  const kstDay = kst.getDay();
+  const ymd = `${kst.getFullYear()}-${String(kst.getMonth() + 1).padStart(2, "0")}-${String(kst.getDate()).padStart(2, "0")}`;
+  const isHolidayOrWeekend = (kstDay === 0 || kstDay === 6 || KR_HOLIDAYS.has(ymd));
+  if (isHolidayOrWeekend || kstHour >= 18 || kstHour < 9) {
     const el = document.getElementById("after-hours-modal");
     if (el) {
       el.classList.remove("hidden");
@@ -4525,8 +4535,8 @@ if (document.readyState === "loading") {
     <div style="padding:18px;background:#FFFFFF;color:#111827;">
       <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:11px 13px;margin-bottom:13px;font-size:12.5px;line-height:1.75;color:#111827;">
         <div>• <strong>현재 접속 시각 :</strong> <strong id="after-hours-clock" style="font-variant-numeric:tabular-nums;color:#B45309;background:#FEF3C7;padding:1px 6px;border-radius:4px;">--:--:--</strong></div>
-        <div>• <strong>업데이트 미반영 시간대 :</strong> <strong>평일 18:00 ~ 익일 09:00 · 주말</strong></div>
-        <div>• <strong>다음 정기 업데이트 :</strong> <strong style="color:#0047A0;">다음 평일 오전 09:00</strong></div>
+        <div>• <strong>업데이트 미반영 시간대 :</strong> <strong>평일 18:00 ~ 익일 09:00 · 주말(공휴일 포함)</strong></div>
+        <div>• <strong>다음 정기 업데이트 :</strong> <strong style="color:#0047A0;">다음 영업일 오전 09:00</strong></div>
       </div>
       <p class="modal-desc" style="margin:0 0 16px;font-size:13px;color:#334155;line-height:1.55;">
         기존 공고를 계속 확인하시려면 아래 <strong>확인</strong>을 눌러 주세요.<br>
