@@ -1820,6 +1820,123 @@
   .btype-retail { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
   .btype-gunnae { background: #FDF2F8; color: #BE185D; border: 1px solid #FBCFE8; }
   .region-item { align-items: flex-start !important; }
+  /* 상단 모바일 / PC 화면 전환 스위치 */
+  .gov-top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .layout-switch {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .layout-switch-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: transparent !important;
+    color: rgba(255,255,255,0.78);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+  }
+  .layout-switch-btn.active {
+    background: #FFFFFF !important;
+    color: #0D2B52 !important;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+  }
+
+  /* 모바일 전용 모드 (PC에서 선택해도 모바일 폭 유지) */
+  body.mode-mobile .gov-header-inner,
+  body.mode-mobile .container {
+    max-width: 540px;
+  }
+  body.mode-mobile .notice-list {
+    grid-template-columns: 1fr !important;
+  }
+  body.mode-mobile .summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* PC 전용 와이드 대시보드 모드 */
+  body.mode-pc .gov-header-inner {
+    max-width: 1440px;
+    padding: 0 12px;
+  }
+  body.mode-pc .container {
+    max-width: 1440px;
+    padding: 18px 24px 0;
+    display: grid;
+    grid-template-columns: 410px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  body.mode-pc .region-top-panel {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    margin-bottom: 0;
+    padding: 16px;
+  }
+  body.mode-pc .region-top-panel .region-picker-drawer,
+  body.mode-pc .region-top-panel .region-picker-drawer.hidden {
+    display: block !important;
+  }
+  body.mode-pc #region-drawer-btn {
+    display: none;
+  }
+  body.mode-pc #view-notices {
+    min-width: 0;
+  }
+  body.mode-pc .summary-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body.mode-pc .summary-grid .stat-card {
+    padding: 12px 10px;
+  }
+  body.mode-pc .notice-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  body.mode-pc .app-footer {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+  @media (max-width: 1180px) {
+    body.mode-pc .container {
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 16px 0;
+    }
+    body.mode-pc .notice-list {
+      grid-template-columns: 1fr;
+    }
+    body.mode-pc .summary-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    body.mode-pc .container {
+      grid-template-columns: 1fr;
+    }
+    body.mode-pc .region-top-panel {
+      position: static;
+      max-height: none;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1843,7 +1960,13 @@
   <div class="gov-header-inner">
     <div class="gov-top-bar">
       <span class="gov-emblem"><span class="gov-badge-dot"></span>CVS STORE OPS ASSIST</span>
-      <span>담배사업법 시행규칙 제7조의2</span>
+      <div class="gov-top-right">
+        <span>담배사업법 시행규칙 제7조의2</span>
+        <div class="layout-switch" id="layout-mode-switch" role="group" aria-label="화면 모드 선택">
+          <button type="button" class="layout-switch-btn" data-layout="mobile" onclick="setLayoutMode('mobile')">📱 모바일</button>
+          <button type="button" class="layout-switch-btn" data-layout="pc" onclick="setLayoutMode('pc')">💻 PC</button>
+        </div>
+      </div>
     </div>
     <div class="gov-title-row">
       <div class="gov-title-main">
@@ -4592,6 +4715,31 @@ function initModals() {
   checkNewFavNotices();
 }
 
+const LAYOUT_MODE_KEY = "tobacco_layout_mode";
+
+function setLayoutMode(mode, skipSave) {
+  const m = (mode === "pc") ? "pc" : "mobile";
+  document.body.classList.remove("mode-pc", "mode-mobile");
+  document.body.classList.add(m === "pc" ? "mode-pc" : "mode-mobile");
+  document.querySelectorAll(".layout-switch-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.layout === m);
+  });
+  if (!skipSave) {
+    try { localStorage.setItem(LAYOUT_MODE_KEY, m); } catch (e) {}
+  }
+}
+
+function initLayoutMode() {
+  let saved = null;
+  try { saved = localStorage.getItem(LAYOUT_MODE_KEY); } catch (e) {}
+  if (saved === "pc" || saved === "mobile") {
+    setLayoutMode(saved, true);
+  } else {
+    setLayoutMode(window.innerWidth >= 960 ? "pc" : "mobile", true);
+  }
+}
+
+initLayoutMode();
 renderAll();
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initModals);
