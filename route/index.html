@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="동선 플래너">
+<title>동선 플래너 · 업무 동선 체크 서비스</title>
+<style>
+  :root {
+    --ground: #F5F5F7;
+    --card: #FFFFFF;
+    --fill: #F2F4F7;
+    --line: rgba(15, 23, 42, 0.09);
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #0051B3;
+    --key-soft: #EEF5FF;
+    --on-key: #FFFFFF;
+    --green: #0F9D58;
+    --green-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --red: #DC2626;
+    --red-soft: #FEF2F2;
+    --lunch-bg: #FFF7ED;
+    --lunch-border: #FDBA74;
+    --lunch-title: #9A3412;
+    --lunch-text: #C2410C;
+    --lunch-badge: #EA580C;
+    --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0D0F12;
+      --card: #171A20;
+      --fill: rgba(255, 255, 255, 0.065);
+      --line: rgba(255, 255, 255, 0.10);
+      --text: #F4F5F7;
+      --quiet: #B2B8C3;
+      --faint: #7A8190;
+      --key: #4A90FF;
+      --key-soft: rgba(74, 144, 255, 0.16);
+      --on-key: #FFFFFF;
+      --green: #34D399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --lunch-bg: rgba(234, 88, 12, 0.14);
+      --lunch-border: rgba(251, 146, 60, 0.38);
+      --lunch-title: #FDBA74;
+      --lunch-text: #FED7AA;
+      --lunch-badge: #F97316;
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hidden { display: none !important; }
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 10px 12px calc(76px + env(safe-area-inset-bottom));
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .header h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-badge {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: linear-gradient(135deg, #0051B3, #3B82F6);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .card + .card { margin-top: 8px; }
+  .sec-title {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 13px; font-weight: 800; margin: 0 0 8px;
+  }
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 7px;
+    border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap;
+  }
+  .tag.ok { background: var(--green-soft); color: var(--green); }
+  .tag.warn { background: var(--amber-soft); color: var(--amber); }
+  .tag.bad { background: var(--red-soft); color: var(--red); }
+  .tag.blue { background: var(--key-soft); color: var(--key); }
+  .seg {
+    display: grid; gap: 3px; padding: 3px;
+    background: var(--fill); border-radius: 11px; border: 1px solid var(--line);
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--quiet);
+    font-family: inherit; font-size: 11.5px; font-weight: 700;
+    min-height: 30px; border-radius: 8px; cursor: pointer; padding: 4px 6px;
+  }
+  .seg button.active {
+    background: var(--card); color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    min-height: 36px; padding: 0 10px; border-radius: 10px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    text-decoration: none;
+  }
+  .btn.sm { min-height: 28px; font-size: 11px; padding: 0 8px; border-radius: 8px; }
+  .btn.primary { background: var(--key); color: var(--on-key); border-color: var(--key); }
+  .btn.danger { color: var(--red); background: transparent; border-color: var(--line); }
+  .btn:active, .seg button:active, .bnav-btn:active { transform: scale(0.97); }
+  input[type="text"], input[type="number"], select {
+    width: 100%; min-height: 38px; padding: 7px 10px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: var(--fill); color: var(--text);
+    font-family: inherit; font-size: 13px;
+  }
+  label.lbl { display: block; font-size: 11px; font-weight: 700; color: var(--quiet); margin-bottom: 4px; }
+  .status-banner {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 16px; padding: 10px 11px; box-shadow: var(--shadow-card);
+  }
+  .status-banner.ok { border-color: rgba(15, 157, 88, 0.3); }
+  .status-banner.warn { border-color: rgba(217, 119, 6, 0.35); }
+  .status-banner.bad { border-color: rgba(220, 38, 38, 0.45); }
+  .status-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .status-headline { font-size: 14px; font-weight: 800; }
+  .status-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 7px; }
+  .metric-box { background: var(--fill); border-radius: 10px; padding: 6px 6px; min-width: 0; }
+  .metric-box small { display: block; font-size: 10px; color: var(--quiet); font-weight: 700; white-space: nowrap; }
+  .metric-box strong { display: block; font-size: 12px; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .place-dd {
+    margin-top: 5px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-card);
+  }
+  .place-item {
+    display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line);
+    background: transparent; color: var(--text); padding: 9px 11px; cursor: pointer; font-family: inherit;
+  }
+  .place-item:last-child { border-bottom: 0; }
+  .place-item b { display: block; font-size: 12.5px; }
+  .place-item small { display: block; font-size: 11px; color: var(--quiet); margin-top: 2px; }
+  .tl-list { display: flex; flex-direction: column; gap: 6px; }
+  .tl-leg {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    font-size: 11px; color: var(--quiet); padding: 2px 6px 2px 28px;
+  }
+  .tl-node {
+    display: flex; gap: 9px; align-items: flex-start;
+    background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 9px 10px;
+  }
+  .tl-node.is-pin { border-color: var(--key); background: var(--key-soft); }
+  .tl-node.is-done { opacity: 0.55; }
+  .tl-num {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: var(--key); color: #fff; font-size: 11.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .tl-num.start { background: var(--green); }
+  .tl-num.end { background: #111214; }
+  .tl-body { flex: 1; min-width: 0; }
+  .tl-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .tl-title { font-size: 12.5px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tl-time { font-size: 11px; font-weight: 800; color: var(--key); white-space: nowrap; }
+  .tl-sub { font-size: 11px; color: var(--quiet); margin-top: 2px; }
+  .bottom-nav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+    width: 100%; max-width: 520px; height: calc(58px + env(safe-area-inset-bottom));
+    padding: 5px 8px env(safe-area-inset-bottom);
+    background: rgba(255,255,255,0.94); backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; z-index: 80;
+  }
+  @media (prefers-color-scheme: dark) {
+    .bottom-nav { background: rgba(23,26,32,0.94); }
+  }
+  .bnav-btn {
+    border: 0; background: transparent; color: var(--quiet);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; font-family: inherit; font-size: 11px; font-weight: 700;
+    border-radius: 11px; cursor: pointer;
+  }
+  .bnav-btn.active { color: var(--key); background: var(--key-soft); font-weight: 800; }
+  canvas.route-cv {
+    width: 100%; aspect-ratio: 1 / 1; max-height: 155px;
+    border-radius: 8px; display: block; border: 1px solid var(--line); background: var(--fill);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <div class="brand-badge">🧭</div>
+      <h1>동선 플래너</h1>
+    </div>
+    <span id="header-chip" class="tag ok">자차 · 고속</span>
+  </header>
+
+  <!-- 대시보드 탭 (한 화면 직관 요약) -->
+  <div id="tab-dash">
+    <div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:7px;">
+      <button type="button" id="d-mode-car" class="active" onclick="setMode('car')">자차</button>
+      <button type="button" id="d-mode-transit" onclick="setMode('transit')">대중교통</button>
+      <button type="button" id="d-mode-walking" onclick="setMode('walking')">도보</button>
+    </div>
+
+    <div id="status-banner" class="status-banner ok">
+      <div class="status-top">
+        <div class="status-headline" id="status-headline">방문지를 추가하면 동선을 계산합니다</div>
+        <span class="tag ok" id="status-badge">대기</span>
+      </div>
+      <div class="status-metrics">
+        <div class="metric-box"><small>총 거리</small><strong id="m-dist">0.0 km</strong></div>
+        <div class="metric-box"><small>이동 소요 예상</small><strong id="m-travel">0분</strong></div>
+        <div class="metric-box"><small>체류</small><strong id="m-stay">0분</strong></div>
+        <div class="metric-box"><small>도착 예상</small><strong id="m-eta">--:--</strong></div>
+      </div>
+      <div id="hub-wrap" style="margin-top:7px;padding-top:7px;border-top:1px solid var(--line);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:11px;font-weight:800;color:var(--quiet);">지금 체크할 항목</span>
+          <span id="hub-tag" class="tag ok">순항</span>
+        </div>
+        <div id="hub-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+    </div>
+
+    <section class="card" style="margin-top:7px;padding:10px;">
+      <div class="sec-title" style="margin:0 0 6px;font-size:12.5px;">
+        <span>동선 지도 (직접 · AI 비교)</span>
+        <span style="font-size:10px;color:var(--quiet);font-weight:600;">⚪동일 🔴직접 🔵AI</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div style="min-width:0;border:1px solid var(--line);border-radius:10px;padding:5px;background:var(--fill);">
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;margin-bottom:3px;">
+            <span>직접 동선</span><span id="map-man-sub" style="color:var(--quiet);"></span>
+          </div>
+          <canvas id="cv-man" class="route-cv" width="320" height="320"></canvas>
+        </div>
+        <div style="min-width:0;border:1px solid var(--key);border-radius:10px;padding:5px;background:var(--key-soft);">
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:var(--key);margin-bottom:3px;">
+            <span>AI 추천</span><span id="map-ai-sub"></span>
+          </div>
+          <canvas id="cv-ai" class="route-cv" width="320" height="320"></canvas>
+        </div>
+      </div>
+      <div id="dash-navi-box" class="hidden" style="margin-top:8px;"></div>
+    </section>
+  </div>
+
+  <!-- 방문지 탭 -->
+  <div id="tab-stops" class="hidden">
+    <section class="card">
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+          <label class="lbl" style="margin:0;color:var(--text);font-weight:800;">출발</label>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button type="button" id="btn-now-toggle" class="btn sm" onclick="toggleNowMode()">수동</button>
+            <div style="display:inline-flex;align-items:center;gap:2px;background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:0 4px;">
+              <select id="dep-hh" onchange="syncTime('dep')" style="border:0;background:transparent;min-height:26px;padding:0;font-size:12px;font-weight:800;width:auto;"></select>
+              <span>:</span>
+              <select id="dep-mm" onchange="syncTime('dep')" style="border:0;background:transparent;min-height:26px;padding:0;font-size:12px;font-weight:800;width:auto;"></select>
+            </div>
+          </div>
+        </div>
+        <div class="seg" style="grid-template-columns:repeat(4,1fr);margin-bottom:4px;">
+          <button type="button" id="sp-gps" onclick="setStartPreset('gps')">현 위치</button>
+          <button type="button" id="sp-home" onclick="setStartPreset('home')">집</button>
+          <button type="button" id="sp-office" onclick="setStartPreset('office')">사무실</button>
+          <button type="button" id="sp-custom" onclick="setStartPreset('custom')">직접 입력</button>
+        </div>
+        <div id="start-info" style="font-size:11px;color:var(--quiet);padding:2px 2px;"></div>
+        <div id="start-input-wrap" class="hidden" style="margin-top:4px;">
+          <input type="text" id="start-q" placeholder="상호 또는 주소 검색" oninput="debouncedSearch('start')">
+          <div id="dd-start" class="place-dd hidden"></div>
+        </div>
+      </div>
+
+      <div style="padding-top:9px;border-top:1px solid var(--line);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+          <label class="lbl" style="margin:0;color:var(--text);font-weight:800;">도착</label>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button type="button" id="btn-tgt-toggle" class="btn sm" onclick="toggleTargetMode()">목표시간</button>
+            <button type="button" id="btn-auto-fit" class="btn sm hidden" style="border-color:var(--key);color:var(--key);background:var(--key-soft);" onclick="autoFitAll()">자동 맞춤</button>
+            <div id="tgt-picker-wrap" class="hidden" style="display:inline-flex;align-items:center;gap:2px;background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:0 4px;">
+              <select id="tgt-hh" onchange="syncTime('tgt')" style="border:0;background:transparent;min-height:26px;padding:0;font-size:12px;font-weight:800;width:auto;"></select>
+              <span>:</span>
+              <select id="tgt-mm" onchange="syncTime('tgt')" style="border:0;background:transparent;min-height:26px;padding:0;font-size:12px;font-weight:800;width:auto;"></select>
+            </div>
+          </div>
+        </div>
+        <div class="seg" style="grid-template-columns:repeat(4,1fr);margin-bottom:4px;">
+          <button type="button" id="ep-gps" onclick="setEndPreset('gps')">현 위치</button>
+          <button type="button" id="ep-home" onclick="setEndPreset('home')">집</button>
+          <button type="button" id="ep-office" onclick="setEndPreset('office')">사무실</button>
+          <button type="button" id="ep-custom" onclick="setEndPreset('custom')">직접 입력</button>
+        </div>
+        <div id="end-info" style="font-size:11px;color:var(--quiet);padding:2px 2px;"></div>
+        <div id="end-input-wrap" class="hidden" style="margin-top:4px;">
+          <input type="text" id="end-q" placeholder="복귀지 상호 또는 주소 검색" oninput="debouncedSearch('end')">
+          <div id="dd-end" class="place-dd hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-title"><span>방문지 추가 · 순서</span></div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="stop-q" placeholder="예: 대전시청, 성심당 등 검색 후 선택" oninput="debouncedSearch('stop')">
+        <button type="button" class="btn primary" style="flex-shrink:0;" onclick="searchPlace('stop')">검색</button>
+      </div>
+      <div id="dd-stop" class="place-dd hidden"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:10px;">
+        <span style="font-size:11.5px;font-weight:800;color:var(--quiet);">방문 (<span id="stop-cnt">0</span>곳)</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" id="btn-stay" class="btn sm primary" onclick="toggleStay()">체류 ON</button>
+          <button type="button" id="btn-lunch" class="btn sm" onclick="toggleLunch()">점심 OFF</button>
+          <button type="button" class="btn sm danger" onclick="clearStops()">비우기</button>
+        </div>
+      </div>
+
+      <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-top:7px;">
+        <button type="button" id="strat-man" onclick="setStrategy(true)"><div>직접 입력</div><div id="strat-man-sub" style="font-size:10px;color:var(--quiet);"></div></button>
+        <button type="button" id="strat-ai" class="active" onclick="setStrategy(false)"><div>AI 자동 맞춤</div><div id="strat-ai-sub" style="font-size:10px;color:var(--key);"></div></button>
+      </div>
+
+      <div id="stop-list" class="tl-list" style="margin-top:8px;"></div>
+    </section>
+  </div>
+
+  <!-- 설정 탭 -->
+  <div id="tab-settings" class="hidden">
+    <section class="card">
+      <div class="sec-title"><span>기본 내비게이션 (1탭 앱 실행)</span></div>
+      <div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px;">
+        <button type="button" id="nav-naver" class="active" onclick="setNavi('naver')">네이버지도</button>
+        <button type="button" id="nav-kakao" onclick="setNavi('kakao')">카카오맵</button>
+        <button type="button" id="nav-tmap" onclick="setNavi('tmap')">TMAP</button>
+      </div>
+      <div style="font-size:11px;color:var(--quiet);margin-bottom:10px;">독립 웹페이지 버전이라 아이폰에 설치된 네이버지도·카카오맵·TMAP 앱이 <b>버튼 한 번으로 바로 열립니다.</b></div>
+
+      <div class="sec-title"><span>도로 옵션 (자차 기준)</span></div>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px;">
+        <button type="button" id="toll-toll" class="active" onclick="setToll('toll')">톨비·고속도로</button>
+        <button type="button" id="toll-free" onclick="setToll('free')">무료도로 우선</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="lbl">사무실 고정 주소</label>
+        <input type="text" id="cfg-office" placeholder="검색 후 선택하면 자동 저장" oninput="debouncedSearch('office')">
+        <div id="dd-office" class="place-dd hidden"></div>
+      </div>
+      <div>
+        <label class="lbl">집 고정 주소</label>
+        <input type="text" id="cfg-home" placeholder="검색 후 선택하면 자동 저장" oninput="debouncedSearch('home')">
+        <div id="dd-home" class="place-dd hidden"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button type="button" id="bnav-stops" class="bnav-btn" onclick="switchTab('stops')"><span>📍</span><span>방문지</span></button>
+  <button type="button" id="bnav-dash" class="bnav-btn active" onclick="switchTab('dash')"><span>🧭</span><span>대시보드</span></button>
+  <button type="button" id="bnav-settings" class="bnav-btn" onclick="switchTab('settings')"><span>⚙️</span><span>설정</span></button>
+</nav>
+
+<script>
+const STORE_KEY = "route_planner_standalone_v1";
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+let searchTimers = {};
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    mode: "car",
+    toll: "toll",
+    naviApp: "naver",
+    departTime: "09:00",
+    manualDepartTime: "09:00",
+    useNow: false,
+    useTarget: false,
+    targetTime: "18:00",
+    useStay: true,
+    useLunch: false,
+    lunchMin: 60,
+    lunchAfterIdx: -1,
+    manualOrder: false,
+    startPreset: "custom",
+    startPlace: null,
+    endPreset: "home",
+    endPlace: null,
+    homePlace: null,
+    officePlace: null,
+    stops: [],
+    orderIds: [],
+    manualOrderIds: []
+  };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function toMin(hhmm) {
+  const [h, m] = (hhmm || "09:00").split(":").map(n => parseInt(n, 10) || 0);
+  return h * 60 + m;
+}
+function fromMin(m) {
+  const t = ((Math.round(m) % 1440) + 1440) % 1440;
+  return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+}
+function nowHHMM() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function fmtDur(m) {
+  const mins = Math.max(0, Math.round(m || 0));
+  const h = Math.floor(mins / 60);
+  const rm = mins % 60;
+  if (h && rm) return `${h}시간 ${rm}분`;
+  if (h) return `${h}시간`;
+  return `${rm}분`;
+}
+function haversineKm(a, b) {
+  if (!a || !b) return 0;
+  const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
+  const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+const legCache = {};
+function estMin(km) {
+  const spd = state.mode === "walking" ? 4.5 : (state.mode === "transit" ? 26 : (state.toll === "free" ? 42 : 58));
+  return Math.max(3, Math.round((km * 1.25 / spd) * 60));
+}
+async function fetchLegOSRM(a, b) {
+  if (!a || !b || state.mode !== "car") return;
+  const key = `${a.lat.toFixed(4)},${a.lon.toFixed(4)}>${b.lat.toFixed(4)},${b.lon.toFixed(4)}`;
+  if (legCache[key]) return;
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);
+    const j = await r.json();
+    if (j.routes && j.routes[0]) {
+      legCache[key] = { km: j.routes[0].distance / 1000, min: Math.max(1, Math.round(j.routes[0].duration / 60)) };
+      renderAll();
+    }
+  } catch (e) {}
+}
+function getLeg(a, b) {
+  const key = `${a.lat.toFixed(4)},${a.lon.toFixed(4)}>${b.lat.toFixed(4)},${b.lon.toFixed(4)}`;
+  if (state.mode === "car" && legCache[key]) {
+    const l = legCache[key];
+    return { km: state.toll === "free" ? l.km * 1.08 : l.km, min: state.toll === "free" ? Math.round(l.min * 1.28) : l.min };
+  }
+  const km = haversineKm(a, b) * 1.28;
+  return { km, min: estMin(km) };
+}
+function getOrigin() {
+  if (state.startPreset === "home" && state.homePlace) return state.homePlace;
+  if (state.startPreset === "office" && state.officePlace) return state.officePlace;
+  return state.startPlace;
+}
+function getDest() {
+  if (state.endPreset === "home" && state.homePlace) return state.homePlace;
+  if (state.endPreset === "office" && state.officePlace) return state.officePlace;
+  return state.endPlace;
+}
+function buildNaviUrl(from, to) {
+  if (!to) return "#";
+  const fn = encodeURIComponent(from ? from.name : "현재위치");
+  const tn = encodeURIComponent(to.name);
+  const fLat = from ? from.lat : to.lat, fLon = from ? from.lon : to.lon;
+  if (state.naviApp === "tmap") {
+    return isIOS
+      ? `tmap://route?goalname=${tn}&goaly=${to.lat}&goalx=${to.lon}`
+      : `https://tmap.life/`;
+  }
+  if (state.naviApp === "kakao") {
+    const by = state.mode === "walking" ? "FOOT" : (state.mode === "transit" ? "PUBLICTRANSIT" : "CAR");
+    return isIOS
+      ? `kakaomap://route?sp=${fLat},${fLon}&ep=${to.lat},${to.lon}&by=${by}`
+      : `https://map.kakao.com/link/from/${fn},${fLat},${fLon}/to/${tn},${to.lat},${to.lon}`;
+  }
+  const nMode = state.mode === "walking" ? "walk" : (state.mode === "transit" ? "transit" : "car");
+  return isIOS
+    ? `nmap://route/${nMode}?slat=${fLat}&slng=${fLon}&sname=${fn}&dlat=${to.lat}&dlng=${to.lon}&dname=${tn}&appname=route-planner`
+    : `https://map.naver.com/p/directions/${fLon},${fLat},${fn}/${to.lon},${to.lat},${tn}/-/${nMode}${state.mode === "car" && state.toll === "free" ? "?option=trafree" : ""}`;
+}
+function initPickers() {
+  ["dep", "tgt"].forEach(k => {
+    const hh = document.getElementById(k + "-hh"), mm = document.getElementById(k + "-mm");
+    if (!hh.options.length) for (let i = 0; i < 24; i++) hh.add(new Option(String(i).padStart(2,"0"), String(i).padStart(2,"0")));
+    if (!mm.options.length) for (let i = 0; i < 60; i++) mm.add(new Option(String(i).padStart(2,"0"), String(i).padStart(2,"0")));
+  });
+}
+function reflectPicker(k, val) {
+  initPickers();
+  const [h, m] = (val || "09:00").split(":");
+  document.getElementById(k + "-hh").value = String(parseInt(h,10)||0).padStart(2,"0");
+  document.getElementById(k + "-mm").value = String(parseInt(m,10)||0).padStart(2,"0");
+}
+function syncTime(k) {
+  const v = `${document.getElementById(k + "-hh").value}:${document.getElementById(k + "-mm").value}`;
+  if (k === "dep") { state.departTime = v; state.manualDepartTime = v; state.useNow = false; }
+  else { state.targetTime = v; }
+  saveState(); renderAll();
+}
+function toggleNowMode() {
+  if (!state.useNow) {
+    state.manualDepartTime = state.departTime || "09:00";
+    state.useNow = true;
+    state.departTime = nowHHMM();
+  } else {
+    state.useNow = false;
+    state.departTime = state.manualDepartTime || "09:00";
+  }
+  saveState(); renderAll();
+}
+function toggleTargetMode() {
+  state.useTarget = !state.useTarget;
+  if (state.useTarget && !state.targetTime) state.targetTime = "18:00";
+  saveState(); renderAll();
+}
+function setMode(m) { state.mode = m; saveState(); renderAll(); }
+function setToll(t) { state.toll = t; saveState(); renderAll(); }
+function setNavi(n) { state.naviApp = n; saveState(); renderAll(); }
+function toggleStay() { state.useStay = !state.useStay; saveState(); renderAll(); }
+function toggleLunch() { state.useLunch = !state.useLunch; saveState(); renderAll(); }
+function setLunchMin(m) { state.lunchMin = m; state.useLunch = true; saveState(); renderAll(); }
+function moveLunch(dir, maxI) {
+  const cur = state.lunchAfterIdx >= 0 ? state.lunchAfterIdx : Math.floor(maxI / 2);
+  state.lunchAfterIdx = Math.max(0, Math.min(maxI, cur + dir));
+  saveState(); renderAll();
+}
+function setStrategy(isMan) { state.manualOrder = isMan; saveState(); renderAll(); }
+function clearStops() {
+  if (confirm("방문지 일정을 모두 삭제할까요?")) {
+    state.stops = []; state.orderIds = []; state.manualOrderIds = []; saveState(); renderAll();
+  }
+}
+function switchTab(t) {
+  ["dash", "stops", "settings"].forEach(k => {
+    document.getElementById("tab-" + k).classList.toggle("hidden", k !== t);
+    document.getElementById("bnav-" + k).classList.toggle("active", k === t);
+  });
+}
+function setStartPreset(p) {
+  state.startPreset = p;
+  if (p === "gps" && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      state.startPlace = { name: "현재 위치", addr: `GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`, lat: pos.coords.latitude, lon: pos.coords.longitude };
+      saveState(); renderAll();
+    });
+  }
+  saveState(); renderAll();
+}
+function setEndPreset(p) {
+  state.endPreset = p;
+  if (p === "gps" && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      state.endPlace = { name: "현재 위치", addr: `GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`, lat: pos.coords.latitude, lon: pos.coords.longitude };
+      saveState(); renderAll();
+    });
+  }
+  saveState(); renderAll();
+}
+function debouncedSearch(target) {
+  clearTimeout(searchTimers[target]);
+  searchTimers[target] = setTimeout(() => searchPlace(target), 320);
+}
+async function searchPlace(target) {
+  const idMap = { start:"start-q", end:"end-q", stop:"stop-q", office:"cfg-office", home:"cfg-home" };
+  const q = document.getElementById(idMap[target]).value.trim();
+  const dd = document.getElementById("dd-" + target);
+  if (q.length < 2) { dd.classList.add("hidden"); return; }
+  dd.innerHTML = `<div style="padding:9px;font-size:11.5px;color:var(--quiet);">검색 중…</div>`;
+  dd.classList.remove("hidden");
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=kr&limit=6&q=${encodeURIComponent(q)}`);
+    const items = await r.json();
+    if (!items.length) { dd.innerHTML = `<div style="padding:9px;font-size:11.5px;color:var(--quiet);">검색 결과가 없습니다.</div>`; return; }
+    window.__sr = window.__sr || {};
+    window.__sr[target] = items.map(it => ({
+      name: (it.name || it.display_name.split(",")[0]).trim(),
+      addr: it.display_name.split(",").slice(0, 4).reverse().join(" ").trim(),
+      lat: parseFloat(it.lat), lon: parseFloat(it.lon)
+    }));
+    dd.innerHTML = window.__sr[target].map((p, i) =>
+      `<button type="button" class="place-item" onclick="pickPlace('${target}', ${i})"><b>${esc(p.name)}</b><small>${esc(p.addr)}</small></button>`
+    ).join("");
+  } catch (e) {
+    dd.innerHTML = `<div style="padding:9px;font-size:11.5px;color:var(--red);">네트워크 오류로 검색하지 못했습니다.</div>`;
+  }
+}
+function pickPlace(target, idx) {
+  const p = window.__sr[target][idx];
+  document.getElementById("dd-" + target).classList.add("hidden");
+  if (target === "start") { state.startPlace = p; state.startPreset = "custom"; document.getElementById("start-q").value = p.name; }
+  else if (target === "end") { state.endPlace = p; state.endPreset = "custom"; document.getElementById("end-q").value = p.name; }
+  else if (target === "office") { state.officePlace = p; document.getElementById("cfg-office").value = p.name; }
+  else if (target === "home") { state.homePlace = p; document.getElementById("cfg-home").value = p.name; }
+  else if (target === "stop") {
+    const id = "s" + Date.now();
+    state.stops.push({ id, name: p.name, addr: p.addr, lat: p.lat, lon: p.lon, stay: 20, pinned: false, done: false });
+    state.manualOrderIds.push(id);
+    document.getElementById("stop-q").value = "";
+  }
+  saveState(); renderAll();
+}
+function computeBestOrder(origin, dest, stops) {
+  const pinned = stops.filter(s => s.pinned && !s.done);
+  const free = stops.filter(s => !s.pinned && !s.done);
+  const done = stops.filter(s => s.done);
+  if (free.length <= 1) return [...pinned, ...free, ...done].map(s => s.id);
+  const startNode = pinned.length ? pinned[pinned.length - 1] : origin;
+  let best = free.map(s => s.id), bestCost = Infinity;
+  const dist = (a, b) => (a && b) ? haversineKm(a, b) : 0;
+  function evalIds(arr) {
+    let c = 0, prev = startNode;
+    for (const s of arr) { c += dist(prev, s); prev = s; }
+    if (dest) c += dist(prev, dest);
+    return c;
+  }
+  if (free.length <= 7) {
+    function perm(rem, cur) {
+      if (!rem.length) {
+        const sc = evalIds(cur);
+        if (sc < bestCost) { bestCost = sc; best = cur.map(x => x.id); }
+        return;
+      }
+      for (let i = 0; i < rem.length; i++) perm(rem.slice(0,i).concat(rem.slice(i+1)), cur.concat(rem[i]));
+    }
+    perm(free, []);
+  } else {
+    let cur = [...free], rem = [];
+    let p = startNode;
+    const pool = [...free];
+    while (pool.length) {
+      let bi = 0, bd = Infinity;
+      pool.forEach((x, i) => { const d = dist(p, x); if (d < bd) { bd = d; bi = i; } });
+      const nxt = pool.splice(bi, 1)[0]; rem.push(nxt); p = nxt;
+    }
+    best = rem.map(x => x.id);
+  }
+  return [...pinned.map(x => x.id), ...best, ...done.map(x => x.id)];
+}
+function calcTotals(ids, origin, dest) {
+  let km = 0, travel = 0, stay = 0, prev = origin;
+  ids.forEach(id => {
+    const s = state.stops.find(x => x.id === id);
+    if (!s) return;
+    if (prev) {
+      fetchLegOSRM(prev, s);
+      const l = getLeg(prev, s);
+      km += l.km; travel += l.min;
+    }
+    if (state.useStay) stay += Number(s.stay || 0);
+    prev = s;
+  });
+  if (dest && prev) {
+    fetchLegOSRM(prev, dest);
+    const l = getLeg(prev, dest);
+    km += l.km; travel += l.min;
+  }
+  if (state.useLunch && ids.length >= 2) stay += Number(state.lunchMin || 60);
+  return { km, travel, stay, total: travel + stay };
+}
+function drawMap(cvId, ids, otherIds, diffColor, origin, dest) {
+  const cv = document.getElementById(cvId);
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const pts = [];
+  if (origin) pts.push({ lat: origin.lat, lon: origin.lon, label: "S", col: "#0F9D58", txt: "#FFF", bdr: "#FFF" });
+  ids.forEach((id, i) => {
+    const s = state.stops.find(x => x.id === id);
+    if (!s) return;
+    const same = otherIds && otherIds[i] === id;
+    pts.push({
+      lat: s.lat, lon: s.lon, label: String(i + 1),
+      col: same ? "#FFFFFF" : diffColor,
+      txt: same ? "#111214" : "#FFFFFF",
+      bdr: same ? "#111214" : "#FFFFFF"
+    });
+  });
+  if (dest) pts.push({ lat: dest.lat, lon: dest.lon, label: "E", col: "#111214", txt: "#FFF", bdr: "#FFF" });
+  if (pts.length < 2) {
+    ctx.fillStyle = "#9AA0A8"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("방문지를 추가하세요", cv.width/2, cv.height/2); return;
+  }
+  const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  const span = Math.max(maxLat - minLat, maxLon - minLon, 0.01) * 1.28;
+  const cLat = (minLat + maxLat) / 2, cLon = (minLon + maxLon) / 2;
+  const proj = p => [
+    cv.width / 2 + ((p.lon - cLon) / span) * cv.width,
+    cv.height / 2 - ((p.lat - cLat) / span) * cv.height
+  ];
+  ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1;
+  for (let g = 40; g < cv.width; g += 40) {
+    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, cv.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(cv.width, g); ctx.stroke();
+  }
+  const sp = pts.map(proj);
+  ctx.strokeStyle = diffColor === "#DC2626" ? "#DC2626" : "#0051B3";
+  ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.beginPath();
+  sp.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.stroke();
+  sp.forEach(([x, y], i) => {
+    const p = pts[i];
+    ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fillStyle = p.bdr; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fillStyle = p.col; ctx.fill();
+    ctx.fillStyle = p.txt; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(p.label, x, y + 0.5);
+  });
+}
+function autoFitAll() {
+  const origin = getOrigin(), dest = getDest();
+  if (!state.stops.length || !state.useTarget || !state.targetTime) return;
+  state.manualOrder = false;
+  const ids = computeBestOrder(origin, dest, state.stops);
+  const t = calcTotals(ids, origin, dest);
+  let depM = toMin(state.useNow ? nowHHMM() : state.departTime);
+  let tgtM = toMin(state.targetTime);
+  if (tgtM <= depM) tgtM += 1440;
+  const remStops = state.stops.filter(s => !s.done);
+  const lunch = state.useLunch && ids.length >= 2 ? Number(state.lunchMin || 60) : 0;
+  const budget = Math.max(0, (tgtM - depM) - t.travel - lunch);
+  const base = Math.floor(budget / remStops.length), ex = budget % remStops.length;
+  remStops.forEach((s, i) => { s.stay = base + (i < ex ? 1 : 0); });
+  saveState(); renderAll();
+}
+function moveStop(id, dir) {
+  const arr = state.manualOrderIds;
+  const idx = arr.indexOf(id), nxt = idx + dir;
+  if (idx < 0 || nxt < 0 || nxt >= arr.length) return;
+  const a = state.stops.find(s => s.id === arr[idx]), b = state.stops.find(s => s.id === arr[nxt]);
+  if (!a || !b || a.pinned || b.pinned || a.done || b.done) return;
+  [arr[idx], arr[nxt]] = [arr[nxt], arr[idx]];
+  state.manualOrder = true; saveState(); renderAll();
+}
+function togglePin(id) {
+  const s = state.stops.find(x => x.id === id);
+  if (!s) return;
+  s.pinned = !s.pinned;
+  saveState(); renderAll();
+}
+function toggleDone(id) {
+  const s = state.stops.find(x => x.id === id);
+  if (!s) return;
+  s.done = !s.done;
+  saveState(); renderAll();
+}
+function removeStop(id) {
+  state.stops = state.stops.filter(s => s.id !== id);
+  state.manualOrderIds = state.manualOrderIds.filter(x => x !== id);
+  saveState(); renderAll();
+}
+function updateStay(id, v) {
+  const s = state.stops.find(x => x.id === id);
+  if (!s) return;
+  s.stay = Math.max(0, Math.min(240, parseInt(v, 10) || 0));
+  saveState(); renderAll();
+}
+function renderAll() {
+  initPickers();
+  if (state.useNow) state.departTime = nowHHMM();
+  reflectPicker("dep", state.departTime);
+  reflectPicker("tgt", state.targetTime);
+  document.getElementById("btn-now-toggle").textContent = state.useNow ? "지금 ON" : "수동";
+  document.getElementById("btn-now-toggle").classList.toggle("primary", state.useNow);
+  document.getElementById("btn-tgt-toggle").textContent = state.useTarget ? "목표 ON" : "목표시간";
+  document.getElementById("btn-tgt-toggle").classList.toggle("primary", state.useTarget);
+  document.getElementById("btn-auto-fit").classList.toggle("hidden", !state.useTarget);
+  document.getElementById("tgt-picker-wrap").classList.toggle("hidden", !state.useTarget);
+  document.getElementById("btn-stay").textContent = state.useStay ? "체류 ON" : "체류 OFF";
+  document.getElementById("btn-stay").classList.toggle("primary", state.useStay);
+  document.getElementById("btn-lunch").textContent = state.useLunch ? `점심 ON (${state.lunchMin}분)` : "점심 OFF";
+  document.getElementById("btn-lunch").classList.toggle("primary", state.useLunch);
+  ["car","transit","walking"].forEach(m => document.getElementById("d-mode-"+m).classList.toggle("active", state.mode === m));
+  ["naver","kakao","tmap"].forEach(n => document.getElementById("nav-"+n).classList.toggle("active", state.naviApp === n));
+  ["toll","free"].forEach(t => document.getElementById("toll-"+t).classList.toggle("active", state.toll === t));
+  ["gps","home","office","custom"].forEach(p => {
+    document.getElementById("sp-"+p).classList.toggle("active", state.startPreset === p);
+    document.getElementById("ep-"+p).classList.toggle("active", state.endPreset === p);
+  });
+  document.getElementById("start-input-wrap").classList.toggle("hidden", state.startPreset !== "custom");
+  document.getElementById("end-input-wrap").classList.toggle("hidden", state.endPreset !== "custom");
+  document.getElementById("start-info").textContent = getOrigin() ? getOrigin().name : "출발지를 선택하거나 설정하세요";
+  document.getElementById("end-info").textContent = getDest() ? getDest().name : "복귀지를 선택하거나 설정하세요";
+  if (state.officePlace) document.getElementById("cfg-office").value = state.officePlace.name;
+  if (state.homePlace) document.getElementById("cfg-home").value = state.homePlace.name;
+  document.getElementById("stop-cnt").textContent = state.stops.length;
+  document.getElementById("strat-man").classList.toggle("active", state.manualOrder);
+  document.getElementById("strat-ai").classList.toggle("active", !state.manualOrder);
+  document.getElementById("header-chip").textContent =
+    (state.mode === "car" ? (state.toll === "free" ? "자차 · 무료" : "자차 · 고속") : state.mode === "transit" ? "대중교통" : "도보") + (state.stops.length ? ` · ${state.stops.length}곳` : "");
+
+  const origin = getOrigin(), dest = getDest();
+  state.manualOrderIds = state.manualOrderIds.filter(id => state.stops.some(s => s.id === id));
+  state.stops.forEach(s => { if (!state.manualOrderIds.includes(s.id)) state.manualOrderIds.push(s.id); });
+  const manIds = [...state.manualOrderIds];
+  const aiIds = computeBestOrder(origin, dest, state.stops);
+  const curIds = state.manualOrder ? manIds : aiIds;
+  const manT = calcTotals(manIds, origin, dest);
+  const aiT = calcTotals(aiIds, origin, dest);
+  const curT = state.manualOrder ? manT : aiT;
+  const depM = toMin(state.departTime);
+  const etaStr = fromMin(depM + curT.total);
+
+  document.getElementById("strat-man-sub").textContent = state.stops.length ? `${fromMin(depM + manT.total)} (${fmtDur(manT.total)})` : "";
+  document.getElementById("strat-ai-sub").textContent = state.stops.length ? `${fromMin(depM + aiT.total)} (${fmtDur(aiT.total)})` : "";
+  document.getElementById("m-dist").textContent = `${curT.km.toFixed(1)} km`;
+  document.getElementById("m-travel").textContent = fmtDur(curT.travel);
+  document.getElementById("m-stay").textContent = fmtDur(curT.stay);
+  document.getElementById("m-eta").textContent = state.stops.length ? etaStr : "--:--";
+  document.getElementById("map-man-sub").textContent = state.stops.length ? `${manT.km.toFixed(0)}km` : "";
+  document.getElementById("map-ai-sub").textContent = state.stops.length ? `${aiT.km.toFixed(0)}km` : "";
+
+  const banner = document.getElementById("status-banner"), badge = document.getElementById("status-badge");
+  banner.classList.remove("ok","warn","bad"); badge.classList.remove("ok","warn","bad");
+  const hubItems = [];
+  if (!state.stops.length) {
+    banner.classList.add("ok"); badge.classList.add("ok");
+    document.getElementById("status-headline").textContent = "방문지를 추가하면 동선을 계산합니다";
+    badge.textContent = "대기";
+  } else {
+    document.getElementById("status-headline").textContent = `${state.stops.length}곳 방문 후 ${etaStr} 도착 예정`;
+    badge.textContent = `총 ${fmtDur(curT.total)} 소요`;
+    if (state.useTarget && state.targetTime) {
+      let tgtM = toMin(state.targetTime); if (tgtM <= depM) tgtM += 1440;
+      const diff = (depM + curT.total) - tgtM;
+      if (diff > 0) {
+        banner.classList.add("bad"); badge.classList.add("bad");
+        hubItems.push({ t:"bad", title:`목표 ${state.targetTime}보다 ${fmtDur(diff)} 초과`, desc:"중요한 약속이면 도착시간을 조정하세요." });
+      } else {
+        banner.classList.add("ok"); badge.classList.add("ok");
+        const sp = -diff;
+        const fun = state.useStay && sp >= 25 ? ` · 점심·여유 ${sp}분 확보!` : (state.useStay && sp >= 10 ? ` · 커피 ${sp}분 여유!` : "");
+        hubItems.push({ t:"ok", title:`목표 ${state.targetTime} 내 도착 (${fmtDur(sp)} 여유)`, desc:`현재 순서 그대로 진행 가능합니다${fun}` });
+      }
+    } else {
+      banner.classList.add("ok"); badge.classList.add("ok");
+    }
+    if (state.manualOrder && manT.total - aiT.total >= 2) {
+      hubItems.push({ t:"blue", title:`AI 추천 시 ${manT.total - aiT.total}분 · ${(manT.km - aiT.km).toFixed(1)}km 단축`, desc:"위 'AI 자동 맞춤'을 누르면 바로 적용됩니다." });
+    }
+    if (state.mode === "car") {
+      const tollWon = Math.round((900 + curT.km * 35) / 100) * 100;
+      const hwFuel = Math.round((curT.km / 13.5) * 1850 / 100) * 100;
+      const freeFuel = Math.round(((curT.km * 1.08) / 10.5) * 1850 / 100) * 100;
+      const net = (tollWon + hwFuel) - freeFuel;
+      if (net >= 500) hubItems.push({ t:"ok", title:`무료도로가 총 약 ${net.toLocaleString()}원 유리`, desc:"톨비 + 주유비(1,850원/L 가정) 합산 기준" });
+      else hubItems.push({ t:"blue", title:`고속도로가 주유비 포함 약 ${Math.abs(net).toLocaleString()}원 유리`, desc:`고속 ${(tollWon+hwFuel).toLocaleString()} vs 무료 ${freeFuel.toLocaleString()}원` });
+    }
+  }
+  document.getElementById("hub-tag").textContent = hubItems.length ? `${hubItems.length}건` : "순항";
+  document.getElementById("hub-list").innerHTML = hubItems.length
+    ? hubItems.map(it => `<div style="padding:6px 9px;border-radius:9px;background:var(--fill);font-size:11.5px;"><b>${esc(it.title)}</b><div style="font-size:10.5px;color:var(--quiet);margin-top:1px;">${esc(it.desc)}</div></div>`).join("")
+    : `<div style="font-size:11.5px;color:var(--quiet);">이상 없음 · 방문지 탭에서 일정을 추가하세요.</div>`;
+
+  drawMap("cv-man", manIds, aiIds, "#DC2626", origin, dest);
+  drawMap("cv-ai", aiIds, manIds, "#0051B3", origin, dest);
+
+  // Dashboard 1-tap native app launch button
+  const nb = document.getElementById("dash-navi-box");
+  if (state.stops.length > 0) {
+    const nxtIdx = curIds.findIndex(id => { const s = state.stops.find(x => x.id === id); return s && !s.done; });
+    const f = nxtIdx > 0 ? state.stops.find(x => x.id === curIds[nxtIdx - 1]) : origin;
+    const t = nxtIdx >= 0 ? state.stops.find(x => x.id === curIds[nxtIdx]) : dest;
+    const url = buildNaviUrl(f, t);
+    const label = state.naviApp === "kakao" ? "K 카카오맵 네비게이션" : (state.naviApp === "tmap" ? "T TMAP 네비게이션" : `N 네이버 지도 네비게이션${state.mode==="car"&&state.toll==="free"?" (무료)":""}`);
+    const sty = state.naviApp === "kakao" ? "background:#FEE500;color:#191919;border-color:#E5CE00;" : (state.naviApp === "tmap" ? "background:#1E293B;color:#FFFFFF;border-color:#1E293B;" : "background:#03C75A;color:#FFFFFF;border-color:#03C75A;");
+    nb.innerHTML = `<a href="${url}" class="btn" style="width:100%;min-height:42px;font-size:13px;font-weight:800;${sty}">${label}</a>`;
+    nb.classList.remove("hidden");
+  } else {
+    nb.classList.add("hidden");
+  }
+
+  // Stop list timeline
+  const out = [];
+  let curMin = depM, prev = origin;
+  if (origin) out.push(`<div class="tl-node"><span class="tl-num start">출</span><div class="tl-body"><div class="tl-top"><span class="tl-title">${esc(origin.name)}</span><span class="tl-time">${fromMin(curMin)} 출발</span></div></div></div>`);
+  let lunchAfter = -1;
+  if (state.useLunch && curIds.length >= 2) {
+    const maxL = curIds.length - 2;
+    lunchAfter = (state.lunchAfterIdx >= 0) ? Math.min(maxL, state.lunchAfterIdx) : Math.floor(curIds.length / 2) - 1;
+  }
+  curIds.forEach((id, i) => {
+    const s = state.stops.find(x => x.id === id);
+    if (!s) return;
+    if (prev) {
+      const l = getLeg(prev, s);
+      curMin += l.min;
+      const u = buildNaviUrl(prev, s);
+      const bTxt = state.naviApp === "kakao" ? "K 카카오맵" : (state.naviApp === "tmap" ? "T TMAP" : "N 네이버");
+      out.push(`<div class="tl-leg"><span>↓ <b>${l.km.toFixed(1)}km · ${l.min}분</b></span><a href="${u}" class="btn sm" style="min-height:24px;font-size:10.5px;">${bTxt}</a></div>`);
+    }
+    const arr = curMin, st = state.useStay ? Number(s.stay || 0) : 0;
+    curMin += st;
+    out.push(`<div class="tl-node ${s.pinned?'is-pin':''} ${s.done?'is-done':''}">
+      <span class="tl-num">${i + 1}</span>
+      <div class="tl-body">
+        <div class="tl-top"><span class="tl-title">${esc(s.name)}</span><span class="tl-time">${fromMin(arr)}</span></div>
+        <div class="tl-sub">${esc(s.addr)}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:6px;">
+          ${state.useStay ? `<label style="font-size:11px;font-weight:700;color:var(--quiet);">체류 <input type="number" value="${st}" min="0" max="240" onchange="updateStay('${s.id}', this.value)" style="width:48px;min-height:28px;padding:0 4px;display:inline-block;text-align:center;">분</label>` : `<span style="font-size:11px;color:var(--quiet);">체류 미포함</span>`}
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${state.manualOrder ? `<button type="button" class="btn sm" onclick="moveStop('${s.id}',-1)">↑</button><button type="button" class="btn sm" onclick="moveStop('${s.id}',1)">↓</button><button type="button" class="btn sm" onclick="togglePin('${s.id}')">${s.pinned?'📌':'📍'}</button>` : ``}
+            <button type="button" class="btn sm" onclick="toggleDone('${s.id}')">${s.done?'↩':'완료'}</button>
+            <button type="button" class="btn sm danger" onclick="removeStop('${s.id}')">삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>`);
+    if (i === lunchAfter) {
+      const lS = curMin, lE = curMin + Number(state.lunchMin || 60); curMin = lE;
+      out.push(`<div class="tl-node" style="background:var(--lunch-bg);border-color:var(--lunch-border);">
+        <span class="tl-num" style="background:var(--lunch-badge);">식</span>
+        <div class="tl-body">
+          <div class="tl-top"><span class="tl-title" style="color:var(--lunch-title);">점심 포인트 · ${i+1}·${i+2}번 사이</span><span class="tl-time" style="color:var(--lunch-text);">${fromMin(lS)}~${fromMin(lE)}</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;">
+            <div style="display:flex;gap:3px;">
+              ${[30,60,90,120].map(m => `<button type="button" class="btn sm ${state.lunchMin===m?'primary':''}" style="min-height:24px;padding:0 6px;font-size:10px;" onclick="setLunchMin(${m})">${m===60?'1H':m===90?'1H30M':m===120?'2H':m+'분'}</button>`).join("")}
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn sm" onclick="moveLunch(-1,${curIds.length-2})">↑</button>
+              <button type="button" class="btn sm" onclick="moveLunch(1,${curIds.length-2})">↓</button>
+              <button type="button" class="btn sm danger" onclick="toggleLunch()">해제</button>
+            </div>
+          </div>
+        </div>
+      </div>`);
+    }
+    prev = s;
+  });
+  if (dest && curIds.length) {
+    const l = getLeg(prev, dest); curMin += l.min;
+    out.push(`<div class="tl-leg"><span>↓ 복귀 <b>${l.km.toFixed(1)}km · ${l.min}분</b></span><a href="${buildNaviUrl(prev, dest)}" class="btn sm" style="min-height:24px;font-size:10.5px;">길찾기</a></div>`);
+    out.push(`<div class="tl-node"><span class="tl-num end">착</span><div class="tl-body"><div class="tl-top"><span class="tl-title">${esc(dest.name)}</span><span class="tl-time">${fromMin(curMin)} 도착</span></div></div></div>`);
+  }
+  document.getElementById("stop-list").innerHTML = out.join("") || `<div style="text-align:center;color:var(--quiet);font-size:12px;padding:16px;">방문지를 검색해 추가해 보세요.</div>`;
+}
+renderAll();
+</script>
+</body>
+</html>
