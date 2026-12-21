@@ -769,7 +769,7 @@ function pickPlace(target, idx) {
   else if (target === "home") { state.homePlace = p; document.getElementById("cfg-home").value = p.name; }
   else if (target === "stop") {
     const id = "s" + Date.now();
-    state.stops.push({ id, name: p.name, addr: p.addr, lat: p.lat, lon: p.lon, stay: 20, pinned: false, done: false });
+    state.stops.push({ id, name: p.name, addr: p.addr, lat: p.lat, lon: p.lon, stay: 20, manualStay: 20, pinned: false, done: false });
     state.manualOrderIds.push(id);
     document.getElementById("stop-q").value = "";
   }
@@ -814,7 +814,7 @@ function computeBestOrder(origin, dest, stops) {
   }
   return [...pinned.map(x => x.id), ...best, ...done.map(x => x.id)];
 }
-function calcTotals(ids, origin, dest) {
+function calcTotals(ids, origin, dest, useManualStay) {
   let km = 0, travel = 0, stay = 0, prev = origin;
   ids.forEach(id => {
     const s = state.stops.find(x => x.id === id);
@@ -824,7 +824,10 @@ function calcTotals(ids, origin, dest) {
       const l = getLeg(prev, s);
       km += l.km; travel += l.min;
     }
-    if (state.useStay) stay += Number(s.stay || 0);
+    if (state.useStay) {
+      const sv = useManualStay ? (s.manualStay != null ? s.manualStay : s.stay) : s.stay;
+      stay += Number(sv || 0);
+    }
     prev = s;
   });
   if (dest && prev) {
@@ -963,7 +966,9 @@ function removeStop(id) {
 function updateStay(id, v) {
   const s = state.stops.find(x => x.id === id);
   if (!s) return;
-  s.stay = Math.max(0, Math.min(240, parseInt(v, 10) || 0));
+  const val = Math.max(0, Math.min(240, parseInt(v, 10) || 0));
+  s.stay = val;
+  s.manualStay = val;
   saveState(); renderAll();
 }
 function renderAll() {
@@ -1006,24 +1011,32 @@ function renderAll() {
   const manIds = [...state.manualOrderIds];
   const aiIds = computeBestOrder(origin, dest, state.stops);
   const curIds = state.manualOrder ? manIds : aiIds;
+  // Ensure manualStay snapshot exists for older saved stops
+  state.stops.forEach(s => { if (s.manualStay == null) s.manualStay = Number(s.stay || 20); });
+  // Separate AI stay calculation from manualStay so manual values never get overwritten
   const aiAutoSplit = !state.manualOrder && state.useStay && state.useTarget && !!state.targetTime;
   const aiLockStay = !state.manualOrder && state.useStay;
+  const aiStayMap = {};
   if (aiAutoSplit && curIds.length > 0) {
     const depMtmp = toMin(state.departTime);
     let tgtMtmp = toMin(state.targetTime);
     if (tgtMtmp <= depMtmp) tgtMtmp += 1440;
-    const travelOnly = calcTotals(curIds, origin, dest).travel;
+    const travelOnly = calcTotals(curIds, origin, dest, true).travel;
     const lunchOnly = state.useLunch && curIds.length >= 2 ? Number(state.lunchMin || 60) : 0;
     const remS = curIds.map(id => state.stops.find(x => x.id === id)).filter(s => s && !s.done);
     if (remS.length) {
-      const doneStay = state.stops.filter(s => s.done).reduce((a, s) => a + Number(s.stay || 0), 0);
+      const doneStay = state.stops.filter(s => s.done).reduce((a, s) => a + Number(s.manualStay ?? s.stay ?? 0), 0);
       const budget = Math.max(0, (tgtMtmp - depMtmp) - travelOnly - lunchOnly - doneStay);
       const base = Math.floor(budget / remS.length), ex = budget % remS.length;
-      remS.forEach((s, i) => { s.stay = base + (i < ex ? 1 : 0); });
+      remS.forEach((s, i) => { aiStayMap[s.id] = base + (i < ex ? 1 : 0); });
     }
   }
-  const manT = calcTotals(manIds, origin, dest);
-  const aiT = calcTotals(aiIds, origin, dest);
+  state.stops.forEach(s => {
+    if (!state.manualOrder && aiStayMap[s.id] != null) s.stay = aiStayMap[s.id];
+    else s.stay = s.manualStay;
+  });
+  const manT = calcTotals(manIds, origin, dest, true);
+  const aiT = calcTotals(aiIds, origin, dest, !aiAutoSplit);
   const curT = state.manualOrder ? manT : aiT;
   const depM = toMin(state.departTime);
   const etaStr = fromMin(depM + curT.total);
