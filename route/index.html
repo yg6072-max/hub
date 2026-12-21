@@ -1093,8 +1093,22 @@ function renderAll() {
   document.getElementById("m-dist").textContent = `${curT.km.toFixed(1)} km`;
   document.getElementById("m-travel").textContent = fmtDur(curT.travel);
   const stayLbl = document.getElementById("m-stay-lbl");
-  if (stayLbl) stayLbl.textContent = (state.useLunch && state.stops.length >= 2) ? (state.manualOrder ? "직접 체류+점심" : "AI 체류+점심") : (state.manualOrder ? "직접 체류" : "AI 체류");
-  document.getElementById("m-stay").textContent = fmtDur(curT.stay);
+  const hasLunch = state.useLunch && state.stops.length >= 2;
+  const lunchOnlyM = hasLunch ? Number(state.lunchMin || 60) : 0;
+  const pureStayM = Math.max(0, curT.stay - lunchOnlyM);
+  const activeCount = state.stops.length || 1;
+  const perStopAvg = Math.round(pureStayM / activeCount);
+  if (stayLbl) {
+    if (!state.useStay && !hasLunch) {
+      stayLbl.textContent = "체류 없음";
+    } else if (!state.useStay && hasLunch) {
+      stayLbl.textContent = "점심만 포함";
+    } else {
+      const modeTag = state.manualOrder ? "직접 체류" : "AI 체류";
+      stayLbl.textContent = `${modeTag}${hasLunch ? "+점심" : ""} (점당 ${perStopAvg}분)`;
+    }
+  }
+  document.getElementById("m-stay").textContent = (!state.useStay && !hasLunch) ? "없음" : fmtDur(curT.stay);
   document.getElementById("m-eta").textContent = state.stops.length ? etaStr : "--:--";
   document.getElementById("map-man-sub").textContent = state.stops.length ? `${manT.km.toFixed(0)}km · ${fmtDur(manT.travel)}` : "";
   document.getElementById("map-ai-sub").textContent = state.stops.length ? `${aiT.km.toFixed(0)}km · ${fmtDur(aiT.travel)}` : "";
