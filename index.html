@@ -2342,6 +2342,7 @@ const INITIAL_NOTICES = [
   {
     id: "gg-paju-20263230",
     type: "위치이전",
+    retailType: "일반 소매인",
     sido: "경기",
     sigungu: "파주시",
     title: "담배소매인 위치변경 및 신규지정 신청 공고 (지에스 25 운정신도시)",
@@ -2844,14 +2845,17 @@ function getRetailTypeText(n) {
   if (!n) return "";
   if (n.retailType) return n.retailType;
   if (n.type === "신축") return "추후 일반·구내 소매인 판정 필요";
+  const docTxt = (typeof DOC_CONTENTS !== "undefined" && DOC_CONTENTS[n.id] && DOC_CONTENTS[n.id][1]) ? DOC_CONTENTS[n.id][1] : "";
+  const docHasGeneralLaw = /제7조의3\s*제?[12]항|일반\s*소매인/i.test(`${n.method || ""} ${docTxt}`);
   const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
   if (multi && multi.length > 1) {
-    const types = new Set(multi.map(m => classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`)));
-    if (types.size === 1) return [...types][0];
-    if (types.has("일반 소매인") && types.has("구내 소매인")) return "일반 소매인 · 구내 소매인";
-    return "지자체 문의 필요";
+    const types = new Set(multi.map(m => {
+      const r = classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`);
+      return (r === "지자체 문의 필요" && docHasGeneralLaw) ? "일반 소매인" : r;
+    }));
+    const ordered = ["일반 소매인", "구내 소매인", "지자체 문의 필요"].filter(t => types.has(t));
+    return ordered.join(" · ") || "지자체 문의 필요";
   }
-  const docTxt = (typeof DOC_CONTENTS !== "undefined" && DOC_CONTENTS[n.id] && DOC_CONTENTS[n.id][1]) ? DOC_CONTENTS[n.id][1] : "";
   return classifyRetailSingle(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""} ${docTxt}`);
 }
 
@@ -2915,11 +2919,12 @@ function getNewBuildHtml(n) {
 
 function getCategoryHtml(n) {
   if (!n) return "-";
-  const rt = getRetailTypeText(n) || "일반 소매인";
-  if (rt === "구내 소매인") return `<span class="btype-tag btype-gunnae">구내 소매인</span>`;
-  if (rt === "일반 소매인 · 구내 소매인") return `<span>일반 소매인 · </span><span class="btype-tag btype-gunnae">구내 소매인</span>`;
-  if (rt.includes("판정 필요") || rt.includes("문의 필요")) return `<span style="color:#64748B;">${rt}</span>`;
-  return rt;
+  const rt = getRetailTypeText(n) || "지자체 문의 필요";
+  return rt.split(" · ").map(part => {
+    if (part === "구내 소매인") return `<span class="btype-tag btype-gunnae">구내 소매인</span>`;
+    if (part === "지자체 문의 필요") return `<span style="color:#64748B;">지자체 문의 필요</span>`;
+    return `<span>${part}</span>`;
+  }).join(` <span style="color:#94A3B8;">·</span> `);
 }
 
 function toggleGeneralRetail() {
