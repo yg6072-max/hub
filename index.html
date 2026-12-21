@@ -2577,32 +2577,24 @@ function getBuildingTypeHtml(n) {
 function getBrandCiHtml(storeText) {
   const s = String(storeText || "");
   if (!s) return "";
-  const badges = [];
-  if (/(씨유|\bcu\b|cu[가-힣\s])/i.test(s)) {
-    badges.push('<span class="brand-ci brand-ci-cu" title="CU">CU</span>');
+  const hits = [];
+  const pushHit = (re, html) => {
+    const m = s.match(re);
+    if (m && m.index != null) hits.push({ idx: m.index, html });
+  };
+  pushHit(/(씨유|\bcu\b|cu[가-힣\s])/i, '<span class="brand-ci brand-ci-cu" title="CU">CU</span>');
+  pushHit(/(이마트\s*24|emart\s*24)/i, '<span class="brand-ci brand-ci-emart24" title="이마트24">E24</span>');
+  pushHit(/(gs\s*슈퍼|gs\s*더\s*프레시|gs\s*프레시|gs\s*super|the\s*fresh|지에스\s*슈퍼|지에스\s*프레시|지에스\s*더\s*프레시)/i, '<span class="brand-ci brand-ci-ssm-gsfresh" title="GS더프레시/GS프레시">GS프레시</span>');
+  const gs25Match = s.match(/(gs\s*25|지에스\s*\(?gs\)?\s*25|지에스\s*25)/i);
+  if (gs25Match && gs25Match.index != null) {
+    hits.push({ idx: gs25Match.index, html: '<span class="brand-ci brand-ci-gs25" title="GS25">GS25</span>' });
   }
-  if (/(이마트\s*24|emart\s*24)/i.test(s)) {
-    badges.push('<span class="brand-ci brand-ci-emart24" title="이마트24">E24</span>');
-  }
-  const hasGsSsm = /(gs\s*슈퍼|gs\s*더\s*프레시|gs\s*프레시|gs\s*super|the\s*fresh|지에스\s*슈퍼|지에스\s*프레시|지에스\s*더\s*프레시)/i.test(s);
-  if (hasGsSsm) {
-    badges.push('<span class="brand-ci brand-ci-ssm-gsfresh" title="GS더프레시/GS프레시">GS프레시</span>');
-  } else if (/(gs\s*25|지에스\s*\(?gs\)?\s*25|지에스\s*25)/i.test(s)) {
-    badges.push('<span class="brand-ci brand-ci-gs25" title="GS25">GS25</span>');
-  }
-  if (/(세븐일레븐|코리아세븐|7-?11|7-?eleven)/i.test(s)) {
-    badges.push('<span class="brand-ci brand-ci-711" title="세븐일레븐">7-11</span>');
-  }
-  if (/(홈플러스\s*익스프레스|homeplus\s*express)/i.test(s)) {
-    badges.push('<span class="brand-ci brand-ci-ssm-homeplus" title="홈플러스익스프레스">H+EX</span>');
-  }
-  if (/(이마트\s*에브리데이|emart\s*everyday)/i.test(s)) {
-    badges.push('<span class="brand-ci brand-ci-ssm-eday" title="이마트에브리데이">E·Day</span>');
-  }
-  if (/(롯데\s*프레쉬|롯데\s*슈퍼|lotte\s*fresh|lotte\s*super)/i.test(s)) {
-    badges.push('<span class="brand-ci brand-ci-ssm-lotte" title="롯데프레쉬/롯데슈퍼">LOTTE</span>');
-  }
-  return badges.join("");
+  pushHit(/(세븐일레븐|코리아세븐|7-?11|7-?eleven)/i, '<span class="brand-ci brand-ci-711" title="세븐일레븐">7-11</span>');
+  pushHit(/(홈플러스\s*익스프레스|homeplus\s*express)/i, '<span class="brand-ci brand-ci-ssm-homeplus" title="홈플러스익스프레스">H+EX</span>');
+  pushHit(/(이마트\s*에브리데이|emart\s*everyday)/i, '<span class="brand-ci brand-ci-ssm-eday" title="이마트에브리데이">E·Day</span>');
+  pushHit(/(롯데\s*프레쉬|롯데\s*슈퍼|lotte\s*fresh|lotte\s*super)/i, '<span class="brand-ci brand-ci-ssm-lotte" title="롯데프레쉬/롯데슈퍼">LOTTE</span>');
+  hits.sort((a, b) => a.idx - b.idx);
+  return hits.map(h => h.html).join("");
 }
 
 function formatDateKR(dateStr) {
