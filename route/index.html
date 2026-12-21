@@ -574,7 +574,13 @@ function switchTab(t) {
 }
 function setStartPreset(p) {
   state.startPreset = p;
-  if (p === "gps" && navigator.geolocation) {
+  if (p === "custom") {
+    state.startPlace = null;
+    const el = document.getElementById("start-q");
+    if (el) { el.value = ""; setTimeout(() => el.focus(), 50); }
+    const dd = document.getElementById("dd-start");
+    if (dd) dd.classList.add("hidden");
+  } else if (p === "gps" && navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(pos => {
       state.startPlace = { name: "현재 위치", addr: `GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`, lat: pos.coords.latitude, lon: pos.coords.longitude };
       saveState(); renderAll();
@@ -584,7 +590,13 @@ function setStartPreset(p) {
 }
 function setEndPreset(p) {
   state.endPreset = p;
-  if (p === "gps" && navigator.geolocation) {
+  if (p === "custom") {
+    state.endPlace = null;
+    const el = document.getElementById("end-q");
+    if (el) { el.value = ""; setTimeout(() => el.focus(), 50); }
+    const dd = document.getElementById("dd-end");
+    if (dd) dd.classList.add("hidden");
+  } else if (p === "gps" && navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(pos => {
       state.endPlace = { name: "현재 위치", addr: `GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`, lat: pos.coords.latitude, lon: pos.coords.longitude };
       saveState(); renderAll();
