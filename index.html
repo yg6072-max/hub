@@ -2829,10 +2829,29 @@ function formatShortAddr(addr) {
 
 function getBuildingTypeHtml(n) {
   if (!n) return "";
-  if (n.type === "폐업") {
-    const isGunnae = (n.retailType === "구내 소매인") || /구내/i.test(`${n.storeName || ""} ${n.targetPlace || ""}`);
-    const rCls = isGunnae ? "btype-gunnae" : "btype-retail";
-    const rLabel = n.retailType || (isGunnae ? "구내 소매인" : "일반 소매인");
+  if (n.type === "폐업" || n.type === "지정취소" || n.type === "위치이전") {
+    const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
+    let rLabel = n.retailType || "";
+    let rCls = "btype-retail";
+    if (!rLabel) {
+      if (multi && multi.length > 1) {
+        const gunnaeCnt = multi.filter(m => /구내/i.test(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`)).length;
+        if (gunnaeCnt === multi.length) {
+          rLabel = "구내 소매인";
+          rCls = "btype-gunnae";
+        } else if (gunnaeCnt > 0) {
+          return `<div><span class="btype-tag btype-retail" style="margin-right:4px;">일반 소매인</span><span class="btype-tag btype-gunnae">구내 소매인</span></div>`;
+        } else {
+          rLabel = "일반 소매인";
+        }
+      } else {
+        const isGunnae = /구내/i.test(`${n.storeName || ""} ${n.targetPlace || ""}`);
+        rLabel = isGunnae ? "구내 소매인" : "일반 소매인";
+        rCls = isGunnae ? "btype-gunnae" : "btype-retail";
+      }
+    } else if (/구내/.test(rLabel)) {
+      rCls = "btype-gunnae";
+    }
     return `<div><span class="btype-tag ${rCls}" style="text-align:center;">${rLabel}</span></div>`;
   }
   if (n.type !== "신축" && !n.buildingType) return "";
