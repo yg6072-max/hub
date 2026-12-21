@@ -1894,20 +1894,28 @@
     filter: grayscale(0.92);
     opacity: 0.72 !important;
   }
-  .t15-day-card.is-past::after {
+  .t15-past-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  .t15-past-group::after {
     content: "지난 일정";
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) rotate(-12deg);
+    transform: translate(-50%, -50%) rotate(-10deg);
     font-family: inherit;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 0.24em;
+    font-size: clamp(26px, 4.5vw, 44px);
+    font-weight: 900;
+    letter-spacing: 0.28em;
     color: rgba(100, 116, 139, 0.20);
     pointer-events: none;
     white-space: nowrap;
-    z-index: 1;
+    z-index: 3;
   }
   .t15-day-card.is-past .t15-day-head {
     background: #E2E8F0 !important;
@@ -4638,7 +4646,7 @@ function renderTimeline15(list) {
        </div>`
     : "";
 
-  wrap.innerHTML = (focused ? focusBarHtml : todayBarHtml) + `<div class="timeline15-wrap ${focused ? 'has-focus' : ''}">` + days.map(day => {
+  const dayCards = days.map(day => {
     const dowColor = day.dow === 0 ? "#D92D20" : (day.dow === 6 ? "#1D4ED8" : "");
     const todayBadge = day.isToday
       ? `<span style="background:#0047A0;color:#FFFFFF;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:6px;">TODAY</span>`
@@ -4781,7 +4789,7 @@ function renderTimeline15(list) {
       ? `<span style="margin-left:18px;background:#FEF3C7;color:#92400E;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;">공고마감일</span>`
       : "";
 
-    return `
+    const cardHtml = `
       <div ${focusAnchor} class="t15-day-card ${day.isToday ? 'is-today' : ''} ${day.isPast ? 'is-past' : ''} ${day.items.length === 0 ? 'is-empty' : ''} ${cardStateCls} ${countdownCls}">
         ${countdownArrowHtml}
         <div class="t15-day-head" ${headClickAttr}>
@@ -4791,7 +4799,14 @@ function renderTimeline15(list) {
         ${rowsHtml}
       </div>
     `;
-  }).join("") + `</div>`;
+    return { isPast: day.isPast, html: cardHtml };
+  });
+
+  const pastHtml = dayCards.filter(c => c.isPast).map(c => c.html).join("");
+  const currentFutureHtml = dayCards.filter(c => !c.isPast).map(c => c.html).join("");
+  const bodyHtml = (pastHtml ? `<div class="t15-past-group">${pastHtml}</div>` : "") + currentFutureHtml;
+
+  wrap.innerHTML = (focused ? focusBarHtml : todayBarHtml) + `<div class="timeline15-wrap ${focused ? 'has-focus' : ''}">` + bodyHtml + `</div>`;
 }
 
 function setViewMode(mode) {
