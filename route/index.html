@@ -922,16 +922,6 @@ function autoFitAll() {
   const origin = getOrigin(), dest = getDest();
   if (!state.stops.length || !state.useTarget || !state.targetTime) return;
   state.manualOrder = false;
-  const ids = computeBestOrder(origin, dest, state.stops);
-  const t = calcTotals(ids, origin, dest);
-  let depM = toMin(state.useNow ? nowHHMM() : state.departTime);
-  let tgtM = toMin(state.targetTime);
-  if (tgtM <= depM) tgtM += 1440;
-  const remStops = state.stops.filter(s => !s.done);
-  const lunch = state.useLunch && ids.length >= 2 ? Number(state.lunchMin || 60) : 0;
-  const budget = Math.max(0, (tgtM - depM) - t.travel - lunch);
-  const base = Math.floor(budget / remStops.length), ex = budget % remStops.length;
-  remStops.forEach((s, i) => { s.stay = base + (i < ex ? 1 : 0); });
   saveState(); renderAll();
 }
 function moveStop(id, dir) {
@@ -1031,12 +1021,19 @@ function renderAll() {
       remS.forEach((s, i) => { aiStayMap[s.id] = base + (i < ex ? 1 : 0); });
     }
   }
-  state.stops.forEach(s => {
-    if (!state.manualOrder && aiStayMap[s.id] != null) s.stay = aiStayMap[s.id];
-    else s.stay = s.manualStay;
-  });
   const manT = calcTotals(manIds, origin, dest, true);
   const aiT = calcTotals(aiIds, origin, dest, !aiAutoSplit);
+  // Compute AI total stay explicitly from aiStayMap when auto-split is active
+  if (aiAutoSplit) {
+    const lunchOnly = state.useLunch && aiIds.length >= 2 ? Number(state.lunchMin || 60) : 0;
+    const aiStaySum = aiIds.reduce((acc, id) => {
+      const s = state.stops.find(x => x.id === id);
+      if (!s || !state.useStay) return acc;
+      return acc + Number(aiStayMap[id] != null ? aiStayMap[id] : (s.manualStay ?? s.stay ?? 0));
+    }, 0) + lunchOnly;
+    aiT.stay = aiStaySum;
+    aiT.total = aiT.travel + aiStaySum;
+  }
   const curT = state.manualOrder ? manT : aiT;
   const depM = toMin(state.departTime);
   const etaStr = fromMin(depM + curT.total);
@@ -1202,7 +1199,7 @@ function renderAll() {
       curMin += l.min;
       out.push(`<div class="tl-leg"><span>↓ <b>${l.km.toFixed(1)}km · ${l.min}분</b></span></div>`);
     }
-    const arr = curMin, st = state.useStay ? Number(s.stay || 0) : 0;
+    const arr = curMin, st = state.useStay ? Number((!state.manualOrder && aiStayMap[s.id] != null) ? aiStayMap[s.id] : (s.manualStay ?? s.stay ?? 0)) : 0;
     curMin += st;
     out.push(`<div class="tl-node ${s.pinned?'is-pin':''} ${s.done?'is-done':''}">
       <span class="tl-num">${i + 1}</span>
