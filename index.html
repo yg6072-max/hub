@@ -1859,7 +1859,7 @@
       <div class="search-row">
         <div class="search-box">
           <svg class="glyph"><use href="#glyph-search"></use></svg>
-          <input type="search" id="notice-search" class="search-input" placeholder="지역(예: 유성구, 청주, 하남), 주소, 상호, 공고명 검색">
+          <input type="search" id="notice-search" class="search-input" placeholder="지역(청주, 파주), 상호(GS25, CU), 주소, 공고번호 검색">
           <button type="button" class="clear-btn" id="notice-search-clear" aria-label="검색어 지우기">
             <svg class="glyph"><use href="#glyph-x"></use></svg>
           </button>
@@ -2792,7 +2792,8 @@ function renderFavQuickBars() {
 
 function renderNotices() {
   const q = state.noticeQuery.trim().toLowerCase();
-  let list = getScopedNotices().filter(n => {
+  const baseList = q ? INITIAL_NOTICES : getScopedNotices();
+  let list = baseList.filter(n => {
     if (state.type !== "all") {
       if (state.type === "폐업") {
         if (n.type !== "폐업" && n.type !== "위치이전") return false;
@@ -2805,7 +2806,10 @@ function renderNotices() {
     if (state.status === "done" && st.code !== "done") return false;
     if (state.status === "urgent" && st.code !== "urgent") return false;
     if (q) {
-      const hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.noticeNo} ${n.dept}`.toLowerCase();
+      const multiStr = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id])
+        ? MULTI_LOCATIONS[n.id].map(m => `${m.label||""} ${m.address||""}`).join(" ")
+        : "";
+      const hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.mapBaseAddress||""} ${n.noticeNo} ${n.dept} ${n.type} ${n.buildingType||""} ${n.aptName||""} ${n.resultNote||""} ${n.selectionMethod||""} ${multiStr}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
