@@ -1818,7 +1818,7 @@
         <div class="stat-value" id="stat-open">0</div>
       </button>
       <button class="stat-card" data-stat="폐업">
-        <div class="stat-label"><span>폐업(위치이전)</span></div>
+        <div class="stat-label"><span>폐업공고 (위치이전)</span></div>
         <div class="stat-value red" id="stat-close">0</div>
       </button>
       <button class="stat-card" data-stat="신축">
@@ -1845,7 +1845,7 @@
       <div class="chip-strip" id="filter-chips">
         <button class="chip active" data-scope="fav">즐겨찾기 전체</button>
         <button class="chip" data-scope="all">전국 전체</button>
-        <button class="chip" data-type="폐업">폐업(위치이전)</button>
+        <button class="chip" data-type="폐업">폐업공고 (위치이전)</button>
         <button class="chip" data-type="신축">신축공고</button>
         <button class="chip" data-type="지정취소">지정취소·처분 공고</button>
       </div>
@@ -2108,9 +2108,10 @@ const INITIAL_NOTICES = [
     applyStart: "2026-12-09",
     applyEnd: "2026-12-17",
     storeName: "지에스 25 운정신도시 (구 : 운정마트)",
-    targetPlace: "경기도 파주시 가람로 51번길 26-47 → 가람로 51번길 16-34",
+    targetPlace: "(기존) 경기도 파주시 가람로 51번길 26-47 → (이전) 가람로 51번길 16-34",
     mapBaseAddress: "경기도 파주시 가람로 51번길 16-34",
-    method: "사실조사 후 적합자 지정(다수 시 추첨) · 처리기간 12.18~12.29",
+    method: "사실조사 후 적합자 지정(다수 시 추첨)",
+    resultNote: "사실조사·결격조회 중 (12.18~12.29)",
     url: "https://paju.go.kr/user/board/BD_board.view.do?bbsCd=1022&q_ctgCd=4063&seq=20261209181103515"
   },
   {
@@ -2833,10 +2834,11 @@ function renderNotices() {
           <div class="info-val"><strong>${formatDateRangeKR(n.applyStart, n.applyEnd)}</strong></div>
           <div class="info-label">대상·위치</div>
           <div class="info-val addr-val">${addrActionHtml}</div>
-          <div class="info-label">선정·비고</div>
+          <div class="info-label">선정·결과</div>
           <div class="info-val" style="font-size:10.5px;line-height:1.45;">
             <span style="font-weight:600;color:var(--text);">${n.method || "-"}</span>
-            ${n.noticeNo ? `<span style="color:var(--quiet);margin-top:2px;">${n.noticeNo}</span>` : ""}
+            <span style="display:inline-block;margin-top:3px;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:${n.resultNote ? '#EFF6FF' : (st.code === 'done' ? '#F1F5F9' : '#ECFDF5')};color:${n.resultNote ? '#1D4ED8' : (st.code === 'done' ? '#475569' : '#047857')};">결과: ${n.resultNote || (st.code === 'done' ? '마감 · 지정결과 확인중' : '접수 진행중')}</span>
+            ${n.noticeNo ? `<span style="display:block;color:var(--quiet);margin-top:2px;">${n.noticeNo}</span>` : ""}
           </div>
           <div class="info-label">첨부파일</div>
           <div class="info-val">${PDF_DOCS[n.id]
