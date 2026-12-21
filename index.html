@@ -1812,6 +1812,7 @@
   .btype-complex { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
   .btype-multi { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
   .btype-solo { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+  .btype-gunnae { background: #FDF2F8; color: #BE185D; border: 1px solid #FBCFE8; }
   .region-item { align-items: flex-start !important; }
 </style>
 </head>
@@ -2826,7 +2827,14 @@ function formatShortAddr(addr) {
 }
 
 function getBuildingTypeHtml(n) {
-  if (!n || (n.type !== "신축" && !n.buildingType)) return "";
+  if (!n) return "";
+  if (n.type === "폐업") {
+    const isGunnae = (n.retailType === "구내 소매인") || /구내/i.test(`${n.storeName || ""} ${n.targetPlace || ""}`);
+    const rCls = isGunnae ? "btype-gunnae" : "btype-solo";
+    const rLabel = n.retailType || (isGunnae ? "구내 소매인" : "일반 소매인");
+    return `<div><span class="btype-tag ${rCls}" style="text-align:center;">${rLabel}</span></div>`;
+  }
+  if (n.type !== "신축" && !n.buildingType) return "";
   const bt = n.buildingType || "일반 상가";
   const clsMap = {
     "아파트": "btype-apt",
