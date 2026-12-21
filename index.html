@@ -445,6 +445,26 @@
     appearance: none;
     outline: none;
   }
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  body.is-searching .summary-split-row,
+  body.is-searching #filter-chips {
+    display: none !important;
+  }
+  body.is-searching .search-input {
+    border-color: var(--gov-blue);
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(0, 81, 179, 0.12);
+  }
+  mark.search-hl {
+    background: #FEF08A;
+    color: #0F172A;
+    padding: 0 2px;
+    border-radius: 3px;
+    font-weight: inherit;
+  }
   .search-input:focus {
     border-color: var(--gov-blue);
     box-shadow: 0 0 0 2px var(--gov-blue-soft);
@@ -4292,8 +4312,27 @@ function renderFavQuickBars() {
   }
 }
 
+function highlightMatch(text, query) {
+  const s = String(text || "");
+  const q = (query || "").trim();
+  if (!q) return s;
+  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return s.replace(new RegExp(`(${esc})`, "gi"), `<mark class="search-hl">$1</mark>`);
+}
+
+function clearNoticeSearch() {
+  const inp = document.getElementById("notice-search");
+  const clr = document.getElementById("notice-search-clear");
+  if (inp) inp.value = "";
+  state.noticeQuery = "";
+  if (clr) clr.classList.remove("show");
+  document.body.classList.remove("is-searching");
+  renderNotices();
+}
+
 function renderNotices() {
   const q = state.noticeQuery.trim().toLowerCase();
+  document.body.classList.toggle("is-searching", !!q);
   const baseList = q ? INITIAL_NOTICES : getScopedNotices();
   let list = baseList.filter(n => {
     if (state.type !== "all" && n.type !== state.type) {
@@ -4327,7 +4366,12 @@ function renderNotices() {
     return b.postDate.localeCompare(a.postDate);
   });
 
-  document.getElementById("list-count-text").textContent = `검색 결과 ${list.length}건`;
+  const countTextEl = document.getElementById("list-count-text");
+  if (q) {
+    countTextEl.innerHTML = `<span style="color:#0051B3;font-weight:700;">"${state.noticeQuery.trim()}"</span> 검색 결과 ${list.length}건 <button type="button" onclick="clearNoticeSearch()" style="margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#F8FAFC;color:#334155;font-size:10.5px;font-weight:700;cursor:pointer;">검색 초기화</button>`;
+  } else {
+    countTextEl.textContent = `검색 결과 ${list.length}건`;
+  }
 
   const wrap = document.getElementById("notice-list");
   if (!list.length) {
@@ -4357,9 +4401,10 @@ function renderNotices() {
     const baseAddr = n.mapBaseAddress || n.targetPlace || `${n.sido} ${n.sigungu}`;
     const naverMapUrl = `https://map.naver.com/p/search/${encodeURIComponent(baseAddr)}`;
     const multiList = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
+    const qText = (state.noticeQuery || "").trim();
     const addrDisplay = (multiList && multiList.length > 1)
       ? `<span style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;"><span style="font-weight:700;color:var(--gov-blue);">다수 주소 포함건 (총 ${multiList.length}개소)</span><span style="font-size:10px;color:var(--quiet);">눌러서 개별 주소·지도 선택</span></span>`
-      : `<span class="addr-text">${formatShortAddr(n.targetPlace)}</span>`;
+      : `<span class="addr-text">${highlightMatch(formatShortAddr(n.targetPlace), qText)}</span>`;
     const addrActionHtml = `<button type="button" class="table-addr-link" onclick="openMapWithNotice('${n.id}')">
            <svg class="glyph table-addr-pin" style="width:13px;height:13px"><use href="#glyph-map-pin"></use></svg>
            ${addrDisplay}
@@ -4378,14 +4423,14 @@ function renderNotices() {
           </button>
         </div>
 
-        <h3 class="notice-title">${n.title}</h3>
+        <h3 class="notice-title">${highlightMatch(n.title, qText)}</h3>
 
         <div class="info-table">
           <div class="info-label">상호</div>
-          <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName, n.type)}<span>${n.storeName || "공고 원문 참고"}</span></span></div>
+          <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName, n.type)}<span>${highlightMatch(n.storeName || "공고 원문 참고", qText)}</span></span></div>
           ${n.type === "신축" ? `<div class="info-label">신축 구분</div><div class="info-val">${getNewBuildHtml(n)}</div>` : `<div class="info-label">소매인 구분</div><div class="info-val">${getCategoryHtml(n)}</div>`}
           <div class="info-label">관할 지자체</div>
-          <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
+          <div class="info-val">${highlightMatch(`${n.sido} ${n.sigungu} (${n.dept})`, qText)}</div>
           <div class="info-label">신청기간</div>
           <div class="info-val">${formatDateRangeKR(n.applyStart, n.applyEnd)}</div>
           <div class="info-label">대상·위치</div>
@@ -5793,16 +5838,38 @@ document.querySelectorAll("#filter-chips .chip").forEach(c => {
 
 const noticeInput = document.getElementById("notice-search");
 const noticeClear = document.getElementById("notice-search-clear");
-noticeInput.addEventListener("input", () => {
-  state.noticeQuery = noticeInput.value;
+let noticeSearchTimer = null;
+noticeInput.addEventListener("input", (e) => {
   noticeClear.classList.toggle("show", !!noticeInput.value);
-  renderNotices();
+  if (e.isComposing) return;
+  clearTimeout(noticeSearchTimer);
+  noticeSearchTimer = setTimeout(() => {
+    state.noticeQuery = noticeInput.value;
+    renderNotices();
+  }, 160);
+});
+noticeInput.addEventListener("compositionend", () => {
+  clearTimeout(noticeSearchTimer);
+  noticeSearchTimer = setTimeout(() => {
+    state.noticeQuery = noticeInput.value;
+    renderNotices();
+  }, 120);
+});
+noticeInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    clearTimeout(noticeSearchTimer);
+    state.noticeQuery = noticeInput.value;
+    renderNotices();
+  } else if (e.key === "Escape") {
+    clearTimeout(noticeSearchTimer);
+    clearNoticeSearch();
+    noticeInput.blur();
+  }
 });
 noticeClear.addEventListener("click", () => {
-  noticeInput.value = "";
-  state.noticeQuery = "";
-  noticeClear.classList.remove("show");
-  renderNotices();
+  clearTimeout(noticeSearchTimer);
+  clearNoticeSearch();
+  noticeInput.focus();
 });
 
 const regionInput = document.getElementById("region-search");
