@@ -2258,7 +2258,7 @@
     border-color: #0047A0;
   }
   body.mode-pc.pc-panel-collapsed .container {
-    max-width: 1240px;
+    max-width: 1440px;
     grid-template-columns: minmax(0, 1fr);
   }
   body.mode-pc.pc-panel-collapsed .region-top-panel {
@@ -2331,44 +2331,107 @@
   .region-modal-head {
     display: none !important;
   }
-  .pc-region-dash-box {
+  body.mode-pc .summary-split-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 12px;
+  }
+  body.mode-pc .summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 0;
+  }
+  body.mode-pc .summary-grid .stat-card {
+    padding: 10px 12px;
+  }
+  .region-dash-card {
     display: none;
   }
-  body.mode-pc .pc-region-dash-box {
+  body.mode-pc .region-dash-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 13px 15px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  }
+  .region-dash-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .region-dash-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0D253F;
+  }
+  .region-dash-go-btn {
+    border: 1px solid rgba(0, 81, 179, 0.22);
+    background: #EFF6FF;
+    color: #0051B3;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .region-dash-go-btn:hover {
+    background: #DBEAFE;
+  }
+  .region-dash-sub {
+    font-size: 11.5px;
+    color: var(--quiet);
+    line-height: 1.4;
+    margin-bottom: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .region-dash-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    margin: 10px 0 12px;
   }
-  .pc-region-dash-item {
+  .region-dash-stat {
     background: #F8FAFC;
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 8px 10px;
+    padding: 7px 8px;
     text-align: center;
   }
-  .pc-region-dash-label {
+  .region-dash-stat-label {
     font-size: 10.5px;
     color: var(--quiet);
     font-weight: 600;
     margin-bottom: 2px;
   }
-  .pc-region-dash-val {
+  .region-dash-stat-val {
     font-size: 15px;
     font-weight: 800;
     color: #0D253F;
+  }
+  @media (max-width: 1180px) {
+    body.mode-pc .summary-split-row {
+      grid-template-columns: 1fr;
+    }
   }
   body.mode-pc #view-notices {
     grid-column: 1;
     grid-row: 1;
     min-width: 0;
   }
-  body.mode-pc .summary-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
-  }
   body.mode-pc .summary-grid .stat-card {
-    padding: 12px 10px;
+    padding: 10px 12px;
   }
   body.mode-pc .notice-list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2696,21 +2759,6 @@
 
     <div class="fav-quick-bar" id="fav-quick-bar" style="margin-top:0;padding-top:0;border-top:none;"></div>
 
-    <div class="pc-region-dash-box" aria-label="담당지역 대시보드 현황">
-      <div class="pc-region-dash-item">
-        <div class="pc-region-dash-label">담당지역 진행</div>
-        <div class="pc-region-dash-val" id="pc-dash-fav-open" style="color:#0051B3;">0건</div>
-      </div>
-      <div class="pc-region-dash-item">
-        <div class="pc-region-dash-label">오늘 마감</div>
-        <div class="pc-region-dash-val" id="pc-dash-fav-today" style="color:#D92D20;">0건</div>
-      </div>
-      <div class="pc-region-dash-item">
-        <div class="pc-region-dash-label">전국 진행</div>
-        <div class="pc-region-dash-val" id="pc-dash-all-open">0건</div>
-      </div>
-    </div>
-
     <div id="region-picker-drawer" class="region-picker-drawer hidden">
       <div class="region-modal-sheet">
         <div class="region-modal-head">
@@ -2752,31 +2800,60 @@
       <span class="dashboard-heading-sub" id="dashboard-scope-label">담당지역(Area) 기준</span>
     </div>
 
-    <div class="summary-grid" aria-label="공고 요약">
-      <button class="stat-card active" data-stat="all">
-        <div class="stat-label"><span>진행중인 전체 공고</span></div>
-        <div class="stat-value" id="stat-open">0</div>
-      </button>
-      <button class="stat-card" data-stat="폐업">
-        <div class="stat-label"><span>폐업공고</span></div>
-        <div class="stat-value red" id="stat-close">0</div>
-      </button>
-      <button class="stat-card" data-stat="신축">
-        <div class="stat-label"><span>신축공고</span></div>
-        <div class="stat-value green" id="stat-newbuild">0</div>
-      </button>
-      <button class="stat-card" data-stat="지정취소">
-        <div class="stat-label"><span>지정취소·처분 공고</span></div>
-        <div class="stat-value amber" id="stat-revoke">0</div>
-      </button>
-      <button class="stat-card" data-stat="위치이전">
-        <div class="stat-label"><span>위치이전</span></div>
-        <div class="stat-value purple" id="stat-move">0</div>
-      </button>
-      <button class="stat-card stat-done" data-stat="done">
-        <div class="stat-label"><span>마감 공고</span></div>
-        <div class="stat-value gray" id="stat-done">0</div>
-      </button>
+    <div class="summary-split-row">
+      <div class="summary-grid" aria-label="공고 요약">
+        <button class="stat-card active" data-stat="all">
+          <div class="stat-label"><span>진행중인 전체 공고</span></div>
+          <div class="stat-value" id="stat-open">0</div>
+        </button>
+        <button class="stat-card" data-stat="폐업">
+          <div class="stat-label"><span>폐업공고</span></div>
+          <div class="stat-value red" id="stat-close">0</div>
+        </button>
+        <button class="stat-card" data-stat="신축">
+          <div class="stat-label"><span>신축공고</span></div>
+          <div class="stat-value green" id="stat-newbuild">0</div>
+        </button>
+        <button class="stat-card" data-stat="지정취소">
+          <div class="stat-label"><span>지정취소·처분 공고</span></div>
+          <div class="stat-value amber" id="stat-revoke">0</div>
+        </button>
+        <button class="stat-card" data-stat="위치이전">
+          <div class="stat-label"><span>위치이전</span></div>
+          <div class="stat-value purple" id="stat-move">0</div>
+        </button>
+        <button class="stat-card stat-done" data-stat="done">
+          <div class="stat-label"><span>마감 공고</span></div>
+          <div class="stat-value gray" id="stat-done">0</div>
+        </button>
+      </div>
+
+      <div class="region-dash-card" aria-label="담당지역 대시보드 현황">
+        <div>
+          <div class="region-dash-head">
+            <div class="region-dash-title">
+              <svg class="glyph" style="width:14px;height:14px;color:var(--star);fill:var(--star)"><use href="#glyph-star"></use></svg>
+              <span>담당지역(Area) 현황 (<span id="pc-dash-fav-count">0</span>곳)</span>
+            </div>
+            <button type="button" class="region-dash-go-btn" onclick="openPcRegionPanelFromDash()">지역 설정 ❯</button>
+          </div>
+          <div class="region-dash-sub" id="pc-dash-fav-names">등록된 담당지역(Area)이 없습니다.</div>
+        </div>
+        <div class="region-dash-stats">
+          <div class="region-dash-stat">
+            <div class="region-dash-stat-label">담당지역 진행</div>
+            <div class="region-dash-stat-val" id="pc-dash-fav-open" style="color:#0051B3;">0건</div>
+          </div>
+          <div class="region-dash-stat">
+            <div class="region-dash-stat-label">오늘 마감</div>
+            <div class="region-dash-stat-val" id="pc-dash-fav-today" style="color:#D92D20;">0건</div>
+          </div>
+          <div class="region-dash-stat">
+            <div class="region-dash-stat-label">전국 진행</div>
+            <div class="region-dash-stat-val" id="pc-dash-all-open">0건</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="panel">
@@ -3932,6 +4009,8 @@ function renderAll() {
   const pcDashFavOpen = document.getElementById("pc-dash-fav-open");
   const pcDashFavToday = document.getElementById("pc-dash-fav-today");
   const pcDashAllOpen = document.getElementById("pc-dash-all-open");
+  const pcDashFavCount = document.getElementById("pc-dash-fav-count");
+  const pcDashFavNames = document.getElementById("pc-dash-fav-names");
   if (pcDashFavOpen && pcDashFavToday && pcDashAllOpen) {
     const allOpen = INITIAL_NOTICES.filter(n => getNoticeStatus(n).code !== "done");
     const favOpen = allOpen.filter(n => isFavNotice(n));
@@ -3939,7 +4018,21 @@ function renderAll() {
     pcDashFavOpen.textContent = `${favOpen.length}건`;
     pcDashFavToday.textContent = `${favToday.length}건`;
     pcDashAllOpen.textContent = `${allOpen.length}건`;
+    if (pcDashFavCount) pcDashFavCount.textContent = favRegions.length;
+    if (pcDashFavNames) {
+      pcDashFavNames.textContent = favRegions.length > 0
+        ? formatSelectedRegionNames(favRegions)
+        : "등록된 담당지역이 없습니다. 오른쪽 '지역 설정'을 눌러 추가하세요.";
+    }
   }
+}
+
+function openPcRegionPanelFromDash() {
+  if (document.body.classList.contains("pc-panel-collapsed") && typeof togglePcRegionPanel === "function") {
+    togglePcRegionPanel();
+  }
+  const panel = document.querySelector(".region-top-panel");
+  if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function renderSummary() {
