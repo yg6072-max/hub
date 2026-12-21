@@ -380,6 +380,14 @@
         <input type="text" id="cfg-home" placeholder="검색 후 선택하면 자동 저장" oninput="debouncedSearch('home')">
         <div id="dd-home" class="place-dd hidden"></div>
       </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+        <div class="sec-title" style="margin-bottom:6px;"><span>데이터 이동 (Safari ↔ 홈 화면 앱)</span></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn sm" style="flex:1;" onclick="exportTripData()">일정 복사</button>
+          <button type="button" class="btn sm primary" style="flex:1;" onclick="importTripData()">일정 붙여넣기</button>
+        </div>
+        <div id="backup-msg" style="font-size:10.5px;color:var(--quiet);margin-top:4px;"></div>
+      </div>
     </section>
   </div>
 </div>
@@ -609,6 +617,33 @@ function switchTab(t) {
     document.getElementById("tab-" + k).classList.toggle("hidden", k !== t);
     document.getElementById("bnav-" + k).classList.toggle("active", k === t);
   });
+}
+function exportTripData() {
+  const txt = JSON.stringify(state);
+  const msg = document.getElementById("backup-msg");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      if (msg) msg.textContent = "복사 완료! 홈 화면 앱 설정에서 '일정 붙여넣기' 누르세요.";
+    }).catch(() => prompt("아래 텍스트를 전체 복사하세요:", txt));
+  } else {
+    prompt("아래 텍스트를 전체 복사하세요:", txt);
+  }
+}
+function importTripData() {
+  const msg = document.getElementById("backup-msg");
+  const raw = prompt("복사한 일정 데이터를 붙여 넣어 주세요:");
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw.trim());
+    if (parsed && typeof parsed === "object") {
+      state = parsed;
+      saveState();
+      renderAll();
+      if (msg) msg.textContent = "불러오기 완료! 모든 주소와 방문지가 복원됐습니다.";
+    }
+  } catch (e) {
+    if (msg) msg.textContent = "형식이 맞지 않습니다. 다시 복사해 주세요.";
+  }
 }
 function setStartPreset(p) {
   state.startPreset = p;
