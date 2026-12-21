@@ -2697,12 +2697,7 @@ function daysDiff(dateStr) {
 function getNoticeStatus(n) {
   const diff = daysDiff(n.applyEnd);
   const startDiff = daysDiff(n.applyStart);
-  if (diff < 0) {
-    if (n.processEnd && daysDiff(n.processEnd) >= 0) {
-      return { code: "open", isProcessing: true, label: `처리중 (~${formatDateKR(n.processEnd)})`, diff };
-    }
-    return { code: "done", label: "마감", diff };
-  }
+  if (diff < 0) return { code: "done", label: "마감", diff };
   if (startDiff > 0) return { code: "upcoming", label: `접수예정 (${formatDateKR(n.applyStart)})`, diff };
   if (diff === 0) return { code: "urgent", isToday: true, label: "오늘 마감", diff };
   if (diff <= 3) return { code: "urgent", label: `접수중 D-${diff}`, diff };
