@@ -2855,7 +2855,8 @@ function getRetailTypeText(n) {
       const r = (r0 === "지자체 문의 필요" && docHasGeneralLaw) ? "일반소매인" : r0;
       if ((r === "일반소매인" || r === "구내소매인") && !order.includes(r)) order.push(r);
     });
-    if (order.length > 0) return order.join("/");
+    if (order.length === 1) return `${order[0]}(모두)`;
+    if (order.length > 1) return order.join("/");
     return "지자체 문의 필요";
   }
   return classifyRetailSingle(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""} ${docTxt}`);
@@ -2925,8 +2926,8 @@ function getCategoryHtml(n) {
   if (!n) return "-";
   const rt = getRetailTypeText(n) || "지자체 문의 필요";
   const inner = rt.split("/").map(part => {
-    if (part === "구내소매인") return `<span class="btype-tag btype-gunnae" style="white-space:nowrap;">구내소매인</span>`;
-    if (part === "일반소매인") return `<span class="btype-tag btype-solo" style="white-space:nowrap;">일반소매인</span>`;
+    if (part.startsWith("구내소매인")) return `<span class="btype-tag btype-gunnae" style="white-space:nowrap;">${part}</span>`;
+    if (part.startsWith("일반소매인")) return `<span class="btype-tag btype-solo" style="white-space:nowrap;">${part}</span>`;
     if (part === "지자체 문의 필요") return `<span style="color:#64748B;white-space:nowrap;">지자체 문의 필요</span>`;
     return `<span style="white-space:nowrap;">${part}</span>`;
   }).join(`<span style="color:#94A3B8;margin:0 3px;">/</span>`);
