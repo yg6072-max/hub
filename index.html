@@ -4643,14 +4643,16 @@ function renderTimeline15(list) {
     const isDayExpanded = !!(state.expandedT15Dates && state.expandedT15Dates[day.dateStr]);
     const allSamePeriod = day.items.length > 1 && day.items.every(x => x.applyStart === day.items[0].applyStart && x.applyEnd === day.items[0].applyEnd);
     const canToggleDay = !!(day.items.length > 0 && (!focused || day.dateStr !== focused.applyEnd));
-    const countLabel = (day.items.length > 1 && allSamePeriod)
-      ? `마감 ${day.items.length}건 · 기간동일`
-      : `마감 ${day.items.length}건 ${canToggleDay ? (isDayExpanded ? '▴' : '▾') : ''}`;
-    const countText = day.items.length
-      ? (canToggleDay
-          ? `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${countLabel}</button>`
-          : `<span class="t15-day-meta has-items">${countLabel}</span>`)
-      : `<span class="t15-day-meta">마감 없음</span>`;
+    let countText = "";
+    if (day.items.length > 1 && allSamePeriod) {
+      countText = canToggleDay
+        ? `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">동일</button>`
+        : `<span class="t15-day-meta has-items" style="background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">동일</span>`;
+    } else if (day.items.length > 1 && canToggleDay) {
+      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${isDayExpanded ? '접기 ▴' : '펼치기 ▾'}</button>`;
+    } else if (focused && day.items.length === 1 && canToggleDay) {
+      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${isDayExpanded ? '▴' : '▾'}</button>`;
+    }
 
     const visibleItems = focused ? ((day.dateStr === focused.applyEnd || isDayExpanded) ? day.items : []) : day.items;
     const rowsHtml = visibleItems.length
