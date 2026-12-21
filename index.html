@@ -1784,10 +1784,10 @@
     <div class="region-top-head">
       <h2 class="region-top-title">
         <svg class="glyph" style="width:16px;height:16px;color:var(--star);fill:var(--star)"><use href="#glyph-star"></use></svg>
-        <span>담당지역(에어리어) · 즐겨찾기 (<span id="fav-count-badge">0</span>)</span>
+        <span>담당지역(Area) (<span id="fav-count-badge">0</span>)</span>
       </h2>
       <button type="button" id="region-drawer-btn" class="region-toggle-btn" onclick="toggleRegionDrawer()">
-        <span>+ 담당지역(에어리어) 추가</span>
+        <span>+ 담당지역(Area) 추가</span>
       </button>
     </div>
 
@@ -1796,7 +1796,7 @@
     <div id="region-picker-drawer" class="region-picker-drawer hidden">
       <div style="margin-bottom:10px;">
         <div class="region-section-title" style="font-size:13.5px;">
-          <span>내 즐겨찾기 관리 (눌러서 해제)</span>
+          <span>담당지역(Area) 관리 (눌러서 해제)</span>
           <span style="font-size:11.5px;font-weight:500;color:var(--quiet)">평일 09:00 / 18:00 (하루 2회) 우선 확인</span>
         </div>
         <div class="fav-quick-bar" id="my-fav-manage-bar" style="margin-top:0;padding-top:0;border-top:none;"></div>
@@ -1825,7 +1825,7 @@
   <section id="view-notices" aria-label="공고 대시보드">
     <div class="dashboard-heading">
       <span>공고 대시보드</span>
-      <span class="dashboard-heading-sub" id="dashboard-scope-label">내 즐겨찾기 기준</span>
+      <span class="dashboard-heading-sub" id="dashboard-scope-label">담당지역(Area) 기준</span>
     </div>
 
     <div class="summary-grid" aria-label="공고 요약">
@@ -1867,7 +1867,7 @@
       </div>
 
       <div class="chip-strip" id="filter-chips">
-        <button class="chip active" data-scope="fav">즐겨찾기 전체</button>
+        <button class="chip active" data-scope="fav">담당지역(Area) 전체</button>
         <button class="chip" data-scope="all">전국 전체</button>
         <button class="chip" data-type="폐업">폐업공고</button>
         <button class="chip" data-type="신축">신축공고</button>
@@ -1957,7 +1957,7 @@
       <div id="sido-zoom-title" class="modal-title" style="margin:0;">시·도 상세 지도</div>
       <button type="button" onclick="closeSidoZoomModal()" style="border:1px solid var(--line);background:#F8FAFC;color:var(--text);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">닫기</button>
     </div>
-    <div style="font-size:11.5px;color:var(--quiet);margin-bottom:10px;">지도 위 시·군·구를 누르면 바로 ★ 즐겨찾기에 등록/해제됩니다.</div>
+    <div style="font-size:11.5px;color:var(--quiet);margin-bottom:10px;">지도 위 시·군·구를 누르면 바로 ★ 담당지역(Area)에 등록/해제됩니다.</div>
     <div id="sido-zoom-body"></div>
   </div>
 </div>
@@ -2729,7 +2729,7 @@ function renderAll() {
       ? `${state.selectedFavRegions[0]} 조회중`
       : `${state.selectedFavRegions[0]} 외 ${state.selectedFavRegions.length - 1}곳 조회중`;
   } else if (state.scope === "fav") {
-    scopeLabel.textContent = `즐겨찾기 ${favRegions.length}곳 조회중`;
+    scopeLabel.textContent = `담당지역(Area) ${favRegions.length}곳 조회중`;
   } else {
     scopeLabel.textContent = `전국 전체 조회중`;
   }
@@ -2773,17 +2773,17 @@ function renderSummary() {
 function renderFavQuickBars() {
   const bar = document.getElementById("fav-quick-bar");
   if (!favRegions.length) {
-    bar.innerHTML = `<span class="fav-quick-label">즐겨찾기 없음</span><button class="fav-chip" onclick="toggleRegionDrawer(true)">+ 지역 추가하기</button>`;
+    bar.innerHTML = `<span class="fav-quick-label">담당지역(Area) 없음</span><button class="fav-chip" onclick="toggleRegionDrawer(true)">+ 담당지역(Area) 추가</button>`;
   } else {
     const isFavAll = (state.scope === "fav" && state.selectedFavRegions.length === 0);
     bar.innerHTML =
-      `<button class="fav-chip ${isFavAll?'active':''}" onclick="selectFavRegion('')">즐겨찾기 전체</button>` +
+      `<button class="fav-chip ${isFavAll?'active':''}" onclick="selectFavRegion('')">담당지역(Area) 전체</button>` +
       favRegions.map(r => `<button class="fav-chip ${state.selectedFavRegions.includes(r)?'active':''}" onclick="selectFavRegion('${r}')">${r.replace('세종 세종특별자치시','세종시')}</button>`).join("");
   }
 
   const manageBar = document.getElementById("my-fav-manage-bar");
   if (!favRegions.length) {
-    manageBar.innerHTML = `<span style="font-size:13px;color:var(--quiet)">아래 검색에서 별표 버튼을 눌러 즐겨찾기 지역을 추가해 주세요.</span>`;
+    manageBar.innerHTML = `<span style="font-size:13px;color:var(--quiet)">아래 지도나 검색에서 시·군·구를 눌러 담당지역(Area)을 추가해 주세요.</span>`;
   } else {
     manageBar.innerHTML = favRegions.map(r =>
       `<button class="fav-chip active" onclick="toggleFav('${r}')">${r} <svg class="glyph" style="width:13px;height:13px"><use href="#glyph-x"></use></svg></button>`
@@ -2831,7 +2831,7 @@ function renderNotices() {
   const wrap = document.getElementById("notice-list");
   if (!list.length) {
     const emptyMsg = (state.scope === "fav" && favRegions.length === 0)
-      ? `등록된 담당지역(에어리어)이 없습니다.<br>위 <b>+ 담당지역(에어리어) 추가</b>에서 지역을 추가하거나 <b>전국 전체</b>를 눌러 보세요.`
+      ? `등록된 담당지역(Area)이 없습니다.<br>위 <b>+ 담당지역(Area) 추가</b>에서 지역을 추가하거나 <b>전국 전체</b>를 눌러 보세요.`
       : `조건에 맞는 담배소매인 공고가 없습니다.<br>검색어나 필터를 초기화해 보세요.`;
     wrap.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
     renderGantt(list);
@@ -2871,9 +2871,9 @@ function renderNotices() {
             <span class="badge ${typeClass}">${typeLabel}</span>
             <span class="badge ${stClass}">${st.label}</span>
           </div>
-          <button type="button" onclick="toggleFav('${n.sido} ${n.sigungu}')" aria-label="즐겨찾기 토글" style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid ${fav ? '#F59E0B' : 'var(--line)'};background:${fav ? '#FFFBEB' : '#F8FAFC'};color:${fav ? '#B45309' : 'var(--quiet)'};font-size:10.5px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;">
+          <button type="button" onclick="toggleFav('${n.sido} ${n.sigungu}')" aria-label="담당지역 토글" style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid ${fav ? '#F59E0B' : 'var(--line)'};background:${fav ? '#FFFBEB' : '#F8FAFC'};color:${fav ? '#B45309' : 'var(--quiet)'};font-size:10.5px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;">
             <svg class="glyph" style="width:12px;height:12px;color:${fav ? 'var(--star)' : 'var(--quiet)'};fill:${fav ? 'var(--star)' : 'none'}"><use href="#glyph-star"></use></svg>
-            <span>${fav ? '즐겨찾기 해제' : '즐겨찾기'}</span>
+            <span>${fav ? '담당지역 해제' : '담당지역 추가'}</span>
           </button>
         </div>
 
@@ -3302,7 +3302,7 @@ function renderKoreaMap() {
       </div>
       <div class="korea-map-legend">
         <span><i class="korea-legend-dot" style="background:#0047A0"></i>선택</span>
-        <span><i class="korea-legend-dot" style="background:#F59E0B;border-radius:50%"></i>즐겨찾기 위치</span>
+        <span><i class="korea-legend-dot" style="background:#F59E0B;border-radius:50%"></i>담당지역(Area)</span>
         <span><i class="korea-legend-dot" style="background:#2563EB;border-radius:50%"></i>공고 위치</span>
       </div>
     </div>
@@ -3818,7 +3818,7 @@ function renderSidoZoomModal() {
     const cityOpenTotal = guList.reduce((sum, r) => sum + (openByRegion[r.id] || 0), 0);
     const guLegendHtml = `
       <div style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:8px;padding:6px 10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:8px;font-size:10.5px;font-weight:700;color:#334155;">
-        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#FEF3C7;border:1px solid #D97706;"></span>★ 즐겨찾기</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#FEF3C7;border:1px solid #D97706;"></span>★ 담당지역</span>
         <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#DBEAFE;border:1px solid #2563EB;"></span>진행 공고(${cityOpenTotal}건)</span>
         <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#F1F5F9;border:1px solid #94A3B8;"></span>공고 없음</span>
       </div>
@@ -3933,7 +3933,7 @@ function renderSidoZoomModal() {
   const sidoOpenTotal = dirs.reduce((sum, d) => sum + d.noticeCount, 0);
   const legendHtml = `
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:6px 10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:8px;font-size:10.5px;font-weight:700;color:#334155;">
-      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:9px;height:9px;background:#F59E0B;border:1px solid #B45309;transform:rotate(45deg);"></span>즐겨찾기</span>
+      <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:9px;height:9px;background:#F59E0B;border:1px solid #B45309;transform:rotate(45deg);"></span>담당지역</span>
       <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#2563EB;border:1px solid #1D4ED8;"></span>진행 공고(${sidoOpenTotal}건)</span>
       <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#7C3AED;border:1px solid #5B21B6;"></span>시(하위 구)</span>
       <span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFFFFF;border:1px solid #64748B;"></span>공고 없음</span>
@@ -4002,7 +4002,7 @@ function toggleRegionDrawer(forceOpen) {
   const btn = document.getElementById("region-drawer-btn");
   drawer.classList.toggle("hidden", !regionDrawerOpen);
   btn.classList.toggle("open", regionDrawerOpen);
-  btn.innerHTML = regionDrawerOpen ? "<span>닫기 ▲</span>" : "<span>+ 담당지역(에어리어) 추가</span>";
+  btn.innerHTML = regionDrawerOpen ? "<span>닫기 ▲</span>" : "<span>+ 담당지역(Area) 추가</span>";
 }
 
 document.querySelectorAll(".stat-card").forEach(btn => {
