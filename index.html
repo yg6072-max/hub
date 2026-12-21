@@ -1668,6 +1668,32 @@
     text-decoration: none;
     white-space: nowrap;
   }
+  .brand-ci-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .brand-ci {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .brand-ci-cu { background: #672D91; color: #A6CE39; border: 1px solid #532078; }
+  .brand-ci-emart24 { background: #FFB81C; color: #2D2926; border: 1px solid #E5A100; }
+  .brand-ci-gs25 { background: #007CFF; color: #FFFFFF; border: 1px solid #0066D6; }
+  .brand-ci-711 { background: #FFFFFF; color: #008061; border: 1px solid #CBD5E1; position: relative; overflow: hidden; padding: 0 6px; }
+  .brand-ci-711::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2.5px; background: #F47920; }
+  .brand-ci-711::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 2.5px; background: #EE2524; }
 </style>
 </head>
 <body>
@@ -2466,6 +2492,26 @@ function formatShortAddr(addr) {
     .replace(/\s+\(/g, "<br>(");
 }
 
+function getBrandCiHtml(storeText) {
+  const s = String(storeText || "");
+  if (!s) return "";
+  const badges = [];
+  if (/(씨유|\bcu\b|cu[가-힣\s])/i.test(s)) {
+    badges.push('<span class="brand-ci brand-ci-cu" title="CU">CU</span>');
+  }
+  if (/(이마트\s*24|emart\s*24)/i.test(s)) {
+    badges.push('<span class="brand-ci brand-ci-emart24" title="이마트24">emart24</span>');
+  }
+  const hasGsSuper = /(gs\s*슈퍼|gs\s*더프레시|gs\s*super|the\s*fresh|지에스\s*슈퍼)/i.test(s);
+  if (!hasGsSuper && /(gs\s*25|지에스\s*\(?gs\)?\s*25|지에스\s*25)/i.test(s)) {
+    badges.push('<span class="brand-ci brand-ci-gs25" title="GS25">GS25</span>');
+  }
+  if (/(세븐일레븐|코리아세븐|7-?11|7-?eleven)/i.test(s)) {
+    badges.push('<span class="brand-ci brand-ci-711" title="세븐일레븐">7-ELEVEN</span>');
+  }
+  return badges.join("");
+}
+
 function formatDateKR(dateStr) {
   if (!dateStr || dateStr.length < 10) return dateStr || "";
   const d = new Date(dateStr + "T00:00:00+09:00");
@@ -2640,7 +2686,7 @@ function renderNotices() {
 
         <div class="info-table">
           <div class="info-label">상호</div>
-          <div class="info-val"><strong>${n.storeName || "공고 원문 참고"}</strong></div>
+          <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName)}<strong>${n.storeName || "공고 원문 참고"}</strong></span></div>
           <div class="info-label">관할 지자체</div>
           <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
           <div class="info-label">신청기간</div>
