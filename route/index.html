@@ -326,6 +326,7 @@
         <div style="display:flex;gap:4px;flex-wrap:wrap;">
           <button type="button" id="btn-stay" class="btn sm primary" onclick="toggleStay()">체류 ON</button>
           <button type="button" id="btn-lunch" class="btn sm" onclick="toggleLunch()">점심 OFF</button>
+          <button type="button" id="btn-gps-watch" class="btn sm" onclick="toggleGpsWatch()">도착 감지 꺼짐</button>
           <button type="button" class="btn sm danger" onclick="clearStops()">비우기</button>
         </div>
       </div>
@@ -334,6 +335,7 @@
         <button type="button" id="strat-man" onclick="setStrategy(true)"><div>직접 입력</div><div id="strat-man-sub" style="font-size:10px;color:var(--quiet);"></div></button>
         <button type="button" id="strat-ai" class="active" onclick="setStrategy(false)"><div>AI 자동 맞춤</div><div id="strat-ai-sub" style="font-size:10px;color:var(--key);"></div></button>
       </div>
+      <div id="ai-compare-banner" class="hidden" style="margin-top:8px;padding:9px 11px;border-radius:11px;background:var(--key-soft);border:1px solid var(--key);font-size:11.5px;line-height:1.45;"></div>
 
       <div id="stop-list" class="tl-list" style="margin-top:8px;"></div>
     </section>
@@ -551,6 +553,32 @@ function setMode(m) { state.mode = m; saveState(); renderAll(); }
 function setToll(t) { state.toll = t; saveState(); renderAll(); }
 function setNavi(n) { state.naviApp = n; saveState(); renderAll(); }
 function toggleStay() { state.useStay = !state.useStay; saveState(); renderAll(); }
+let gpsWatchId = null;
+function toggleGpsWatch() {
+  const btn = document.getElementById("btn-gps-watch");
+  if (gpsWatchId != null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    if (btn) { btn.textContent = "도착 감지 꺼짐"; btn.classList.remove("primary"); }
+    return;
+  }
+  if (!navigator.geolocation) return;
+  if (btn) { btn.textContent = "도착 감지 중"; btn.classList.add("primary"); }
+  gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    const me = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    state.myCoord = me;
+    let changed = false;
+    state.stops.forEach(s => {
+      if (!s.done && haversineKm(me, s) <= 0.15) {
+        s.done = true; changed = true;
+      }
+    });
+    if (changed) { saveState(); renderAll(); }
+  }, () => {
+    if (btn) { btn.textContent = "도착 감지 꺼짐"; btn.classList.remove("primary"); }
+    gpsWatchId = null;
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+}
 function toggleLunch() { state.useLunch = !state.useLunch; saveState(); renderAll(); }
 function setLunchMin(m) { state.lunchMin = m; state.useLunch = true; saveState(); renderAll(); }
 function moveLunch(dir, maxI) {
@@ -1014,11 +1042,27 @@ function renderAll() {
     tgtAlert.classList.add("hidden");
   }
   document.getElementById("strat-man-sub").innerHTML = state.stops.length
-    ? `${fromMin(depM + manT.total)} (${fmtDur(manT.total)})${manOver > 0 ? `<div style="color:var(--red);font-weight:800;font-size:9.5px;margin-top:1px;">목표대비 ${fmtDur(manOver)} 초과</div>` : ""}`
+    ? `${fromMin(depM + manT.total)} (${fmtDur(manT.total)})${manOver > 0 ? `<div style="display:inline-block;margin-top:3px;padding:2px 7px;border-radius:999px;background:var(--red-soft);color:var(--red);font-weight:800;font-size:10px;">목표대비 ${fmtDur(manOver)} 초과</div>` : ""}`
     : "";
   document.getElementById("strat-ai-sub").innerHTML = state.stops.length
-    ? `${fromMin(depM + aiT.total)} (${fmtDur(aiT.total)})${aiOver > 0 ? `<div style="color:var(--red);font-weight:800;font-size:9.5px;margin-top:1px;">목표대비 ${fmtDur(aiOver)} 초과</div>` : ""}`
+    ? `${fromMin(depM + aiT.total)} (${fmtDur(aiT.total)})${aiOver > 0 ? `<div style="display:inline-block;margin-top:3px;padding:2px 7px;border-radius:999px;background:var(--red-soft);color:var(--red);font-weight:800;font-size:10px;">목표대비 ${fmtDur(aiOver)} 초과</div>` : ""}`
     : "";
+  const aiCmp = document.getElementById("ai-compare-banner");
+  if (aiCmp && state.stops.length >= 2) {
+    const orderChanged = manIds.some((id, idx) => aiIds[idx] !== id);
+    const shortN = id => { const s = state.stops.find(x => x.id === id); return s ? s.name : ""; };
+    const beforeTxt = manIds.map((id, idx) => `${idx+1}.${shortN(id)}`).join(" → ");
+    const afterTxt = aiIds.map((id, idx) => `${idx+1}.${shortN(id)}`).join(" → ");
+    if (orderChanged || manT.total > aiT.total) {
+      const savedMin = Math.max(0, manT.total - aiT.total);
+      aiCmp.innerHTML = `<div style="font-weight:800;color:var(--key);margin-bottom:3px;">직접 입력 동선보다 AI 맞춤 동선이 유리합니다${savedMin ? ` (${fmtDur(savedMin)} 단축)` : " (최적 순서 적용됨)"}</div><div style="color:var(--quiet);font-size:11px;">이전: ${esc(beforeTxt)}</div><div style="color:var(--key);font-weight:700;font-size:11px;margin-top:2px;">변경: ${esc(afterTxt)}</div>`;
+      aiCmp.classList.remove("hidden");
+    } else {
+      aiCmp.classList.add("hidden");
+    }
+  } else if (aiCmp) {
+    aiCmp.classList.add("hidden");
+  }
   document.getElementById("m-dist").textContent = `${curT.km.toFixed(1)} km`;
   document.getElementById("m-travel").textContent = fmtDur(curT.travel);
   document.getElementById("m-stay").textContent = fmtDur(curT.stay);
@@ -1108,7 +1152,7 @@ function renderAll() {
     out.push(`<div class="tl-node ${s.pinned?'is-pin':''} ${s.done?'is-done':''}">
       <span class="tl-num">${i + 1}</span>
       <div class="tl-body">
-        <div class="tl-top"><span class="tl-title">${s.pinned ? '<span style="font-size:10px;padding:1px 5px;border-radius:5px;background:var(--key);color:#fff;margin-right:4px;vertical-align:1px;">고정</span>' : ''}${esc(s.name)}</span><span class="tl-time">${fromMin(arr)}</span></div>
+        <div class="tl-top"><span class="tl-title">${esc(s.name)}${s.pinned ? '<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:var(--key);color:#fff;margin-left:5px;vertical-align:1px;">우선</span>' : ''}</span><span class="tl-time">${fromMin(arr)}${st > 0 ? ` ~ ${fromMin(arr + st)} 출발` : ' 도착'}</span></div>
         <div class="tl-sub">${esc(s.addr)}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:6px;">
           ${state.useStay ? (aiLockStay && !s.done ? `<span style="font-size:11px;font-weight:700;color:var(--faint);">체류 <span style="display:inline-block;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--quiet);font-weight:800;">${st}분</span> (${aiAutoSplit ? '자동' : '잠금'})</span>` : `<label style="font-size:11px;font-weight:700;color:var(--quiet);">체류 <input type="number" value="${st}" min="0" max="240" onchange="updateStay('${s.id}', this.value)" style="width:52px;min-height:28px;padding:0 4px;display:inline-block;text-align:center;font-size:14px;">분</label>`) : `<span style="font-size:11px;color:var(--quiet);">체류 미포함</span>`}
