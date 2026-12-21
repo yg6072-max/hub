@@ -4632,17 +4632,14 @@ function renderTimeline15(list) {
     const leftTodayBadge = day.isToday ? todayBadge : "";
     const rightTodayBadge = "";
 
-    const isDayCollapsed = !!(state.collapsedT15Dates && state.collapsedT15Dates[day.dateStr]);
     const allSamePeriod = day.items.length > 1 && day.items.every(x => x.applyStart === day.items[0].applyStart && x.applyEnd === day.items[0].applyEnd);
-    const canToggleDay = !!(!focused && day.items.length > 0);
+    const canToggleDay = !!(!focused && day.items.length > 1 && allSamePeriod);
     let countText = "";
     if (!focused && day.items.length > 1 && allSamePeriod) {
       countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">동일</button>`;
-    } else if (!focused && day.items.length > 1 && canToggleDay) {
-      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${isDayCollapsed ? '펼치기 ▾' : '접기 ▴'}</button>`;
     }
 
-    const visibleItems = focused ? (day.dateStr === focused.applyEnd ? [focused] : []) : (isDayCollapsed ? [] : day.items);
+    const visibleItems = focused ? (day.dateStr === focused.applyEnd ? [focused] : []) : day.items;
     const rowsHtml = visibleItems.length
       ? `<div class="t15-rows">` + visibleItems.map(n => {
           const typeLbl = n.type === "폐업" ? "폐업" : (n.type === "신축" ? "신축" : (n.type === "위치이전" ? "위치이전" : "지정취소"));
