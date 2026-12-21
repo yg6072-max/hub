@@ -4538,8 +4538,8 @@ function handleT15DayHeaderClick(dateStr, allSamePeriod, firstId) {
 }
 
 function toggleT15Day(dateStr) {
-  state.expandedT15Dates = state.expandedT15Dates || {};
-  state.expandedT15Dates[dateStr] = !state.expandedT15Dates[dateStr];
+  state.collapsedT15Dates = state.collapsedT15Dates || {};
+  state.collapsedT15Dates[dateStr] = !state.collapsedT15Dates[dateStr];
   renderNotices();
 }
 
@@ -4581,19 +4581,11 @@ function renderTimeline15(list) {
   if (focused) {
     const st = getNoticeStatus(focused);
     const spanDays = Math.max(1, Math.round((new Date(focused.applyEnd + "T00:00:00+09:00").getTime() - new Date(focused.applyStart + "T00:00:00+09:00").getTime()) / 86400000) + 1);
-    const sameDayItems = (list || []).filter(x => x.applyEnd === focused.applyEnd);
-    const samePeriodAll = sameDayItems.length > 1 && sameDayItems.every(x => x.applyStart === sameDayItems[0].applyStart && x.applyEnd === sameDayItems[0].applyEnd);
-    const sameDayNote = sameDayItems.length > 1
-      ? (samePeriodAll
-          ? `<span style="margin-left:8px;background:rgba(255,255,255,0.16);color:#E0F2FE;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">공고기간이 동일합니다 (${sameDayItems.length}건)</span>`
-          : `<span style="margin-left:8px;background:rgba(253,230,138,0.18);color:#FDE68A;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;">같은 날 마감 ${sameDayItems.length}건 · 공고기간 상이</span>`)
-      : "";
     focusBarHtml = `
       <div class="t15-focus-bar">
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
           <b>${focused.storeName || focused.title}</b>
           <span style="margin-left:6px;color:#FDE68A;font-weight:700;">${focused.applyStart.slice(5).replace("-",".")} 첫 공고 → ${focused.applyEnd.slice(5).replace("-",".")} 마감 (총 ${spanDays}일간 · ${st.label})</span>
-          ${sameDayNote}
         </div>
         <div class="t15-focus-actions">
           <button type="button" class="t15-focus-btn primary" onclick="selectT15Notice(null)">전체 보기</button>
@@ -4640,21 +4632,17 @@ function renderTimeline15(list) {
     const leftTodayBadge = day.isToday ? todayBadge : "";
     const rightTodayBadge = "";
 
-    const isDayExpanded = !!(state.expandedT15Dates && state.expandedT15Dates[day.dateStr]);
+    const isDayCollapsed = !!(state.collapsedT15Dates && state.collapsedT15Dates[day.dateStr]);
     const allSamePeriod = day.items.length > 1 && day.items.every(x => x.applyStart === day.items[0].applyStart && x.applyEnd === day.items[0].applyEnd);
-    const canToggleDay = !!(day.items.length > 0 && (!focused || day.dateStr !== focused.applyEnd));
+    const canToggleDay = !!(!focused && day.items.length > 0);
     let countText = "";
-    if (day.items.length > 1 && allSamePeriod) {
-      countText = canToggleDay
-        ? `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">동일</button>`
-        : `<span class="t15-day-meta has-items" style="background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">동일</span>`;
-    } else if (day.items.length > 1 && canToggleDay) {
-      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${isDayExpanded ? '접기 ▴' : '펼치기 ▾'}</button>`;
-    } else if (focused && day.items.length === 1 && canToggleDay) {
-      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${isDayExpanded ? '▴' : '▾'}</button>`;
+    if (!focused && day.items.length > 1 && allSamePeriod) {
+      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">동일</button>`;
+    } else if (!focused && day.items.length > 1 && canToggleDay) {
+      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${isDayCollapsed ? '펼치기 ▾' : '접기 ▴'}</button>`;
     }
 
-    const visibleItems = focused ? ((day.dateStr === focused.applyEnd || isDayExpanded) ? day.items : []) : day.items;
+    const visibleItems = focused ? (day.dateStr === focused.applyEnd ? [focused] : []) : (isDayCollapsed ? [] : day.items);
     const rowsHtml = visibleItems.length
       ? `<div class="t15-rows">` + visibleItems.map(n => {
           const typeLbl = n.type === "폐업" ? "폐업" : (n.type === "신축" ? "신축" : (n.type === "위치이전" ? "위치이전" : "지정취소"));
