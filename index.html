@@ -3599,6 +3599,13 @@ function polyCentroid(poly, fallbackX, fallbackY) {
   return [cx / (6 * area), cy / (6 * area)];
 }
 
+function formatPopSum(items) {
+  const sum = (items || []).reduce((acc, it) => acc + (REGION_POP_10K[it.id] || 0), 0);
+  if (!sum) return "";
+  if (sum < 1) return `${Math.round(sum * 10000).toLocaleString()}명`;
+  return `${sum.toFixed(1)}만명`;
+}
+
 function renderSidoZoomModal() {
   const sido = state.regionSido;
   const titleEl = document.getElementById("sido-zoom-title");
@@ -3844,13 +3851,17 @@ function renderSidoZoomModal() {
   const chipGridHtml = dirs.map((d, idx) => {
     const hasFav = d.favCount > 0;
     const hasOpen = d.noticeCount > 0;
+    const pop = formatPopSum(d.items);
     const clickAttr = d.isFolder
       ? `setZoomCity('${d.key}')`
       : `toggleFav('${d.items[0].id}');renderSidoZoomModal();`;
     return `
-      <button type="button" onclick="${clickAttr}" style="display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 8px;border-radius:8px;border:1px solid ${hasFav ? '#D97706' : (hasOpen ? '#60A5FA' : 'var(--line)')};background:${hasFav ? '#FEF3C7' : (hasOpen ? '#EFF6FF' : '#FFFFFF')};color:${hasFav ? '#92400E' : '#1E293B'};font-size:11px;font-weight:${hasFav || d.isFolder ? 700 : 600};cursor:pointer;text-align:left;min-width:0;">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b style="color:var(--quiet);font-size:9.5px;margin-right:3px;">${idx + 1}</b>${hasFav ? '★' : ''}${d.key}${d.isFolder ? ` <span style="color:var(--gov-blue);font-size:9.5px;">(${d.items.length}구▸)</span>` : ''}</span>
-        ${hasOpen ? `<span style="background:#2563EB;color:#fff;border-radius:999px;padding:0 5px;font-size:9.5px;font-weight:800;flex-shrink:0;">${d.noticeCount}</span>` : ""}
+      <button type="button" onclick="${clickAttr}" style="display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:6px 7px;border-radius:8px;border:1px solid ${hasFav ? '#D97706' : (hasOpen ? '#60A5FA' : 'var(--line)')};background:${hasFav ? '#FEF3C7' : (hasOpen ? '#EFF6FF' : '#FFFFFF')};color:${hasFav ? '#92400E' : '#1E293B'};cursor:pointer;text-align:left;min-width:0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;">
+          <span style="font-size:11px;font-weight:${hasFav || d.isFolder ? 700 : 600};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b style="color:var(--quiet);font-size:9.5px;margin-right:2px;">${idx + 1}</b>${hasFav ? '★' : ''}${d.key}${d.isFolder ? ` <span style="color:var(--gov-blue);font-size:9px;">(${d.items.length}구▸)</span>` : ''}</span>
+          ${hasOpen ? `<span style="background:#2563EB;color:#fff;border-radius:999px;padding:0 5px;font-size:9px;font-weight:800;flex-shrink:0;">${d.noticeCount}</span>` : ""}
+        </div>
+        ${pop ? `<div style="font-size:9px;color:var(--quiet);font-weight:500;">인구 약 ${pop}</div>` : ""}
       </button>
     `;
   }).join("");
