@@ -4070,6 +4070,31 @@ function renderTimeline15(list) {
           if (isSel) {
             const union = getUnionForNotice(n);
             const retailTxt = n.type === "신축" ? "추후 일반·구내 소매인 판정 필요" : getRetailTypeText(n);
+            const multiLocs = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
+            const multiListHtml = (multiLocs && multiLocs.length > 1) ? `
+              <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(15,23,42,0.12);">
+                <div style="font-size:11.5px;font-weight:700;color:#0D253F;margin-bottom:6px;">📍 포함 점포 개별 확인 (${multiLocs.length}개소 · 눌러서 주소·지도 확인)</div>
+                <div style="display:flex;flex-direction:column;gap:5px;max-height:240px;overflow-y:auto;">
+                  ${multiLocs.map((loc, idx) => {
+                    const locPeriod = loc.period || period;
+                    const mapUrl = "https://map.naver.com/p/search/" + encodeURIComponent(loc.base || loc.addr);
+                    const subId = `t15-sub-${n.id}-${idx}`;
+                    return `
+                      <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.08);border-radius:10px;padding:7px 10px;">
+                        <div onclick="document.getElementById('${subId}').classList.toggle('hidden')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:12px;">
+                          <span style="font-weight:700;color:#1D1D1F;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${loc.store}</span>
+                          <span style="font-size:11px;color:#6E6E73;white-space:nowrap;flex-shrink:0;">${locPeriod} ▾</span>
+                        </div>
+                        <div id="${subId}" class="hidden" style="margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;font-size:11.5px;color:#334155;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                          <span style="flex:1;min-width:180px;">${formatShortAddr(loc.addr, true)}</span>
+                          <a href="${mapUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:8px;background:#EEF5FF;color:#0051B3;font-weight:700;text-decoration:none;font-size:11px;white-space:nowrap;">📍 이 점포 지도</a>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            ` : "";
             detailHtml = `
               <div class="t15-detail-drawer" onclick="event.stopPropagation()">
                 <div class="t15-detail-meta">
@@ -4083,6 +4108,7 @@ function renderTimeline15(list) {
                   ${n.phone ? `<button type="button" class="t15-act-btn" onclick="openCallModal('${n.sido} ${n.sigungu} 담당자', '${n.phone}')">📞 구청 ${n.phone}</button>` : ""}
                   ${union && union.phone ? `<button type="button" class="t15-act-btn" onclick="openCallModal('${union.name}', '${union.phone}')">📞 ${union.name}</button>` : ""}
                 </div>
+                ${multiListHtml}
               </div>
             `;
           }
