@@ -445,6 +445,7 @@ function loadState() {
     endPlace: null,
     homePlace: null,
     officePlace: null,
+    myCoord: null,
     stops: [],
     orderIds: [],
     manualOrderIds: []
@@ -606,6 +607,7 @@ function setStartPreset(p) {
     if (dd) dd.classList.add("hidden");
   } else if (p === "gps" && navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(pos => {
+      state.myCoord = { lat: pos.coords.latitude, lon: pos.coords.longitude };
       state.startPlace = { name: "현재 위치", addr: `GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`, lat: pos.coords.latitude, lon: pos.coords.longitude };
       saveState(); renderAll();
     });
@@ -624,6 +626,7 @@ function setEndPreset(p) {
     if (dd) dd.classList.add("hidden");
   } else if (p === "gps" && navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(pos => {
+      state.myCoord = { lat: pos.coords.latitude, lon: pos.coords.longitude };
       state.endPlace = { name: "현재 위치", addr: `GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`, lat: pos.coords.latitude, lon: pos.coords.longitude };
       saveState(); renderAll();
     });
@@ -657,7 +660,8 @@ function kakaoJsonpSearch(query) {
       const places = (data && data.place) || [];
       const addrs = (data && data.address) || [];
       const out = [];
-      places.slice(0, 8).forEach(it => {
+      const refCoord = state.myCoord || getOrigin() || state.homePlace || state.officePlace;
+      places.forEach(it => {
         if (it.lat && it.lon) {
           out.push({
             name: String(it.name || "").trim(),
@@ -668,6 +672,11 @@ function kakaoJsonpSearch(query) {
           });
         }
       });
+      if (refCoord && out.length > 1) {
+        out.forEach(p => { p.distKm = haversineKm(refCoord, p); });
+        out.sort((a, b) => a.distKm - b.distKm);
+      }
+      out.splice(8);
       if (!out.length) {
         addrs.slice(0, 6).forEach(it => {
           if (it.lat && it.lon) {
@@ -700,12 +709,27 @@ async function searchPlace(target) {
   dd.innerHTML = `<div style="padding:9px;font-size:11.5px;color:var(--quiet);">다음지도 검색 중…</div>`;
   dd.classList.remove("hidden");
   let results = [];
-  try {
-    results = await kakaoJsonpSearch(q);
-    if (!results.length && q.endsWith("점")) {
-      results = await kakaoJsonpSearch(q.replace(/점$/, ""));
+    const refCoord = state.myCoord || getOrigin() || state.homePlace || state.officePlace;
+    const region = state.myRegion || "";
+    const tasks = [];
+    if (region && !q.includes(region)) {
+      tasks.push(kakaoJsonpSearch(`${region} ${q}`).catch(() => []));
     }
-  } catch (e) {}
+    tasks.push(kakaoJsonpSearch(q).catch(() => []));
+    const batches = await Promise.all(tasks);
+    const seen = new Set();
+    batches.flat().forEach(p => {
+      const k = `${p.name}|${p.addr}`;
+      if (!seen.has(k)) { seen.add(k); results.push(p); }
+    });
+    if (!results.length && q.endsWith("점")) {
+      results = await kakaoJsonpSearch(q.replace(/점$/, "")).catch(() => []);
+    }
+    if (refCoord && results.length > 1) {
+      results.forEach(p => { p.distKm = haversineKm(refCoord, p); });
+      results.sort((a, b) => a.distKm - b.distKm);
+    }
+    results = results.slice(0, 8);
   if (!results.length) {
     try {
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=kr&limit=6&q=${encodeURIComponent(q)}`);
@@ -724,9 +748,10 @@ async function searchPlace(target) {
   }
   window.__sr = window.__sr || {};
   window.__sr[target] = results;
-  dd.innerHTML = results.map((p, i) =>
-    `<button type="button" class="place-item" onclick="pickPlace('${target}', ${i})"><b>${esc(p.name)}${p.cat ? ` <span style="font-size:10px;color:var(--key);font-weight:700;">${esc(p.cat)}</span>` : ""}</b><small>${esc(p.addr)}</small></button>`
-  ).join("");
+  dd.innerHTML = results.map((p, i) => {
+    const dTag = p.distKm != null ? ` <span style="font-size:10px;color:var(--green);font-weight:800;">· ${p.distKm < 1 ? Math.round(p.distKm * 1000) + 'm' : p.distKm.toFixed(1) + 'km'}</span>` : "";
+    return `<button type="button" class="place-item" onclick="pickPlace('${target}', ${i})"><b>${esc(p.name)}${p.cat ? ` <span style="font-size:10px;color:var(--key);font-weight:700;">${esc(p.cat)}</span>` : ""}${dTag}</b><small>${esc(p.addr)}</small></button>`;
+  }).join("");
 }
 function pickPlace(target, idx) {
   const p = window.__sr[target][idx];
@@ -1078,7 +1103,25 @@ function renderAll() {
   }
   document.getElementById("stop-list").innerHTML = out.join("") || `<div style="text-align:center;color:var(--quiet);font-size:12px;padding:16px;">방문지를 검색해 추가해 보세요.</div>`;
 }
+async function detectRegionFromCoord(c) {
+  if (!c) return;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${c.lat}&lon=${c.lon}&accept-language=ko`);
+    const j = await r.json();
+    const a = j.address || {};
+    const raw = a.city || a.province || a.state || "";
+    const clean = raw.replace(/(광역시|특별시|특별자치시|특별자치도|도|시)$/g, "").trim();
+    if (clean) { state.myRegion = clean; saveState(); }
+  } catch (e) {}
+}
 renderAll();
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.myCoord = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    saveState();
+    detectRegionFromCoord(state.myCoord);
+  }, () => {}, { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 });
+}
 </script>
 </body>
 </html>
