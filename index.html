@@ -2853,9 +2853,12 @@ function getRetailTypeText(n) {
       const r = classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`);
       return (r === "지자체 문의 필요" && docHasGeneralLaw) ? "일반 소매인" : r;
     }));
-    if (types.has("지자체 문의 필요")) return "지자체 문의 필요";
-    if (types.size === 1) return [...types][0];
-    return "일반 소매인 · 구내 소매인";
+    const hasGen = types.has("일반 소매인");
+    const hasGun = types.has("구내 소매인");
+    if (hasGen && hasGun) return "일반 소매인 · 구내 소매인";
+    if (hasGen) return "일반 소매인";
+    if (hasGun) return "구내 소매인";
+    return "지자체 문의 필요";
   }
   return classifyRetailSingle(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""} ${docTxt}`);
 }
