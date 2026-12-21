@@ -95,11 +95,32 @@
     display: inline-block;
   }
   .gov-title-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title date"
+      "sync sync";
+    align-items: center;
+    gap: 8px 10px;
+  }
+  .gov-title-main {
+    grid-area: title;
+    min-width: 0;
+  }
+  .gov-date-badge {
+    grid-area: date;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #0D2B52;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
   }
   .gov-title {
     margin: 0;
@@ -107,6 +128,7 @@
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.3;
+    white-space: nowrap;
   }
   .gov-sub {
     margin: 4px 0 0;
@@ -115,34 +137,32 @@
     color: rgba(255,255,255,0.78);
   }
   .gov-sync-pill {
+    grid-area: sync;
+    justify-self: start;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 6px 5px 10px;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px 10px;
     border-radius: 999px;
     background: rgba(255,255,255,0.12);
-    font-size: 10.5px;
-    color: #FFFFFF;
+    font-size: 10px;
+    line-height: 1.2;
+    color: rgba(255,255,255,0.92);
     white-space: nowrap;
   }
-  .gov-sync-cycle {
-    color: rgba(255,255,255,0.86);
-  }
-  .gov-sync-sep {
-    width: 1px;
-    height: 11px;
-    background: rgba(255,255,255,0.35);
-    flex-shrink: 0;
-  }
-  .gov-sync-date {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #FFFFFF;
-    color: #0D2B52;
-    font-weight: 800;
-    letter-spacing: -0.01em;
+  @media (max-width: 390px) {
+    .gov-title {
+      font-size: 15px;
+    }
+    .gov-date-badge {
+      font-size: 10px;
+      padding: 3px 7px;
+    }
+    .gov-sync-pill {
+      font-size: 9.5px;
+      padding: 3px 8px;
+    }
   }
 
   .container {
@@ -1786,15 +1806,14 @@
       <span>담배사업법 시행규칙 제7조의2</span>
     </div>
     <div class="gov-title-row">
-      <div>
+      <div class="gov-title-main">
         <h1 class="gov-title">담배소매인 공고 알리미</h1>
         <p class="gov-sub">폐업 · 신축 · 직권취소 · 위치이전 공고 (전국 시·군·구)</p>
       </div>
+      <span id="sync-date-text" class="gov-date-badge">TODAY 26-12-21(월)</span>
       <div class="gov-sync-pill">
         <svg class="glyph" style="width:14px;height:14px"><use href="#glyph-bell"></use></svg>
-        <span id="sync-cycle-text" class="gov-sync-cycle">평일 09:00·18:00 (일 2회)</span>
-        <span class="gov-sync-sep" aria-hidden="true"></span>
-        <span id="sync-date-text" class="gov-sync-date">26-12-21(월)</span>
+        <span id="sync-cycle-text">자동 업데이트 : 평일 09:00 · 18:00 (일 2회)</span>
       </div>
     </div>
   </div>
@@ -2877,7 +2896,7 @@ function getScopedNotices() {
 }
 
 function renderAll() {
-  document.getElementById("sync-date-text").textContent = formatDateKR(TODAY);
+  document.getElementById("sync-date-text").textContent = `TODAY ${formatDateKR(TODAY)}`;
   const scopeLabel = document.getElementById("dashboard-scope-label");
   if (state.selectedFavRegions.length > 0) {
     scopeLabel.textContent = state.selectedFavRegions.length === 1
