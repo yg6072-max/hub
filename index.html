@@ -2833,16 +2833,17 @@ function formatShortAddr(addr) {
 }
 
 function getRetailTypeText(n) {
-  if (!n || n.type === "신축") return "";
-  const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
+  if (!n) return "";
   if (n.retailType) return n.retailType;
+  const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
   if (multi && multi.length > 1) {
     const gunnaeCnt = multi.filter(m => /구내|제7조의3\s*제?3항/i.test(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`)).length;
     if (gunnaeCnt === multi.length) return "구내 소매인";
     if (gunnaeCnt > 0) return "일반 소매인 · 구내 소매인";
     return "일반 소매인";
   }
-  const isGunnae = /구내|제7조의3\s*제?3항/i.test(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""}`);
+  const docTxt = (typeof DOC_CONTENTS !== "undefined" && DOC_CONTENTS[n.id] && DOC_CONTENTS[n.id][1]) ? DOC_CONTENTS[n.id][1] : "";
+  const isGunnae = /구내|제7조의3\s*제?3항/i.test(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""} ${docTxt}`);
   return isGunnae ? "구내 소매인" : "일반 소매인";
 }
 
@@ -2906,10 +2907,6 @@ function getNewBuildHtml(n) {
 
 function getCategoryHtml(n) {
   if (!n) return "-";
-  if (n.type === "신축") {
-    const isGunnae = /구내|제7조의3\s*제?3항/i.test(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""}`);
-    return isGunnae ? `<span class="btype-tag btype-gunnae">구내 소매인</span>` : "일반 소매인";
-  }
   const rt = getRetailTypeText(n) || "일반 소매인";
   if (rt === "구내 소매인") return `<span class="btype-tag btype-gunnae">구내 소매인</span>`;
   if (rt === "일반 소매인 · 구내 소매인") return `<span>일반 소매인 · </span><span class="btype-tag btype-gunnae">구내 소매인</span>`;
@@ -3055,7 +3052,7 @@ function renderAll() {
 
 function renderSummary() {
   const scoped = getScopedNotices().filter(n => {
-    if (!state.includeGeneralRetail && n.type !== "신축" && getRetailTypeText(n) === "일반 소매인") return false;
+    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반 소매인") return false;
     return true;
   });
   const openItems = scoped.filter(n => getNoticeStatus(n).code !== "done");
@@ -3114,7 +3111,7 @@ function renderNotices() {
     if (state.type !== "all" && n.type !== state.type) {
       return false;
     }
-    if (!state.includeGeneralRetail && n.type !== "신축" && getRetailTypeText(n) === "일반 소매인") {
+    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반 소매인") {
       return false;
     }
     const st = getNoticeStatus(n);
