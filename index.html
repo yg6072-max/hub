@@ -1961,7 +1961,6 @@
         <button class="chip" data-type="지정취소">지정취소·처분 공고</button>
         <button class="chip" data-type="위치이전">위치이전</button>
         <button class="chip" data-status="done" id="chip-done-btn">마감 공고 (0)</button>
-        <button class="chip active" id="chip-retail-btn" onclick="toggleGeneralRetail()">일반소매인 포함</button>
       </div>
     </div>
 
@@ -3072,10 +3071,7 @@ function renderAll() {
 }
 
 function renderSummary() {
-  const scoped = getScopedNotices().filter(n => {
-    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반소매인") return false;
-    return true;
-  });
+  const scoped = getScopedNotices();
   const openItems = scoped.filter(n => getNoticeStatus(n).code !== "done");
   const doneItems = scoped.filter(n => getNoticeStatus(n).code === "done");
   const pureCloseItems = openItems.filter(n => n.type === "폐업");
@@ -3130,9 +3126,6 @@ function renderNotices() {
   const baseList = q ? INITIAL_NOTICES : getScopedNotices();
   let list = baseList.filter(n => {
     if (state.type !== "all" && n.type !== state.type) {
-      return false;
-    }
-    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반소매인") {
       return false;
     }
     const st = getNoticeStatus(n);
