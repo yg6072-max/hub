@@ -2455,11 +2455,34 @@
   }
   .region-dash-chips {
     display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 0;
+  }
+  .region-dash-sido-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .region-dash-sido-label {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0051B3;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 6px;
+    padding: 2px 6px;
+    min-width: 36px;
+    text-align: center;
+    margin-top: 1px;
+  }
+  .region-dash-sido-chips {
+    display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-bottom: 6px;
-    min-height: 22px;
-    align-items: center;
+    flex: 1;
+    min-width: 0;
   }
   .region-dash-chip {
     display: inline-flex;
@@ -2966,19 +2989,12 @@
               <svg class="glyph" style="width:14px;height:14px;color:var(--star);fill:var(--star)"><use href="#glyph-star"></use></svg>
               <span>담당지역(Area) 현황 (<span id="pc-dash-fav-count">0</span>개)</span>
             </div>
-            <button type="button" class="region-dash-go-btn" onclick="openPcRegionPanelFromDash()">지역 설정 ❯</button>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button type="button" class="region-dash-go-btn" style="background:#F8FAFC;color:#334155;border-color:var(--line);" onclick="selectFavRegion('')">전체</button>
+              <button type="button" class="region-dash-go-btn" onclick="openPcRegionPanelFromDash()">지역 설정 ❯</button>
+            </div>
           </div>
           <div class="region-dash-chips" id="pc-dash-fav-chips"></div>
-        </div>
-        <div class="region-dash-stats">
-          <button type="button" class="region-dash-stat" onclick="selectFavRegion('')" title="설정지역 전체 공고 보기">
-            <div class="region-dash-stat-label">설정지역</div>
-            <div class="region-dash-stat-val" id="pc-dash-fav-open" style="color:#0051B3;">0개</div>
-          </button>
-          <button type="button" class="region-dash-stat" onclick="filterUrgentFromDash()" title="마감 임박(D-3 이내) 공고만 보기">
-            <div class="region-dash-stat-label">마감 임박 (D-3)</div>
-            <div class="region-dash-stat-val" id="pc-dash-fav-urgent" style="color:#D92D20;">0건</div>
-          </button>
         </div>
       </div>
     </div>
@@ -4133,8 +4149,6 @@ function renderAll() {
   renderRegions();
   document.getElementById("fav-count-badge").textContent = favRegions.length;
 
-  const pcDashFavOpen = document.getElementById("pc-dash-fav-open");
-  const pcDashFavUrgent = document.getElementById("pc-dash-fav-urgent");
   const pcDashFavCount = document.getElementById("pc-dash-fav-count");
   const pcDashFavChips = document.getElementById("pc-dash-fav-chips");
   const scopedListForToday = getScopedNotices();
@@ -4167,26 +4181,25 @@ function renderAll() {
         : "현재 진행 중인 공고가 없습니다.";
     }
   }
-  if (pcDashFavOpen && pcDashFavUrgent) {
+  if (pcDashFavChips) {
     const allOpen = INITIAL_NOTICES.filter(n => getNoticeStatus(n).code !== "done");
-    const favOpen = allOpen.filter(n => isFavNotice(n));
-    const favUrgent = favOpen.filter(n => getNoticeStatus(n).code === "urgent");
-    pcDashFavOpen.textContent = `${favRegions.length}개`;
-    pcDashFavUrgent.textContent = `${favUrgent.length}건`;
     if (pcDashFavCount) pcDashFavCount.textContent = favRegions.length;
-    if (pcDashFavChips) {
-      if (!favRegions.length) {
-        pcDashFavChips.innerHTML = `<span style="font-size:11.5px;color:var(--quiet);">등록된 담당지역이 없습니다. <b>지역 설정 ❯</b>을 눌러 추가하세요.</span>`;
-      } else {
-        const countByRegion = {};
-        allOpen.forEach(n => {
-          const key = `${n.sido} ${n.sigungu}`;
-          countByRegion[key] = (countByRegion[key] || 0) + 1;
-        });
-        const sorted = [...favRegions].sort((a, b) => (countByRegion[b] || 0) - (countByRegion[a] || 0));
-        const top5 = sorted.slice(0, 5);
-        const rest = sorted.length - top5.length;
-        pcDashFavChips.innerHTML = top5.map(r => {
+    if (!favRegions.length) {
+      pcDashFavChips.innerHTML = `<span style="font-size:11.5px;color:var(--quiet);">등록된 담당지역이 없습니다. <b>지역 설정 ❯</b>을 눌러 추가하세요.</span>`;
+    } else {
+      const countByRegion = {};
+      allOpen.forEach(n => {
+        const key = `${n.sido} ${n.sigungu}`;
+        countByRegion[key] = (countByRegion[key] || 0) + 1;
+      });
+      const bySido = new Map();
+      favRegions.forEach(r => {
+        const sido = r.split(" ")[0] || "기타";
+        if (!bySido.has(sido)) bySido.set(sido, []);
+        bySido.get(sido).push(r);
+      });
+      pcDashFavChips.innerHTML = Array.from(bySido.entries()).map(([sido, regions]) => {
+        const chipsHtml = regions.map(r => {
           const restParts = r.replace("세종 세종특별자치시", "세종시").split(" ").slice(1);
           let shortName = restParts.join(" ") || r;
           if (restParts.length === 2 && restParts[0].endsWith("시")) {
@@ -4195,8 +4208,9 @@ function renderAll() {
           const cnt = countByRegion[r] || 0;
           const isAct = state.selectedFavRegions.includes(r);
           return `<button type="button" class="region-dash-chip ${isAct ? "active" : ""}" onclick="selectFavRegion('${r}')" title="${r} 공고만 보기"><span>${shortName}</span><span class="cnt">${cnt}</span></button>`;
-        }).join("") + (rest > 0 ? `<button type="button" class="region-dash-chip" onclick="openPcRegionPanelFromDash()" title="전체 담당지역 보기">+${rest}개</button>` : "");
-      }
+        }).join("");
+        return `<div class="region-dash-sido-row"><span class="region-dash-sido-label">${sido}</span><div class="region-dash-sido-chips">${chipsHtml}</div></div>`;
+      }).join("");
     }
   }
 }
