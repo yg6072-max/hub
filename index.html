@@ -4517,7 +4517,7 @@ function selectT15Notice(id) {
   if (state.selectedT15Id) {
     setTimeout(() => {
       const el = document.querySelector(".t15-focus-bar") || document.getElementById("t15-focus-start");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 30);
   }
 }
@@ -4602,7 +4602,17 @@ function renderTimeline15(list) {
     `;
   }
 
-  wrap.innerHTML = focusBarHtml + `<div class="timeline15-wrap ${focused ? 'has-focus' : ''}">` + days.map(day => {
+  const todayBarHtml = !focused
+    ? `<div style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#EFF6FF 0%,#DBEAFE 100%);border:1px solid #93C5FD;border-radius:10px;padding:8px 13px;margin-bottom:8px;">
+         <div style="display:flex;align-items:center;gap:8px;">
+           <span style="background:#0051B3;color:#FFFFFF;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;">TODAY</span>
+           <strong style="font-size:12.5px;color:#0D253F;">${TODAY.slice(5).replace("-","/")}(${wdays[todayDate.getDay()]}) 오늘부터 마감 일정</strong>
+         </div>
+         <span style="font-size:11px;color:#1D4ED8;font-weight:600;">공고를 누르면 시작일부터 전체 기간이 펼쳐집니다</span>
+       </div>`
+    : "";
+
+  wrap.innerHTML = (focused ? focusBarHtml : todayBarHtml) + `<div class="timeline15-wrap ${focused ? 'has-focus' : ''}">` + days.map(day => {
     const dowColor = day.dow === 0 ? "#D92D20" : (day.dow === 6 ? "#1D4ED8" : "");
     const todayBadge = day.isToday
       ? `<span style="background:#0047A0;color:#FFFFFF;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:6px;">TODAY</span>`
