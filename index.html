@@ -2342,7 +2342,7 @@ const INITIAL_NOTICES = [
   {
     id: "gg-paju-20263230",
     type: "위치이전",
-    retailType: "일반 소매인",
+    retailType: "일반소매인",
     sido: "경기",
     sigungu: "파주시",
     title: "담배소매인 위치변경 및 신규지정 신청 공고 (지에스 25 운정신도시)",
@@ -2834,9 +2834,9 @@ function formatShortAddr(addr) {
 }
 
 function classifyRetailSingle(text) {
-  if (/구내|제7조의3\s*제?3항/i.test(text)) return "구내 소매인";
+  if (/구내|제7조의3\s*제?3항/i.test(text)) return "구내소매인";
   if (/제7조의3\s*제?[12]항|일반\s*소매인|CU|씨유|GS\s*25|지에스|세븐일레븐|7-?11|이마트\s*24|emart\s*24|미니스톱|전자담배|베이프|슈퍼|마트|편의점|할인점|상회/i.test(text)) {
-    return "일반 소매인";
+    return "일반소매인";
   }
   return "지자체 문의 필요";
 }
@@ -2844,20 +2844,20 @@ function classifyRetailSingle(text) {
 function getRetailTypeText(n) {
   if (!n) return "";
   if (n.retailType) return n.retailType;
-  if (n.type === "신축") return "추후 일반·구내 소매인 판정 필요";
+  if (n.type === "신축") return "추후 일반·구내소매인 판정 필요";
   const docTxt = (typeof DOC_CONTENTS !== "undefined" && DOC_CONTENTS[n.id] && DOC_CONTENTS[n.id][1]) ? DOC_CONTENTS[n.id][1] : "";
   const docHasGeneralLaw = /제7조의3\s*제?[12]항|일반\s*소매인/i.test(`${n.method || ""} ${docTxt}`);
   const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
   if (multi && multi.length > 1) {
     const types = new Set(multi.map(m => {
       const r = classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`);
-      return (r === "지자체 문의 필요" && docHasGeneralLaw) ? "일반 소매인" : r;
+      return (r === "지자체 문의 필요" && docHasGeneralLaw) ? "일반소매인" : r;
     }));
-    const hasGen = types.has("일반 소매인");
-    const hasGun = types.has("구내 소매인");
-    if (hasGen && hasGun) return "일반 소매인 · 구내 소매인";
-    if (hasGen) return "일반 소매인";
-    if (hasGun) return "구내 소매인";
+    const hasGen = types.has("일반소매인");
+    const hasGun = types.has("구내소매인");
+    if (hasGen && hasGun) return "일반소매인/구내소매인";
+    if (hasGen) return "일반소매인";
+    if (hasGun) return "구내소매인";
     return "지자체 문의 필요";
   }
   return classifyRetailSingle(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""} ${docTxt}`);
@@ -2870,10 +2870,10 @@ function getBuildingTypeText(n) {
     "아파트": "아파트 단지상가",
     "아파트 상가": "아파트 단지상가",
     "아파트 단지상가": "아파트 단지상가",
-    "집합": "집합 상가",
-    "집합상가": "집합 상가",
-    "집합 상가": "집합 상가",
-    "다가구내 단독상가": "다가구내 단독 상가",
+    "집합": "집합상가",
+    "집합상가": "집합상가",
+    "집합상가": "집합상가",
+    "다가구내 단독상가": "다가구내 단독상가",
     "일반": "일반 상가",
     "일반 상가": "일반 상가",
     "독립상가": "일반 상가"
@@ -2897,15 +2897,15 @@ function getNewBuildHtml(n) {
   const bt = n.buildingType || "일반 상가";
   const clsMap = {
     "아파트": "btype-apt", "아파트 상가": "btype-apt", "아파트 단지상가": "btype-apt",
-    "집합": "btype-complex", "집합상가": "btype-complex", "집합 상가": "btype-complex",
+    "집합": "btype-complex", "집합상가": "btype-complex", "집합상가": "btype-complex",
     "다가구내 단독상가": "btype-multi",
-    "일반": "btype-solo", "일반 상가": "btype-solo", "단독 상가": "btype-solo", "독립상가": "btype-solo"
+    "일반": "btype-solo", "일반 상가": "btype-solo", "단독상가": "btype-solo", "독립상가": "btype-solo"
   };
   const labelMap = {
     "아파트": "아파트 단지상가", "아파트 상가": "아파트 단지상가", "아파트 단지상가": "아파트 단지상가",
-    "집합": "집합 상가", "집합상가": "집합 상가", "집합 상가": "집합 상가",
-    "다가구내 단독상가": "다가구내 단독 상가",
-    "일반": "단독 상가", "일반 상가": "단독 상가", "단독 상가": "단독 상가", "독립상가": "단독 상가"
+    "집합": "집합상가", "집합상가": "집합상가", "집합상가": "집합상가",
+    "다가구내 단독상가": "다가구내 단독상가",
+    "일반": "단독상가", "일반 상가": "단독상가", "단독상가": "단독상가", "독립상가": "단독상가"
   };
   const cls = clsMap[bt] || "btype-solo";
   const label = labelMap[bt] || bt;
@@ -2924,11 +2924,11 @@ function getNewBuildHtml(n) {
 function getCategoryHtml(n) {
   if (!n) return "-";
   const rt = getRetailTypeText(n) || "지자체 문의 필요";
-  return rt.split(" · ").map(part => {
-    if (part === "구내 소매인") return `<span class="btype-tag btype-gunnae">구내 소매인</span>`;
+  return rt.split("/").map(part => {
+    if (part === "구내소매인") return `<span class="btype-tag btype-gunnae">구내소매인</span>`;
     if (part === "지자체 문의 필요") return `<span style="color:#64748B;">지자체 문의 필요</span>`;
     return `<span>${part}</span>`;
-  }).join(` <span style="color:#94A3B8;">·</span> `);
+  }).join(`<span style="color:#94A3B8;margin:0 2px;">/</span>`);
 }
 
 function toggleGeneralRetail() {
@@ -2946,7 +2946,7 @@ function getBuildingTypeHtml(n) {
     "아파트 상가": "btype-apt",
     "집합": "btype-complex",
     "집합상가": "btype-complex",
-    "집합 상가": "btype-complex",
+    "집합상가": "btype-complex",
     "다가구내 단독상가": "btype-multi",
     "일반": "btype-solo",
     "일반 상가": "btype-solo",
@@ -2956,10 +2956,10 @@ function getBuildingTypeHtml(n) {
     "아파트": "아파트 단지상가",
     "아파트 상가": "아파트 단지상가",
     "아파트 단지상가": "아파트 단지상가",
-    "집합": "집합 상가",
-    "집합상가": "집합 상가",
-    "집합 상가": "집합 상가",
-    "다가구내 단독상가": "다가구내 단독 상가",
+    "집합": "집합상가",
+    "집합상가": "집합상가",
+    "집합상가": "집합상가",
+    "다가구내 단독상가": "다가구내 단독상가",
     "일반": "일반 상가",
     "일반 상가": "일반 상가",
     "독립상가": "일반 상가"
@@ -3070,7 +3070,7 @@ function renderAll() {
 
 function renderSummary() {
   const scoped = getScopedNotices().filter(n => {
-    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반 소매인") return false;
+    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반소매인") return false;
     return true;
   });
   const openItems = scoped.filter(n => getNoticeStatus(n).code !== "done");
@@ -3129,7 +3129,7 @@ function renderNotices() {
     if (state.type !== "all" && n.type !== state.type) {
       return false;
     }
-    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반 소매인") {
+    if (!state.includeGeneralRetail && getRetailTypeText(n) === "일반소매인") {
       return false;
     }
     const st = getNoticeStatus(n);
