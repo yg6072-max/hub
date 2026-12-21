@@ -220,9 +220,10 @@
       <div class="status-metrics">
         <div class="metric-box"><small>총 이동 거리</small><strong id="m-dist">0.0 km</strong></div>
         <div class="metric-box"><small>이동 소요 예상</small><strong id="m-travel">0분</strong></div>
-        <div class="metric-box"><small id="m-stay-lbl">체류</small><strong id="m-stay">0분</strong></div>
+        <div class="metric-box"><small id="m-stay-lbl">체류시간</small><strong id="m-stay">0분</strong></div>
         <div class="metric-box"><small>최종 도착 예상</small><strong id="m-eta">--:--</strong></div>
       </div>
+      <div id="dash-lunch-note" class="hidden" style="margin-top:4px;font-size:10px;color:var(--quiet);font-weight:600;">* 특이사항: 점심시간 제외(체류시간) · 총 소요·도착 예정에는 포함</div>
       <div id="dash-pva-bar" style="margin-top:6px;padding:5px 9px;border-radius:9px;background:var(--fill);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;">
         <span style="color:var(--quiet);font-weight:700;">계획 대비 실제 진행</span>
         <span id="dash-pva-val" style="font-weight:800;color:var(--green);">순항 중</span>
@@ -1106,6 +1107,8 @@ function renderAll() {
       stayLbl.textContent = `${modeTag}${hasLunch ? " (점심 제외)" : ""} · 점당 ${perStopAvg}분`;
     }
   }
+  const lunchNote = document.getElementById("dash-lunch-note");
+  if (lunchNote) lunchNote.classList.toggle("hidden", !hasLunch);
   document.getElementById("m-stay").textContent = (!state.useStay || pureStayM === 0) ? "없음" : fmtDur(pureStayM);
   document.getElementById("m-eta").textContent = state.stops.length ? etaStr : "--:--";
   document.getElementById("map-man-sub").textContent = state.stops.length ? `${manT.km.toFixed(0)}km · ${fmtDur(manT.travel)}` : "";
