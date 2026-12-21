@@ -2137,8 +2137,8 @@
     box-shadow: 0 1px 4px rgba(0,0,0,0.18);
   }
 
-  /* 검색결과 메타 라인 틀고정 */
-  .list-meta {
+  /* 검색결과 메타 라인 틀고정 (목록형에서만 sticky, 달력형에서는 가림 방지) */
+  .list-meta.is-sticky {
     position: sticky;
     top: 0;
     z-index: 25;
@@ -2468,7 +2468,7 @@
       </button>
     </div>
 
-    <div class="list-meta" id="list-meta-bar">
+    <div class="list-meta is-sticky" id="list-meta-bar">
       <span id="list-count-text">총 0건</span>
       <div class="sort-group" role="group" aria-label="정렬 기준">
         <button type="button" class="sort-btn active" data-sort="urgent" onclick="setSort('urgent')">마감순</button>
@@ -3894,7 +3894,9 @@ function setViewMode(mode) {
   state.viewMode = mode;
   document.querySelectorAll(".view-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.view === mode));
   document.getElementById("notice-list").classList.toggle("hidden", mode !== "list");
-  document.getElementById("list-meta-bar").classList.toggle("hidden", mode === "gantt" || mode === "timeline15");
+  const metaBar = document.getElementById("list-meta-bar");
+  metaBar.classList.toggle("hidden", mode === "gantt" || mode === "timeline15");
+  metaBar.classList.toggle("is-sticky", mode === "list");
   document.getElementById("gantt-view").classList.toggle("hidden", mode !== "gantt");
   document.getElementById("calendar-view").classList.toggle("hidden", mode !== "calendar");
   const t15 = document.getElementById("timeline15-view");
