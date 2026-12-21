@@ -2830,34 +2830,22 @@ function formatShortAddr(addr) {
     .replace(/\s+\(/g, "<br>(");
 }
 
-function getBuildingTypeHtml(n) {
-  if (!n) return "";
-  if (n.type === "폐업" || n.type === "지정취소" || n.type === "위치이전") {
-    const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
-    let rLabel = n.retailType || "";
-    let rCls = "btype-retail";
-    if (!rLabel) {
-      if (multi && multi.length > 1) {
-        const gunnaeCnt = multi.filter(m => /구내|제7조의3\s*제?3항/i.test(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`)).length;
-        if (gunnaeCnt === multi.length) {
-          rLabel = "구내 소매인";
-          rCls = "btype-gunnae";
-        } else if (gunnaeCnt > 0) {
-          return `<div><span class="btype-tag btype-retail" style="margin-right:4px;">일반 소매인</span><span class="btype-tag btype-gunnae">구내 소매인</span></div>`;
-        } else {
-          rLabel = "일반 소매인";
-        }
-      } else {
-        const isGunnae = /구내|제7조의3\s*제?3항/i.test(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""}`);
-        rLabel = isGunnae ? "구내 소매인" : "일반 소매인";
-        rCls = isGunnae ? "btype-gunnae" : "btype-retail";
-      }
-    } else if (/구내/.test(rLabel)) {
-      rCls = "btype-gunnae";
-    }
-    return `<div><span class="btype-tag ${rCls}" style="text-align:center;">${rLabel}</span></div>`;
+function getRetailTypeText(n) {
+  if (!n || n.type === "신축") return "";
+  const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
+  if (n.retailType) return n.retailType;
+  if (multi && multi.length > 1) {
+    const gunnaeCnt = multi.filter(m => /구내|제7조의3\s*제?3항/i.test(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`)).length;
+    if (gunnaeCnt === multi.length) return "구내 소매인";
+    if (gunnaeCnt > 0) return "일반 소매인 · 구내 소매인";
+    return "일반 소매인";
   }
-  if (n.type !== "신축" && !n.buildingType) return "";
+  const isGunnae = /구내|제7조의3\s*제?3항/i.test(`${n.storeName || ""} ${n.targetPlace || ""} ${n.method || ""}`);
+  return isGunnae ? "구내 소매인" : "일반 소매인";
+}
+
+function getBuildingTypeHtml(n) {
+  if (!n || (n.type !== "신축" && !n.buildingType)) return "";
   const bt = n.buildingType || "일반 상가";
   const clsMap = {
     "아파트": "btype-apt",
@@ -3131,6 +3119,7 @@ function renderNotices() {
           <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
           <div class="info-label">신청기간</div>
           <div class="info-val"><strong>${formatDateRangeKR(n.applyStart, n.applyEnd)}</strong></div>
+          ${n.type !== "신축" ? `<div class="info-label">소매인 구분</div><div class="info-val">${getRetailTypeText(n)}</div>` : ""}
           <div class="info-label">대상·위치</div>
           <div class="info-val addr-val">${addrActionHtml}</div>
           <div class="info-label">선정·결과</div>
