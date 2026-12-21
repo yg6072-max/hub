@@ -4007,12 +4007,17 @@ function renderTimeline15(list) {
   if (state.selectedT15Id && !focused) state.selectedT15Id = null;
 
   let startMs = todayDate.getTime();
-  let endMs = todayDate.getTime() + 29 * 86400000;
+  let maxNoticeEndMs = todayDate.getTime();
+  (list || []).forEach(n => {
+    const ne = new Date((n.applyEnd || "") + "T00:00:00+09:00").getTime();
+    if (!isNaN(ne) && ne > maxNoticeEndMs) maxNoticeEndMs = ne;
+  });
+  let endMs = maxNoticeEndMs > todayDate.getTime() ? maxNoticeEndMs : (todayDate.getTime() + 6 * 86400000);
   if (focused) {
     const fs = new Date(focused.applyStart + "T00:00:00+09:00").getTime();
     const fe = new Date(focused.applyEnd + "T00:00:00+09:00").getTime();
     if (!isNaN(fs) && fs < startMs) startMs = fs;
-    if (!isNaN(fe) && fe > endMs) endMs = fe;
+    if (!isNaN(fe)) endMs = Math.max(todayDate.getTime(), fe);
   }
 
   const days = [];
