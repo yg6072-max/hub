@@ -501,6 +501,7 @@
   .badge-revoke { background: var(--amber-soft); color: var(--amber); }
   .badge-etc { background: var(--fill); color: var(--quiet); }
   .badge-urgent { background: var(--gov-blue); color: #FFFFFF; }
+  .badge-today { background: #DC2626; color: #FFFFFF; }
   .badge-open { background: var(--gov-blue-soft); color: var(--gov-blue); }
   .badge-done { background: var(--fill); color: var(--quiet); }
   .badge-fav { background: rgba(245, 158, 11, 0.14); color: var(--amber); }
@@ -2631,7 +2632,7 @@ function getNoticeStatus(n) {
   const startDiff = daysDiff(n.applyStart);
   if (diff < 0) return { code: "done", label: "마감", diff };
   if (startDiff > 0) return { code: "upcoming", label: `접수예정 (${formatDateKR(n.applyStart)})`, diff };
-  if (diff === 0) return { code: "urgent", label: "오늘 마감", diff };
+  if (diff === 0) return { code: "urgent", isToday: true, label: "오늘 마감", diff };
   if (diff <= 3) return { code: "urgent", label: `접수중 D-${diff}`, diff };
   return { code: "open", label: `접수중 D-${diff}`, diff };
 }
@@ -2766,7 +2767,7 @@ function renderNotices() {
     const tm = typeMap[n.type] || typeMap["기타"];
     const typeClass = tm.cls;
     const typeLabel = tm.label;
-    const stClass = st.code === "urgent" ? "badge-urgent" : (st.code === "done" ? "badge-done" : "badge-open");
+    const stClass = st.isToday ? "badge-today" : (st.code === "urgent" ? "badge-urgent" : (st.code === "done" ? "badge-done" : "badge-open"));
     const baseAddr = n.mapBaseAddress || n.targetPlace || `${n.sido} ${n.sigungu}`;
     const naverMapUrl = `https://map.naver.com/p/search/${encodeURIComponent(baseAddr)}`;
     const multiList = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
