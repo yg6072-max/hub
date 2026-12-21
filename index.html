@@ -4346,8 +4346,15 @@ function renderNotices() {
       const multiStr = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id])
         ? MULTI_LOCATIONS[n.id].map(m => `${m.label||""} ${m.address||""}`).join(" ")
         : "";
-      const hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.mapBaseAddress||""} ${n.noticeNo} ${n.dept} ${n.type} ${n.buildingType||""} ${n.aptName||""} ${n.resultNote||""} ${n.selectionMethod||""} ${multiStr}`.toLowerCase();
-      if (!hay.includes(q)) return false;
+      let hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.mapBaseAddress||""} ${n.noticeNo} ${n.dept} ${n.type} ${n.buildingType||""} ${n.aptName||""} ${n.resultNote||""} ${n.selectionMethod||""} ${multiStr}`.toLowerCase();
+      if (/지에스|\bgs/i.test(hay)) hay += " gs25 지에스25 gs";
+      if (/씨유|\bcu\b/i.test(hay)) hay += " cu 씨유";
+      if (/이마트24|\be24\b/i.test(hay)) hay += " 이마트24 e24 emart24";
+      if (/세븐|7-11|711/i.test(hay)) hay += " 세븐일레븐 7-11 711 seven";
+      if (/미니스톱|\bms\b/i.test(hay)) hay += " 미니스톱 ministop ms";
+      const qCompact = q.replace(/[()\s-]/g, "");
+      const hayCompact = hay.replace(/[()\s-]/g, "");
+      if (!hay.includes(q) && (!qCompact || !hayCompact.includes(qCompact))) return false;
     }
     return true;
   });
@@ -5842,36 +5849,18 @@ document.querySelectorAll("#filter-chips .chip").forEach(c => {
 
 const noticeInput = document.getElementById("notice-search");
 const noticeClear = document.getElementById("notice-search-clear");
-let noticeSearchTimer = null;
-noticeInput.addEventListener("input", (e) => {
+noticeInput.addEventListener("input", () => {
+  state.noticeQuery = noticeInput.value;
   noticeClear.classList.toggle("show", !!noticeInput.value);
-  if (e.isComposing) return;
-  clearTimeout(noticeSearchTimer);
-  noticeSearchTimer = setTimeout(() => {
-    state.noticeQuery = noticeInput.value;
-    renderNotices();
-  }, 160);
-});
-noticeInput.addEventListener("compositionend", () => {
-  clearTimeout(noticeSearchTimer);
-  noticeSearchTimer = setTimeout(() => {
-    state.noticeQuery = noticeInput.value;
-    renderNotices();
-  }, 120);
+  renderNotices();
 });
 noticeInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    clearTimeout(noticeSearchTimer);
-    state.noticeQuery = noticeInput.value;
-    renderNotices();
-  } else if (e.key === "Escape") {
-    clearTimeout(noticeSearchTimer);
+  if (e.key === "Escape") {
     clearNoticeSearch();
     noticeInput.blur();
   }
 });
 noticeClear.addEventListener("click", () => {
-  clearTimeout(noticeSearchTimer);
   clearNoticeSearch();
   noticeInput.focus();
 });
