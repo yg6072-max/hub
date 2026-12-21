@@ -1848,6 +1848,10 @@
   .timeline15-wrap.has-focus .t15-day-card.is-dimmed {
     opacity: 0.22;
   }
+  .timeline15-wrap.has-focus .t15-day-card.is-dimmed .t15-day-head {
+    padding: 4px 12px;
+    font-size: 11px;
+  }
   .t15-day-card.is-in-range {
     opacity: 1 !important;
     border-color: #60A5FA;
@@ -2681,7 +2685,14 @@
 </div>
 
 <script>
-const TODAY = "2026-12-21";
+const TODAY = (() => {
+  try {
+    const now = new Date(Date.now() + 9 * 3600000);
+    return now.toISOString().slice(0, 10);
+  } catch (e) {
+    return "2026-12-22";
+  }
+})();
 
 // 전국 17개 시·도 및 시·군·구(일반구 포함, 구 없는 시청 포함) 데이터
 const SIDO_LIST = [
@@ -3804,6 +3815,12 @@ function renderNotices() {
 function selectT15Notice(id) {
   state.selectedT15Id = (state.selectedT15Id === id) ? null : id;
   renderNotices();
+  if (state.selectedT15Id) {
+    setTimeout(() => {
+      const el = document.getElementById("t15-focus-start");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 30);
+  }
 }
 
 function renderTimeline15(list) {
@@ -3926,9 +3943,10 @@ function renderTimeline15(list) {
     const cardStateCls = focused
       ? (isDeadline ? "is-deadline" : (inRange ? "is-in-range" : "is-dimmed"))
       : "";
+    const focusAnchor = (focused && isStart) ? 'id="t15-focus-start"' : '';
 
     return `
-      <div class="t15-day-card ${day.isToday ? 'is-today' : ''} ${day.items.length === 0 ? 'is-empty' : ''} ${cardStateCls}">
+      <div ${focusAnchor} class="t15-day-card ${day.isToday ? 'is-today' : ''} ${day.items.length === 0 ? 'is-empty' : ''} ${cardStateCls}">
         <div class="t15-day-head">
           <span style="${dowColor ? 'color:' + dowColor : ''}">${day.label}${todayBadge}${railBadge}</span>
           ${countText}
