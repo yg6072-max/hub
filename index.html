@@ -2561,8 +2561,16 @@ function getBuildingTypeHtml(n) {
     "독립상가": "btype-solo"
   };
   const cls = clsMap[bt] || "btype-solo";
-  const label = (bt === "아파트" && n.aptName) ? `아파트 · ${n.aptName}` : bt;
-  return `<div><span class="btype-tag ${cls}">${label}</span></div>`;
+  let label = bt;
+  if (bt === "아파트" && n.aptName) {
+    const m = String(n.aptName).match(/^(.*?)\s*\(([\d,]+)\s*세대\)\s*$/);
+    if (m) {
+      label = `아파트 · ${m[1]}<br>(세대수 : ${m[2]})`;
+    } else {
+      label = `아파트 · ${n.aptName}`;
+    }
+  }
+  return `<div><span class="btype-tag ${cls}" style="text-align:center;">${label}</span></div>`;
 }
 
 function getBrandCiHtml(storeText) {
