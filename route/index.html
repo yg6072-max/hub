@@ -293,7 +293,10 @@
         </div>
         <div id="start-info" style="font-size:11px;color:var(--quiet);padding:2px 2px;"></div>
         <div id="start-input-wrap" class="hidden" style="margin-top:4px;">
-          <input type="text" id="start-q" placeholder="상호 또는 주소 검색" oninput="debouncedSearch('start')">
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="start-q" placeholder="예: 대전시청, 성심당 등 검색 후 선택" oninput="debouncedSearch('start')" onkeydown="if(event.key==='Enter')searchPlace('start')">
+            <button type="button" class="btn primary" style="flex-shrink:0;" onclick="searchPlace('start')">검색</button>
+          </div>
           <div id="dd-start" class="place-dd hidden"></div>
         </div>
       </div>
@@ -319,7 +322,10 @@
         </div>
         <div id="end-info" style="font-size:11px;color:var(--quiet);padding:2px 2px;"></div>
         <div id="end-input-wrap" class="hidden" style="margin-top:4px;">
-          <input type="text" id="end-q" placeholder="복귀지 상호 또는 주소 검색" oninput="debouncedSearch('end')">
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="end-q" placeholder="예: 대전역, 성심당 등 검색 후 선택" oninput="debouncedSearch('end')" onkeydown="if(event.key==='Enter')searchPlace('end')">
+            <button type="button" class="btn primary" style="flex-shrink:0;" onclick="searchPlace('end')">검색</button>
+          </div>
           <div id="dd-end" class="place-dd hidden"></div>
         </div>
       </div>
@@ -576,8 +582,6 @@ function setStartPreset(p) {
   state.startPreset = p;
   if (p === "custom") {
     state.startPlace = null;
-    const el = document.getElementById("start-q");
-    if (el) { el.value = ""; setTimeout(() => el.focus(), 50); }
     const dd = document.getElementById("dd-start");
     if (dd) dd.classList.add("hidden");
   } else if (p === "gps" && navigator.geolocation) {
@@ -587,13 +591,15 @@ function setStartPreset(p) {
     });
   }
   saveState(); renderAll();
+  if (p === "custom") {
+    const el = document.getElementById("start-q");
+    if (el) { el.value = ""; setTimeout(() => el.focus(), 60); }
+  }
 }
 function setEndPreset(p) {
   state.endPreset = p;
   if (p === "custom") {
     state.endPlace = null;
-    const el = document.getElementById("end-q");
-    if (el) { el.value = ""; setTimeout(() => el.focus(), 50); }
     const dd = document.getElementById("dd-end");
     if (dd) dd.classList.add("hidden");
   } else if (p === "gps" && navigator.geolocation) {
@@ -603,6 +609,10 @@ function setEndPreset(p) {
     });
   }
   saveState(); renderAll();
+  if (p === "custom") {
+    const el = document.getElementById("end-q");
+    if (el) { el.value = ""; setTimeout(() => el.focus(), 60); }
+  }
 }
 function debouncedSearch(target) {
   clearTimeout(searchTimers[target]);
