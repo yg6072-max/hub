@@ -3136,15 +3136,96 @@ function renderKoreaMap() {
   const wrap = document.getElementById("korea-map-wrap");
   if (!wrap) return;
   const noticeCounts = {};
+  const openByRegion = {};
   INITIAL_NOTICES.forEach(n => {
     const st = getNoticeStatus(n);
-    if (st.code !== "done") noticeCounts[n.sido] = (noticeCounts[n.sido] || 0) + 1;
+    if (st.code !== "done") {
+      noticeCounts[n.sido] = (noticeCounts[n.sido] || 0) + 1;
+      const rid = `${n.sido} ${n.sigungu}`;
+      openByRegion[rid] = (openByRegion[rid] || 0) + 1;
+    }
   });
   const favCounts = {};
   (favRegions || []).forEach(fid => {
     const sido = String(fid).split(" ")[0];
     favCounts[sido] = (favCounts[sido] || 0) + 1;
   });
+
+  if (state.mapZoomed && state.regionSido && state.regionSido !== "전체") {
+    const sido = state.regionSido;
+    const subRegions = REGIONS.filter(r => r.sido === sido);
+    const pts = subRegions.map(r => {
+      const [gx, gy] = getRegionPoint(r.id);
+      return { r, gx, gy };
+    });
+    const xs = pts.map(p => p.gx), ys = pts.map(p => p.gy);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
+
+    // 360x260 확대 캔버스에 상대 위치 비율대로 배치하되 겹치지 않게 최소 간격 보정
+    const W = 360, H = 260, padX = 56, padY = 34;
+    const placed = pts.map(p => {
+      const nx = subRegions.length === 1 ? W / 2 : padX + ((p.gx - minX) / spanX) * (W - padX * 2);
+      const ny = subRegions.length === 1 ? H / 2 : padY + ((p.gy - minY) / spanY) * (H - padY * 2);
+      return { ...p, x: nx, y: ny };
+    });
+    for (let iter = 0; iter < 18; iter++) {
+      for (let i = 0; i < placed.length; i++) {
+        for (let j = i + 1; j < placed.length; j++) {
+          const dx = placed[j].x - placed[i].x;
+          const dy = placed[j].y - placed[i].y;
+          const minDx = 66, minDy = 30;
+          if (Math.abs(dx) < minDx && Math.abs(dy) < minDy) {
+            const pushX = (dx >= 0 ? 1 : -1) * (minDx - Math.abs(dx)) * 0.25;
+            const pushY = (dy >= 0 ? 1 : -1) * (minDy - Math.abs(dy)) * 0.35;
+            placed[i].x = Math.max(44, Math.min(W - 44, placed[i].x - pushX));
+            placed[j].x = Math.max(44, Math.min(W - 44, placed[j].x + pushX));
+            placed[i].y = Math.max(24, Math.min(H - 24, placed[i].y - pushY));
+            placed[j].y = Math.max(24, Math.min(H - 24, placed[j].y + pushY));
+          }
+        }
+      }
+    }
+
+    const nodeSvg = placed.map(({ r, x, y }) => {
+      const isFav = (favRegions || []).includes(r.id);
+      const cnt = openByRegion[r.id] || 0;
+      const shortName = r.name.replace(/^(수원시|성남시|안양시|부천시|안산시|고양시|용인시|청주시|천안시|전주시|포항시|창원시)\s+/, "");
+      const bw = Math.max(58, shortName.length * 11 + (cnt > 0 ? 22 : 12));
+      const bh = 26;
+      const fill = isFav ? "#FEF3C7" : (cnt > 0 ? "#EFF6FF" : "#FFFFFF");
+      const stroke = isFav ? "#D97706" : (cnt > 0 ? "#2563EB" : "#CBD5E1");
+      const txtCol = isFav ? "#92400E" : (cnt > 0 ? "#0047A0" : "#334155");
+      return `
+        <g onclick="toggleFav('${r.id}')" style="cursor:pointer;" role="button" tabindex="0" aria-label="${r.id} 즐겨찾기 토글">
+          <rect x="${x - bw/2}" y="${y - bh/2}" width="${bw}" height="${bh}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${isFav || cnt > 0 ? 1.5 : 1}"/>
+          <text x="${x - (cnt > 0 ? 7 : 0)}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="${isFav ? 800 : 600}" fill="${txtCol}">${isFav ? '★ ' : ''}${shortName}</text>
+          ${cnt > 0 ? `<circle cx="${x + bw/2 - 11}" cy="${y}" r="7.5" fill="#2563EB"/><text x="${x + bw/2 - 11}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">${cnt}</text>` : ""}
+        </g>
+      `;
+    }).join("");
+
+    wrap.innerHTML = `
+      <div class="korea-map-head">
+        <div class="korea-map-title">
+          <button type="button" onclick="zoomToSido('전체')" style="padding:3px 9px;border-radius:999px;border:1px solid var(--gov-blue);background:#FFFFFF;color:var(--gov-blue);font-size:11px;font-weight:700;cursor:pointer;">← 전국 지도</button>
+          <span>${sido} 상세 구분 · 눌러서 즐겨찾기</span>
+        </div>
+        <div class="korea-map-legend">
+          <span><i class="korea-legend-dot" style="background:#FEF3C7;border:1px solid #D97706"></i>★ 즐겨찾기</span>
+          <span><i class="korea-legend-dot" style="background:#2563EB;border-radius:50%"></i>진행 공고</span>
+        </div>
+      </div>
+      <div class="korea-map-body">
+        <svg class="korea-map-svg" viewBox="0 0 ${W} ${H}" style="background:#F1F5F9;border-radius:10px;border:1px solid #E2E8F0;" aria-label="${sido} 시·군·구 확대 지도">
+          <text x="10" y="18" font-size="10" font-weight="700" fill="#94A3B8">방위 기준 배치 · 탭하여 ★ 즐겨찾기 등록/해제</text>
+          ${nodeSvg}
+        </svg>
+      </div>
+    `;
+    return;
+  }
 
   const polygons = SIDO_MAP_NODES.map(node => {
     const isSel = state.regionSido === node.sido;
@@ -3161,7 +3242,7 @@ function renderKoreaMap() {
       <text x="${node.lx}" y="${node.ly + (hasFav ? 16 : 11)}" text-anchor="middle" font-size="9" font-weight="700" fill="${subColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
     ` : "";
     return `
-      <g class="sido-shape" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건 즐겨찾기 ${favCnt}곳">
+      <g class="sido-shape" onclick="zoomToSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건 즐겨찾기 ${favCnt}곳">
         <path d="${node.path}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || hasFav ? 1.8 : 1.1}" stroke-linejoin="round" />
         ${innerLabel}
       </g>
@@ -3185,7 +3266,7 @@ function renderKoreaMap() {
     const nameColor = isSel ? "#FFFFFF" : (hasFav ? "#92400E" : "#1E293B");
     const cntColor = isSel ? "#FDE047" : (hasFav ? "#B45309" : (cnt > 0 ? "#0047A0" : "#94A3B8"));
     return `
-      <g class="sido-callout" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건 즐겨찾기 ${favCnt}곳">
+      <g class="sido-callout" onclick="zoomToSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건 즐겨찾기 ${favCnt}곳">
         <polyline points="${node.ax},${node.ay} ${midX},${lineEndY} ${lineEndX},${lineEndY}" fill="none" stroke="${lineColor}" stroke-width="${isSel || hasFav ? 1.5 : 1}" stroke-dasharray="${isSel || hasFav ? 'none' : '2.5,2'}" />
         <circle cx="${node.ax}" cy="${node.ay}" r="${hasFav ? 3.5 : 2.5}" fill="${hasFav ? '#F59E0B' : lineColor}" stroke="${hasFav ? '#B45309' : 'none'}" stroke-width="1" />
         <rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="6" fill="${boxFill}" stroke="${boxStroke}" stroke-width="${isSel || hasFav ? 1.6 : 1}" />
@@ -3471,6 +3552,13 @@ function selectFavRegion(r) {
 
 function selectSido(s) {
   state.regionSido = s;
+  if (s === "전체") state.mapZoomed = false;
+  renderRegions();
+}
+
+function zoomToSido(s) {
+  state.regionSido = s;
+  state.mapZoomed = (s !== "전체");
   renderRegions();
 }
 
