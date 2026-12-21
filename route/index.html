@@ -964,8 +964,9 @@ function renderAll() {
   const manIds = [...state.manualOrderIds];
   const aiIds = computeBestOrder(origin, dest, state.stops);
   const curIds = state.manualOrder ? manIds : aiIds;
-  const aiLockStay = !state.manualOrder && state.useStay && state.useTarget && !!state.targetTime;
-  if (aiLockStay && curIds.length > 0) {
+  const aiAutoSplit = !state.manualOrder && state.useStay && state.useTarget && !!state.targetTime;
+  const aiLockStay = !state.manualOrder && state.useStay;
+  if (aiAutoSplit && curIds.length > 0) {
     const depMtmp = toMin(state.departTime);
     let tgtMtmp = toMin(state.targetTime);
     if (tgtMtmp <= depMtmp) tgtMtmp += 1440;
@@ -1081,7 +1082,7 @@ function renderAll() {
         <div class="tl-top"><span class="tl-title">${esc(s.name)}</span><span class="tl-time">${fromMin(arr)}</span></div>
         <div class="tl-sub">${esc(s.addr)}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:6px;">
-          ${state.useStay ? (aiLockStay && !s.done ? `<span style="font-size:11px;font-weight:700;color:var(--faint);">체류 <span style="display:inline-block;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--quiet);font-weight:800;">${st}분</span> (자동)</span>` : `<label style="font-size:11px;font-weight:700;color:var(--quiet);">체류 <input type="number" value="${st}" min="0" max="240" onchange="updateStay('${s.id}', this.value)" style="width:52px;min-height:28px;padding:0 4px;display:inline-block;text-align:center;font-size:14px;">분</label>`) : `<span style="font-size:11px;color:var(--quiet);">체류 미포함</span>`}
+          ${state.useStay ? (aiLockStay && !s.done ? `<span style="font-size:11px;font-weight:700;color:var(--faint);">체류 <span style="display:inline-block;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--quiet);font-weight:800;">${st}분</span> (${aiAutoSplit ? '자동' : '잠금'})</span>` : `<label style="font-size:11px;font-weight:700;color:var(--quiet);">체류 <input type="number" value="${st}" min="0" max="240" onchange="updateStay('${s.id}', this.value)" style="width:52px;min-height:28px;padding:0 4px;display:inline-block;text-align:center;font-size:14px;">분</label>`) : `<span style="font-size:11px;color:var(--quiet);">체류 미포함</span>`}
           <div style="display:flex;gap:4px;align-items:center;">
             ${state.manualOrder ? `<button type="button" class="btn sm" onclick="moveStop('${s.id}',-1)">↑</button><button type="button" class="btn sm" onclick="moveStop('${s.id}',1)">↓</button><button type="button" class="btn sm" onclick="togglePin('${s.id}')">${s.pinned?'📌':'📍'}</button>` : ``}
             <button type="button" class="btn sm" onclick="toggleDone('${s.id}')">${s.done?'↩':'완료'}</button>
