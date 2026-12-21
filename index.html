@@ -2333,10 +2333,71 @@
   }
   body.mode-pc .summary-split-row {
     display: grid;
-    grid-template-columns: minmax(380px, 0.92fr) minmax(0, 1.38fr);
-    gap: 14px;
+    grid-template-columns: minmax(340px, 0.9fr) minmax(250px, 0.85fr) minmax(320px, 1.25fr);
+    gap: 10px;
     align-items: stretch;
     margin-bottom: 10px;
+  }
+  body.mode-pc .today-brief-card {
+    display: none !important;
+  }
+  .today-dash-card {
+    display: none;
+  }
+  body.mode-pc .today-dash-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 100%);
+    border: 1px solid rgba(0, 81, 179, 0.18);
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .today-dash-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .today-dash-badge {
+    background: #0051B3;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .today-dash-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0D253F;
+  }
+  .today-dash-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .today-dash-item {
+    background: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 8px;
+    padding: 6px 7px;
+    text-align: center;
+  }
+  .today-dash-item-label {
+    font-size: 10px;
+    color: var(--quiet);
+    font-weight: 600;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+  .today-dash-item-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0D253F;
   }
   body.mode-pc .summary-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2871,6 +2932,31 @@
           <div class="stat-label"><span>지난공고</span></div>
           <div class="stat-value gray" id="stat-done">0</div>
         </button>
+      </div>
+
+      <div class="today-dash-card" aria-label="오늘의 공고 요약">
+        <div class="today-dash-head">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="today-dash-badge">TODAY</span>
+            <span class="today-dash-title" id="pc-today-dash-date">오늘의 공고 요약</span>
+          </div>
+          <span style="font-size:10.5px;color:var(--quiet);font-weight:600;" id="pc-today-dash-total">0건</span>
+        </div>
+        <div class="today-dash-grid">
+          <div class="today-dash-item">
+            <div class="today-dash-item-label">오늘 마감</div>
+            <div class="today-dash-item-val" id="pc-today-dash-close" style="color:#D92D20;">0건</div>
+          </div>
+          <div class="today-dash-item">
+            <div class="today-dash-item-label">오늘 신규</div>
+            <div class="today-dash-item-val" id="pc-today-dash-start" style="color:#0051B3;">0건</div>
+          </div>
+          <div class="today-dash-item">
+            <div class="today-dash-item-label">임박 (D-3)</div>
+            <div class="today-dash-item-val" id="pc-today-dash-urgent" style="color:#B45309;">0건</div>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:var(--quiet);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="pc-today-dash-next">오늘 기준 진행 중인 공고 현황입니다.</div>
       </div>
 
       <div class="region-dash-card" aria-label="담당지역 대시보드 현황">
@@ -4051,6 +4137,36 @@ function renderAll() {
   const pcDashFavUrgent = document.getElementById("pc-dash-fav-urgent");
   const pcDashFavCount = document.getElementById("pc-dash-fav-count");
   const pcDashFavChips = document.getElementById("pc-dash-fav-chips");
+  const scopedListForToday = getScopedNotices();
+  const tdDateEl = document.getElementById("pc-today-dash-date");
+  const tdTotalEl = document.getElementById("pc-today-dash-total");
+  const tdCloseEl = document.getElementById("pc-today-dash-close");
+  const tdStartEl = document.getElementById("pc-today-dash-start");
+  const tdUrgentEl = document.getElementById("pc-today-dash-urgent");
+  const tdNextEl = document.getElementById("pc-today-dash-next");
+  if (tdDateEl && tdTotalEl && tdCloseEl && tdStartEl && tdUrgentEl) {
+    const wdaysToday = ["일", "월", "화", "수", "목", "금", "토"];
+    const tdObj = new Date(TODAY + "T00:00:00+09:00");
+    const todayStrKr = `${TODAY.slice(2,4)}-${TODAY.slice(5,7)}-${TODAY.slice(8,10)}(${wdaysToday[tdObj.getDay()]})`;
+    const openScoped = scopedListForToday.filter(n => getNoticeStatus(n).code !== "done");
+    const todayCloseCnt = openScoped.filter(n => n.applyEnd === TODAY).length;
+    const todayStartCnt = openScoped.filter(n => n.applyStart === TODAY).length;
+    const urgentCnt = openScoped.filter(n => getNoticeStatus(n).code === "urgent" && n.applyEnd !== TODAY).length;
+    tdDateEl.textContent = `${todayStrKr} 요약`;
+    tdTotalEl.textContent = `진행 ${openScoped.length}건`;
+    tdCloseEl.textContent = `${todayCloseCnt}건`;
+    tdCloseEl.style.color = todayCloseCnt ? "#D92D20" : "#475569";
+    tdStartEl.textContent = `${todayStartCnt}건`;
+    tdStartEl.style.color = todayStartCnt ? "#0051B3" : "#475569";
+    tdUrgentEl.textContent = `${urgentCnt}건`;
+    tdUrgentEl.style.color = urgentCnt ? "#B45309" : "#475569";
+    if (tdNextEl) {
+      const nextClosing = [...openScoped].sort((a, b) => a.applyEnd.localeCompare(b.applyEnd))[0];
+      tdNextEl.textContent = nextClosing
+        ? `가장 빠른 마감: ${formatDateKR(nextClosing.applyEnd)} (${nextClosing.sigungu})`
+        : "현재 진행 중인 공고가 없습니다.";
+    }
+  }
   if (pcDashFavOpen && pcDashFavUrgent) {
     const allOpen = INITIAL_NOTICES.filter(n => getNoticeStatus(n).code !== "done");
     const favOpen = allOpen.filter(n => isFavNotice(n));
