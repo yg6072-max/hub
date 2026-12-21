@@ -499,7 +499,7 @@
   .badge-close { background: var(--red-soft); color: var(--red); }
   .badge-newbuild { background: var(--green-soft); color: var(--green); }
   .badge-revoke { background: var(--amber-soft); color: var(--amber); }
-  .badge-move { background: #F3E8FF; color: #6D28D9; }
+  .badge-move { background: var(--red-soft); color: var(--red); border: 1px solid #C4B5FD; }
   .badge-etc { background: var(--fill); color: var(--quiet); }
   .badge-urgent { background: var(--gov-blue); color: #FFFFFF; }
   .badge-today { background: #DC2626; color: #FFFFFF; }
@@ -2699,7 +2699,7 @@ function renderAll() {
 function renderSummary() {
   const scoped = getScopedNotices();
   const openItems = scoped.filter(n => getNoticeStatus(n).code !== "done");
-  const closeItems = openItems.filter(n => n.type === "폐업");
+  const closeItems = openItems.filter(n => n.type === "폐업" || n.type === "위치이전");
   const newbuildItems = openItems.filter(n => n.type === "신축");
   const revokeItems = openItems.filter(n => n.type === "지정취소");
 
@@ -2741,7 +2741,13 @@ function renderFavQuickBars() {
 function renderNotices() {
   const q = state.noticeQuery.trim().toLowerCase();
   let list = getScopedNotices().filter(n => {
-    if (state.type !== "all" && n.type !== state.type) return false;
+    if (state.type !== "all") {
+      if (state.type === "폐업") {
+        if (n.type !== "폐업" && n.type !== "위치이전") return false;
+      } else if (n.type !== state.type) {
+        return false;
+      }
+    }
     const st = getNoticeStatus(n);
     if (state.status === "open" && st.code === "done") return false;
     if (state.status === "urgent" && st.code !== "urgent") return false;
@@ -2786,7 +2792,7 @@ function renderNotices() {
       "폐업": { cls: "badge-close", label: "폐업공고" },
       "신축": { cls: "badge-newbuild", label: "신축공고" },
       "지정취소": { cls: "badge-revoke", label: "지정취소·처분" },
-      "위치이전": { cls: "badge-move", label: "위치이전" },
+      "위치이전": { cls: "badge-move", label: "폐업(위치이전)" },
       "기타": { cls: "badge-etc", label: "일반신규·기타" }
     };
     const tm = typeMap[n.type] || typeMap["기타"];
