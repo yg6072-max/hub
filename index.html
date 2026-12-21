@@ -1843,22 +1843,29 @@
     box-shadow: 0 2px 8px rgba(0, 71, 160, 0.08);
   }
   .t15-day-card.is-past {
-    background: #F1F5F9;
-    border-color: #E2E8F0;
-    filter: grayscale(0.85);
-    opacity: 0.72;
+    background: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+    filter: grayscale(0.92);
+    opacity: 0.68 !important;
   }
   .t15-day-card.is-past .t15-day-head {
-    background: #E2E8F0;
-    color: #64748B;
+    background: #E2E8F0 !important;
+    color: #64748B !important;
   }
   .t15-day-card.is-past .t15-row {
-    background: #F1F5F9;
-    color: #64748B;
+    background: #F8FAFC !important;
+    color: #64748B !important;
+  }
+  .t15-day-card.is-past .t15-store,
+  .t15-day-card.is-past .t15-addr,
+  .t15-day-card.is-past .t15-period {
+    color: #64748B !important;
   }
   .t15-day-card.is-past.is-in-range {
-    filter: grayscale(0.35);
-    opacity: 0.92;
+    background: #F1F5F9 !important;
+    border-color: #94A3B8 !important;
+    filter: grayscale(0.75);
+    opacity: 0.78 !important;
   }
   .t15-day-card.is-empty {
     opacity: 0.72;
@@ -3908,8 +3915,12 @@ function renderTimeline15(list) {
     } else if (focused && isStart) {
       railBadge = `<span class="t15-rail-pill t15-rail-start">▶ 첫 공고일</span>`;
     } else if (focused && inRange) {
-      railBadge = `<span class="t15-rail-pill t15-rail-mid">│ 공고 진행중</span>`;
+      const dayNum = Math.round((new Date(day.dateStr + "T00:00:00+09:00").getTime() - new Date(focused.applyStart + "T00:00:00+09:00").getTime()) / 86400000) + 1;
+      railBadge = `<span class="t15-rail-pill t15-rail-mid">│ ${dayNum}일차</span>`;
     }
+
+    const leftTodayBadge = (railBadge && day.isToday) ? todayBadge : "";
+    const rightTodayBadge = (!railBadge && day.isToday) ? todayBadge : "";
 
     const countText = day.items.length
       ? `<span class="t15-day-meta has-items">마감 ${day.items.length}건</span>`
@@ -3965,8 +3976,8 @@ function renderTimeline15(list) {
     return `
       <div ${focusAnchor} class="t15-day-card ${day.isToday ? 'is-today' : ''} ${day.isPast ? 'is-past' : ''} ${day.items.length === 0 ? 'is-empty' : ''} ${cardStateCls}">
         <div class="t15-day-head">
-          <span style="${dowColor && !day.isPast ? 'color:' + dowColor : ''}">${day.label}${railBadge}</span>
-          <span style="display:inline-flex;align-items:center;gap:6px;">${todayBadge}${countText}</span>
+          <span style="${dowColor && !day.isPast ? 'color:' + dowColor : ''}">${day.label}${railBadge}${leftTodayBadge}</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">${rightTodayBadge}${countText}</span>
         </div>
         ${rowsHtml}
       </div>
