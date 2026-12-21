@@ -309,6 +309,7 @@
           </div>
           <div id="dd-end" class="place-dd hidden"></div>
         </div>
+        <div id="target-inline-alert" class="hidden" style="margin-top:7px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:800;line-height:1.35;"></div>
       </div>
     </section>
 
@@ -991,8 +992,33 @@ function renderAll() {
   const depM = toMin(state.departTime);
   const etaStr = fromMin(depM + curT.total);
 
-  document.getElementById("strat-man-sub").textContent = state.stops.length ? `${fromMin(depM + manT.total)} (${fmtDur(manT.total)})` : "";
-  document.getElementById("strat-ai-sub").textContent = state.stops.length ? `${fromMin(depM + aiT.total)} (${fmtDur(aiT.total)})` : "";
+  const tgtAlert = document.getElementById("target-inline-alert");
+  let manOver = 0, aiOver = 0, curOver = 0;
+  if (state.stops.length && state.useTarget && state.targetTime) {
+    let tgtM = toMin(state.targetTime);
+    if (tgtM <= depM) tgtM += 1440;
+    manOver = (depM + manT.total) - tgtM;
+    aiOver = (depM + aiT.total) - tgtM;
+    curOver = state.manualOrder ? manOver : aiOver;
+    if (tgtAlert) {
+      tgtAlert.classList.remove("hidden");
+      if (curOver > 0) {
+        tgtAlert.style.cssText = "margin-top:7px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:800;line-height:1.35;background:var(--red-soft);color:var(--red);border:1px solid var(--red);";
+        tgtAlert.textContent = `🚨 도달 불가 · 목표 ${state.targetTime}보다 ${fmtDur(curOver)} 초과`;
+      } else {
+        tgtAlert.style.cssText = "margin-top:7px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:800;line-height:1.35;background:var(--green-soft);color:var(--green);border:1px solid var(--green);";
+        tgtAlert.textContent = `✓ 달성 가능 · 목표 ${state.targetTime}보다 ${fmtDur(-curOver)} 여유`;
+      }
+    }
+  } else if (tgtAlert) {
+    tgtAlert.classList.add("hidden");
+  }
+  document.getElementById("strat-man-sub").innerHTML = state.stops.length
+    ? `${fromMin(depM + manT.total)} (${fmtDur(manT.total)})${manOver > 0 ? `<div style="color:var(--red);font-weight:800;font-size:9.5px;margin-top:1px;">목표대비 ${fmtDur(manOver)} 초과</div>` : ""}`
+    : "";
+  document.getElementById("strat-ai-sub").innerHTML = state.stops.length
+    ? `${fromMin(depM + aiT.total)} (${fmtDur(aiT.total)})${aiOver > 0 ? `<div style="color:var(--red);font-weight:800;font-size:9.5px;margin-top:1px;">목표대비 ${fmtDur(aiOver)} 초과</div>` : ""}`
+    : "";
   document.getElementById("m-dist").textContent = `${curT.km.toFixed(1)} km`;
   document.getElementById("m-travel").textContent = fmtDur(curT.travel);
   document.getElementById("m-stay").textContent = fmtDur(curT.stay);
