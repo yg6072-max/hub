@@ -1066,7 +1066,7 @@ function renderAll() {
   if (origin) out.push(`<div class="tl-node"><span class="tl-num start">출</span><div class="tl-body"><div class="tl-top"><span class="tl-title">${esc(origin.name)}</span><span class="tl-time">${fromMin(curMin)} 출발</span></div></div></div>`);
   let lunchAfter = -1;
   if (state.useLunch && curIds.length >= 2) {
-    const maxL = curIds.length - 2;
+    const maxL = curIds.length - 1;
     lunchAfter = (state.lunchAfterIdx >= 0) ? Math.min(maxL, state.lunchAfterIdx) : Math.floor(curIds.length / 2) - 1;
   }
   curIds.forEach((id, i) => {
@@ -1101,14 +1101,14 @@ function renderAll() {
       out.push(`<div class="tl-node" style="background:var(--lunch-bg);border-color:var(--lunch-border);">
         <span class="tl-num" style="background:var(--lunch-badge);">식</span>
         <div class="tl-body">
-          <div class="tl-top"><span class="tl-title" style="color:var(--lunch-title);">점심 포인트 · ${i+1}·${i+2}번 사이</span><span class="tl-time" style="color:var(--lunch-text);">${fromMin(lS)}~${fromMin(lE)}</span></div>
+          <div class="tl-top"><span class="tl-title" style="color:var(--lunch-title);">점심 포인트 · ${i < curIds.length - 1 ? `${i+1}·${i+2}번 사이` : `${i+1}번 이후`}</span><span class="tl-time" style="color:var(--lunch-text);">${fromMin(lS)}~${fromMin(lE)}</span></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px;">
             <div style="display:flex;gap:3px;">
               ${[30,60,90,120].map(m => `<button type="button" class="btn sm ${state.lunchMin===m?'primary':''}" style="min-height:24px;padding:0 6px;font-size:10px;" onclick="setLunchMin(${m})">${m===60?'1H':m===90?'1H30M':m===120?'2H':m+'분'}</button>`).join("")}
             </div>
             <div style="display:flex;gap:4px;">
-              <button type="button" class="btn sm" onclick="moveLunch(-1,${curIds.length-2})">↑</button>
-              <button type="button" class="btn sm" onclick="moveLunch(1,${curIds.length-2})">↓</button>
+              <button type="button" class="btn sm" onclick="moveLunch(-1,${curIds.length-1})">↑</button>
+              <button type="button" class="btn sm" onclick="moveLunch(1,${curIds.length-1})">↓</button>
               <button type="button" class="btn sm danger" onclick="toggleLunch()">해제</button>
             </div>
           </div>
