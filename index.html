@@ -766,10 +766,10 @@
   }
   .modal-map-go[hidden] { display: none; }
 
-  /* 보기 전환 세그먼트 (목록형 / 간트차트 / 달력형) */
+  /* 보기 전환 세그먼트 (목록형 / 간트차트 / 달력형 / 한달 일정) */
   .view-mode-bar {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     background: var(--card);
     border: 1px solid var(--line);
@@ -778,8 +778,12 @@
     margin-bottom: 12px;
   }
   .view-mode-btn {
-    min-height: 40px;
+    min-height: 38px;
     border: none;
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 6px 4px;
+    font-size: 12px;
     border-radius: 8px;
     background: transparent;
     color: var(--quiet);
@@ -1873,12 +1877,13 @@
   }
   .t15-row {
     display: grid;
-    grid-template-columns: auto minmax(140px, 1.1fr) minmax(180px, 1.5fr) auto;
+    grid-template-columns: auto auto minmax(64px, 0.9fr) minmax(90px, 1.4fr);
     align-items: center;
-    gap: 8px 12px;
+    gap: 8px 10px;
     padding: 9px 14px;
     border-bottom: 1px solid #F1F5F9;
     font-size: 12.5px;
+    min-width: 0;
   }
   .t15-row:last-child {
     border-bottom: 0;
@@ -1888,6 +1893,10 @@
     color: var(--text);
     cursor: pointer;
     text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .t15-store:hover {
     color: var(--gov-blue);
@@ -1897,32 +1906,47 @@
     color: var(--quiet);
     font-size: 12px;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .t15-addr:hover {
     color: var(--gov-blue);
     text-decoration: underline;
   }
   .t15-period {
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
     color: #334155;
     background: #F1F5F9;
-    padding: 3px 8px;
+    padding: 2px 7px;
     border-radius: 6px;
     white-space: nowrap;
-    text-align: right;
+    text-align: center;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 560px) {
+    .view-mode-btn {
+      font-size: 11px;
+      gap: 3px;
+      padding: 6px 2px;
+    }
+    .view-mode-btn .glyph {
+      width: 13px !important;
+      height: 13px !important;
+    }
     .t15-row {
-      grid-template-columns: 1fr;
-      gap: 4px;
-      padding: 10px 12px;
+      grid-template-columns: auto auto minmax(56px, 0.85fr) minmax(72px, 1.25fr);
+      gap: 6px;
+      padding: 8px 10px;
+      font-size: 11.5px;
     }
     .t15-period {
-      justify-self: start;
+      font-size: 10px;
+      padding: 2px 5px;
+    }
+    .t15-addr {
+      font-size: 11px;
     }
   }
 
@@ -2216,7 +2240,7 @@
       </button>
       <button type="button" class="view-mode-btn" data-view="timeline15" onclick="setViewMode('timeline15')">
         <svg class="glyph" style="width:15px;height:15px"><use href="#glyph-list"></use></svg>
-        <span>15일 일정</span>
+        <span>한달 일정</span>
       </button>
     </div>
 
@@ -3519,7 +3543,7 @@ function renderTimeline15(list) {
   const wdays = ["일", "월", "화", "수", "목", "금", "토"];
 
   const days = [];
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 30; i++) {
     const d = new Date(baseDate.getTime() + i * 86400000);
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -3543,13 +3567,13 @@ function renderTimeline15(list) {
       ? `<div class="t15-rows">` + day.items.map(n => {
           const typeLbl = n.type === "폐업" ? "폐업" : (n.type === "신축" ? "신축" : (n.type === "위치이전" ? "위치이전" : "지정취소"));
           const typeCls = n.type === "폐업" ? "badge-close" : (n.type === "신축" ? "badge-newbuild" : (n.type === "위치이전" ? "badge-move" : "badge-revoke"));
-          const period = `${(n.applyStart || "").slice(5).replace("-", ".")} ~ ${(n.applyEnd || "").slice(5).replace("-", ".")}`;
+          const period = `${(n.applyStart || "").slice(5).replace("-", ".")}~${(n.applyEnd || "").slice(5).replace("-", ".")}`;
           return `
             <div class="t15-row">
-              <div><span class="badge ${typeCls}" style="font-size:10.5px;padding:2px 7px;">${typeLbl}</span></div>
-              <div class="t15-store" onclick="openDocModal('${n.id}')" title="공고문 보기">${n.storeName || n.title}</div>
-              <div class="t15-addr" onclick="openMapWithNotice('${n.id}')" title="지도 열기">📍 ${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu))}</div>
+              <div><span class="badge ${typeCls}" style="font-size:10px;padding:2px 6px;white-space:nowrap;">${typeLbl}</span></div>
               <div class="t15-period">${period}</div>
+              <div class="t15-store" onclick="openDocModal('${n.id}')" title="${n.storeName || n.title}">${n.storeName || n.title}</div>
+              <div class="t15-addr" onclick="openMapWithNotice('${n.id}')" title="${n.targetPlace || (n.sido + ' ' + n.sigungu)}">${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu))}</div>
             </div>
           `;
         }).join("") + `</div>`
