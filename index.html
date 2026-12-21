@@ -2500,6 +2500,28 @@
     margin-right: 4px;
     vertical-align: middle;
   }
+  .hover-full-tip {
+    position: fixed;
+    z-index: 99999;
+    max-width: 420px;
+    background: rgba(15, 23, 42, 0.94);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.45;
+    padding: 7px 11px;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .hover-full-tip.show {
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
@@ -4128,7 +4150,7 @@ function renderTimeline15(list) {
                     return `
                       <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.08);border-radius:10px;padding:7px 10px;">
                         <div onclick="document.getElementById('${subId}').classList.toggle('hidden')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:12px;">
-                          <span style="font-weight:700;color:#1D1D1F;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${getBrandCiHtml(loc.store, n.type)}${loc.store}</span>
+                          <span data-full-tip="${(idx + 1) + '. ' + loc.store}" style="font-weight:700;color:#1D1D1F;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${getBrandCiHtml(loc.store, n.type)}${loc.store}</span>
                           <span style="font-size:11px;color:#6E6E73;white-space:nowrap;flex-shrink:0;">${locPeriod} ▾</span>
                         </div>
                         <div id="${subId}" class="hidden" style="margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;font-size:11.5px;color:#334155;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -4163,8 +4185,8 @@ function renderTimeline15(list) {
             <div class="t15-row ${rowCls}" onclick="selectT15Notice('${n.id}')" style="cursor:pointer;">
               <div class="t15-badge-cell"><span class="badge ${typeCls}" style="font-size:10px;padding:2px 4px;white-space:nowrap;">${typeLbl}</span></div>
               <div class="t15-period">${period}</div>
-              <div class="t15-store">${getBrandCiHtml(n.storeName, n.type)}${n.storeName || n.title}</div>
-              <div class="t15-addr" title="${n.targetPlace || (n.sido + ' ' + n.sigungu)}">${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu), true)}</div>
+              <div class="t15-store" data-full-tip="${(n.storeName || n.title).replace(/"/g, '&quot;')}">${getBrandCiHtml(n.storeName, n.type)}${n.storeName || n.title}</div>
+              <div class="t15-addr" data-full-tip="${(n.targetPlace || (n.sido + ' ' + n.sigungu)).replace(/"/g, '&quot;')}">${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu), true)}</div>
             </div>
             ${detailHtml}
           `;
@@ -5586,6 +5608,46 @@ if (document.readyState === "loading") {
 } else {
   initModals();
 }
+
+(function initHoverFullTip() {
+  const tip = document.createElement("div");
+  tip.className = "hover-full-tip";
+  document.body.appendChild(tip);
+  let activeEl = null;
+
+  function positionTip(el) {
+    const r = el.getBoundingClientRect();
+    const tw = tip.offsetWidth || 240;
+    const th = tip.offsetHeight || 36;
+    let left = Math.max(10, Math.min(window.innerWidth - tw - 10, r.left));
+    let top = r.top - th - 8;
+    if (top < 10) top = r.bottom + 8;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    const target = e.target.closest("[data-full-tip]");
+    if (!target) return;
+    const isTruncated = target.scrollWidth > target.clientWidth + 1 || target.scrollHeight > target.clientHeight + 1;
+    if (!isTruncated) return;
+    const txt = target.getAttribute("data-full-tip");
+    if (!txt) return;
+    activeEl = target;
+    tip.textContent = txt;
+    tip.classList.add("show");
+    positionTip(target);
+  });
+
+  document.addEventListener("mouseout", (e) => {
+    if (!activeEl) return;
+    const rel = e.relatedTarget ? e.relatedTarget.closest("[data-full-tip]") : null;
+    if (rel !== activeEl) {
+      activeEl = null;
+      tip.classList.remove("show");
+    }
+  });
+})();
 </script>
 
 
