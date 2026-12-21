@@ -798,6 +798,12 @@ function calcTotals(ids, origin, dest) {
   if (state.useLunch && ids.length >= 2) stay += Number(state.lunchMin || 60);
   return { km, travel, stay, total: travel + stay };
 }
+const tileImgCache = {};
+function lon2tileX(lon, z) { return ((lon + 180) / 360) * Math.pow(2, z); }
+function lat2tileY(lat, z) {
+  const rad = lat * Math.PI / 180;
+  return (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * Math.pow(2, z);
+}
 function drawMap(cvId, ids, otherIds, diffColor, origin, dest) {
   const cv = document.getElementById(cvId);
   if (!cv) return;
@@ -824,18 +830,42 @@ function drawMap(cvId, ids, otherIds, diffColor, origin, dest) {
   const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon);
   const minLat = Math.min(...lats), maxLat = Math.max(...lats);
   const minLon = Math.min(...lons), maxLon = Math.max(...lons);
-  const span = Math.max(maxLat - minLat, maxLon - minLon, 0.01) * 1.28;
   const cLat = (minLat + maxLat) / 2, cLon = (minLon + maxLon) / 2;
-  const proj = p => [
-    cv.width / 2 + ((p.lon - cLon) / span) * cv.width,
-    cv.height / 2 - ((p.lat - cLat) / span) * cv.height
-  ];
-  ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1;
-  for (let g = 40; g < cv.width; g += 40) {
-    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, cv.height); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(cv.width, g); ctx.stroke();
+  let z = 14;
+  for (let cand = 15; cand >= 6; cand--) {
+    const dx = Math.abs(lon2tileX(maxLon, cand) - lon2tileX(minLon, cand)) * 256;
+    const dy = Math.abs(lat2tileY(minLat, cand) - lat2tileY(maxLat, cand)) * 256;
+    if (dx <= cv.width * 0.72 && dy <= cv.height * 0.72) { z = cand; break; }
   }
+  const cx = lon2tileX(cLon, z) * 256;
+  const cy = lat2tileY(cLat, z) * 256;
+  const left = cx - cv.width / 2, top = cy - cv.height / 2;
+  const x0 = Math.floor(left / 256), x1 = Math.floor((left + cv.width) / 256);
+  const y0 = Math.floor(top / 256), y1 = Math.floor((top + cv.height) / 256);
+  ctx.fillStyle = "#EAEFF5";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let tx = x0; tx <= x1; tx++) {
+    for (let ty = y0; ty <= y1; ty++) {
+      const url = `https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
+      let im = tileImgCache[url];
+      if (!im) {
+        im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => drawMap(cvId, ids, otherIds, diffColor, origin, dest);
+        im.src = url;
+        tileImgCache[url] = im;
+      }
+      if (im.complete && im.naturalWidth > 0) {
+        ctx.drawImage(im, tx * 256 - left, ty * 256 - top, 256, 256);
+      }
+    }
+  }
+  const proj = p => [lon2tileX(p.lon, z) * 256 - left, lat2tileY(p.lat, z) * 256 - top];
   const sp = pts.map(proj);
+  ctx.strokeStyle = "rgba(255,255,255,0.85)";
+  ctx.lineWidth = 7; ctx.lineJoin = "round"; ctx.beginPath();
+  sp.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.stroke();
   ctx.strokeStyle = diffColor === "#DC2626" ? "#DC2626" : "#0051B3";
   ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.beginPath();
   sp.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
