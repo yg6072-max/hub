@@ -213,11 +213,19 @@
         <div class="status-headline" id="status-headline">방문지를 추가하면 동선을 계산합니다</div>
         <span class="tag ok" id="status-badge">대기</span>
       </div>
+      <div id="dash-judge-row" class="hidden" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;">
+        <span id="dash-judge-text" style="font-weight:700;"></span>
+        <button type="button" class="btn sm primary" onclick="autoFitAll()">남은 곳 1/N 맞춤</button>
+      </div>
       <div class="status-metrics">
-        <div class="metric-box"><small>총 거리</small><strong id="m-dist">0.0 km</strong></div>
+        <div class="metric-box"><small>총 이동 거리</small><strong id="m-dist">0.0 km</strong></div>
         <div class="metric-box"><small>이동 소요 예상</small><strong id="m-travel">0분</strong></div>
         <div class="metric-box"><small>체류</small><strong id="m-stay">0분</strong></div>
-        <div class="metric-box"><small>도착 예상</small><strong id="m-eta">--:--</strong></div>
+        <div class="metric-box"><small>최종 도착 예상</small><strong id="m-eta">--:--</strong></div>
+      </div>
+      <div id="dash-pva-bar" style="margin-top:6px;padding:5px 9px;border-radius:9px;background:var(--fill);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;">
+        <span style="color:var(--quiet);font-weight:700;">계획 대비 실제 진행</span>
+        <span id="dash-pva-val" style="font-weight:800;color:var(--green);">순항 중</span>
       </div>
       <div id="hub-wrap" style="margin-top:7px;padding-top:7px;border-top:1px solid var(--line);">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
@@ -1067,8 +1075,36 @@ function renderAll() {
   document.getElementById("m-travel").textContent = fmtDur(curT.travel);
   document.getElementById("m-stay").textContent = fmtDur(curT.stay);
   document.getElementById("m-eta").textContent = state.stops.length ? etaStr : "--:--";
-  document.getElementById("map-man-sub").textContent = state.stops.length ? `${manT.km.toFixed(0)}km` : "";
-  document.getElementById("map-ai-sub").textContent = state.stops.length ? `${aiT.km.toFixed(0)}km` : "";
+  document.getElementById("map-man-sub").textContent = state.stops.length ? `${manT.km.toFixed(0)}km · ${fmtDur(manT.travel)}` : "";
+  document.getElementById("map-ai-sub").textContent = state.stops.length ? `${aiT.km.toFixed(0)}km · ${fmtDur(aiT.travel)}` : "";
+
+  const judgeRow = document.getElementById("dash-judge-row");
+  const judgeTxt = document.getElementById("dash-judge-text");
+  const pvaVal = document.getElementById("dash-pva-val");
+  if (judgeRow && judgeTxt) {
+    if (state.stops.length && state.useTarget && state.targetTime) {
+      let tgtM = toMin(state.targetTime); if (tgtM <= depM) tgtM += 1440;
+      const remN = state.stops.filter(s => !s.done).length;
+      const lunchOnly = state.useLunch && curIds.length >= 2 ? Number(state.lunchMin || 60) : 0;
+      const perMin = remN ? Math.max(0, Math.floor(((tgtM - depM) - curT.travel - lunchOnly) / remN)) : 0;
+      judgeTxt.textContent = `남은 ${remN}곳을 1곳당 ${perMin}분씩 1/N 하면 ${state.targetTime} 성공!`;
+      judgeRow.classList.remove("hidden");
+    } else {
+      judgeRow.classList.add("hidden");
+    }
+  }
+  if (pvaVal) {
+    if (state.stops.length && state.useTarget && state.targetTime && curOver > 0) {
+      pvaVal.textContent = `목표 대비 +${fmtDur(curOver)} 초과`;
+      pvaVal.style.color = "var(--red)";
+    } else if (state.stops.length && state.useTarget && state.targetTime && curOver < 0) {
+      pvaVal.textContent = `목표 대비 ${fmtDur(-curOver)} 여유`;
+      pvaVal.style.color = "var(--green)";
+    } else {
+      pvaVal.textContent = "계획대로 순항 중";
+      pvaVal.style.color = "var(--green)";
+    }
+  }
 
   const banner = document.getElementById("status-banner"), badge = document.getElementById("status-badge");
   banner.classList.remove("ok","warn","bad"); badge.classList.remove("ok","warn","bad");
@@ -1085,31 +1121,37 @@ function renderAll() {
       const diff = (depM + curT.total) - tgtM;
       if (diff > 0) {
         banner.classList.add("bad"); badge.classList.add("bad");
-        hubItems.push({ t:"bad", title:`목표 ${state.targetTime}보다 ${fmtDur(diff)} 초과`, desc:"중요한 약속이면 도착시간을 조정하세요." });
+        badge.textContent = "조정 필요";
+        document.getElementById("status-headline").textContent = `현재 계획으론 ${fmtDur(diff)} 초과 (${etaStr} 도착)`;
+        hubItems.push({ t:"bad", title:`목표 ${state.targetTime} 초과 (+${fmtDur(diff)})`, desc:"방문지 축소나 목표시간 조정이 필요해요.", act:"조정", fn:"switchTab('stops')" });
       } else {
         banner.classList.add("ok"); badge.classList.add("ok");
         const sp = -diff;
         const fun = state.useStay && sp >= 25 ? ` · 점심·여유 ${sp}분 확보!` : (state.useStay && sp >= 10 ? ` · 커피 ${sp}분 여유!` : "");
-        hubItems.push({ t:"ok", title:`목표 ${state.targetTime} 내 도착 (${fmtDur(sp)} 여유)`, desc:`현재 순서 그대로 진행 가능합니다${fun}` });
+        hubItems.push({ t:"ok", title:`목표 ${state.targetTime} 내 도착 (${fmtDur(sp)} 여유)`, desc:`현재 순서 그대로 진행 가능합니다${fun}`, act:"확인", fn:"switchTab('stops')" });
       }
     } else {
       banner.classList.add("ok"); badge.classList.add("ok");
     }
     if (state.manualOrder && manT.total - aiT.total >= 2) {
-      hubItems.push({ t:"blue", title:`AI 추천 시 ${manT.total - aiT.total}분 · ${(manT.km - aiT.km).toFixed(1)}km 단축`, desc:"위 'AI 자동 맞춤'을 누르면 바로 적용됩니다." });
+      hubItems.push({ t:"blue", title:`AI 추천 시 ${manT.total - aiT.total}분 · ${(manT.km - aiT.km).toFixed(1)}km 단축`, desc:"누르면 최적 순서가 바로 적용됩니다.", act:"적용", fn:"setStrategy(false)" });
     }
     if (state.mode === "car") {
       const tollWon = Math.round((900 + curT.km * 35) / 100) * 100;
       const hwFuel = Math.round((curT.km / 13.5) * 1850 / 100) * 100;
       const freeFuel = Math.round(((curT.km * 1.08) / 10.5) * 1850 / 100) * 100;
       const net = (tollWon + hwFuel) - freeFuel;
-      if (net >= 500) hubItems.push({ t:"ok", title:`무료도로가 총 약 ${net.toLocaleString()}원 유리`, desc:"톨비 + 주유비(1,850원/L 가정) 합산 기준" });
-      else hubItems.push({ t:"blue", title:`고속도로가 주유비 포함 약 ${Math.abs(net).toLocaleString()}원 유리`, desc:`고속 ${(tollWon+hwFuel).toLocaleString()} vs 무료 ${freeFuel.toLocaleString()}원` });
+      if (net >= 500) hubItems.push({ t:"ok", title:`무료도로가 총 약 ${net.toLocaleString()}원 유리`, desc:`주유비 포함 무료 ${freeFuel.toLocaleString()}원 vs 고속 ${(tollWon+hwFuel).toLocaleString()}원`, act:"전환", fn:"setToll('free')" });
+      else hubItems.push({ t:"ok", title:`고속도로가 총 약 ${Math.abs(net).toLocaleString()}원 유리`, desc:`주유비 포함 고속 ${(tollWon+hwFuel).toLocaleString()}원 vs 무료 ${freeFuel.toLocaleString()}원`, act:"보기", fn:"switchTab('settings')" });
     }
   }
-  document.getElementById("hub-tag").textContent = hubItems.length ? `${hubItems.length}건` : "순항";
+  document.getElementById("hub-tag").textContent = hubItems.length ? `조치 ${hubItems.length}건` : "순항";
   document.getElementById("hub-list").innerHTML = hubItems.length
-    ? hubItems.map(it => `<div style="padding:6px 9px;border-radius:9px;background:var(--fill);font-size:11.5px;"><b>${esc(it.title)}</b><div style="font-size:10.5px;color:var(--quiet);margin-top:1px;">${esc(it.desc)}</div></div>`).join("")
+    ? hubItems.map(it => {
+        const bg = it.t === "bad" ? "var(--red-soft)" : (it.t === "blue" ? "var(--key-soft)" : "var(--green-soft)");
+        const bd = it.t === "bad" ? "var(--red)" : (it.t === "blue" ? "var(--key)" : "var(--green)");
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;background:${bg};border:1px solid ${bd};font-size:11.5px;"><div style="min-width:0;"><b style="color:${bd};">${esc(it.title)}</b><div style="font-size:10.5px;color:var(--quiet);margin-top:1px;">${esc(it.desc)}</div></div><button type="button" class="btn sm" style="flex-shrink:0;font-weight:800;" onclick="${it.fn}">${esc(it.act)}</button></div>`;
+      }).join("")
     : `<div style="font-size:11.5px;color:var(--quiet);">이상 없음 · 방문지 탭에서 일정을 추가하세요.</div>`;
 
   drawMap("cv-man", manIds, aiIds, "#DC2626", origin, dest);
