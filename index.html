@@ -1862,10 +1862,6 @@
         <svg class="glyph" style="width:15px;height:15px"><use href="#glyph-calendar"></use></svg>
         <span>달력형</span>
       </button>
-      <button type="button" class="view-mode-btn" data-view="trend" onclick="setViewMode('trend')">
-        <svg class="glyph" style="width:14px;height:14px"><use href="#glyph-chart"></use></svg>
-        <span>증감현황</span>
-      </button>
     </div>
 
     <div class="list-meta" id="list-meta-bar">
@@ -1879,7 +1875,6 @@
     <div class="notice-list" id="notice-list"></div>
     <div id="gantt-view" class="hidden"></div>
     <div id="calendar-view" class="hidden"></div>
-    <div id="trend-view" class="hidden"></div>
   </section>
 
   <footer class="app-footer" aria-label="저작권 정보">
@@ -2849,114 +2844,15 @@ function renderNotices() {
 
   renderGantt(list);
   renderCalendar(list);
-  renderTrend(list);
-}
-
-const CHANGE_STATUS_KEY = "tobacco_change_status_v1";
-let changeStatusMap = {};
-try { changeStatusMap = JSON.parse(localStorage.getItem(CHANGE_STATUS_KEY) || "{}") || {}; } catch(e) { changeStatusMap = {}; }
-
-function getAutoChangeCode(n) {
-  if (n.type === "신축" || n.type === "기타") return "inc";
-  if (n.type === "지정취소") {
-    const m = String(n.method || "") + " " + String(n.title || "");
-    if (/신규\s*접수|신규\s*지정/.test(m)) return "pending";
-    return "dec";
-  }
-  return "pending";
-}
-
-function getEffectiveChangeCode(n) {
-  return changeStatusMap[n.id] || getAutoChangeCode(n);
-}
-
-function setChangeCode(noticeId, code) {
-  if (!code) delete changeStatusMap[noticeId];
-  else changeStatusMap[noticeId] = code;
-  saveJson(CHANGE_STATUS_KEY, changeStatusMap);
-  renderTrend(getFilteredNotices());
-}
-
-function renderTrend(list) {
-  const wrap = document.getElementById("trend-view");
-  if (!wrap) return;
-  const items = list && list.length ? list : getScopedNotices();
-  let incCnt = 0, decCnt = 0, pendCnt = 0;
-  items.forEach(n => {
-    const c = getEffectiveChangeCode(n);
-    if (c === "inc") incCnt++;
-    else if (c === "dec") decCnt++;
-    else pendCnt++;
-  });
-  const net = incCnt - decCnt;
-  const netStr = net > 0 ? `+${net}` : `${net}`;
-
-  const rowsHtml = items.length ? items.map(n => {
-    const c = getEffectiveChangeCode(n);
-    const badgeHtml = c === "inc"
-      ? `<span style="background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;">▲ 증가 (신규·재접수)</span>`
-      : (c === "dec"
-        ? `<span style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;">▼ 감소 (무접수 소멸)</span>`
-        : `<span style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;">• 재접수 대기</span>`);
-
-    return `
-      <div style="background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="font-size:11px;font-weight:700;color:var(--gov-blue);">${n.sido} ${n.sigungu}</span>
-            <span style="font-size:10.5px;color:var(--quiet);">· ${n.type}공고</span>
-          </div>
-          ${badgeHtml}
-        </div>
-        <div style="font-size:12.5px;font-weight:700;color:var(--text);">${n.storeName || n.title}</div>
-        <div style="font-size:11px;color:var(--quiet);">${formatShortAddr(n.targetPlace)} · ${formatDateRangeKR(n.applyStart, n.applyEnd)}</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px;">
-          <button type="button" onclick="setChangeCode('${n.id}','inc')" style="padding:6px 4px;border-radius:8px;border:1px solid ${c==='inc'?'#059669':'var(--line)'};background:${c==='inc'?'#ECFDF5':'#F8FAFC'};color:${c==='inc'?'#047857':'var(--quiet)'};font-size:10.5px;font-weight:700;cursor:pointer;">재접수·신규 (+)</button>
-          <button type="button" onclick="setChangeCode('${n.id}','pending')" style="padding:6px 4px;border-radius:8px;border:1px solid ${c==='pending'?'#2563EB':'var(--line)'};background:${c==='pending'?'#EFF6FF':'#F8FAFC'};color:${c==='pending'?'#1D4ED8':'var(--quiet)'};font-size:10.5px;font-weight:700;cursor:pointer;">접수 대기</button>
-          <button type="button" onclick="setChangeCode('${n.id}','dec')" style="padding:6px 4px;border-radius:8px;border:1px solid ${c==='dec'?'#DC2626':'var(--line)'};background:${c==='dec'?'#FEF2F2':'#F8FAFC'};color:${c==='dec'?'#DC2626':'var(--quiet)'};font-size:10.5px;font-weight:700;cursor:pointer;">무접수 폐업 (-)</button>
-        </div>
-      </div>
-    `;
-  }).join("") : `<div class="empty-state">표시할 공고 내역이 없습니다.</div>`;
-
-  wrap.innerHTML = `
-    <div style="background:#FFFFFF;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span style="font-size:12.5px;font-weight:800;color:var(--gov-navy);">상권 담배권 증감 추적</span>
-        <span style="font-size:11px;font-weight:700;color:${net>=0?'#047857':'#DC2626'};">순변동 ${netStr}건</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-        <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:10px 8px;text-align:center;">
-          <div style="font-size:10.5px;font-weight:700;color:#047857;">재접수·신규 (+)</div>
-          <div style="font-size:18px;font-weight:800;color:#065F46;margin-top:2px;">${incCnt}</div>
-        </div>
-        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:10px 8px;text-align:center;">
-          <div style="font-size:10.5px;font-weight:700;color:#DC2626;">무접수 폐업 (-)</div>
-          <div style="font-size:18px;font-weight:800;color:#991B1B;margin-top:2px;">${decCnt}</div>
-        </div>
-        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px 8px;text-align:center;">
-          <div style="font-size:10.5px;font-weight:700;color:#1D4ED8;">결과 대기</div>
-          <div style="font-size:18px;font-weight:800;color:#1E40AF;margin-top:2px;">${pendCnt}</div>
-        </div>
-      </div>
-      <div style="font-size:10.5px;color:var(--quiet);margin-top:8px;line-height:1.45;">
-        • 폐업 후 재접수·신축은 <strong>증가(+)</strong>, 접수자 없는 단순 폐업·지정취소 소멸은 <strong>감소(-)</strong>로 구분해 인근 출점 거리제한 여력을 파악할 수 있습니다.
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      ${rowsHtml}
-    </div>
-  `;
 }
 
 function setViewMode(mode) {
   state.viewMode = mode;
   document.querySelectorAll(".view-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.view === mode));
   document.getElementById("notice-list").classList.toggle("hidden", mode !== "list");
-  document.getElementById("list-meta-bar").classList.toggle("hidden", mode === "gantt" || mode === "trend");
+  document.getElementById("list-meta-bar").classList.toggle("hidden", mode === "gantt");
   document.getElementById("gantt-view").classList.toggle("hidden", mode !== "gantt");
   document.getElementById("calendar-view").classList.toggle("hidden", mode !== "calendar");
-  document.getElementById("trend-view").classList.toggle("hidden", mode !== "trend");
 }
 
 function setDevStage(id, stage) {
