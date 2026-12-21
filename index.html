@@ -1768,7 +1768,7 @@
     <div class="gov-title-row">
       <div>
         <h1 class="gov-title">담배소매인 공고 알리미</h1>
-        <p class="gov-sub">폐업 · 신축 · 직권취소 · 위치이동 공고 (전국 시·군·구)</p>
+        <p class="gov-sub">폐업 · 신축 · 직권취소 · 위치이전 공고 (전국 시·군·구)</p>
       </div>
       <div class="gov-sync-pill">
         <svg class="glyph" style="width:14px;height:14px"><use href="#glyph-bell"></use></svg>
@@ -1869,9 +1869,10 @@
       <div class="chip-strip" id="filter-chips">
         <button class="chip active" data-scope="fav">즐겨찾기 전체</button>
         <button class="chip" data-scope="all">전국 전체</button>
-        <button class="chip" data-type="폐업">폐업공고(위치이전)</button>
+        <button class="chip" data-type="폐업">폐업공고</button>
         <button class="chip" data-type="신축">신축공고</button>
         <button class="chip" data-type="지정취소">지정취소·처분 공고</button>
+        <button class="chip" data-type="위치이전">위치이전</button>
         <button class="chip" data-status="done" id="chip-done-btn">마감 공고 (0)</button>
       </div>
     </div>
@@ -2794,12 +2795,8 @@ function renderNotices() {
   const q = state.noticeQuery.trim().toLowerCase();
   const baseList = q ? INITIAL_NOTICES : getScopedNotices();
   let list = baseList.filter(n => {
-    if (state.type !== "all") {
-      if (state.type === "폐업") {
-        if (n.type !== "폐업" && n.type !== "위치이전") return false;
-      } else if (n.type !== state.type) {
-        return false;
-      }
+    if (state.type !== "all" && n.type !== state.type) {
+      return false;
     }
     const st = getNoticeStatus(n);
     if (!q && state.status === "open" && st.code === "done") return false;
@@ -2834,7 +2831,7 @@ function renderNotices() {
   const wrap = document.getElementById("notice-list");
   if (!list.length) {
     const emptyMsg = (state.scope === "fav" && favRegions.length === 0)
-      ? `등록된 내 지역이 없습니다.<br>위 <b>+ 지역 검색·추가</b>에서 지역을 추가하거나 <b>전국 전체</b>를 눌러 보세요.`
+      ? `등록된 담당 Area(즐겨찾기)가 없습니다.<br>위 <b>+ Area · 지역 추가</b>에서 지역을 추가하거나 <b>전국 전체</b>를 눌러 보세요.`
       : `조건에 맞는 담배소매인 공고가 없습니다.<br>검색어나 필터를 초기화해 보세요.`;
     wrap.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
     renderGantt(list);
@@ -4208,8 +4205,8 @@ if (document.readyState === "loading") {
     <div style="padding:18px;background:#FFFFFF;color:#111827;">
       <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:11px 13px;margin-bottom:13px;font-size:12.5px;line-height:1.75;color:#111827;">
         <div>• <strong>현재 접속 시각 :</strong> <strong id="after-hours-clock" style="font-variant-numeric:tabular-nums;color:#B45309;background:#FEF3C7;padding:1px 6px;border-radius:4px;">--:--:--</strong></div>
-        <div>• <strong>업데이트 미반영 시간대 :</strong> <strong>18:00 ~ 익일 09:00</strong></div>
-        <div>• <strong>다음 정기 업데이트 :</strong> <strong style="color:#0047A0;">익일 오전 09:00</strong></div>
+        <div>• <strong>업데이트 미반영 시간대 :</strong> <strong>평일 18:00 ~ 익일 09:00 · 주말</strong></div>
+        <div>• <strong>다음 정기 업데이트 :</strong> <strong style="color:#0047A0;">다음 평일 오전 09:00</strong></div>
       </div>
       <p class="modal-desc" style="margin:0 0 16px;font-size:13px;color:#334155;line-height:1.55;">
         기존 공고를 계속 확인하시려면 아래 <strong>확인</strong>을 눌러 주세요.<br>
