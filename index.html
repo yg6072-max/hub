@@ -1820,6 +1820,112 @@
   .btype-retail { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
   .btype-gunnae { background: #FDF2F8; color: #BE185D; border: 1px solid #FBCFE8; }
   .region-item { align-items: flex-start !important; }
+  /* 15일 일자별 심플 일정 뷰 */
+  .timeline15-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .t15-day-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .t15-day-card.is-today {
+    border-color: #93C5FD;
+    box-shadow: 0 2px 8px rgba(0, 71, 160, 0.08);
+  }
+  .t15-day-card.is-empty {
+    opacity: 0.72;
+  }
+  .t15-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--gov-navy);
+  }
+  .t15-day-card.is-today .t15-day-head {
+    background: #EFF6FF;
+    color: #0047A0;
+  }
+  .t15-day-card.is-empty .t15-day-head {
+    border-bottom: 0;
+    padding: 7px 14px;
+    font-weight: 600;
+  }
+  .t15-day-meta {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .t15-day-meta.has-items {
+    color: #0047A0;
+  }
+  .t15-rows {
+    display: flex;
+    flex-direction: column;
+  }
+  .t15-row {
+    display: grid;
+    grid-template-columns: auto minmax(140px, 1.1fr) minmax(180px, 1.5fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 9px 14px;
+    border-bottom: 1px solid #F1F5F9;
+    font-size: 12.5px;
+  }
+  .t15-row:last-child {
+    border-bottom: 0;
+  }
+  .t15-store {
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .t15-store:hover {
+    color: var(--gov-blue);
+    text-decoration: underline;
+  }
+  .t15-addr {
+    color: var(--quiet);
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .t15-addr:hover {
+    color: var(--gov-blue);
+    text-decoration: underline;
+  }
+  .t15-period {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #334155;
+    background: #F1F5F9;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    text-align: right;
+  }
+  @media (max-width: 720px) {
+    .t15-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 10px 12px;
+    }
+    .t15-period {
+      justify-self: start;
+    }
+  }
+
   /* 상단 모바일 / PC 화면 전환 스위치 */
   .gov-top-right {
     display: flex;
@@ -2099,6 +2205,10 @@
         <svg class="glyph" style="width:15px;height:15px"><use href="#glyph-calendar"></use></svg>
         <span>달력형</span>
       </button>
+      <button type="button" class="view-mode-btn" data-view="timeline15" onclick="setViewMode('timeline15')">
+        <svg class="glyph" style="width:15px;height:15px"><use href="#glyph-list"></use></svg>
+        <span>15일 일정</span>
+      </button>
     </div>
 
     <div class="list-meta" id="list-meta-bar">
@@ -2112,6 +2222,7 @@
     <div class="notice-list" id="notice-list"></div>
     <div id="gantt-view" class="hidden"></div>
     <div id="calendar-view" class="hidden"></div>
+    <div id="timeline15-view" class="hidden"></div>
   </section>
 
   <footer class="app-footer" aria-label="저작권 정보">
@@ -3298,6 +3409,7 @@ function renderNotices() {
     wrap.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
     renderGantt(list);
     renderCalendar(list);
+    renderTimeline15(list);
     return;
   }
 
@@ -3388,15 +3500,73 @@ function renderNotices() {
 
   renderGantt(list);
   renderCalendar(list);
+  renderTimeline15(list);
+}
+
+function renderTimeline15(list) {
+  const wrap = document.getElementById("timeline15-view");
+  if (!wrap) return;
+  const baseDate = new Date(TODAY + "T00:00:00+09:00");
+  const wdays = ["일", "월", "화", "수", "목", "금", "토"];
+
+  const days = [];
+  for (let i = 0; i < 15; i++) {
+    const d = new Date(baseDate.getTime() + i * 86400000);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    const dateStr = `${y}-${m}-${dd}`;
+    const wd = wdays[d.getDay()];
+    const items = (list || []).filter(n => n.applyEnd === dateStr);
+    days.push({ dateStr, label: `${m}/${dd}(${wd})`, dow: d.getDay(), isToday: i === 0, items });
+  }
+
+  wrap.innerHTML = `<div class="timeline15-wrap">` + days.map(day => {
+    const dowColor = day.dow === 0 ? "#D92D20" : (day.dow === 6 ? "#1D4ED8" : "");
+    const todayBadge = day.isToday
+      ? `<span style="background:#0047A0;color:#FFFFFF;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:6px;">TODAY</span>`
+      : "";
+    const countText = day.items.length
+      ? `<span class="t15-day-meta has-items">마감 ${day.items.length}건</span>`
+      : `<span class="t15-day-meta">마감 없음</span>`;
+
+    const rowsHtml = day.items.length
+      ? `<div class="t15-rows">` + day.items.map(n => {
+          const typeLbl = n.type === "폐업" ? "폐업" : (n.type === "신축" ? "신축" : (n.type === "위치이전" ? "위치이전" : "지정취소"));
+          const typeCls = n.type === "폐업" ? "badge-close" : (n.type === "신축" ? "badge-newbuild" : (n.type === "위치이전" ? "badge-move" : "badge-revoke"));
+          const period = `${(n.applyStart || "").slice(5).replace("-", ".")} ~ ${(n.applyEnd || "").slice(5).replace("-", ".")}`;
+          return `
+            <div class="t15-row">
+              <div><span class="badge ${typeCls}" style="font-size:10.5px;padding:2px 7px;">${typeLbl}</span></div>
+              <div class="t15-store" onclick="openDocModal('${n.id}')" title="공고문 보기">${n.storeName || n.title}</div>
+              <div class="t15-addr" onclick="openMapWithNotice('${n.id}')" title="지도 열기">📍 ${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu))}</div>
+              <div class="t15-period">${period}</div>
+            </div>
+          `;
+        }).join("") + `</div>`
+      : "";
+
+    return `
+      <div class="t15-day-card ${day.isToday ? 'is-today' : ''} ${day.items.length === 0 ? 'is-empty' : ''}">
+        <div class="t15-day-head">
+          <span style="${dowColor ? 'color:' + dowColor : ''}">${day.label}${todayBadge}</span>
+          ${countText}
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+  }).join("") + `</div>`;
 }
 
 function setViewMode(mode) {
   state.viewMode = mode;
   document.querySelectorAll(".view-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.view === mode));
   document.getElementById("notice-list").classList.toggle("hidden", mode !== "list");
-  document.getElementById("list-meta-bar").classList.toggle("hidden", mode === "gantt");
+  document.getElementById("list-meta-bar").classList.toggle("hidden", mode === "gantt" || mode === "timeline15");
   document.getElementById("gantt-view").classList.toggle("hidden", mode !== "gantt");
   document.getElementById("calendar-view").classList.toggle("hidden", mode !== "calendar");
+  const t15 = document.getElementById("timeline15-view");
+  if (t15) t15.classList.toggle("hidden", mode !== "timeline15");
 }
 
 function setDevStage(id, stage) {
