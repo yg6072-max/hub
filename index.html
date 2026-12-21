@@ -2186,6 +2186,36 @@
     padding: 0;
     transition: background .15s, color .15s, transform .15s;
   }
+  body.mode-pc .pc-panel-toggle::before {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0D2B52;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+    pointer-events: none;
+    opacity: 0.92;
+    transition: opacity .15s, transform .15s;
+  }
+  body.mode-pc .pc-panel-toggle:hover::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-2px);
+  }
+  body.mode-pc.pc-panel-collapsed .pc-panel-toggle::before {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  body.mode-pc.pc-panel-collapsed .pc-panel-toggle:hover::before {
+    transform: translateY(-2px);
+  }
   body.mode-pc .pc-panel-toggle:hover {
     background: #0047A0 !important;
     color: #FFFFFF;
@@ -2360,7 +2390,7 @@
 </header>
 
 <main class="container">
-  <button type="button" id="pc-panel-toggle-btn" class="pc-panel-toggle" onclick="togglePcRegionPanel()" title="담당지역 패널 숨기기/열기" aria-label="담당지역 패널 숨기기/열기">❯</button>
+  <button type="button" id="pc-panel-toggle-btn" class="pc-panel-toggle" onclick="togglePcRegionPanel()" data-tip="담당지역 숨기기" title="담당지역 숨기기" aria-label="담당지역 패널 숨기기/열기">❯</button>
   <!-- 1. 지역 설정 (최우선) -->
   <section class="region-top-panel" aria-label="담당 지역 설정">
     <div class="region-top-head">
@@ -5264,7 +5294,8 @@ function togglePcRegionPanel(forceState) {
   const btn = document.getElementById("pc-panel-toggle-btn");
   if (btn) {
     btn.textContent = next ? "❮" : "❯";
-    btn.title = next ? "담당지역 패널 열기" : "담당지역 패널 숨기기";
+    btn.title = next ? "담당지역 열기" : "담당지역 숨기기";
+    btn.setAttribute("data-tip", next ? "담당지역 열기" : "담당지역 숨기기");
   }
   try { localStorage.setItem(PC_PANEL_COLLAPSED_KEY, next ? "1" : "0"); } catch (e) {}
 }
