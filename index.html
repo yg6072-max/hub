@@ -3134,18 +3134,19 @@ function renderKoreaMap() {
     const isSel = state.regionSido === node.sido;
     const cnt = noticeCounts[node.sido] || 0;
     const favCnt = favCounts[node.sido] || 0;
-    const fill = isSel ? "#0047A0" : (cnt > 0 ? "#DBEAFE" : "#FFFFFF");
-    const stroke = isSel ? "#0B2F6B" : (cnt > 0 ? "#60A5FA" : "#CBD5E1");
-    const txtColor = isSel ? "#FFFFFF" : "#1E293B";
-    const subColor = isSel ? "#FDE047" : (cnt > 0 ? "#0047A0" : "#94A3B8");
+    const hasFav = favCnt > 0;
+    const fill = isSel ? "#0047A0" : (hasFav ? "#FEF3C7" : (cnt > 0 ? "#DBEAFE" : "#FFFFFF"));
+    const stroke = isSel ? (hasFav ? "#F59E0B" : "#0B2F6B") : (hasFav ? "#D97706" : (cnt > 0 ? "#60A5FA" : "#CBD5E1"));
+    const txtColor = isSel ? "#FFFFFF" : (hasFav ? "#92400E" : "#1E293B");
+    const subColor = isSel ? "#FDE047" : (hasFav ? "#B45309" : (cnt > 0 ? "#0047A0" : "#94A3B8"));
     const innerLabel = node.lx != null ? `
-      ${favCnt > 0 ? `<circle cx="${node.lx + 15}" cy="${node.ly - 10}" r="3" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1"/>` : ""}
-      <text x="${node.lx}" y="${node.ly - 1}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${txtColor}">${node.sido}</text>
-      <text x="${node.lx}" y="${node.ly + 11}" text-anchor="middle" font-size="9" font-weight="700" fill="${subColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
+      ${hasFav ? `<g transform="translate(${node.lx - 18}, ${node.ly - 17})"><rect x="0" y="0" width="36" height="13" rx="6.5" fill="#F59E0B"/><text x="18" y="9.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">★ ${favCnt}</text></g>` : ""}
+      <text x="${node.lx}" y="${node.ly + (hasFav ? 5 : -1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${txtColor}">${node.sido}</text>
+      <text x="${node.lx}" y="${node.ly + (hasFav ? 16 : 11)}" text-anchor="middle" font-size="9" font-weight="700" fill="${subColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
     ` : "";
     return `
-      <g class="sido-shape" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건">
-        <path d="${node.path}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 1.8 : 1.1}" stroke-linejoin="round" />
+      <g class="sido-shape" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건 즐겨찾기 ${favCnt}곳">
+        <path d="${node.path}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || hasFav ? 1.8 : 1.1}" stroke-linejoin="round" />
         ${innerLabel}
       </g>
     `;
@@ -3155,25 +3156,25 @@ function renderKoreaMap() {
     const isSel = state.regionSido === node.sido;
     const cnt = noticeCounts[node.sido] || 0;
     const favCnt = favCounts[node.sido] || 0;
-    const w = 72, h = 24;
-    const rx = node.bx;
+    const hasFav = favCnt > 0;
+    const w = 78, h = 24;
+    const rx = node.align === "left" ? node.bx : node.bx - 6;
     const ry = node.by;
     const lineEndX = node.align === "left" ? rx + w : rx;
     const lineEndY = ry + h / 2;
     const midX = node.align === "left" ? lineEndX + 10 : lineEndX - 10;
-    const lineColor = isSel ? "#0047A0" : (cnt > 0 ? "#3B82F6" : "#94A3B8");
-    const boxFill = isSel ? "#0047A0" : (cnt > 0 ? "#EFF6FF" : "#FFFFFF");
-    const boxStroke = isSel ? "#0B2F6B" : (cnt > 0 ? "#60A5FA" : "#CBD5E1");
-    const nameColor = isSel ? "#FFFFFF" : "#1E293B";
-    const cntColor = isSel ? "#FDE047" : (cnt > 0 ? "#0047A0" : "#94A3B8");
+    const lineColor = isSel ? "#0047A0" : (hasFav ? "#D97706" : (cnt > 0 ? "#3B82F6" : "#94A3B8"));
+    const boxFill = isSel ? "#0047A0" : (hasFav ? "#FEF3C7" : (cnt > 0 ? "#EFF6FF" : "#FFFFFF"));
+    const boxStroke = isSel ? (hasFav ? "#F59E0B" : "#0B2F6B") : (hasFav ? "#D97706" : (cnt > 0 ? "#60A5FA" : "#CBD5E1"));
+    const nameColor = isSel ? "#FFFFFF" : (hasFav ? "#92400E" : "#1E293B");
+    const cntColor = isSel ? "#FDE047" : (hasFav ? "#B45309" : (cnt > 0 ? "#0047A0" : "#94A3B8"));
     return `
-      <g class="sido-callout" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건">
-        <polyline points="${node.ax},${node.ay} ${midX},${lineEndY} ${lineEndX},${lineEndY}" fill="none" stroke="${lineColor}" stroke-width="${isSel ? 1.5 : 1}" stroke-dasharray="${isSel ? 'none' : '2.5,2'}" />
-        <circle cx="${node.ax}" cy="${node.ay}" r="2.5" fill="${lineColor}" />
-        <rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="6" fill="${boxFill}" stroke="${boxStroke}" stroke-width="${isSel ? 1.6 : 1}" />
-        ${favCnt > 0 ? `<circle cx="${rx + 7}" cy="${ry + 6}" r="2.5" fill="#F59E0B"/>` : ""}
-        <text x="${rx + 12}" y="${ry + 15.5}" font-size="10.5" font-weight="700" fill="${nameColor}">${node.sido}</text>
-        <text x="${rx + w - 8}" y="${ry + 15.5}" text-anchor="end" font-size="10" font-weight="800" fill="${cntColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
+      <g class="sido-callout" onclick="selectSido('${node.sido}')" role="button" tabindex="0" aria-label="${node.sido} 공고 ${cnt}건 즐겨찾기 ${favCnt}곳">
+        <polyline points="${node.ax},${node.ay} ${midX},${lineEndY} ${lineEndX},${lineEndY}" fill="none" stroke="${lineColor}" stroke-width="${isSel || hasFav ? 1.5 : 1}" stroke-dasharray="${isSel || hasFav ? 'none' : '2.5,2'}" />
+        <circle cx="${node.ax}" cy="${node.ay}" r="${hasFav ? 3.5 : 2.5}" fill="${hasFav ? '#F59E0B' : lineColor}" stroke="${hasFav ? '#B45309' : 'none'}" stroke-width="1" />
+        <rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="6" fill="${boxFill}" stroke="${boxStroke}" stroke-width="${isSel || hasFav ? 1.6 : 1}" />
+        <text x="${rx + 8}" y="${ry + 15.5}" font-size="10.5" font-weight="700" fill="${nameColor}">${hasFav ? '★' : ''}${node.sido}</text>
+        <text x="${rx + w - 7}" y="${ry + 15.5}" text-anchor="end" font-size="10" font-weight="800" fill="${cntColor}">${cnt > 0 ? cnt + "건" : "-"}</text>
       </g>
     `;
   }).join("");
@@ -3186,8 +3187,8 @@ function renderKoreaMap() {
       </div>
       <div class="korea-map-legend">
         <span><i class="korea-legend-dot" style="background:#0047A0"></i>선택</span>
+        <span><i class="korea-legend-dot" style="background:#FEF3C7;border:1px solid #D97706"></i>내 즐겨찾기</span>
         <span><i class="korea-legend-dot" style="background:#DBEAFE;border:1px solid #60A5FA"></i>공고있음</span>
-        <span><i class="korea-legend-dot" style="background:#F59E0B;border-radius:50%"></i>즐겨찾기</span>
       </div>
     </div>
     <div class="korea-map-body">
