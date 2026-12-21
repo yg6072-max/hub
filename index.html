@@ -2759,9 +2759,13 @@ function renderNotices() {
     const stClass = st.code === "urgent" ? "badge-urgent" : (st.code === "done" ? "badge-done" : "badge-open");
     const baseAddr = n.mapBaseAddress || n.targetPlace || `${n.sido} ${n.sigungu}`;
     const naverMapUrl = `https://map.naver.com/p/search/${encodeURIComponent(baseAddr)}`;
+    const multiList = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
+    const addrDisplay = (multiList && multiList.length > 1)
+      ? `<span style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;"><span style="font-weight:700;color:var(--gov-blue);">다수 주소 포함건 (총 ${multiList.length}개소)</span><span style="font-size:10px;color:var(--quiet);">눌러서 개별 주소·지도 선택</span></span>`
+      : `<span class="addr-text">${formatShortAddr(n.targetPlace)}</span>`;
     const addrActionHtml = `<button type="button" class="table-addr-link" onclick="openMapWithNotice('${n.id}')">
            <svg class="glyph table-addr-pin" style="width:13px;height:13px"><use href="#glyph-map-pin"></use></svg>
-           <span class="addr-text">${formatShortAddr(n.targetPlace)}</span>
+           ${addrDisplay}
          </button>`;
 
     return `
