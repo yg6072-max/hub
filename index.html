@@ -1706,6 +1706,21 @@
   .brand-ci-ssm-eday { background: #FFFBEB; color: #B45309; border: 1px solid #F59E0B; }
   .brand-ci-ssm-gsfresh { background: #059669; color: #FFFFFF; border: 1px solid #047857; }
   .brand-ci-ssm-lotte { background: #DA291C; color: #FFFFFF; border: 1px solid #B01E13; }
+  .btype-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-top: 3px;
+  }
+  .btype-apt { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+  .btype-complex { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+  .btype-multi { background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA; }
+  .btype-solo { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
 </style>
 </head>
 <body>
@@ -2090,6 +2105,8 @@ const INITIAL_NOTICES = [
     applyStart: "2026-12-08",
     applyEnd: "2026-12-21",
     storeName: "문암동 신축상가 (공고상 상호 미지정)",
+    buildingType: "아파트",
+    aptName: "신영지웰푸르지오테크노폴리스센트럴 (1,268세대)",
     targetPlace: "충청북도 청주시 흥덕구 송문로 74, 124호 (문암동 347)",
     unitInfo: "124호",
     mapBaseAddress: "충청북도 청주시 흥덕구 송문로 74",
@@ -2280,6 +2297,8 @@ const INITIAL_NOTICES = [
     applyStart: "2026-12-16",
     applyEnd: "2026-12-24",
     storeName: "다목적복합센터 1층 (전북진안지역자활센터)",
+    buildingType: "독립상가",
+    aptName: "",
     targetPlace: "전북특별자치도 진안군 진안읍 홍삼한방로 10, 다목적복합센터 1층",
     unitInfo: "1층",
     mapBaseAddress: "전북특별자치도 진안군 진안읍 홍삼한방로 10",
@@ -2504,6 +2523,21 @@ function formatShortAddr(addr) {
     .replace(/\s+\(/g, "<br>(");
 }
 
+function getBuildingTypeHtml(n) {
+  if (!n || (n.type !== "신축" && !n.buildingType)) return "";
+  const bt = n.buildingType || "";
+  if (!bt) return "";
+  const clsMap = {
+    "아파트": "btype-apt",
+    "집합상가": "btype-complex",
+    "다가구내 단독상가": "btype-multi",
+    "독립상가": "btype-solo"
+  };
+  const cls = clsMap[bt] || "btype-solo";
+  const label = (bt === "아파트" && n.aptName) ? `아파트 · ${n.aptName}` : bt;
+  return `<div><span class="btype-tag ${cls}">${label}</span></div>`;
+}
+
 function getBrandCiHtml(storeText) {
   const s = String(storeText || "");
   if (!s) return "";
@@ -2709,7 +2743,7 @@ function renderNotices() {
 
         <div class="info-table">
           <div class="info-label">상호</div>
-          <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName)}<strong>${n.storeName || "공고 원문 참고"}</strong></span></div>
+          <div class="info-val"><span class="brand-ci-wrap">${getBrandCiHtml(n.storeName)}<strong>${n.storeName || "공고 원문 참고"}</strong></span>${getBuildingTypeHtml(n)}</div>
           <div class="info-label">관할 지자체</div>
           <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
           <div class="info-label">신청기간</div>
