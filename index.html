@@ -2589,18 +2589,34 @@ function getBuildingTypeHtml(n) {
   if (!bt) return "";
   const clsMap = {
     "아파트": "btype-apt",
+    "아파트 상가": "btype-apt",
+    "집합": "btype-complex",
     "집합상가": "btype-complex",
+    "집합 상가": "btype-complex",
     "다가구내 단독상가": "btype-multi",
+    "일반": "btype-solo",
+    "일반 상가": "btype-solo",
     "독립상가": "btype-solo"
   };
+  const labelMap = {
+    "아파트": "아파트 상가",
+    "아파트 상가": "아파트 상가",
+    "집합": "집합 상가",
+    "집합상가": "집합 상가",
+    "집합 상가": "집합 상가",
+    "다가구내 단독상가": "다가구내 단독 상가",
+    "일반": "일반 상가",
+    "일반 상가": "일반 상가",
+    "독립상가": "일반 상가"
+  };
   const cls = clsMap[bt] || "btype-solo";
-  let label = bt;
-  if (bt === "아파트" && n.aptName) {
+  let label = labelMap[bt] || bt;
+  if ((bt === "아파트" || bt === "아파트 상가") && n.aptName) {
     const m = String(n.aptName).match(/^(.*?)\s*\(([\d,]+)\s*세대\)\s*$/);
     if (m) {
-      label = `아파트 · ${m[1]}<br>(세대수 : ${m[2]})`;
+      label = `아파트 상가 · ${m[1]}<br>(세대수 : ${m[2]})`;
     } else {
-      label = `아파트 · ${n.aptName}`;
+      label = `아파트 상가 · ${n.aptName}`;
     }
   }
   return `<div><span class="btype-tag ${cls}" style="text-align:center;">${label}</span></div>`;
