@@ -3970,6 +3970,7 @@ function renderNotices() {
 
 function selectT15Notice(id) {
   state.selectedT15Id = (state.selectedT15Id === id) ? null : id;
+  state.expandedT15Dates = {};
   renderNotices();
   if (state.selectedT15Id) {
     setTimeout(() => {
@@ -3977,6 +3978,12 @@ function selectT15Notice(id) {
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 30);
   }
+}
+
+function toggleT15Day(dateStr) {
+  state.expandedT15Dates = state.expandedT15Dates || {};
+  state.expandedT15Dates[dateStr] = !state.expandedT15Dates[dateStr];
+  renderNotices();
 }
 
 function renderTimeline15(list) {
@@ -4053,11 +4060,15 @@ function renderTimeline15(list) {
     const leftTodayBadge = day.isToday ? todayBadge : "";
     const rightTodayBadge = "";
 
+    const isDayExpanded = !!(state.expandedT15Dates && state.expandedT15Dates[day.dateStr]);
+    const canToggleDay = !!(focused && day.dateStr !== focused.applyEnd && day.items.length > 0);
     const countText = day.items.length
-      ? `<span class="t15-day-meta has-items">마감 ${day.items.length}건</span>`
+      ? (canToggleDay
+          ? `<button type="button" onclick="event.stopPropagation(); toggleT15Day('${day.dateStr}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">마감 ${day.items.length}건 ${isDayExpanded ? '▴' : '▾'}</button>`
+          : `<span class="t15-day-meta has-items">마감 ${day.items.length}건</span>`)
       : `<span class="t15-day-meta">마감 없음</span>`;
 
-    const visibleItems = focused ? (day.dateStr === focused.applyEnd ? day.items : []) : day.items;
+    const visibleItems = focused ? ((day.dateStr === focused.applyEnd || isDayExpanded) ? day.items : []) : day.items;
     const rowsHtml = visibleItems.length
       ? `<div class="t15-rows">` + visibleItems.map(n => {
           const typeLbl = n.type === "폐업" ? "폐업" : (n.type === "신축" ? "신축" : (n.type === "위치이전" ? "위치이전" : "지정취소"));
