@@ -2570,7 +2570,7 @@ let favRegions = loadJson(FAV_KEY, DEFAULT_FAVS);
 let devFeedback = loadJson(DEV_KEY, {});
 
 let state = {
-  scope: "fav",       // fav | all
+  scope: favRegions.length > 0 ? "fav" : "all", // fav | all
   type: "all",        // all | 폐업 | 신축 | 지정취소 | 기타
   status: "open",     // open | done | urgent
   sortBy: "urgent",   // urgent | latest
@@ -3984,13 +3984,17 @@ function zoomToSido(s) {
 }
 
 function toggleFav(regionId) {
+  const wasEmpty = favRegions.length === 0;
   if (favRegions.includes(regionId)) {
     favRegions = favRegions.filter(x => x !== regionId);
     state.selectedFavRegions = state.selectedFavRegions.filter(x => x !== regionId);
+    if (favRegions.length === 0) state.scope = "all";
   } else {
     favRegions = [regionId, ...favRegions];
+    if (wasEmpty) state.scope = "fav";
   }
   saveJson(FAV_KEY, favRegions);
+  if (typeof syncFilterChips === "function") syncFilterChips();
   renderAll();
 }
 
