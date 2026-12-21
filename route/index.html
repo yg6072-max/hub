@@ -220,7 +220,7 @@
       <div class="status-metrics">
         <div class="metric-box"><small>총 이동 거리</small><strong id="m-dist">0.0 km</strong></div>
         <div class="metric-box"><small>이동 소요 예상</small><strong id="m-travel">0분</strong></div>
-        <div class="metric-box"><small>체류</small><strong id="m-stay">0분</strong></div>
+        <div class="metric-box"><small id="m-stay-lbl">체류</small><strong id="m-stay">0분</strong></div>
         <div class="metric-box"><small>최종 도착 예상</small><strong id="m-eta">--:--</strong></div>
       </div>
       <div id="dash-pva-bar" style="margin-top:6px;padding:5px 9px;border-radius:9px;background:var(--fill);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;">
@@ -1092,6 +1092,8 @@ function renderAll() {
   }
   document.getElementById("m-dist").textContent = `${curT.km.toFixed(1)} km`;
   document.getElementById("m-travel").textContent = fmtDur(curT.travel);
+  const stayLbl = document.getElementById("m-stay-lbl");
+  if (stayLbl) stayLbl.textContent = (state.useLunch && state.stops.length >= 2) ? (state.manualOrder ? "직접 체류+점심" : "AI 체류+점심") : (state.manualOrder ? "직접 체류" : "AI 체류");
   document.getElementById("m-stay").textContent = fmtDur(curT.stay);
   document.getElementById("m-eta").textContent = state.stops.length ? etaStr : "--:--";
   document.getElementById("map-man-sub").textContent = state.stops.length ? `${manT.km.toFixed(0)}km · ${fmtDur(manT.travel)}` : "";
