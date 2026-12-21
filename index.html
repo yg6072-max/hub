@@ -2136,6 +2136,64 @@
     box-shadow: 0 1px 4px rgba(0,0,0,0.18);
   }
 
+  /* PC 우측 담당지역 패널 접기/열기 손잡이 버튼 */
+  .pc-panel-toggle {
+    display: none;
+  }
+  body.mode-pc .pc-panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    position: sticky;
+    top: 50vh;
+    transform: translateY(-50%);
+    margin-left: -17px;
+    width: 24px;
+    height: 54px;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF !important;
+    color: #0D2B52;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+    cursor: pointer;
+    z-index: 40;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 0;
+    transition: background .15s, color .15s, transform .15s;
+  }
+  body.mode-pc .pc-panel-toggle:hover {
+    background: #0047A0 !important;
+    color: #FFFFFF;
+    border-color: #0047A0;
+  }
+  body.mode-pc.pc-panel-collapsed .container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.mode-pc.pc-panel-collapsed .region-top-panel {
+    display: none;
+  }
+  body.mode-pc.pc-panel-collapsed .notice-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.mode-pc.pc-panel-collapsed .pc-panel-toggle {
+    position: fixed;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 0;
+    width: 28px;
+    height: 60px;
+  }
+  @media (max-width: 860px) {
+    body.mode-pc .pc-panel-toggle {
+      display: none !important;
+    }
+  }
+
   /* 모바일 전용 모드 (PC에서 선택해도 모바일 폭 유지) */
   body.mode-mobile .gov-header-inner,
   body.mode-mobile .container {
@@ -2277,6 +2335,7 @@
 </header>
 
 <main class="container">
+  <button type="button" id="pc-panel-toggle-btn" class="pc-panel-toggle" onclick="togglePcRegionPanel()" title="담당지역 패널 숨기기/열기" aria-label="담당지역 패널 숨기기/열기">❯</button>
   <!-- 1. 지역 설정 (최우선) -->
   <section class="region-top-panel" aria-label="담당 지역 설정">
     <div class="region-top-head">
@@ -5158,6 +5217,20 @@ function initModals() {
 }
 
 const LAYOUT_MODE_KEY = "tobacco_layout_mode";
+const PC_PANEL_COLLAPSED_KEY = "tobacco_pc_panel_collapsed";
+
+function togglePcRegionPanel(forceState) {
+  const next = (typeof forceState === "boolean")
+    ? forceState
+    : !document.body.classList.contains("pc-panel-collapsed");
+  document.body.classList.toggle("pc-panel-collapsed", next);
+  const btn = document.getElementById("pc-panel-toggle-btn");
+  if (btn) {
+    btn.textContent = next ? "❮" : "❯";
+    btn.title = next ? "담당지역 패널 열기" : "담당지역 패널 숨기기";
+  }
+  try { localStorage.setItem(PC_PANEL_COLLAPSED_KEY, next ? "1" : "0"); } catch (e) {}
+}
 
 function setLayoutMode(mode, skipSave) {
   const m = (mode === "pc") ? "pc" : "mobile";
@@ -5180,6 +5253,11 @@ function initLayoutMode() {
   } else {
     setLayoutMode(window.innerWidth >= 960 ? "pc" : "mobile", true);
   }
+  try {
+    if (localStorage.getItem(PC_PANEL_COLLAPSED_KEY) === "1") {
+      togglePcRegionPanel(true);
+    }
+  } catch (e) {}
 }
 
 initLayoutMode();
