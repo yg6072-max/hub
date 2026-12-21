@@ -2107,6 +2107,7 @@ const INITIAL_NOTICES = [
     postedDate: "2026-12-09",
     applyStart: "2026-12-09",
     applyEnd: "2026-12-17",
+    processEnd: "2026-12-29",
     storeName: "지에스 25 운정신도시 (구 : 운정마트)",
     targetPlace: "(기존) 경기도 파주시 가람로 51번길 26-47 → (이전) 가람로 51번길 16-34",
     mapBaseAddress: "경기도 파주시 가람로 51번길 16-34",
@@ -2670,7 +2671,12 @@ function daysDiff(dateStr) {
 function getNoticeStatus(n) {
   const diff = daysDiff(n.applyEnd);
   const startDiff = daysDiff(n.applyStart);
-  if (diff < 0) return { code: "done", label: "마감", diff };
+  if (diff < 0) {
+    if (n.processEnd && daysDiff(n.processEnd) >= 0) {
+      return { code: "open", isProcessing: true, label: `처리중 (~${formatDateKR(n.processEnd)})`, diff };
+    }
+    return { code: "done", label: "마감", diff };
+  }
   if (startDiff > 0) return { code: "upcoming", label: `접수예정 (${formatDateKR(n.applyStart)})`, diff };
   if (diff === 0) return { code: "urgent", isToday: true, label: "오늘 마감", diff };
   if (diff <= 3) return { code: "urgent", label: `접수중 D-${diff}`, diff };
