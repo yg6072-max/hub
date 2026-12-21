@@ -4636,7 +4636,7 @@ function renderTimeline15(list) {
     const canToggleDay = !!(!focused && day.items.length > 1 && allSamePeriod);
     let countText = "";
     if (!focused && day.items.length > 1 && allSamePeriod) {
-      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">동일</button>`;
+      countText = `<button type="button" onclick="event.stopPropagation(); handleT15DayHeaderClick('${day.dateStr}', ${allSamePeriod}, '${day.items[0].id}')" class="t15-day-meta has-items" style="cursor:pointer;border:1px solid rgba(0,81,179,0.22);background:#EEF5FF;color:#0051B3;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">${day.items.length}개소 마감 동일</button>`;
     }
 
     const visibleItems = focused ? (day.dateStr === focused.applyEnd ? [focused] : []) : day.items;
@@ -4658,8 +4658,8 @@ function renderTimeline15(list) {
               : false;
             const multiPeriodBadge = (multiLocs && multiLocs.length > 1)
               ? (multiSamePeriod
-                  ? `<span style="background:#EFF6FF;color:#0051B3;border:1px solid #BFDBFE;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;">일정 동일 (${multiLocs[0].period || period})</span>`
-                  : `<span style="background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;">점포별 일정 상이</span>`)
+                  ? `<span style="background:#EFF6FF;color:#0051B3;border:1px solid #BFDBFE;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;">${multiLocs.length}개소 마감·일정 동일 (${multiLocs[0].period || period})</span>`
+                  : `<span style="background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;">${multiLocs.length}개소 일정 상이</span>`)
               : "";
             const multiListHtml = (multiLocs && multiLocs.length > 1) ? `
               <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(15,23,42,0.12);">
@@ -4672,11 +4672,12 @@ function renderTimeline15(list) {
                     const locPeriod = loc.period || period;
                     const mapUrl = "https://map.naver.com/p/search/" + encodeURIComponent(loc.base || loc.addr);
                     const subId = `t15-sub-${n.id}-${idx}`;
+                    const rightPeriodText = multiSamePeriod ? "지도 보기 ▾" : `${locPeriod} ▾`;
                     return `
                       <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.08);border-radius:10px;padding:7px 10px;">
                         <div onclick="document.getElementById('${subId}').classList.toggle('hidden')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:12px;">
                           <span data-full-tip="${(idx + 1) + '. ' + loc.store}" style="font-weight:700;color:#1D1D1F;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx + 1}. ${getBrandCiHtml(loc.store, n.type)}${loc.store}</span>
-                          <span style="font-size:11px;color:#6E6E73;white-space:nowrap;flex-shrink:0;">${locPeriod} ▾</span>
+                          <span style="font-size:11px;color:#6E6E73;white-space:nowrap;flex-shrink:0;">${rightPeriodText}</span>
                         </div>
                         <div id="${subId}" class="hidden" style="margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;font-size:11.5px;color:#334155;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                           <span style="flex:1;min-width:180px;">${formatShortAddr(loc.addr, true)}</span>
@@ -4706,12 +4707,20 @@ function renderTimeline15(list) {
             `;
           }
 
+          const rowMultiLocs = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
+          let rowSameBadge = "";
+          if (rowMultiLocs && rowMultiLocs.length > 1) {
+            const rowSame = rowMultiLocs.every(loc => (loc.period || period) === (rowMultiLocs[0].period || period));
+            rowSameBadge = rowSame
+              ? ` <span style="margin-left:6px;background:#EFF6FF;color:#0051B3;border:1px solid #BFDBFE;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap;">${rowMultiLocs.length}개소 마감·일정 동일</span>`
+              : ` <span style="margin-left:6px;background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;white-space:nowrap;">${rowMultiLocs.length}개소 일정 상이</span>`;
+          }
           return `
             <div class="t15-row ${rowCls}" onclick="selectT15Notice('${n.id}')" style="cursor:pointer;">
               <div class="t15-badge-cell"><span class="badge ${typeCls}" style="font-size:10px;padding:2px 4px;white-space:nowrap;">${typeLbl}</span></div>
               <div class="t15-period">${period}</div>
               <div class="t15-store" data-full-tip="${(n.storeName || n.title).replace(/"/g, '&quot;')}">${getBrandCiHtml(n.storeName, n.type)}${n.storeName || n.title}</div>
-              <div class="t15-addr" data-full-tip="${(n.targetPlace || (n.sido + ' ' + n.sigungu)).replace(/"/g, '&quot;')}">${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu), true)}</div>
+              <div class="t15-addr" data-full-tip="${(n.targetPlace || (n.sido + ' ' + n.sigungu)).replace(/"/g, '&quot;')}">${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu), true)}${rowSameBadge}</div>
             </div>
             ${detailHtml}
           `;
