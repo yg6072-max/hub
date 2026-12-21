@@ -2026,13 +2026,22 @@
   }
   .t15-row {
     display: grid;
-    grid-template-columns: auto auto minmax(64px, 0.9fr) minmax(90px, 1.4fr);
+    grid-template-columns: 62px 94px minmax(72px, 0.9fr) minmax(100px, 1.4fr);
     align-items: center;
     gap: 8px 10px;
     padding: 9px 14px;
     border-bottom: 1px solid #F1F5F9;
     font-size: 12.5px;
     min-width: 0;
+  }
+  .t15-badge-cell {
+    display: flex;
+    justify-content: center;
+  }
+  .t15-badge-cell .badge {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
   }
   .t15-row:last-child {
     border-bottom: 0;
@@ -2086,7 +2095,7 @@
       height: 13px !important;
     }
     .t15-row {
-      grid-template-columns: auto auto minmax(56px, 0.85fr) minmax(72px, 1.25fr);
+      grid-template-columns: 54px 82px minmax(52px, 0.85fr) minmax(68px, 1.25fr);
       gap: 6px;
       padding: 8px 10px;
       font-size: 11.5px;
@@ -3770,31 +3779,41 @@ function selectT15Notice(id) {
 function renderTimeline15(list) {
   const wrap = document.getElementById("timeline15-view");
   if (!wrap) return;
-  const baseDate = new Date(TODAY + "T00:00:00+09:00");
+  const todayDate = new Date(TODAY + "T00:00:00+09:00");
   const wdays = ["일", "월", "화", "수", "목", "금", "토"];
   const focused = state.selectedT15Id ? (list || []).find(n => n.id === state.selectedT15Id) : null;
   if (state.selectedT15Id && !focused) state.selectedT15Id = null;
 
+  let startMs = todayDate.getTime();
+  let endMs = todayDate.getTime() + 29 * 86400000;
+  if (focused) {
+    const fs = new Date(focused.applyStart + "T00:00:00+09:00").getTime();
+    const fe = new Date(focused.applyEnd + "T00:00:00+09:00").getTime();
+    if (!isNaN(fs) && fs < startMs) startMs = fs;
+    if (!isNaN(fe) && fe > endMs) endMs = fe;
+  }
+
   const days = [];
-  for (let i = 0; i < 30; i++) {
-    const d = new Date(baseDate.getTime() + i * 86400000);
+  for (let ms = startMs; ms <= endMs; ms += 86400000) {
+    const d = new Date(ms);
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");
     const dd = String(d.getDate()).padStart(2, "0");
     const dateStr = `${y}-${m}-${dd}`;
     const wd = wdays[d.getDay()];
     const items = (list || []).filter(n => n.applyEnd === dateStr);
-    days.push({ dateStr, label: `${m}/${dd}(${wd})`, dow: d.getDay(), isToday: i === 0, items });
+    days.push({ dateStr, label: `${m}/${dd}(${wd})`, dow: d.getDay(), isToday: dateStr === TODAY, items });
   }
 
   let focusBarHtml = "";
   if (focused) {
     const st = getNoticeStatus(focused);
+    const spanDays = Math.max(1, Math.round((new Date(focused.applyEnd + "T00:00:00+09:00").getTime() - new Date(focused.applyStart + "T00:00:00+09:00").getTime()) / 86400000) + 1);
     focusBarHtml = `
       <div class="t15-focus-bar">
         <div>
           <b>${focused.storeName || focused.title}</b>
-          <span style="margin-left:8px;color:#FDE68A;font-weight:700;">${focused.applyStart.slice(5).replace("-",".")} 시작 → ${focused.applyEnd.slice(5).replace("-",".")} 마감 (${st.label})</span>
+          <span style="margin-left:8px;color:#FDE68A;font-weight:700;">${focused.applyStart.slice(5).replace("-",".")} 첫 공고 → ${focused.applyEnd.slice(5).replace("-",".")} 마감 (총 ${spanDays}일간 · ${st.label})</span>
         </div>
         <div class="t15-focus-actions">
           <button type="button" class="t15-focus-btn primary" onclick="selectT15Notice(null)">전체 보기</button>
@@ -3820,12 +3839,12 @@ function renderTimeline15(list) {
 
     let railBadge = "";
     if (focused && isDeadline) {
-      railBadge = `<span class="t15-rail-pill t15-rail-end">■ 이 날 마감 (${getNoticeStatus(focused).label})</span>`;
+      railBadge = `<span class="t15-rail-pill t15-rail-end">■ 마감일 (${getNoticeStatus(focused).label})</span>`;
     } else if (focused && isStart) {
-      railBadge = `<span class="t15-rail-pill t15-rail-start">▶ 공고 시작</span>`;
+      railBadge = `<span class="t15-rail-pill t15-rail-start">▶ 첫 공고일</span>`;
     } else if (focused && inRange) {
-      const preNote = (day.isToday && focused.applyStart < TODAY) ? ` (${focused.applyStart.slice(5).replace("-",".")}부터 진행중)` : "";
-      railBadge = `<span class="t15-rail-pill t15-rail-mid">│ 진행중${preNote}</span>`;
+      const dayNum = Math.round((new Date(day.dateStr + "T00:00:00+09:00").getTime() - new Date(focused.applyStart + "T00:00:00+09:00").getTime()) / 86400000) + 1;
+      railBadge = `<span class="t15-rail-pill t15-rail-mid">│ ${dayNum}일차 진행중</span>`;
     }
 
     const countText = day.items.length
@@ -3864,7 +3883,7 @@ function renderTimeline15(list) {
 
           return `
             <div class="t15-row ${rowCls}" onclick="selectT15Notice('${n.id}')" style="cursor:pointer;">
-              <div><span class="badge ${typeCls}" style="font-size:10px;padding:2px 6px;white-space:nowrap;">${typeLbl}</span></div>
+              <div class="t15-badge-cell"><span class="badge ${typeCls}" style="font-size:10px;padding:2px 4px;white-space:nowrap;">${typeLbl}</span></div>
               <div class="t15-period">${period}</div>
               <div class="t15-store" title="${n.storeName || n.title}">${n.storeName || n.title}</div>
               <div class="t15-addr" title="${n.targetPlace || (n.sido + ' ' + n.sigungu)}">${formatShortAddr(n.targetPlace || (n.sido + ' ' + n.sigungu), true)}</div>
