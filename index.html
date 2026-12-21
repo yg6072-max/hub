@@ -3174,17 +3174,26 @@ function getScopedNotices() {
   });
 }
 
+function formatSelectedRegionNames(arr) {
+  if (!arr || !arr.length) return "";
+  const short = arr.map(r => r.replace("세종 세종특별자치시", "세종시"));
+  if (short.length <= 3) return short.join(" · ");
+  return `${short.slice(0, 2).join(" · ")} 외 ${short.length - 2}곳`;
+}
+
 function renderAll() {
   document.getElementById("sync-date-text").textContent = `TODAY ${formatDateKR(TODAY)}`;
   const scopeLabel = document.getElementById("dashboard-scope-label");
   if (state.selectedFavRegions.length > 0) {
-    scopeLabel.textContent = state.selectedFavRegions.length === 1
-      ? `${state.selectedFavRegions[0]} 조회중`
-      : `${state.selectedFavRegions[0]} 외 ${state.selectedFavRegions.length - 1}곳 조회중`;
+    scopeLabel.textContent = `${state.selectedFavRegions.length}개 지역 (${formatSelectedRegionNames(state.selectedFavRegions)}) 조회중`;
   } else if (state.scope === "fav") {
-    scopeLabel.textContent = `담당지역(Area) ${favRegions.length}곳 조회중`;
+    scopeLabel.textContent = favRegions.length > 0
+      ? `담당지역(Area) ${favRegions.length}개 지역 (${formatSelectedRegionNames(favRegions)})`
+      : `담당지역(Area) 0곳 조회중`;
   } else {
-    scopeLabel.textContent = `전국 전체 조회중`;
+    scopeLabel.textContent = favRegions.length > 0
+      ? `전국 전체 조회중 · 선택 지역 ${favRegions.length}곳 (${formatSelectedRegionNames(favRegions)})`
+      : `전국 전체 조회중`;
   }
   renderSummary();
   renderFavQuickBars();
@@ -3765,6 +3774,12 @@ function renderKoreaMap() {
         ${renderMapPinSymbols(noticeCounts)}
         ${callouts}
       </svg>
+    </div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;">
+      <span style="font-weight:700;color:var(--gov-navy);">선택된 지역 (${favRegions.length}개 시·군·구)</span>
+      ${favRegions.length
+        ? favRegions.map(r => `<span style="background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;padding:2px 8px;border-radius:999px;font-weight:700;">${r.replace('세종 세종특별자치시','세종시')}</span>`).join("")
+        : `<span style="color:var(--faint);">없음 (지도에서 시·도를 눌러 선택하세요)</span>`}
     </div>
   `;
 }
