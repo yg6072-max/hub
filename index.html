@@ -1163,6 +1163,24 @@
     border: 1.5px solid var(--gov-blue) !important;
     box-shadow: inset 0 0 0 1px rgba(0, 81, 179, 0.12);
   }
+  .cal-cell.is-past-day {
+    position: relative;
+    overflow: hidden;
+  }
+  .cal-cell.is-past-day::after {
+    content: "지난 일정";
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-20deg);
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: rgba(100, 116, 139, 0.24);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 1;
+  }
   .cal-cell.today .cal-day-num {
     background: var(--gov-blue);
     color: #FFFFFF !important;
@@ -1873,7 +1891,21 @@
     background: #F1F5F9 !important;
     border-color: #CBD5E1 !important;
     filter: grayscale(0.92);
-    opacity: 0.68 !important;
+    opacity: 0.72 !important;
+  }
+  .t15-day-card.is-past::after {
+    content: "지난 일정";
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-10deg);
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    color: rgba(100, 116, 139, 0.20);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 1;
   }
   .t15-day-card.is-past .t15-day-head {
     background: #E2E8F0 !important;
@@ -4964,6 +4996,7 @@ function renderCalendar(list) {
     const ending = !isWeekend(ds) ? active.filter(n => n.applyEnd === ds) : [];
     const middle = !isWeekend(ds) ? active.filter(n => n.applyStart < ds && ds < n.applyEnd) : [];
     const isToday = (ds === TODAY);
+    const isPastDay = (ds < TODAY);
     const isSel = (ds === state.selectedCalDate);
     const inRange = (focusedNotice && active.length > 0);
 
@@ -4984,7 +5017,7 @@ function renderCalendar(list) {
     }
 
     cells += `
-      <button type="button" class="cal-cell ${wkCls} ${isToday?'today':''} ${isSel?'selected':''} ${inRange?'in-range':''}" onclick="selectCalDate('${ds}')">
+      <button type="button" class="cal-cell ${wkCls} ${isToday?'today':''} ${isPastDay?'is-past-day':''} ${isSel?'selected':''} ${inRange?'in-range':''}" onclick="selectCalDate('${ds}')">
         <span class="cal-day-num">${d}</span>
         <div class="cal-badges">${pills}</div>
       </button>
