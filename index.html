@@ -1915,7 +1915,7 @@
 
     <div class="summary-grid" aria-label="공고 요약">
       <button class="stat-card active" data-stat="all">
-        <div class="stat-label"><span>진행중 전체</span></div>
+        <div class="stat-label"><span>진행중인 전체 공고</span></div>
         <div class="stat-value" id="stat-open">0</div>
       </button>
       <button class="stat-card" data-stat="폐업">
@@ -3054,7 +3054,10 @@ function renderAll() {
 }
 
 function renderSummary() {
-  const scoped = getScopedNotices();
+  const scoped = getScopedNotices().filter(n => {
+    if (!state.includeGeneralRetail && n.type !== "신축" && getRetailTypeText(n) === "일반 소매인") return false;
+    return true;
+  });
   const openItems = scoped.filter(n => getNoticeStatus(n).code !== "done");
   const doneItems = scoped.filter(n => getNoticeStatus(n).code === "done");
   const pureCloseItems = openItems.filter(n => n.type === "폐업");
@@ -4612,7 +4615,7 @@ if (document.readyState === "loading") {
       <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:11px 13px;margin-bottom:13px;font-size:12.5px;line-height:1.75;color:#111827;">
         <div>• <strong>현재 접속 시각 :</strong> <strong id="after-hours-clock" style="font-variant-numeric:tabular-nums;color:#B45309;background:#FEF3C7;padding:1px 6px;border-radius:4px;">--:--:--</strong></div>
         <div>• <strong>업데이트 미반영 :</strong> <strong>평일 18:00 이후 · 주말(공휴일 포함)</strong></div>
-        <div>• <strong>운영 · 문의 :</strong> <strong style="color:#0047A0;">yg6072@gmail.com</strong></div>
+        <div>• <strong>사용 · 문의 :</strong> <strong style="color:#0047A0;">yg6072@gmail.com</strong></div>
       </div>
       <p class="modal-desc" style="margin:0 0 16px;font-size:13px;color:#334155;line-height:1.55;">
         기존 공고를 계속 확인하시려면 아래 <strong>확인</strong>을 눌러 주세요.<br>
