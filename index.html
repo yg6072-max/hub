@@ -3999,16 +3999,16 @@ function getRetailTypeText(n) {
   const multi = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id]) ? MULTI_LOCATIONS[n.id] : null;
   if (multi && multi.length > 1) {
     const order = [];
-    const grouped = { "일반소매인": [], "구내소매인": [] };
+    const grouped = { "일반소매인": [], "구내소매인": [], "지자체 문의 필요": [] };
     multi.forEach(m => {
       const r0 = classifyRetailSingle(`${m.store || ""} ${m.label || ""} ${m.addr || ""} ${m.address || ""}`);
       const r = (r0 === "지자체 문의 필요" && docHasGeneralLaw) ? "일반소매인" : r0;
-      if (r === "일반소매인" || r === "구내소매인") {
-        if (!order.includes(r)) order.push(r);
-        grouped[r].push(m.store || m.label || "");
-      }
+      if (!order.includes(r)) order.push(r);
+      grouped[r].push(m.store || m.label || "");
     });
-    if (order.length === 1) return `${order[0]}(${multi.length}개소)`;
+    if (order.length === 1) {
+      return order[0] === "지자체 문의 필요" ? `지자체 문의 필요(${multi.length}개소)` : `${order[0]}(${multi.length}개소)`;
+    }
     if (order.length > 1) {
       return order.map(r => {
         const list = grouped[r];
@@ -4018,7 +4018,10 @@ function getRetailTypeText(n) {
             ? `구내소매인(${firstName})`
             : `구내소매인(${list.length}개소)`;
         }
-        return `일반소매인(${list.length}개소)`;
+        if (r === "지자체 문의 필요") {
+          return `미확인(${list.length}개소 · 지자체 문의)`;
+        }
+        return `${r}(${list.length}개소)`;
       }).join("/");
     }
     return "지자체 문의 필요";
@@ -4092,7 +4095,7 @@ function getCategoryHtml(n) {
   const inner = rt.split("/").map(part => {
     if (part.startsWith("구내소매인")) return `<span class="btype-tag btype-gunnae" style="white-space:nowrap;">${part}</span>`;
     if (part.startsWith("일반소매인")) return `<span class="btype-tag btype-solo" style="white-space:nowrap;">${part}</span>`;
-    if (part === "지자체 문의 필요") return `<span style="color:#64748B;white-space:nowrap;">지자체 문의 필요</span>`;
+    if (part.startsWith("지자체 문의 필요") || part.startsWith("미확인")) return `<span style="color:#64748B;white-space:nowrap;">${part}</span>`;
     return `<span style="white-space:nowrap;">${part}</span>`;
   }).join(`<span style="color:#94A3B8;margin:0 3px;">/</span>`);
   return `<span style="display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:11px;letter-spacing:-0.02em;">${inner}</span>`;
