@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0D2B52">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="담배공고">
+<title>담배소매인 공고 알리미</title>
+<style>
+  :root {
+    color-scheme: light only;
+    --ground: #F4F6F9;
+    --card: #FFFFFF;
+    --fill: #F0F3F8;
+    --line: #E2E7F0;
+    --text: #111827;
+    --quiet: #4B5563;
+    --faint: #8B95A5;
+    --gov-blue: #0047A0;
+    --gov-blue-soft: #EBF2FC;
+    --gov-navy: #0D2B52;
+    --key: #0047A0;
+    --on-key: #FFFFFF;
+    --red: #D92D20;
+    --red-soft: #FEF3F2;
+    --amber: #B54708;
+    --amber-soft: #FFFAEB;
+    --green: #067647;
+    --green-soft: #ECFDF3;
+    --purple: #6941C6;
+    --purple-soft: #F4F3FF;
+    --star: #F59E0B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: clip; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  .glyph {
+    width: 18px; height: 18px;
+    display: inline-block; flex-shrink: 0;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* 정부24 포맷 상단 헤더 */
+  .gov-header {
+    background: var(--gov-navy);
+    color: #FFFFFF;
+    padding: 14px 16px 16px;
+  }
+  .gov-header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  .gov-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 10px;
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.82);
+  }
+  .gov-emblem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #FFFFFF;
+  }
+  .gov-badge-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #60A5FA;
+    display: inline-block;
+  }
+  .gov-title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .gov-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .gov-sub {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: rgba(255,255,255,0.78);
+  }
+  .gov-sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    font-size: 10.5px;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+  }
+
+  /* 상단 요약 지표 (4칸) */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) {
+    .summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, border-color 150ms ease;
+    text-align: left;
+  }
+  .stat-card:active { transform: scale(0.98); }
+  .stat-card.active {
+    border-color: var(--gov-blue);
+    background: var(--gov-blue-soft);
+  }
+  .stat-label {
+    font-size: 10.5px;
+    color: var(--quiet);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stat-value {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .stat-value.blue { color: var(--gov-blue); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-value.purple { color: var(--purple); }
+
+  .region-top-panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .region-top-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .region-top-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .region-toggle-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--gov-blue);
+    background: var(--gov-blue-soft);
+    color: var(--gov-blue);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .region-toggle-btn.open {
+    background: var(--gov-blue);
+    color: var(--on-key);
+  }
+  .region-picker-drawer {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .dashboard-heading {
+    margin: 2px 2px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dashboard-heading-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--quiet);
+  }
+
+  /* 검색 & 필터 패널 */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box .glyph {
+    position: absolute;
+    left: 12px;
+    color: var(--quiet);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 36px 0 38px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    appearance: none;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--gov-blue);
+    box-shadow: 0 0 0 2px var(--gov-blue-soft);
+  }
+  .clear-btn {
+    position: absolute;
+    right: 6px;
+    width: 32px; height: 32px;
+    border: none; background: transparent;
+    color: var(--quiet);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .clear-btn.show { display: inline-flex; }
+
+  .chip-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .chip-strip::-webkit-scrollbar { display: none; }
+  .chip {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip.active {
+    background: var(--gov-blue);
+    border-color: var(--gov-blue);
+    color: var(--on-key);
+    font-weight: 600;
+  }
+
+  /* 즐겨찾기 빠른 바 */
+  .fav-quick-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .fav-quick-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-right: 2px;
+  }
+  .fav-chip {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .fav-chip.active {
+    background: var(--gov-blue-soft);
+    border-color: var(--gov-blue);
+    color: var(--gov-blue);
+    font-weight: 700;
+  }
+
+  /* 공고 리스트 & 카드 (정부24 행정 공고 테이블형) */
+  .list-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--quiet);
+    margin: 4px 2px 10px;
+  }
+  .notice-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 820px) {
+    .notice-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .notice-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .notice-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .badge-close { background: var(--red-soft); color: var(--red); }
+  .badge-newbuild { background: var(--green-soft); color: var(--green); }
+  .badge-revoke { background: var(--amber-soft); color: var(--amber); }
+  .badge-etc { background: var(--fill); color: var(--quiet); }
+  .badge-urgent { background: var(--gov-blue); color: #FFFFFF; }
+  .badge-open { background: var(--gov-blue-soft); color: var(--gov-blue); }
+  .badge-done { background: var(--fill); color: var(--quiet); }
+  .badge-fav { background: rgba(245, 158, 11, 0.14); color: var(--amber); }
+
+  .notice-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    word-break: keep-all;
+  }
+
+  /* 정부24 정보표 스타일 */
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: center; vertical-align: middle; }
+  .info-table {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+  }
+  .info-label, .info-val {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.48;
+  }
+  .info-label {
+    color: var(--quiet);
+    font-weight: 600;
+    background: var(--fill);
+    word-break: keep-all;
+  }
+  .info-val {
+    color: var(--text);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .info-val.addr-val {
+    font-size: 11px;
+    letter-spacing: -0.025em;
+  }
+  .addr-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  .sort-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .sort-btn {
+    min-height: 30px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sort-btn.active {
+    background: var(--card);
+    color: var(--gov-blue);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+
+  /* 호수 안내 팝업 모달 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .modal-backdrop.hidden { display: none; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .modal-box {
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .modal-box-row { margin-bottom: 6px; }
+  .modal-box-row:last-child { margin-bottom: 0; }
+  .modal-label { font-weight: 700; color: var(--gov-blue); margin-right: 4px; }
+  .modal-desc {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .modal-close-btn {
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .modal-map-go[hidden] { display: none; }
+
+  /* 보기 전환 세그먼트 (목록형 / 간트차트 / 달력형) */
+  .view-mode-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .view-mode-btn {
+    min-height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .view-mode-btn.active {
+    background: var(--gov-blue);
+    color: var(--on-key);
+  }
+
+  /* 담당자 실무 피드백 박스 */
+  .dev-feedback-box {
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dev-feedback-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .dev-stage-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .dev-stage-chip {
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dev-stage-chip.active[data-stage="미검토"] { background: var(--fill); border-color: var(--quiet); color: var(--text); }
+  .dev-stage-chip.active[data-stage="거리실측"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .dev-stage-chip.active[data-stage="임대협의"] { background: var(--gov-blue-soft); border-color: var(--gov-blue); color: var(--gov-blue); }
+  .dev-stage-chip.active[data-stage="접수완료"] { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .dev-stage-chip.active[data-stage="패스"] { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+  .dev-memo-row {
+    display: flex;
+    gap: 6px;
+  }
+  .dev-memo-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    outline: none;
+  }
+  .dev-memo-input:focus { border-color: var(--gov-blue); }
+  .dev-memo-save {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--gov-blue);
+    background: var(--gov-blue);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 간트차트 */
+  .gantt-outer {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .gantt-panel {
+    background: var(--card);
+    padding: 0 12px 12px 0;
+    max-height: 400px;
+    overflow: auto;
+    position: relative;
+  }
+  .gantt-legend {
+    background: var(--card);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    font-size: 10.5px;
+    color: var(--quiet);
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .gantt-legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .gantt-landscape-tip {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gov-blue);
+    background: var(--gov-blue-soft);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .gantt-legend-dot {
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 2px;
+    margin-right: 4px;
+  }
+  .gantt-grid {
+    min-width: 460px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .gantt-header-row {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: var(--card);
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1.5px solid var(--line);
+    font-size: 10px;
+    color: var(--quiet);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .gantt-header-row > div:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 16;
+    background: var(--card);
+    padding: 4px 8px 4px 12px;
+    border-right: 1.5px solid var(--line);
+  }
+  .gantt-dates {
+    display: flex;
+    position: relative;
+  }
+  .gantt-day-col {
+    width: 38px;
+    flex-shrink: 0;
+    text-align: center;
+    padding: 2px 0;
+    border-left: 1px solid var(--line);
+    line-height: 1.25;
+  }
+  .gantt-day-col small {
+    display: block;
+    font-size: 9px;
+    font-weight: 500;
+  }
+  .gantt-day-col.sat { color: #1D4ED8; background: rgba(59, 130, 246, 0.08); }
+  .gantt-day-col.sun { color: #DC2626; background: rgba(239, 68, 68, 0.08); }
+  .gantt-day-col.is-today {
+    color: var(--gov-blue);
+    background: var(--gov-blue-soft);
+    font-weight: 800;
+  }
+  .gantt-row {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .gantt-row-label {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: var(--card);
+    padding: 4px 8px 4px 12px;
+    border-right: 1.5px solid var(--line);
+    box-shadow: 4px 0 8px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .gantt-row-region {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--gov-blue);
+  }
+  .gantt-row-store {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gantt-track {
+    position: relative;
+    height: 28px;
+    background-color: var(--fill);
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--line) 0,
+      var(--line) 1px,
+      transparent 1px,
+      transparent 38px
+    );
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .gantt-today-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--gov-blue);
+    z-index: 2;
+  }
+  .gantt-bar {
+    position: absolute;
+    top: 4px; bottom: 4px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 0 7px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 1;
+  }
+  .gantt-bar.type-폐업 { background: var(--red); }
+  .gantt-bar.type-신축 { background: var(--green); }
+  .gantt-bar.type-지정취소 { background: var(--amber); }
+  .gantt-bar.type-기타 { background: var(--quiet); }
+
+  /* 달력형 */
+  .cal-panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .cal-top-fixed {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: var(--card);
+    padding-top: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--line);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+  }
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-month-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .cal-nav-btn {
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .cal-cell {
+    min-height: 64px;
+    padding: 4px 2px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    cursor: pointer;
+    font-family: inherit;
+    overflow: hidden;
+  }
+  .cal-store {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text);
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.15;
+  }
+  .cal-cell.empty { border-color: transparent; background: transparent; cursor: default; }
+  .cal-cell.sat { background: #EFF6FF; }
+  .cal-cell.sat .cal-day-num { color: #1D4ED8; }
+  .cal-cell.sun { background: #FEF2F2; }
+  .cal-cell.sun .cal-day-num { color: #DC2626; }
+  .cal-cell.in-range { border-color: #93C5FD; }
+  .cal-cell.in-range:not(.sat):not(.sun) { background: #F0F6FF; }
+  .cal-cell.today {
+    background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%) !important;
+    border: 1.5px solid #D97706 !important;
+    box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.15);
+  }
+  .cal-cell.today .cal-day-num {
+    background: #D97706;
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 0 6px;
+    line-height: 1.45;
+  }
+  .cal-cell.selected { outline: 2.5px solid var(--gov-blue); outline-offset: -1px; }
+  .cal-focus-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--gov-blue-soft);
+    border: 1px solid #BDD7FF;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--gov-blue);
+  }
+  .cal-focus-reset {
+    border: 1px solid var(--gov-blue);
+    background: var(--card);
+    color: var(--gov-blue);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cal-item-card {
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cal-item-card.focused {
+    background: #F0F6FF;
+    border: 1.5px solid var(--gov-blue);
+  }
+  .cal-item-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .cal-go-detail {
+    border: none;
+    background: transparent;
+    color: var(--gov-blue);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 0;
+    cursor: pointer;
+  }
+
+  /* 제작자 · 카피라이트 푸터 */
+  .app-footer {
+    margin-top: 22px;
+    padding: 16px 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .footer-maker {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .footer-maker-email {
+    color: var(--gov-blue);
+  }
+  .footer-copy {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.04em;
+  }
+  .footer-rights {
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--quiet);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cal-day-num {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .cal-badges {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+  }
+  .cal-pill {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    padding: 1px 1px;
+    border-radius: 4px;
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .cal-pill.start { background: var(--green-soft); color: var(--green); }
+  .cal-pill.end { background: var(--red-soft); color: var(--red); }
+  .cal-pill.open { background: var(--gov-blue-soft); color: var(--gov-blue); }
+  .cal-day-detail {
+    margin-top: 10px;
+    padding-bottom: 4px;
+  }
+  .cal-day-detail-title {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .notice-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .action-primary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .action-sub-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .btn-link, .btn-map, .btn-sub {
+    min-height: 44px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-link *, .btn-map *, .btn-sub * { pointer-events: none; }
+  .btn-link {
+    padding: 0 12px;
+    background: var(--gov-blue);
+    color: var(--on-key);
+    font-weight: 600;
+  }
+  .btn-map {
+    padding: 0 12px;
+    background: #03A94D;
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .btn-sub {
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .btn-sub-phone {
+    flex: 1;
+    justify-content: flex-start;
+  }
+
+  /* 지역 설정 화면 */
+  .region-section-title {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sido-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .sido-tabs::-webkit-scrollbar { display: none; }
+  .region-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+  }
+  .region-item {
+    min-height: 46px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+  }
+  .region-item.fav {
+    background: var(--gov-blue-soft);
+    border-color: var(--gov-blue);
+    font-weight: 700;
+  }
+  .region-name-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .region-sido {
+    font-size: 10px;
+    color: var(--quiet);
+    font-weight: 500;
+  }
+  .star-icon {
+    color: var(--faint);
+    flex-shrink: 0;
+  }
+  .region-item.fav .star-icon {
+    color: var(--star);
+    fill: var(--star);
+  }
+
+  .empty-state {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 12px;
+    grid-column: 1 / -1;
+  }
+  .hidden { display: none !important; }
+  .doc-file-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gov-blue);
+    background: var(--gov-blue-soft);
+    padding: 4px 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .doc-viewer-box {
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    max-height: 54vh;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  .table-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--gov-blue);
+    background: var(--gov-blue-soft);
+    color: var(--gov-blue);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .table-pdf-btn.sub {
+    border-color: var(--line);
+    background: var(--fill);
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .pdf-fullscreen-sheet {
+    position: fixed;
+    inset: 0;
+    background: var(--ground);
+    display: flex;
+    flex-direction: column;
+    z-index: 120;
+  }
+  .pdf-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    background: var(--gov-navy);
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .pdf-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 11px;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pdf-topbar-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pdf-dl-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--gov-blue);
+    color: #fff;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pdf-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .pdf-page-img {
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    display: block;
+  }
+  .pdf-page-label {
+    font-size: 10.5px;
+    color: var(--quiet);
+    font-weight: 600;
+    margin-top: -6px;
+  }
+  .cal-grid-wrap {
+    position: relative;
+  }
+  .cal-watermark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .cal-watermark span {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: rgba(15, 23, 42, 0.055);
+    transform: rotate(-16deg);
+    white-space: nowrap;
+    text-align: center;
+    user-select: none;
+  }
+  .cal-watermark.is-focused span {
+    color: rgba(0, 71, 160, 0.09);
+  }
+
+    .cal-watermark.is-focused span { color: rgba(76, 148, 255, 0.11); }
+  }
+  .table-addr-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    padding: 4px 6px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .table-addr-link:hover {
+    background: var(--fill);
+  }
+  .table-addr-pin {
+    flex-shrink: 0;
+    color: #03A94D;
+  }
+  .multi-loc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 44vh;
+    overflow-y: auto;
+    margin-bottom: 10px;
+  }
+  .multi-loc-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    background: var(--fill);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+  }
+  .multi-loc-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .multi-loc-store {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .multi-loc-addr {
+    font-size: 11px;
+    color: var(--quiet);
+    line-height: 1.38;
+    word-break: keep-all;
+  }
+  .multi-loc-go {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: #03A94D;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .theme-switcher {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .theme-btn {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  .theme-btn.active {
+    background: #FFFFFF;
+    color: var(--gov-navy);
+  }
+  .region-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .union-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--gov-blue);
+    background: var(--card);
+    color: var(--gov-blue);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .union-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    max-height: 52vh;
+    overflow-y: auto;
+  }
+  .union-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--fill);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .union-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .union-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .union-region-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--gov-blue-soft);
+    color: var(--gov-blue);
+    margin-right: 4px;
+  }
+  .union-sub {
+    font-size: 11px;
+    color: var(--quiet);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .union-call-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--gov-blue);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="glyph-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="glyph-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="glyph-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+  <symbol id="glyph-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="glyph-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+  <symbol id="glyph-chart" viewBox="0 0 24 24"><line x1="3" y1="6" x2="15" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="12" y2="18"/></symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+</svg>
+
+<header class="gov-header">
+  <div class="gov-header-inner">
+    <div class="gov-top-bar">
+      <span class="gov-emblem"><span class="gov-badge-dot"></span>전국 지자체 고시공고 통합</span>
+      <span>담배사업법 시행규칙 제7조의2 제1항·제2항</span>
+    </div>
+    <div class="gov-title-row">
+      <div>
+        <h1 class="gov-title">담배소매인 폐업·신축 공고 알리미</h1>
+        <p class="gov-sub">전국 시·군·구(일반구·시청 포함) 신규지정 신청 공고</p>
+      </div>
+      <div class="gov-sync-pill">
+        <svg class="glyph" style="width:14px;height:14px"><use href="#glyph-bell"></use></svg>
+        <span id="sync-date-text">평일 09:00·18:00 기준 · 26-12-21(월)</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 1. 지역 설정 (최우선) -->
+  <section class="region-top-panel" aria-label="담당 지역 설정">
+    <div class="region-top-head">
+      <h2 class="region-top-title">
+        <svg class="glyph" style="width:16px;height:16px;color:var(--star);fill:var(--star)"><use href="#glyph-star"></use></svg>
+        <span>지역 설정 · 즐겨찾기 (<span id="fav-count-badge">0</span>)</span>
+      </h2>
+      <button type="button" id="region-drawer-btn" class="region-toggle-btn" onclick="toggleRegionDrawer()">
+        <span>+ 지역 검색·추가</span>
+      </button>
+    </div>
+
+    <div class="fav-quick-bar" id="fav-quick-bar" style="margin-top:0;padding-top:0;border-top:none;"></div>
+
+    <div id="region-picker-drawer" class="region-picker-drawer hidden">
+      <div style="margin-bottom:10px;">
+        <div class="region-section-title" style="font-size:13.5px;">
+          <span>내 즐겨찾기 관리 (눌러서 해제)</span>
+          <span style="font-size:11.5px;font-weight:500;color:var(--quiet)">매일 10:00 알림 우선 확인</span>
+        </div>
+        <div class="fav-quick-bar" id="my-fav-manage-bar" style="margin-top:0;padding-top:0;border-top:none;"></div>
+      </div>
+
+      <div class="region-section-title" style="font-size:13.5px;">
+        <span>전국 시·군·구 검색 (일반구·시청 포함)</span>
+        <span style="font-size:11.5px;font-weight:500;color:var(--quiet)" id="region-total-count"></span>
+      </div>
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="glyph"><use href="#glyph-search"></use></svg>
+          <input type="search" id="region-search" class="search-input" placeholder="시·군·구 이름 검색 (예: 유성구, 청주, 파주시, 진안군)">
+          <button type="button" class="clear-btn" id="region-search-clear" aria-label="검색어 지우기">
+            <svg class="glyph"><use href="#glyph-x"></use></svg>
+          </button>
+        </div>
+      </div>
+      <div class="sido-tabs" id="sido-tabs"></div>
+      <div class="region-grid" id="region-grid"></div>
+    </div>
+  </section>
+
+  <!-- 2. 공고 대시보드 -->
+  <section id="view-notices" aria-label="공고 대시보드">
+    <div class="dashboard-heading">
+      <span>공고 대시보드</span>
+      <span class="dashboard-heading-sub" id="dashboard-scope-label">내 즐겨찾기 기준</span>
+    </div>
+
+    <div class="summary-grid" aria-label="공고 요약">
+      <button class="stat-card active" data-stat="all">
+        <div class="stat-label"><span>진행중 전체</span></div>
+        <div class="stat-value" id="stat-open">0</div>
+      </button>
+      <button class="stat-card" data-stat="폐업">
+        <div class="stat-label"><span>폐업공고</span></div>
+        <div class="stat-value red" id="stat-close">0</div>
+      </button>
+      <button class="stat-card" data-stat="신축">
+        <div class="stat-label"><span>신축공고</span></div>
+        <div class="stat-value green" id="stat-newbuild">0</div>
+      </button>
+      <button class="stat-card" data-stat="지정취소">
+        <div class="stat-label"><span>지정취소·처분</span></div>
+        <div class="stat-value amber" id="stat-revoke">0</div>
+      </button>
+    </div>
+
+    <div class="panel">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="glyph"><use href="#glyph-search"></use></svg>
+          <input type="search" id="notice-search" class="search-input" placeholder="지역(예: 유성구, 청주, 하남), 주소, 상호, 공고명 검색">
+          <button type="button" class="clear-btn" id="notice-search-clear" aria-label="검색어 지우기">
+            <svg class="glyph"><use href="#glyph-x"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chip-strip" id="filter-chips">
+        <button class="chip active" data-scope="fav">즐겨찾기 전체</button>
+        <button class="chip" data-scope="all">전국 전체</button>
+        <button class="chip" data-type="폐업">폐업공고</button>
+        <button class="chip" data-type="신축">신축공고</button>
+        <button class="chip" data-type="지정취소">지정취소·처분</button>
+      </div>
+    </div>
+
+    <div class="view-mode-bar" role="tablist" aria-label="대시보드 보기 방식">
+      <button type="button" class="view-mode-btn active" data-view="list" onclick="setViewMode('list')">
+        <svg class="glyph" style="width:15px;height:15px"><use href="#glyph-list"></use></svg>
+        <span>목록형</span>
+      </button>
+      <button type="button" class="view-mode-btn" data-view="gantt" onclick="setViewMode('gantt')">
+        <svg class="glyph" style="width:14px;height:14px"><use href="#glyph-chart"></use></svg><span>간트차트</span>
+      </button>
+      <button type="button" class="view-mode-btn" data-view="calendar" onclick="setViewMode('calendar')">
+        <svg class="glyph" style="width:15px;height:15px"><use href="#glyph-calendar"></use></svg>
+        <span>달력형</span>
+      </button>
+    </div>
+
+    <div class="list-meta" id="list-meta-bar">
+      <span id="list-count-text">총 0건</span>
+      <div class="sort-group" role="group" aria-label="정렬 기준">
+        <button type="button" class="sort-btn active" data-sort="urgent" onclick="setSort('urgent')">마감순</button>
+        <button type="button" class="sort-btn" data-sort="latest" onclick="setSort('latest')">최신순</button>
+      </div>
+    </div>
+
+    <div class="notice-list" id="notice-list"></div>
+    <div id="gantt-view" class="hidden"></div>
+    <div id="calendar-view" class="hidden"></div>
+  </section>
+
+  <footer class="app-footer" aria-label="저작권 정보">
+    <span class="footer-copy">© yg6072@gmail.com</span>
+    <span class="footer-rights">· ALL RIGHTS RESERVED.</span>
+  </footer>
+</main>
+
+<!-- 위치 확인 및 현장 비교 안내 모달 -->
+<div id="map-unit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-unit-title" onclick="if(event.target===this) closeMapModal()">
+  <div class="modal-sheet">
+    <h3 id="modal-unit-title" class="modal-title">
+      <svg class="glyph" style="width:18px;height:18px;color:var(--gov-blue)"><use href="#glyph-map-pin"></use></svg>
+      <span>위치 확인 · 현장 비교 안내</span>
+    </h3>
+    <div id="modal-single-box" class="modal-box">
+      <div class="modal-box-row"><span class="modal-label">공고 주소</span><span id="modal-full-addr"></span></div>
+      <div class="modal-box-row"><span class="modal-label">지도 검색</span><span id="modal-base-addr"></span></div>
+    </div>
+    <div id="modal-multi-box" class="multi-loc-list hidden"></div>
+    <p class="modal-desc" id="modal-unit-desc"></p>
+    <div class="modal-actions">
+      <button type="button" class="modal-close-btn" onclick="closeMapModal()">닫기</button>
+      <a class="btn-map modal-map-go" data-notice-id="dj-yuseong-20261217" href="https://map.naver.com/p/search/%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EC%9B%90%EC%8B%A0%ED%9D%A5%EB%82%A8%EB%A1%9C42%EB%B2%88%EA%B8%B8%205-17" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="dj-donggu-20261217" href="https://map.naver.com/p/search/%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%8F%99%EA%B5%AC%20%ED%95%9C%EB%82%A8%EB%A1%9C17%EB%B2%88%EA%B8%B8%2027" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="cb-heungdeok-20261126" href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%86%A1%EB%AC%B8%EB%A1%9C%2074" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="cb-heungdeok-20261163" href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%82%AC%EC%A7%81%EB%8C%80%EB%A1%9C11%EB%B2%88%EA%B8%B8%2011" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="cb-seowon-2026860" href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%EC%84%9C%EC%9B%90%EA%B5%AC%20%EB%91%90%EA%BA%BC%EB%B9%84%EB%A1%9C%2063" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="seoul-sdm-20261805" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%9C%EB%8C%80%EB%AC%B8%EA%B5%AC%20%EC%A6%9D%EA%B0%80%EB%A1%9C%20197-60" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="seoul-yc-20262217" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%96%91%EC%B2%9C%EA%B5%AC%20%EC%8B%A0%EC%9B%94%EB%A1%9C%20324" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="seoul-gc-20262281" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B8%88%EC%B2%9C%EA%B5%AC%20%EC%8B%9C%ED%9D%A5%EB%8C%80%EB%A1%9C%20291" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="seoul-gc-20262253" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B8%88%EC%B2%9C%EA%B5%AC%20%EC%84%9C%EB%B6%80%EC%83%9B%EA%B8%B8%20534" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="gg-hanam-20262349" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%95%98%EB%82%A8%EC%8B%9C%20%EB%AF%B8%EC%82%AC%EA%B0%95%EB%B3%80%EB%B6%81%EB%A1%9C%2025-1" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="gg-gimpo-20263351" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B9%80%ED%8F%AC%EC%8B%9C%20%EA%B9%80%ED%8F%AC%ED%95%9C%EA%B0%9510%EB%A1%9C133%EB%B2%88%EA%B8%B8%2080" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="busan-haeundae-20261756" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C%20%ED%95%B4%EC%9A%B4%EB%8C%80%EA%B5%AC%20%ED%95%B4%EC%9A%B4%EB%8C%80%EB%A1%9C%201115" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="jb-jinan-20261216" href="https://map.naver.com/p/search/%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%A7%84%EC%95%88%EA%B5%B0%20%EB%8B%A4%EB%AA%A9%EC%A0%81%EB%B3%B5%ED%95%A9%EC%84%BC%ED%84%B0" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="jb-imsil-20261343" href="https://map.naver.com/p/search/%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%9E%84%EC%8B%A4%EA%B5%B0%20%EC%8B%A0%EB%8D%95%EB%A9%B4%20%EB%B6%88%EC%9E%AC%EB%A1%9C%20647" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="cb-heungdeok-20261151" href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A4%EC%86%A1%EC%9D%8D%20%EC%97%B0%EC%A0%9C%EB%A6%AC%20341-2" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="cb-heungdeok-20261139" href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%84%9C%ED%98%84%EB%B6%81%EB%A1%9C%2015" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="cb-heungdeok-20261130" href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A4%EC%86%A1%EC%9D%8D%20%EC%98%A4%EC%86%A1%EC%83%9D%EB%AA%858%EB%A1%9C%20224" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="busan-jin-20261777" href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%B6%80%EC%82%B0%EC%A7%84%EA%B5%AC%20%EC%8B%9C%EB%AF%BC%EA%B3%B5%EC%9B%90%EB%A1%9C%2030" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="daegu-dong-20262412" href="https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%8F%99%EA%B5%AC%20%EC%95%84%EC%96%91%EB%A1%9C%20207" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="gg-bucheon-wonmi-2026692" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%9B%90%EB%AF%B8%EA%B5%AC%20%EB%B6%80%EC%9D%BC%EB%A1%9C%20344" hidden>네이버 지도 열기</a>
+      <a class="btn-map modal-map-go" data-notice-id="gg-bucheon-sosa-2026456" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%86%8C%EC%82%AC%EA%B5%AC%20%EA%B2%BD%EC%9D%B8%EB%A1%9C%20199" hidden>네이버 지도 열기</a>
+    </div>
+  </div>
+</div>
+
+<!-- 공고문 PDF 바로보기 풀스크린 뷰어 -->
+<div id="doc-modal" class="pdf-fullscreen-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="doc-modal-title">
+  <div class="pdf-topbar">
+    <button type="button" class="pdf-back-btn" onclick="closeDocModal()">← 돌아가기</button>
+    <div id="doc-modal-title" class="pdf-topbar-title">공고문.pdf</div>
+    <div style="width:76px"></div>
+  </div>
+  <div id="doc-modal-scroll" class="pdf-scroll-area"></div>
+</div>
+
+<!-- 정적 링크 등록 (앱 링크 인터셉터 호환) -->
+<div id="notice-static-links" hidden>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%95%98%EB%82%A8%EC%8B%9C%20%EB%AF%B8%EC%82%AC%EA%B0%95%EB%B3%80%EB%B6%81%EB%A1%9C%2025-1">씨유 미사탑점</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%95%98%EB%82%A8%EC%8B%9C%20%EB%AF%B8%EC%82%AC%EA%B0%95%EB%B3%80%EC%84%9C%EB%A1%9C%20167-1">CU 미사본점</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%86%8C%EC%82%AC%EA%B5%AC%20%EC%8B%AC%EA%B3%A1%EB%A1%9C27%EB%B2%88%EA%B8%B8%2024">씨유 심곡예스점</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%86%8C%EC%82%AC%EA%B5%AC%20%EC%A4%91%EB%8F%99%EB%A1%9C22%EB%B2%88%EA%B8%B8%2079">세븐일레븐 부천송내엔파트점</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%86%8C%EC%82%AC%EA%B5%AC%20%EB%B2%94%EC%95%88%EB%A1%9C%20117">GS25 부천현대점</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%86%8C%EC%82%AC%EA%B5%AC%20%EA%B2%BD%EC%9D%B8%EB%A1%9C%20605">씨유 이편한온수점</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%9B%90%EB%AF%B8%EA%B5%AC%20%EC%86%8C%ED%96%A5%EB%A1%9C%20248">비스트베이프 중동점</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%9B%90%EB%AF%B8%EA%B5%AC%20%EB%B6%80%ED%9D%A5%EB%A1%9C310%EB%B2%88%EA%B8%B8%2036">아진유통</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EB%B6%80%EC%B2%9C%EC%8B%9C%20%EC%9B%90%EB%AF%B8%EA%B5%AC%20%EC%9E%A5%EB%A7%90%EB%A1%9C333%EB%B2%88%EA%B8%B8%209">한성할인마트</a>
+  <a href="https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%8F%99%EA%B5%AC%20%EB%8F%99%EC%B4%8C%EB%A1%9C%20197">동아슈퍼</a>
+  <a href="https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%8F%99%EA%B5%AC%20%EB%8F%99%EC%B4%8C%EB%A1%9C%20193">밀알떡방앗간</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A4%EC%86%A1%EC%9D%8D%20%EC%97%B0%EC%A0%9C%EB%A6%AC%20341-2">오송고속철도 구내매점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A4%EC%86%A1%EC%9D%8D%20%EB%B4%89%EC%82%B02%EA%B8%B8%2055-2">세종오송공인중개사사무소</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%ED%99%94%EA%B3%84%EB%8F%99%203-3">화계상회</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A5%EC%82%B0%EB%A9%B4%20%EC%98%A5%EC%82%B0%EC%8B%9C%EB%82%B41%EA%B8%B8%2014">세븐일레븐 청주옥산IC점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%84%9C%ED%98%84%EB%B6%81%EB%A1%9C%2015">세븐일레븐 청주가경대림점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A4%EC%86%A1%EC%9D%8D%20%EC%98%A4%EC%86%A1%EC%83%9D%EB%AA%853%EB%A1%9C%20184">이마트24 청주오송역점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EA%B2%BD%EC%82%B0%EB%A1%9C36%EB%B2%88%EA%B8%B8%204">이마트24 청주가경중앙점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%202%EC%88%9C%ED%99%98%EB%A1%9C%201233">세븐일레븐 청주드림플러스NC점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%202%EC%88%9C%ED%99%98%EB%A1%9C1167%EB%B2%88%EA%B8%B8%204">큐피트</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%202%EC%88%9C%ED%99%98%EB%A1%9C%201063">웰빙마트</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%9A%B4%EC%B2%9C%EB%A1%9C10%EB%B2%88%EA%B8%B8%204">한솔마트</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EA%B0%80%EB%A1%9C%EC%88%98%EB%A1%9C%201375">공단오거리 종합광고 상패공장</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%201%EC%88%9C%ED%99%98%EB%A1%9C%20607">전자담배에 반하다</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%202%EC%88%9C%ED%99%98%EB%A1%9C1167%EB%B2%88%EA%B8%B8%2015">청주 베이프 전자담배</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EA%B0%95%EB%82%B4%EB%A9%B4%20%ED%83%91%EC%97%B0%EC%9B%94%EA%B3%A1%EA%B8%B8%2064-32">마마트 충청대점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EB%AC%B8%EC%95%94%EB%A1%9C%20198">금송편의점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%97%90%EC%8A%A4%EC%BC%80%EC%9D%B4%EB%A1%9C%2080-1">우리마트</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%84%9C%EA%B2%BD%EB%A1%9C28%EB%B2%88%EA%B8%B8%207">크로스 전자담배</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EA%B0%95%EB%82%B4%EB%A9%B4%20%EC%84%9C%EB%B6%80%EB%A1%9C%20346">씨유 청주강내태성점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%82%AC%EC%9A%B4%EB%A1%9C386%EB%B2%88%EA%B8%B8%2058">이마트24 청주신봉로드점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%84%9C%ED%98%84%EC%A4%91%EB%A1%9C35%EB%B2%88%EA%B8%B8%2025">세븐일레븐 청주가경소망점</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EA%B0%80%EA%B2%BD%EB%A1%9C189%EB%B2%88%EA%B8%B8%2060">세븐일레븐 청주가경벽산점</a>
+  <a href="https://koreanews.kr/post/v30200_gosi:h212c7ca46450">대전 유성구 원신흥동</a>
+  <a href="https://koreanews.kr/post/saeol_30110:53287">대전 동구 1004할인마트</a>
+  <a href="https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=162751&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC">청주 흥덕구 신축상가</a>
+  <a href="https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=163263&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC">청주 흥덕구 병운할인마트</a>
+  <a href="https://www.cheongju.go.kr/seowon/selectEminwonNoticeView.do?key=1196&notAncmtMgtNo=163209&notAncmtSeCd=04&nowDongGn=%EC%84%9C%EC%9B%90%EA%B5%AC">청주 서원구 씨유산남민들레점</a>
+  <a href="https://www.sdm.go.kr/news/notice/notice.do?mode=view&sdmBoardSeq=318933">서울 서대문구</a>
+  <a href="https://www.yangcheon.go.kr/site/yangcheon/ex/seol/seolContentDeailView.do?not_ancmt_mgt_no=48960">서울 양천구</a>
+  <a href="https://geumcheon.go.kr/health/tblSeolGosiDetailView.do?key=1352&notAncmtMgtNo=40359">서울 금천구 세븐일레븐</a>
+  <a href="https://www.geumcheon.go.kr/portal/tblSeolGosiDetailView.do?key=294&notAncmtMgtNo=40326">서울 금천구 카페마루</a>
+  <a href="https://www.hanam.go.kr/sosik/selectGosiData.do?key=10055&not_ancmt_mgt_no=53709&not_ancmt_se_code=01%2C04">경기 하남시</a>
+  <a href="https://gimpo.go.kr/portal/ntfcPblancView.do?cate_cd=&key=&ntcn_no=77003&pageIndex=2&searchCnd=all">경기 김포시</a>
+  <a href="https://eminwon.haeundae.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?context=NTIS&homepage_pbs_yn=Y&jndinm=OfrNotAncmtEJB&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=54717&subCheck=Y">부산 해운대구</a>
+  <a href="https://koreanews.kr/post/saeol_52720:33974">전북 진안군</a>
+  <a href="https://eminwon.imsil.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?context=NTIS&homepage_pbs_yn=Y&jndinm=OfrNotAncmtEJB&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=33636&subCheck=Y">전북 임실군</a>
+  <a href="https://map.naver.com/p/search/%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EC%9B%90%EC%8B%A0%ED%9D%A5%EB%82%A8%EB%A1%9C42%EB%B2%88%EA%B8%B8%205-17">대전 유성구 지도</a>
+  <a href="https://map.naver.com/p/search/%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C%20%EB%8F%99%EA%B5%AC%20%ED%95%9C%EB%82%A8%EB%A1%9C17%EB%B2%88%EA%B8%B8%2027">대전 동구 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%86%A1%EB%AC%B8%EB%A1%9C%2074">청주 흥덕구 문암동 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%82%AC%EC%A7%81%EB%8C%80%EB%A1%9C11%EB%B2%88%EA%B8%B8%2011">청주 흥덕구 병운할인마트 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%EC%84%9C%EC%9B%90%EA%B5%AC%20%EB%91%90%EA%BA%BC%EB%B9%84%EB%A1%9C%2063">청주 서원구 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%84%9C%EB%8C%80%EB%AC%B8%EA%B5%AC%20%EC%A6%9D%EA%B0%80%EB%A1%9C%20197-60">서울 서대문구 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%96%91%EC%B2%9C%EA%B5%AC%20%EC%8B%A0%EC%9B%94%EB%A1%9C%20324">서울 양천구 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B8%88%EC%B2%9C%EA%B5%AC%20%EC%8B%9C%ED%9D%A5%EB%8C%80%EB%A1%9C%20291">서울 금천구 롯데캐슬 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B8%88%EC%B2%9C%EA%B5%AC%20%EC%84%9C%EB%B6%80%EC%83%9B%EA%B8%B8%20534">서울 금천구 카페마루 지도</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%ED%95%98%EB%82%A8%EC%8B%9C%20%EB%AF%B8%EC%82%AC%EA%B0%95%EB%B3%80%EB%B6%81%EB%A1%9C%2025-1">경기 하남시 지도</a>
+  <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EA%B9%80%ED%8F%AC%EC%8B%9C%20%EA%B9%80%ED%8F%AC%ED%95%9C%EA%B0%9510%EB%A1%9C133%EB%B2%88%EA%B8%B8%2080">경기 김포시 지도</a>
+  <a href="https://map.naver.com/p/search/%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C%20%ED%95%B4%EC%9A%B4%EB%8C%80%EA%B5%AC%20%ED%95%B4%EC%9A%B4%EB%8C%80%EB%A1%9C%201115">부산 해운대구 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%A7%84%EC%95%88%EA%B5%B0%20%EB%8B%A4%EB%AA%A9%EC%A0%81%EB%B3%B5%ED%95%A9%EC%84%BC%ED%84%B0">전북 진안군 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EC%9E%84%EC%8B%A4%EA%B5%B0%20%EC%8B%A0%EB%8D%95%EB%A9%B4%20%EB%B6%88%EC%9E%AC%EB%A1%9C%20647">전북 임실군 지도</a>
+  <a href="https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=163138&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC">청주 흥덕구 1151</a>
+  <a href="https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=162999&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC">청주 흥덕구 1139</a>
+  <a href="https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=162777&notAncmtSeCd=&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC">청주 흥덕구 1130</a>
+  <a href="https://eminwon.busanjin.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?context=NTIS&homepage_pbs_yn=Y&jndinm=OfrNotAncmtEJB&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=54003&subCheck=Y">부산진구 1777</a>
+  <a href="https://www.dong.daegu.kr/portal/saeol/gosi/view.do?mid=0201020000&notAncmtMgtNo=62268">대구 동구 2412</a>
+  <a href="https://www.bucheon.go.kr/site/program/gosi/view?ancmt_mgt_no=108869&currentpage=1&menuid=148002003001">부천 원미구 692</a>
+  <a href="https://bucheon.go.kr/site/program/gosi/view?ancmt_mgt_no=108825&currentpage=2&menuid=148002003001">부천 소사구 456</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A4%EC%86%A1%EC%9D%8D%20%EC%97%B0%EC%A0%9C%EB%A6%AC%20341-2">청주 흥덕구 오송역 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%84%9C%ED%98%84%EB%B6%81%EB%A1%9C%2015">청주 흥덕구 서현북로 지도</a>
+  <a href="https://map.naver.com/p/search/%EC%B6%A9%EC%B2%AD%EB%B6%81%EB%8F%84%20%EC%B2%AD%EC%A3%BC%EC%8B%9C%20%ED%9D%A5%EB%8D%95%EA%B5%AC%20%EC%98%A4%EC%86%A1%EC%9D%8D%20%EC%98%A4%EC%86%A1%EC%83%9D%EB%AA%858%EB%A1%9C%20224">청주 흥덕구 오송생명8로 지도</a>
+</div>
+
+<script>
+const TODAY = "2026-12-21";
+
+// 전국 17개 시·도 및 시·군·구(일반구 포함, 구 없는 시청 포함) 데이터
+const SIDO_LIST = [
+  "전체", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+  "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"
+];
+
+const REGIONS = [
+  // 서울 (25구)
+  ...["종로구","중구","용산구","성동구","광진구","동대문구","중랑구","성북구","강북구","도봉구","노원구","은평구","서대문구","마포구","양천구","강서구","구로구","금천구","영등포구","동작구","관악구","서초구","강남구","송파구","강동구"].map(g=>({sido:"서울",name:g})),
+  // 부산 (15구 1군)
+  ...["중구","서구","동구","영도구","부산진구","동래구","남구","북구","해운대구","사하구","금정구","강서구","연제구","수영구","사상구","기장군"].map(g=>({sido:"부산",name:g})),
+  // 대구 (7구 2군)
+  ...["중구","동구","서구","남구","북구","수성구","달서구","달성군","군위군"].map(g=>({sido:"대구",name:g})),
+  // 인천 (8구 2군)
+  ...["중구","동구","미추홀구","연수구","남동구","부평구","계양구","서구","강화군","옹진군"].map(g=>({sido:"인천",name:g})),
+  // 광주 (5구)
+  ...["동구","서구","남구","북구","광산구"].map(g=>({sido:"광주",name:g})),
+  // 대전 (5구)
+  ...["동구","중구","서구","유성구","대덕구"].map(g=>({sido:"대전",name:g})),
+  // 울산 (4구 1군)
+  ...["중구","남구","동구","북구","울주군"].map(g=>({sido:"울산",name:g})),
+  // 세종
+  {sido:"세종",name:"세종특별자치시"},
+  // 경기 (일반구 포함 + 구 없는 시청 포함)
+  ...["수원시 장안구","수원시 권선구","수원시 팔달구","수원시 영통구","성남시 수정구","성남시 중원구","성남시 분당구","의정부시","안양시 만안구","안양시 동안구","부천시 원미구","부천시 소사구","부천시 오정구","광명시","평택시","동두천시","안산시 상록구","안산시 단원구","고양시 덕양구","고양시 일산동구","고양시 일산서구","과천시","구리시","남양주시","오산시","시흥시","군포시","의왕시","하남시","용인시 처인구","용인시 기흥구","용인시 수지구","파주시","이천시","안성시","김포시","화성시","광주시","양주시","포천시","여주시","연천군","가평군","양평군"].map(g=>({sido:"경기",name:g})),
+  // 강원 (7시 11군)
+  ...["춘천시","원주시","강릉시","동해시","태백시","속초시","삼척시","홍천군","횡성군","영월군","평창군","정선군","철원군","화천군","양구군","인제군","고성군","양양군"].map(g=>({sido:"강원",name:g})),
+  // 충북 (청주 4구 + 시·군)
+  ...["청주시 상당구","청주시 서원구","청주시 흥덕구","청주시 청원구","충주시","제천시","보은군","옥천군","영동군","증평군","진천군","괴산군","음성군","단양군"].map(g=>({sido:"충북",name:g})),
+  // 충남 (천안 2구 + 시·군)
+  ...["천안시 동남구","천안시 서북구","공주시","보령시","아산시","서산시","논산시","계룡시","당진시","금산군","부여군","서천군","청양군","홍성군","예산군","태안군"].map(g=>({sido:"충남",name:g})),
+  // 전북 (전주 2구 + 시·군)
+  ...["전주시 완산구","전주시 덕진구","군산시","익산시","정읍시","남원시","김제시","완주군","진안군","무주군","장수군","임실군","순창군","고창군","부안군"].map(g=>({sido:"전북",name:g})),
+  // 전남 (5시 17군)
+  ...["목포시","여수시","순천시","나주시","광양시","담양군","곡성군","구례군","고흥군","보성군","화순군","장흥군","강진군","해남군","영암군","무안군","함평군","영광군","장성군","완도군","진도군","신안군"].map(g=>({sido:"전남",name:g})),
+  // 경북 (포항 2구 + 시·군)
+  ...["포항시 남구","포항시 북구","경주시","김천시","안동시","구미시","영주시","영천시","상주시","문경시","경산시","의성군","청송군","영양군","영덕군","청도군","고령군","성주군","칠곡군","예천군","봉화군","울진군","울릉군"].map(g=>({sido:"경북",name:g})),
+  // 경남 (창원 5구 + 시·군)
+  ...["창원시 의창구","창원시 성산구","창원시 마산합포구","창원시 마산회원구","창원시 진해구","진주시","통영시","사천시","김해시","밀양시","거제시","양산시","의령군","함안군","창녕군","고성군","남해군","하동군","산청군","함양군","거창군","합천군"].map(g=>({sido:"경남",name:g})),
+  // 제주 (2시)
+  ...["제주시","서귀포시"].map(g=>({sido:"제주",name:g}))
+].map(r => ({ ...r, id: `${r.sido} ${r.name}` }));
+
+// 초기 공고 데이터 (2026-12-21 기준 실제 지자체 공고)
+const INITIAL_NOTICES = [
+  {
+    id: "dj-yuseong-20261217",
+    type: "폐업",
+    sido: "대전",
+    sigungu: "유성구",
+    title: "담배소매인 폐업에 따른 지정신청 공고(원신흥동)",
+    noticeNo: "대전광역시 유성구 공고 제2026-2485호",
+    dept: "청년경제과",
+    phone: "042-611-6032",
+    postDate: "2026-12-17",
+    applyStart: "2026-12-17",
+    applyEnd: "2026-12-24",
+    storeName: "씨유대전도안점",
+    targetPlace: "대전광역시 유성구 원신흥남로42번길 5-17, 1층 (원신흥동)",
+    unitInfo: "",
+    mapBaseAddress: "대전광역시 유성구 원신흥남로42번길 5-17",
+    method: "적합자 다수 시 추첨",
+    url: "https://koreanews.kr/post/v30200_gosi:h212c7ca46450"
+  },
+  {
+    id: "dj-donggu-20261217",
+    type: "폐업",
+    sido: "대전",
+    sigungu: "동구",
+    title: "담배소매인[1004 할인마트] 폐업신고 수리 및 신규 지정신청 공고",
+    noticeNo: "대전광역시 동구 공고",
+    dept: "일자리경제과",
+    phone: "042-251-4634",
+    postDate: "2026-12-17",
+    applyStart: "2026-12-17",
+    applyEnd: "2026-12-24",
+    storeName: "1004 할인마트",
+    targetPlace: "대전광역시 동구 한남로17번길 27",
+    unitInfo: "",
+    mapBaseAddress: "대전광역시 동구 한남로17번길 27",
+    method: "적합자 다수 시 추첨 (우선지정 대상 우대)",
+    url: "https://koreanews.kr/post/saeol_30110:53287"
+  },
+  {
+    id: "cb-heungdeok-20261126",
+    type: "신축",
+    sido: "충북",
+    sigungu: "청주시 흥덕구",
+    title: "신축상가 담배소매인 지정신청 공고 (문암동)",
+    noticeNo: "청주시 흥덕구 공고 제2026-1126호",
+    dept: "산업교통과",
+    phone: "043-201-7202",
+    postDate: "2026-12-08",
+    applyStart: "2026-12-08",
+    applyEnd: "2026-12-21",
+    storeName: "문암동 신축상가 (공고상 상호 미지정)",
+    targetPlace: "충청북도 청주시 흥덕구 송문로 74, 124호 (문암동 347)",
+    unitInfo: "124호",
+    mapBaseAddress: "충청북도 청주시 흥덕구 송문로 74",
+    method: "방문 접수 후 지정기준 검토·추첨",
+    url: "https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=162751&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC"
+  },
+  {
+    id: "cb-heungdeok-20261163",
+    type: "폐업",
+    sido: "충북",
+    sigungu: "청주시 흥덕구",
+    title: "담배소매업 폐업 및 지정신청 공고 (병운할인마트)",
+    noticeNo: "청주시 흥덕구 공고 제2026-1163호",
+    dept: "산업교통과",
+    phone: "043-201-7202",
+    postDate: "2026-12-18",
+    applyStart: "2026-12-18",
+    applyEnd: "2026-12-28",
+    storeName: "병운할인마트",
+    targetPlace: "충청북도 청주시 흥덕구 사직대로11번길 11 (복대동)",
+    unitInfo: "",
+    mapBaseAddress: "충청북도 청주시 흥덕구 사직대로11번길 11",
+    method: "폐업장소 및 인근지역 신규 지정",
+    url: "https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=163263&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC"
+  },
+  {
+    id: "cb-seowon-2026860",
+    type: "폐업",
+    sido: "충북",
+    sigungu: "청주시 서원구",
+    title: "담배소매업 폐업 및 소매인지정 신청 공고 (씨유 청주산남민들레점)",
+    noticeNo: "청주시 서원구 공고 제2026-860호",
+    dept: "산업교통과",
+    phone: "043-201-6203",
+    postDate: "2026-12-17",
+    applyStart: "2026-12-17",
+    applyEnd: "2026-12-28",
+    storeName: "씨유 청주산남민들레점",
+    targetPlace: "충청북도 청주시 서원구 두꺼비로 63, 상가동 101호 (산남동, 대원칸타빌1단지)",
+    unitInfo: "상가동 101호",
+    mapBaseAddress: "충청북도 청주시 서원구 두꺼비로 63",
+    method: "폐업장소 및 인근지역 신규 지정",
+    url: "https://www.cheongju.go.kr/seowon/selectEminwonNoticeView.do?key=1196&notAncmtMgtNo=163209&notAncmtSeCd=04&nowDongGn=%EC%84%9C%EC%9B%90%EA%B5%AC"
+  },
+  {
+    id: "seoul-sdm-20261805",
+    type: "폐업",
+    sido: "서울",
+    sigungu: "서대문구",
+    title: "담배소매업 폐업 및 신규지정 신청안내 공고",
+    noticeNo: "서대문구 공고 제2026-1805호",
+    dept: "지역경제과",
+    phone: "02-330-1924",
+    postDate: "2026-12-18",
+    applyStart: "2026-12-29",
+    applyEnd: "2027-01-05",
+    storeName: "지에스(GS)25 남가좌제일점",
+    targetPlace: "서울특별시 서대문구 증가로 197-60, 1층 101호 (북가좌동)",
+    unitInfo: "1층 101호",
+    mapBaseAddress: "서울특별시 서대문구 증가로 197-60",
+    method: "12.29~1.5 신청 접수",
+    url: "https://www.sdm.go.kr/news/notice/notice.do?mode=view&sdmBoardSeq=318933"
+  },
+  {
+    id: "seoul-yc-20262217",
+    type: "폐업",
+    sido: "서울",
+    sigungu: "양천구",
+    title: "담배소매인 폐업 및 신규 지정신청 안내 공고 (신정동)",
+    noticeNo: "서울특별시 양천구 공고 제2026-2217호",
+    dept: "일자리경제과",
+    phone: "02-2620-4813",
+    postDate: "2026-12-17",
+    applyStart: "2026-12-17",
+    applyEnd: "2026-12-28",
+    storeName: "명성공인중개사사무소",
+    targetPlace: "서울특별시 양천구 신월로 324, 1층 코너상가호 (신정동)",
+    unitInfo: "1층 코너상가호",
+    mapBaseAddress: "서울특별시 양천구 신월로 324",
+    method: "폐업장소 또는 인근 지정(위치변경)",
+    url: "https://www.yangcheon.go.kr/site/yangcheon/ex/seol/seolContentDeailView.do?not_ancmt_mgt_no=48960"
+  },
+  {
+    id: "seoul-gc-20262281",
+    type: "폐업",
+    sido: "서울",
+    sigungu: "금천구",
+    title: "담배소매업 폐업 및 지정신청 공고 (세븐일레븐 금천롯데캐슬 3차점)",
+    noticeNo: "서울특별시 금천구 공고 제2026-2281호",
+    dept: "지역경제과",
+    phone: "02-2627-1314",
+    postDate: "2026-12-18",
+    applyStart: "2026-12-21",
+    applyEnd: "2026-12-28",
+    storeName: "세븐일레븐 금천롯데캐슬 3차점",
+    targetPlace: "서울특별시 금천구 시흥대로 291, 310동 258호 (독산동, 롯데캐슬3차)",
+    unitInfo: "310동 258호",
+    mapBaseAddress: "서울특별시 금천구 시흥대로 291",
+    method: "09:00~18:00 방문 접수",
+    url: "https://geumcheon.go.kr/health/tblSeolGosiDetailView.do?key=1352&notAncmtMgtNo=40359"
+  },
+  {
+    id: "seoul-gc-20262253",
+    type: "폐업",
+    sido: "서울",
+    sigungu: "금천구",
+    title: "담배소매업 폐업 및 지정신청 공고 (카페마루)",
+    noticeNo: "서울특별시 금천구 공고 제2026-2253호",
+    dept: "지역경제과",
+    phone: "02-2627-1314",
+    postDate: "2026-12-16",
+    applyStart: "2026-12-17",
+    applyEnd: "2026-12-24",
+    storeName: "카페마루",
+    targetPlace: "서울특별시 금천구 서부샛길 534, 1층 (가산동)",
+    unitInfo: "",
+    mapBaseAddress: "서울특별시 금천구 서부샛길 534",
+    method: "09:00~18:00 방문 접수",
+    url: "https://www.geumcheon.go.kr/portal/tblSeolGosiDetailView.do?key=294&notAncmtMgtNo=40326"
+  },
+  {
+    id: "gg-hanam-20262349",
+    type: "폐업",
+    sido: "경기",
+    sigungu: "하남시",
+    title: "담배소매업 폐업 및 신규지정 접수 공고 (2개소 · 씨유 미사탑점 외)",
+    noticeNo: "하남시 공고 제2026-2349호",
+    dept: "지역경제과",
+    phone: "031-790-6876",
+    postDate: "2026-12-16",
+    applyStart: "2026-12-16",
+    applyEnd: "2026-12-24",
+    storeName: "씨유 미사탑점 / CU 미사본점 (2개소)",
+    targetPlace: "경기도 하남시 미사강변북로 25-1, 상가동 106호 (선동) / 미사강변서로 167-1 (망월동)",
+    unitInfo: "상가동 106호",
+    mapBaseAddress: "경기도 하남시 미사강변북로 25-1",
+    method: "하남시청 본관 3층 지역경제과 접수",
+    url: "https://www.hanam.go.kr/sosik/selectGosiData.do?key=10055&not_ancmt_mgt_no=53709&not_ancmt_se_code=01%2C04"
+  },
+  {
+    id: "gg-gimpo-20263351",
+    type: "폐업",
+    sido: "경기",
+    sigungu: "김포시",
+    title: "담배소매업 폐업 및 소매인 지정신청 공고 (구래동)",
+    noticeNo: "김포시 공고 제2026-3351호",
+    dept: "지역경제과",
+    phone: "031-980-2894",
+    postDate: "2026-12-18",
+    applyStart: "2026-12-18",
+    applyEnd: "2026-12-29",
+    storeName: "공고상 상호 미표기 (지정번호 2023-경기김포-87)",
+    targetPlace: "경기도 김포시 김포한강10로133번길 80, 106호 (구래동)",
+    unitInfo: "106호",
+    mapBaseAddress: "경기도 김포시 김포한강10로133번길 80",
+    method: "다수 시 추첨 (사우중로 1, 제3별관 4층)",
+    url: "https://gimpo.go.kr/portal/ntfcPblancView.do?cate_cd=&key=&ntcn_no=77003&pageIndex=2&searchCnd=all"
+  },
+  {
+    id: "busan-haeundae-20261756",
+    type: "지정취소",
+    sido: "부산",
+    sigungu: "해운대구",
+    title: "담배소매인 지정취소에 따른 신규 담배소매인 지정 신청 접수 공고",
+    noticeNo: "부산광역시 해운대구 공고 제2026-1756호",
+    dept: "경제진흥과",
+    phone: "051-749-4734",
+    postDate: "2026-12-21",
+    applyStart: "2026-12-21",
+    applyEnd: "2026-12-28",
+    storeName: "빅세일마트 (1개소)",
+    targetPlace: "부산광역시 해운대구 해운대로 1115 (송정동)",
+    unitInfo: "",
+    mapBaseAddress: "부산광역시 해운대구 해운대로 1115",
+    method: "제7조의3 제2항 적용 (2026-11-24 지정취소 처분 후 신규 접수)",
+    url: "https://eminwon.haeundae.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?context=NTIS&homepage_pbs_yn=Y&jndinm=OfrNotAncmtEJB&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=54717&subCheck=Y"
+  },
+  {
+    id: "jb-jinan-20261216",
+    type: "신축",
+    sido: "전북",
+    sigungu: "진안군",
+    title: "신축상가 담배소매인 지정 신청 공고 (다목적복합센터 1층)",
+    noticeNo: "전북특별자치도 진안군 고시공고",
+    dept: "농촌활력과",
+    phone: "063-430-8051",
+    postDate: "2026-12-16",
+    applyStart: "2026-12-16",
+    applyEnd: "2026-12-24",
+    storeName: "다목적복합센터 1층 신축상가",
+    targetPlace: "전북특별자치도 진안군 다목적복합센터 1층",
+    unitInfo: "",
+    mapBaseAddress: "전북특별자치도 진안군 다목적복합센터",
+    method: "2인 이상 시 공개추첨",
+    url: "https://koreanews.kr/post/saeol_52720:33974"
+  },
+  {
+    id: "jb-imsil-20261343",
+    type: "기타",
+    sido: "전북",
+    sigungu: "임실군",
+    title: "담배소매인 지정에 따른 신규모집 공고",
+    noticeNo: "임실군 공고 제2026-1343호",
+    dept: "경제교통과",
+    phone: "063-640-2405",
+    postDate: "2026-12-16",
+    applyStart: "2026-12-16",
+    applyEnd: "2026-12-23",
+    storeName: "불재슈퍼휴게실",
+    targetPlace: "전북특별자치도 임실군 신덕면 불재로 647",
+    unitInfo: "",
+    mapBaseAddress: "전북특별자치도 임실군 신덕면 불재로 647",
+    method: "공고기간 내 방문 접수",
+    url: "https://eminwon.imsil.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?context=NTIS&homepage_pbs_yn=Y&jndinm=OfrNotAncmtEJB&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=33636&subCheck=Y"
+  },
+  {
+    id: "cb-heungdeok-20261151",
+    type: "지정취소",
+    sido: "충북",
+    sigungu: "청주시 흥덕구",
+    title: "「담배사업법」 위반 행정처분(지정취소) 공시송달 공고 (4개소)",
+    noticeNo: "청주시 흥덕구 공고 제2026-1151호",
+    dept: "산업교통과",
+    phone: "043-201-7202",
+    postDate: "2026-12-16",
+    applyStart: "2026-12-16",
+    applyEnd: "2026-12-30",
+    storeName: "오송고속철도 구내매점 · 세븐일레븐 청주옥산IC점 외 2개소",
+    targetPlace: "충청북도 청주시 흥덕구 오송읍 연제리 341-2 등 4개소",
+    unitInfo: "세종오송공인중개사(봉산2길 55-2, 101호)·화계상회(화계동 3-3) 포함",
+    mapBaseAddress: "충청북도 청주시 흥덕구 오송읍 연제리 341-2",
+    method: "제17조제1항제5호 위반 지정취소(60일 이상 미영업) 공시송달",
+    url: "https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=163138&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC"
+  },
+  {
+    id: "cb-heungdeok-20261139",
+    type: "지정취소",
+    sido: "충북",
+    sigungu: "청주시 흥덕구",
+    title: "담배소매인 행정처분 청문조서 열람·확인 공시송달 공고 (4개소)",
+    noticeNo: "청주시 흥덕구 공고 제2026-1139호",
+    dept: "산업교통과",
+    phone: "043-201-7202",
+    postDate: "2026-12-14",
+    applyStart: "2026-12-14",
+    applyEnd: "2026-12-28",
+    storeName: "세븐일레븐 청주가경대림점 · 이마트24 청주오송역점 외 2개소",
+    targetPlace: "충청북도 청주시 흥덕구 서현북로 15, 상가동 104·105호 등 4개소",
+    unitInfo: "이마트24 청주가경중앙점·세븐일레븐 청주드림플러스NC점 포함",
+    mapBaseAddress: "충청북도 청주시 흥덕구 서현북로 15",
+    method: "제17조제1항제5호 위반 지정취소 예정(청문조서 공시송달, 열람 ~27.01.05)",
+    url: "https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=162999&notAncmtSeCd=04&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC"
+  },
+  {
+    id: "cb-heungdeok-20261130",
+    type: "지정취소",
+    sido: "충북",
+    sigungu: "청주시 흥덕구",
+    title: "담배소매업 지정취소 및 소매인지정 신청 공고 (15개소)",
+    noticeNo: "청주시 흥덕구 공고 제2026-1130호",
+    dept: "산업교통과",
+    phone: "043-201-7202",
+    postDate: "2026-12-09",
+    applyStart: "2026-12-09",
+    applyEnd: "2026-12-29",
+    storeName: "씨유 청주강내태성점 · 이마트24 청주신봉로드점 · 세븐일레븐 등 15개소",
+    targetPlace: "충청북도 청주시 흥덕구 오송읍 오송생명8로 224, 104호 등 15개소",
+    unitInfo: "첨부 공고문 내 복대동·가경동·비하동·오송읍 15개소 소재지 기재",
+    mapBaseAddress: "충청북도 청주시 흥덕구 오송읍 오송생명8로 224",
+    method: "2026-12-08 지정취소 후 인근지역 신규 소매인 방문 접수 (공개추첨)",
+    url: "https://www.cheongju.go.kr/heungdeok/selectEminwonNoticeView.do?key=1891&notAncmtMgtNo=162777&notAncmtSeCd=&nowDongGn=%ED%9D%A5%EB%8D%95%EA%B5%AC"
+  },
+  {
+    id: "busan-jin-20261777",
+    type: "지정취소",
+    sido: "부산",
+    sigungu: "부산진구",
+    title: "담배소매인 직권취소 및 신규지정 신청 공고",
+    noticeNo: "부산광역시 부산진구 공고 제2026-1777호",
+    dept: "경제관광과",
+    phone: "051-605-4470",
+    postDate: "2026-12-18",
+    applyStart: "2026-12-18",
+    applyEnd: "2026-12-28",
+    storeName: "드림24시마트",
+    targetPlace: "부산광역시 부산진구 (첨부 PDF 공고문 내 상세 주소 기재)",
+    unitInfo: "",
+    mapBaseAddress: "부산광역시 부산진구 시민공원로 30",
+    method: "직권취소 처분에 따른 신규 소매인지정 신청 접수",
+    url: "https://eminwon.busanjin.go.kr/emwp/gov/mogaha/ntis/web/ofr/action/OfrAction.do?context=NTIS&homepage_pbs_yn=Y&jndinm=OfrNotAncmtEJB&method=selectOfrNotAncmt&methodnm=selectOfrNotAncmtRegst&not_ancmt_mgt_no=54003&subCheck=Y"
+  },
+  {
+    id: "daegu-dong-20262412",
+    type: "지정취소",
+    sido: "대구",
+    sigungu: "동구",
+    title: "담배소매인 지정취소 및 신규지정 신청 공고 (2개소)",
+    noticeNo: "대구광역시 동구 공고 제2026-2412호",
+    dept: "민생경제과",
+    phone: "053-662-4716",
+    postDate: "2026-12-17",
+    applyStart: "2026-12-17",
+    applyEnd: "2026-12-24",
+    storeName: "동아슈퍼 · 밀알떡방앗간",
+    targetPlace: "대구광역시 동구 (첨부 .hwpx 공고문 내 상세 주소 기재)",
+    unitInfo: "",
+    mapBaseAddress: "대구광역시 동구 아양로 207",
+    method: "제17조제1항제5·6호 지정취소 후 근무시간 중 방문 접수",
+    url: "https://www.dong.daegu.kr/portal/saeol/gosi/view.do?mid=0201020000&notAncmtMgtNo=62268"
+  },
+  {
+    id: "gg-bucheon-wonmi-2026692",
+    type: "지정취소",
+    sido: "경기",
+    sigungu: "부천시 원미구",
+    title: "담배소매인 지정취소에 따른 소매인 지정 신청 공고 (3개소)",
+    noticeNo: "부천시 원미구 공고 제2026-692호",
+    dept: "산업위생과",
+    phone: "032-625-5300",
+    postDate: "2026-12-17",
+    applyStart: "2026-12-17",
+    applyEnd: "2026-12-24",
+    storeName: "비스트베이프 중동점 · 아진유통 · 한성할인마트",
+    targetPlace: "경기도 부천시 원미구 (첨부 .hwpx 공고문 참조)",
+    unitInfo: "",
+    mapBaseAddress: "경기도 부천시 원미구 부일로 344",
+    method: "원미구청 산업위생과 지역경제팀 방문 접수",
+    url: "https://www.bucheon.go.kr/site/program/gosi/view?ancmt_mgt_no=108869&currentpage=1&menuid=148002003001"
+  },
+  {
+    id: "gg-bucheon-sosa-2026456",
+    type: "지정취소",
+    sido: "경기",
+    sigungu: "부천시 소사구",
+    title: "담배소매업 행정처분(영업정지) 공고 (4개소)",
+    noticeNo: "부천시 소사구 공고 제2026-456호",
+    dept: "산업위생과",
+    phone: "032-625-6323",
+    postDate: "2026-12-16",
+    applyStart: "2026-12-16",
+    applyEnd: "2026-12-23",
+    storeName: "씨유 심곡예스점 · 세븐일레븐 부천송내엔파트점 외 2개소",
+    targetPlace: "경기도 부천시 소사구 (첨부 .hwpx 공고문 참조)",
+    unitInfo: "",
+    mapBaseAddress: "경기도 부천시 소사구 경인로 199",
+    method: "제17조제2항제7호 행정처분(영업정지) 공고",
+    url: "https://bucheon.go.kr/site/program/gosi/view?ancmt_mgt_no=108825&currentpage=2&menuid=148002003001"
+  }
+];
+
+const DEFAULT_FAVS = [
+  "대전 유성구", "대전 서구", "대전 중구", "대전 동구", "대전 대덕구",
+  "세종 세종특별자치시",
+  "충북 청주시 흥덕구", "충북 청주시 서원구", "충북 청주시 청원구", "충북 청주시 상당구"
+];
+
+const FAV_KEY = "tobacco_fav_regions";
+const DEV_KEY = "tobacco_dev_feedback";
+
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+function saveJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+let favRegions = loadJson(FAV_KEY, DEFAULT_FAVS);
+let devFeedback = loadJson(DEV_KEY, {});
+
+let state = {
+  scope: "fav",       // fav | all
+  type: "all",        // all | 폐업 | 신축 | 지정취소 | 기타
+  status: "all",      // all | open | urgent
+  sortBy: "urgent",   // urgent | latest
+  viewMode: "list",   // list | gantt | calendar
+  calYear: 2026,
+  calMonth: 12,
+  selectedCalDate: TODAY,
+  selectedCalNoticeId: null,
+  selectedFavRegions: [],
+  noticeQuery: "",
+  regionQuery: "",
+  regionSido: "전체"
+};
+
+const DAYS_KR = ["일", "월", "화", "수", "목", "금", "토"];
+function formatShortAddr(addr) {
+  if (!addr) return "";
+  return addr
+    .replace(/서울특별시\s*/g, "서울 ")
+    .replace(/대전광역시\s*/g, "대전 ")
+    .replace(/부산광역시\s*/g, "부산 ")
+    .replace(/대구광역시\s*/g, "대구 ")
+    .replace(/인천광역시\s*/g, "인천 ")
+    .replace(/광주광역시\s*/g, "광주 ")
+    .replace(/울산광역시\s*/g, "울산 ")
+    .replace(/세종특별자치시\s*/g, "세종 ")
+    .replace(/경기도\s*/g, "경기 ")
+    .replace(/충청북도\s*/g, "충북 ")
+    .replace(/충청남도\s*/g, "충남 ")
+    .replace(/전북특별자치도\s*/g, "전북 ")
+    .replace(/전라남도\s*/g, "전남 ")
+    .replace(/경상북도\s*/g, "경북 ")
+    .replace(/경상남도\s*/g, "경남 ")
+    .replace(/강원특별자치도\s*/g, "강원 ")
+    .replace(/제주특별자치도\s*/g, "제주 ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function formatDateKR(dateStr) {
+  if (!dateStr || dateStr.length < 10) return dateStr || "";
+  const d = new Date(dateStr + "T00:00:00+09:00");
+  return `${dateStr.slice(2, 4)}-${dateStr.slice(5, 7)}-${dateStr.slice(8, 10)}(${DAYS_KR[d.getDay()]})`;
+}
+
+function daysDiff(dateStr) {
+  const t = new Date(TODAY + "T00:00:00+09:00").getTime();
+  const d = new Date(dateStr + "T00:00:00+09:00").getTime();
+  return Math.round((d - t) / 86400000);
+}
+
+function getNoticeStatus(n) {
+  const diff = daysDiff(n.applyEnd);
+  const startDiff = daysDiff(n.applyStart);
+  if (diff < 0) return { code: "done", label: "마감", diff };
+  if (startDiff > 0) return { code: "upcoming", label: `접수예정 (${formatDateKR(n.applyStart)})`, diff };
+  if (diff === 0) return { code: "urgent", label: "오늘 마감", diff };
+  if (diff <= 3) return { code: "urgent", label: `접수중 D-${diff}`, diff };
+  return { code: "open", label: `접수중 D-${diff}`, diff };
+}
+
+function isFavNotice(n) {
+  return favRegions.includes(`${n.sido} ${n.sigungu}`);
+}
+
+function getScopedNotices() {
+  return INITIAL_NOTICES.filter(n => {
+    if (state.selectedFavRegions.length > 0) {
+      return state.selectedFavRegions.includes(`${n.sido} ${n.sigungu}`);
+    }
+    if (state.scope === "fav") {
+      return isFavNotice(n);
+    }
+    return true;
+  });
+}
+
+function renderAll() {
+  document.getElementById("sync-date-text").textContent = `평일 09:00·18:00 기준 · ${formatDateKR(TODAY)}`;
+  const scopeLabel = document.getElementById("dashboard-scope-label");
+  if (state.selectedFavRegions.length > 0) {
+    scopeLabel.textContent = state.selectedFavRegions.length === 1
+      ? `${state.selectedFavRegions[0]} 조회중`
+      : `${state.selectedFavRegions[0]} 외 ${state.selectedFavRegions.length - 1}곳 조회중`;
+  } else if (state.scope === "fav") {
+    scopeLabel.textContent = `즐겨찾기 ${favRegions.length}곳 조회중`;
+  } else {
+    scopeLabel.textContent = `전국 전체 조회중`;
+  }
+  renderSummary();
+  renderFavQuickBars();
+  renderNotices();
+  renderRegions();
+  document.getElementById("fav-count-badge").textContent = favRegions.length;
+}
+
+function renderSummary() {
+  const scoped = getScopedNotices();
+  const openItems = scoped.filter(n => getNoticeStatus(n).code !== "done");
+  const closeItems = openItems.filter(n => n.type === "폐업");
+  const newbuildItems = openItems.filter(n => n.type === "신축");
+  const revokeItems = openItems.filter(n => n.type === "지정취소");
+
+  document.getElementById("stat-open").textContent = openItems.length;
+  document.getElementById("stat-close").textContent = closeItems.length;
+  document.getElementById("stat-newbuild").textContent = newbuildItems.length;
+  document.getElementById("stat-revoke").textContent = revokeItems.length;
+
+  document.querySelectorAll(".stat-card").forEach(btn => {
+    const k = btn.dataset.stat;
+    const isActive =
+      (k === "all" && state.status === "all" && state.type === "all") ||
+      (k === state.type);
+    btn.classList.toggle("active", isActive);
+  });
+}
+
+function renderFavQuickBars() {
+  const bar = document.getElementById("fav-quick-bar");
+  if (!favRegions.length) {
+    bar.innerHTML = `<span class="fav-quick-label">즐겨찾기 없음</span><button class="fav-chip" onclick="toggleRegionDrawer(true)">+ 지역 추가하기</button>`;
+  } else {
+    const isFavAll = (state.scope === "fav" && state.selectedFavRegions.length === 0);
+    bar.innerHTML =
+      `<button class="fav-chip ${isFavAll?'active':''}" onclick="selectFavRegion('')">즐겨찾기 전체</button>` +
+      favRegions.map(r => `<button class="fav-chip ${state.selectedFavRegions.includes(r)?'active':''}" onclick="selectFavRegion('${r}')">${r.replace('세종 세종특별자치시','세종시')}</button>`).join("");
+  }
+
+  const manageBar = document.getElementById("my-fav-manage-bar");
+  if (!favRegions.length) {
+    manageBar.innerHTML = `<span style="font-size:13px;color:var(--quiet)">아래 검색에서 별표 버튼을 눌러 즐겨찾기 지역을 추가해 주세요.</span>`;
+  } else {
+    manageBar.innerHTML = favRegions.map(r =>
+      `<button class="fav-chip active" onclick="toggleFav('${r}')">${r} <svg class="glyph" style="width:13px;height:13px"><use href="#glyph-x"></use></svg></button>`
+    ).join("");
+  }
+}
+
+function renderNotices() {
+  const q = state.noticeQuery.trim().toLowerCase();
+  let list = getScopedNotices().filter(n => {
+    if (state.type !== "all" && n.type !== state.type) return false;
+    const st = getNoticeStatus(n);
+    if (state.status === "open" && st.code === "done") return false;
+    if (state.status === "urgent" && st.code !== "urgent") return false;
+    if (q) {
+      const hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.noticeNo} ${n.dept}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (state.sortBy === "latest") {
+      const cmp = b.postDate.localeCompare(a.postDate);
+      if (cmp !== 0) return cmp;
+      return getNoticeStatus(a).diff - getNoticeStatus(b).diff;
+    }
+    const sa = getNoticeStatus(a), sb = getNoticeStatus(b);
+    const aDone = sa.code === "done" ? 1 : 0;
+    const bDone = sb.code === "done" ? 1 : 0;
+    if (aDone !== bDone) return aDone - bDone;
+    if (sa.diff !== sb.diff) return sa.diff - sb.diff;
+    return b.postDate.localeCompare(a.postDate);
+  });
+
+  document.getElementById("list-count-text").textContent = `검색 결과 ${list.length}건`;
+
+  const wrap = document.getElementById("notice-list");
+  if (!list.length) {
+    const emptyMsg = (state.scope === "fav" && favRegions.length === 0)
+      ? `등록된 내 지역이 없습니다.<br>위 <b>+ 지역 검색·추가</b>에서 지역을 추가하거나 <b>전국 전체</b>를 눌러 보세요.`
+      : `조건에 맞는 담배소매인 공고가 없습니다.<br>검색어나 필터를 초기화해 보세요.`;
+    wrap.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
+    renderGantt(list);
+    renderCalendar(list);
+    return;
+  }
+
+  wrap.innerHTML = list.map(n => {
+    const st = getNoticeStatus(n);
+    const fav = isFavNotice(n);
+    const typeMap = {
+      "폐업": { cls: "badge-close", label: "폐업공고" },
+      "신축": { cls: "badge-newbuild", label: "신축공고" },
+      "지정취소": { cls: "badge-revoke", label: "지정취소·처분" },
+      "기타": { cls: "badge-etc", label: "일반신규·기타" }
+    };
+    const tm = typeMap[n.type] || typeMap["기타"];
+    const typeClass = tm.cls;
+    const typeLabel = tm.label;
+    const stClass = st.code === "urgent" ? "badge-urgent" : (st.code === "done" ? "badge-done" : "badge-open");
+    const baseAddr = n.mapBaseAddress || n.targetPlace || `${n.sido} ${n.sigungu}`;
+    const naverMapUrl = `https://map.naver.com/p/search/${encodeURIComponent(baseAddr)}`;
+    const addrActionHtml = `<button type="button" class="table-addr-link" onclick="openMapWithNotice('${n.id}')">
+           <svg class="glyph table-addr-pin" style="width:13px;height:13px"><use href="#glyph-map-pin"></use></svg>
+           <span class="addr-text">${formatShortAddr(n.targetPlace)}</span>
+         </button>`;
+
+    return `
+      <article class="notice-card">
+        <div class="notice-head">
+          <div class="badge-row">
+            <span class="badge ${typeClass}">${typeLabel}</span>
+            <span class="badge ${stClass}">${st.label}</span>
+            ${fav ? `<span class="badge badge-fav">즐겨찾기</span>` : ""}
+          </div>
+        </div>
+
+        <h3 class="notice-title">${n.title}</h3>
+
+        <div class="info-table">
+          <div class="info-label">상호</div>
+          <div class="info-val"><strong>${n.storeName || "공고 원문 참고"}</strong></div>
+          <div class="info-label">관할 지자체</div>
+          <div class="info-val">${n.sido} ${n.sigungu} (${n.dept})</div>
+          <div class="info-label">신청기간</div>
+          <div class="info-val"><strong>${formatDateKR(n.applyStart)} ~ ${formatDateKR(n.applyEnd)}</strong></div>
+          <div class="info-label">대상·위치</div>
+          <div class="info-val addr-val">${addrActionHtml}</div>
+          <div class="info-label">선정·비고</div>
+          <div class="info-val">${`${n.method} · ${n.noticeNo}`.replace(/\s*·\s*/g, "<br>")}</div>
+          <div class="info-label">첨부파일</div>
+          <div class="info-val">${PDF_DOCS[n.id]
+            ? `<button type="button" class="table-pdf-btn" onclick="openDocModal('${n.id}')"><svg class="glyph" style="width:13px;height:13px"><use href="#glyph-doc"></use></svg><span>공고문 PDF</span> (${PDF_DOCS[n.id].count}p) 바로보기</button>`
+            : `<button type="button" class="table-pdf-btn sub" onclick="openDocModal('${n.id}')"><svg class="glyph" style="width:13px;height:13px"><use href="#glyph-doc"></use></svg><span>공고 요약</span></button>`
+          }</div>
+          <div class="info-label">연락망</div>
+          <div class="info-val">${(() => {
+            const org = (/[시군구]$/.test(n.sigungu) ? n.sigungu + "청" : n.sigungu);
+            const safeOrg = (org + " " + n.dept).replace(/'/g, "");
+            const u = getUnionForNotice(n);
+            const uName = u ? u.name : "중앙회";
+            const uPhone = u ? u.phone : "02-365-1784";
+            return `
+              <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start;width:100%;">
+                <button type="button" onclick="openCallModal('${safeOrg}','${n.phone}','지자체 담당 부서 문의')" style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 0;border:none;background:transparent;color:var(--text);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;text-align:left;">
+                  <span>• ${org} (${n.dept}) :</span>
+                  <span style="color:var(--gov-blue);font-weight:700;text-decoration:underline;text-underline-offset:2px;">${n.phone}</span>
+                </button>
+                <button type="button" onclick="openCallModal('${uName}','${uPhone}','현장 실사 문의')" style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 0;border:none;background:transparent;color:var(--text);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;text-align:left;">
+                  <span>• ${uName} (현장 실사) :</span>
+                  <span style="color:var(--amber);font-weight:700;text-decoration:underline;text-underline-offset:2px;">${uPhone}</span>
+                </button>
+              </div>
+            `;
+          })()}</div>
+        </div>
+
+        <div class="notice-actions">
+          <div class="action-sub-row" style="grid-template-columns:1fr;">
+            <button type="button" class="btn-sub" onclick="toggleFav('${n.sido} ${n.sigungu}')" aria-label="즐겨찾기 토글">
+              <svg class="glyph" style="width:15px;height:15px;color:${fav?'var(--star)':'var(--quiet)'};fill:${fav?'var(--star)':'none'}"><use href="#glyph-star"></use></svg>
+              <span>${fav ? '즐겨찾기 지역 해제' : '이 지역 즐겨찾기 추가'}</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  renderGantt(list);
+  renderCalendar(list);
+}
+
+function setViewMode(mode) {
+  state.viewMode = mode;
+  document.querySelectorAll(".view-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.view === mode));
+  document.getElementById("notice-list").classList.toggle("hidden", mode !== "list");
+  document.getElementById("list-meta-bar").classList.toggle("hidden", mode === "gantt");
+  document.getElementById("gantt-view").classList.toggle("hidden", mode !== "gantt");
+  document.getElementById("calendar-view").classList.toggle("hidden", mode !== "calendar");
+}
+
+function setDevStage(id, stage) {
+  const prev = devFeedback[id] || {};
+  devFeedback[id] = { ...prev, stage };
+  saveJson(DEV_KEY, devFeedback);
+  renderNotices();
+}
+
+function saveDevMemo(id) {
+  const inp = document.getElementById(`memo-${id}`);
+  if (!inp) return;
+  const prev = devFeedback[id] || { stage: "미검토" };
+  devFeedback[id] = { ...prev, memo: inp.value.trim() };
+  saveJson(DEV_KEY, devFeedback);
+  renderNotices();
+}
+
+function renderGantt(list) {
+  const wrap = document.getElementById("gantt-view");
+  if (!list.length) {
+    wrap.innerHTML = `<div class="empty-state">표시할 공고 일정이 없습니다.</div>`;
+    return;
+  }
+  const times = list.flatMap(n => [
+    new Date(n.applyStart + "T00:00:00+09:00").getTime(),
+    new Date(n.applyEnd + "T00:00:00+09:00").getTime()
+  ]);
+  const todayTs = new Date(TODAY + "T00:00:00+09:00").getTime();
+  const dayMs = 86400000;
+  const minTs = Math.min(...times, todayTs) - dayMs;
+  const maxTs = Math.max(...times, todayTs) + dayMs;
+  const days = [];
+  for (let ts = minTs; ts <= maxTs; ts += dayMs) {
+    const dt = new Date(ts + 9 * 3600000);
+    const iso = dt.toISOString().slice(0, 10);
+    const wd = dt.getUTCDay();
+    const wkNames = ["일", "월", "화", "수", "목", "금", "토"];
+    days.push({
+      ts,
+      iso,
+      md: `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`,
+      wk: wkNames[wd],
+      wkCls: wd === 6 ? "sat" : (wd === 0 ? "sun" : ""),
+      isToday: iso === TODAY
+    });
+  }
+  const dayW = 38;
+  const trackW = days.length * dayW;
+  const gridW = 124 + trackW;
+  const todayIdx = days.findIndex(d => d.isToday);
+  const todayLeftPx = todayIdx >= 0 ? todayIdx * dayW + dayW / 2 : -10;
+
+  wrap.innerHTML = `
+    <div class="gantt-outer">
+      <div class="gantt-legend">
+        <div class="gantt-legend-items">
+          <span><span class="gantt-legend-dot" style="background:var(--red)"></span>폐업</span>
+          <span><span class="gantt-legend-dot" style="background:var(--green)"></span>신축</span>
+          <span><span class="gantt-legend-dot" style="background:var(--amber)"></span>지정취소</span>
+          <span><span class="gantt-legend-dot" style="background:var(--gov-blue)"></span>오늘 (${formatDateKR(TODAY)})</span>
+        </div>
+        <span class="gantt-landscape-tip">좌우로 밀면 하루 단위 일정을 보실 수 있습니다</span>
+      </div>
+      <div class="gantt-panel">
+        <div class="gantt-grid" style="width:${gridW}px;min-width:${gridW}px;">
+          <div class="gantt-header-row" style="grid-template-columns:124px ${trackW}px;gap:0;">
+            <div>지역 · 상호</div>
+            <div class="gantt-dates" style="width:${trackW}px;">
+              ${days.map(d => `<div class="gantt-day-col ${d.wkCls} ${d.isToday ? 'is-today' : ''}"><span>${d.md}</span><small>(${d.wk})</small></div>`).join("")}
+            </div>
+          </div>
+          ${list.map(n => {
+            const s = new Date(n.applyStart + "T00:00:00+09:00").getTime();
+            const e = new Date(n.applyEnd + "T00:00:00+09:00").getTime();
+            const startIdx = Math.max(0, Math.round((s - minTs) / dayMs));
+            const endIdx = Math.min(days.length - 1, Math.round((e - minTs) / dayMs));
+            const leftPx = startIdx * dayW + 2;
+            const widthPx = Math.max(dayW - 4, (endIdx - startIdx + 1) * dayW - 4);
+            const st = getNoticeStatus(n);
+            return `
+              <div class="gantt-row" style="grid-template-columns:124px ${trackW}px;gap:0;">
+                <div class="gantt-row-label">
+                  <span class="gantt-row-region">${n.sido} ${n.sigungu}</span>
+                  <span class="gantt-row-store">${n.storeName || n.title}</span>
+                </div>
+                <div class="gantt-track" style="width:${trackW}px;">
+                  <div class="gantt-today-line" style="left:${todayLeftPx}px"></div>
+                  <div class="gantt-bar type-${n.type}" style="left:${leftPx}px;width:${widthPx}px">
+                    ${st.label} (${formatDateKR(n.applyEnd).slice(0,5)} 마감)
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function shiftCalMonth(delta) {
+  let m = state.calMonth + delta;
+  let y = state.calYear;
+  if (m < 1) { m = 12; y--; }
+  if (m > 12) { m = 1; y++; }
+  state.calYear = y;
+  state.calMonth = m;
+  renderNotices();
+}
+
+function selectCalDate(dateStr) {
+  state.selectedCalDate = dateStr;
+  renderNotices();
+}
+
+function toggleCalNoticeFocus(noticeId) {
+  state.selectedCalNoticeId = (state.selectedCalNoticeId === noticeId) ? null : noticeId;
+  renderNotices();
+}
+
+function focusNoticeFromSchedule(noticeId) {
+  setViewMode("list");
+  const inp = document.getElementById("notice-search");
+  const n = INITIAL_NOTICES.find(x => x.id === noticeId);
+  if (n && inp) {
+    inp.value = n.storeName && !n.storeName.includes("미표기") ? n.storeName : n.sigungu;
+    state.noticeQuery = inp.value;
+    document.getElementById("notice-search-clear").classList.add("show");
+    renderNotices();
+  }
+}
+
+function isWeekend(ds) {
+  const dow = new Date(ds + "T00:00:00+09:00").getDay();
+  return dow === 0 || dow === 6;
+}
+
+function countBusinessDays(startStr, targetStr) {
+  let cnt = 0;
+  let cur = new Date(startStr + "T00:00:00+09:00").getTime();
+  const end = new Date(targetStr + "T00:00:00+09:00").getTime();
+  while (cur <= end) {
+    const d = new Date(cur);
+    const dow = d.getDay();
+    if (dow !== 0 && dow !== 6) cnt++;
+    cur += 86400000;
+  }
+  return cnt;
+}
+
+function getCalStep(n, ds) {
+  if (isWeekend(ds)) {
+    return { label: "주말(제외)", short: "", cls: "weekend", day: 0, excluded: true };
+  }
+  const day = countBusinessDays(n.applyStart, ds);
+  if (ds === n.applyStart) {
+    return { label: `공고시작 · ${day}일차`, short: "공고시작", cls: "start", day, excluded: false };
+  }
+  if (ds === n.applyEnd) {
+    return { label: `공고마감 · ${day}일차`, short: "공고마감", cls: "end", day, excluded: false };
+  }
+  return { label: `${day}일차`, short: `${day}일차`, cls: "open", day, excluded: false };
+}
+
+function shortStoreName(n) {
+  let s = (n.storeName || n.title || "").replace(/\(.*?\)/g, "").trim();
+  s = s.split("·")[0].trim();
+  return s || n.sigungu;
+}
+
+function renderCalendar(list) {
+  const wrap = document.getElementById("calendar-view");
+  const y = state.calYear, m = state.calMonth;
+  const firstDay = new Date(y, m - 1, 1).getDay();
+  const lastDate = new Date(y, m, 0).getDate();
+  const ymPrefix = `${y}-${String(m).padStart(2, "0")}`;
+
+  const focusedNotice = state.selectedCalNoticeId
+    ? list.find(n => n.id === state.selectedCalNoticeId) || null
+    : null;
+  if (state.selectedCalNoticeId && !focusedNotice) state.selectedCalNoticeId = null;
+
+  const calSource = focusedNotice ? [focusedNotice] : [];
+
+  let cells = "";
+  for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= lastDate; d++) {
+    const ds = `${ymPrefix}-${String(d).padStart(2, "0")}`;
+    const dow = new Date(ds + "T00:00:00+09:00").getDay();
+    const wkCls = dow === 6 ? "sat" : (dow === 0 ? "sun" : "");
+    const active = calSource.filter(n => n.applyStart <= ds && ds <= n.applyEnd);
+    const starting = !isWeekend(ds) ? active.filter(n => n.applyStart === ds) : [];
+    const ending = !isWeekend(ds) ? active.filter(n => n.applyEnd === ds) : [];
+    const middle = !isWeekend(ds) ? active.filter(n => n.applyStart < ds && ds < n.applyEnd) : [];
+    const isToday = (ds === TODAY);
+    const isSel = (ds === state.selectedCalDate);
+    const inRange = (focusedNotice && active.length > 0);
+
+    let pills = "";
+    if (!isWeekend(ds) && active.length) {
+      if (starting.length) {
+        pills += `<span class="cal-pill start">${starting.length === 1 ? '공고시작' : `시작 ${starting.length}`}</span>`;
+      }
+      if (ending.length) {
+        pills += `<span class="cal-pill end">${ending.length === 1 ? '공고마감' : `마감 ${ending.length}`}</span>`;
+      }
+      const dayNums = [...new Set(active.map(n => getCalStep(n, ds).day))].sort((a, b) => a - b);
+      if (dayNums.length) {
+        pills += `<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;width:100%;margin-top:auto;">` +
+          dayNums.map(dn => `<span class="cal-pill open">${dn}일차</span>`).join("") +
+          `</div>`;
+      }
+    }
+
+    cells += `
+      <button type="button" class="cal-cell ${wkCls} ${isToday?'today':''} ${isSel?'selected':''} ${inRange?'in-range':''}" onclick="selectCalDate('${ds}')">
+        <span class="cal-day-num">${d}</span>
+        <div class="cal-badges">${pills}</div>
+      </button>
+    `;
+  }
+
+  const selList = list.filter(n => n.applyStart <= state.selectedCalDate && state.selectedCalDate <= n.applyEnd);
+  const wmText = focusedNotice ? (focusedNotice.storeName || focusedNotice.title) : "아래 목록에서 공고 선택";
+
+  wrap.innerHTML = `
+    <div class="cal-panel">
+      <div class="cal-top-fixed">
+        <div class="cal-nav">
+          <button type="button" class="cal-nav-btn" onclick="shiftCalMonth(-1)">◀ 이전달</button>
+          <h3 class="cal-month-title">${y}년 ${m}월</h3>
+          <button type="button" class="cal-nav-btn" onclick="shiftCalMonth(1)">다음달 ▶</button>
+        </div>
+        <div class="cal-weekdays">
+          <span style="color:#DC2626">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span style="color:#1D4ED8">토</span>
+        </div>
+        <div class="cal-grid-wrap">
+          <div class="cal-watermark ${focusedNotice ? 'is-focused' : ''}"><span>${wmText}</span></div>
+          <div class="cal-grid">${cells}</div>
+        </div>
+      </div>
+      <div class="cal-day-detail">
+        <h4 class="cal-day-detail-title">${formatDateKR(state.selectedCalDate)} 진행·마감 공고 (${selList.length}건)</h4>
+        ${selList.length ? selList.map(n => {
+          const step = getCalStep(n, state.selectedCalDate);
+          const badgeColor = step.cls === 'end' ? 'var(--red)' : (step.cls === 'start' ? 'var(--green)' : 'var(--gov-blue)');
+          const isFocused = (state.selectedCalNoticeId === n.id);
+          return `
+            <div class="cal-item-card ${isFocused?'focused':''}" onclick="toggleCalNoticeFocus('${n.id}')">
+              <div class="dev-feedback-head">
+                <span style="color:var(--gov-blue)">${n.sido} ${n.sigungu}</span>
+                <span style="color:${badgeColor}">${step.label}</span>
+              </div>
+              <div style="font-size:13px;font-weight:700;color:var(--text)">${n.storeName || n.title}</div>
+              <div style="font-size:12px;color:var(--quiet)">${n.targetPlace}</div>
+              <div class="cal-item-foot">
+                <span style="font-size:11px;color:var(--quiet)">${formatDateKR(n.applyStart)} ~ ${formatDateKR(n.applyEnd)}</span>
+                <button type="button" class="cal-go-detail" onclick="event.stopPropagation();focusNoticeFromSchedule('${n.id}')">목록에서 보기 →</button>
+              </div>
+            </div>
+          `;
+        }).join("") : `<div style="font-size:13px;color:var(--quiet)">선택한 날짜에 진행중인 공고가 없습니다.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderRegions() {
+  const sidoWrap = document.getElementById("sido-tabs");
+  sidoWrap.innerHTML = SIDO_LIST.map(s =>
+    `<button class="chip ${state.regionSido === s ? 'active' : ''}" onclick="selectSido('${s}')">${s}</button>`
+  ).join("");
+
+  const q = state.regionQuery.trim().toLowerCase();
+  const filtered = REGIONS.filter(r => {
+    if (state.regionSido !== "전체" && r.sido !== state.regionSido) return false;
+    if (q && !r.id.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById("region-total-count").textContent = `${filtered.length}개 지역`;
+  const grid = document.getElementById("region-grid");
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">일치하는 시·군·구가 없습니다.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(r => {
+    const isFav = favRegions.includes(r.id);
+    return `
+      <button type="button" class="region-item ${isFav ? 'fav' : ''}" onclick="toggleFav('${r.id}')">
+        <div class="region-name-wrap">
+          <span class="region-sido">${r.sido}</span>
+          <span>${r.name}</span>
+        </div>
+        <svg class="glyph star-icon"><use href="#glyph-star"></use></svg>
+      </button>
+    `;
+  }).join("");
+}
+
+function setSort(sortBy) {
+  state.sortBy = sortBy;
+  document.querySelectorAll(".sort-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.sort === sortBy);
+  });
+  renderNotices();
+}
+
+const MULTI_LOCATIONS = {"gg-hanam-20262349": [{"store": "씨유 미사탑점", "addr": "경기도 하남시 미사강변북로 25-1, 상가동 106호", "base": "경기도 하남시 미사강변북로 25-1"}, {"store": "CU 미사본점", "addr": "경기도 하남시 미사강변서로 167-1", "base": "경기도 하남시 미사강변서로 167-1"}], "gg-bucheon-sosa-2026456": [{"store": "씨유 심곡예스점", "addr": "경기도 부천시 소사구 심곡로27번길 24, 1층(심곡본동)", "base": "경기도 부천시 소사구 심곡로27번길 24"}, {"store": "세븐일레븐 부천송내엔파트점", "addr": "경기도 부천시 소사구 중동로22번길 79(송내동)", "base": "경기도 부천시 소사구 중동로22번길 79"}, {"store": "GS25 부천현대점", "addr": "경기도 부천시 소사구 범안로 117(범박동)", "base": "경기도 부천시 소사구 범안로 117"}, {"store": "씨유 이편한온수점", "addr": "경기도 부천시 소사구 경인로 605(괴안동)", "base": "경기도 부천시 소사구 경인로 605"}], "gg-bucheon-wonmi-2026692": [{"store": "비스트베이프 중동점", "addr": "경기도 부천시 원미구 소향로 248, 금강5차프라자 1층 111호(중동)", "base": "경기도 부천시 원미구 소향로 248"}, {"store": "아진유통", "addr": "경기도 부천시 원미구 부흥로310번길 36, 1층(심곡동)", "base": "경기도 부천시 원미구 부흥로310번길 36"}, {"store": "한성할인마트", "addr": "경기도 부천시 원미구 장말로333번길 9(심곡동)", "base": "경기도 부천시 원미구 장말로333번길 9"}], "daegu-dong-20262412": [{"store": "동아슈퍼", "addr": "대구광역시 동구 동촌로 197(방촌동)", "base": "대구광역시 동구 동촌로 197"}, {"store": "밀알떡방앗간", "addr": "대구광역시 동구 동촌로 193(방촌동)", "base": "대구광역시 동구 동촌로 193"}], "cb-heungdeok-20261151": [{"store": "오송고속철도 구내매점", "addr": "충청북도 청주시 흥덕구 오송읍 연제리 341-2", "base": "충청북도 청주시 흥덕구 오송읍 연제리 341-2"}, {"store": "세종오송공인중개사사무소", "addr": "충청북도 청주시 흥덕구 오송읍 봉산2길 55-2, 101호", "base": "충청북도 청주시 흥덕구 오송읍 봉산2길 55-2"}, {"store": "화계상회", "addr": "충청북도 청주시 흥덕구 화계동 3-3", "base": "충청북도 청주시 흥덕구 화계동 3-3"}, {"store": "세븐일레븐 청주옥산IC점", "addr": "충청북도 청주시 흥덕구 옥산면 옥산시내1길 14", "base": "충청북도 청주시 흥덕구 옥산면 옥산시내1길 14"}], "cb-heungdeok-20261139": [{"store": "세븐일레븐 청주가경대림점", "addr": "충청북도 청주시 흥덕구 서현북로 15, 상가동 104,105호(가경동)", "base": "충청북도 청주시 흥덕구 서현북로 15"}, {"store": "이마트24 청주오송역점", "addr": "충청북도 청주시 흥덕구 오송읍 오송생명3로 184, 102호", "base": "충청북도 청주시 흥덕구 오송읍 오송생명3로 184"}, {"store": "이마트24 청주가경중앙점", "addr": "충청북도 청주시 흥덕구 경산로36번길 4, 1층(가경동)", "base": "충청북도 청주시 흥덕구 경산로36번길 4"}, {"store": "세븐일레븐 청주드림플러스NC점", "addr": "충청북도 청주시 흥덕구 2순환로 1233, 드림플러스 2929호(가경동)", "base": "충청북도 청주시 흥덕구 2순환로 1233"}], "cb-heungdeok-20261130": [{"store": "큐피트", "addr": "충청북도 청주시 흥덕구 2순환로1167번길 4, 1층 107호(복대동)", "base": "충청북도 청주시 흥덕구 2순환로1167번길 4"}, {"store": "웰빙마트", "addr": "충청북도 청주시 흥덕구 2순환로 1063(비하동)", "base": "충청북도 청주시 흥덕구 2순환로 1063"}, {"store": "한솔마트", "addr": "충청북도 청주시 흥덕구 운천로10번길 4, 1층(운천동)", "base": "충청북도 청주시 흥덕구 운천로10번길 4"}, {"store": "공단오거리 종합광고 상패공장", "addr": "충청북도 청주시 흥덕구 가로수로 1375, 1층 101호(복대동)", "base": "충청북도 청주시 흥덕구 가로수로 1375"}, {"store": "전자담배에 반하다", "addr": "충청북도 청주시 흥덕구 1순환로 607, 102호(봉명동)", "base": "충청북도 청주시 흥덕구 1순환로 607"}, {"store": "청주 베이프 전자담배", "addr": "충청북도 청주시 흥덕구 2순환로1167번길 15, 2층(복대동)", "base": "충청북도 청주시 흥덕구 2순환로1167번길 15"}, {"store": "마마트 충청대점", "addr": "충청북도 청주시 흥덕구 강내면 탑연월곡길 64-32", "base": "충청북도 청주시 흥덕구 강내면 탑연월곡길 64-32"}, {"store": "금송편의점", "addr": "충청북도 청주시 흥덕구 문암로 198, 1층 104호(문암동)", "base": "충청북도 청주시 흥덕구 문암로 198"}, {"store": "우리마트", "addr": "충청북도 청주시 흥덕구 에스케이로 80-1, 주2동(외북동)", "base": "충청북도 청주시 흥덕구 에스케이로 80-1"}, {"store": "크로스 전자담배", "addr": "충청북도 청주시 흥덕구 서경로28번길 7, 102호(가경동)", "base": "충청북도 청주시 흥덕구 서경로28번길 7"}, {"store": "씨유 청주강내태성점", "addr": "충청북도 청주시 흥덕구 강내면 서부로 346, 1층", "base": "충청북도 청주시 흥덕구 강내면 서부로 346"}, {"store": "이마트24 청주신봉로드점", "addr": "충청북도 청주시 흥덕구 사운로386번길 58(신봉동)", "base": "충청북도 청주시 흥덕구 사운로386번길 58"}, {"store": "세븐일레븐 청주가경소망점", "addr": "충청북도 청주시 흥덕구 서현중로35번길 25(가경동)", "base": "충청북도 청주시 흥덕구 서현중로35번길 25"}, {"store": "세븐일레븐 청주가경벽산점", "addr": "충청북도 청주시 흥덕구 가경로189번길 60, 벽산아파트 107·108호(가경동)", "base": "충청북도 청주시 흥덕구 가경로189번길 60"}]};
+
+function openMapWithNotice(noticeId) {
+  const n = INITIAL_NOTICES.find(x => x.id === noticeId);
+  if (!n) return;
+  const singleBox = document.getElementById("modal-single-box");
+  const multiBox = document.getElementById("modal-multi-box");
+  const descEl = document.getElementById("modal-unit-desc");
+  const locs = MULTI_LOCATIONS[noticeId];
+
+  if (locs && locs.length > 1) {
+    singleBox.classList.add("hidden");
+    multiBox.classList.remove("hidden");
+    multiBox.innerHTML = locs.map((item, idx) => {
+      const mapUrl = `https://map.naver.com/p/search/${encodeURIComponent(item.base)}`;
+      return `
+        <div class="multi-loc-item">
+          <div class="multi-loc-info">
+            <div class="multi-loc-store">${idx + 1}. ${item.store}</div>
+            <div class="multi-loc-addr">${formatShortAddr(item.addr)}</div>
+          </div>
+          <a class="multi-loc-go" href="${mapUrl}">지도 열기</a>
+        </div>
+      `;
+    }).join("");
+    descEl.textContent =
+      `총 ${locs.length}개소가 포함된 공고입니다. 확인하려는 점포의 "지도 열기"를 선택해 주세요. 지도에서는 개별 호실까지 구분하기 어려우므로 공고에 포함된 주소와 실제 현장을 반드시 비교·확인해 주세요.`;
+    document.querySelectorAll(".modal-map-go").forEach(a => { a.hidden = true; });
+  } else {
+    multiBox.classList.add("hidden");
+    singleBox.classList.remove("hidden");
+    const baseAddr = n.mapBaseAddress || n.targetPlace || `${n.sido} ${n.sigungu}`;
+    document.getElementById("modal-full-addr").textContent = n.targetPlace;
+    document.getElementById("modal-base-addr").textContent = baseAddr;
+    descEl.textContent = n.unitInfo
+      ? `지도에서는 개별 호실(${n.unitInfo})까지 정확히 표시하기 어렵기 때문에 호수를 제외한 건물 주소로 열립니다. 공고에 포함된 상세 주소를 반드시 실제 현장과 직접 비교·확인해 주세요.`
+      : `지도에서는 건물 단위 위치만 표시되어 개별 점포·호실 위치와 다를 수 있습니다. 지도를 참고하신 뒤 공고에 포함된 주소를 반드시 실제 현장과 직접 비교·확인해 주세요.`;
+    document.querySelectorAll(".modal-map-go").forEach(a => {
+      a.hidden = (a.dataset.noticeId !== noticeId);
+    });
+  }
+  document.getElementById("map-unit-modal").classList.remove("hidden");
+}
+
+const PDF_DOCS = {"seoul-sdm-20261805": {"pdf": "docs/seoul-sdm-20261805.pdf", "pages": ["docs/seoul-sdm-20261805_p1.png", "docs/seoul-sdm-20261805_p2.png"], "count": 2}, "gg-gimpo-20263351": {"pdf": "docs/gg-gimpo-20263351.pdf", "pages": ["docs/gg-gimpo-20263351_p1.png"], "count": 1}, "cb-heungdeok-20261151": {"pdf": "docs/cb-heungdeok-20261151.pdf", "pages": ["docs/cb-heungdeok-20261151_p1.png"], "count": 1}, "cb-heungdeok-20261130": {"pdf": "docs/cb-heungdeok-20261130.pdf", "pages": ["docs/cb-heungdeok-20261130_p1.png", "docs/cb-heungdeok-20261130_p2.png", "docs/cb-heungdeok-20261130_p3.png", "docs/cb-heungdeok-20261130_p4.png"], "count": 4}, "jb-imsil-20261343": {"pdf": "docs/jb-imsil-20261343.pdf", "pages": ["docs/jb-imsil-20261343_p1.png"], "count": 1}, "busan-haeundae-20261756": {"pdf": "docs/busan-haeundae-20261756.pdf", "pages": ["docs/busan-haeundae-20261756_p1.png"], "count": 1}, "cb-heungdeok-20261139": {"pdf": "docs/cb-heungdeok-20261139.pdf", "pages": ["docs/cb-heungdeok-20261139_p1.png"], "count": 1}, "seoul-yc-20262217": {"pdf": "docs/seoul-yc-20262217.pdf", "pages": ["docs/seoul-yc-20262217_p1.png", "docs/seoul-yc-20262217_p2.png"], "count": 2}, "seoul-gc-20262281": {"pdf": "docs/seoul-gc-20262281.pdf", "pages": ["docs/seoul-gc-20262281_p1.png"], "count": 1}, "seoul-gc-20262253": {"pdf": "docs/seoul-gc-20262253.pdf", "pages": ["docs/seoul-gc-20262253_p1.png"], "count": 1}, "gg-hanam-20262349": {"pdf": "docs/gg-hanam-20262349.pdf", "pages": ["docs/gg-hanam-20262349_p1.png", "docs/gg-hanam-20262349_p2.png", "docs/gg-hanam-20262349_p3.png"], "count": 3}, "daegu-dong-20262412": {"pdf": "docs/daegu-dong-20262412.pdf", "pages": ["docs/daegu-dong-20262412_p1.png", "docs/daegu-dong-20262412_p2.png"], "count": 2}, "gg-bucheon-wonmi-2026692": {"pdf": "docs/gg-bucheon-wonmi-2026692.pdf", "pages": ["docs/gg-bucheon-wonmi-2026692_p1.png", "docs/gg-bucheon-wonmi-2026692_p2.png"], "count": 2}, "gg-bucheon-sosa-2026456": {"pdf": "docs/gg-bucheon-sosa-2026456.pdf", "pages": ["docs/gg-bucheon-sosa-2026456_p1.png"], "count": 1}, "cb-heungdeok-20261126": {"pdf": "docs/cb-heungdeok-20261126.pdf", "pages": ["docs/cb-heungdeok-20261126_p1.png", "docs/cb-heungdeok-20261126_p2.png", "docs/cb-heungdeok-20261126_p3.png"], "count": 3}, "cb-heungdeok-20261163": {"pdf": "docs/cb-heungdeok-20261163.pdf", "pages": ["docs/cb-heungdeok-20261163_p1.png", "docs/cb-heungdeok-20261163_p2.png", "docs/cb-heungdeok-20261163_p3.png"], "count": 3}, "cb-seowon-2026860": {"pdf": "docs/cb-seowon-2026860.pdf", "pages": ["docs/cb-seowon-2026860_p1.png", "docs/cb-seowon-2026860_p2.png", "docs/cb-seowon-2026860_p3.png", "docs/cb-seowon-2026860_p4.png"], "count": 4}, "dj-yuseong-20261217": {"pdf": "docs/dj-yuseong-20261217.pdf", "pages": ["docs/dj-yuseong-20261217_p1.png", "docs/dj-yuseong-20261217_p2.png"], "count": 2}, "dj-donggu-20261217": {"pdf": "docs/dj-donggu-20261217.pdf", "pages": ["docs/dj-donggu-20261217_p1.png", "docs/dj-donggu-20261217_p2.png"], "count": 2}, "jb-jinan-20261216": {"pdf": "docs/jb-jinan-20261216.pdf", "pages": ["docs/jb-jinan-20261216_p1.png", "docs/jb-jinan-20261216_p2.png"], "count": 2}, "busan-jin-20261777": {"pdf": "docs/busan-jin-20261777.pdf", "pages": ["docs/busan-jin-20261777_p1.png"], "count": 1}};
+const DOC_CONTENTS = {"seoul-sdm-20261805": ["폐업_공고문(제2026_1805호).pdf", "서울특별시 서대문구 공고 제2026-1805호\n\n담배소매인 폐업 및 신규지정 신청 접수 공고\n\n「담배사업법」 제22조의2 및 같은 법 시행규칙 제14조에 따라 담배소매업 폐업신고를 수리하고, 같은 법 시행규칙 제7조의2에 따라 아래와 같이 공고하오니 인근 지역 내에 신규 담배소매인 지정을 희망하시는 분은 신청기간 내에 신청하시기 바랍니다.\n\n2026. 12. 18.\n서울특별시 서대문구청장\n\n1. 담배소매업 폐업 영업소\n- 연번 1 | 상호명: 지에스(GS)25 남가좌제일점 | 영업장소: 서울특별시 서대문구 증가로 197-60, 1층 101호 (북가좌동)\n\n2. 공고 및 신청기간\n○ 공고기간 : 2026. 12. 18. ~ 2026. 12. 28.\n○ 신청기간 : 2026. 12. 29. ~ 2027. 1. 5. (09:00~18:00)\n\n3. 소매인 지정신청 안내\n○ 신청대상자\n- 「담배사업법」 제16조제2항 지정기준 결격사유가 없는 자\n- 개점된 점포로 법 제16조제2항제2호 부적당한 장소에 해당되지 아니한 점포\n※ 신청일 현재 국세청 사업자등록을 마친 상태이자, 「담배사업법」 시행규칙 제7조의3에서 정하는 기준을 충족하는 자로 소매인 지정을 희망하는 분\n○ 제출서류\n- 담배소매인 지정신청서 1부\n- 사업자등록증 사본 1부\n- 점포(적법한 건축물에 한함)의 사용에 관한 권리를 증명하는 서류 ▶ 임대차 계약서 등\n- 장애인 또는 국가유공자증명서(해당자에 한함)\n※ 국가유공자 및 장애인 관련 증명서류 제출은 해당자에 한하며, 반드시 신청기간 내 제출하여야 함 (신청기간 최종일 18:00시 이후 보완제출은 미반영, 일반신청자로 간주함)\n○ 지정기준\n- 「담배사업법 시행규칙」 제7조의3, 서대문구 담배소매인 지정에 관한 규칙 제4조에 따라 사실조사 및 결격사유가 없을 경우 소매인으로 지정"], "gg-gimpo-20263351": ["공고문(담배소매업 폐업 및 소매인지정신청 공고).hwpx", "김포시 공고 제2026-3351호\n\n담배소매업 폐업 및 소매인 지정신청 공고\n\n  담배사업법 제22조의2, 같은 법 시행규칙 제7조의2 및 제14조제3항에 \n따라 담배소매업 폐업사항과 폐업장소 인근 지역의 담배소매인 지정신청을 \n다음과 같이 공고합니다.\n\n                           2026년 12월 18일\n\n            김  포  시  장\n1. 폐업사항\n지정번호\n영업소위치\n폐업일\n2023-경기김포\n-87\n경기도 김포시 김포한강10로133번길 80, 106호 (구래동)\n2026. 12. 18.\n\n2. 공고기간 : 2026. 12. 18. ~ 2026. 12. 29.\n3. 담배소매인 지정신청 안내\n  가. 신청기간 : 2026. 12. 18. ~ 2026. 12. 29. 09:00~18:00 [토․일요일 및 공휴일 접수불가]\n  나. 제출서류 : ①소매인 지정신청서 ②점포(적법한 건축물에 한함)사용에 관한 \n                권리를 증명하는 서류 ③사업자등록증 사본(사업자등록번호 제출시 생략 가능)\n  다. 접 수 처 : 김포시청 지역경제과(☏031-980-2894) 사우중로 1, 제3별관 4층)\n  라. 지정신청 및 처리방법\n    ○ 신청기간 내 신청한 신청인에 대하여 김포시장 지정기준 적합여부 사실조사  후 \n적합한 자에 한하여 지정하되, 적합한 자가 다수인 경우 추첨의 방법으로 결정.\n    ○ 신청인 중 국가유공자 및 그 가족(동일 주민등록표상의 직계존비속 및 배우자)  \n이나, 장애인 및 그 가족이 있는 때에는 다른 신청인에 우선하여 지정하되,   \n그 우선 지정대상자가 2인 이상의 경우에는 추첨의 방법으로 결정한다. \n    ○ 우선지정을 받고자 하는 자는 소매인지정 신청서에 국가유공자 증명서류,   \n장애인등록증 또는 그 가족임을 증명하는 서류를 첨부하여 제출하여야 한다. \n       다만, 국가유공자 및 그 가족이나 장애인 및 그 가족이 이미 다른 장소에서  \n우선 지정을 받아 담배소매업을 영위하고 있는 경우에는 중복하여 우선 지정을 \n받을 수 없음.\n4. 추첨안내\n  가. 추첨(예정)일 및 추첨 장소 : 별도통보 / 김포시청 지역경제과(사우중로 1)\n  나. 추첨대상 안내 : 대상자 유선 통보\n  다. 참석대상 : 소매인 신청 본인 (추첨 불참 또는 거부시 포기로 간주)"], "busan-haeundae-20261756": ["담배소매인 지정취소에 따른 신규 담배소매인 지정 신청 접수 공고(빅세일마트).hwpx", "부산광역시 해운대구 공고 제2026-1756호\n\n담배소매인 지정취소에 따른 신규 담배소매인 지정 신청 접수 공고\n\n담배사업법 제17조에 따라 담배소매인 지정 취소하고 같은 법 시행규칙 제7조의2에 따라 \n담배소매인 지정신청에 관하여 공고하오니, 해당 위치 및 인근지역 내에서 담배소매인 지정을 \n원하시는 분은 신청기간 내 신청하시기 바랍니다.\n\n1. 담배소매인의 지정취소 내용\n연번\n지정취소일\n상 호\n영 업 소    위 치\n소매인 구분\n1\n2026. 11. 24.\n빅세일마트\n부산광역시 해운대구 해운대로 1115\n(송정동)\n제7조의3제2항\n2. 지정신청(공고) 기한 : 2026년  12월  28일  18시까지\n\n3. 신청대상\n    담배소매인 지정을 받고자 희망하는 영업자로「담배사업법」제16조(소매인의 지정) 및 해운대구 담배\n소매인 지정에 관한 규칙 제5조(소매인 지정기준)에 의한 소매인 지정 기준에 적합한 자\n\n4. 신청장소 : 해운대구청 경제진흥과(4층) (☎ 749-4734)\n   ※ 문서접수전산시스템이 18시에 종료되므로, 신청 마지막 날 17시30분 이후부터는 신청자\n      본인이 구청 1층 민원여권과 5번 창구에 직접 접수\n\n5. 구비서류\n   가. 소매인지정 신청서 1부(경제진흥과에 비치 또는 구청 홈페이지)\n   나. 점포의 사용에 관한 권리를 증명하는 서류 1부\n   다. 사업자등록증 사본 1부\n   라. 국가유공자 증명 서류, 장애인등록증 또는 그 가족임을 증명하는 서류(우선지정 신청시 한정)\n    - 우선지정대상자와 공동명의로 신청한 경우, 점포의 사용권리증명서류상 우선지정대상자  \n       명의가 포함되어야 함\n   마. 건물등기사항증명서 및 건축물대장\n  ※ 구비서류 중 다, 라, 마목의 경우 「전자정부법」제36조 제1항에 따른 행정정보의 공동이용을\n     통하여 확인하는 것에 동의하는 경우 제출하지 않아도 됩니다.(소매인지정 신청서 내) \n   * 동의하지 않는 경우에는 신청인이 직접 관련 서류를 제출해야 합니다.\n\n6. 지정방법 \n   신청자가 2인 이상일 경우에는 적합한 자를 대상으로 추첨을 통해 소매인 지정\n\n7. 우선지정\n   담배사업법 시행규칙 제7조 제10항 규정에 따라 국가유공자 또는 장애인 및 그 가족(같은\n   주민등록표의 직계존비속 및 배우자)이 담배소매인 지정을 신청할 경우 다른 신청인에   \n   우선하여 지정하되, 그 우선지정 대상자가 2인 이상일 경우에는 공개추첨 방법으로 결정  \n   ※ 이미 다른 장소에서 우선지정을 받아 담배소매업을 영위하고 있는 경우에는 중복하여  \n      우선지정을 받을 수 없음\n\n8. 문의: 해운대구청 경제진흥과 (☎ 749-4734) \n\n2026년 12월 21일\n부산광역시 해운대구청장"], "jb-imsil-20261343": ["담배소매인 지정에 따른 신규모집 공고(제2026_1343호).hwpx", "임실군 공고 제2026-1343호    \n\n담배소매인 지정에 따른 신규모집 공고\n\n 담배사업법제16조(소매인의 지정) 및 동법 시행규칙 제7조의2(소매인 지정신청에 관한 공고 등) \n규정에 의거 아래 위치에 담배소매인 지정 신청이 있어 인근지역에 담배소매인 모집공고를 \n다음과 같이 하오니 소매인 지정을 받고자 하는 분은 공고기간 내 신청하여 주시기 바랍니다.\n2026.  12.  16.\n\n임  실  군  수\n\n1. 담배소매인 영업소 위치\n상 호\n영업소 위치\n비고\n불재슈퍼휴게실\n임실군 신덕면 불재로 647\n\n\n2. 공고내용\n\n   가. 접수기간(공고기간) : 2026. 12. 16.(수) ∼ 2026. 12. 23.(수) [7일간]\n   나. 접 수 처 : 임실군청 경제교통과(☏063-640-2405)\n   다. 신청대상자 : 담배사업법 제16조의 규정에 의한 소매인 지정기준에 적합한 자 중에서 \n해당지역 인근에서 담배소매인 지정을 신규로 받고자 하는 자\n       (소매인 지정 선점을 방지하기 위하여 점포 미 개설 상태인 자의 신청 접수는 받지 않음.)\n   라. 구비서류\n      ① 소매인 지정 신청서 1부. \n      ② 점포(적법하게 건축된 것)의 사용에 관한 권리를 증명하는 서류 1부.\n      ③ 사업자등록증 사본 1부.\n      ④ 국가유공자증명서류, 장애인등록증 또는 그 가족임을 증명하는 서류 1부.\n        (담배사업법시행규칙 제7조제10항의 규정에 의하여 우선지정을 받고자 하는 자에 한함)\n    ※ 담배소매업 신규 신청업소 인근지역이 아닌 경우는 위 신청 접수기간에 구속되지 아니함.\n\n3. 접수기간 내 신청자에 대한 처리\n  ○ 접수기간 내 신청자가 2인 이상이고, 각 소매인의 지정이 경합하는 경우 소매인 지정 \n     적합여부를 확인후에 적합한 대상자 중에서 추첨하여 소매인을 결정\n\n    - 단, 담배사업법 시행규칙 제7조의2의 규정에 의하여 추첨의 방법으로 소매인을 결정하는 경우\n신청인 중 국가유공자 및 그 가족이나 장애인 및 그 가족이 있는 때에는 담배사업법  시행규칙 \n제7조의2 규정에 불구하고 그 신청인을 다른 신청인에 우선하여 지정하되, 그 우선지정\n대상자가 2인 이상인 경우에는 추첨의 방법으로 결정. 다만, 국가유공자 및 그 가족이나 \n장애인 및 그 가족이 이미 다른 장소에서 우선지정을 받아 담배소매업을 영위하고 있는 경우\n에는 중복하여 우선지정을 받을 수 없음.\n  ○ 기타 : 공고내용 및 소매인 지정 등 세부적인 사항은 「담배사업법」규정을 따름"], "cb-heungdeok-20261151": ["담배사업법 위반 행정처분(지정취소) 공시송달 공고문.hwpx", "청주시 흥덕구 공고 제2026–1151호\n\n「담배사업법」위반 행정처분(지정취소) 공시송달 공고\n\n 「담배사업법」제17조제1항제5호의 위반에 따른 담배소매인 지정취소 처분을 \n통지 하였으나, 폐문 부재 등의 사유로 우편물이 반송되어 「행정절차법」 제14조\n제4항의 규정에 따라 아래와 같이 공시송달 공고합니다.\n\n2026. 12. 16.\n\n청주시 흥덕구청장\n\n\n1. 공고기간 : 2026. 12. 16.(수) ~ 12. 30.(수)\n2. 처분사항\n  가. 처분의 내용 : 담배사업법 위반에 따른 행정처분(지정취소)\n  나. 처분 당사자 내역\n성 명\n상 호\n영업소위치\n위반내용\n처분내용\n처분명/일자\n법적근거\n정*선\n오송고속철도\n구내매점\n충청북도 청주시 흥덕구 \n오송읍 연제리 341-2번지 \n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n/2026. 11. 20.\n담배사업법 \n제17조제1항\n제5호\n장*석\n세종오송공인\n중개사사무소\n충청북도 청주시 흥덕구 \n오송읍 봉산2길 55-2, 101호\n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n/2026. 11. 20.\n담배사업법 \n제17조제1항\n제5호\n강*정\n화계상회\n충청북도 청주시 흥덕구 \n화계동 3번지 3호\n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n/2026. 11. 20.\n담배사업법 \n제17조제1항\n제5호\n김*성\n세븐일레븐 \n청주옥산IC점\n충청북도 청주시 흥덕구 \n옥산면 옥산시내1길 14\n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n/2026. 11. 20.\n담배사업법 \n제17조제1항\n제5호\n3. 기타사항\n  - 「담배사업법」제16조제2항제1호 마목의 규정에 의거 담배소매인 지정이 취소된 \n날부터 2년이 경과되지 아니한 때에는 담배소매인 지정을 받을 수 없습니다.\n  - 본 처분에 이의가 있을 경우에는 처분을 받은 날부터 30일 이내에 이의신청을 \n할 수 있으며, 처분이 있음을 알게 된 날부터 90일 이내(심판청구는 처분이 \n있었던 날부터 180일을 경과하면 제기하지 못 함) 행정심판(서면 또는 온라인: \nwww.simpan.go.kr)을 청구하거나, 처분 등이 있음을 안 날로부터 90일 이내(취소\n소송은 처분 등이 있은 날부터 1년을 경과하면 제기하지 못 함)에 소재지 \n관할 행정법원에 행정소송을 제기할 수 있음을 알려드립니다. \n  - 기타 자세한 사항은 흥덕구청 산업교통과(☎043-201-7202)로 문의하시기 바랍니다."], "cb-heungdeok-20261139": ["담배소매인 청문조서 열람안내 공시송달 공고문.hwpx", "청주시 흥덕구 공고 제2026-1139호\n\n담배소매인 행정처분 청문조서 열람·확인 공시송달 공고\n\n 「담배사업법」제17조제1항제5호의 규정을 위반한 관내 담배소매인에 대하여 같은 법 \n제22조의3(청문) 및 「행정절차법」 제22조의 규정에 따라 담배소매인 지정취소 처분에 \n대한 청문을 실시하고 「행정절차법」 제34조에 따라 작성된 청문조서 열람·확인을 \n우편으로 통지하였으나, 폐문 부재 등의 사유로 우편물이 반송되어 「행정절차법」 \n제14조제4항의 규정에 의거 아래와 같이 공시송달 공고합니다.\n\n2026. 12. 14.\n\n청주시 흥덕구청장\n\n1. 공고대상\n성 명\n상 호\n영업소위치\n위반내용\n처분하고자 하는 내용\n예정된 처분\n법적근거\n이*승\n세븐일레븐 \n청주가경\n대림점\n충청북도 청주시 흥덕구 \n서현북로 15, 상가동 104,105호 \n(가경동. 대림e편한세상아파트)\n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n담배사업법 \n제17조제1항\n제5호\n정*선\n이마트24\n청주오송역점\n충청북도 청주시 흥덕구 \n오송읍 오송생명3로 184, \n102호\n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n담배사업법 \n제17조제1항\n제5호\n송*숙\n이마트24 \n청주가경\n중앙점\n충청북도 청주시 흥덕구 \n경산로36번길 4, 1층(가경동)\n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n담배사업법 \n제17조제1항\n제5호\n㈜**\n플러스\n장*현\n세븐일레븐 \n청주드림\n플러스NC점\n충청북도 청주시 흥덕구 \n2순환로 1233, 드림플러스 \n2929호(가경동)\n폐업신고 또는 휴업신고를 \n하지 아니하고 60일 이상 \n영업을 하지 아니한 경우\n담배소매인 \n지정취소\n담배사업법 \n제17조제1항\n제5호\n2. 공고기간: 2026. 12. 14.(월) ~ 12. 28.(월)\n3. 청문조서 열람‧확인 기간 및 장소\n  가. 기간: 2027. 1. 5.(화)까지\n  나. 장소: 흥덕구청 산업교통과(5층)\n4. 유의사항\n  가. 귀하는「행정절차법」제34조에 따라 청문조서의 내용을 열람‧확인할 수 있으며, \n이의가 있을 경우에는 그 정정을 요구할 수 있습니다.\n  나. 위 기간 내 청문조서의 열람‧확인이 없을 경우 작성된 청문조서에 대하여 \n이의가 없는 것으로 간주할 예정임을 알려드립니다.\n  다. 기타 사항은 흥덕구청 산업교통과(043-201-7202)로 문의하시기 바랍니다."], "cb-heungdeok-20261130": ["담배소매업 지정취소 및 지정신청 공고문.hwpx", "청주시 흥덕구 공고 제2026–1130호\n\n담배소매업 지정취소 및 소매인지정 신청 공고\n\n「담배사업법 시행규칙」제7조의2 규정에 따라 담배소매업 지정취소 사항을 아래와 같이 \n공고하오니 지정취소 장소 및 인근지역에서 신규 담배소매인 지정을 희망하시는 분은 신청\n기간 중에 신청서를 접수하시기 바랍니다.\n\n2026. 12. 9.\n                                청 주 시  흥 덕 구 청 장\n\n\n1. 담배소매업 지정취소 현황\n상호(법인명)\n영 업 소 위 치\n지정취소일\n소매인 구분\n왕공인중개사\n충청북도 청주시 흥덕구 오송읍 오송생명8로 224, \n104호\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n큐피트\n충청북도 청주시 흥덕구 2순환로1167번길 4, 호인\n리더스빌딩 1층 107호(복대동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n웰빙마트\n충청북도 청주시 흥덕구 2순환로 1063(비하동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n한솔마트\n충청북도 청주시 흥덕구 운천로10번길 4, 1층(운천동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n공단오거리 \n종합광고 상패공장\n충청북도 청주시 흥덕구 가로수로 1375, 1층 101호\n(복대동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n전자담배에 반하다\n충청북도 청주시 흥덕구 1순환로 607, 102호(봉명동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n청주 베이프 전자담배\n충청북도 청주시 흥덕구 2순환로1167번길 15, 2층\n(복대동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n마마트 충청대점\n충청북도 청주시 흥덕구 강내면 탑연월곡길 64-32, \n일반음식점 및 독서실\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n금송편의점\n충청북도 청주시 흥덕구 문암로 198, 1층 104호 \n(문암동, 금송빌라)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n우리마트\n충청북도 청주시 흥덕구 에스케이로 80-1, 주2동(외북동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n크로스 전자담배\n충청북도 청주시 흥덕구 서경로28번길 7, 102호(가경동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n씨유 \n청주강내태성점\n충청북도 청주시 흥덕구 강내면 서부로 346, 1층\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n이마트24 \n청주신봉로드점\n충청북도 청주시 흥덕구 사운로386번길 58, 충청북도\n특수여객운송사업조합(신봉동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n세븐일레븐 \n청주가경소망점\n충청북도 청주시 흥덕구 서현중로35번길 25(가경동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n세븐일레븐 \n청주가경벽산점\n충청북도 청주시 흥덕구 가경로189번길 60, 벽산\n아파트 107, 108호 (가경동)\n2026. 12. 8.\n제7조의3제2항에 \n따른경우\n\n2. 담배소매인 지정 신청 안내\n  가. 공고기간 : 2026. 12. 9.(수) ~ 12. 29.(화)\n  나. 신청 및 접수기간 : 2026. 12. 9.(수) ~ 12. 29.(화) 18:00   ※ 단 근무시간에 한함\n  다. 신청대상 : 지정취소 장소 및 인근지역에서 담배소매인 지정을 희망하는 자\n  라. 접 수 처 : 흥덕구청 산업교통과 〔흥덕구청 5층, ☏ 043-201-7202〕  \n  마. 제출서류\n    ① 본인 직접 신청 시 : 신분증 \n       대리인 신청 시 : 신청자의 신분증 원본, 위임장(인감도장 날인), 인감증명서,\n                        대리인의 신분증 \n    ② 소매인지정 신청서 1부\n    ③ 점포(「건축법」상 적법하게 건축된 것)의 사용에 관한 권리를 증명하는 서류 1부\n     * 소유권 이전등기 전의 점포는 분양계약서(점포의 사용승인 확인 필) 및 잔금완납증명서 제출, \n담배소매인 지정기준 적합여부 확인을 위해 추가서류를 요청할 수 있음.\n    ④ 사업자등록증 사본 1부\n    ⑤ 건물등기사항증명서 및 건축물대장 1부\n    ⑥ 국가유공자증명서류, 장애인등록증 또는 그 가족(같은 주민등록표상의 직계존비속   \n  및 배우자)임을 증명하는 서류\n     ※ 우선지정을 받으려는 경우에 한하며, 접수 최종일 18:00이후 보완제출 불가(일반신청자로 간주)\n    ⑦ 법인의 경우 법인등기사항전부증명서, 법인 인감증명서\n   ※ ④ ~ ⑥는 행정정보 공동이용 확인에 동의하지 않는 경우에 제출\n  바. 기타사항\n    ① 건축물대장상 하나의 점포를 여러 개의 점포로 분할하여 각각 담배소매인 지정신청서를 \n제출할 수 없음\n    ② 타인의 담배소매인 지정 신청현황 비공개\n    ③ 타 사업장과 별개의 독립된 외관과 시설(출입문과 벽 구분 등)을 갖추어야 함\n    ④ 신청기간 이후 서류 보완 불가\n3. 지정대상 \n  가. 「담배사업법」제16조 제2항 규정에 따른 소매인지정 결격사유가 없는 자\n  나. 「담배사업법 시행규칙」제7조의 3 지정기준에 적합한 자\n4. 지정방법\n  가. 1인이 신청할 경우 : 적합여부 조사 후 지정\n  나. 2인 이상이 신청하는 경우 : 적합여부 조사 후 공개추첨에 의함(순위추첨 후 본 추첨)\n    - 적합한 자에 한하여 공개추첨을 통해 지정\n    - 신청인 중 국가유공자 ․ 장애인 및 그 가족(같은 주민등록표의 직계존비속 및 배우자)이\n있을 경우 다른 장소에서 우선 지정을 받아 담배소매업을 영위하고 있는 경우에는\n      우선 지정 제외\n 5. 추첨안내 및 기타 사항\n  가. 공개추첨의 일시 및 장소는 추후 개별 통지합니다.\n  나. 기타 자세한 사항은 위 접수처로 문의하기 바랍니다.\n  다. 본 공고는 담배소매인 지정을 보장하지 않습니다.\n\n[별지 제12호서식] <개정 2026. 4. 1.>\n\n소매인지정신청서\n[ ] 제7조의3제2항에 따른 경우\n[ ] 제7조의3제3항에 따른 경우\n[ ] 법률 제21216호 담배사업법 일부\n개정법률 부칙 제3조에 따른 경\n우\n\n(앞쪽)\n접수번호\n\n접수일\n발급일\n처리기간   7일\n\n신청인\n성명\n주민(법인)등록번호\n상호(법인명)\n전화번호\n사업자등록번호\n\n주소\n영업소 위치\n\n「담배사업법」 제16조제1항 및 같은 법 시행규칙 제7조제1항에 따라 위와 같이 소매인의 지정을 \n신청합니다.\n 년      월      일\n신청인\n(서명 또는 인)\n                   시장 ㆍ 군수 ㆍ 구청장                귀하\n\n첨부서류\n임대차 계약서 등 점포의 사용에 관한 권리를 증명하는 서류 1부\n수수료 \n\n없 음\n담당 공무원\n확인 사항\n1. 사업자등록증 \n2. 국가유공자증명서류, 장애인등록증 또는 그 가족임을 증명하는 서류\n(「담배사업법 시행규칙」 제7조제10항에 따라 우선지정을 받으려는 경우로 \n한정합니다)\n3. 건물등기사항증명서 및 건축물 대장\n\n행정정보 공동이용 동의서\n  본인은 이 건 업무처리와 관련하여 담당 공무원이 「전자정부법」 제36조제1항에 따른 행정정보의 공동이용을\n\n통하여 위의 담당 공무원 확인 사항을 확인하는 것에 동의합니다.   \n* 동의하지 않는 경우에는 신청인이 직접 관련 서류를 제출해야 합니다.\n\n\n신청인\n\n\n(서명 또는 인)\n210mm×297mm[백상지 80g/㎡(재활용품)]"]};
+
+function openDocModal(noticeId) {
+  const n = INITIAL_NOTICES.find(x => x.id === noticeId);
+  if (!n) return;
+  const pdfInfo = PDF_DOCS[noticeId];
+  const titleEl = document.getElementById("doc-modal-title");
+  const scrollEl = document.getElementById("doc-modal-scroll");
+  titleEl.textContent = n.noticeNo || n.title;
+
+  if (pdfInfo) {
+    scrollEl.innerHTML = pdfInfo.pages.map((src, idx) => `
+      <img class="pdf-page-img" src="${src}" alt="공고문 ${idx + 1}페이지">
+      <div class="pdf-page-label">${idx + 1} / ${pdfInfo.count} 페이지</div>
+    `).join("") + `
+      <div style="width:100%;max-width:760px;display:flex;gap:8px;margin-top:4px;">
+        <button type="button" class="modal-close-btn" style="flex:1" onclick="closeDocModal()">← 목록으로 돌아가기</button>
+        <a class="btn-link" href="${n.url}" style="flex:1;min-height:42px;">지자체 원문 열기</a>
+      </div>
+    `;
+  } else {
+    const pair = DOC_CONTENTS[noticeId];
+    const bodyText = pair ? pair[1] : [
+      `[${n.noticeNo}]`,
+      `${n.title}`,
+      ``,
+      `1. 관할 지자체 및 담당부서`,
+      `- ${n.sido} ${n.sigungu} (${n.dept})`,
+      `- 문의전화: ${n.phone || "지자체 문의"}`,
+      ``,
+      `2. 대상 영업소 및 위치`,
+      `- 상호: ${n.storeName || "공고 원문 참고"}`,
+      `- 소재지: ${n.targetPlace}`,
+      ``,
+      `3. 공고 및 신청기간`,
+      `- 공고일: ${formatDateKR(n.noticeDate)}`,
+      `- 신청기간: ${formatDateKR(n.applyStart)} ~ ${formatDateKR(n.applyEnd)}`,
+      ``,
+      `4. 선정 및 비고`,
+      `- ${n.method}`
+    ].join("\n");
+    scrollEl.innerHTML = `
+      <div class="doc-viewer-box" style="width:100%;max-width:760px;max-height:none;">${bodyText.replace(/</g,"&lt;")}</div>
+      <div style="width:100%;max-width:760px;display:flex;gap:8px;">
+        <button type="button" class="modal-close-btn" style="flex:1" onclick="closeDocModal()">← 목록으로 돌아가기</button>
+        <a class="btn-link" href="${n.url}" style="flex:1;min-height:42px;">지자체 원문 열기</a>
+      </div>
+    `;
+  }
+  scrollEl.scrollTop = 0;
+  document.getElementById("doc-modal").classList.remove("hidden");
+}
+
+function closeDocModal() {
+  document.getElementById("doc-modal").classList.add("hidden");
+}
+
+function closeMapModal() {
+  document.getElementById("map-unit-modal").classList.add("hidden");
+}
+
+function selectFavRegion(r) {
+  if (!r) {
+    state.scope = "fav";
+    state.selectedFavRegions = [];
+  } else {
+    state.scope = "fav";
+    if (state.selectedFavRegions.includes(r)) {
+      state.selectedFavRegions = state.selectedFavRegions.filter(x => x !== r);
+    } else {
+      state.selectedFavRegions = [...state.selectedFavRegions, r];
+    }
+  }
+  syncFilterChips();
+  renderAll();
+}
+
+function selectSido(s) {
+  state.regionSido = s;
+  renderRegions();
+}
+
+function toggleFav(regionId) {
+  if (favRegions.includes(regionId)) {
+    favRegions = favRegions.filter(x => x !== regionId);
+    state.selectedFavRegions = state.selectedFavRegions.filter(x => x !== regionId);
+  } else {
+    favRegions = [regionId, ...favRegions];
+  }
+  saveJson(FAV_KEY, favRegions);
+  renderAll();
+}
+
+// 이벤트 바인딩
+let regionDrawerOpen = false;
+function toggleRegionDrawer(forceOpen) {
+  regionDrawerOpen = (typeof forceOpen === "boolean") ? forceOpen : !regionDrawerOpen;
+  const drawer = document.getElementById("region-picker-drawer");
+  const btn = document.getElementById("region-drawer-btn");
+  drawer.classList.toggle("hidden", !regionDrawerOpen);
+  btn.classList.toggle("open", regionDrawerOpen);
+  btn.innerHTML = regionDrawerOpen ? "<span>닫기 ▲</span>" : "<span>+ 지역 검색·추가</span>";
+}
+
+document.querySelectorAll(".stat-card").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const k = btn.dataset.stat;
+    if (k === "all") { state.type = "all"; state.status = "all"; }
+    else { state.type = (state.type === k ? "all" : k); state.status = "all"; }
+    syncFilterChips();
+    renderAll();
+  });
+});
+
+function syncFilterChips() {
+  document.querySelectorAll("#filter-chips .chip").forEach(c => {
+    if (c.dataset.scope) c.classList.toggle("active", state.scope === c.dataset.scope);
+    if (c.dataset.type) c.classList.toggle("active", state.type === c.dataset.type);
+    if (c.dataset.status) c.classList.toggle("active", state.status === c.dataset.status);
+  });
+}
+
+document.querySelectorAll("#filter-chips .chip").forEach(c => {
+  c.addEventListener("click", () => {
+    if (c.dataset.scope) {
+      state.scope = c.dataset.scope;
+      state.selectedFavRegions = [];
+    }
+    if (c.dataset.type) {
+      state.type = (state.type === c.dataset.type) ? "all" : c.dataset.type;
+    }
+    if (c.dataset.status) {
+      state.status = (state.status === c.dataset.status) ? "all" : c.dataset.status;
+    }
+    syncFilterChips();
+    renderAll();
+  });
+});
+
+const noticeInput = document.getElementById("notice-search");
+const noticeClear = document.getElementById("notice-search-clear");
+noticeInput.addEventListener("input", () => {
+  state.noticeQuery = noticeInput.value;
+  noticeClear.classList.toggle("show", !!noticeInput.value);
+  renderNotices();
+});
+noticeClear.addEventListener("click", () => {
+  noticeInput.value = "";
+  state.noticeQuery = "";
+  noticeClear.classList.remove("show");
+  renderNotices();
+});
+
+const regionInput = document.getElementById("region-search");
+const regionClear = document.getElementById("region-search-clear");
+regionInput.addEventListener("input", () => {
+  state.regionQuery = regionInput.value;
+  regionClear.classList.toggle("show", !!regionInput.value);
+  renderRegions();
+});
+regionClear.addEventListener("click", () => {
+  regionInput.value = "";
+  state.regionQuery = "";
+  regionClear.classList.remove("show");
+  renderRegions();
+});
+
+
+function getUnionForNotice(n) {
+  const sg = (n.sigungu || "").trim();
+  const sd = (n.sido || "").trim();
+  const key = `${sd} ${sg}`;
+  const MAP = [
+    [["대전 동구", "금산군"], { name: "동대전금산조합", phone: "042-625-3554" }],
+    [["대전 유성구", "대전 서구", "대전 중구", "대전 대덕구"], { name: "서대전조합", phone: "042-636-8554" }],
+    [["세종"], { name: "세종조합", phone: "044-867-1330" }],
+    [["청주", "충북 청주"], { name: "청주조합", phone: "043-223-1270" }],
+    [["천안"], { name: "천안조합", phone: "041-523-4856" }],
+    [["아산"], { name: "아산조합", phone: "041-903-3505" }],
+    [["공주"], { name: "공주조합", phone: "041-853-0307" }],
+    [["서울 강남", "서울 서초"], { name: "강남조합", phone: "02-566-0059" }],
+    [["서울 강동", "서울 송파"], { name: "강동조합", phone: "02-476-4119" }],
+    [["서울 강서", "서울 양천"], { name: "강서조합", phone: "02-2694-2609" }],
+    [["서울 관악", "서울 동작"], { name: "관악조합", phone: "02-878-5470" }],
+    [["서울 영등포", "서울 구로", "서울 금천"], { name: "영등포조합", phone: "02-2678-3358" }],
+    [["서울 서대문", "서울 은평"], { name: "서부조합", phone: "02-359-2391" }],
+    [["서울 마포"], { name: "마포조합", phone: "02-704-2400" }],
+    [["서울 종로", "서울 중구", "서울 용산"], { name: "종로조합", phone: "02-393-9661" }],
+    [["서울 성동", "서울 광진"], { name: "성동조합", phone: "02-464-9142" }],
+    [["서울 동대문", "서울 중랑"], { name: "동대문성동조합", phone: "02-2213-6198" }],
+    [["서울 성북", "서울 강북", "서울 도봉", "서울 노원"], { name: "북부조합", phone: "02-903-2309" }],
+    [["경기 하남", "경기 성남"], { name: "성남조합", phone: "031-263-1767" }],
+    [["경기 김포"], { name: "김포조합", phone: "031-984-1399" }],
+    [["경기 부천"], { name: "부천조합", phone: "032-677-5423" }],
+    [["경기 수원"], { name: "수원조합", phone: "031-258-6278" }],
+    [["경기 용인"], { name: "용인조합", phone: "031-896-5895" }],
+    [["경기 고양"], { name: "고양조합", phone: "031-949-4155" }],
+    [["경기 남양주", "경기 구리"], { name: "남양주조합", phone: "031-592-4080" }],
+    [["경기 파주"], { name: "파주조합", phone: "031-945-1911" }],
+    [["경기 평택"], { name: "평택조합", phone: "031-652-2290" }],
+    [["경기 화성", "경기 오산"], { name: "화성오산조합", phone: "031-353-7557" }],
+    [["인천 남동", "인천 연수", "인천 미추홀"], { name: "남인천조합", phone: "032-429-4302" }],
+    [["인천 부평", "인천 계양"], { name: "북인천조합", phone: "032-549-9116" }],
+    [["인천 중구", "인천 동구", "인천 서구"], { name: "인천조합", phone: "032-872-0059" }],
+    [["부산 해운대", "부산 동래", "부산 수영", "부산 연제", "부산 기장"], { name: "동래조합", phone: "051-863-4847" }],
+    [["부산진구"], { name: "부산진조합", phone: "051-806-5857" }],
+    [["부산 남구"], { name: "남부산조합", phone: "051-624-7926" }],
+    [["부산 중구", "부산 서구", "부산 동구", "부산 영도", "부산 사하"], { name: "중부산조합", phone: "051-244-9622" }],
+    [["부산 북구", "부산 사상", "부산 강서", "부산 금정"], { name: "북부산조합", phone: "055-387-4291" }],
+    [["대구 동구", "대구 수성"], { name: "동대구조합", phone: "053-745-0167" }],
+    [["대구 남구", "대구 달서"], { name: "남대구조합", phone: "053-653-1017" }],
+    [["대구 중구", "대구 서구", "대구 북구"], { name: "대구조합", phone: "053-255-1242" }],
+    [["전북 진안", "전북 전주", "전북 완주", "전북 무주", "전북 장수"], { name: "전북동부조합", phone: "063-287-8454" }],
+    [["전북 임실", "전북 남원", "전북 순창"], { name: "전북남부조합", phone: "063-625-2415" }],
+    [["전북 군산"], { name: "군산조합", phone: "063-446-6029" }],
+    [["전북 익산"], { name: "익산조합", phone: "063-855-5088" }],
+    [["제주"], { name: "제주도조합", phone: "064-722-5816" }],
+  ];
+  for (const [keys, val] of MAP) {
+    if (keys.some(k => key.includes(k) || sg.includes(k))) return val;
+  }
+  return null;
+}
+
+function openCallModal(name, phone, note) {
+  document.getElementById("call-modal-title").textContent = `${name}에 전화하시겠어요?`;
+  document.getElementById("call-modal-desc").textContent = `${note} · ${phone}`;
+  const go = document.getElementById("call-modal-go");
+  go.setAttribute("href", "tel:" + phone.replace(/[^0-9]/g, ""));
+  document.getElementById("call-confirm-modal").classList.remove("hidden");
+}
+function closeCallModal() {
+  document.getElementById("call-confirm-modal").classList.add("hidden");
+}
+function closeAfterHoursModal() {
+  const el = document.getElementById("after-hours-modal");
+  if (el) el.classList.add("hidden");
+}
+function checkAfterHours() {
+  const now = new Date();
+  const kstHour = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000).getHours();
+  if (kstHour >= 18 || kstHour < 9) {
+    const el = document.getElementById("after-hours-modal");
+    if (el) el.classList.remove("hidden");
+  }
+}
+
+function initModals() {
+  const cm = document.getElementById("call-confirm-modal");
+  if (cm) cm.addEventListener("click", e => { if (e.target.id === "call-confirm-modal") closeCallModal(); });
+  checkAfterHours();
+}
+
+renderAll();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initModals);
+} else {
+  initModals();
+}
+</script>
+
+
+<div id="call-confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="call-modal-title">
+  <div class="modal-sheet" style="max-width:360px;background:#FFFFFF;color:#111827;">
+    <h3 class="modal-title" id="call-modal-title" style="color:#111827;">전화를 걸까요?</h3>
+    <p class="modal-desc" id="call-modal-desc" style="font-size:13px;font-weight:600;color:#111827;"></p>
+    <div class="modal-actions">
+      <button type="button" class="modal-close" onclick="closeCallModal()">취소</button>
+      <a id="call-modal-go" class="modal-go" href="tel:02-365-1784" onclick="closeCallModal()" style="background:var(--gov-blue);">전화 걸기</a>
+    </div>
+  </div>
+</div>
+
+
+<div id="after-hours-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="after-hours-title" style="z-index:9999;background:rgba(15,23,42,0.68);backdrop-filter:blur(4px);">
+  <div class="modal-sheet" style="max-width:360px;padding:0;gap:0;overflow:hidden;background:#FFFFFF;color:#111827;border:2px solid var(--gov-blue);box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+    <div style="background:linear-gradient(135deg,#0B2F6B 0%,#0047A0 100%);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:8px;">
+      <svg class="glyph" style="width:18px;height:18px;color:#FDE047;flex-shrink:0;"><use href="#glyph-bell"></use></svg>
+      <h3 class="modal-title" id="after-hours-title" style="margin:0;color:#fff;font-size:15px;">공고 업데이트 시간 안내</h3>
+    </div>
+    <div style="padding:18px;background:#FFFFFF;color:#111827;">
+      <p class="modal-desc" style="margin:0 0 16px;font-size:13.5px;color:#111827;line-height:1.6;">
+        현재 <strong>18:00 ~ 익일 09:00</strong> 접속 시간입니다.<br>
+        신규 공고는 <strong style="color:#0047A0;">익일 오전 09:00</strong>에 자동 업데이트될 예정입니다.<br><br>
+        기존 공고를 계속 확인하시려면 아래 <strong>확인</strong>을 눌러 주세요.<br>
+        <span style="display:inline-block;margin-top:8px;font-size:12px;color:#64748B;">※ 원활한 공고 시각화를 위해 다크모드를 지원하지 않습니다.</span>
+      </p>
+      <div class="modal-actions" style="grid-template-columns:1fr;margin-top:0;">
+        <button type="button" class="modal-go" onclick="closeAfterHoursModal()" style="border:none;cursor:pointer;background:#0047A0;color:#FFFFFF;font-family:inherit;font-size:14px;min-height:44px;">확인하고 계속 보기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
