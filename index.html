@@ -2571,7 +2571,7 @@ let devFeedback = loadJson(DEV_KEY, {});
 let state = {
   scope: "fav",       // fav | all
   type: "all",        // all | 폐업 | 신축 | 지정취소 | 기타
-  status: "all",      // all | open | urgent
+  status: "open",     // open | done | urgent
   sortBy: "urgent",   // urgent | latest
   viewMode: "list",   // list | gantt | calendar
   calYear: 2026,
@@ -2762,7 +2762,7 @@ function renderSummary() {
   document.querySelectorAll(".stat-card").forEach(btn => {
     const k = btn.dataset.stat;
     const isActive =
-      (k === "all" && state.status === "all" && state.type === "all") ||
+      (k === "all" && state.status !== "done" && state.type === "all") ||
       (k === "done" && state.status === "done") ||
       (k !== "all" && k !== "done" && k === state.type && state.status !== "done");
     btn.classList.toggle("active", isActive);
@@ -2802,7 +2802,7 @@ function renderNotices() {
       }
     }
     const st = getNoticeStatus(n);
-    if (state.status === "open" && st.code === "done") return false;
+    if (!q && state.status === "open" && st.code === "done") return false;
     if (state.status === "done" && st.code !== "done") return false;
     if (state.status === "urgent" && st.code !== "urgent") return false;
     if (q) {
@@ -4011,9 +4011,9 @@ function toggleRegionDrawer(forceOpen) {
 document.querySelectorAll(".stat-card").forEach(btn => {
   btn.addEventListener("click", () => {
     const k = btn.dataset.stat;
-    if (k === "all") { state.type = "all"; state.status = "all"; }
-    else if (k === "done") { state.status = (state.status === "done" ? "all" : "done"); state.type = "all"; }
-    else { state.type = (state.type === k ? "all" : k); state.status = "all"; }
+    if (k === "all") { state.type = "all"; state.status = "open"; }
+    else if (k === "done") { state.status = (state.status === "done" ? "open" : "done"); state.type = "all"; }
+    else { state.type = (state.type === k ? "all" : k); state.status = "open"; }
     syncFilterChips();
     renderAll();
   });
@@ -4037,7 +4037,7 @@ document.querySelectorAll("#filter-chips .chip").forEach(c => {
       state.type = (state.type === c.dataset.type) ? "all" : c.dataset.type;
     }
     if (c.dataset.status) {
-      state.status = (state.status === c.dataset.status) ? "all" : c.dataset.status;
+      state.status = (state.status === c.dataset.status) ? "open" : c.dataset.status;
     }
     syncFilterChips();
     renderAll();
