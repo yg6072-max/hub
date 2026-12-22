@@ -5366,6 +5366,7 @@ function renderTimeline15(list) {
 }
 
 function setViewMode(mode) {
+  if (typeof window.__hideFullTip === "function") window.__hideFullTip();
   state.viewMode = mode;
   document.querySelectorAll(".view-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.view === mode));
   document.getElementById("notice-list").classList.toggle("hidden", mode !== "list");
@@ -6783,6 +6784,16 @@ if (document.readyState === "loading") {
   document.body.appendChild(tip);
   let activeEl = null;
 
+  function hideTip() {
+    activeEl = null;
+    tip.classList.remove("show");
+  }
+  window.__hideFullTip = hideTip;
+
+  function canHover() {
+    return !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  }
+
   function positionTip(el) {
     const r = el.getBoundingClientRect();
     const tw = tip.offsetWidth || 240;
@@ -6794,7 +6805,16 @@ if (document.readyState === "loading") {
     tip.style.top = top + "px";
   }
 
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") hideTip();
+  }, { passive: true });
+
+  document.addEventListener("scroll", hideTip, true);
+  document.addEventListener("click", hideTip, true);
+  document.addEventListener("touchstart", hideTip, { passive: true });
+
   document.addEventListener("mouseover", (e) => {
+    if (!canHover()) return;
     const fixedTarget = e.target.closest("[data-tip]");
     if (fixedTarget) {
       const txt = fixedTarget.getAttribute("data-tip");
@@ -6822,8 +6842,7 @@ if (document.readyState === "loading") {
     if (!activeEl) return;
     const rel = e.relatedTarget ? e.relatedTarget.closest("[data-full-tip], [data-tip]") : null;
     if (rel !== activeEl) {
-      activeEl = null;
-      tip.classList.remove("show");
+      hideTip();
     }
   });
 })();
