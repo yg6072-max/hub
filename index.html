@@ -5044,7 +5044,9 @@ function renderTimeline15(list) {
   });
   let endMs = maxNoticeEndMs > todayDate.getTime() ? maxNoticeEndMs : (todayDate.getTime() + 6 * 86400000);
   if (focused) {
+    const fs = new Date(focused.applyStart + "T00:00:00+09:00").getTime();
     const fe = new Date(focused.applyEnd + "T00:00:00+09:00").getTime();
+    if (!isNaN(fs) && fs < startMs) startMs = fs;
     if (!isNaN(fe)) endMs = Math.max(todayDate.getTime(), fe);
   }
 
@@ -5462,10 +5464,10 @@ function renderCalendar(list) {
     const isToday = (ds === TODAY);
     const isPastDay = (ds < TODAY);
     const isSel = (ds === state.selectedCalDate);
-    const inRange = (!isPastDay && focusedNotice && active.length > 0);
+    const inRange = (focusedNotice && active.length > 0);
 
     let pills = "";
-    if (!isPastDay && !isWeekend(ds) && active.length) {
+    if (!isWeekend(ds) && active.length) {
       if (starting.length) {
         pills += `<span class="cal-pill start">${starting.length === 1 ? '공고시작' : `시작 ${starting.length}`}</span>`;
       }
@@ -5488,9 +5490,7 @@ function renderCalendar(list) {
     `;
   }
 
-  const selList = (state.selectedCalDate < TODAY)
-    ? []
-    : list.filter(n => n.applyStart <= state.selectedCalDate && state.selectedCalDate <= n.applyEnd);
+  const selList = list.filter(n => n.applyStart <= state.selectedCalDate && state.selectedCalDate <= n.applyEnd);
   const wmText = focusedNotice ? (focusedNotice.storeName || focusedNotice.title) : "";
 
   wrap.innerHTML = `
@@ -5529,7 +5529,7 @@ function renderCalendar(list) {
               </div>
             </div>
           `;
-        }).join("") : `<div style="font-size:13px;color:var(--quiet)">${state.selectedCalDate < TODAY ? "지난 일정은 달력형에 표시되지 않습니다. (피드형에서 확인)" : "선택한 날짜에 진행중인 공고가 없습니다."}</div>`}
+        }).join("") : `<div style="font-size:13px;color:var(--quiet)">선택한 날짜에 진행중인 공고가 없습니다.</div>`}
       </div>
     </div>
   `;
