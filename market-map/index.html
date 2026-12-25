@@ -1064,6 +1064,152 @@
   }
 
   /* =========================================================
+     생활편의시설(POI) 마커 — 편의점 · 마트·슈퍼 (설정은 POI_CATEGORIES / POI_BRANDS)
+     ========================================================= */
+  var poiMarkers = [];
+
+  function poiInArea(p) {
+    if (state.mode === 'radius') return haversine(p.lat, p.lng, state.center.lat, state.center.lng) <= state.radius;
+    if (state.mode === 'polygon' && state.polyClosed && state.poly.length >= 3) return pointInPoly(p.lat, p.lng, state.poly);
+    return false;
+  }
+  function catBrands(catId) { return POI_BRANDS.filter(function (b) { return b.cat === catId; }); }
+  function catIsOn(catId) { return catBrands(catId).some(function (b) { return !!poiState.brand[b.id]; }); }
+  function poiEnabled(p) { return !!poiState.brand[p.brand]; }
+
+  function buildPoiMarkers() {
+    poiMarkers.forEach(function (x) { map.removeLayer(x.m); });
+    poiMarkers = [];
+    DEMO_POIS.forEach(function (p, i) {
+      var b = POI_BRAND[p.brand] || POI_BRANDS[0];
+      p.id = 'poi_' + i;
+      p._b = b;
+      var html = '<div class="poi" style="--c:' + b.color + ';--ink:' + (b.ink || '#FFFFFF') + '"><span>' + esc(b.mark) + '</span></div>';
+      var icon = L.divIcon({ className: 'pm-wrap', html: html, iconSize: null });
+      var m = L.marker([p.lat, p.lng], { icon: icon, keyboard: false, riseOnHover: false });
+      m.on('click', function (e) { onPoiClick(p, e); });
+      m.addTo(map);
+      var el = m.getElement() ? m.getElement().firstChild : null;
+      poiMarkers.push({ p: p, m: m, el: el });
+    });
+  }
+
+  function onPoiClick(p, e) {
+    if (state.mode === 'polygon' && !state.polyClosed) {
+      if (e && e.latlng) addPolyVertex(e.latlng);
+      return;
+    }
+    selectPoi(p);
+  }
+
+  function buildPoiUI() {
+    var html = '<span class="poilbl">생활편의시설</span>';
+    POI_CATEGORIES.forEach(function (c) {
+      html += '<button type="button" class="poichip" data-cat="' + c.id + '" aria-pressed="true" style="--c:' + c.color + '"><i class="pdot"></i>' + esc(c.label) + '<b id="poiCat-' + c.id + '">0</b></button>';
+    });
+    html += '<button type="button" class="poimore" id="poiMore" aria-expanded="false" aria-label="업체별 선택"><span>업체별</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>';
+    poiCatRow.innerHTML = html;
+    var bh = '';
+    POI_CATEGORIES.forEach(function (c) {
+      bh += '<div class="pbrow" data-cat="' + c.id + '">';
+      catBrands(c.id).forEach(function (b) {
+        bh += '<button type="button" class="bchip" data-brand="' + b.id + '" aria-pressed="true" style="--c:' + b.color + ';--ink:' + (b.ink || '#FFFFFF') + '"><i>' + esc(b.mark) + '</i>' + esc(b.label) + '<b id="poiB-' + b.id + '">0</b></button>';
+      });
+      bh += '</div>';
+    });
+    bh += '<div class="poinote">업체명·주소: 소상공인 상가정보 기반 공개 목록(2026-12) · 좌표: 도로명주소 지오코딩(OSM). “단지 위치 기준”은 아파트 상가를 단지 중심 좌표로 표시.</div>';
+    poiBrands.innerHTML = bh;
+
+    poiSec.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('.poichip, .bchip, .poimore') : null;
+      if (!el) return;
+      if (el.classList.contains('poichip')) {
+        var cid = el.getAttribute('data-cat');
+        var turnOn = !catIsOn(cid);
+        catBrands(cid).forEach(function (b) { poiState.brand[b.id] = turnOn; });
+        refreshAll();
+      } else if (el.classList.contains('bchip')) {
+        var bid = el.getAttribute('data-brand');
+        poiState.brand[bid] = !poiState.brand[bid];
+        refreshAll();
+      } else if (el.classList.contains('poimore')) {
+        togglePoiBrands();
+      }
+    });
+  }
+
+  function togglePoiBrands() {
+    var show = poiBrands.classList.contains('hidden');
+    if (show) {
+      if (!state.sheetOpen) setSheet(true);
+      poiBrands.classList.remove('hidden');
+    } else {
+      poiBrands.classList.add('hidden');
+    }
+    var m = $('poiMore');
+    if (m) m.setAttribute('aria-expanded', show ? 'true' : 'false');
+    setTimeout(declutter, 120);
+  }
+  function collapsePoiBrands() {
+    if (!poiBrands.classList.contains('hidden')) {
+      poiBrands.classList.add('hidden');
+      var m = $('poiMore');
+      if (m) m.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function renderPoi(res) {
+    POI_CATEGORIES.forEach(function (c) {
+      var el = $('poiCat-' + c.id);
+      if (el) el.textContent = fmt(res.poi.cat[c.id] || 0);
+      var chip = poiCatRow.querySelector('.poichip[data-cat="' + c.id + '"]');
+      if (chip) {
+        var any = catIsOn(c.id);
+        var all = catBrands(c.id).every(function (b) { return !!poiState.brand[b.id]; });
+        chip.setAttribute('aria-pressed', any ? 'true' : 'false');
+        chip.classList.toggle('partial', any && !all);
+      }
+    });
+    POI_BRANDS.forEach(function (b) {
+      var el = $('poiB-' + b.id);
+      if (el) el.textContent = fmt(res.poi.brand[b.id] || 0);
+      var bc = poiBrands.querySelector('.bchip[data-brand="' + b.id + '"]');
+      if (bc) bc.setAttribute('aria-pressed', poiState.brand[b.id] ? 'true' : 'false');
+    });
+  }
+
+  function stylePoi() {
+    for (var i = 0; i < poiMarkers.length; i++) {
+      var x = poiMarkers[i], el = x.el;
+      if (!el) continue;
+      var en = poiEnabled(x.p);
+      var sel = state.selectedPoiId === x.p.id;
+      el.classList.toggle('off', !en);
+      el.classList.toggle('sel', sel);
+      if (!en) el.classList.remove('hide');
+      x.m.setZIndexOffset(sel ? 1300 : 300);
+    }
+  }
+
+  function renderPoiDetail(p) {
+    var b = POI_BRAND[p.brand], c = POI_CAT[p.cat];
+    detailEl.classList.remove('hidden');
+    var dt = $('dType');
+    dt.textContent = b.label; dt.style.background = b.color; dt.style.color = b.ink || '#FFFFFF';
+    $('dName').textContent = p.name;
+    dNum.classList.add('hidden');
+    dPoi.classList.remove('hidden');
+    dPoi.textContent = c.label + ' · ' + b.label + (p.approx ? ' · ' + p.approx : '');
+    $('dMeta').textContent = [p.address, '공공 상가정보·공개 목록 기준 (2026-12)'].filter(Boolean).join(' · ');
+  }
+  function selectPoi(p) {
+    state.selectedPoiId = p.id;
+    state.selectedId = null;
+    renderPoiDetail(p);
+    refreshAll();
+  }
+
+  /* =========================================================
      영역 계산
      ========================================================= */
   function inArea(b) {
