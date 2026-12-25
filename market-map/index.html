@@ -3995,7 +3995,8 @@
   var WORKER_BASE = 'https://market-map-proxy.yg6072.workers.dev';
   var JUK_CODE = '3020012100';
   var JANGDAE_CODE = '3020011700';
-  var GEO_CONCURRENCY = 8;
+  var GEO_CONCURRENCY = 6;   // 동별 지오코딩 동시성
+  var GEO_GLOBAL_CONCURRENCY = 6;  // 여러 동을 동시에 불러와도 전체 지오코딩 동시 성공 수는 6개로 제한(네이버 지오코딩 초당 한도 보호)
   var liveCache = {};          // 법정동코드(10) → 건축물대장 데이터셋 (메모리 캐시)
   var livePending = {};        // 법정동코드(10) → 진행 중 Promise
   var liveStatus = { ok: false, msg: '아직 실시간 조회 없음', code: '', at: 0 };
@@ -4256,6 +4257,22 @@
     out.sort(function (x, y) { return rank(y) - rank(x) || y.households - x.households; });
     return out;
   }
+  /* 전체 지오코딩 동시 호출 제한기(공유 큐) — 여러 동을 병렬 조회해도 한도 초과로 실패하지 않게 */
+  var geoQueue = [], geoActive = 0;
+  function geoRun(fn) {
+    return new Promise(function (resolve, reject) {
+      geoQueue.push({ fn: fn, resolve: resolve, reject: reject });
+      pumpGeo();
+    });
+  }
+  function pumpGeo() {
+    while (geoActive < GEO_GLOBAL_CONCURRENCY && geoQueue.length) {
+      (function (item) {
+        geoActive++;
+        Promise.resolve().then(item.fn).then(item.resolve, item.reject).then(function () { geoActive--; pumpGeo(); });
+      })(geoQueue.shift());
+    }
+  }
   function liveGeocodeOne(b) {
     if (!naverReady()) return Promise.resolve(null);
     var qs = [];
@@ -4264,16 +4281,23 @@
     push(String(b.q0 || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/번지\s*$/, ''));
     push(b.q1);
     push(String(b.q1 || '').replace(/번지\s*$/, ''));
-    function step(i) {
-      if (i >= qs.length) return Promise.resolve(null);
-      return naverGeocode(qs[i], 1).then(function (arr) {
-        if (arr && arr.length) return { lat: arr[0].lat, lng: arr[0].lng };
-        return step(i + 1);
-      }).catch(function () { return step(i + 1); });
+    function tryAll() {
+      function step(i) {
+        if (i >= qs.length) return Promise.resolve(null);
+        return geoRun(function () { return naverGeocode(qs[i], 1); }).then(function (arr) {
+          if (arr && arr.length) return { lat: arr[0].lat, lng: arr[0].lng };
+          return step(i + 1);
+        }).catch(function () { return step(i + 1); });
+      }
+      return step(0);
     }
-    return step(0);
+    // 못 찾았을 때 500ms 뒤 한 번만 다시 시도(일시적 초당 한도·네트워크 오류 대비)
+    return tryAll().then(function (pt) {
+      if (pt) return pt;
+      return new Promise(function (res) { setTimeout(res, 500); }).then(tryAll);
+    });
   }
-  /* 주소 중복 제거 + 동시성 제한(8)으로 네이버 지오코딩 */
+  /* 주소 중복 제거 + 공유 동시성 제한(6)으로 네이버 지오코딩 */
   function liveGeocodeAll(cands, onProgress) {
     var groups = {}, queries = [];
     for (var i = 0; i < cands.length; i++) {
