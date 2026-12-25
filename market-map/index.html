@@ -200,7 +200,7 @@
   .sgo { background: var(--key2); color: #FFFFFF; }
   .sclear { background: var(--fill); color: var(--quiet); font-size: 17px; font-weight: 700; }
   .sqbtn { flex: none; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--key); padding: 0; }
-  .sqbtn.busy svg { animation: spin 1s linear infinite; }
+  .sqbtn.busy svg, .cbtn.busy svg { animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   .suggest { border-radius: 14px; padding: 4px; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -210,7 +210,6 @@
   .sg small { font-size: 11px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sg.none { cursor: default; color: var(--quiet); font-size: 12.5px; font-weight: 600; }
 
-  .moderow { display: flex; gap: 8px; align-items: center; }
   .seg { flex: 1; display: flex; gap: 2px; padding: 3px; border-radius: 12px; }
   .seg button { flex: 1; height: 34px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 700; color: var(--quiet); cursor: pointer; }
   .seg button.active { background: #FFFFFF; color: var(--text); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16); }
@@ -250,6 +249,17 @@
   .cgroup button { width: 44px; height: 44px; border: 0; background: transparent; font-size: 24px; font-weight: 500; line-height: 1; color: #1B1F24; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .cgroup button + button { border-top: 1px solid var(--line); }
   .cbtn { width: 44px; height: 44px; border-radius: 14px; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--key); padding: 0; }
+  .cbtn.busy svg { animation: spin 1s linear infinite; }
+  .modes { display: flex; gap: 6px; align-items: center; }
+  .modebtn { color: #1B1F24; }
+  .modebtn.active { background: var(--key2); color: #FFFFFF; }
+  .rbtnwrap { position: relative; }
+  .rpop { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); width: 218px; padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 8; }
+  .rpop-title { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
+  .rpop .preset { flex: 1; width: auto; min-width: 0; height: 32px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+  .rpop-row { display: flex; align-items: center; gap: 5px; }
+  .rpop .radbox { flex: 1; min-width: 0; height: 32px; }
+  .rpop .radbox input { flex: 1; width: auto; min-width: 0; text-align: left; }
 
   /* ---------- detail card ---------- */
   .detail { position: fixed; z-index: 620; left: 50%; transform: translateX(-50%); width: calc(100% - 20px); max-width: var(--col); bottom: calc(var(--sheet-h) + 10px + var(--tab-h, 0px)); border-radius: 16px; padding: 11px 14px 12px; transition: bottom 0.25s, opacity 0.15s; }
@@ -278,12 +288,22 @@
     box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
     transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .sheet::before { content: ""; position: absolute; left: 50%; top: 6px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: rgba(15, 23, 42, 0.18); }
-  .s-head { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 14px 2px; cursor: pointer; }
+  .s-grab { flex: none; width: 100%; height: 18px; padding: 5px 0 0; border: 0; background: transparent; display: flex; align-items: flex-start; justify-content: center; cursor: pointer; touch-action: none; }
+  .s-grab span { display: block; width: 38px; height: 5px; border-radius: 3px; background: rgba(15, 23, 42, 0.18); transition: background 0.15s; }
+  .s-grab:active span { background: rgba(15, 23, 42, 0.34); }
+  .s-head { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 2px 14px 2px; cursor: pointer; }
   .s-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 7px; min-width: 0; }
   .s-scope { font-size: 11px; font-weight: 700; color: var(--key); background: var(--keysoft); height: 21px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; white-space: nowrap; letter-spacing: -0.01em; }
-  .s-chev { color: var(--quiet); display: flex; transition: transform 0.25s; }
+  .s-chev { color: var(--quiet); display: flex; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0; cursor: pointer; transition: transform 0.25s; }
   .sheet.open .s-chev { transform: rotate(180deg); }
+  .s-mini { display: none; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 52px; padding: 0 10px 0 12px; border: 0; background: transparent; cursor: pointer; text-align: left; color: var(--text); }
+  .sheet.isCollapsed .s-mini { display: flex; }
+  .sheet.isCollapsed .s-grab, .sheet.isCollapsed .s-head, .sheet.isCollapsed .s-body { display: none; }
+  .sm-scope { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--keysoft); color: var(--key); font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .sm-total { flex: 1; min-width: 0; display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; }
+  .sm-total b { font-size: 21px; font-weight: 800; color: var(--key); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
+  .sm-total small { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .sm-up { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--keysoft); color: var(--key); font-size: 12px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
   .s-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 14px calc(12px + env(safe-area-inset-bottom)); }
   .sheet.open .s-body { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .s-body, .mbody { scrollbar-width: none; -ms-overflow-style: none; }
@@ -472,7 +492,6 @@
   body.mm-idle .bm-wrap, body.markers-off .bm-wrap { display: none !important; }
   body.mm-idle #sheet, body.mm-idle #detail { display: none !important; }
   body.mm-idle #panelRadius { display: none !important; }
-  body.mm-idle #btnCenter { display: none !important; }
   .guidepill { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: 14px; padding: 5px 5px 5px 10px; }
   .guidepill > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 700; color: #2A2F35; letter-spacing: -0.03em; line-height: 1.3; }
   .guidepill button { flex: none; height: 34px; padding: 0 10px; border-radius: 10px; border: 0; background: var(--key2); color: #FFFFFF; font-size: 11.5px; font-weight: 800; letter-spacing: -0.03em; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px rgba(29, 111, 232, 0.3); }
@@ -576,7 +595,7 @@
     .top { left: 16px; right: auto; width: 404px; padding: 16px 0 0; justify-content: flex-start; }
     .top-inner { max-width: none; }
     .sheet { left: 16px; transform: none; width: 404px; max-width: none; bottom: calc(16px + var(--tab-h, 0px)); border-radius: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.7); }
-    .sheet::before { display: none; }
+    .s-grab { display: none; }
     .s-head { padding-top: 13px; }
     .detail { left: auto; right: 76px; transform: none; width: 320px; bottom: calc(16px + var(--tab-h, 0px)); }
     .rctrl { right: 16px; bottom: 16px; top: auto; }
@@ -700,19 +719,9 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>
         </button>
       </div>
-      <button id="btnLoc" type="button" class="sqbtn glass" aria-label="현 위치로 이동" title="현 위치">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
-      </button>
     </form>
 
     <div id="suggest" class="suggest glass hidden" role="listbox" aria-label="검색 결과"></div>
-
-    <div class="moderow">
-      <div class="seg glass" role="tablist" aria-label="영역 방식">
-        <button id="modeRadius" type="button" class="active" role="tab" aria-selected="true">반경 원</button>
-        <button id="modePoly" type="button" role="tab" aria-selected="false">영역 (다각형)</button>
-      </div>
-    </div>
 
 
     <div id="panelRadius" class="panel glass">
@@ -732,8 +741,7 @@
     <div id="guidePill" class="guidepill glass" role="status">
       <span>지도를 탭하거나 주소를 검색해 영역을 선택하세요</span>
       <div class="guidebtns">
-        <button type="button" id="btnJukdong">죽동 바로 보기</button>
-        <button type="button" id="btnJangdae" class="alt">장대동 바로 보기</button>
+        <button type="button" id="btnLocGuide">현 위치 바로 보기</button>
       </div>
     </div>
     <div id="livePill" class="livepill glass hidden" role="status" aria-live="polite"><i></i><span id="livePillText"></span></div>
@@ -743,14 +751,36 @@
 
 <!-- ===== 지도 우측 컨트롤 ===== -->
 <div class="rctrl">
+  <div class="modes">
+    <div class="rbtnwrap">
+      <button type="button" id="modeRadius" class="cbtn modebtn glass active" aria-pressed="true" aria-expanded="false" aria-label="반경 원 모드 · 반경 선택" title="반경 원">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <div id="radiusPop" class="rpop glass hidden" role="dialog" aria-label="반경 선택">
+        <div class="rpop-title">반경 선택</div>
+        <div class="presets">
+          <button type="button" class="preset" data-r="150">150m</button>
+          <button type="button" class="preset" data-r="200">200m</button>
+          <button type="button" class="preset" data-r="250">250m</button>
+        </div>
+        <div class="rpop-row">
+          <label class="radbox"><input id="radiusPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="200" aria-label="반경 직접 입력 (100m~500m)"><span>m</span></label>
+          <button type="button" id="radiusPopApply" class="rapply">적용</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="modePoly" class="cbtn modebtn glass" aria-pressed="false" aria-label="영역 (다각형) 모드" title="영역 (다각형)">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 5.8-3 9.8H7l-3-9.8z"/><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="17" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.7" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" id="btnCadastral" class="cbtn glass cad" aria-pressed="false" aria-label="지적편집도 표시" title="지적편집도 ON/OFF">지적도</button>
+  </div>
   <div class="cgroup glass">
     <button type="button" id="zIn" aria-label="확대">+</button>
     <button type="button" id="zOut" aria-label="축소">−</button>
   </div>
-  <button type="button" id="btnCenter" class="cbtn glass" aria-label="화면 중심을 반경 기준점으로" title="화면 중심을 기준점으로">
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2.6 2.6"/></svg>
+  <button type="button" id="btnCenter" class="cbtn glass" aria-label="내 현 위치로 이동 (GPS)" title="현 위치 (GPS)">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
   </button>
-  <button type="button" id="btnCadastral" class="cbtn glass cad" aria-pressed="false" aria-label="지적편집도 표시" title="지적편집도 ON/OFF">지적도</button>
 </div>
 
 <!-- ===== 건물 상세 카드 ===== -->
@@ -776,6 +806,12 @@
 
 <!-- ===== 하단 드로어 (집계 요약) ===== -->
 <section id="sheet" class="sheet" aria-label="집계 요약">
+  <button type="button" class="s-grab" id="sGrab" aria-label="요약 시트 접기 / 펼치기"><span></span></button>
+  <button type="button" class="s-mini" id="sMini" aria-label="요약 펼치기">
+    <span class="sm-scope" id="miniScope">반경 200m</span>
+    <span class="sm-total">전체 <b id="miniTotal">0</b><small>세대</small></span>
+    <span class="sm-up">올리기 ▲</span>
+  </button>
   <div class="s-head" id="sHead">
     <div class="radrow">
       <span class="radlab">반경</span>
@@ -785,9 +821,9 @@
         <button type="button" class="preset" data-r="250">250m</button>
       </div>
       <button type="button" id="radiusApply" class="rapply">적용</button>
-      <div class="s-chev" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>
-      </div>
+      <button type="button" id="sChev" class="s-chev" aria-label="요약 더 펼치기 / 접기">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>
+      </button>
     </div>
     <div class="addrrow" aria-label="기준점 주소">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg>
@@ -1134,6 +1170,7 @@
     selectedClusterId: null,
     _clusterZoom: null,
     sheetOpen: false,
+    sheetCollapsed: false,
     active: false,           // false = 클린 스타트(영역 미선택: 원·마커·범례 카드 숨김)
     markersOn: true,         // 지도 위 건물 마커(이름표+점) ON/OFF
     gps: null,               // 마지막으로 확인한 현재 위치(GPS 빨간 점)
@@ -1157,6 +1194,8 @@
   var topEl = $('top');
   var sheetEl = $('sheet');
   var sHead = $('sHead');
+  var sGrab = $('sGrab'), sMini = $('sMini'), sChev = $('sChev'), sBodyEl = $('sBody'), miniTotal = $('miniTotal'), miniScope = $('miniScope');
+  var radiusPop = $('radiusPop'), radiusPopInput = $('radiusPopInput'), radiusPopApply = $('radiusPopApply');
   var detailEl = $('detail');
   var qEl = $('q');
   var qClear = $('qClear');
@@ -1181,7 +1220,7 @@
   var apiStatus = $('apiStatus');
   var domainHint = $('domainHint');
   var mapNoticeEl = $('mapNotice'), mapNoticeText = $('mapNoticeText'), mapNoticeBtn = $('mapNoticeBtn');
-  var guidePill = $('guidePill'), btnJukdong = $('btnJukdong'), btnJangdae = $('btnJangdae');
+  var guidePill = $('guidePill'), btnLocGuide = $('btnLocGuide');
   var livePill = $('livePill'), livePillText = $('livePillText');
   var btnCadastral = $('btnCadastral');
   var tabPanel = $('tabPanel'), tpTitle = $('tpTitle'), tpBody = $('tpBody'), tpClose = $('tpClose');
@@ -1949,6 +1988,8 @@
     totalBld.textContent = '건물 ' + fmt(res.bld) + '개';
     areaInfo.textContent = areaShort();
     sheetScope.textContent = scopeShort();
+    if (miniTotal) miniTotal.textContent = fmt(res.total);
+    if (miniScope) miniScope.textContent = scopeShort();
     var segs = '', sumT = 0;
     TYPE_KEYS.forEach(function (t) { if (state.enabled[t]) sumT += res.byType[t].sum; });
     if (sumT > 0) {
@@ -2250,25 +2291,65 @@
      ========================================================= */
   var peekH = 190;
   var curSheetH = 190;
+  var COLLAPSED_H = 54;   // 접힘 미니바 높이(px)
 
   function applySheetH(h) {
     curSheetH = h;
     document.documentElement.style.setProperty('--sheet-h', h + 'px');
   }
   function measurePeek() {
-    var wasOpen = state.sheetOpen;
+    var wasOpen = state.sheetOpen, wasCol = state.sheetCollapsed;
+    if (wasCol) sheetEl.classList.remove('isCollapsed');
     if (wasOpen) { sheetEl.classList.remove('open'); sheetEl.style.height = 'auto'; }
     sheetEl.style.height = '';
     peekH = Math.ceil(sheetEl.getBoundingClientRect().height);
-    if (wasOpen) { sheetEl.style.height = ''; sheetEl.classList.add('open'); setSheet(true); }
-    else { sheetEl.style.height = peekH + 'px'; applySheetH(peekH); }
+    if (wasCol) {
+      sheetEl.classList.add('isCollapsed');
+      sheetEl.style.height = COLLAPSED_H + 'px';
+      applySheetH(COLLAPSED_H);
+    } else if (wasOpen) {
+      sheetEl.style.height = '';
+      sheetEl.classList.add('open');
+      setSheet(true);
+    } else {
+      sheetEl.style.height = peekH + 'px';
+      applySheetH(peekH);
+    }
   }
   function openHeightPx() {
     var topH = topEl.getBoundingClientRect().height;
     var h = Math.min(Math.round(window.innerHeight * 0.68), window.innerHeight - topH - 28 - tabH());
     return Math.max(260, h);
   }
+  /* 접힘(54px 미니바) ↔ 펼침(기본) — isCollapsed 클래스 하나로 제어 */
+  function setCollapsed(on) {
+    var c = !!on;
+    if (c) {
+      if (state.sheetOpen) {
+        state.sheetOpen = false;
+        sheetEl.classList.remove('open');
+        document.body.classList.remove('sheet-open');
+        collapsePoiBrands();
+      }
+      state.sheetCollapsed = true;
+      sheetEl.classList.add('isCollapsed');
+      sheetEl.style.height = COLLAPSED_H + 'px';
+      applySheetH(COLLAPSED_H);
+    } else {
+      state.sheetCollapsed = false;
+      sheetEl.classList.remove('isCollapsed');
+      sheetEl.style.height = peekH + 'px';
+      applySheetH(peekH);
+    }
+    setTimeout(declutter, 300);
+  }
   function setSheet(open) {
+    if (!open && state.sheetCollapsed) return;
+    if (open && state.sheetCollapsed) {
+      state.sheetCollapsed = false;
+      sheetEl.classList.remove('isCollapsed');
+      sheetEl.style.height = peekH + 'px';
+    }
     state.sheetOpen = !!open;
     if (open) {
       sheetEl.style.height = peekH + 'px';
@@ -2290,6 +2371,42 @@
     if (e.target && e.target.closest && e.target.closest('input, button, label.radbox')) return;
     setSheet(!state.sheetOpen);
   });
+  if (sChev) sChev.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!state.sheetOpen && state.sheetCollapsed) setCollapsed(false);
+    else setSheet(!state.sheetOpen);
+  });
+  if (sGrab) sGrab.addEventListener('click', function () {
+    if (state.sheetOpen) { setSheet(false); return; }
+    setCollapsed(!state.sheetCollapsed);
+  });
+  if (sMini) sMini.addEventListener('click', function () {
+    if (state.sheetCollapsed) setCollapsed(false);
+  });
+  /* 손가락 스와이프: 아래로 = open→peek→접힘, 위로 = 접힘→peek→open */
+  var sheetSwipe = null;
+  sheetEl.addEventListener('touchstart', function (e) {
+    if (!e.touches || e.touches.length !== 1) { sheetSwipe = null; return; }
+    var t = e.target;
+    if (t && t.closest && t.closest('input, textarea')) { sheetSwipe = null; return; }
+    if (state.sheetOpen && t && t.closest && t.closest('.s-body') && sBodyEl && sBodyEl.scrollTop > 0) { sheetSwipe = null; return; }
+    sheetSwipe = { y: e.touches[0].clientY, x: e.touches[0].clientX, t: Date.now() };
+  }, { passive: true });
+  sheetEl.addEventListener('touchend', function (e) {
+    if (!sheetSwipe) return;
+    var sw = sheetSwipe; sheetSwipe = null;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    var dy = t.clientY - sw.y, dx = t.clientX - sw.x;
+    if (Math.abs(dy) < 30 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    if (dy > 0) {
+      if (state.sheetOpen) setSheet(false);
+      else if (!state.sheetCollapsed) setCollapsed(true);
+    } else {
+      if (state.sheetCollapsed) setCollapsed(false);
+      else if (!state.sheetOpen) setSheet(true);
+    }
+  }, { passive: true });
   Array.prototype.forEach.call(document.querySelectorAll('.typerow'), function (btn) {
     btn.addEventListener('click', function () {
       var t = btn.getAttribute('data-type');
@@ -2350,6 +2467,7 @@
   function applyRadiusUI(r) {
     radiusBadge.innerHTML = '<i></i>반경 ' + r + 'm · 면적 약 ' + fmt(Math.PI * r * r) + '㎡';
     if (radiusInput && document.activeElement !== radiusInput) radiusInput.value = String(r);
+    if (radiusPopInput && document.activeElement !== radiusPopInput) radiusPopInput.value = String(r);
     Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
       btn.classList.toggle('on', Number(btn.getAttribute('data-r')) === r);
     });
@@ -2401,9 +2519,9 @@
     panelPoly.classList.toggle('hidden', isR);
     modeRadiusBtn.classList.toggle('active', isR);
     modePolyBtn.classList.toggle('active', !isR);
-    modeRadiusBtn.setAttribute('aria-selected', isR ? 'true' : 'false');
-    modePolyBtn.setAttribute('aria-selected', !isR ? 'true' : 'false');
-    $('btnCenter').classList.toggle('hidden', !isR);
+    modeRadiusBtn.setAttribute('aria-pressed', isR ? 'true' : 'false');
+    modePolyBtn.setAttribute('aria-pressed', !isR ? 'true' : 'false');
+    if (!isR) radiusPopOpen(false);
     if (ENGINE) {
       ENGINE.showCircle(isR && state.active);
       ENGINE.showCenterMarker(isR && state.active);
@@ -2429,6 +2547,8 @@
     updatePolyPanel();
     if (!state.active) activate();
     else refreshAll();
+    var pc = polyCenterPoint();
+    if (pc) scheduleCenterDong(pc.lat, pc.lng);
   }
   function undoPoly() {
     if (!state.poly.length) return;
@@ -2474,10 +2594,7 @@
     renderPolygon();
     updatePill();
     // 하단 범례 카드는 idle 동안 display:none 이라 이때 실제 높이를 측정
-    sheetEl.style.height = '';
-    peekH = Math.ceil(sheetEl.getBoundingClientRect().height);
-    sheetEl.style.height = peekH + 'px';
-    applySheetH(peekH);
+    measurePeek();
     updateTopVar();
     refreshAll();
     requestAnimationFrame(function () { updateTopVar(); if (state.sheetOpen) measurePeek(); });
@@ -2488,6 +2605,7 @@
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.add('hidden');
     if (state.sheetOpen) { state.sheetOpen = false; sheetEl.classList.remove('open'); document.body.classList.remove('sheet-open'); collapsePoiBrands(); }
+    if (state.sheetCollapsed) { state.sheetCollapsed = false; sheetEl.classList.remove('isCollapsed'); sheetEl.style.height = ''; }
     state.poly = [];
     state.polyClosed = false;
     if (ENGINE) { ENGINE.showCircle(false); ENGINE.showCenterMarker(false); }
@@ -2522,7 +2640,6 @@
     refreshCenterAddr();
     refreshAll();
   }
-  if (btnJukdong) btnJukdong.addEventListener('click', showDemoArea);
 
   /* 지도 탭으로 반경 중심 이동 (idle 이면 이때 영역 생성) */
   function setCenterFromMap(p) {
@@ -2538,6 +2655,7 @@
     if (!state.active) activate();
     else { updateRadiusGuide(); refreshAll(); }
     refreshCenterAddr();
+    scheduleCenterDong(p.lat, p.lng);
   }
 
   /* ── 현재 위치: 네이버 GPS 스타일 빨간 점 마커 (원 중심과 별개로 실제 현재 위치에 유지) ── */
@@ -2560,7 +2678,6 @@
     state.centerName = '현 위치';
     state.centerSub = 'GPS ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
     state.centerAddr = '';
-    state.bjdong = ''; state.dongName = '';
     if (ENGINE) {
       ENGINE.setCircle(lat, lng);
       ENGINE.setCenterMarker(lat, lng);
@@ -2634,11 +2751,56 @@
   polyClose.addEventListener('click', closePolygon);
   polyAdd.addEventListener('click', reopenPoly);
   polyClear.addEventListener('click', clearPoly);
-  modeRadiusBtn.addEventListener('click', function () { setMode('radius'); });
-  modePolyBtn.addEventListener('click', function () { setMode('polygon'); });
+  function radiusPopOpen(on) {
+    if (!radiusPop) return;
+    radiusPop.classList.toggle('hidden', !on);
+    if (modeRadiusBtn) modeRadiusBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on && radiusPopInput) radiusPopInput.value = String(state.radius);
+    if (on) {
+      Array.prototype.forEach.call(radiusPop.querySelectorAll('.preset'), function (b) {
+        b.classList.toggle('on', Number(b.getAttribute('data-r')) === state.radius);
+      });
+    }
+  }
+  function radiusPopIsOpen() { return !!(radiusPop && !radiusPop.classList.contains('hidden')); }
+  modeRadiusBtn.addEventListener('click', function () {
+    var willOpen = !radiusPopIsOpen();
+    if (state.mode !== 'radius') setMode('radius');
+    radiusPopOpen(willOpen);
+  });
+  modePolyBtn.addEventListener('click', function () { radiusPopOpen(false); setMode('polygon'); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!radiusPopIsOpen()) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#radiusPop') || t.closest('#modeRadius'))) return;
+    radiusPopOpen(false);
+  }, true);
+  function applyRadiusPopInput() {
+    var raw = String((radiusPopInput && radiusPopInput.value) || '').replace(/[^0-9]/g, '');
+    if (!raw) { if (radiusPopInput) radiusPopInput.value = String(state.radius); return; }
+    var r = clampRadius(Number(raw));
+    if (radiusPopInput) radiusPopInput.value = String(r);
+    var prev = state.radius;
+    setRadius(r, true);
+    if (r !== prev) toast('반경을 ' + r + 'm로 바꿨습니다.');
+    radiusPopOpen(false);
+  }
+  if (radiusPopApply) radiusPopApply.addEventListener('click', applyRadiusPopInput);
+  if (radiusPopInput) {
+    radiusPopInput.addEventListener('input', function () {
+      var v = String(radiusPopInput.value || '').replace(/[^0-9]/g, '').slice(0, 3);
+      if (v !== radiusPopInput.value) radiusPopInput.value = v;
+    });
+    radiusPopInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); applyRadiusPopInput(); try { radiusPopInput.blur(); } catch (err) {} }
+    });
+  }
 
   Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
-    btn.addEventListener('click', function () { setRadius(Number(btn.getAttribute('data-r')), true); });
+    btn.addEventListener('click', function () {
+      setRadius(Number(btn.getAttribute('data-r')), true);
+      if (btn.closest && btn.closest('#radiusPop')) radiusPopOpen(false);
+    });
   });
 
   /* =========================================================
@@ -2714,21 +2876,6 @@
 
   $('zIn').addEventListener('click', function () { ENGINE.zoomBy(1); });
   $('zOut').addEventListener('click', function () { ENGINE.zoomBy(-1); });
-  $('btnCenter').addEventListener('click', function () {
-    if (state.mode !== 'radius') return;
-    var c = ENGINE.getCenter();
-    state.center = { lat: c.lat, lng: c.lng };
-    ENGINE.setCircle(c.lat, c.lng);
-    ENGINE.setCenterMarker(c.lat, c.lng);
-    updateRadiusGuide();
-    state.centerName = '화면 중심 기준점';
-    state.centerSub = '';
-    state.centerAddr = '';
-    refreshCenterAddr();
-    updatePill();
-    refreshAll();
-    toast('화면 중심을 반경 기준점으로 옮겼습니다.');
-  });
 
   function shortAddr(s) {
     return String(s || '').replace(/^대한민국\s*/, '').replace(/^대전광역시/, '대전').replace(/\s+/g, ' ').trim();
@@ -2755,7 +2902,36 @@
     }
     return (best && bd < 150) ? best.address : '';
   }
+  /* OSM Nominatim 역지오코딩 — Naver reverseGeocode가 403(Reverse Geocoding 미구독)일 때 폴백 */
+  function nominatimReverse(lat, lng) {
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=ko&lat=' + lat + '&lon=' + lng;
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      if (!r.ok) throw new Error('nominatim ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var a = (d && d.address) || null;
+      if (!a) return null;
+      var city = a.city || a.province || a.state || '';
+      var gu = a.borough || a.county || a.city_district || '';
+      var dong = a.quarter || a.neighbourhood || a.village || a.hamlet || a.suburb || '';
+      var road = [city, gu, a.road || '', a.house_number || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      var full = [city, gu, dong].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      if (!full) full = String(d.display_name || '');
+      if (!road && !full) return null;
+      return { road: road, jibun: '', full: full, source: 'osm' };
+    }).catch(function () { return null; });
+  }
+  var revCache = {};
   function naverReverseGeocode(lat, lng) {
+    var key = Math.round(lat * 10000) / 10000 + ',' + Math.round(lng * 10000) / 10000;
+    var hit = revCache[key];
+    if (hit && Date.now() - hit.t < 600000) return Promise.resolve(hit.v);
+    return naverReverseGeocodeRaw(lat, lng).then(function (r) {
+      if (r) revCache[key] = { t: Date.now(), v: r };
+      return r;
+    });
+  }
+  function naverReverseGeocodeRaw(lat, lng) {
     return new Promise(function (resolve) {
       if (!(window.naver && naver.maps && naver.maps.Service && naver.maps.Service.reverseGeocode)) return resolve(null);
       try {
@@ -2765,19 +2941,25 @@
         }, function (status, response) {
           if (status !== naver.maps.Service.Status.OK) return resolve(null);
           var results = (response && response.v2 && response.v2.results) || [];
-          var road = '', jibun = '';
+          var road = '', jibun = '', full = '';
           for (var i = 0; i < results.length; i++) {
             var r = results[i] || {};
             var reg = r.region || {};
             var base = [reg.area1 && reg.area1.name, reg.area2 && reg.area2.name, reg.area3 && reg.area3.name, reg.area4 && reg.area4.name].filter(Boolean).join(' ');
+            if (base && !full) full = base;
             var land = r.land || {};
             var isRoad = r.name === 'roadaddr' || ((land.name || '').indexOf('로') >= 0 || (land.name || '').indexOf('길') >= 0) && r.name !== 'addr';
             if (isRoad) road = (base + ' ' + (land.name || '') + ' ' + (land.number1 || '')).replace(/\s+/g, ' ').trim();
             else jibun = (base + ' ' + (land.number1 || '') + (land.number2 ? '-' + land.number2 : '')).replace(/\s+/g, ' ').trim();
           }
-          resolve({ road: road, jibun: jibun });
+          if (!road && !jibun && !full) return resolve(null);
+          resolve({ road: road, jibun: jibun, full: full });
         });
       } catch (e) { resolve(null); }
+    }).then(function (res) {
+      if (res) return res;
+      // Naver Reverse Geocoding 미구독·빈 응답 → OSM 역지오코딩 폴백
+      return nominatimReverse(lat, lng);
     });
   }
   function refreshCenterAddr() {
@@ -2790,7 +2972,7 @@
     var reqId = ++addrSeq;
     naverReverseGeocode(lat, lng).then(function (a) {
       if (reqId !== addrSeq || !a) return;
-      var disp = addrDisplay(a.road, a.jibun);
+      var disp = addrDisplay(a.road, a.jibun) || shortAddr(a.full || '');
       if (disp) { state.centerAddr = disp; updateAddrLine(); }
     });
   }
@@ -3038,20 +3220,23 @@
   qEl.addEventListener('blur', function () { setTimeout(function () { if (!suggestEl.matches(':hover')) hideSuggest(); }, 180); });
   qClear.addEventListener('click', function () { qEl.value = ''; qClear.classList.add('hidden'); hideSuggest(); qEl.focus(); });
 
-  $('btnLoc').addEventListener('click', function () {
+  /* 현 위치(GPS): 상단 검색창 옆 버튼 제거 → 우측 − 아래 조준점 버튼 1곳 + 초기 안내 필 '현 위치 바로 보기'로 통합 */
+  function locateMe(btn) {
     if (!navigator.geolocation) { toast('이 브라우저에서는 위치 기능을 사용할 수 없습니다.'); return; }
-    var btn = $('btnLoc');
-    btn.classList.add('busy');
+    var b = btn || $('btnCenter');
+    if (b) b.classList.add('busy');
     navigator.geolocation.getCurrentPosition(function (pos) {
-      btn.classList.remove('busy');
+      if (b) b.classList.remove('busy');
       var la = pos.coords.latitude, lo = pos.coords.longitude;
-      // GPS 빨간 점 표시 + 지도·반경 원 중심을 즉시 현재 위치로 이동 + 재계산
+      // GPS 빨간 점 표시 + 지도·반경 원 중심을 즉시 현재 위치로 이동 + 법정동 자동 조회
       applyGpsLocation(la, lo);
     }, function () {
-      btn.classList.remove('busy');
+      if (b) b.classList.remove('busy');
       toast('위치를 가져오지 못했습니다. 위치 권한을 확인해 주세요.');
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
-  });
+  }
+  $('btnCenter').addEventListener('click', function () { locateMe(this); });
+  if (btnLocGuide) btnLocGuide.addEventListener('click', function () { locateMe(this); });
 
   /* =========================================================
      토스트 · 진행
@@ -3927,24 +4112,47 @@
   function itemText(item) {
     return [item && item.road, item && item.jibun, item && item.name, (item && item.sub) || ''].filter(Boolean).join(' ');
   }
+  function polyCenterPoint() {
+    if (!state.poly || !state.poly.length) return null;
+    var la = 0, ln = 0;
+    for (var i = 0; i < state.poly.length; i++) { la += state.poly[i][0]; ln += state.poly[i][1]; }
+    return { lat: la / state.poly.length, lng: ln / state.poly.length };
+  }
   function onResolvedDong(bjd) {
+    var same = (state.bjdong === bjd.code) || (bjd.code === JUK_CODE && state.dataset && state.dataset.kind === 'ledger');
     state.bjdong = bjd.code; state.dongName = bjd.dong;
     if (bjd.code === JUK_CODE) {
-      if (state.dataset && state.dataset.kind === 'live') restoreLedger();
+      if (state.dataset && state.dataset.kind !== 'ledger') restoreLedger();
+      else if (same) refreshAll();
       return;
     }
-    loadLiveDong(bjd.code, { center: { lat: state.center.lat, lng: state.center.lng }, name: bjd.dong, full: bjd.full, centerName: state.centerName });
+    if (same) { refreshAll(); return; }
+    var pc = (state.mode === 'polygon' && state.polyClosed) ? polyCenterPoint() : null;
+    var c = pc || state.center;
+    loadLiveDong(bjd.code, { center: { lat: c.lat, lng: c.lng }, name: bjd.dong, full: bjd.full, centerName: state.centerName });
   }
+  var dongToastAt = 0;
   function handleDongForCenter(text, fallbackLatLng) {
     var seq = ++dongSeq;
     var bjd = resolveDongFromText(text);
     if (bjd) { onResolvedDong(bjd); return; }
-    var c = fallbackLatLng || state.center;
+    var pc = (state.mode === 'polygon' && state.polyClosed) ? polyCenterPoint() : null;
+    var c = fallbackLatLng || pc || state.center;
     naverReverseGeocode(c.lat, c.lng).then(function (a) {
-      if (seq !== dongSeq || !a) return;
-      var b2 = resolveDongFromText((a.road || '') + ' ' + (a.jibun || ''));
-      if (b2) onResolvedDong(b2);
+      if (seq !== dongSeq) return;
+      var b2 = a ? resolveDongFromText((a.full || '') + ' ' + (a.road || '') + ' ' + (a.jibun || '')) : null;
+      if (b2) { onResolvedDong(b2); return; }
+      // 역지오코딩 실패·빈 응답 → 자동 판별 불가 안내(대표좌표 추정 없이 주소 검색·현 위치로 유도)
+      if (Date.now() - dongToastAt > 3500) {
+        dongToastAt = Date.now();
+        toast('이 위치의 법정동을 확인하지 못했어요 · 주소를 검색하거나 \'현 위치 바로 보기\'로 이동해 주세요', 3200);
+      }
     });
+  }
+  var centerDongTimer = null;
+  function scheduleCenterDong(lat, lng) {
+    clearTimeout(centerDongTimer);
+    centerDongTimer = setTimeout(function () { handleDongForCenter('', { lat: lat, lng: lng }); }, 320);
   }
 
   /* 장대동 바로 보기 — 1탭으로 실시간 건축물대장 조회 */
@@ -3966,7 +4174,6 @@
     refreshAll();
     loadLiveDong(JANGDAE_CODE, { name: '장대동', full: '대전 유성구 장대동', centerName: '대전 유성구 장대동', recenter: true });
   }
-  if (btnJangdae) btnJangdae.addEventListener('click', showJangdae);
 
   /* =========================================================
      지적편집도 ON/OFF (네이버 지도 CadastralLayer)
@@ -4180,6 +4387,7 @@
       refreshCenterAddr();
       updateRadiusGuide();
       refreshAll();
+      scheduleCenterDong(state.center.lat, state.center.lng);
     });
     initApp();
   }
@@ -4217,10 +4425,7 @@
     // 첫 레이아웃 측정 (idle 이면 하단 카드가 숨김이라 --sheet-h = 0)
     requestAnimationFrame(function () {
       if (state.active) {
-        sheetEl.style.height = '';
-        peekH = Math.ceil(sheetEl.getBoundingClientRect().height);
-        sheetEl.style.height = peekH + 'px';
-        applySheetH(peekH);
+        measurePeek();
       } else {
         applySheetH(0);
       }
@@ -4236,7 +4441,8 @@
       updateTabVar();
       updateTopVar();
       if (state.sheetOpen) { var oh = openHeightPx(); sheetEl.style.height = oh + 'px'; applySheetH(oh); }
-      else if (state.active) { peekH = Math.ceil(sheetEl.getBoundingClientRect().height); applySheetH(peekH); }
+      else if (state.sheetCollapsed) { sheetEl.style.height = COLLAPSED_H + 'px'; applySheetH(COLLAPSED_H); }
+      else if (state.active) { peekH = Math.ceil(sheetEl.getBoundingClientRect().height); sheetEl.style.height = peekH + 'px'; applySheetH(peekH); }
       else applySheetH(0);
       declutter();
     }, 200));
@@ -4297,6 +4503,7 @@
     closePolygon: closePolygon,
     clearPoly: clearPoly,
     setSheet: setSheet,
+    setCollapsed: setCollapsed,
     refresh: refreshAll,
     fitToArea: fitToArea,
     exportCSV: exportCSV,
