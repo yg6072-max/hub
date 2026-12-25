@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>geo batch 2</title>
+<style>body{margin:0;font:12px monospace} pre{white-space:pre-wrap;word-break:break-all;padding:8px}</style></head>
+<body>
+<pre id="out">RUNNING</pre>
+<script>window.navermap_authFailure = function () { document.title = 'AUTH_FAIL'; };</script>
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=fbpzxl5c5k&submodules=geocoder"></script>
+<script>
+(function () {
+  var jobs = [
+    { id: 'apt0j', q: '대전 유성구 죽동 683' },
+    { id: 'apt1j', q: '대전 유성구 죽동 688' },
+    { id: 'apt2j', q: '대전 유성구 죽동 712' },
+    { id: 'apt3j', q: '대전 유성구 죽동 730' },
+    { id: 'g1a', q: '대전 유성구 죽동 93번지' },
+    { id: 'g1b', q: '대전 유성구 죽동93' },
+    { id: 'g1c', q: '대전 유성구 죽동 93-1' },
+    { id: 'g2a', q: '대전 유성구 죽동 97번지' },
+    { id: 'g2b', q: '대전 유성구 죽동97' },
+    { id: 'g2c', q: '대전 유성구 죽동 96' },
+    { id: 'g3a', q: '대전 유성구 죽동 98번지' },
+    { id: 'g3b', q: '대전 유성구 죽동98' },
+    { id: 'g4a', q: '대전 유성구 죽동 100번지' },
+    { id: 'g4b', q: '대전 유성구 죽동100' },
+    { id: 'g4c', q: '대전 유성구 죽동 101' }
+  ];
+  var out = document.getElementById('out');
+  var results = [], i = 0;
+  function next() {
+    if (i >= jobs.length) { out.textContent = 'DONE\n' + JSON.stringify(results); document.title = 'DONE'; return; }
+    var j = jobs[i++];
+    naver.maps.Service.geocode({ query: j.q }, function (status, resp) {
+      var arr = (resp && resp.v2 && resp.v2.addresses) || [];
+      if (status === naver.maps.Service.Status.OK && arr.length) {
+        var a = arr[0];
+        results.push({ id: j.id, q: j.q, x: a.x, y: a.y, road: a.roadAddress || '', jibun: a.jibunAddress || '' });
+      } else {
+        results.push({ id: j.id, q: j.q, err: String(status), n: arr.length });
+      }
+      setTimeout(next, 120);
+    });
+  }
+  next();
+})();
+</script>
+</body></html>
