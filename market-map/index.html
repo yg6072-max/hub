@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="상권조사 맵">
+<meta name="apple-mobile-web-app-title" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>상권조사 맵</title>
+<title>SPOT:ON 상권조사 맵</title>
 <style>
   :root {
     --ground: #F5F5F7;
@@ -681,9 +681,63 @@
   .tp-role { font-size: 11.5px; font-weight: 700; color: #2A2F35; line-height: 1.45; padding: 4px 0; }
   .tp-role b { font-weight: 800; }
   .tp-role span { color: var(--quiet); font-weight: 600; }
+
+  /* ---------- 만든이 푸터 (하단 시트 · 탭 패널) ---------- */
+  .sheet-foot { margin-top: 14px; padding: 12px 0 2px; border-top: 1px solid var(--line); text-align: center; font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: 0.01em; white-space: nowrap; }
+  .tp-foot { margin-top: 8px; padding: 12px 0 2px; border-top: 1px solid var(--line); text-align: center; font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: 0.01em; white-space: nowrap; }
+  .brand .bword { color: #0F2A52; }
+  .brand .bword b { color: var(--key2); font-weight: 800; }
+
+  /* ---------- SPOT:ON 스플래시 로딩 ---------- */
+  @keyframes ssSpin { to { transform: rotate(360deg); } }
+  .spotsplash { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #f3f5f8 0%, #eaeef3 100%); opacity: 1; overflow: hidden; transition: opacity 0.42s ease;
+    -webkit-user-select: none; user-select: none; }
+  .spotsplash.ss-hide { opacity: 0; pointer-events: none; }
+  .spotsplash.ss-gone { display: none; }
+  .ss-grid { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 7%); transform: translateX(-50%); width: min(94vw, 470px); display: flex; flex-direction: column; gap: clamp(14px, 3.6vw, 26px); pointer-events: none; }
+  .ss-row { display: flex; justify-content: center; gap: clamp(12px, 4.4vw, 28px); }
+  .ss-ic { width: clamp(34px, 10.5vw, 46px); height: clamp(34px, 10.5vw, 46px); color: #76859c; opacity: 0.36; flex: none; }
+  .ss-ic svg { width: 100%; height: 100%; display: block; }
+  .ss-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; margin-top: 8vh; }
+  .ss-word { font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(44px, 13.5vw, 60px); font-weight: 900; letter-spacing: -0.035em; line-height: 1; color: #0F2A52; white-space: nowrap; }
+  .ss-word b { font-weight: 900; color: #1D64F2; }
+  .ss-slogan { margin-top: 12px; font-size: clamp(13px, 3.7vw, 15px); font-weight: 700; letter-spacing: -0.02em; color: #5C6675; }
+  .ss-spinner { width: 30px; height: 30px; margin-top: 24px; border-radius: 50%; border: 2.6px solid rgba(29, 100, 242, 0.18); border-top-color: #1D64F2; animation: ssSpin 0.78s linear infinite; }
+  .ss-foot { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 26px); text-align: center; font-size: 11px; font-weight: 600; color: #8B95A4; letter-spacing: 0.01em; }
 </style>
 </head>
 <body class="mm-idle">
+<!-- ===== SPOT:ON 스플래시 로딩 ===== -->
+<div id="spotSplash" class="spotsplash" role="status" aria-label="SPOT:ON 불러오는 중">
+  <div class="ss-grid" aria-hidden="true">
+    <div class="ss-row">
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4.5l9 7"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5.5h4V20"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6.5h7V20"/><path d="M11 11.5h7V20"/><path d="M6.5 9.5h1M8.5 9.5h1M6.5 12.5h1M8.5 12.5h1M6.5 15.5h1M8.5 15.5h1M13.5 14.5h2M13.5 17h2"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20V5.5l7-2V20"/><path d="M11.5 20V10.5h7V20"/><path d="M7 8h2M7 11.5h2M7 15h2M14 14h1.5M14 17h1.5"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19.5 8.5 11l4 5 3-3.5 6 7z"/><path d="M12 2.5a3 3 0 0 1 3 3c0 2.3-3 5-3 5s-3-2.7-3-5a3 3 0 0 1 3-3z"/><circle cx="12" cy="5.5" r="0.9"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4.5l6 2 6-2v13l-6 2-6-2-6 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg></span>
+    </div>
+    <div class="ss-row">
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M6 10.5V20h12v-9.5"/><path d="M8.5 12.8l1.2 4.4 2.3-3.4 2.3 3.4 1.2-4.4M8.5 15h7"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 11 5l8 6.5"/><path d="M5.5 10.5V20H14v-9.5"/><circle cx="17" cy="16.5" r="3"/><path d="M19.2 18.7 21.5 21"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8 12h8M8 15h8M8 18h5"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="1.6"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/><path d="M8 13.5h1.5M11.2 13.5h1.6M14.5 13.5H16M8 16.5h1.5M11.2 16.5h1.6M14.5 16.5H16"/></svg></span>
+    </div>
+    <div class="ss-row">
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8 20v-5M11.5 20v-8M15 20v-4M18.2 20v-9"/><path d="M6.5 12 10 9.2l3 1.6 5-4.3"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h3v15h-3zM9.5 4.5h3v15h-3zM15 5.2l3-.8 2.6 14.4-3 .8z"/></svg></span>
+      <span class="ss-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+    </div>
+  </div>
+  <div class="ss-center">
+    <div class="ss-word">SPOT<b>:ON</b></div>
+    <div class="ss-slogan">한눈에 보는 상권 데이터 · 스팟온</div>
+    <div class="ss-spinner" aria-hidden="true"></div>
+  </div>
+  <div class="ss-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
+</div>
+
 <div id="mapWrap"><div id="map" aria-label="지도"></div></div>
 
 
@@ -701,7 +755,7 @@
         <span class="logo" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg>
         </span>
-        <span>상권조사 맵</span>
+        <span class="bword">SPOT<b>:ON</b></span>
       </div>
       <span id="srcPill" class="srcpill real"><i></i><span id="pillText">건축물대장 실데이터 · 대전 유성구 죽동</span></span>
     </div>
@@ -860,6 +914,8 @@
         <div class="blist" id="bldList"></div>
         <div class="empty hidden" id="emptyBox"></div>
       </div>
+
+      <div class="sheet-foot" aria-label="저작권 정보">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
     </div>
   </div>
 </section>
@@ -998,6 +1054,7 @@
 <section id="tabPanel" class="tabpanel hidden" role="dialog" aria-label="탭 패널">
   <div class="tp-head"><strong id="tpTitle"></strong><button type="button" id="tpClose" class="tp-close" aria-label="닫기">×</button></div>
   <div id="tpBody" class="tp-body"></div>
+  <div class="tp-foot" aria-label="저작권 정보">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
 </section>
 
 <div id="toast" class="toast hidden" role="status"></div>
@@ -4266,7 +4323,7 @@
     var ds = state.dataset;
     if (!state.active || !ds || !ds.buildings || !ds.buildings.length) {
       return '<div class="tp-empty">아직 선택한 영역이 없습니다.<br>지도를 탭하거나 주소를 검색해 영역을 선택하면<br>지금 불러온 건축물대장 실데이터로 요약을 계산합니다.</div>' +
-        '<div class="tp-actions"><button type="button" class="tp-btn primary" data-act="jukdong">죽동 바로 보기</button><button type="button" class="tp-btn" data-act="jangdae">장대동 바로 보기</button></div>';
+        '<div class="tp-actions"><button type="button" class="tp-btn primary" data-act="locate">현 위치 바로 보기</button></div>';
     }
     var res = computeResult();
     var total = res.total, bld = res.bld;
@@ -4357,8 +4414,7 @@
         else if (act === 'csv') { exportCSV(); }
         else if (act === 'settings') { openSettings(); }
         else if (act === 'reset') { setTab('map'); showDemoArea(); }
-        else if (act === 'jukdong') { setTab('map'); showDemoArea(); }
-        else if (act === 'jangdae') { setTab('map'); showJangdae(); }
+        else if (act === 'locate') { setTab('map'); locateMe($('btnCenter')); }
         else if (act === 'upload') { var fi = $('cfgFile'); if (fi) fi.click(); }
       });
     });
@@ -4419,6 +4475,7 @@
       scheduleCenterDong(state.center.lat, state.center.lng);
     });
     initApp();
+    hideSplash();
   }
 
   function initApp() {
@@ -4480,11 +4537,30 @@
     });
   }
 
+  /* ---------- SPOT:ON 스플래시 ---------- */
+  var splashEl = document.getElementById('spotSplash');
+  var splashStart = Date.now();
+  var splashDone = false;
+  function hideSplash() {
+    if (splashDone || !splashEl) return;
+    splashDone = true;
+    var wait = Math.max(0, 1100 - (Date.now() - splashStart));
+    setTimeout(function () {
+      splashEl.classList.add('ss-hide');
+      splashEl.style.pointerEvents = 'none';
+      setTimeout(function () {
+        splashEl.classList.add('ss-gone');
+        if (splashEl.parentNode) splashEl.parentNode.removeChild(splashEl);
+      }, 480);
+    }, wait);
+  }
+
   function boot() {
+    setTimeout(hideSplash, 3800);
     var useOsm = /[?&]osm=1\b/.test(location.search);
     if (useOsm) {
       loadLeafletScript(function (ok) {
-        if (!ok) { showNotice('OSM 임시 지도도 불러오지 못했습니다. 네트워크를 확인해 주세요.', '새로고침', function () { location.reload(); }); return; }
+        if (!ok) { hideSplash(); showNotice('OSM 임시 지도도 불러오지 못했습니다. 네트워크를 확인해 주세요.', '새로고침', function () { location.reload(); }); return; }
         startWithEngine(createLeafletEngine());
         showNotice('임시 OSM 지도로 표시 중 · 네이버 지도 설정 후 새로고침하면 돌아갑니다', '네이버 지도 다시 시도', function () { location.href = location.pathname; }, true);
       });
@@ -4503,6 +4579,7 @@
   }
 
   function failNaver() {
+    hideSplash();
     showNotice('네이버 지도 인증에 실패했어요 · Web 서비스 URL·Dynamic Map 설정을 확인해 주세요', 'OSM 임시 지도로 보기', function () {
       location.href = location.pathname + '?osm=1';
     });
