@@ -216,7 +216,7 @@
   .pbtn:disabled { opacity: 0.4; }
 
   /* ---------- right controls ---------- */
-  .rctrl { position: fixed; z-index: 560; right: max(10px, calc(50% - 250px)); bottom: calc(var(--sheet-h) + 14px); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; transition: bottom 0.25s, opacity 0.18s; }
+  .rctrl { position: fixed; z-index: 560; right: max(10px, calc(50% - 250px)); top: calc(var(--top-h, 218px) + 12px); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; transition: top 0.2s, opacity 0.18s; }
   body.sheet-open .rctrl { opacity: 0; pointer-events: none; }
   .cgroup { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
   .cgroup button { width: 44px; height: 44px; border: 0; background: transparent; font-size: 24px; font-weight: 500; line-height: 1; color: #1B1F24; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -399,7 +399,7 @@
     .sheet::before { display: none; }
     .s-head { padding-top: 13px; }
     .detail { left: auto; right: 76px; transform: none; width: 320px; bottom: 16px; }
-    .rctrl { right: 16px; bottom: 16px; }
+    .rctrl { right: 16px; bottom: 16px; top: auto; }
     body.sheet-open .rctrl { opacity: 1; pointer-events: auto; }
     .leaflet-bottom { bottom: 4px !important; }
     .toast { left: calc(50% + 210px); bottom: 24px; }
@@ -1557,6 +1557,7 @@
     }
     renderPolygon();
     updatePolyPanel();
+    updateTopVar();
     refreshAll();
   }
 
@@ -1674,6 +1675,9 @@
      지도 이동 · 맞춤
      ========================================================= */
   function topHeight() { return topEl.getBoundingClientRect().height; }
+  function updateTopVar() {
+    document.documentElement.style.setProperty('--top-h', Math.ceil(topEl.getBoundingClientRect().height) + 'px');
+  }
 
   function layoutPads() {
     if (window.innerWidth >= 900) return { tl: [432, 24], br: [24, 24] };
@@ -2432,6 +2436,7 @@
       peekH = Math.ceil(sheetEl.getBoundingClientRect().height);
       sheetEl.style.height = peekH + 'px';
       applySheetH(peekH);
+      updateTopVar();
       fitToArea(false);
       refreshAll();
       setTimeout(function () { declutter(); }, 350);
@@ -2439,6 +2444,7 @@
 
     window.addEventListener('resize', debounce(function () {
       map.invalidateSize();
+      updateTopVar();
       if (state.sheetOpen) { var oh = openHeightPx(); sheetEl.style.height = oh + 'px'; applySheetH(oh); }
       else { peekH = Math.ceil(sheetEl.getBoundingClientRect().height); applySheetH(peekH); }
       declutter();
