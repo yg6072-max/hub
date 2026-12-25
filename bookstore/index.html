@@ -2034,7 +2034,7 @@
       height: 8px;
     }
   }
-  /* Tactile press & reload spin feedback */
+  /* Tactile press feedback */
   button, .btn, .icon-btn, .nav-item {
     transition: transform 0.08s ease, filter 0.08s ease, background-color 0.12s ease;
     -webkit-tap-highlight-color: transparent;
@@ -2760,12 +2760,6 @@
     </div>
 
     <div class="sidebar-footer">
-        <button type="button" class="nav-item" id="mac-reload-btn" style="padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);background:var(--surface);justify-content:center;cursor:pointer;">
-          <span class="nav-item-left" style="gap:6px;">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            <span class="reload-label">새로고침</span>
-          </span>
-        </button>
       <button type="button" class="nav-item" id="mac-theme-btn" style="padding:6px 8px;margin-bottom:2px;border:1px solid var(--border);background:var(--surface);">
         <span class="nav-item-left" id="mac-theme-label">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -2797,9 +2791,6 @@
     <div class="mobile-actions">
       <button type="button" class="icon-btn" id="settings-open-btn" aria-label="보기 설정" title="보기 설정">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
-      <button type="button" class="icon-btn" id="mobile-reload-btn" aria-label="새로고침">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
       </button>
       <button type="button" class="icon-btn pc-btn" id="pc-preview-btn" aria-label="PC버전 미리보기">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
@@ -5682,31 +5673,6 @@
     }
   }
 
-  async function handleReloadClick() {
-    const lbl = document.querySelector('#mac-reload-btn .reload-label');
-    if (lbl) lbl.textContent = '불러오는 중...';
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.set('_t', String(Date.now()));
-      const res = await fetch(u.toString(), { cache: 'no-store' });
-      if (res.ok) {
-        const html = await res.text();
-        if (html && html.includes('okay slowly')) {
-          document.open();
-          document.write(html);
-          document.close();
-          return;
-        }
-      }
-    } catch (e) {
-      // fallback below
-    }
-    if (lbl) lbl.textContent = '새로고침';
-    window.location.reload();
-  }
-
-  document.getElementById('mac-reload-btn')?.addEventListener('click', handleReloadClick);
-  document.getElementById('mobile-reload-btn')?.addEventListener('click', handleReloadClick);
   document.getElementById('mac-theme-btn')?.addEventListener('click', toggleTheme);
   document.getElementById('mobile-theme-btn')?.addEventListener('click', toggleTheme);
   applyTheme(getEffectiveTheme());
