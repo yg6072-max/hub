@@ -271,7 +271,7 @@
     transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .sheet::before { content: ""; position: absolute; left: 50%; top: 6px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: rgba(15, 23, 42, 0.18); }
-  .s-head { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 14px 14px 2px; cursor: pointer; }
+  .s-head { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 14px 2px; cursor: pointer; }
   .s-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 7px; min-width: 0; }
   .s-scope { font-size: 11px; font-weight: 700; color: var(--key); background: var(--keysoft); height: 21px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; white-space: nowrap; letter-spacing: -0.01em; }
   .s-chev { color: var(--quiet); display: flex; transition: transform 0.25s; }
@@ -439,14 +439,14 @@
   .addrrow { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #374151; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
   .addrrow svg { flex: none; color: var(--key); }
   .addrrow span { overflow: hidden; text-overflow: ellipsis; }
-  .sumrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 2px 8px; }
+  .sumrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 2px 6px; }
   .sumlab { font-size: 14px; font-weight: 800; color: var(--text); display: inline-flex; align-items: center; gap: 6px; letter-spacing: -0.02em; }
   .sumval { display: inline-flex; align-items: baseline; gap: 3px; }
   .sumval b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--key); font-variant-numeric: tabular-nums; }
   .sumval span { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
   .hline { height: 1px; background: rgba(15, 23, 42, 0.08); margin: 0 2px; }
   .typerows { display: flex; flex-direction: column; padding: 4px 0 2px; }
-  .typerow { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 2px; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .typerow { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; text-align: left; }
   .typerow .ticon { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .typerow .ticon svg { width: 12px; height: 12px; display: block; }
   .typerow[data-type="apt"] .ticon { background: #EF4444; }
@@ -459,7 +459,7 @@
   .typerow .tval span { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
   .typerow.off .ticon { background: #CBD5E1 !important; }
   .typerow.off .tname, .typerow.off .tval { opacity: 0.4; }
-  .sumfoot { display: flex; justify-content: flex-end; gap: 8px; padding: 2px 2px 6px; font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .sumfoot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 2px 4px; font-size: 11px; font-weight: 700; color: var(--quiet); }
 
   /* ---------- desktop / tablet landscape ---------- */
   @media (min-width: 900px) {
@@ -2052,7 +2052,9 @@
     var midLat = (minLat + maxLat) / 2, midLng = (minLng + maxLng) / 2;
     var wM = Math.max(1, (maxLng - minLng) * 111320 * Math.cos(midLat * Math.PI / 180));
     var hM = Math.max(1, (maxLat - minLat) * 110540);
-    var z = zoomForSpan(midLat, wM, hM, opts.slackW ? Math.max(aw, window.innerWidth + opts.slackW) : aw - 20, opts.slackH ? Math.max(ah, ah + opts.slackH) : ah - 20, maxZoom || 17, 12);
+    var maxW = opts.slackW ? Math.max(aw - 20, window.innerWidth + opts.slackW - 20) : aw - 20;
+    var maxH = opts.slackH ? Math.max(ah - 20, ah + opts.slackH) : ah - 20;
+    var z = zoomForSpan(midLat, wM, hM, maxW, maxH, maxZoom || 17, 12);
     var cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
     var wx = lngToWorldX(midLng, z) - (cx - window.innerWidth / 2);
     var wy = latToWorldY(midLat, z) - (cy - window.innerHeight / 2);
@@ -2064,7 +2066,7 @@
       var dLat = state.radius / 110540;
       var dLng = state.radius / (111320 * Math.cos(state.center.lat * Math.PI / 180));
       /* 반경 원은 정수 줌에서 딱 떨어지지 않아, 화면 폭/가시 높이를 조금 넘기는 것까지 허용해 가장 크게 맞춤 */
-      fitToBox(state.center.lat - dLat, state.center.lat + dLat, state.center.lng - dLng, state.center.lng + dLng, animate, 17, { slackW: 34, slackH: 26 });
+      fitToBox(state.center.lat - dLat, state.center.lat + dLat, state.center.lng - dLng, state.center.lng + dLng, animate, 17, { slackW: 70, slackH: 60 });
     } else if (state.poly.length >= 2) {
       var la = state.poly.map(function (p) { return p[0]; });
       var ln = state.poly.map(function (p) { return p[1]; });
