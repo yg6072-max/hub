@@ -2909,12 +2909,13 @@
       if (!a) return null;
       var city = a.city || a.province || a.state || '';
       var gu = a.borough || a.county || a.city_district || '';
-      var legal = a.quarter || a.neighbourhood || a.village || a.hamlet || '';
+      // 도로 단위(zoom=18) 응답에 법정동(quarter)이 없으면 suburb(행정동, 예: 갈마2동)까지 후보로 사용 — 숫자 붙은 행정동명은 동 매칭 단계에서 법정동으로 정규화(갈마2동→갈마동)
+      var legal = a.quarter || a.neighbourhood || a.village || a.hamlet || a.suburb || '';
       var road = [city, gu, a.road || '', a.house_number || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-      var full = [city, gu, legal || a.suburb || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      var full = [city, gu, legal].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
       if (!full) full = String(d.display_name || '');
       if (!road && !full) return null;
-      // 도로 단위 응답에 법정동(quarter)이 없으면 동 자동 판별은 보류(추정하지 않음) — 주소 표시에는 full을 그대로 사용
+      // 주소 표시에는 full을 그대로 사용(법정동 판별은 resolveDongFromText가 DONG_RAW 대조로 처리)
       return { road: road, jibun: '', full: full, source: 'osm' };
     }).catch(function () { return null; });
   }
@@ -3580,9 +3581,9 @@
     return null;
   }
   function recHouseholds(rec, type) {
-    var h = num(rec.hhldCnt), f = num(rec.fmlyCnt);
-    if (type === 'apt' || type === 'officetel') return h || f || 0;
-    if (type === 'daga') return f || h || 0;
+    var h = num(rec.hhldCnt), f = num(rec.fmlyCnt), ho = num(rec.hoCnt);
+    if (type === 'apt' || type === 'officetel') return h || f || ho || 0;
+    if (type === 'daga') return f || h || ho || 0;
     return h || f || 1;
   }
 
@@ -3751,6 +3752,9 @@
     var list = buildDongIndex();
     var flat = String(text).replace(/\s+/g, '');
     if (!flat) return null;
+    /* 행정동 숫자를 뗀 대조용 문자열: 갈마2동→갈마동, 월평3동→월평동, 둔산제1동→둔산동.
+       원문에서 법정동을 못 찾았을 때만 쓰고, 상도1동·대저1동처럼 숫자가 법정동명의 일부인 경우는 원문 우선으로 보존 */
+    var flatN = flat.replace(/제\d+동/g, '동').replace(/(\d+)동/g, '동');
     var sidoHit = null;
     for (var i = 0; i < list.length; i++) {
       var fs = list[i].fsido;
@@ -3763,11 +3767,15 @@
       if (sidoHit && !sidoHit[s.sido]) continue;
       if (flat.indexOf(s.fsgg) < 0) continue;
       var dBest = null;
-      for (var j = 0; j < s.dongs.length; j++) {
-        var d = s.dongs[j];
-        if (d.n.length < 2 || d.ri) continue;
-        if (flat.indexOf(d.n) < 0) continue;
-        if (!dBest || d.n.length > dBest.n.length) dBest = d;
+      for (var pass = 0; pass < 2 && !dBest; pass++) {
+        var hay = pass === 0 ? flat : flatN;
+        if (pass === 1 && hay === flat) break;
+        for (var j = 0; j < s.dongs.length; j++) {
+          var d = s.dongs[j];
+          if (d.n.length < 2 || d.ri) continue;
+          if (hay.indexOf(d.n) < 0) continue;
+          if (!dBest || d.n.length > dBest.n.length) dBest = d;
+        }
       }
       if (!dBest) continue;
       var shortSido = SIDO_SHORT[s.sido] || s.sido;
