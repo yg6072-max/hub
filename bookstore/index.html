@@ -1118,12 +1118,74 @@
   .week-gantt-desktop {
     display: none;
   }
-  .week-v-row.is-today {
+  .week-v-vertical .week-v-row.is-today {
+    position: relative;
     background: transparent;
+    border-bottom-color: transparent;
+    padding-top: 15px;
+    padding-bottom: 5px;
+    margin: 0;
   }
-  :root:not([data-theme="dark"]) .week-v-row.is-today {
-    background: rgba(220, 38, 38, 0.06);
+  .week-v-row.is-today::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    right: -5px;
+    top: 11px;
+    bottom: 0;
+    background: var(--navy-soft);
+    box-shadow: inset 0 0 0 1px var(--border);
     border-radius: 10px;
+    pointer-events: none;
+  }
+  .week-v-row.is-today > .week-v-date,
+  .week-v-row.is-today > .week-v-items {
+    position: relative;
+  }
+  .week-v-row.is-today .week-v-date {
+    color: var(--navy);
+    font-weight: 800;
+  }
+  .week-today-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 15px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--navy);
+    color: var(--navy-fg);
+    font-family: "Barlow Condensed", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .week-empty-msg {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .update-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .update-stamp::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--done);
+    flex-shrink: 0;
   }
   .week-today-sep {
     display: inline-block;
@@ -1957,12 +2019,15 @@
     body:not(.pc-preview) .week-v-row {
       flex-direction: row;
       align-items: center;
-      gap: 10px;
-      padding: 11px 0;
+      gap: 8px;
+      padding: 8px 0;
+    }
+    body:not(.pc-preview) .week-v-vertical .week-v-row.is-today {
+      padding: 14px 0 4px;
     }
     body:not(.pc-preview) .week-v-date {
       width: 68px;
-      font-size: 13px;
+      font-size: 12px;
       align-items: flex-start;
     }
     body:not(.pc-preview) .week-v-items {
@@ -1975,8 +2040,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 11px;
-      line-height: 1.4;
+      padding: 7px 9px;
+      line-height: 1.35;
     }
     body:not(.pc-preview) .list-row {
       flex-direction: column;
@@ -2512,15 +2577,18 @@
     body:not(.pc-preview) .list-row .winner-text { font-size: 11px !important; }
 
     /* 6. 7일 일정 타임라인 */
-    body:not(.pc-preview) .week-panel { padding: 10px 12px; border-radius: 12px; }
-    body:not(.pc-preview) .week-v-row { padding: 9px 0; gap: 8px; }
-    body:not(.pc-preview) .week-v-row:last-child { padding-bottom: 8px; }
-    body:not(.pc-preview) .week-v-row:first-child { padding-top: 8px; }
-    body:not(.pc-preview) .week-v-date { width: 58px; font-size: 12px; gap: 2px; }
-    body:not(.pc-preview) .week-v-items { gap: 5px; }
-    body:not(.pc-preview) .week-item-btn { font-size: 12.5px; padding: 7px 9px; gap: 6px; line-height: 1.35; border-radius: 8px; }
-    body:not(.pc-preview) .week-item-time { font-size: 11px; }
-    body:not(.pc-preview) .week-v-items > span { font-size: 12.5px !important; }
+    body:not(.pc-preview) .week-panel { padding: 8px 10px; border-radius: 12px; }
+    body:not(.pc-preview) .week-v-row { padding: 6px 0; gap: 8px; }
+    body:not(.pc-preview) .week-v-row:last-child { padding-bottom: 6px; }
+    body:not(.pc-preview) .week-v-row:first-child { padding-top: 6px; }
+    body:not(.pc-preview) .week-v-vertical .week-v-row.is-today { padding: 14px 0 4px; }
+    body:not(.pc-preview) .week-v-row.is-today::before { top: 10px; }
+    body:not(.pc-preview) .week-today-tag { height: 14px; padding: 0 5px; font-size: 9.5px; }
+    body:not(.pc-preview) .week-v-date { width: 58px; font-size: 11.5px; gap: 1px; line-height: 1.25; }
+    body:not(.pc-preview) .week-v-items { gap: 4px; }
+    body:not(.pc-preview) .week-item-btn { font-size: 12px; padding: 6px 8px; gap: 6px; line-height: 1.3; border-radius: 8px; }
+    body:not(.pc-preview) .week-item-time { font-size: 10.5px; }
+    body:not(.pc-preview) .week-empty-msg { font-size: 12px; }
 
     /* 7. 검색 · 필터 칩 */
     body:not(.pc-preview) .os-search-row { margin-bottom: 8px; }
@@ -2817,7 +2885,7 @@
         </div>
       </div>
       <div class="top-summary-bar" id="top-summary-bar" data-os-section="today.topbar">
-        <div class="num" id="top-summary-updated">업데이트 당일 10:00·15:00 기준</div>
+        <div class="num update-stamp" id="top-summary-updated">업데이트 09:00</div>
         <div class="top-summary-counts num" id="top-summary-counts"></div>
       </div>
 
@@ -2843,7 +2911,7 @@
       <div class="view-head">
         <div>
           <h2 class="view-title">도서 입찰 · 지원사업 공고</h2>
-          <p class="view-sub">평일 10:00·15:00(입찰) · 매일 10:00(지원사업) 자동 반영</p>
+          <p class="view-sub">도서 입찰 · 지원사업 공고 자동 반영</p>
         </div>
       </div>
 
@@ -2909,7 +2977,7 @@
       <div class="view-head">
         <div>
           <h2 class="view-title">매장 현황 · 네이버 노출 분석</h2>
-          <p class="view-sub">매장 운영 판단을 돕는 분석 기초 도구입니다 · 모든 데이터는 매일 오전 10:00 기준으로 업데이트됩니다.</p>
+          <p class="view-sub">매장 운영 판단을 돕는 분석 기초 도구입니다 · 모든 데이터는 매일 자동으로 업데이트됩니다.</p>
         </div>
       </div>
 
@@ -2958,7 +3026,7 @@
               <div class="bar-row"><span class="bar-k">대전독립서점</span><div class="bar-track"><div class="bar-fill" style="width:42.2%"></div></div><span class="bar-v num">860건</span></div>
               <div class="bar-row"><span class="bar-k" style="color:#B45309;font-weight:700;">오케이슬로울리</span><div class="bar-track"><div class="bar-fill" style="width:22.1%;background:#D97706;"></div></div><span class="bar-v num" style="color:#B45309;font-weight:700;">450건</span></div>
             </div>
-            <div style="margin-top:8px;font-size:11.5px;color:var(--text-muted);">기준: 네이버 검색광고 API 최근 30일 합계(10건 단위) · 매일 10:00 갱신</div>
+            <div style="margin-top:8px;font-size:11.5px;color:var(--text-muted);">기준: 네이버 검색광고 API 최근 30일 합계(10건 단위) · 매일 자동 갱신</div>
           </div>
         </div>
       </div>
@@ -2969,10 +3037,10 @@
         </div>
         <div class="info-panel">
           <div class="detail-specs">
-            <div class="d-row"><span class="d-k">10:00</span><span class="d-v">네이버 검색 순위(TOP 10) · 지도 리뷰 · 검색량(최근 30일) · 인스타·스레드(@okay.slowly) 팔로워</span></div>
-            <div class="d-row"><span class="d-k">10:00</span><span class="d-v">유튜브(쇼츠·롱폼) · 인스타 · 스레드 · 블로그 · 카페 · 당근 동네생활 · 브런치 · 티스토리 · 리뷰</span></div>
-            <div class="d-row"><span class="d-k">10:00 · 15:00</span><span class="d-v">평일 대전 도서 납품 입찰 · 견적 공고 (S2B · 나라장터)</span></div>
-            <div class="d-row"><span class="d-k">10:00</span><span class="d-v">서점 · 대전시 소상공인 지원사업 · 북페어 공고</span></div>
+            <div class="d-row"><span class="d-k">매일</span><span class="d-v">네이버 검색 순위(TOP 10) · 지도 리뷰 · 검색량(최근 30일) · 인스타·스레드(@okay.slowly) 팔로워</span></div>
+            <div class="d-row"><span class="d-k">매일</span><span class="d-v">유튜브(쇼츠·롱폼) · 인스타 · 스레드 · 블로그 · 카페 · 당근 동네생활 · 브런치 · 티스토리 · 리뷰</span></div>
+            <div class="d-row"><span class="d-k">평일</span><span class="d-v">대전 도서 납품 입찰 · 견적 공고 (S2B · 나라장터)</span></div>
+            <div class="d-row"><span class="d-k">매일</span><span class="d-v">서점 · 대전시 소상공인 지원사업 · 북페어 공고</span></div>
           </div>
         </div>
       </div>
@@ -2984,7 +3052,7 @@
     <div class="inspector-summary-bar" id="inspector-summary-bar">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <span class="pill pill-muted" style="font-size:11px;padding:2px 8px;">공지</span>
-        <span class="num" id="inspector-summary-updated">업데이트 당일 10:00 기준 (15:00 추가)</span>
+        <span class="num update-stamp" id="inspector-summary-updated">업데이트 09:00</span>
       </div>
       <div class="notice-ticker" id="inspector-notice-ticker" data-os-section="global.ticker" style="font-size:12.5px;font-weight:600;color:var(--text);line-height:1.45;">
         <div class="notice-ticker-track">
@@ -3552,7 +3620,7 @@
     } else if (location.protocol.startsWith('http') && !navigator.userAgent.includes('Pickle')) {
       syncBanner.hidden = false;
       if (/(^|\.)github\.io$/i.test(location.hostname)) {
-        syncMsg.textContent = '보기 설정·검색어·체크는 이 기기 브라우저에 저장돼요 · 공고·지표는 정기 업데이트로 자동 갱신됩니다.';
+        syncMsg.textContent = '보기 설정·검색어·체크는 이 기기 브라우저에 저장돼요 · 공고·지표는 매일 자동 갱신됩니다.';
       } else {
         syncMsg.textContent = '읽기 전용 링크 모드 · 상태 변경과 메모는 피클 앱에서 저장·동기화됩니다.';
       }
@@ -3916,8 +3984,8 @@
         const wdCls = wd === 6 ? ' is-sat' : (wd === 0 ? ' is-sun' : '');
 
         vHtml += '<div class="week-v-row' + cls + '">' +
+          (off === 0 ? '<span class="week-today-tag" aria-label="오늘">TODAY</span>' : '') +
           '<div class="week-v-date num' + wdCls + '">' +
-            (off === 0 ? '<span class="pill pill-navy" style="padding:1px 6px;font-size:10.5px;">오늘</span>' : '') +
             '<span>' + md + '</span>' +
           '</div>' +
           '<div class="week-v-items">' +
@@ -3926,7 +3994,7 @@
                 '<span>' + prefixOf(it.kind) + it.title + '</span>' +
                 '<span class="week-item-time num">' + (it.time || '') + '</span>' +
               '</button>'
-            ).join('') : '<span style="font-size:13.5px;color:var(--text-muted);">예정된 일정이 없어요</span>') +
+            ).join('') : '<span class="week-empty-msg">예정된 일정이 없어요</span>') +
           '</div></div>';
       }
       weekV.innerHTML = vHtml;
@@ -4482,10 +4550,10 @@
       : fmtShortDate(dates[0] || '');
     const searchPeriodTxt = data.searchPeriod || '최근 30일';
     const legendTxt = isReviews
-      ? ('조회 기준 · 네이버 플레이스 누적 방문자·블로그 리뷰 합계 (매일 10:00 갱신) · 7일증감은 최근 7일 누적 변동')
+      ? ('조회 기준 · 네이버 플레이스 누적 방문자·블로그 리뷰 합계 (매일 갱신) · 7일증감은 최근 7일 누적 변동')
       : (isDirect
           ? ('조회 기준 · 최근 30일(' + searchPeriodTxt + ') 네이버 검색광고 API 합계 (10건 단위 · 일평균=÷30) · 대전 독립서점 TOP 10 기준')
-          : ('조회 기준 · 순위·등락은 ' + rankPeriodTxt + ' 네이버 플레이스 실제 노출(광고 제외) · 매일 10:00 갱신'));
+          : ('조회 기준 · 순위·등락은 ' + rankPeriodTxt + ' 네이버 플레이스 실제 노출(광고 제외) · 매일 갱신'));
     const legendHtml = '<div style="padding:10px 14px;border-top:1px solid var(--border);background:var(--navy-soft);font-size:11.5px;color:var(--text);line-height:1.5;"><strong style="color:var(--navy);margin-right:6px;">조회 기준</strong>' + legendTxt.replace(/^조회 기준 · /, '') + '</div>';
 
     const tickerLabelTxt = (isDirect || isReviews)
@@ -4857,7 +4925,7 @@
             (s.summary ? '<div class="d-row"><span class="d-k">핵심 특징</span><span class="d-v">' + s.summary + '</span></div>' : '') +
             (rAssist ? '<div class="d-row"><span class="d-k">리뷰 시스템</span><span class="d-v">' + rAssist.sys + '</span></div>' : '') +
             (rAssist ? '<div class="d-row"><span class="d-k">어드바이스</span><span class="d-v"><strong>' + rAssist.tip + '</strong></span></div>' : '') +
-            '<div class="d-row"><span class="d-k">기준 안내</span><span class="d-v" style="color:var(--text-muted);font-size:12.5px;">매장 메뉴는 운영 판단을 돕는 분석 기초 도구이며, 모든 데이터는 매일 오전 10:00 기준으로 업데이트됩니다.</span></div>' +
+            '<div class="d-row"><span class="d-k">기준 안내</span><span class="d-v" style="color:var(--text-muted);font-size:12.5px;">매장 메뉴는 운영 판단을 돕는 분석 기초 도구이며, 모든 데이터는 매일 자동으로 업데이트됩니다.</span></div>' +
           '</div>' +
           '<div class="detail-actions" id="store-detail-actions"></div>' +
         '</div>';
@@ -4909,7 +4977,7 @@
             '<div class="d-row"><span class="d-k">대전서점</span><span class="d-v">2,040건 (모바일 85.8%, PC 290 / MO 1,750)</span></div>' +
             '<div class="d-row"><span class="d-k">대전독립서점</span><span class="d-v">860건 (핵심 유입 타겟 키워드 · PC 160 / MO 700, 상위 5위 노출)</span></div>' +
             '<div class="d-row"><span class="d-k">오케이슬로울리</span><span class="d-v">450건 (상호 직접 검색량 안정세 · PC 90 / MO 360)</span></div>' +
-            '<div class="d-row"><span class="d-k">집계 기준</span><span class="d-v" style="color:var(--text-muted);font-size:12.5px;">네이버 검색광고 API의 최근 30일 롤링 합계(10건 단위 반올림)를 매일 오전 10시에 자동 갱신해요.</span></div>' +
+            '<div class="d-row"><span class="d-k">집계 기준</span><span class="d-v" style="color:var(--text-muted);font-size:12.5px;">네이버 검색광고 API의 최근 30일 롤링 합계(10건 단위 반올림)를 매일 자동 갱신해요.</span></div>' +
           '</div>' +
         '</div>';
       }
@@ -5000,7 +5068,7 @@
           '</div>' +
           '<div class="detail-specs" style="margin-top:8px;">' +
             '<div class="d-row"><span class="d-k">개찰 상태</span><span class="d-v">' + (hasDetailWinner && n.resultStatus ? '<span class="status-shaded">' + n.resultStatus + '</span>' : (n.resultStatus || '마감 · 공개 개찰/선정 결과 확인 중')) + '</span></div>' +
-            '<div class="d-row"><span class="d-k">계약상대자</span><span class="d-v">' + (hasDetailWinner ? '<span class="winner-text">' + n.resultWinner + '</span>' : (n.resultWinner || '10:00 · 15:00 정기 점검 시 자동 확인')) + '</span></div>' +
+            '<div class="d-row"><span class="d-k">계약상대자</span><span class="d-v">' + (hasDetailWinner ? '<span class="winner-text">' + n.resultWinner + '</span>' : (n.resultWinner || '정기 점검 시 자동 확인')) + '</span></div>' +
             (n.resultPrice ? '<div class="d-row"><span class="d-k">계약 금액</span><span class="d-v num">' + n.resultPrice + '</span></div>' : '') +
             '<div class="d-row"><span class="d-k">참여 · 비고</span><span class="d-v">' + (n.resultNote || '도서정가제 동일 금액 조건으로 추첨·선정 결과가 올라오면 자동 반영됩니다.') + '</span></div>' +
           '</div>' +
@@ -5216,8 +5284,7 @@
     const newMentionCnt = mentions.filter(m => m.isNew).length;
     const hasAnyNew = (newSupportCnt + newDeliveryCnt + newMentionCnt) > 0;
 
-    const kstHour = kstNow.getUTCHours();
-    const basisLabel = kstHour >= 15 ? '업데이트 당일 10:00·15:00 기준' : '업데이트 당일 10:00 기준 (15:00 추가)';
+    const basisLabel = '업데이트 09:00';
     const topCounts = document.getElementById('top-summary-counts');
     const topUpdated = document.getElementById('top-summary-updated');
     const newCntHtml = '<span style="' + (hasAnyNew ? 'color:var(--navy);font-weight:600;' : '') + '">신규(+공고:' + newSupportCnt + '건, 입찰:' + newDeliveryCnt + '건, 언급:' + newMentionCnt + '건)</span>';
