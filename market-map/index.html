@@ -82,6 +82,14 @@
   .mapnotice.ok { color: #0B6B47; }
   .mapnotice.ok button { background: #FFFFFF; color: var(--key); border: 1px solid var(--line); }
   @media (min-width: 900px) { .mapnotice { left: auto; right: 16px; transform: none; top: 16px; max-width: 380px; } }
+  .legend { position: fixed; z-index: 570; left: 50%; transform: translateX(-50%); bottom: calc(var(--sheet-h) + 8px); display: flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.72); box-shadow: var(--shadow-sm); font-size: 10.5px; font-weight: 700; color: #2A2F35; white-space: nowrap; letter-spacing: -0.02em; pointer-events: none; transition: bottom 0.25s, opacity 0.2s; }
+  body.sheet-open .legend { opacity: 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 3px; }
+  .legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+  .legend span.off { opacity: 0.32; }
+  .bmark.clster { box-shadow: 0 3px 10px rgba(9, 14, 24, 0.42), 0 0 0 0.5px rgba(9, 14, 24, 0.3); }
+  .bmark.cl-hidden { display: none; }
+  @media (min-width: 900px) { .legend { left: 436px; transform: none; bottom: 16px; } body.sheet-open .legend { opacity: 1; } }
 
   /* ---------- badge markers ---------- */
   .bm-wrap, .cm-wrap, .vm-wrap { background: transparent; border: 0; }
@@ -213,6 +221,13 @@
   #radius::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--key2); }
   #radius::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; border: 1px solid rgba(15, 23, 42, 0.12); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3); }
 
+  .addrline { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #1B1F24; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
+  .addrline svg { flex: none; color: var(--key); }
+  .addrline span { overflow: hidden; text-overflow: ellipsis; }
+  .rinline { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .rinline input { width: 52px; height: 30px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line); background: #FFFFFF; font-size: 13px; font-weight: 800; text-align: right; color: var(--text); outline: none; -webkit-user-select: text; user-select: text; }
+  .rinline input:focus { border-color: var(--key2); box-shadow: 0 0 0 2px rgba(29, 111, 232, 0.16); }
+  .rapply { height: 30px; padding: 0 9px; border-radius: 9px; border: 0; background: var(--key2); color: #FFFFFF; font-size: 11.5px; font-weight: 800; cursor: pointer; }
   .pp-row { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.35; padding: 1px 0 2px; }
   .pp-row small { display: block; font-size: 11px; font-weight: 600; color: var(--quiet); margin-top: 1px; }
   .pp-btns { display: flex; gap: 6px; }
@@ -351,7 +366,7 @@
   .empty button { margin-top: 8px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12.5px; font-weight: 700; color: var(--key); cursor: pointer; }
 
   /* ---------- toast / progress ---------- */
-  .toast { position: fixed; z-index: 900; left: 50%; transform: translateX(-50%); bottom: calc(var(--sheet-h) + 14px); max-width: calc(100% - 28px); width: max-content; padding: 10px 14px; border-radius: 12px; background: rgba(20, 24, 31, 0.88); color: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); transition: opacity 0.2s; }
+  .toast { position: fixed; z-index: 900; left: 50%; transform: translateX(-50%); bottom: calc(var(--sheet-h) + 46px); max-width: calc(100% - 28px); width: max-content; padding: 10px 14px; border-radius: 12px; background: rgba(20, 24, 31, 0.88); color: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); transition: opacity 0.2s; }
   .toast.show { opacity: 1; }
 
   .progress { position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -417,6 +432,14 @@
 <body>
 <div id="mapWrap"><div id="map" aria-label="지도"></div></div>
 
+<!-- ===== 유형 색상 범례 ===== -->
+<div id="legend" class="legend" aria-label="유형 범례">
+  <span data-type="apt"><i style="background:#0B4DB5"></i>아파트</span>
+  <span data-type="officetel"><i style="background:#6E3FD8"></i>오피스텔</span>
+  <span data-type="daga"><i style="background:#B45309"></i>다가구</span>
+  <span data-type="house"><i style="background:#0C7C59"></i>주택</span>
+</div>
+
 <!-- ===== 지도 인증 실패 안내 / OSM 임시 지도 폴백 ===== -->
 <div id="mapNotice" class="mapnotice hidden" role="status">
   <span id="mapNoticeText"></span>
@@ -461,15 +484,19 @@
       </div>
     </div>
 
+    <div class="addrline glass" aria-label="기준점 주소">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg>
+      <span id="centerAddrText">대전 유성구 죽동</span>
+    </div>
+
     <div id="panelRadius" class="panel glass">
       <div class="rbadge" id="radiusBadge"><i></i>반경 200m · 면적 약 125,664㎡</div>
       <div class="p-row">
         <div class="presets" role="group" aria-label="빠른 반경 선택">
           <button type="button" class="preset" data-r="150">150m</button>
-          <button type="button" class="preset" data-r="200">200m</button>
           <button type="button" class="preset" data-r="250">250m</button>
         </div>
-        <input id="radius" type="range" min="100" max="500" step="5" value="200" aria-label="반경 조절 (100m~500m)">
+        <label class="rinline"><span>반경</span><input id="radiusInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="200" aria-label="반경 직접 입력 (100m~500m)"><span>m</span><button type="button" id="radiusApply" class="rapply">적용</button></label>
       </div>
     </div>
 
@@ -535,11 +562,6 @@
       <div class="tcell" data-type="officetel"><span class="tlab"><i class="tdot"></i>오피스텔</span><span class="tval"><b id="sum-officetel">0</b><em>세대</em></span></div>
       <div class="tcell" data-type="daga"><span class="tlab"><i class="tdot"></i>다가구</span><span class="tval"><b id="sum-daga">0</b><em>세대</em></span></div>
       <div class="tcell" data-type="house"><span class="tlab"><i class="tdot"></i>주택</span><span class="tval"><b id="sum-house">0</b><em>세대</em></span></div>
-    </div>
-
-    <div class="poisec" id="poiSec">
-      <div class="poirow" id="poiCatRow"></div>
-      <div class="poiBrands hidden" id="poiBrands"></div>
     </div>
 
     <div class="full-only">
@@ -728,8 +750,11 @@
     { id: 'nobrand',   cat: 'mart', label: '노브랜드/식자재', color: '#D9730D', ink: '#FFFFFF', mark: 'N' },
     { id: 'localmart', cat: 'mart', label: '동네마트·슈퍼', color: '#B45309', ink: '#FFFFFF', mark: 'S' }
   ];
-  /* 죽동 일대 실제 편의점·마트 — 업체명·주소: 소상공인 상가정보 기반 공개 목록(2026-12) / 좌표: 도로명주소 지오코딩
-     approx: 아파트 단지 내 상가라 단지 위치를 기준으로 표시 */
+  /* 생활편의시설(POI) 레이어 — 위치 정확도 문제로 기본 목록(DEMO_POIS)을 비워 지도·하단 토글에서 제외함.
+     확장 시 POI_CATEGORIES / POI_BRANDS 를 그대로 두고 DEMO_POIS 에 실제 좌표 항목을 추가하면 마커·집계가 자동 반영 됩니다. */
+  var DEMO_POIS = [];
+  /* (이전) 죽동 일대 실제 편의점·마트 — 업체명·주소: 소상공인 상가정보 기반 공개 목록(2026-12) / 좌표: 도로명주소 지오코딩
+     approx: 아파트 단지 내 상가라 단지 위치를 기준으로 표시
   var DEMO_POIS = [
     { name: 'CU 대전천년나무점',        cat: 'cvs',  brand: 'cu',        lat: 36.370639, lng: 127.336821, address: '대전 유성구 죽동로 72 (죽동천년나무아파트 상가)', approx: '단지 위치 기준' },
     { name: '이마트24 위드미대전죽동점', cat: 'cvs',  brand: 'emart24',   lat: 36.371022, lng: 127.338111, address: '대전 유성구 죽동로280번길 68' },
@@ -749,7 +774,7 @@
     { name: '자연애마트',                cat: 'mart', brand: 'localmart', lat: 36.369801, lng: 127.336961, address: '대전 유성구 죽동로298번길 49' },
     { name: '예지마트',                  cat: 'mart', brand: 'localmart', lat: 36.368830, lng: 127.337900, address: '대전 유성구 죽동로297번길 22' },
     { name: '푸드21',                    cat: 'mart', brand: 'localmart', lat: 36.371048, lng: 127.337436, address: '대전 유성구 죽동로280번길 52' }
-  ];
+  ]; */
   var POI_BRAND = {};
   POI_BRANDS.forEach(function (b) { POI_BRAND[b.id] = b; });
   var POI_CAT = {};
@@ -778,6 +803,7 @@
     center: { lat: DEMO_CENTER[0], lng: DEMO_CENTER[1] },
     centerName: DEMO_SHORT,
     centerSub: '건축물대장 실데이터 · 대전 유성구 죽동',
+    centerAddr: '',
     bjdong: '',
     dongName: '',
     poly: [],                // [[lat,lng], ...]
@@ -785,6 +811,8 @@
     enabled: { apt: true, officetel: true, daga: true, house: true },
     selectedId: null,
     selectedPoiId: null,
+    selectedClusterId: null,
+    _clusterZoom: null,
     sheetOpen: false,
     dataset: null
   };
@@ -808,7 +836,8 @@
   var qEl = $('q');
   var qClear = $('qClear');
   var suggestEl = $('suggest');
-  var radiusEl = $('radius');
+  var radiusInput = $('radiusInput'), radiusApply = $('radiusApply');
+  var centerAddrEl = $('centerAddrText');
   var panelRadius = $('panelRadius');
   var panelPoly = $('panelPoly');
   var polyInfo = $('polyInfo');
@@ -1188,13 +1217,13 @@
     var note, mtext;
     if (ds.kind === 'ledger') {
       var c = countTypes(ds.buildings);
-      note = '출처: 국토교통부 건축HUB 건축물대장 표제부·총괄표제부(대전 유성구 죽동, 2026-12 조회) + 도로명주소 좌표(Naver Geocoding) · 건물 ' + ds.buildings.length + '개 · ' + fmt(c.hh) + '세대 (아파트 ' + c.apt + '단지·오피스텔 ' + c.officetel + '·다가구 ' + c.daga + '·주택 ' + c.house + ') · 도로명주소 없는 4필지(6세대) 제외 / 생활편의시설: 소상공인 상가정보 공개 목록(2026-12) 기준';
+      note = '출처: 국토교통부 건축HUB 건축물대장 표제부·총괄표제부(대전 유성구 죽동, 2026-12 조회) + 도로명주소 좌표(Naver Geocoding) · 건물 ' + ds.buildings.length + '개 · ' + fmt(c.hh) + '세대 (아파트 ' + c.apt + '단지·오피스텔 ' + c.officetel + '·다가구 ' + c.daga + '·주택 ' + c.house + ') · 도로명주소 없는 4필지(6세대) 제외';
       mtext = '건축물대장 실데이터 — 대전 유성구 죽동 건물 ' + ds.buildings.length + '개 · ' + fmt(c.hh) + '세대';
     } else if (ds.kind === 'upload') {
-      note = '업로드 파일: ' + (ds.fileName || '-') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '') + ' / 생활편의시설: 공공 상가정보 목록(2026-12) 기준';
+      note = '업로드 파일: ' + (ds.fileName || '-') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '');
       mtext = '업로드 파일 — ' + (ds.fileName || '-') + ' · 건물 ' + ds.buildings.length + '개';
     } else {
-      note = '출처: 브이월드 GIS건물통합정보(위치·외곽) + data.go.kr 건축HUB 건축물대장(세대수) · ' + (ds.savedAt ? timeStamp() + ' 불러옴' : '') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '') + ' / 생활편의시설: 공공 상가정보 목록(2026-12) 기준';
+      note = '출처: 브이월드 GIS건물통합정보(위치·외곽) + data.go.kr 건축HUB 건축물대장(세대수) · ' + (ds.savedAt ? timeStamp() + ' 불러옴' : '') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '');
       mtext = '실데이터 — 건축물대장 세대수 · 건물 ' + ds.buildings.length + '개' + (ds.savedAt ? ' · ' + timeStamp() + ' 불러옴' : '');
     }
     srcNote.textContent = note;
@@ -1203,11 +1232,16 @@
   }
 
   /* =========================================================
-     건물 마커 (마커 DOM 재사용 — 지도 이동·줌 때 재생성하지 않음)
+     건물 마커 + 블록 묶음(클러스터)
+     - 마커 DOM 재사용: 지도 이동·줌 때 마커를 재생성하지 않음
+     - 영역 안(enabled) 건물은 화면 픽셀 기준으로 겹치는 배지를 하나로 합산해
+       지도 위 배지 세대수 합계 = 하단 요약 총 세대수 가 항상 일치하게 함
      ========================================================= */
   var markers = [];
   var dotsDisabled = false;
   var lastOverlayClick = 0;
+  var clusters = [];
+  var clusterMarkers = [];
 
   function buildMarkers() {
     markers.forEach(function (x) { x.m.remove(); });
@@ -1236,6 +1270,103 @@
     selectBuilding(b, false);
   }
 
+  /* ---- 클러스터 계산 (화면 픽셀 기준, 줌 레벨에만 의존 → 패닝 중에는 변하지 않음) ---- */
+  function textPx(s) {
+    var w = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i], c = s.charCodeAt(i);
+      if (c >= 0x3131 && c <= 0xD7A3) w += 11.6;
+      else if (ch === ' ') w += 3;
+      else if (ch === '·') w += 4.6;
+      else if (ch === ',') w += 3.6;
+      else w += 6.9;
+    }
+    return w;
+  }
+  function badgeWidth(label) { return 29 + textPx(label); }
+  function domTypeOf(members) {
+    var sums = {};
+    for (var i = 0; i < members.length; i++) { var b = members[i]; sums[b.type] = (sums[b.type] || 0) + (b.households || 0) * 1000 + 1; }
+    var best = TYPE_KEYS[0], bv = -1;
+    TYPE_KEYS.forEach(function (k) { if ((sums[k] || 0) > bv) { bv = sums[k] || 0; best = k; } });
+    return best;
+  }
+  function clusterLabelOf(members) {
+    var t = domTypeOf(members), hh = 0;
+    for (var i = 0; i < members.length; i++) hh += (members[i].households || 0);
+    if (members.length === 1) return TYPES[t].label + ' ' + (hh > 0 ? fmt(hh) : '?');
+    return TYPES[t].label + ' ' + fmt(hh) + ' · ' + members.length + '동';
+  }
+  function buildCluster(members, anchor) {
+    var hh = 0, counts = { apt: 0, officetel: 0, daga: 0, house: 0 }, countsHh = { apt: 0, officetel: 0, daga: 0, house: 0 };
+    for (var i = 0; i < members.length; i++) {
+      var b = members[i];
+      hh += (b.households || 0); counts[b.type] = (counts[b.type] || 0) + 1; countsHh[b.type] = (countsHh[b.type] || 0) + (b.households || 0);
+    }
+    return { id: 'cl_' + anchor.id, type: domTypeOf(members), hh: hh, n: members.length, lat: anchor.lat, lng: anchor.lng, anchor: anchor, members: members, counts: counts, countsHh: countsHh, label: clusterLabelOf(members), marker: null };
+  }
+
+  function updateClusters() {
+    var z = (ENGINE && ENGINE.getZoom) ? ENGINE.getZoom() : 16;
+    state._clusterZoom = z;
+    clusterMarkers.forEach(function (h) { h.remove(); });
+    clusterMarkers = [];
+    clusters = [];
+    var bs = state.dataset ? state.dataset.buildings : [];
+    for (var q = 0; q < bs.length; q++) bs[q]._cluster = null;
+    var inside = lastRes ? lastRes.inside : [];
+    var pts = [];
+    for (var i = 0; i < inside.length; i++) {
+      var b = inside[i];
+      pts.push({ b: b, x: lngToWorldX(b.lng, z), y: latToWorldY(b.lat, z) });
+    }
+    var order = pts.slice().sort(function (a, c) {
+      var d = (c.b.households || 0) - (a.b.households || 0);
+      if (d) return d;
+      return a.b.id < c.b.id ? -1 : (a.b.id > c.b.id ? 1 : 0);
+    });
+    var taken = {};
+    for (var k = 0; k < order.length; k++) {
+      var seed = order[k];
+      if (taken[seed.b.id]) continue;
+      taken[seed.b.id] = true;
+      var members = [seed.b];
+      var grew = true;
+      while (grew) {
+        grew = false;
+        var hw = badgeWidth(clusterLabelOf(members)) / 2 + 2;
+        var hh2 = 11.5 + 2;
+        for (var j = 0; j < order.length; j++) {
+          var o = order[j];
+          if (taken[o.b.id]) continue;
+          if (Math.abs(o.x - seed.x) <= hw && Math.abs(o.y - seed.y) <= hh2) {
+            taken[o.b.id] = true; members.push(o.b); grew = true;
+          }
+        }
+      }
+      clusters.push(buildCluster(members, seed.b));
+    }
+    for (var m = 0; m < clusters.length; m++) {
+      var c = clusters[m];
+      for (var n = 0; n < c.members.length; n++) c.members[n]._cluster = c;
+      if (c.n > 1) {
+        (function (cl) {
+          var t = TYPES[cl.type];
+          var html = '<div class="bmark clster" style="--c:' + t.color + '"><i class="bdot"></i><span class="blabel">' + esc(cl.label) + '</span></div>';
+          var h = ENGINE.addMarker({ lat: cl.lat, lng: cl.lng, html: html, wrapClass: 'bm-wrap', zIndex: 400, onClick: function () { onClusterClick(cl); } });
+          cl.marker = h;
+          clusterMarkers.push(h);
+        })(c);
+      }
+    }
+  }
+
+  function onClusterClick(c) {
+    lastOverlayClick = Date.now();
+    if (state.mode === 'polygon' && !state.polyClosed) { addPolyVertex({ lat: c.lat, lng: c.lng }); return; }
+    selectCluster(c);
+  }
+
   function styleMarkers() {
     for (var i = 0; i < markers.length; i++) {
       var x = markers[i], b = x.b, el = x.el;
@@ -1244,73 +1375,39 @@
       el.style.setProperty('--c', t.color);
       var sel = state.selectedId === b.id;
       var en = !!state.enabled[b.type];
+      var cl = b._cluster;
+      var grouped = !!(cl && cl.n > 1);
       el.classList.toggle('off', !en);
       el.classList.toggle('out', !b._in && !sel);
       el.classList.toggle('farout', dotsDisabled && !b._in && !sel);
       el.classList.toggle('sel', sel);
+      el.classList.toggle('cl-hidden', grouped && !sel);
       if (!b._in || !en) el.classList.remove('hide');
-      x.m.setZ(sel ? 1200 : (b._in ? 200 : -100));
+      x.m.setZ(sel ? 1400 : (b._in ? 200 : -100));
+    }
+    for (var k = 0; k < clusters.length; k++) {
+      var c = clusters[k];
+      if (!c.marker) continue;
+      var cs = state.selectedClusterId === c.id;
+      if (c.marker.el) c.marker.el.classList.toggle('sel', cs);
+      c.marker.setZ(cs ? 1350 : 400);
     }
   }
 
-  /* 겹침 계산은 지도 이동·줌이 끝난 idle 시점에만 수행 */
+  /* 겹침 계산(클러스터링)은 지도 이동·줌이 끝난 idle 시점에만 수행.
+     영역 안 배지는 겹치지 않게 합산되므로 숨기지 않고, 영역 밖 점(dot)만 카드·시트에 가리면 숨김 */
   function declutter() {
     if (!state.dataset) return;
     var blocks = [topEl.getBoundingClientRect(), sheetEl.getBoundingClientRect()];
     var rcEl = document.querySelector('.rctrl');
     if (rcEl && window.getComputedStyle(rcEl).opacity !== '0') blocks.push(rcEl.getBoundingClientRect());
+    var lgEl = document.getElementById('legend');
+    if (lgEl && window.getComputedStyle(lgEl).opacity !== '0') blocks.push(lgEl.getBoundingClientRect());
     var W = window.innerWidth, H = window.innerHeight;
-    var cands = [];
-    var i, x;
-    for (i = 0; i < poiMarkers.length; i++) {
-      x = poiMarkers[i];
-      if (!x.el || !poiEnabled(x.p) || !x.p._in) continue;
-      x.el.classList.remove('hide');
-      cands.push({ el: x.el, kind: 'poi', hh: 1e9, sel: state.selectedPoiId === x.p.id, tail: 8 });
-    }
-    for (i = 0; i < markers.length; i++) {
-      x = markers[i];
-      if (!x.el) continue;
-      if (!x.b._in || !state.enabled[x.b.type]) continue;
-      x.el.classList.remove('hide');
-      cands.push({ el: x.el, kind: 'bld', hh: x.b.households || 0, sel: state.selectedId === x.b.id, tail: 0 });
-    }
-    cands.sort(function (a, b) {
-      if (a.sel !== b.sel) return a.sel ? -1 : 1;
-      if (a.kind !== b.kind) return a.kind === 'poi' ? -1 : 1;
-      return b.hh - a.hh;
-    });
-    var rects = [];
-    for (var k = 0; k < cands.length; k++) {
-      var c = cands[k];
-      var r = c.el.getBoundingClientRect();
-      if (!r.width) continue;
-      var pad = c.kind === 'poi' ? 1 : 4;
-      var x0 = r.left - pad, y0 = r.top - pad, x1 = r.right + pad, y1 = r.bottom + pad + (c.tail || 0);
-      var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
-      var ok;
-      if (c.kind === 'poi') ok = r.left >= 4 && r.right <= W - 4 && r.top >= 4 && (r.bottom + 8) <= H - 4;
-      else ok = cx > 8 && cx < W - 8 && cy > 8 && cy < H - 8;
-      if (ok) {
-        for (var q = 0; q < blocks.length; q++) {
-          var B = blocks[q];
-          if (x1 > B.left && x0 < B.right && y1 > B.top && y0 < B.bottom) { ok = false; break; }
-        }
-      }
-      if (ok) {
-        for (var j = 0; j < rects.length; j++) {
-          var pr = rects[j];
-          if (x0 < pr.x1 && x1 > pr.x0 && y0 < pr.y1 && y1 > pr.y0) { ok = false; break; }
-        }
-      }
-      if (ok) rects.push({ x0: x0, y0: y0, x1: x1, y1: y1 });
-      else c.el.classList.add('hide');
-    }
-    // 영역 밖 건물 점(dot)은 상단 카드·시트에 가리면 숨김
     for (var d = 0; d < markers.length; d++) {
       var xd = markers[d];
       if (!xd.el) continue;
-      if (xd.b._in && state.enabled[xd.b.type]) continue;
+      if (xd.b._in && state.enabled[xd.b.type]) { xd.el.classList.remove('hide'); continue; }
       var rd = xd.el.getBoundingClientRect();
       if (!rd.width) continue;
       var blocked = false;
@@ -1365,6 +1462,7 @@
   }
 
   function buildPoiUI() {
+    if (!poiSec || !poiCatRow) return;
     var html = '<span class="poilbl">생활편의시설</span>';
     POI_CATEGORIES.forEach(function (c) {
       html += '<button type="button" class="poichip" data-cat="' + c.id + '" aria-pressed="true" style="--c:' + c.color + '"><i class="pdot"></i>' + esc(c.label) + '<b id="poiCat-' + c.id + '">0</b></button>';
@@ -1401,6 +1499,7 @@
   }
 
   function togglePoiBrands() {
+    if (!poiBrands) return;
     var show = poiBrands.classList.contains('hidden');
     if (show) {
       if (!state.sheetOpen) setSheet(true);
@@ -1413,6 +1512,7 @@
     setTimeout(declutter, 120);
   }
   function collapsePoiBrands() {
+    if (!poiBrands) return;
     if (!poiBrands.classList.contains('hidden')) {
       poiBrands.classList.add('hidden');
       var m = $('poiMore');
@@ -1421,6 +1521,7 @@
   }
 
   function renderPoi(res) {
+    if (!poiSec || !poiCatRow) return;
     POI_CATEGORIES.forEach(function (c) {
       var el = $('poiCat-' + c.id);
       if (el) el.textContent = fmt(res.poi.cat[c.id] || 0);
@@ -1467,6 +1568,7 @@
   function selectPoi(p) {
     state.selectedPoiId = p.id;
     state.selectedId = null;
+    state.selectedClusterId = null;
     renderPoiDetail(p);
     refreshAll();
   }
@@ -1584,6 +1686,8 @@
       if (tc) tc.classList.toggle('off', !state.enabled[t]);
       var fr = document.querySelector('.frow[data-type="' + t + '"]');
       if (fr) fr.setAttribute('aria-checked', state.enabled[t] ? 'true' : 'false');
+      var lg = document.querySelector('#legend span[data-type="' + t + '"]');
+      if (lg) lg.classList.toggle('off', !state.enabled[t]);
       var fm = $('fmeta-' + t);
       if (fm) fm.textContent = fmt(res.byType[t].n) + '개 · ' + fmt(res.byType[t].sum) + '세대';
     });
@@ -1643,6 +1747,7 @@
     renderSummary(res);
     renderPoi(res);
     scheduleListRender();
+    updateClusters();
     styleMarkers();
     stylePoi();
     declutter();
@@ -1678,10 +1783,32 @@
   function hideDetail() {
     state.selectedId = null;
     state.selectedPoiId = null;
+    state.selectedClusterId = null;
     detailEl.classList.add('hidden');
+  }
+  function selectCluster(c) {
+    state.selectedId = null;
+    state.selectedPoiId = null;
+    state.selectedClusterId = c.id;
+    detailEl.classList.remove('hidden');
+    dNum.classList.remove('hidden');
+    dPoi.classList.add('hidden');
+    var t = TYPES[c.type];
+    var dt = $('dType');
+    dt.textContent = t.label; dt.style.background = t.soft; dt.style.color = t.color;
+    $('dName').textContent = t.label + ' 묶음 · ' + c.n + '동';
+    $('dHh').textContent = fmt(c.hh);
+    $('dHhUnit').textContent = '세대';
+    $('dExtra').textContent = ' · ' + c.n + '동';
+    var comp = TYPE_KEYS.filter(function (k) { return c.counts[k]; }).map(function (k) {
+      return TYPES[k].label + ' ' + c.counts[k] + '동' + (c.countsHh[k] ? ' ' + fmt(c.countsHh[k]) + '세대' : '');
+    }).join(' · ');
+    $('dMeta').textContent = '구성: ' + comp + (c.anchor && c.anchor.address ? ' · ' + c.anchor.address : '');
+    refreshAll();
   }
   function selectBuilding(b, fly) {
     state.selectedPoiId = null;
+    state.selectedClusterId = null;
     state.selectedId = b.id;
     renderDetail(b);
     refreshAll();
@@ -1786,8 +1913,7 @@
   function clampRadius(r) { return Math.max(100, Math.min(500, Math.round(Number(r) || 200))); }
   function applyRadiusUI(r) {
     radiusBadge.innerHTML = '<i></i>반경 ' + r + 'm · 면적 약 ' + fmt(Math.PI * r * r) + '㎡';
-    radiusEl.value = String(r);
-    radiusEl.style.setProperty('--p', ((r - 100) / 400 * 100).toFixed(1) + '%');
+    if (radiusInput && document.activeElement !== radiusInput) radiusInput.value = String(r);
     Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
       btn.classList.toggle('on', Number(btn.getAttribute('data-r')) === r);
     });
@@ -1796,19 +1922,37 @@
     r = clampRadius(r);
     state.radius = r;
     applyRadiusUI(r);
+    if (radiusInput) radiusInput.value = String(r);
     if (ENGINE) ENGINE.setCircleRadius(r);
     if (fit) fitToArea(true);
     refreshAll();
   }
-  /* 슬라이더 조작: 원 크기만 즉시 갱신하고, 집계·마커 재배치는 55ms 뒤 한 번에 */
-  var radiusTimer = null;
-  function setRadiusLive(r) {
-    r = clampRadius(r);
-    state.radius = r;
-    applyRadiusUI(r);
-    if (ENGINE) ENGINE.setCircleRadius(r);
-    if (radiusTimer) return;
-    radiusTimer = setTimeout(function () { radiusTimer = null; refreshAll(); }, 55);
+  /* 드래그 슬라이더 제거 → 숫자 직접 입력(적용 버튼 · Enter · 입력칸 밖 클릭 시 반영) */
+  function applyRadiusInput() {
+    var raw = String(radiusInput.value || '').replace(/[^0-9]/g, '');
+    if (!raw) { radiusInput.value = String(state.radius); return; }
+    var r = clampRadius(Number(raw));
+    radiusInput.value = String(r);
+    if (r === state.radius) return;
+    setRadius(r, true);
+    toast('반경을 ' + r + 'm로 바꿨습니다.');
+  }
+  if (radiusApply) radiusApply.addEventListener('click', applyRadiusInput);
+  if (radiusInput) {
+    radiusInput.addEventListener('input', function () {
+      var v = String(radiusInput.value || '').replace(/[^0-9]/g, '').slice(0, 3);
+      if (v !== radiusInput.value) radiusInput.value = v;
+    });
+    radiusInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); applyRadiusInput(); try { radiusInput.blur(); } catch (err) {} }
+    });
+    radiusInput.addEventListener('blur', function () {
+      var raw = String(radiusInput.value || '').replace(/[^0-9]/g, '');
+      if (!raw) { radiusInput.value = String(state.radius); return; }
+      var r = clampRadius(Number(raw));
+      if (r !== state.radius) applyRadiusInput();
+      else radiusInput.value = String(state.radius);
+    });
   }
 
   function setMode(m) {
@@ -1935,8 +2079,6 @@
   Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
     btn.addEventListener('click', function () { setRadius(Number(btn.getAttribute('data-r')), true); });
   });
-  radiusEl.addEventListener('input', function () { setRadiusLive(Number(radiusEl.value)); });
-  radiusEl.addEventListener('change', function () { if (radiusTimer) { clearTimeout(radiusTimer); radiusTimer = null; } refreshAll(); });
 
   /* =========================================================
      지도 이동 · 맞춤
@@ -2004,11 +2146,77 @@
     ENGINE.setCenterMarker(c.lat, c.lng);
     state.centerName = '화면 중심 기준점';
     state.centerSub = '';
+    state.centerAddr = '';
+    refreshCenterAddr();
     updatePill();
     refreshAll();
     toast('화면 중심을 반경 기준점으로 옮겼습니다.');
   });
 
+  function shortAddr(s) {
+    return String(s || '').replace(/^대한민국\s*/, '').replace(/^대전광역시/, '대전').replace(/\s+/g, ' ').trim();
+  }
+  function stripRegion(s) { return String(s || '').replace(/^.*?유성구\s*/, '').replace(/\s+/g, ' ').trim(); }
+  function addrDisplay(road, jibun) {
+    var r = shortAddr(road), j = shortAddr(jibun);
+    if (r && j) return j + ' / ' + stripRegion(r);
+    return r || j || '';
+  }
+  function updateAddrLine() {
+    if (!centerAddrEl) return;
+    centerAddrEl.textContent = state.centerAddr || '주소를 검색하거나 지도를 움직여 기준점을 정하세요';
+  }
+  var addrSeq = 0;
+  function nearestLedgerAddr(lat, lng) {
+    var ds = state.dataset;
+    if (!ds || ds.kind !== 'ledger') return '';
+    var best = null, bd = 1e9;
+    for (var i = 0; i < ds.buildings.length; i++) {
+      var b = ds.buildings[i];
+      var d = haversine(lat, lng, b.lat, b.lng);
+      if (d < bd) { bd = d; best = b; }
+    }
+    return (best && bd < 150) ? best.address : '';
+  }
+  function naverReverseGeocode(lat, lng) {
+    return new Promise(function (resolve) {
+      if (!(window.naver && naver.maps && naver.maps.Service && naver.maps.Service.reverseGeocode)) return resolve(null);
+      try {
+        naver.maps.Service.reverseGeocode({
+          coords: new naver.maps.LatLng(lat, lng),
+          orders: [naver.maps.Service.OrderType.ROAD_ADDR, naver.maps.Service.OrderType.ADDR].join(',')
+        }, function (status, response) {
+          if (status !== naver.maps.Service.Status.OK) return resolve(null);
+          var results = (response && response.v2 && response.v2.results) || [];
+          var road = '', jibun = '';
+          for (var i = 0; i < results.length; i++) {
+            var r = results[i] || {};
+            var reg = r.region || {};
+            var base = [reg.area1 && reg.area1.name, reg.area2 && reg.area2.name, reg.area3 && reg.area3.name, reg.area4 && reg.area4.name].filter(Boolean).join(' ');
+            var land = r.land || {};
+            var isRoad = r.name === 'roadaddr' || ((land.name || '').indexOf('로') >= 0 || (land.name || '').indexOf('길') >= 0) && r.name !== 'addr';
+            if (isRoad) road = (base + ' ' + (land.name || '') + ' ' + (land.number1 || '')).replace(/\s+/g, ' ').trim();
+            else jibun = (base + ' ' + (land.number1 || '') + (land.number2 ? '-' + land.number2 : '')).replace(/\s+/g, ' ').trim();
+          }
+          resolve({ road: road, jibun: jibun });
+        });
+      } catch (e) { resolve(null); }
+    });
+  }
+  function refreshCenterAddr() {
+    var lat = state.center.lat, lng = state.center.lng;
+    if (!state.centerAddr) {
+      var na = nearestLedgerAddr(lat, lng);
+      state.centerAddr = na ? na + ' 부근' : '';
+    }
+    updateAddrLine();
+    var reqId = ++addrSeq;
+    naverReverseGeocode(lat, lng).then(function (a) {
+      if (reqId !== addrSeq || !a) return;
+      var disp = addrDisplay(a.road, a.jibun);
+      if (disp) { state.centerAddr = disp; updateAddrLine(); }
+    });
+  }
   function updatePill() {
     var ds = state.dataset || { kind: 'ledger' };
     var place = state.centerName || DEMO_SHORT;
@@ -2019,6 +2227,7 @@
     srcPill.className = 'srcpill' + cls;
     pillTextEl.textContent = text;
     srcPill.title = state.centerSub || state.centerName || '';
+    updateAddrLine();
   }
 
   /* =========================================================
@@ -2076,7 +2285,7 @@
             var x = Number(a.x), y = Number(a.y);
             if (!isFinite(x) || !isFinite(y) || (!x && !y)) continue;
             var road = a.roadAddress || '', jib = a.jibunAddress || '';
-            out.push({ name: road || jib || q, sub: (road && jib) ? jib : '', lat: y, lng: x });
+            out.push({ name: road || jib || q, sub: (road && jib) ? jib : '', road: road, jibun: jib, lat: y, lng: x });
           }
           resolve(out);
         });
@@ -2126,6 +2335,7 @@
         return {
           name: x.place_name,
           sub: [x.road_address_name || x.address_name, x.category_name].filter(Boolean).join(' · '),
+          road: x.road_address_name || '', jibun: x.address_name || '',
           lat: Number(x.y), lng: Number(x.x)
         };
       });
@@ -2187,6 +2397,8 @@
     var sub = String(item.sub || '').trim();
     state.centerName = nm || sub.split(',')[0] || '선택한 위치';
     state.centerSub = sub;
+    state.centerAddr = addrDisplay(item.road, item.jibun) || shortAddr(nm || sub.split(',')[0]);
+    refreshCenterAddr();
     updatePill();
     if (state.mode === 'radius' && ENGINE) {
       ENGINE.setCircle(state.center.lat, state.center.lng);
@@ -2724,7 +2936,10 @@
      ========================================================= */
   function startWithEngine(E) {
     ENGINE = E;
-    ENGINE.onIdle(function () { scheduleDeclutter(); });
+    ENGINE.onIdle(function () {
+      if (ENGINE.getZoom() !== state._clusterZoom) refreshAll();
+      else scheduleDeclutter();
+    });
     ENGINE.onClick(function (p) {
       if (Date.now() - lastOverlayClick < 120) return;
       if (state.mode === 'polygon' && !state.polyClosed) addPolyVertex(p);
@@ -2734,13 +2949,16 @@
       ENGINE.setCircle(p.lat, p.lng);
       state.centerName = '지도에서 옮긴 기준점';
       state.centerSub = '';
+      var na = nearestLedgerAddr(p.lat, p.lng);
+      state.centerAddr = na ? na + ' 부근' : '';
       updatePill();
       scheduleRefresh();
     });
     ENGINE.onCenterDragEnd(function () {
       state.centerName = '지도에서 옮긴 기준점';
       state.centerSub = '';
-      updatePill();
+      state.centerAddr = '';
+      refreshCenterAddr();
       refreshAll();
     });
     initApp();
@@ -2769,6 +2987,7 @@
     }
 
     setMode('radius');
+    refreshCenterAddr();
 
     // 첫 레이아웃 측정
     requestAnimationFrame(function () {
@@ -2830,9 +3049,9 @@
     get engine() { return ENGINE; },
     get dataset() { return state.dataset; },
     get result() { return lastRes; },
+    get clusters() { return clusters; },
     setMode: setMode,
     setRadius: setRadius,
-    setRadiusLive: setRadiusLive,
     selectPlace: selectPlace,
     addPolyVertex: addPolyVertex,
     closePolygon: closePolygon,
