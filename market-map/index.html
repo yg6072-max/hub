@@ -2902,19 +2902,6 @@
     return (best && bd < 150) ? best.address : '';
   }
   /* OSM Nominatim 역지오코딩 — Naver reverseGeocode가 403(Reverse Geocoding 미구독)일 때 폴백 */
-  function photonReverse(lat, lng) {
-    return fetch('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lng, { headers: { 'Accept': 'application/json' } }).then(function (r) {
-      if (!r.ok) throw new Error('photon ' + r.status);
-      return r.json();
-    }).then(function (d) {
-      var fs = (d && d.features) || [];
-      for (var i = 0; i < fs.length; i++) {
-        var p = (fs[i] && fs[i].properties) || {};
-        if (p.locality) return { locality: p.locality, district: p.district || '', city: p.city || '' };
-      }
-      return null;
-    }).catch(function () { return null; });
-  }
   function nominatimReverse(lat, lng) {
     var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=ko&lat=' + lat + '&lon=' + lng;
     return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
@@ -2930,29 +2917,8 @@
       var full = [city, gu, legal || a.suburb || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
       if (!full) full = String(d.display_name || '');
       if (!road && !full) return null;
-      if (legal) return { road: road, jibun: '', full: full, source: 'osm' };
-      // 도로 단위 응답에 법정동(quarter)이 없으면 → zoom=14 역지오코딩(법정동 단위)으로 한 번 더 확인
-      var z14 = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=ko&lat=' + lat + '&lon=' + lng;
-      return fetch(z14, { headers: { 'Accept': 'application/json' } }).then(function (r2) {
-        if (!r2.ok) throw new Error('nominatim14 ' + r2.status);
-        return r2.json();
-      }).then(function (d2) {
-        var a2 = (d2 && d2.address) || {};
-        var legal2 = a2.quarter || a2.neighbourhood || a2.village || a2.hamlet || '';
-        if (legal2) {
-          var full2 = [city, gu, legal2].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-          return { road: road, jibun: '', full: full2, source: 'osm' };
-        }
-        // 마지막 보완: Photon locality (OSM place, 한국어 로케일에서 법정동명)
-        return photonReverse(lat, lng).then(function (ph) {
-          var loc = (ph && ph.locality) ? ph.locality : '';
-          if (!loc) return { road: road, jibun: '', full: full, source: 'osm' };
-          var full3 = [city || ph.city || '', gu || '', loc].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-          return { road: road, jibun: '', full: full3, source: 'osm' };
-        });
-      }).catch(function () {
-        return { road: road, jibun: '', full: full, source: 'osm' };
-      });
+      // 도로 단위 응답에 법정동(quarter)이 없으면 동 자동 판별은 보류(추정하지 않음) — 주소 표시에는 full을 그대로 사용
+      return { road: road, jibun: '', full: full, source: 'osm' };
     }).catch(function () { return null; });
   }
   var revCache = {};
@@ -4166,6 +4132,14 @@
     loadLiveDong(bjd.code, { center: { lat: c.lat, lng: c.lng }, name: bjd.dong, full: bjd.full, centerName: state.centerName });
   }
   var dongToastAt = 0;
+  function nearestDatasetDist(bs, lat, lng) {
+    var bd = 1e9;
+    for (var i = 0; i < bs.length; i++) {
+      var d = haversine(lat, lng, bs[i].lat, bs[i].lng);
+      if (d < bd) bd = d;
+    }
+    return bd;
+  }
   function handleDongForCenter(text, fallbackLatLng) {
     var seq = ++dongSeq;
     var bjd = resolveDongFromText(text);
@@ -4175,7 +4149,23 @@
     naverReverseGeocode(c.lat, c.lng).then(function (a) {
       if (seq !== dongSeq) return;
       var b2 = a ? resolveDongFromText((a.full || '') + ' ' + (a.road || '') + ' ' + (a.jibun || '')) : null;
-      if (b2) { onResolvedDong(b2); return; }
+      if (b2) {
+        // 경계 오차 보호: 지금 불러온 동 건물이 새 기준점 250m 안에 있으면 다른 동 판정을 채택하지 않고 현재 데이터로 재계산
+        var curCode = state.dataset && state.dataset.kind === 'live' ? (state.dataset.dongCode || state.bjdong) : (state.bjdong || JUK_CODE);
+        if (b2.code !== curCode && state.dataset && state.dataset.buildings && state.dataset.buildings.length &&
+            nearestDatasetDist(state.dataset.buildings, c.lat, c.lng) < 250) {
+          refreshAll();
+          return;
+        }
+        onResolvedDong(b2);
+        return;
+      }
+      // 법정동을 판별하지 못했어도 지금 불러온 동 건물이 250m 안에 있으면 같은 동으로 보고 조용히 재계산
+      if (state.dataset && state.dataset.buildings && state.dataset.buildings.length &&
+          nearestDatasetDist(state.dataset.buildings, c.lat, c.lng) < 250) {
+        refreshAll();
+        return;
+      }
       // 역지오코딩 실패·빈 응답 → 자동 판별 불가 안내(대표좌표 추정 없이 주소 검색·현 위치로 유도)
       if (Date.now() - dongToastAt > 3500) {
         dongToastAt = Date.now();
