@@ -2931,12 +2931,27 @@
       if (!full) full = String(d.display_name || '');
       if (!road && !full) return null;
       if (legal) return { road: road, jibun: '', full: full, source: 'osm' };
-      // OSM에 법정동 경계(quarter)가 없는 좌표 → Photon locality(OSM place, 법정동)로 보완
-      return photonReverse(lat, lng).then(function (ph) {
-        var loc = (ph && ph.locality) ? ph.locality : '';
-        if (!loc) return { road: road, jibun: '', full: full, source: 'osm' };
-        var full2 = [city || ph.city || '', gu || '', loc].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-        return { road: road, jibun: '', full: full2, source: 'osm' };
+      // 도로 단위 응답에 법정동(quarter)이 없으면 → zoom=14 역지오코딩(법정동 단위)으로 한 번 더 확인
+      var z14 = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=ko&lat=' + lat + '&lon=' + lng;
+      return fetch(z14, { headers: { 'Accept': 'application/json' } }).then(function (r2) {
+        if (!r2.ok) throw new Error('nominatim14 ' + r2.status);
+        return r2.json();
+      }).then(function (d2) {
+        var a2 = (d2 && d2.address) || {};
+        var legal2 = a2.quarter || a2.neighbourhood || a2.village || a2.hamlet || '';
+        if (legal2) {
+          var full2 = [city, gu, legal2].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+          return { road: road, jibun: '', full: full2, source: 'osm' };
+        }
+        // 마지막 보완: Photon locality (OSM place, 한국어 로케일에서 법정동명)
+        return photonReverse(lat, lng).then(function (ph) {
+          var loc = (ph && ph.locality) ? ph.locality : '';
+          if (!loc) return { road: road, jibun: '', full: full, source: 'osm' };
+          var full3 = [city || ph.city || '', gu || '', loc].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+          return { road: road, jibun: '', full: full3, source: 'osm' };
+        });
+      }).catch(function () {
+        return { road: road, jibun: '', full: full, source: 'osm' };
       });
     }).catch(function () { return null; });
   }
