@@ -560,6 +560,7 @@
   .regseg { background: var(--fill); }
   .regseg button { height: 38px; font-size: 13px; }
   .regseg button.active { background: #FFFFFF; color: var(--key); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16); }
+  .regsheet #regGo { flex: 1.45; }
 
   /* 최인접 편의점 체크 슬롯 */
   .convline { margin: 2px 2px 4px; font-size: 10px; font-weight: 600; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; }
@@ -1147,12 +1148,12 @@
         map: null, draggable: true, clickable: true, zIndex: 1500,
         icon: { content: wrap, anchor: new naver.maps.Point(0, 0) }
       });
-      naver.maps.Event.addListener(cmMk, 'drag', function () {
-        var p = cmMk.getPosition();
+      naver.maps.Event.addListener(cmMk, 'drag', function (e) {
+        var p = (e && e.coord) ? e.coord : cmMk.getPosition();
         if (cmDrag) cmDrag({ lat: p.lat(), lng: p.lng() });
       });
-      naver.maps.Event.addListener(cmMk, 'dragend', function () {
-        var p = cmMk.getPosition();
+      naver.maps.Event.addListener(cmMk, 'dragend', function (e) {
+        var p = (e && e.coord) ? e.coord : cmMk.getPosition();
         if (cmDragEnd) cmDragEnd({ lat: p.lat(), lng: p.lng() });
       });
     }
@@ -2564,7 +2565,7 @@
       var dLat = state.radius / 110540;
       var dLng = state.radius / (111320 * Math.cos(state.center.lat * Math.PI / 180));
       /* 반경 원은 정수 줌에서 딱 떨어지지 않아, 화면 폭/가시 높이를 조금 넘기는 것까지 허용해 가장 크게 맞춤 */
-      fitToBox(state.center.lat - dLat, state.center.lat + dLat, state.center.lng - dLng, state.center.lng + dLng, animate, 17, { slackW: 70, slackH: 60 });
+      fitToBox(state.center.lat - dLat, state.center.lat + dLat, state.center.lng - dLng, state.center.lng + dLng, animate, 17, { slackW: 70, slackH: window.innerWidth < 900 ? 80 : 60 });
     } else if (state.poly.length >= 2) {
       var la = state.poly.map(function (p) { return p[0]; });
       var ln = state.poly.map(function (p) { return p[1]; });
@@ -3424,7 +3425,12 @@
       updatePill();
       scheduleRefresh();
     });
-    ENGINE.onCenterDragEnd(function () {
+    ENGINE.onCenterDragEnd(function (p) {
+      if (p && isFinite(p.lat) && isFinite(p.lng)) {
+        state.center = { lat: p.lat, lng: p.lng };
+        ENGINE.setCircle(p.lat, p.lng);
+        ENGINE.setCenterMarker(p.lat, p.lng);
+      }
       state.centerName = '지도에서 옮긴 기준점';
       state.centerSub = '';
       state.centerAddr = '';
