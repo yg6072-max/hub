@@ -595,8 +595,7 @@
     .top { left: 16px; right: auto; width: 404px; padding: 16px 0 0; justify-content: flex-start; }
     .top-inner { max-width: none; }
     .sheet { left: 16px; transform: none; width: 404px; max-width: none; bottom: calc(16px + var(--tab-h, 0px)); border-radius: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.7); }
-    .s-grab { display: none; }
-    .s-head { padding-top: 13px; }
+    .s-head { padding-top: 2px; }
     .detail { left: auto; right: 76px; transform: none; width: 320px; bottom: calc(16px + var(--tab-h, 0px)); }
     .rctrl { right: 16px; bottom: 16px; top: auto; }
     body.sheet-open .rctrl { opacity: 1; pointer-events: auto; }
@@ -2903,6 +2902,19 @@
     return (best && bd < 150) ? best.address : '';
   }
   /* OSM Nominatim 역지오코딩 — Naver reverseGeocode가 403(Reverse Geocoding 미구독)일 때 폴백 */
+  function photonReverse(lat, lng) {
+    return fetch('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lng, { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      if (!r.ok) throw new Error('photon ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var fs = (d && d.features) || [];
+      for (var i = 0; i < fs.length; i++) {
+        var p = (fs[i] && fs[i].properties) || {};
+        if (p.locality) return { locality: p.locality, district: p.district || '', city: p.city || '' };
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
   function nominatimReverse(lat, lng) {
     var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=ko&lat=' + lat + '&lon=' + lng;
     return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
@@ -2913,12 +2925,19 @@
       if (!a) return null;
       var city = a.city || a.province || a.state || '';
       var gu = a.borough || a.county || a.city_district || '';
-      var dong = a.quarter || a.neighbourhood || a.village || a.hamlet || a.suburb || '';
+      var legal = a.quarter || a.neighbourhood || a.village || a.hamlet || '';
       var road = [city, gu, a.road || '', a.house_number || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
-      var full = [city, gu, dong].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+      var full = [city, gu, legal || a.suburb || ''].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
       if (!full) full = String(d.display_name || '');
       if (!road && !full) return null;
-      return { road: road, jibun: '', full: full, source: 'osm' };
+      if (legal) return { road: road, jibun: '', full: full, source: 'osm' };
+      // OSM에 법정동 경계(quarter)가 없는 좌표 → Photon locality(OSM place, 법정동)로 보완
+      return photonReverse(lat, lng).then(function (ph) {
+        var loc = (ph && ph.locality) ? ph.locality : '';
+        if (!loc) return { road: road, jibun: '', full: full, source: 'osm' };
+        var full2 = [city || ph.city || '', gu || '', loc].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+        return { road: road, jibun: '', full: full2, source: 'osm' };
+      });
     }).catch(function () { return null; });
   }
   var revCache = {};
