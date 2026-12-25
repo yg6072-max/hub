@@ -1001,12 +1001,14 @@
 
   function declutter() {
     var blocks = [topEl.getBoundingClientRect(), sheetEl.getBoundingClientRect()];
+    var rcEl = document.querySelector('.rctrl');
+    if (rcEl && window.getComputedStyle(rcEl).opacity !== '0') blocks.push(rcEl.getBoundingClientRect());
     var W = window.innerWidth, H = window.innerHeight;
     var cands = [];
     var i, x;
     for (i = 0; i < poiMarkers.length; i++) {
       x = poiMarkers[i];
-      if (!x.el || !poiEnabled(x.p)) continue;
+      if (!x.el || !poiEnabled(x.p) || !x.p._in) continue;
       x.el.classList.remove('hide');
       cands.push({ el: x.el, kind: 'poi', hh: 1e9, sel: state.selectedPoiId === x.p.id, tail: 9 });
     }
@@ -1030,7 +1032,9 @@
       var pad = 4;
       var x0 = r.left - pad, y0 = r.top - pad, x1 = r.right + pad, y1 = r.bottom + pad + (c.tail || 0);
       var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
-      var ok = cx > 8 && cx < W - 8 && cy > 8 && cy < H - 8;
+      var ok;
+      if (c.kind === 'poi') ok = r.left >= 4 && r.right <= W - 4 && r.top >= 4 && (r.bottom + 8) <= H - 4;
+      else ok = cx > 8 && cx < W - 8 && cy > 8 && cy < H - 8;
       if (ok) {
         for (var q = 0; q < blocks.length; q++) {
           var B = blocks[q];
@@ -1186,7 +1190,7 @@
       var sel = state.selectedPoiId === x.p.id;
       el.classList.toggle('off', !en);
       el.classList.toggle('sel', sel);
-      if (!en) el.classList.remove('hide');
+      if (!en || !x.p._in) el.classList.add('hide');
       x.m.setZIndexOffset(sel ? 1300 : 300);
     }
   }
