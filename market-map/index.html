@@ -75,6 +75,7 @@
     border-radius: 8px 0 0 0;
   }
   .leaflet-control-attribution a { color: #5E6570 !important; }
+  .leaflet-tile-pane { filter: grayscale(0.34) saturate(0.66) brightness(1.045) contrast(0.92); }
   .leaflet-pane { z-index: 1; }
 
   /* ---------- badge markers ---------- */
@@ -722,11 +723,9 @@
     inertia: true
   }).setView(DEMO_CENTER, 16);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
-    maxZoom: 20,
-    detectRetina: true,
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
   }).addTo(map);
 
   var circleLayer = L.circle([state.center.lat, state.center.lng], {
@@ -935,6 +934,21 @@
       }
       if (ok) rects.push({ x0: x0, y0: y0, x1: x1, y1: y1 });
       else cands[k].el.classList.add('hide');
+    }
+    // 영역 밖 점(dot)도 상단 카드·시트에 가리면 숨김
+    for (var d = 0; d < markers.length; d++) {
+      var xd = markers[d];
+      if (!xd.el) continue;
+      if (xd.b._in && state.enabled[xd.b.type]) continue;
+      var rd = xd.el.getBoundingClientRect();
+      if (!rd.width) continue;
+      var blocked = false;
+      for (var bq = 0; bq < blocks.length; bq++) {
+        var BB = blocks[bq];
+        if (rd.right > BB.left && rd.left < BB.right && rd.bottom > BB.top && rd.top < BB.bottom) { blocked = true; break; }
+      }
+      if (rd.left < 0 || rd.right > W || rd.top < 0 || rd.bottom > H) blocked = true;
+      xd.el.classList.toggle('hide', blocked);
     }
   }
 
