@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>geo batch</title>
+<style>body{margin:0;font:12px monospace} pre{white-space:pre-wrap;word-break:break-all;padding:8px}</style></head>
+<body>
+<pre id="out">RUNNING</pre>
+<script>window.navermap_authFailure = function () { document.title = 'AUTH_FAIL'; };</script>
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=fbpzxl5c5k&submodules=geocoder"></script>
+<script src="./_geo_jobs.js?v=1"></script>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  var jobs = window.GEO_JOBS || [];
+  var p = new URLSearchParams(location.search);
+  var from = parseInt(p.get('from') || '0', 10);
+  var to = Math.min(parseInt(p.get('to') || String(from + 60), 10), jobs.length);
+  var results = [];
+  var i = from;
+  if (!window.naver || !naver.maps || !naver.maps.Service) { out.textContent = 'NO_NAVER'; return; }
+  function finish() {
+    out.textContent = 'DONE ' + from + '-' + to + '\n' + JSON.stringify(results);
+    document.title = 'DONE ' + from + '-' + to;
+  }
+  function next() {
+    if (i >= to) { finish(); return; }
+    var j = jobs[i++];
+    (function tryQuery(k) {
+      var q = (k === 0) ? j.q : (j.alt && j.alt[k - 1]);
+      if (!q) { results.push({ id: j.id, q: j.q, err: 'noresult' }); setTimeout(next, 60); return; }
+      naver.maps.Service.geocode({ query: q }, function (status, resp) {
+        var arr = (resp && resp.v2 && resp.v2.addresses) || [];
+        if (status === naver.maps.Service.Status.OK && arr.length) {
+          var a = arr[0];
+          results.push({ id: j.id, q: j.q, x: a.x, y: a.y, road: a.roadAddress || '', jibun: a.jibunAddress || '', via: k });
+          setTimeout(next, 110);
+        } else if (k < (j.alt ? j.alt.length : 0)) {
+          setTimeout(function () { tryQuery(k + 1); }, 110);
+        } else {
+          results.push({ id: j.id, q: j.q, err: String(status), n: arr.length });
+          setTimeout(next, 110);
+        }
+      });
+    })(0);
+  }
+  next();
+})();
+</script>
+</body></html>
