@@ -258,6 +258,8 @@
   .sheet.open .s-chev { transform: rotate(180deg); }
   .s-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 14px calc(12px + env(safe-area-inset-bottom)); }
   .sheet.open .s-body { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .s-body, .mbody { scrollbar-width: none; -ms-overflow-style: none; }
+  .s-body::-webkit-scrollbar, .mbody::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
   .totalrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 3px 2px 8px; }
   .total { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1296,10 +1298,9 @@
       var pin = poiInArea(pp);
       pp._in = pin;
       if (pin) {
-        res.poi.cat[pp.cat] = (res.poi.cat[pp.cat] || 0) + 1;
         res.poi.brand[pp.brand] = (res.poi.brand[pp.brand] || 0) + 1;
         res.poi.total += 1;
-        if (poiEnabled(pp)) res.poi.shown += 1;
+        if (poiEnabled(pp)) { res.poi.cat[pp.cat] = (res.poi.cat[pp.cat] || 0) + 1; res.poi.shown += 1; }
       }
     }
     return res;
@@ -1653,6 +1654,7 @@
       }
     } else {
       polyClose.classList.add('hidden');
+      polyUndo.classList.add('hidden');
       polyAdd.classList.remove('hidden');
       var a = polyAreaM2(state.poly);
       polyInfo.innerHTML = '면적 ' + fmt(a) + '㎡ (' + fmt(a / PY) + '평) · 꼭짓점 ' + n + '개<small>점을 끌어 모양을 수정할 수 있어요</small>';
