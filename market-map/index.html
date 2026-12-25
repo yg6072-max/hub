@@ -11,7 +11,6 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <title>상권조사 맵</title>
 <style>
   :root {
@@ -56,10 +55,8 @@
   button { font-family: inherit; }
   .hidden { display: none !important; }
   .glass {
-    background: var(--glass);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.72);
     box-shadow: var(--shadow);
   }
 
@@ -77,6 +74,13 @@
   .leaflet-control-attribution a { color: #5E6570 !important; }
   .leaflet-tile-pane { filter: grayscale(0.34) saturate(0.66) brightness(1.045) contrast(0.92); }
   .leaflet-pane { z-index: 1; }
+  .bm-wrap, .cm-wrap, .vm-wrap, .pm-wrap { overflow: visible; }
+  .mapnotice { position: fixed; z-index: 585; left: 50%; transform: translateX(-50%); top: calc(var(--top-h, 220px) + 14px); width: calc(100% - 24px); max-width: 430px; display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 13px; border-radius: 14px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.12); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18); font-size: 11.5px; font-weight: 700; color: #7A2E0E; line-height: 1.35; }
+  .mapnotice span { flex: 1; min-width: 0; }
+  .mapnotice button { flex: none; height: 30px; padding: 0 10px; border-radius: 9px; border: 0; background: var(--key2); color: #FFFFFF; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .mapnotice.ok { color: #0B6B47; }
+  .mapnotice.ok button { background: #FFFFFF; color: var(--key); border: 1px solid var(--line); }
+  @media (min-width: 900px) { .mapnotice { left: auto; right: 16px; transform: none; top: 16px; max-width: 380px; } }
 
   /* ---------- badge markers ---------- */
   .bm-wrap, .cm-wrap, .vm-wrap { background: transparent; border: 0; }
@@ -163,7 +167,7 @@
   .apphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; min-height: 26px; }
   .brand { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; text-shadow: 0 1px 6px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.9); white-space: nowrap; }
   .brand .logo { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(140deg, #0B3B8C, #2E7CF6); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
-  .srcpill { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: var(--shadow-sm); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); font-size: 11px; font-weight: 700; color: #22262C; letter-spacing: -0.01em; white-space: nowrap; max-width: 68%; overflow: hidden; }
+  .srcpill { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: var(--shadow-sm); font-size: 11px; font-weight: 700; color: #22262C; letter-spacing: -0.01em; white-space: nowrap; max-width: 68%; overflow: hidden; }
   .srcpill i { width: 7px; height: 7px; border-radius: 50%; background: #D97706; flex: none; }
   .srcpill.real i { background: #0E9F6E; }
   .srcpill.upload i { background: #1D6FE8; }
@@ -242,9 +246,9 @@
     position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
     width: 100%; max-width: var(--col); z-index: 640;
     display: flex; flex-direction: column; overflow: hidden;
-    background: var(--glass-strong);
-    -webkit-backdrop-filter: saturate(180%) blur(22px);
-    backdrop-filter: saturate(180%) blur(22px);
+    background: rgba(255, 255, 255, 0.965);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.7); border-bottom: 0;
     border-radius: 20px 20px 0 0;
     box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
@@ -349,7 +353,7 @@
   .toast { position: fixed; z-index: 900; left: 50%; transform: translateX(-50%); bottom: calc(var(--sheet-h) + 14px); max-width: calc(100% - 28px); width: max-content; padding: 10px 14px; border-radius: 12px; background: rgba(20, 24, 31, 0.88); color: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); transition: opacity 0.2s; }
   .toast.show { opacity: 1; }
 
-  .progress { position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .progress { position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; padding: 20px; }
   .pcard { width: 100%; max-width: 340px; border-radius: 18px; padding: 22px 18px 18px; text-align: center; background: var(--glass-strong); }
   .pspin { width: 30px; height: 30px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid rgba(29, 111, 232, 0.2); border-top-color: var(--key2); animation: spin 0.9s linear infinite; }
   .pcard.err .pspin { display: none; }
@@ -360,7 +364,7 @@
 
   /* ---------- settings modal ---------- */
   .modal { position: fixed; inset: 0; z-index: 800; display: flex; align-items: flex-end; justify-content: center; }
-  .modal .mback { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .modal .mback { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.4); }
   .msheet { position: relative; width: 100%; max-width: var(--col); max-height: 88vh; display: flex; flex-direction: column; background: var(--ground); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25); overflow: hidden; }
   .mhead { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
   .mhead strong { font-size: 15px; font-weight: 800; }
@@ -412,6 +416,12 @@
 <body>
 <div id="map" aria-label="지도"></div>
 
+<!-- ===== 지도 인증 실패 안내 / OSM 임시 지도 폴백 ===== -->
+<div id="mapNotice" class="mapnotice hidden" role="status">
+  <span id="mapNoticeText"></span>
+  <button type="button" id="mapNoticeBtn"></button>
+</div>
+
 <!-- ===== 상단 오버레이 ===== -->
 <div class="top" id="top">
   <div class="top-inner">
@@ -422,7 +432,7 @@
         </span>
         <span>상권조사 맵</span>
       </div>
-      <span id="srcPill" class="srcpill"><i></i><span id="pillText">데모 샘플 · 대전 유성구 죽동</span></span>
+      <span id="srcPill" class="srcpill real"><i></i><span id="pillText">건축물대장 실데이터 · 대전 유성구 죽동</span></span>
     </div>
 
     <form id="searchForm" class="searchrow" autocomplete="off">
@@ -636,8 +646,8 @@
 
       <div class="mcard">
         <div class="mtitle">3. 되돌리기</div>
-        <p class="mdesc">불러온 실데이터·업로드 파일을 지우고 죽동 일대 데모 샘플로 돌아갑니다.</p>
-        <button type="button" id="btnDemo" class="btn wide">데모 샘플 데이터로 되돌리기</button>
+        <p class="mdesc">불러온 실데이터·업로드 파일을 지우고, 대전 유성구 죽동 건축물대장 기본 데이터(451개 건물)로 돌아갑니다.</p>
+        <button type="button" id="btnDemo" class="btn wide">기본 건축물대장 데이터로 되돌리기</button>
       </div>
     </div>
   </div>
@@ -645,7 +655,6 @@
 
 <div id="toast" class="toast hidden" role="status"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
   'use strict';
@@ -718,7 +727,7 @@
     { id: 'nobrand',   cat: 'mart', label: '노브랜드/식자재', color: '#D9730D', ink: '#FFFFFF', mark: 'N' },
     { id: 'localmart', cat: 'mart', label: '동네마트·슈퍼', color: '#B45309', ink: '#FFFFFF', mark: 'S' }
   ];
-  /* 죽동 일대 실제 편의점·마트 — 업체명·주소: 소상공인 상가정보 기반 공개 목록(2026-12) / 좌표: 도로명주소 지오코딩(OSM)
+  /* 죽동 일대 실제 편의점·마트 — 업체명·주소: 소상공인 상가정보 기반 공개 목록(2026-12) / 좌표: 도로명주소 지오코딩
      approx: 아파트 단지 내 상가라 단지 위치를 기준으로 표시 */
   var DEMO_POIS = [
     { name: 'CU 대전천년나무점',        cat: 'cvs',  brand: 'cu',        lat: 36.370639, lng: 127.336821, address: '대전 유성구 죽동로 72 (죽동천년나무아파트 상가)', approx: '단지 위치 기준' },
@@ -750,7 +759,9 @@
   var DEMO_CENTER = [36.3715, 127.3368];
   var DEMO_LABEL = '대전 유성구 죽동 일대';
   var DEMO_SHORT = '대전 유성구 죽동';
-  var DEMO_BUILDINGS = [{"name":"샘플아파트 1단지","type":"apt","households":842,"lat":36.372274,"lng":127.337473,"dongs":12},{"name":"샘플아파트 2단지","type":"apt","households":512,"lat":36.3701,"lng":127.335583,"dongs":8},{"name":"샘플아파트 3단지","type":"apt","households":286,"lat":36.370124,"lng":127.338836,"dongs":5},{"name":"샘플아파트 4단지","type":"apt","households":604,"lat":36.373479,"lng":127.332544,"dongs":9},{"name":"샘플 오피스텔 A","type":"officetel","households":58,"lat":36.371721,"lng":127.337556},{"name":"샘플 오피스텔 B","type":"officetel","households":92,"lat":36.371094,"lng":127.335415},{"name":"샘플 오피스텔 C","type":"officetel","households":74,"lat":36.373401,"lng":127.33766},{"name":"샘플 오피스텔 D","type":"officetel","households":36,"lat":36.370196,"lng":127.337555},{"name":"샘플 오피스텔 E","type":"officetel","households":120,"lat":36.369529,"lng":127.334352},{"name":"샘플 오피스텔 F","type":"officetel","households":44,"lat":36.372194,"lng":127.335773},{"name":"샘플 다가구 01","type":"daga","households":9,"lat":36.371446,"lng":127.337887},{"name":"샘플 다가구 02","type":"daga","households":14,"lat":36.371828,"lng":127.335742},{"name":"샘플 다가구 03","type":"daga","households":18,"lat":36.370553,"lng":127.336209},{"name":"샘플 다가구 04","type":"daga","households":7,"lat":36.372049,"lng":127.338226},{"name":"샘플 다가구 05","type":"daga","households":12,"lat":36.373004,"lng":127.335912},{"name":"샘플 다가구 06","type":"daga","households":22,"lat":36.370881,"lng":127.338866},{"name":"샘플 다가구 07","type":"daga","households":16,"lat":36.37092,"lng":127.334842},{"name":"샘플 다가구 08","type":"daga","households":10,"lat":36.373079,"lng":127.337359},{"name":"샘플 다가구 09","type":"daga","households":8,"lat":36.369533,"lng":127.337009},{"name":"샘플 다가구 10","type":"daga","households":11,"lat":36.372838,"lng":127.334464},{"name":"샘플 다가구 11","type":"daga","households":20,"lat":36.371899,"lng":127.339814},{"name":"샘플 다가구 12","type":"daga","households":6,"lat":36.369839,"lng":127.334727},{"name":"샘플 다가구 13","type":"daga","households":15,"lat":36.369519,"lng":127.33916},{"name":"샘플 다가구 14","type":"daga","households":9,"lat":36.373937,"lng":127.339291},{"name":"샘플 다가구 15","type":"daga","households":13,"lat":36.371014,"lng":127.332893},{"name":"샘플 다가구 16","type":"daga","households":24,"lat":36.370118,"lng":127.340896},{"name":"샘플 다가구 17","type":"daga","households":8,"lat":36.367895,"lng":127.334941},{"name":"샘플 다가구 18","type":"daga","households":16,"lat":36.375097,"lng":127.338561},{"name":"샘플 다가구 19","type":"daga","households":12,"lat":36.375349,"lng":127.334392},{"name":"샘플 다가구 20","type":"daga","households":11,"lat":36.370308,"lng":127.337103},{"name":"샘플 주택 01","type":"house","households":1,"lat":36.371383,"lng":127.336294},{"name":"샘플 주택 02","type":"house","households":2,"lat":36.372409,"lng":127.337108},{"name":"샘플 주택 03","type":"house","households":3,"lat":36.370755,"lng":127.336414},{"name":"샘플 주택 04","type":"house","households":1,"lat":36.372433,"lng":127.336192},{"name":"샘플 주택 05","type":"house","households":2,"lat":36.37101,"lng":127.338026},{"name":"샘플 주택 06","type":"house","households":4,"lat":36.371725,"lng":127.334844},{"name":"샘플 주택 07","type":"house","households":1,"lat":36.372923,"lng":127.337978},{"name":"샘플 주택 08","type":"house","households":2,"lat":36.372514,"lng":127.334826},{"name":"샘플 주택 09","type":"house","households":3,"lat":36.370594,"lng":127.338883},{"name":"샘플 주택 10","type":"house","households":1,"lat":36.373574,"lng":127.336446},{"name":"샘플 주택 11","type":"house","households":2,"lat":36.369472,"lng":127.335959},{"name":"샘플 주택 12","type":"house","households":4,"lat":36.372828,"lng":127.339148},{"name":"샘플 주택 13","type":"house","households":1,"lat":36.373376,"lng":127.334891},{"name":"샘플 주택 14","type":"house","households":2,"lat":36.369186,"lng":127.336786},{"name":"샘플 주택 15","type":"house","households":1,"lat":36.371489,"lng":127.340355},{"name":"샘플 주택 16","type":"house","households":3,"lat":36.371489,"lng":127.333008},{"name":"샘플 주택 17","type":"house","households":2,"lat":36.368799,"lng":127.338456},{"name":"샘플 주택 18","type":"house","households":1,"lat":36.374363,"lng":127.338712},{"name":"샘플 주택 19","type":"house","households":3,"lat":36.368475,"lng":127.334712},{"name":"샘플 주택 20","type":"house","households":2,"lat":36.373335,"lng":127.332862},{"name":"샘플 주택 21","type":"house","households":1,"lat":36.372775,"lng":127.341212},{"name":"샘플 주택 22","type":"house","households":2,"lat":36.36806,"lng":127.339445},{"name":"샘플 주택 23","type":"house","households":1,"lat":36.370667,"lng":127.331698},{"name":"샘플 주택 24","type":"house","households":1,"lat":36.372614,"lng":127.3373},{"name":"샘플 주택 25","type":"house","households":2,"lat":36.36987,"lng":127.337071},{"name":"샘플 주택 26","type":"house","households":1,"lat":36.373748,"lng":127.336991},{"name":"샘플 주택 27","type":"house","households":2,"lat":36.374287,"lng":127.336454},{"name":"샘플 주택 28","type":"house","households":1,"lat":36.369599,"lng":127.332781}];
+  /* 국토교통부 건축HUB 건축물대장(표제부·총괄표제부) 실데이터 — 대전 유성구 죽동(법정동 3020012100), 2026-12 조회
+     좌표: 국토교통부 도로명주소/지번 → Naver Geocoding. 도로명주소가 없어 좌표를 확인할 수 없는 4필지(6세대)는 제외. */
+  var LEDGER_BUILDINGS = [{"name":"죽동 대원칸타빌","type":"apt","households":1132,"lat":36.370023,"lng":127.333168,"dongs":12,"address":"대전 유성구 죽동로 39","source":"ledger"},{"name":"죽동금성백조예미지","type":"apt","households":998,"lat":36.368301,"lng":127.336226,"dongs":14,"address":"대전 유성구 죽동로 321","source":"ledger"},{"name":"죽동천년나무","type":"apt","households":492,"lat":36.372002,"lng":127.335866,"dongs":7,"address":"대전 유성구 죽동로 72","source":"ledger"},{"name":"죽동푸르지오","type":"apt","households":638,"lat":36.373514,"lng":127.339621,"dongs":8,"address":"대전 유성구 죽동로 251","source":"ledger"},{"name":"죽동 24-4","type":"house","households":1,"lat":36.376939,"lng":127.34026,"address":"대전 유성구 죽동 24-4","source":"ledger"},{"name":"죽동 147-3","type":"house","households":1,"lat":36.371128,"lng":127.334848,"address":"대전 유성구 죽동 147-3","source":"ledger"},{"name":"죽동 158-1","type":"house","households":1,"lat":36.370618,"lng":127.332513,"address":"대전 유성구 죽동 158-1","source":"ledger"},{"name":"은구비로136번길 232-21","type":"house","households":1,"lat":36.371887,"lng":127.330336,"address":"대전 유성구 은구비로136번길 232-21","source":"ledger"},{"name":"은구비로136번길 232-23","type":"house","households":1,"lat":36.371983,"lng":127.33022,"address":"대전 유성구 은구비로136번길 232-23","source":"ledger"},{"name":"은구비로136번길 232-28","type":"house","households":1,"lat":36.37233,"lng":127.330121,"address":"대전 유성구 은구비로136번길 232-28","source":"ledger"},{"name":"은구비로136번길 204","type":"house","households":1,"lat":36.373427,"lng":127.330509,"address":"대전 유성구 은구비로136번길 204","source":"ledger"},{"name":"은구비로136번길 215","type":"house","households":1,"lat":36.373352,"lng":127.331286,"address":"대전 유성구 은구비로136번길 215","source":"ledger"},{"name":"은구비로136번길 207","type":"house","households":1,"lat":36.373582,"lng":127.331503,"address":"대전 유성구 은구비로136번길 207","source":"ledger"},{"name":"은구비로136번길 167-32","type":"house","households":1,"lat":36.37495,"lng":127.331433,"address":"대전 유성구 은구비로136번길 167-32","source":"ledger"},{"name":"은구비로136번길 176","type":"daga","households":2,"lat":36.374593,"lng":127.329961,"address":"대전 유성구 은구비로136번길 176","source":"ledger"},{"name":"은구비로136번길 125-17","type":"house","households":1,"lat":36.376982,"lng":127.331301,"address":"대전 유성구 은구비로136번길 125-17","source":"ledger"},{"name":"은구비로136번길 81","type":"daga","households":5,"lat":36.37823,"lng":127.330551,"address":"대전 유성구 은구비로136번길 81","source":"ledger"},{"name":"은구비로138번길 32","type":"house","households":1,"lat":36.381594,"lng":127.328517,"address":"대전 유성구 은구비로138번길 32","source":"ledger"},{"name":"은구비로136번안길 27-1","type":"house","households":2,"lat":36.381078,"lng":127.328657,"address":"대전 유성구 은구비로136번안길 27-1","source":"ledger"},{"name":"은구비로136번안길 41-1","type":"house","households":1,"lat":36.381254,"lng":127.329415,"address":"대전 유성구 은구비로136번안길 41-1","source":"ledger"},{"name":"죽동 322-2","type":"house","households":1,"lat":36.381033,"lng":127.329395,"address":"대전 유성구 죽동 322-2","source":"ledger"},{"name":"죽동 323","type":"house","households":1,"lat":36.3808,"lng":127.329587,"address":"대전 유성구 죽동 323","source":"ledger"},{"name":"은구비로136번안길 34","type":"house","households":1,"lat":36.380635,"lng":127.329508,"address":"대전 유성구 은구비로136번안길 34","source":"ledger"},{"name":"은구비로136번안길 20-9","type":"house","households":1,"lat":36.380615,"lng":127.329258,"address":"대전 유성구 은구비로136번안길 20-9","source":"ledger"},{"name":"은구비로136번안길 20-15","type":"house","households":1,"lat":36.380313,"lng":127.329219,"address":"대전 유성구 은구비로136번안길 20-15","source":"ledger"},{"name":"은구비로136번안길 20-13","type":"house","households":1,"lat":36.380425,"lng":127.32933,"address":"대전 유성구 은구비로136번안길 20-13","source":"ledger"},{"name":"은구비로136번안길 20-23","type":"house","households":1,"lat":36.380096,"lng":127.329377,"address":"대전 유성구 은구비로136번안길 20-23","source":"ledger"},{"name":"은구비로136번안길 26","type":"daga","households":2,"lat":36.380635,"lng":127.329086,"address":"대전 유성구 은구비로136번안길 26","source":"ledger"},{"name":"은구비로136번안길 22","type":"house","households":1,"lat":36.380437,"lng":127.329033,"address":"대전 유성구 은구비로136번안길 22","source":"ledger"},{"name":"죽동 제로에너지 타운하우스","type":"house","households":7,"lat":36.38342,"lng":127.323939,"address":"대전 유성구 은구비로156번길 76","source":"ledger","dongs":2},{"name":"제로에너지주택","type":"house","households":1,"lat":36.383448,"lng":127.32413,"address":"대전 유성구 은구비로156번길 74","source":"ledger"},{"name":"제로에너지주택","type":"house","households":1,"lat":36.383472,"lng":127.324298,"address":"대전 유성구 은구비로156번길 72","source":"ledger"},{"name":"제로에너지주택","type":"house","households":1,"lat":36.383481,"lng":127.324486,"address":"대전 유성구 은구비로156번길 70","source":"ledger"},{"name":"제로에너지주택","type":"house","households":1,"lat":36.38349,"lng":127.324652,"address":"대전 유성구 은구비로156번길 68","source":"ledger"},{"name":"제로에너지주택","type":"house","households":1,"lat":36.383484,"lng":127.324841,"address":"대전 유성구 은구비로156번길 66","source":"ledger"},{"name":"은구비로156번길 62","type":"house","households":1,"lat":36.383538,"lng":127.324989,"address":"대전 유성구 은구비로156번길 62","source":"ledger"},{"name":"은구비로156번길 60","type":"house","households":1,"lat":36.383425,"lng":127.325141,"address":"대전 유성구 은구비로156번길 60","source":"ledger"},{"name":"죽동 363-12","type":"house","households":1,"lat":36.383494,"lng":127.325173,"address":"대전 유성구 죽동 363-12","source":"ledger"},{"name":"은구비로136번안길 12","type":"house","households":1,"lat":36.379959,"lng":127.329075,"address":"대전 유성구 은구비로136번안길 12","source":"ledger"},{"name":"죽동 420-1","type":"house","households":1,"lat":36.380039,"lng":127.329093,"address":"대전 유성구 죽동 420-1","source":"ledger"},{"name":"은구비로136번안길 20-12","type":"house","households":1,"lat":36.379973,"lng":127.329247,"address":"대전 유성구 은구비로136번안길 20-12","source":"ledger"},{"name":"은구비로136번길 29-19","type":"house","households":1,"lat":36.379819,"lng":127.329259,"address":"대전 유성구 은구비로136번길 29-19","source":"ledger"},{"name":"은구비로136번길 29-21","type":"house","households":1,"lat":36.379662,"lng":127.329256,"address":"대전 유성구 은구비로136번길 29-21","source":"ledger"},{"name":"은구비로136번길 29-23","type":"house","households":1,"lat":36.379556,"lng":127.329234,"address":"대전 유성구 은구비로136번길 29-23","source":"ledger"},{"name":"은구비로136번안길 20-28","type":"house","households":1,"lat":36.379811,"lng":127.330002,"address":"대전 유성구 은구비로136번안길 20-28","source":"ledger"},{"name":"은구비로136번길 29-10","type":"house","households":1,"lat":36.379387,"lng":127.32899,"address":"대전 유성구 은구비로136번길 29-10","source":"ledger"},{"name":"은구비로136번길 29-12","type":"house","households":1,"lat":36.379361,"lng":127.329146,"address":"대전 유성구 은구비로136번길 29-12","source":"ledger"},{"name":"은구비로136번길 81-15","type":"house","households":1,"lat":36.378744,"lng":127.329672,"address":"대전 유성구 은구비로136번길 81-15","source":"ledger"},{"name":"은구비로136번길 81-11","type":"house","households":1,"lat":36.378684,"lng":127.330052,"address":"대전 유성구 은구비로136번길 81-11","source":"ledger"},{"name":"은구비로 100-81","type":"house","households":1,"lat":36.376689,"lng":127.327457,"address":"대전 유성구 은구비로 100-81","source":"ledger"},{"name":"은구비로156번길 80","type":"house","households":1,"lat":36.383384,"lng":127.323731,"address":"대전 유성구 은구비로156번길 80","source":"ledger"},{"name":"밀리에스 죽동","type":"house","households":1,"lat":36.383638,"lng":127.325674,"address":"대전 유성구 은구비로156번길 46","source":"ledger"},{"name":"은구비로136번안길 24","type":"house","households":1,"lat":36.380431,"lng":127.328971,"address":"대전 유성구 은구비로136번안길 24","source":"ledger"},{"name":"은구비로156번길 73","type":"house","households":1,"lat":36.38313,"lng":127.324471,"address":"대전 유성구 은구비로156번길 73","source":"ledger"},{"name":"은구비로156번길 69","type":"house","households":1,"lat":36.38318,"lng":127.324687,"address":"대전 유성구 은구비로156번길 69","source":"ledger"},{"name":"은구비로156번길 59","type":"house","households":1,"lat":36.383237,"lng":127.32508,"address":"대전 유성구 은구비로156번길 59","source":"ledger"},{"name":"은구비로156번길 51","type":"house","households":1,"lat":36.383188,"lng":127.325599,"address":"대전 유성구 은구비로156번길 51","source":"ledger"},{"name":"은구비로156번길 43","type":"house","households":1,"lat":36.383044,"lng":127.326065,"address":"대전 유성구 은구비로156번길 43","source":"ledger"},{"name":"은구비로156번길 35","type":"house","households":1,"lat":36.382968,"lng":127.326199,"address":"대전 유성구 은구비로156번길 35","source":"ledger"},{"name":"은구비로156번길 29-4","type":"house","households":1,"lat":36.382851,"lng":127.326185,"address":"대전 유성구 은구비로156번길 29-4","source":"ledger"},{"name":"은구비로156번길 29-10","type":"house","households":1,"lat":36.382922,"lng":127.325987,"address":"대전 유성구 은구비로156번길 29-10","source":"ledger"},{"name":"은구비로156번길 29-16","type":"house","households":1,"lat":36.383054,"lng":127.325562,"address":"대전 유성구 은구비로156번길 29-16","source":"ledger"},{"name":"은구비로156번길 29-20","type":"house","households":1,"lat":36.383078,"lng":127.325356,"address":"대전 유성구 은구비로156번길 29-20","source":"ledger"},{"name":"은구비로156번길 83-13","type":"house","households":1,"lat":36.383094,"lng":127.325103,"address":"대전 유성구 은구비로156번길 83-13","source":"ledger"},{"name":"은구비로156번길 83-9","type":"house","households":1,"lat":36.383078,"lng":127.324921,"address":"대전 유성구 은구비로156번길 83-9","source":"ledger"},{"name":"은구비로156번길 83-7","type":"house","households":1,"lat":36.383037,"lng":127.324714,"address":"대전 유성구 은구비로156번길 83-7","source":"ledger"},{"name":"은구비로156번길 83-3","type":"house","households":1,"lat":36.382981,"lng":127.324532,"address":"대전 유성구 은구비로156번길 83-3","source":"ledger"},{"name":"은구비로156번길 89","type":"house","households":1,"lat":36.382604,"lng":127.32409,"address":"대전 유성구 은구비로156번길 89","source":"ledger"},{"name":"은구비로156번길 85","type":"house","households":1,"lat":36.382692,"lng":127.3243,"address":"대전 유성구 은구비로156번길 85","source":"ledger"},{"name":"은구비로156번길 83","type":"house","households":1,"lat":36.382757,"lng":127.3245,"address":"대전 유성구 은구비로156번길 83","source":"ledger"},{"name":"은구비로156번길 83-4","type":"house","households":1,"lat":36.382798,"lng":127.324641,"address":"대전 유성구 은구비로156번길 83-4","source":"ledger"},{"name":"은구비로156번길 83-8","type":"house","households":1,"lat":36.382858,"lng":127.324864,"address":"대전 유성구 은구비로156번길 83-8","source":"ledger"},{"name":"은구비로156번길 83-12","type":"house","households":1,"lat":36.382894,"lng":127.325073,"address":"대전 유성구 은구비로156번길 83-12","source":"ledger"},{"name":"은구비로156번길 29-19","type":"house","households":1,"lat":36.382888,"lng":127.325358,"address":"대전 유성구 은구비로156번길 29-19","source":"ledger"},{"name":"은구비로156번길 29-13","type":"house","households":1,"lat":36.382863,"lng":127.325544,"address":"대전 유성구 은구비로156번길 29-13","source":"ledger"},{"name":"은구비로156번길 21-10","type":"house","households":1,"lat":36.382771,"lng":127.325734,"address":"대전 유성구 은구비로156번길 21-10","source":"ledger"},{"name":"은구비로156번길 29-7","type":"house","households":1,"lat":36.382708,"lng":127.325947,"address":"대전 유성구 은구비로156번길 29-7","source":"ledger"},{"name":"은구비로156번길 25","type":"house","households":1,"lat":36.382642,"lng":127.326086,"address":"대전 유성구 은구비로156번길 25","source":"ledger"},{"name":"은구비로156번길 21-4","type":"house","households":1,"lat":36.382509,"lng":127.326041,"address":"대전 유성구 은구비로156번길 21-4","source":"ledger"},{"name":"은구비로156번길 21-8","type":"house","households":1,"lat":36.382592,"lng":127.32585,"address":"대전 유성구 은구비로156번길 21-8","source":"ledger"},{"name":"은구비로156번길 21-16","type":"house","households":1,"lat":36.382753,"lng":127.325337,"address":"대전 유성구 은구비로156번길 21-16","source":"ledger"},{"name":"은구비로156번길 99-19","type":"house","households":1,"lat":36.382746,"lng":127.325088,"address":"대전 유성구 은구비로156번길 99-19","source":"ledger"},{"name":"은구비로156번길 99-13","type":"house","households":1,"lat":36.382681,"lng":127.324727,"address":"대전 유성구 은구비로156번길 99-13","source":"ledger"},{"name":"은구비로156번길 99-11","type":"house","households":1,"lat":36.382619,"lng":127.324556,"address":"대전 유성구 은구비로156번길 99-11","source":"ledger"},{"name":"은구비로156번길 99-7","type":"house","households":1,"lat":36.382563,"lng":127.324383,"address":"대전 유성구 은구비로156번길 99-7","source":"ledger"},{"name":"은구비로156번길 99-1","type":"house","households":1,"lat":36.382499,"lng":127.324186,"address":"대전 유성구 은구비로156번길 99-1","source":"ledger"},{"name":"은구비로156번길 107-15","type":"house","households":1,"lat":36.382361,"lng":127.325071,"address":"대전 유성구 은구비로156번길 107-15","source":"ledger"},{"name":"은구비로156번길 107-13","type":"house","households":1,"lat":36.382339,"lng":127.324898,"address":"대전 유성구 은구비로156번길 107-13","source":"ledger"},{"name":"은구비로156번길 107-9","type":"house","households":1,"lat":36.382277,"lng":127.324735,"address":"대전 유성구 은구비로156번길 107-9","source":"ledger"},{"name":"은구비로156번길 107-5","type":"house","households":1,"lat":36.382219,"lng":127.324557,"address":"대전 유성구 은구비로156번길 107-5","source":"ledger"},{"name":"은구비로156번길 107-1","type":"house","households":1,"lat":36.382149,"lng":127.324377,"address":"대전 유성구 은구비로156번길 107-1","source":"ledger"},{"name":"은구비로156번길 101","type":"house","households":1,"lat":36.382262,"lng":127.324338,"address":"대전 유성구 은구비로156번길 101","source":"ledger"},{"name":"은구비로156번길 99-6","type":"house","households":1,"lat":36.382344,"lng":127.32448,"address":"대전 유성구 은구비로156번길 99-6","source":"ledger"},{"name":"은구비로156번길 99-10","type":"house","households":1,"lat":36.382405,"lng":127.324658,"address":"대전 유성구 은구비로156번길 99-10","source":"ledger"},{"name":"은구비로156번길 99-14","type":"house","households":1,"lat":36.382488,"lng":127.32487,"address":"대전 유성구 은구비로156번길 99-14","source":"ledger"},{"name":"은구비로156번길 99-20","type":"house","households":1,"lat":36.38251,"lng":127.325059,"address":"대전 유성구 은구비로156번길 99-20","source":"ledger"},{"name":"은구비로156번길 21-17","type":"house","households":1,"lat":36.382521,"lng":127.325332,"address":"대전 유성구 은구비로156번길 21-17","source":"ledger"},{"name":"은구비로156번길 17","type":"house","households":1,"lat":36.382331,"lng":127.325857,"address":"대전 유성구 은구비로156번길 17","source":"ledger"},{"name":"은구비로156번길 13-10","type":"house","households":1,"lat":36.382291,"lng":127.325563,"address":"대전 유성구 은구비로156번길 13-10","source":"ledger"},{"name":"은구비로156번길 113","type":"house","households":1,"lat":36.381904,"lng":127.324519,"address":"대전 유성구 은구비로156번길 113","source":"ledger"},{"name":"은구비로156번길 107-6","type":"house","households":1,"lat":36.382017,"lng":127.324679,"address":"대전 유성구 은구비로156번길 107-6","source":"ledger"},{"name":"은구비로156번길 107-10","type":"house","households":1,"lat":36.38206,"lng":127.324863,"address":"대전 유성구 은구비로156번길 107-10","source":"ledger"},{"name":"은구비로156번길 107-14","type":"house","households":1,"lat":36.382118,"lng":127.325048,"address":"대전 유성구 은구비로156번길 107-14","source":"ledger"},{"name":"은구비로156번길 13-11","type":"house","households":1,"lat":36.382125,"lng":127.325331,"address":"대전 유성구 은구비로156번길 13-11","source":"ledger"},{"name":"죽동 저에너지 하우스","type":"house","households":1,"lat":36.38207,"lng":127.32552,"address":"대전 유성구 은구비로156번길 13-7","source":"ledger"},{"name":"은구비로156번길 13-3","type":"house","households":1,"lat":36.381998,"lng":127.325668,"address":"대전 유성구 은구비로156번길 13-3","source":"ledger"},{"name":"은구비로156번길 5-2","type":"house","households":1,"lat":36.381863,"lng":127.325605,"address":"대전 유성구 은구비로156번길 5-2","source":"ledger"},{"name":"은구비로156번길 5-6","type":"house","households":1,"lat":36.381934,"lng":127.325427,"address":"대전 유성구 은구비로156번길 5-6","source":"ledger"},{"name":"은구비로156번길 5-10","type":"house","households":1,"lat":36.381992,"lng":127.325283,"address":"대전 유성구 은구비로156번길 5-10","source":"ledger"},{"name":"은구비로156번길 115-13","type":"house","households":1,"lat":36.381999,"lng":127.325074,"address":"대전 유성구 은구비로156번길 115-13","source":"ledger"},{"name":"은구비로156번길 115-9","type":"house","households":1,"lat":36.381952,"lng":127.324902,"address":"대전 유성구 은구비로156번길 115-9","source":"ledger"},{"name":"은구비로156번길 115-7","type":"house","households":1,"lat":36.3819,"lng":127.324738,"address":"대전 유성구 은구비로156번길 115-7","source":"ledger"},{"name":"은구비로 164","type":"house","households":1,"lat":36.381619,"lng":127.324659,"address":"대전 유성구 은구비로 164","source":"ledger"},{"name":"은구비로 162","type":"house","households":1,"lat":36.381757,"lng":127.325046,"address":"대전 유성구 은구비로 162","source":"ledger"},{"name":"은구비로 160","type":"house","households":1,"lat":36.381739,"lng":127.325299,"address":"대전 유성구 은구비로 160","source":"ledger"},{"name":"은구비로 158","type":"house","households":1,"lat":36.381694,"lng":127.325471,"address":"대전 유성구 은구비로 158","source":"ledger"},{"name":"은구비로146번길 34","type":"house","households":1,"lat":36.382151,"lng":127.326133,"address":"대전 유성구 은구비로146번길 34","source":"ledger"},{"name":"은구비로146번길 24","type":"house","households":1,"lat":36.381919,"lng":127.326852,"address":"대전 유성구 은구비로146번길 24","source":"ledger"},{"name":"은구비로146번길 32","type":"house","households":1,"lat":36.382128,"lng":127.326331,"address":"대전 유성구 은구비로146번길 32","source":"ledger"},{"name":"은구비로146번길 30","type":"house","households":1,"lat":36.382067,"lng":127.326474,"address":"대전 유성구 은구비로146번길 30","source":"ledger"},{"name":"은구비로146번길 28","type":"house","households":1,"lat":36.382011,"lng":127.326639,"address":"대전 유성구 은구비로146번길 28","source":"ledger"},{"name":"은구비로146번길 25","type":"house","households":1,"lat":36.381774,"lng":127.326474,"address":"대전 유성구 은구비로146번길 25","source":"ledger"},{"name":"은구비로146번길 35","type":"house","households":1,"lat":36.381841,"lng":127.326348,"address":"대전 유성구 은구비로146번길 35","source":"ledger"},{"name":"은구비로146번길 37","type":"house","households":1,"lat":36.381698,"lng":127.326229,"address":"대전 유성구 은구비로146번길 37","source":"ledger"},{"name":"은구비로146번길 25-8","type":"house","households":1,"lat":36.381624,"lng":127.326385,"address":"대전 유성구 은구비로146번길 25-8","source":"ledger"},{"name":"은구비로146번길 25-12","type":"house","households":1,"lat":36.381398,"lng":127.326243,"address":"대전 유성구 은구비로146번길 25-12","source":"ledger"},{"name":"은구비로146번길 45","type":"house","households":1,"lat":36.381477,"lng":127.326116,"address":"대전 유성구 은구비로146번길 45","source":"ledger"},{"name":"은구비로146번길 46","type":"house","households":1,"lat":36.381595,"lng":127.325829,"address":"대전 유성구 은구비로146번길 46","source":"ledger"},{"name":"은구비로156번길 22-24","type":"house","households":1,"lat":36.381758,"lng":127.327148,"address":"대전 유성구 은구비로156번길 22-24","source":"ledger"},{"name":"은구비로146번길 16","type":"house","households":1,"lat":36.381549,"lng":127.327162,"address":"대전 유성구 은구비로146번길 16","source":"ledger"},{"name":"은구비로146번길 10","type":"house","households":1,"lat":36.38133,"lng":127.327006,"address":"대전 유성구 은구비로146번길 10","source":"ledger"},{"name":"은구비로146번길 5","type":"house","households":1,"lat":36.381247,"lng":127.326636,"address":"대전 유성구 은구비로146번길 5","source":"ledger"},{"name":"은구비로146번길 25-11","type":"house","households":1,"lat":36.381309,"lng":127.326477,"address":"대전 유성구 은구비로146번길 25-11","source":"ledger"},{"name":"은구비로138번길 75","type":"house","households":1,"lat":36.382056,"lng":127.327766,"address":"대전 유성구 은구비로138번길 75","source":"ledger"},{"name":"은구비로138번길 35-10","type":"house","households":1,"lat":36.382053,"lng":127.327902,"address":"대전 유성구 은구비로138번길 35-10","source":"ledger"},{"name":"은구비로138번길 63","type":"house","households":1,"lat":36.382056,"lng":127.328041,"address":"대전 유성구 은구비로138번길 63","source":"ledger"},{"name":"죽동 609-4 단독주택","type":"house","households":1,"lat":36.382066,"lng":127.328198,"address":"대전 유성구 은구비로138번길 61","source":"ledger"},{"name":"죽동 609-5 단독주택 (이순호)","type":"house","households":1,"lat":36.382069,"lng":127.328348,"address":"대전 유성구 은구비로138번길 57","source":"ledger"},{"name":"은구비로138번길 55","type":"house","households":1,"lat":36.382064,"lng":127.328496,"address":"대전 유성구 은구비로138번길 55","source":"ledger"},{"name":"은구비로138번길 53","type":"house","households":1,"lat":36.382041,"lng":127.328627,"address":"대전 유성구 은구비로138번길 53","source":"ledger"},{"name":"은구비로138번길 41","type":"house","households":1,"lat":36.381895,"lng":127.328662,"address":"대전 유성구 은구비로138번길 41","source":"ledger"},{"name":"은구비로138번길 35-2","type":"house","households":1,"lat":36.381894,"lng":127.328355,"address":"대전 유성구 은구비로138번길 35-2","source":"ledger"},{"name":"은구비로138번길 35-8","type":"house","households":1,"lat":36.381907,"lng":127.328049,"address":"대전 유성구 은구비로138번길 35-8","source":"ledger"},{"name":"은구비로138번길 5-20","type":"house","households":1,"lat":36.381545,"lng":127.327989,"address":"대전 유성구 은구비로138번길 5-20","source":"ledger"},{"name":"은구비로138번길 5-16","type":"house","households":1,"lat":36.381395,"lng":127.327974,"address":"대전 유성구 은구비로138번길 5-16","source":"ledger"},{"name":"은구비로138번길 5-12","type":"house","households":1,"lat":36.381257,"lng":127.32795,"address":"대전 유성구 은구비로138번길 5-12","source":"ledger"},{"name":"은구비로138번길 5-10","type":"house","households":1,"lat":36.381108,"lng":127.327923,"address":"대전 유성구 은구비로138번길 5-10","source":"ledger"},{"name":"은구비로138번길 5-6","type":"house","households":1,"lat":36.380962,"lng":127.327877,"address":"대전 유성구 은구비로138번길 5-6","source":"ledger"},{"name":"은구비로138번길 5-4","type":"house","households":1,"lat":36.380809,"lng":127.327898,"address":"대전 유성구 은구비로138번길 5-4","source":"ledger"},{"name":"은구비로138번길 15","type":"house","households":1,"lat":36.380946,"lng":127.328012,"address":"대전 유성구 은구비로138번길 15","source":"ledger"},{"name":"은구비로138번길 19","type":"house","households":1,"lat":36.381086,"lng":127.328087,"address":"대전 유성구 은구비로138번길 19","source":"ledger"},{"name":"은구비로138번길 23","type":"house","households":1,"lat":36.381226,"lng":127.328125,"address":"대전 유성구 은구비로138번길 23","source":"ledger"},{"name":"은구비로138번길 27","type":"house","households":1,"lat":36.381363,"lng":127.328126,"address":"대전 유성구 은구비로138번길 27","source":"ledger"},{"name":"은구비로138번길 29","type":"house","households":1,"lat":36.381518,"lng":127.328176,"address":"대전 유성구 은구비로138번길 29","source":"ledger"},{"name":"은구비로138번길 33","type":"house","households":1,"lat":36.381679,"lng":127.328199,"address":"대전 유성구 은구비로138번길 33","source":"ledger"},{"name":"은구비로138번길 35-11","type":"house","households":1,"lat":36.381658,"lng":127.32775,"address":"대전 유성구 은구비로138번길 35-11","source":"ledger"},{"name":"은구비로138번길 5-17","type":"house","households":1,"lat":36.381524,"lng":127.327699,"address":"대전 유성구 은구비로138번길 5-17","source":"ledger"},{"name":"은구비로138번길 5-15","type":"house","households":1,"lat":36.381384,"lng":127.327675,"address":"대전 유성구 은구비로138번길 5-15","source":"ledger"},{"name":"은구비로138번길 5-11","type":"house","households":1,"lat":36.381252,"lng":127.327646,"address":"대전 유성구 은구비로138번길 5-11","source":"ledger"},{"name":"은구비로138번길 5-9","type":"house","households":1,"lat":36.381115,"lng":127.327622,"address":"대전 유성구 은구비로138번길 5-9","source":"ledger"},{"name":"은구비로138번길 5-5","type":"house","households":1,"lat":36.38097,"lng":127.327605,"address":"대전 유성구 은구비로138번길 5-5","source":"ledger"},{"name":"은구비로138번길 3","type":"house","households":1,"lat":36.380839,"lng":127.327571,"address":"대전 유성구 은구비로138번길 3","source":"ledger"},{"name":"죽동 단독주택","type":"house","households":1,"lat":36.380565,"lng":127.327499,"address":"대전 유성구 은구비로 136","source":"ledger"},{"name":"은구비로138번길 6","type":"house","households":1,"lat":36.38057,"lng":127.327663,"address":"대전 유성구 은구비로138번길 6","source":"ledger"},{"name":"은구비로138번길 12","type":"house","households":1,"lat":36.380618,"lng":127.327867,"address":"대전 유성구 은구비로138번길 12","source":"ledger"},{"name":"은구비로 143","type":"daga","households":2,"lat":36.380807,"lng":127.326602,"address":"대전 유성구 은구비로 143","source":"ledger"},{"name":"은구비로155번안길 52","type":"daga","households":4,"lat":36.380699,"lng":127.326915,"address":"대전 유성구 은구비로155번안길 52","source":"ledger"},{"name":"은구비로155번안길 50","type":"daga","households":3,"lat":36.380618,"lng":127.327054,"address":"대전 유성구 은구비로155번안길 50","source":"ledger"},{"name":"은구비로 155","type":"daga","households":2,"lat":36.38124,"lng":127.325559,"address":"대전 유성구 은구비로 155","source":"ledger"},{"name":"은구비로 153","type":"daga","households":4,"lat":36.381187,"lng":127.325694,"address":"대전 유성구 은구비로 153","source":"ledger"},{"name":"은구비로 151","type":"daga","households":3,"lat":36.381127,"lng":127.325845,"address":"대전 유성구 은구비로 151","source":"ledger"},{"name":"은구비로 149","type":"daga","households":3,"lat":36.381074,"lng":127.325968,"address":"대전 유성구 은구비로 149","source":"ledger"},{"name":"은구비로155번안길 68","type":"daga","households":4,"lat":36.381023,"lng":127.326112,"address":"대전 유성구 은구비로155번안길 68","source":"ledger"},{"name":"은구비로155번안길 64","type":"daga","households":3,"lat":36.380976,"lng":127.326257,"address":"대전 유성구 은구비로155번안길 64","source":"ledger"},{"name":"은구비로 145","type":"daga","households":2,"lat":36.380918,"lng":127.326394,"address":"대전 유성구 은구비로 145","source":"ledger"},{"name":"은구비로155번안길 5-17","type":"daga","households":2,"lat":36.381028,"lng":127.325449,"address":"대전 유성구 은구비로155번안길 5-17","source":"ledger"},{"name":"은구비로155번길 9","type":"daga","households":4,"lat":36.380883,"lng":127.325361,"address":"대전 유성구 은구비로155번길 9","source":"ledger"},{"name":"은구비로155번길 15","type":"daga","households":2,"lat":36.380745,"lng":127.325278,"address":"대전 유성구 은구비로155번길 15","source":"ledger"},{"name":"은구비로155번길 17","type":"daga","households":2,"lat":36.380619,"lng":127.3252,"address":"대전 유성구 은구비로155번길 17","source":"ledger"},{"name":"은구비로155번길 19","type":"daga","households":2,"lat":36.380495,"lng":127.325111,"address":"대전 유성구 은구비로155번길 19","source":"ledger"},{"name":"은구비로155번길 23","type":"house","households":1,"lat":36.380377,"lng":127.325041,"address":"대전 유성구 은구비로155번길 23","source":"ledger"},{"name":"은구비로155번안길 71","type":"daga","households":2,"lat":36.38092,"lng":127.325687,"address":"대전 유성구 은구비로155번안길 71","source":"ledger"},{"name":"은구비로155번안길 5-16","type":"daga","households":5,"lat":36.380782,"lng":127.325597,"address":"대전 유성구 은구비로155번안길 5-16","source":"ledger"},{"name":"은구비로155번안길 5-12","type":"daga","households":3,"lat":36.380659,"lng":127.325528,"address":"대전 유성구 은구비로155번안길 5-12","source":"ledger"},{"name":"은구비로155번안길 5-6","type":"daga","households":4,"lat":36.380393,"lng":127.325361,"address":"대전 유성구 은구비로155번안길 5-6","source":"ledger"},{"name":"은구비로155번안길 5-2","type":"house","households":1,"lat":36.380276,"lng":127.325278,"address":"대전 유성구 은구비로155번안길 5-2","source":"ledger"},{"name":"은구비로155번안길 13-3","type":"daga","households":3,"lat":36.380205,"lng":127.325431,"address":"대전 유성구 은구비로155번안길 13-3","source":"ledger"},{"name":"은구비로155번안길 13-5","type":"daga","households":2,"lat":36.380347,"lng":127.325518,"address":"대전 유성구 은구비로155번안길 13-5","source":"ledger"},{"name":"은구비로155번안길 13-9","type":"daga","households":3,"lat":36.380471,"lng":127.325594,"address":"대전 유성구 은구비로155번안길 13-9","source":"ledger"},{"name":"은구비로155번안길 13-11","type":"daga","households":4,"lat":36.380599,"lng":127.325672,"address":"대전 유성구 은구비로155번안길 13-11","source":"ledger"},{"name":"은구비로155번안길 13-15","type":"daga","households":4,"lat":36.380728,"lng":127.325752,"address":"대전 유성구 은구비로155번안길 13-15","source":"ledger"},{"name":"은구비로155번안길 67","type":"daga","households":4,"lat":36.380871,"lng":127.325824,"address":"대전 유성구 은구비로155번안길 67","source":"ledger"},{"name":"은구비로155번안길 63","type":"daga","households":6,"lat":36.380762,"lng":127.326097,"address":"대전 유성구 은구비로155번안길 63","source":"ledger"},{"name":"은구비로155번안길 13-16","type":"daga","households":5,"lat":36.380628,"lng":127.326015,"address":"대전 유성구 은구비로155번안길 13-16","source":"ledger"},{"name":"은구비로155번안길 13-14","type":"daga","households":7,"lat":36.380499,"lng":127.325919,"address":"대전 유성구 은구비로155번안길 13-14","source":"ledger"},{"name":"그린북","type":"daga","households":5,"lat":36.380373,"lng":127.325844,"address":"대전 유성구 은구비로155번안길 13-10","source":"ledger"},{"name":"은구비로155번안길 13-6","type":"daga","households":6,"lat":36.380246,"lng":127.325771,"address":"대전 유성구 은구비로155번안길 13-6","source":"ledger"},{"name":"은구비로155번안길 13-4","type":"daga","households":3,"lat":36.380096,"lng":127.325679,"address":"대전 유성구 은구비로155번안길 13-4","source":"ledger"},{"name":"은구비로155번안길 21-1","type":"daga","households":4,"lat":36.380033,"lng":127.325829,"address":"대전 유성구 은구비로155번안길 21-1","source":"ledger"},{"name":"은구비로155번안길 21-5","type":"daga","households":5,"lat":36.380174,"lng":127.325923,"address":"대전 유성구 은구비로155번안길 21-5","source":"ledger"},{"name":"은구비로155번안길 21-9","type":"daga","households":5,"lat":36.380308,"lng":127.325994,"address":"대전 유성구 은구비로155번안길 21-9","source":"ledger"},{"name":"은구비로155번안길 21-11","type":"daga","households":2,"lat":36.380439,"lng":127.326071,"address":"대전 유성구 은구비로155번안길 21-11","source":"ledger"},{"name":"은구비로155번안길 21-15","type":"daga","households":4,"lat":36.380567,"lng":127.32616,"address":"대전 유성구 은구비로155번안길 21-15","source":"ledger"},{"name":"은구비로155번안길 59","type":"daga","households":2,"lat":36.380707,"lng":127.326236,"address":"대전 유성구 은구비로155번안길 59","source":"ledger"},{"name":"은구비로155번안길 21-20","type":"daga","households":4,"lat":36.380613,"lng":127.326502,"address":"대전 유성구 은구비로155번안길 21-20","source":"ledger"},{"name":"은구비로155번안길 21-16","type":"daga","households":2,"lat":36.380468,"lng":127.326408,"address":"대전 유성구 은구비로155번안길 21-16","source":"ledger"},{"name":"은구비로155번안길 21-12","type":"daga","households":6,"lat":36.380338,"lng":127.326328,"address":"대전 유성구 은구비로155번안길 21-12","source":"ledger"},{"name":"은구비로155번안길 21-8","type":"daga","households":4,"lat":36.380074,"lng":127.326171,"address":"대전 유성구 은구비로155번안길 21-8","source":"ledger"},{"name":"은구비로155번안길 31","type":"daga","households":2,"lat":36.379874,"lng":127.326236,"address":"대전 유성구 은구비로155번안길 31","source":"ledger"},{"name":"은구비로155번안길 35","type":"daga","households":3,"lat":36.380014,"lng":127.326318,"address":"대전 유성구 은구비로155번안길 35","source":"ledger"},{"name":"은구비로155번안길 37","type":"daga","households":2,"lat":36.380143,"lng":127.326401,"address":"대전 유성구 은구비로155번안길 37","source":"ledger"},{"name":"은구비로155번안길 41","type":"daga","households":3,"lat":36.380277,"lng":127.326461,"address":"대전 유성구 은구비로155번안길 41","source":"ledger"},{"name":"은구비로155번안길 45","type":"daga","households":6,"lat":36.38041,"lng":127.32655,"address":"대전 유성구 은구비로155번안길 45","source":"ledger"},{"name":"은구비로155번안길 47","type":"daga","households":2,"lat":36.38054,"lng":127.326646,"address":"대전 유성구 은구비로155번안길 47","source":"ledger"},{"name":"은구비로155번안길 24","type":"daga","households":5,"lat":36.379722,"lng":127.325959,"address":"대전 유성구 은구비로155번안길 24","source":"ledger"},{"name":"은구비로155번안길 28","type":"daga","households":3,"lat":36.379665,"lng":127.326148,"address":"대전 유성구 은구비로155번안길 28","source":"ledger"},{"name":"은구비로155번안길 4","type":"daga","households":3,"lat":36.380171,"lng":127.324907,"address":"대전 유성구 은구비로155번안길 4","source":"ledger"},{"name":"은구비로155번길 41","type":"daga","households":5,"lat":36.380036,"lng":127.325241,"address":"대전 유성구 은구비로155번길 41","source":"ledger"},{"name":"은구비로155번길 45","type":"daga","households":3,"lat":36.379964,"lng":127.325392,"address":"대전 유성구 은구비로155번길 45","source":"ledger"},{"name":"은구비로155번길 47","type":"daga","households":3,"lat":36.379914,"lng":127.325573,"address":"대전 유성구 은구비로155번길 47","source":"ledger"},{"name":"은구비로155번길 34","type":"daga","households":2,"lat":36.379937,"lng":127.324792,"address":"대전 유성구 은구비로155번길 34","source":"ledger"},{"name":"은구비로155번길 38","type":"daga","households":3,"lat":36.379868,"lng":127.324959,"address":"대전 유성구 은구비로155번길 38","source":"ledger"},{"name":"은구비로155번길 32-7","type":"daga","households":2,"lat":36.379715,"lng":127.324685,"address":"대전 유성구 은구비로155번길 32-7","source":"ledger"},{"name":"은구비로155번길 32-9","type":"daga","households":3,"lat":36.379644,"lng":127.324864,"address":"대전 유성구 은구비로155번길 32-9","source":"ledger"},{"name":"은구비로155번길 44-8","type":"daga","households":3,"lat":36.379592,"lng":127.325019,"address":"대전 유성구 은구비로155번길 44-8","source":"ledger"},{"name":"은구비로155번길 44-12","type":"daga","households":5,"lat":36.379463,"lng":127.324905,"address":"대전 유성구 은구비로155번길 44-12","source":"ledger"},{"name":"은구비로155번길 32-13","type":"daga","households":4,"lat":36.379543,"lng":127.324692,"address":"대전 유성구 은구비로155번길 32-13","source":"ledger"},{"name":"은구비로155번길 32-17","type":"daga","households":2,"lat":36.379398,"lng":127.324724,"address":"대전 유성구 은구비로155번길 32-17","source":"ledger"},{"name":"은구비로155번길 44-16","type":"daga","households":4,"lat":36.379329,"lng":127.324843,"address":"대전 유성구 은구비로155번길 44-16","source":"ledger"},{"name":"죽동 리슈빌까사포레","type":"officetel","households":165,"lat":36.371678,"lng":127.334184,"address":"대전 유성구 유성대로877번길 56","source":"ledger"},{"name":"유성대로877번길 33-1","type":"daga","households":4,"lat":36.370604,"lng":127.336554,"address":"대전 유성구 유성대로877번길 33-1","source":"ledger"},{"name":"죽동로298번길 38","type":"daga","households":5,"lat":36.370567,"lng":127.336702,"address":"대전 유성구 죽동로298번길 38","source":"ledger"},{"name":"죽동로298번길 36","type":"daga","households":4,"lat":36.370546,"lng":127.336841,"address":"대전 유성구 죽동로298번길 36","source":"ledger"},{"name":"죽동로298번길 34","type":"daga","households":5,"lat":36.3705,"lng":127.336974,"address":"대전 유성구 죽동로298번길 34","source":"ledger"},{"name":"죽동로298번길 32","type":"daga","households":4,"lat":36.370485,"lng":127.337124,"address":"대전 유성구 죽동로298번길 32","source":"ledger"},{"name":"죽동로298번길 26","type":"daga","households":4,"lat":36.370414,"lng":127.337338,"address":"대전 유성구 죽동로298번길 26","source":"ledger"},{"name":"죽동로298번길 24","type":"daga","households":5,"lat":36.37037,"lng":127.337493,"address":"대전 유성구 죽동로298번길 24","source":"ledger"},{"name":"죽동로298번길 22","type":"daga","households":5,"lat":36.370327,"lng":127.337657,"address":"대전 유성구 죽동로298번길 22","source":"ledger"},{"name":"죽동로298번길 20","type":"daga","households":4,"lat":36.370276,"lng":127.337831,"address":"대전 유성구 죽동로298번길 20","source":"ledger"},{"name":"죽동로298번길 40","type":"daga","households":4,"lat":36.370368,"lng":127.336469,"address":"대전 유성구 죽동로298번길 40","source":"ledger"},{"name":"이룸하우스","type":"daga","households":4,"lat":36.370256,"lng":127.336433,"address":"대전 유성구 죽동로298번길 42","source":"ledger"},{"name":"죽동로298번길 46","type":"daga","households":4,"lat":36.370149,"lng":127.336392,"address":"대전 유성구 죽동로298번길 46","source":"ledger"},{"name":"죽동로298번길 48","type":"daga","households":3,"lat":36.37003,"lng":127.336351,"address":"대전 유성구 죽동로298번길 48","source":"ledger"},{"name":"유성대로877번길 33-19","type":"daga","households":3,"lat":36.369844,"lng":127.336257,"address":"대전 유성구 유성대로877번길 33-19","source":"ledger"},{"name":"죽동로298번길 56","type":"daga","households":5,"lat":36.369734,"lng":127.336215,"address":"대전 유성구 죽동로298번길 56","source":"ledger"},{"name":"죽동로298번길 58","type":"daga","households":4,"lat":36.369625,"lng":127.336183,"address":"대전 유성구 죽동로298번길 58","source":"ledger"},{"name":"죽동로298번길 60","type":"daga","households":3,"lat":36.369511,"lng":127.336123,"address":"대전 유성구 죽동로298번길 60","source":"ledger"},{"name":"죽동로298번길 35","type":"daga","households":5,"lat":36.370292,"lng":127.336774,"address":"대전 유성구 죽동로298번길 35","source":"ledger"},{"name":"죽동로298번길 31","type":"daga","households":3,"lat":36.370249,"lng":127.337002,"address":"대전 유성구 죽동로298번길 31","source":"ledger"},{"name":"죽동로298번길 27-4","type":"daga","households":4,"lat":36.370148,"lng":127.336934,"address":"대전 유성구 죽동로298번길 27-4","source":"ledger"},{"name":"죽동로298번길 27-8","type":"daga","households":4,"lat":36.370033,"lng":127.336897,"address":"대전 유성구 죽동로298번길 27-8","source":"ledger"},{"name":"죽동로298번길 27-18","type":"daga","households":4,"lat":36.369599,"lng":127.336709,"address":"대전 유성구 죽동로298번길 27-18","source":"ledger"},{"name":"죽동로298번길 27-20","type":"daga","households":3,"lat":36.369486,"lng":127.336666,"address":"대전 유성구 죽동로298번길 27-20","source":"ledger"},{"name":"죽동로298번길 67","type":"daga","households":3,"lat":36.369381,"lng":127.336638,"address":"대전 유성구 죽동로298번길 67","source":"ledger"},{"name":"죽동로298번길 63","type":"daga","households":3,"lat":36.369439,"lng":127.336433,"address":"대전 유성구 죽동로298번길 63","source":"ledger"},{"name":"죽동로298번길 57","type":"daga","households":4,"lat":36.369533,"lng":127.336499,"address":"대전 유성구 죽동로298번길 57","source":"ledger"},{"name":"죽동로298번길 55","type":"daga","households":3,"lat":36.369643,"lng":127.336529,"address":"대전 유성구 죽동로298번길 55","source":"ledger"},{"name":"죽동로298번길 43","type":"daga","households":5,"lat":36.370088,"lng":127.33671,"address":"대전 유성구 죽동로298번길 43","source":"ledger"},{"name":"죽동로298번길 41","type":"daga","households":4,"lat":36.370187,"lng":127.336752,"address":"대전 유성구 죽동로298번길 41","source":"ledger"},{"name":"죽동로298번길 25","type":"daga","households":3,"lat":36.370183,"lng":127.337276,"address":"대전 유성구 죽동로298번길 25","source":"ledger"},{"name":"죽동로298번길 21","type":"daga","households":3,"lat":36.370135,"lng":127.337501,"address":"대전 유성구 죽동로298번길 21","source":"ledger"},{"name":"LJ","type":"daga","households":3,"lat":36.370025,"lng":127.337438,"address":"대전 유성구 죽동로298번길 15","source":"ledger"},{"name":"죽동로298번길 11","type":"daga","households":5,"lat":36.369915,"lng":127.337397,"address":"대전 유성구 죽동로298번길 11","source":"ledger"},{"name":"죽동로298번길 87","type":"daga","households":5,"lat":36.369473,"lng":127.337221,"address":"대전 유성구 죽동로298번길 87","source":"ledger"},{"name":"죽동로298번길 85","type":"daga","households":4,"lat":36.36937,"lng":127.337169,"address":"대전 유성구 죽동로298번길 85","source":"ledger"},{"name":"죽동로298번길 81","type":"daga","households":3,"lat":36.369254,"lng":127.337148,"address":"대전 유성구 죽동로298번길 81","source":"ledger"},{"name":"죽동로298번길 27-21","type":"daga","households":3,"lat":36.369313,"lng":127.336939,"address":"대전 유성구 죽동로298번길 27-21","source":"ledger"},{"name":"죽동로298번길 27-19","type":"daga","households":4,"lat":36.369413,"lng":127.33699,"address":"대전 유성구 죽동로298번길 27-19","source":"ledger"},{"name":"아티빌","type":"daga","households":5,"lat":36.369522,"lng":127.33703,"address":"대전 유성구 죽동로298번길 27-17","source":"ledger"},{"name":"죽동로298번길 27-3","type":"daga","households":5,"lat":36.369962,"lng":127.337199,"address":"대전 유성구 죽동로298번길 27-3","source":"ledger"},{"name":"죽동로298번길 27-1","type":"house","households":1,"lat":36.370067,"lng":127.337262,"address":"대전 유성구 죽동로298번길 27-1","source":"ledger"},{"name":"죽동로298번길 18","type":"daga","households":5,"lat":36.37005,"lng":127.33777,"address":"대전 유성구 죽동로298번길 18","source":"ledger"},{"name":"죽동로298번길 14","type":"daga","households":5,"lat":36.3699,"lng":127.337707,"address":"대전 유성구 죽동로298번길 14","source":"ledger"},{"name":"죽동로298번길 10","type":"daga","households":4,"lat":36.369755,"lng":127.337649,"address":"대전 유성구 죽동로298번길 10","source":"ledger"},{"name":"죽동로298번길 90","type":"daga","households":3,"lat":36.369521,"lng":127.337587,"address":"대전 유성구 죽동로298번길 90","source":"ledger"},{"name":"죽동로298번길 88","type":"daga","households":4,"lat":36.369409,"lng":127.337525,"address":"대전 유성구 죽동로298번길 88","source":"ledger"},{"name":"죽동로298번길 86","type":"daga","households":4,"lat":36.369304,"lng":127.337493,"address":"대전 유성구 죽동로298번길 86","source":"ledger"},{"name":"죽동로298번길 84","type":"daga","households":3,"lat":36.369184,"lng":127.337447,"address":"대전 유성구 죽동로298번길 84","source":"ledger"},{"name":"죽동로298번길 62","type":"daga","households":3,"lat":36.36931,"lng":127.336025,"address":"대전 유성구 죽동로298번길 62","source":"ledger"},{"name":"죽동로298번길 64","type":"daga","households":5,"lat":36.369253,"lng":127.336171,"address":"대전 유성구 죽동로298번길 64","source":"ledger"},{"name":"죽동로298번길 66","type":"daga","households":4,"lat":36.369231,"lng":127.336314,"address":"대전 유성구 죽동로298번길 66","source":"ledger"},{"name":"블루버드","type":"daga","households":4,"lat":36.369186,"lng":127.336451,"address":"대전 유성구 죽동로298번길 68","source":"ledger"},{"name":"죽동로298번길 70","type":"daga","households":4,"lat":36.369145,"lng":127.336586,"address":"대전 유성구 죽동로298번길 70","source":"ledger"},{"name":"죽동로298번길 74","type":"daga","households":4,"lat":36.369098,"lng":127.336813,"address":"대전 유성구 죽동로298번길 74","source":"ledger"},{"name":"죽동로298번길 76","type":"daga","households":4,"lat":36.369062,"lng":127.336947,"address":"대전 유성구 죽동로298번길 76","source":"ledger"},{"name":"죽동로298번길 78","type":"daga","households":5,"lat":36.369034,"lng":127.337079,"address":"대전 유성구 죽동로298번길 78","source":"ledger"},{"name":"죽동로298번길 80","type":"daga","households":4,"lat":36.36899,"lng":127.337217,"address":"대전 유성구 죽동로298번길 80","source":"ledger"},{"name":"죽동로 306","type":"daga","households":3,"lat":36.368977,"lng":127.337386,"address":"대전 유성구 죽동로 306","source":"ledger"},{"name":"죽동로280번길 22","type":"daga","households":4,"lat":36.372126,"lng":127.338268,"address":"대전 유성구 죽동로280번길 22","source":"ledger"},{"name":"죽동로280번길 24","type":"daga","households":3,"lat":36.372091,"lng":127.338076,"address":"대전 유성구 죽동로280번길 24","source":"ledger"},{"name":"여미재","type":"daga","households":5,"lat":36.371952,"lng":127.337583,"address":"대전 유성구 죽동로280번길 32","source":"ledger"},{"name":"죽동로280번길 34","type":"daga","households":7,"lat":36.371817,"lng":127.337497,"address":"대전 유성구 죽동로280번길 34","source":"ledger"},{"name":"죽동로280번길 36","type":"daga","households":6,"lat":36.371646,"lng":127.33753,"address":"대전 유성구 죽동로280번길 36","source":"ledger"},{"name":"죽동로280번길 40","type":"daga","households":10,"lat":36.371512,"lng":127.337538,"address":"대전 유성구 죽동로280번길 40","source":"ledger"},{"name":"죽동로280번길 42","type":"daga","households":8,"lat":36.371353,"lng":127.337526,"address":"대전 유성구 죽동로280번길 42","source":"ledger"},{"name":"죽동로280번길 48","type":"daga","households":8,"lat":36.371183,"lng":127.337489,"address":"대전 유성구 죽동로280번길 48","source":"ledger"},{"name":"죽동로280번길 52","type":"daga","households":8,"lat":36.371045,"lng":127.337452,"address":"대전 유성구 죽동로280번길 52","source":"ledger"},{"name":"죽동로280번길 31","type":"daga","households":7,"lat":36.371815,"lng":127.337799,"address":"대전 유성구 죽동로280번길 31","source":"ledger"},{"name":"죽동로280번길 21","type":"daga","households":3,"lat":36.371854,"lng":127.337991,"address":"대전 유성구 죽동로280번길 21","source":"ledger"},{"name":"죽동로280번길 17","type":"daga","households":5,"lat":36.371704,"lng":127.337996,"address":"대전 유성구 죽동로280번길 17","source":"ledger"},{"name":"죽동로280번길 15","type":"daga","households":5,"lat":36.371557,"lng":127.33797,"address":"대전 유성구 죽동로280번길 15","source":"ledger"},{"name":"죽동로280번길 11","type":"daga","households":5,"lat":36.371407,"lng":127.337961,"address":"대전 유성구 죽동로280번길 11","source":"ledger"},{"name":"죽동로280번길 7","type":"daga","households":5,"lat":36.371252,"lng":127.337937,"address":"대전 유성구 죽동로280번길 7","source":"ledger"},{"name":"죽동로280번길 67","type":"daga","households":7,"lat":36.371113,"lng":127.337896,"address":"대전 유성구 죽동로280번길 67","source":"ledger"},{"name":"죽동로280번길 59","type":"daga","households":5,"lat":36.370947,"lng":127.337854,"address":"대전 유성구 죽동로280번길 59","source":"ledger"},{"name":"죽동로280번길 55","type":"daga","households":7,"lat":36.370988,"lng":127.337698,"address":"대전 유성구 죽동로280번길 55","source":"ledger"},{"name":"죽동로280번길 47","type":"daga","households":5,"lat":36.371115,"lng":127.337747,"address":"대전 유성구 죽동로280번길 47","source":"ledger"},{"name":"죽동로280번길 45","type":"daga","households":8,"lat":36.371263,"lng":127.337755,"address":"대전 유성구 죽동로280번길 45","source":"ledger"},{"name":"죽동로280번길 41","type":"daga","households":8,"lat":36.371423,"lng":127.337794,"address":"대전 유성구 죽동로280번길 41","source":"ledger"},{"name":"죽동로280번길 37","type":"daga","households":7,"lat":36.371559,"lng":127.337808,"address":"대전 유성구 죽동로280번길 37","source":"ledger"},{"name":"죽동로280번길 35","type":"daga","households":7,"lat":36.371682,"lng":127.337811,"address":"대전 유성구 죽동로280번길 35","source":"ledger"},{"name":"죽동로280번길 20","type":"daga","households":4,"lat":36.371885,"lng":127.338278,"address":"대전 유성구 죽동로280번길 20","source":"ledger"},{"name":"죽동로280번길 18","type":"daga","households":5,"lat":36.371729,"lng":127.338272,"address":"대전 유성구 죽동로280번길 18","source":"ledger"},{"name":"죽동로280번길 16","type":"daga","households":5,"lat":36.371579,"lng":127.338253,"address":"대전 유성구 죽동로280번길 16","source":"ledger"},{"name":"죽동로280번길 12","type":"daga","households":5,"lat":36.371437,"lng":127.338233,"address":"대전 유성구 죽동로280번길 12","source":"ledger"},{"name":"죽동로280번길 8","type":"daga","households":4,"lat":36.371282,"lng":127.338206,"address":"대전 유성구 죽동로280번길 8","source":"ledger"},{"name":"죽동로280번길 68","type":"daga","households":4,"lat":36.37104,"lng":127.338122,"address":"대전 유성구 죽동로280번길 68","source":"ledger"},{"name":"죽동로280번길 64","type":"daga","households":3,"lat":36.370843,"lng":127.338061,"address":"대전 유성구 죽동로280번길 64","source":"ledger"},{"name":"죽동로280번길 62","type":"daga","households":3,"lat":36.370705,"lng":127.337992,"address":"대전 유성구 죽동로280번길 62","source":"ledger"},{"name":"죽동로280번길 60","type":"daga","households":5,"lat":36.370721,"lng":127.337824,"address":"대전 유성구 죽동로280번길 60","source":"ledger"},{"name":"죽동로280번길 58","type":"daga","households":5,"lat":36.370745,"lng":127.33769,"address":"대전 유성구 죽동로280번길 58","source":"ledger"},{"name":"죽동로280번길 56","type":"daga","households":5,"lat":36.370772,"lng":127.337516,"address":"대전 유성구 죽동로280번길 56","source":"ledger"},{"name":"죽동로279번길 10","type":"daga","households":5,"lat":36.370965,"lng":127.338531,"address":"대전 유성구 죽동로279번길 10","source":"ledger"},{"name":"죽동로279번길 12","type":"daga","households":4,"lat":36.370785,"lng":127.338488,"address":"대전 유성구 죽동로279번길 12","source":"ledger"},{"name":"죽동로279번길 16","type":"daga","households":3,"lat":36.370594,"lng":127.338443,"address":"대전 유성구 죽동로279번길 16","source":"ledger"},{"name":"죽동로279번길 18","type":"daga","households":5,"lat":36.370532,"lng":127.338597,"address":"대전 유성구 죽동로279번길 18","source":"ledger"},{"name":"죽동로279번길 20","type":"daga","households":5,"lat":36.370483,"lng":127.338742,"address":"대전 유성구 죽동로279번길 20","source":"ledger"},{"name":"죽동로279번길 22","type":"daga","households":4,"lat":36.370453,"lng":127.338893,"address":"대전 유성구 죽동로279번길 22","source":"ledger"},{"name":"죽동 717-7","type":"daga","households":4,"lat":36.370425,"lng":127.339028,"address":"대전 유성구 죽동 717-7","source":"ledger"},{"name":"죽동로279번길 28","type":"daga","households":4,"lat":36.370379,"lng":127.339159,"address":"대전 유성구 죽동로279번길 28","source":"ledger"},{"name":"죽동로279번길 30","type":"daga","households":4,"lat":36.370347,"lng":127.339294,"address":"대전 유성구 죽동로279번길 30","source":"ledger"},{"name":"죽동로279번길 32","type":"daga","households":3,"lat":36.370313,"lng":127.339427,"address":"대전 유성구 죽동로279번길 32","source":"ledger"},{"name":"죽동로279번길 5-17","type":"daga","households":4,"lat":36.371867,"lng":127.33864,"address":"대전 유성구 죽동로279번길 5-17","source":"ledger"},{"name":"죽동로279번길 5-15","type":"daga","households":4,"lat":36.371745,"lng":127.338638,"address":"대전 유성구 죽동로279번길 5-15","source":"ledger"},{"name":"샘하우스","type":"daga","households":5,"lat":36.371612,"lng":127.338616,"address":"대전 유성구 죽동로279번길 5-11","source":"ledger"},{"name":"죽동로279번길 5-9","type":"daga","households":5,"lat":36.371483,"lng":127.338607,"address":"대전 유성구 죽동로279번길 5-9","source":"ledger"},{"name":"죽동로279번길 5-5","type":"daga","households":5,"lat":36.37136,"lng":127.338593,"address":"대전 유성구 죽동로279번길 5-5","source":"ledger"},{"name":"죽동로279번길 5-3","type":"daga","households":3,"lat":36.371215,"lng":127.338573,"address":"대전 유성구 죽동로279번길 5-3","source":"ledger"},{"name":"죽동로279번길 5-37","type":"daga","households":3,"lat":36.372767,"lng":127.338616,"address":"대전 유성구 죽동로279번길 5-37","source":"ledger"},{"name":"죽동로279번길 5-35","type":"daga","households":4,"lat":36.372624,"lng":127.33863,"address":"대전 유성구 죽동로279번길 5-35","source":"ledger"},{"name":"죽동로279번길 5-33","type":"daga","households":5,"lat":36.372489,"lng":127.338633,"address":"대전 유성구 죽동로279번길 5-33","source":"ledger"},{"name":"죽동로279번길 5-29","type":"daga","households":4,"lat":36.372362,"lng":127.338646,"address":"대전 유성구 죽동로279번길 5-29","source":"ledger"},{"name":"죽동로279번길 5-27","type":"daga","households":4,"lat":36.372235,"lng":127.338661,"address":"대전 유성구 죽동로279번길 5-27","source":"ledger"},{"name":"죽동로279번길 5-23","type":"daga","households":5,"lat":36.372103,"lng":127.338672,"address":"대전 유성구 죽동로279번길 5-23","source":"ledger"},{"name":"죽동로279번길 97","type":"daga","households":4,"lat":36.372571,"lng":127.339391,"address":"대전 유성구 죽동로279번길 97","source":"ledger"},{"name":"죽동로279번길 95","type":"daga","households":3,"lat":36.372534,"lng":127.339535,"address":"대전 유성구 죽동로279번길 95","source":"ledger"},{"name":"죽동로279번길 93","type":"daga","households":4,"lat":36.372509,"lng":127.339688,"address":"대전 유성구 죽동로279번길 93","source":"ledger"},{"name":"죽동로279번길 89","type":"daga","households":4,"lat":36.372473,"lng":127.339837,"address":"대전 유성구 죽동로279번길 89","source":"ledger"},{"name":"죽동로279번길 87","type":"daga","households":4,"lat":36.372434,"lng":127.339977,"address":"대전 유성구 죽동로279번길 87","source":"ledger"},{"name":"죽동로279번길 71-4","type":"daga","households":3,"lat":36.372235,"lng":127.340064,"address":"대전 유성구 죽동로279번길 71-4","source":"ledger"},{"name":"죽동로279번길 71-6","type":"daga","households":3,"lat":36.37227,"lng":127.339921,"address":"대전 유성구 죽동로279번길 71-6","source":"ledger"},{"name":"죽동로279번길 71-10","type":"daga","households":4,"lat":36.3723,"lng":127.339773,"address":"대전 유성구 죽동로279번길 71-10","source":"ledger"},{"name":"죽동로279번길 71-12","type":"daga","households":3,"lat":36.372326,"lng":127.339627,"address":"대전 유성구 죽동로279번길 71-12","source":"ledger"},{"name":"죽동로279번길 71-14","type":"daga","households":4,"lat":36.372379,"lng":127.339485,"address":"대전 유성구 죽동로279번길 71-14","source":"ledger"},{"name":"죽동로279번길 71-18","type":"daga","households":5,"lat":36.3724,"lng":127.339331,"address":"대전 유성구 죽동로279번길 71-18","source":"ledger"},{"name":"죽동로279번길 5-28","type":"daga","households":3,"lat":36.372246,"lng":127.33895,"address":"대전 유성구 죽동로279번길 5-28","source":"ledger"},{"name":"해늘","type":"daga","households":4,"lat":36.372186,"lng":127.339112,"address":"대전 유성구 죽동로279번길 71-19","source":"ledger"},{"name":"죽동로279번길 71-17","type":"daga","households":4,"lat":36.372157,"lng":127.339269,"address":"대전 유성구 죽동로279번길 71-17","source":"ledger"},{"name":"죽동로279번길 71-13","type":"daga","households":3,"lat":36.372135,"lng":127.339424,"address":"대전 유성구 죽동로279번길 71-13","source":"ledger"},{"name":"죽동로279번길 71-9","type":"daga","households":3,"lat":36.37209,"lng":127.339546,"address":"대전 유성구 죽동로279번길 71-9","source":"ledger"},{"name":"죽동로279번길 71-7","type":"daga","households":4,"lat":36.372062,"lng":127.339706,"address":"대전 유성구 죽동로279번길 71-7","source":"ledger"},{"name":"죽동로279번길 71-5","type":"daga","households":5,"lat":36.372014,"lng":127.339838,"address":"대전 유성구 죽동로279번길 71-5","source":"ledger"},{"name":"죽동로279번길 69","type":"daga","households":3,"lat":36.371993,"lng":127.339993,"address":"대전 유성구 죽동로279번길 69","source":"ledger"},{"name":"죽동로279번길 63-4","type":"daga","households":3,"lat":36.371823,"lng":127.339929,"address":"대전 유성구 죽동로279번길 63-4","source":"ledger"},{"name":"죽동로279번길 63-6","type":"daga","households":4,"lat":36.371848,"lng":127.339786,"address":"대전 유성구 죽동로279번길 63-6","source":"ledger"},{"name":"죽동로279번길 63-8","type":"daga","households":5,"lat":36.371893,"lng":127.339645,"address":"대전 유성구 죽동로279번길 63-8","source":"ledger"},{"name":"죽동로279번길 63-12","type":"daga","households":5,"lat":36.371934,"lng":127.339507,"address":"대전 유성구 죽동로279번길 63-12","source":"ledger"},{"name":"죽동로279번길 63-14","type":"daga","households":3,"lat":36.371953,"lng":127.339365,"address":"대전 유성구 죽동로279번길 63-14","source":"ledger"},{"name":"죽동로279번길 63-16","type":"daga","households":3,"lat":36.371999,"lng":127.339227,"address":"대전 유성구 죽동로279번길 63-16","source":"ledger"},{"name":"죽동로279번길 63-20","type":"daga","households":3,"lat":36.372022,"lng":127.339082,"address":"대전 유성구 죽동로279번길 63-20","source":"ledger"},{"name":"죽동로279번길 5-24","type":"daga","households":4,"lat":36.372042,"lng":127.338938,"address":"대전 유성구 죽동로279번길 5-24","source":"ledger"},{"name":"죽동로279번길 63-11","type":"daga","households":4,"lat":36.371663,"lng":127.33939,"address":"대전 유성구 죽동로279번길 63-11","source":"ledger"},{"name":"죽동로279번길 63-7","type":"daga","households":4,"lat":36.371627,"lng":127.339538,"address":"대전 유성구 죽동로279번길 63-7","source":"ledger"},{"name":"죽동로279번길 63-5","type":"daga","households":4,"lat":36.371586,"lng":127.339688,"address":"대전 유성구 죽동로279번길 63-5","source":"ledger"},{"name":"죽동로279번길 63-3","type":"daga","households":3,"lat":36.371579,"lng":127.339841,"address":"대전 유성구 죽동로279번길 63-3","source":"ledger"},{"name":"죽동로279번길 53-4","type":"daga","households":4,"lat":36.371402,"lng":127.339778,"address":"대전 유성구 죽동로279번길 53-4","source":"ledger"},{"name":"죽동로279번길 53-6","type":"daga","households":4,"lat":36.371433,"lng":127.339643,"address":"대전 유성구 죽동로279번길 53-6","source":"ledger"},{"name":"죽동로279번길 53-10","type":"daga","households":3,"lat":36.371466,"lng":127.339496,"address":"대전 유성구 죽동로279번길 53-10","source":"ledger"},{"name":"죽동로279번길 53-12","type":"daga","households":4,"lat":36.371525,"lng":127.339343,"address":"대전 유성구 죽동로279번길 53-12","source":"ledger"},{"name":"죽동로279번길 5-10","type":"daga","households":5,"lat":36.371369,"lng":127.338905,"address":"대전 유성구 죽동로279번길 5-10","source":"ledger"},{"name":"죽동로279번길 53-15","type":"daga","households":5,"lat":36.371314,"lng":127.339085,"address":"대전 유성구 죽동로279번길 53-15","source":"ledger"},{"name":"죽동로279번길 53-11","type":"daga","households":4,"lat":36.371268,"lng":127.339226,"address":"대전 유성구 죽동로279번길 53-11","source":"ledger"},{"name":"죽동로279번길 53-9","type":"daga","households":4,"lat":36.371229,"lng":127.33938,"address":"대전 유성구 죽동로279번길 53-9","source":"ledger"},{"name":"죽동로279번길 53-5","type":"daga","households":5,"lat":36.371196,"lng":127.33954,"address":"대전 유성구 죽동로279번길 53-5","source":"ledger"},{"name":"죽동로279번길 53-3","type":"daga","households":3,"lat":36.371157,"lng":127.339711,"address":"대전 유성구 죽동로279번길 53-3","source":"ledger"},{"name":"죽동로279번길 47","type":"daga","households":3,"lat":36.370993,"lng":127.339629,"address":"대전 유성구 죽동로279번길 47","source":"ledger"},{"name":"죽동로279번길 43-6","type":"daga","households":3,"lat":36.371051,"lng":127.339493,"address":"대전 유성구 죽동로279번길 43-6","source":"ledger"},{"name":"죽동로279번길 43-10","type":"daga","households":3,"lat":36.371081,"lng":127.339343,"address":"대전 유성구 죽동로279번길 43-10","source":"ledger"},{"name":"죽동로279번길 43-12","type":"daga","households":4,"lat":36.371116,"lng":127.339162,"address":"대전 유성구 죽동로279번길 43-12","source":"ledger"},{"name":"죽동로279번길 43-14","type":"daga","households":4,"lat":36.371151,"lng":127.339022,"address":"대전 유성구 죽동로279번길 43-14","source":"ledger"},{"name":"죽동로279번길 5-4","type":"daga","households":3,"lat":36.371176,"lng":127.33887,"address":"대전 유성구 죽동로279번길 5-4","source":"ledger"},{"name":"죽동로279번길 43-9","type":"daga","households":3,"lat":36.370819,"lng":127.339199,"address":"대전 유성구 죽동로279번길 43-9","source":"ledger"},{"name":"죽동로279번길 43-7","type":"daga","households":3,"lat":36.370767,"lng":127.339314,"address":"대전 유성구 죽동로279번길 43-7","source":"ledger"},{"name":"죽동로279번길 43-5","type":"daga","households":3,"lat":36.370752,"lng":127.339437,"address":"대전 유성구 죽동로279번길 43-5","source":"ledger"},{"name":"죽동로279번길 39","type":"daga","households":3,"lat":36.37074,"lng":127.339581,"address":"대전 유성구 죽동로279번길 39","source":"ledger"},{"name":"죽동로279번길 37","type":"daga","households":3,"lat":36.370554,"lng":127.33951,"address":"대전 유성구 죽동로279번길 37","source":"ledger"},{"name":"죽동로279번길 29","type":"daga","households":3,"lat":36.3706,"lng":127.339395,"address":"대전 유성구 죽동로279번길 29","source":"ledger"},{"name":"죽동로279번길 27","type":"daga","households":3,"lat":36.370623,"lng":127.339268,"address":"대전 유성구 죽동로279번길 27","source":"ledger"},{"name":"(주)에이치비건영 사옥","type":"house","households":1,"lat":36.370667,"lng":127.339131,"address":"대전 유성구 죽동로279번길 25","source":"ledger"},{"name":"죽동로279번길 60","type":"daga","households":4,"lat":36.37154,"lng":127.340174,"address":"대전 유성구 죽동로279번길 60","source":"ledger"},{"name":"죽동로279번길 58","type":"daga","households":3,"lat":36.371396,"lng":127.340122,"address":"대전 유성구 죽동로279번길 58","source":"ledger"},{"name":"죽동로279번길 56","type":"daga","households":3,"lat":36.37126,"lng":127.340072,"address":"대전 유성구 죽동로279번길 56","source":"ledger"},{"name":"죽동로279번길 52","type":"daga","households":3,"lat":36.371135,"lng":127.340026,"address":"대전 유성구 죽동로279번길 52","source":"ledger"},{"name":"죽동로279번길 50","type":"daga","households":3,"lat":36.371006,"lng":127.339989,"address":"대전 유성구 죽동로279번길 50","source":"ledger"},{"name":"죽동로279번길 46","type":"house","households":1,"lat":36.37089,"lng":127.339946,"address":"대전 유성구 죽동로279번길 46","source":"ledger"},{"name":"죽동로279번길 42","type":"daga","households":4,"lat":36.370767,"lng":127.339908,"address":"대전 유성구 죽동로279번길 42","source":"ledger"},{"name":"죽동로279번길 40","type":"daga","households":3,"lat":36.370619,"lng":127.339851,"address":"대전 유성구 죽동로279번길 40","source":"ledger"},{"name":"그린힐","type":"daga","households":3,"lat":36.37049,"lng":127.339807,"address":"대전 유성구 죽동로279번길 38","source":"ledger"},{"name":"죽동로279번길 36","type":"daga","households":5,"lat":36.370362,"lng":127.339771,"address":"대전 유성구 죽동로279번길 36","source":"ledger"},{"name":"예인빌","type":"daga","households":3,"lat":36.370233,"lng":127.339722,"address":"대전 유성구 죽동로279번길 34","source":"ledger"},{"name":"죽동로279번길 82","type":"daga","households":3,"lat":36.372502,"lng":127.340477,"address":"대전 유성구 죽동로279번길 82","source":"ledger"},{"name":"죽동로279번길 80","type":"daga","households":3,"lat":36.372352,"lng":127.340426,"address":"대전 유성구 죽동로279번길 80","source":"ledger"},{"name":"죽동로279번길 78","type":"daga","households":3,"lat":36.372223,"lng":127.340386,"address":"대전 유성구 죽동로279번길 78","source":"ledger"},{"name":"죽동로279번길 74","type":"daga","households":3,"lat":36.372093,"lng":127.340341,"address":"대전 유성구 죽동로279번길 74","source":"ledger"},{"name":"죽동로279번길 70","type":"daga","households":3,"lat":36.371967,"lng":127.340303,"address":"대전 유성구 죽동로279번길 70","source":"ledger"},{"name":"유성대로 897","type":"daga","households":3,"lat":36.371853,"lng":127.340283,"address":"대전 유성구 유성대로 897","source":"ledger"},{"name":"죽동로279번길 66","type":"daga","households":3,"lat":36.371711,"lng":127.340204,"address":"대전 유성구 죽동로279번길 66","source":"ledger"},{"name":"죽동로242번길 8-17","type":"daga","households":5,"lat":36.375207,"lng":127.337607,"address":"대전 유성구 죽동로242번길 8-17","source":"ledger"},{"name":"죽동로242번길 8-15","type":"daga","households":5,"lat":36.37508,"lng":127.337601,"address":"대전 유성구 죽동로242번길 8-15","source":"ledger"},{"name":"죽동로242번길 8-7","type":"daga","households":5,"lat":36.374791,"lng":127.337612,"address":"대전 유성구 죽동로242번길 8-7","source":"ledger"},{"name":"죽동로242번길 8-5","type":"daga","households":5,"lat":36.374657,"lng":127.337623,"address":"대전 유성구 죽동로242번길 8-5","source":"ledger"},{"name":"죽동로242번길 8-1","type":"daga","households":3,"lat":36.374544,"lng":127.337631,"address":"대전 유성구 죽동로242번길 8-1","source":"ledger"},{"name":"죽동로242번길 22","type":"daga","households":8,"lat":36.374638,"lng":127.337439,"address":"대전 유성구 죽동로242번길 22","source":"ledger"},{"name":"죽동로242번길 24","type":"daga","households":8,"lat":36.374791,"lng":127.337429,"address":"대전 유성구 죽동로242번길 24","source":"ledger"},{"name":"죽동로242번길 28","type":"daga","households":5,"lat":36.374938,"lng":127.337417,"address":"대전 유성구 죽동로242번길 28","source":"ledger"},{"name":"죽동로242번길 30","type":"daga","households":5,"lat":36.375073,"lng":127.337415,"address":"대전 유성구 죽동로242번길 30","source":"ledger"},{"name":"죽동로242번길 34","type":"daga","households":5,"lat":36.3752,"lng":127.337434,"address":"대전 유성구 죽동로242번길 34","source":"ledger"},{"name":"죽동로242번길 8-20","type":"daga","households":5,"lat":36.375323,"lng":127.337984,"address":"대전 유성구 죽동로242번길 8-20","source":"ledger"},{"name":"죽동로242번길 8-18","type":"daga","households":4,"lat":36.375214,"lng":127.337973,"address":"대전 유성구 죽동로242번길 8-18","source":"ledger"},{"name":"죽동로242번길 8-16","type":"daga","households":5,"lat":36.375109,"lng":127.337962,"address":"대전 유성구 죽동로242번길 8-16","source":"ledger"},{"name":"죽동로242번길 8-14","type":"daga","households":4,"lat":36.375001,"lng":127.337963,"address":"대전 유성구 죽동로242번길 8-14","source":"ledger"},{"name":"죽동로242번길 8-12","type":"daga","households":4,"lat":36.374898,"lng":127.337919,"address":"대전 유성구 죽동로242번길 8-12","source":"ledger"},{"name":"죽동로242번길 8-8","type":"daga","households":4,"lat":36.374789,"lng":127.337959,"address":"대전 유성구 죽동로242번길 8-8","source":"ledger"},{"name":"죽동로242번길 8-33","type":"daga","households":5,"lat":36.375918,"lng":127.337706,"address":"대전 유성구 죽동로242번길 8-33","source":"ledger"},{"name":"죽동로242번길 8-29","type":"daga","households":6,"lat":36.375777,"lng":127.337681,"address":"대전 유성구 죽동로242번길 8-29","source":"ledger"},{"name":"죽동로242번길 8-23","type":"daga","households":4,"lat":36.375527,"lng":127.337647,"address":"대전 유성구 죽동로242번길 8-23","source":"ledger"},{"name":"죽동로242번길 42","type":"daga","households":7,"lat":36.375542,"lng":127.337427,"address":"대전 유성구 죽동로242번길 42","source":"ledger"},{"name":"죽동로242번길 46","type":"daga","households":5,"lat":36.375684,"lng":127.337455,"address":"대전 유성구 죽동로242번길 46","source":"ledger"},{"name":"죽동로242번길 54","type":"daga","households":5,"lat":36.375966,"lng":127.337571,"address":"대전 유성구 죽동로242번길 54","source":"ledger"},{"name":"죽동로 224","type":"daga","households":4,"lat":36.376221,"lng":127.338106,"address":"대전 유성구 죽동로 224","source":"ledger"},{"name":"죽동로242번길 8-36","type":"daga","households":5,"lat":36.375979,"lng":127.338048,"address":"대전 유성구 죽동로242번길 8-36","source":"ledger"},{"name":"죽동로242번길 8-32","type":"daga","households":5,"lat":36.375861,"lng":127.338032,"address":"대전 유성구 죽동로242번길 8-32","source":"ledger"},{"name":"죽동로242번길 8-30","type":"daga","households":4,"lat":36.375741,"lng":127.338002,"address":"대전 유성구 죽동로242번길 8-30","source":"ledger"},{"name":"죽동로242번길 8-28","type":"daga","households":5,"lat":36.375625,"lng":127.33801,"address":"대전 유성구 죽동로242번길 8-28","source":"ledger"},{"name":"죽동로242번길 8-24","type":"daga","households":5,"lat":36.375503,"lng":127.338002,"address":"대전 유성구 죽동로242번길 8-24","source":"ledger"},{"name":"죽동로242번길 57","type":"daga","households":2,"lat":36.37635,"lng":127.337686,"address":"대전 유성구 죽동로242번길 57","source":"ledger"},{"name":"죽동로242번길 59","type":"daga","households":5,"lat":36.376324,"lng":127.337821,"address":"대전 유성구 죽동로242번길 59","source":"ledger"},{"name":"유성대로935번길 51","type":"house","households":1,"lat":36.377108,"lng":127.336254,"address":"대전 유성구 유성대로935번길 51","source":"ledger"},{"name":"죽동 산30-1","type":"house","households":1,"lat":36.38282,"lng":127.330563,"address":"대전 유성구 죽동 산30-1","source":"ledger"},{"name":"죽동 산30-3","type":"house","households":1,"lat":36.380102,"lng":127.329389,"address":"대전 유성구 죽동 산30-3","source":"ledger"},{"name":"은구비로136번안길 45","type":"house","households":1,"lat":36.38093,"lng":127.330128,"address":"대전 유성구 은구비로136번안길 45","source":"ledger"}];
   var MAX_RENDER = 800;
   var PY = 3.305785; // 1평 = 3.305785㎡
 
@@ -765,7 +776,7 @@
     radius: 200,
     center: { lat: DEMO_CENTER[0], lng: DEMO_CENTER[1] },
     centerName: DEMO_SHORT,
-    centerSub: '대전 유성구 죽동 일대 · 데모 샘플 데이터',
+    centerSub: '건축물대장 실데이터 · 대전 유성구 죽동',
     bjdong: '',
     dongName: '',
     poly: [],                // [[lat,lng], ...]
@@ -814,72 +825,311 @@
   var settingsEl = $('settings');
   var apiStatus = $('apiStatus');
   var domainHint = $('domainHint');
+  var mapNoticeEl = $('mapNotice'), mapNoticeText = $('mapNoticeText'), mapNoticeBtn = $('mapNoticeBtn');
 
   /* =========================================================
-     지도
+     지도 엔진 — 네이버 지도 JavaScript API v3 (기본)
+                 · 인증 실패 시 OSM/Leaflet 임시 폴백 (?osm=1)
      ========================================================= */
-  var map = L.map('map', {
-    zoomControl: false,
-    attributionControl: true,
-    zoomSnap: 0.25,
-    zoomDelta: 0.5,
-    minZoom: 11,
-    maxZoom: 19,
-    inertia: true
-  }).setView(DEMO_CENTER, 16);
+  var NAVER_CLIENT_ID = 'fbpzxl5c5k';   // NCP Maps > Application `cvsmaps` (공개 Client ID, Dynamic Map)
+  var ENGINE = null;                    // 활성 지도 엔진
 
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-  }).addTo(map);
+  /* Web Mercator (네이버 지도·OSM 타일 공통: 256px 타일, world = 256·2^z px) */
+  function worldSize(z) { return 256 * Math.pow(2, z); }
+  function lngToWorldX(lng, z) { return (lng + 180) / 360 * worldSize(z); }
+  function latToWorldY(lat, z) {
+    var s = Math.sin(lat * Math.PI / 180);
+    return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * worldSize(z);
+  }
+  function worldXToLng(x, z) { return x / worldSize(z) * 360 - 180; }
+  function worldYToLat(y, z) {
+    var n = Math.PI - 2 * Math.PI * y / worldSize(z);
+    return 180 / Math.PI * Math.atan((Math.exp(n) - Math.exp(-n)) / 2);
+  }
 
-  var circleLayer = L.circle([state.center.lat, state.center.lng], {
-    radius: state.radius,
-    color: '#1D6FE8', weight: 1.6, opacity: 0.95,
-    fillColor: '#2E7CF6', fillOpacity: 0.075,
-    interactive: false
-  }).addTo(map);
+  function showNotice(text, btnText, onClick, ok) {
+    if (mapNoticeText) mapNoticeText.textContent = text;
+    if (mapNoticeBtn) {
+      mapNoticeBtn.textContent = btnText || '';
+      mapNoticeBtn.onclick = onClick || null;
+      mapNoticeBtn.classList.toggle('hidden', !btnText);
+    }
+    if (mapNoticeEl) {
+      mapNoticeEl.classList.toggle('ok', !!ok);
+      mapNoticeEl.classList.remove('hidden');
+    }
+  }
+  function hideNotice() { if (mapNoticeEl) mapNoticeEl.classList.add('hidden'); }
 
-  var centerIcon = L.divIcon({
-    className: 'cm-wrap',
-    html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i></div>',
-    iconSize: null
-  });
-  var centerMarker = L.marker([state.center.lat, state.center.lng], {
-    icon: centerIcon, draggable: true, keyboard: false, zIndexOffset: 1500
-  }).addTo(map);
+  /* ---------- 네이버 지도 엔진 ---------- */
+  function createNaverEngine() {
+    var center = new naver.maps.LatLng(state.center.lat, state.center.lng);
+    var map = new naver.maps.Map('map', {
+      center: center,
+      zoom: 16,
+      minZoom: 11,
+      maxZoom: 19,
+      zoomControl: false,
+      mapTypeControl: false,
+      scaleControl: false,
+      disableKineticPan: false
+    });
 
-  centerMarker.on('drag', function (e) {
-    var p = e.target.getLatLng();
-    state.center = { lat: p.lat, lng: p.lng };
-    circleLayer.setLatLng(p);
-    state.centerName = '지도에서 옮긴 기준점';
-    state.centerSub = '';
-    updatePill();
-    scheduleRefresh();
-  });
-  centerMarker.on('dragend', function () {
-    state.centerName = '지도에서 옮긴 기준점';
-    updatePill();
-    refreshAll();
-  });
+    var idleCbs = [], clickCbs = [];
+    naver.maps.Event.addListener(map, 'idle', function () {
+      for (var i = 0; i < idleCbs.length; i++) idleCbs[i]();
+    });
+    naver.maps.Event.addListener(map, 'click', function (e) {
+      var c = e.coord;
+      var p = { lat: c.lat(), lng: c.lng() };
+      for (var i = 0; i < clickCbs.length; i++) clickCbs[i](p);
+    });
 
-  map.on('click', function (e) {
-    if (state.mode === 'polygon' && !state.polyClosed) addPolyVertex(e.latlng);
-  });
-  map.on('moveend zoomend', function () { declutter(); });
-  map.on('resize', function () { declutter(); });
+    var circle = new naver.maps.Circle({
+      map: map, center: center, radius: state.radius,
+      strokeColor: '#1D6FE8', strokeWeight: 1.6, strokeOpacity: 0.95,
+      fillColor: '#2E7CF6', fillOpacity: 0.075, clickable: false, zIndex: 1
+    });
+
+    var cmMk = null, cmDrag = null, cmDragEnd = null;
+    function ensureCenterMarker() {
+      if (cmMk) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'cm-wrap';
+      wrap.innerHTML = '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i></div>';
+      cmMk = new naver.maps.Marker({
+        position: new naver.maps.LatLng(state.center.lat, state.center.lng),
+        map: map, draggable: true, clickable: true, zIndex: 1500,
+        icon: { content: wrap, anchor: new naver.maps.Point(0, 0) }
+      });
+      naver.maps.Event.addListener(cmMk, 'drag', function () {
+        var p = cmMk.getPosition();
+        if (cmDrag) cmDrag({ lat: p.lat(), lng: p.lng() });
+      });
+      naver.maps.Event.addListener(cmMk, 'dragend', function () {
+        var p = cmMk.getPosition();
+        if (cmDragEnd) cmDragEnd({ lat: p.lat(), lng: p.lng() });
+      });
+    }
+
+    return {
+      kind: 'naver',
+      map: map,
+      setView: function (lat, lng, zoom, animate) {
+        var ll = new naver.maps.LatLng(lat, lng);
+        if (animate) map.morph(ll, zoom, { duration: 350 });
+        else map.updateBy(ll, zoom);
+      },
+      getCenter: function () { var c = map.getCenter(); return { lat: c.lat(), lng: c.lng() }; },
+      getZoom: function () { return map.getZoom(); },
+      zoomBy: function (d) { map.zoomBy(d, map.getCenter(), true); },
+      setDoubleClickZoom: function (on) { map.setOptions('disableDoubleClickZoom', !on); },
+      onIdle: function (cb) { idleCbs.push(cb); },
+      onClick: function (cb) { clickCbs.push(cb); },
+      invalidateSize: function () { try { map.autoResize(); } catch (e) {} },
+
+      setCircle: function (lat, lng, r) {
+        circle.setCenter(new naver.maps.LatLng(lat, lng));
+        if (r != null) circle.setRadius(r);
+      },
+      setCircleRadius: function (r) { circle.setRadius(r); },
+      showCircle: function (on) { circle.setMap(on ? map : null); },
+
+      onCenterDrag: function (f) { ensureCenterMarker(); cmDrag = f; },
+      onCenterDragEnd: function (f) { ensureCenterMarker(); cmDragEnd = f; },
+      setCenterMarker: function (lat, lng) {
+        ensureCenterMarker();
+        cmMk.setPosition(new naver.maps.LatLng(lat, lng));
+      },
+      showCenterMarker: function (on) { ensureCenterMarker(); cmMk.setMap(on ? map : null); },
+
+      addMarker: function (opts) {
+        var wrap = document.createElement('div');
+        wrap.className = opts.wrapClass || 'bm-wrap';
+        wrap.innerHTML = opts.html;
+        var mk = new naver.maps.Marker({
+          position: new naver.maps.LatLng(opts.lat, opts.lng),
+          map: map,
+          icon: { content: wrap, anchor: new naver.maps.Point(0, 0) },
+          zIndex: opts.zIndex || 0,
+          clickable: true,
+          draggable: !!opts.draggable
+        });
+        if (opts.onClick) naver.maps.Event.addListener(mk, 'click', function () { opts.onClick(); });
+        return {
+          mk: mk, wrap: wrap, el: wrap.firstChild,
+          setZ: function (z) { mk.setZIndex(z); },
+          setPos: function (lat, lng) { mk.setPosition(new naver.maps.LatLng(lat, lng)); },
+          remove: function () { mk.setMap(null); },
+          onDrag: function (f) { naver.maps.Event.addListener(mk, 'drag', function () { var p = mk.getPosition(); f(p.lat(), p.lng()); }); },
+          onDragEnd: function (f) { naver.maps.Event.addListener(mk, 'dragend', function () { var p = mk.getPosition(); f(p.lat(), p.lng()); }); }
+        };
+      },
+      addPath: function (pts, closed) {
+        var path = pts.map(function (p) { return new naver.maps.LatLng(p[0], p[1]); });
+        var ov;
+        if (closed) {
+          ov = new naver.maps.Polygon({
+            map: map, paths: [path], strokeColor: '#1D6FE8', strokeWeight: 1.6, strokeOpacity: 0.95,
+            fillColor: '#2E7CF6', fillOpacity: 0.09, clickable: false, zIndex: 2
+          });
+        } else {
+          ov = new naver.maps.Polyline({
+            map: map, paths: path, strokeColor: '#1D6FE8', strokeWeight: 2, strokeOpacity: 0.95,
+            strokeStyle: 'shortdash', clickable: false, zIndex: 2
+          });
+        }
+        return {
+          ov: ov,
+          setPaths: function (p2) {
+            var np = p2.map(function (p) { return new naver.maps.LatLng(p[0], p[1]); });
+            try { if (closed) ov.setPaths([np]); else ov.setPaths(np); } catch (e) {}
+          },
+          remove: function () { ov.setMap(null); }
+        };
+      }
+    };
+  }
+
+  /* ---------- OSM/Leaflet 임시 폴백 엔진 ---------- */
+  function createLeafletEngine() {
+    var map = L.map('map', {
+      zoomControl: false,
+      attributionControl: true,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
+      minZoom: 11,
+      maxZoom: 19,
+      inertia: true
+    }).setView([state.center.lat, state.center.lng], 16);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    var circle = L.circle([state.center.lat, state.center.lng], {
+      radius: state.radius,
+      color: '#1D6FE8', weight: 1.6, opacity: 0.95,
+      fillColor: '#2E7CF6', fillOpacity: 0.075,
+      interactive: false
+    }).addTo(map);
+
+    var idleCbs = [], clickCbs = [];
+    map.on('moveend zoomend', function () { for (var i = 0; i < idleCbs.length; i++) idleCbs[i](); });
+    map.on('click', function (e) {
+      var p = { lat: e.latlng.lat, lng: e.latlng.lng };
+      for (var i = 0; i < clickCbs.length; i++) clickCbs[i](p);
+    });
+
+    var cmMarker = null, cmDrag = null, cmDragEnd = null;
+    function ensureCenterMarker() {
+      if (cmMarker) return;
+      var icon = L.divIcon({ className: 'cm-wrap', html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i></div>', iconSize: null });
+      cmMarker = L.marker([state.center.lat, state.center.lng], { icon: icon, draggable: true, keyboard: false, zIndexOffset: 1500 }).addTo(map);
+      cmMarker.on('drag', function (e) { var p = e.target.getLatLng(); if (cmDrag) cmDrag({ lat: p.lat, lng: p.lng }); });
+      cmMarker.on('dragend', function (e) { var p = e.target.getLatLng(); if (cmDragEnd) cmDragEnd({ lat: p.lat, lng: p.lng }); });
+    }
+
+    return {
+      kind: 'leaflet',
+      map: map,
+      setView: function (lat, lng, zoom, animate) {
+        if (animate) map.flyTo([lat, lng], zoom, { duration: 0.45 });
+        else map.setView([lat, lng], zoom, { animate: false });
+      },
+      getCenter: function () { var c = map.getCenter(); return { lat: c.lat, lng: c.lng }; },
+      getZoom: function () { return map.getZoom(); },
+      zoomBy: function (d) { if (d > 0) map.zoomIn(d); else map.zoomOut(-d); },
+      setDoubleClickZoom: function (on) { if (on) map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); },
+      onIdle: function (cb) { idleCbs.push(cb); },
+      onClick: function (cb) { clickCbs.push(cb); },
+      invalidateSize: function () { map.invalidateSize(); },
+
+      setCircle: function (lat, lng, r) { circle.setLatLng([lat, lng]); if (r != null) circle.setRadius(r); },
+      setCircleRadius: function (r) { circle.setRadius(r); },
+      showCircle: function (on) { if (on) circle.addTo(map); else map.removeLayer(circle); },
+
+      onCenterDrag: function (f) { ensureCenterMarker(); cmDrag = f; },
+      onCenterDragEnd: function (f) { ensureCenterMarker(); cmDragEnd = f; },
+      setCenterMarker: function (lat, lng) { ensureCenterMarker(); cmMarker.setLatLng([lat, lng]); },
+      showCenterMarker: function (on) { ensureCenterMarker(); if (on) cmMarker.addTo(map); else map.removeLayer(cmMarker); },
+
+      addMarker: function (opts) {
+        var icon = L.divIcon({ className: opts.wrapClass || 'bm-wrap', html: opts.html, iconSize: null });
+        var mk = L.marker([opts.lat, opts.lng], {
+          icon: icon, keyboard: false, riseOnHover: false,
+          draggable: !!opts.draggable, zIndexOffset: opts.zIndex || 0
+        });
+        if (opts.onClick) mk.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); opts.onClick(); });
+        mk.addTo(map);
+        var wrapEl = mk.getElement ? mk.getElement() : null;
+        var inner = wrapEl ? wrapEl.firstChild : null;
+        return {
+          mk: mk, wrap: wrapEl, el: inner,
+          setZ: function (z) { mk.setZIndexOffset(z); },
+          setPos: function (lat, lng) { mk.setLatLng([lat, lng]); },
+          remove: function () { map.removeLayer(mk); },
+          onDrag: function (f) { mk.on('drag', function (e) { var p = e.target.getLatLng(); f(p.lat, p.lng); }); },
+          onDragEnd: function (f) { mk.on('dragend', function (e) { var p = e.target.getLatLng(); f(p.lat, p.lng); }); }
+        };
+      },
+      addPath: function (pts, closed) {
+        var ov;
+        if (closed) ov = L.polygon(pts, { color: '#1D6FE8', weight: 1.6, opacity: 0.95, fillColor: '#2E7CF6', fillOpacity: 0.09, interactive: false });
+        else ov = L.polyline(pts, { color: '#1D6FE8', weight: 2, opacity: 0.95, dashArray: '5 6', interactive: false });
+        ov.addTo(map);
+        return {
+          ov: ov,
+          setPaths: function (p2) { if (ov.setLatLngs) ov.setLatLngs(p2); },
+          remove: function () { map.removeLayer(ov); }
+        };
+      }
+    };
+  }
+
+  /* ---------- 스크립트 로더 ---------- */
+  function loadNaverScript(cb) {
+    var done = false;
+    function finish(ok) { if (done) return; done = true; cb(ok); }
+    var s = document.createElement('script');
+    s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NAVER_CLIENT_ID + '&submodules=geocoder';
+    s.onload = function () { finish(true); };
+    s.onerror = function () { finish(false); };
+    document.head.appendChild(s);
+    setTimeout(function () { finish(false); }, 9000);
+  }
+  function loadLeafletScript(cb) {
+    if (window.L) { cb(true); return; }
+    var done = false;
+    function finish(ok) { if (done) return; done = true; cb(ok); }
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    s.onload = function () { finish(!!window.L); };
+    s.onerror = function () { finish(false); };
+    document.head.appendChild(s);
+    setTimeout(function () { finish(!!window.L); }, 9000);
+  }
 
   /* =========================================================
      데이터셋
      ========================================================= */
-  function demoDataset() {
-    var arr = DEMO_BUILDINGS.map(function (b, i) {
-      var o = { id: 'demo_' + i, name: b.name, type: b.type, households: b.households, lat: b.lat, lng: b.lng, address: '대전 유성구 죽동 일대 (데모 샘플)', source: 'demo' };
+  function countTypes(arr) {
+    var c = { apt: 0, officetel: 0, daga: 0, house: 0, hh: 0 };
+    for (var i = 0; i < arr.length; i++) { c[arr[i].type] = (c[arr[i].type] || 0) + 1; c.hh += (arr[i].households || 0); }
+    return c;
+  }
+  function ledgerDataset() {
+    var arr = LEDGER_BUILDINGS.map(function (b, i) {
+      var o = { id: 'led_' + i, name: b.name, type: b.type, households: b.households, lat: b.lat, lng: b.lng, address: b.address, source: 'ledger' };
       if (b.dongs) o.dongs = b.dongs;
       return o;
     });
-    return { kind: 'demo', label: '데모 샘플 데이터', buildings: arr, savedAt: 0 };
+    return { kind: 'ledger', label: '건축물대장 실데이터', buildings: arr, savedAt: 0 };
   }
   function loadSavedDataset() {
     try {
@@ -915,15 +1165,17 @@
       state.center = { lat: +ds.center.lat, lng: +ds.center.lng };
       state.centerName = ds.centerName || DEMO_SHORT;
       state.centerSub = '';
-      circleLayer.setLatLng([state.center.lat, state.center.lng]);
-      centerMarker.setLatLng([state.center.lat, state.center.lng]);
+      if (ENGINE) {
+        ENGINE.setCircle(state.center.lat, state.center.lng);
+        ENGINE.setCenterMarker(state.center.lat, state.center.lng);
+      }
       updatePill();
     }
     buildMarkers();
     renderSourceUI();
     if (opts.persist !== false) {
       try {
-        if (ds.kind === 'demo') localStorage.removeItem(LS_DATASET);
+        if (ds.kind === 'ledger') localStorage.removeItem(LS_DATASET);
         else localStorage.setItem(LS_DATASET, JSON.stringify(ds));
       } catch (e) { /* 저장 실패 시 세션에서만 사용 */ }
     }
@@ -933,9 +1185,10 @@
   function renderSourceUI() {
     var ds = state.dataset;
     var note, mtext;
-    if (ds.kind === 'demo') {
-      note = '지도 위 건물 ' + ds.buildings.length + '개와 세대수는 앱 체험용 가상 샘플입니다(실제 건물·세대수 아님). 생활편의시설(편의점·마트)은 공공 상가정보 목록의 실제 업체 위치입니다. 실제 건물 조사는 ⚙ 데이터 · API 설정에서 키 등록 또는 파일 업로드로 전환하세요.';
-      mtext = '데모 샘플 데이터 — 죽동 일대 가상 건물 ' + ds.buildings.length + '개 (실제 데이터 아님) · 편의점·마트는 실제 업체(공공 목록)';
+    if (ds.kind === 'ledger') {
+      var c = countTypes(ds.buildings);
+      note = '출처: 국토교통부 건축HUB 건축물대장 표제부·총괄표제부(대전 유성구 죽동, 2026-12 조회) + 도로명주소 좌표(Naver Geocoding) · 건물 ' + ds.buildings.length + '개 · ' + fmt(c.hh) + '세대 (아파트 ' + c.apt + '단지·오피스텔 ' + c.officetel + '·다가구 ' + c.daga + '·주택 ' + c.house + ') · 도로명주소 없는 4필지(6세대) 제외 / 생활편의시설: 소상공인 상가정보 공개 목록(2026-12) 기준';
+      mtext = '건축물대장 실데이터 — 대전 유성구 죽동 건물 ' + ds.buildings.length + '개 · ' + fmt(c.hh) + '세대';
     } else if (ds.kind === 'upload') {
       note = '업로드 파일: ' + (ds.fileName || '-') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '') + ' / 생활편의시설: 공공 상가정보 목록(2026-12) 기준';
       mtext = '업로드 파일 — ' + (ds.fileName || '-') + ' · 건물 ' + ds.buildings.length + '개';
@@ -949,13 +1202,14 @@
   }
 
   /* =========================================================
-     건물 마커
+     건물 마커 (마커 DOM 재사용 — 지도 이동·줌 때 재생성하지 않음)
      ========================================================= */
   var markers = [];
   var dotsDisabled = false;
+  var lastOverlayClick = 0;
 
   function buildMarkers() {
-    markers.forEach(function (x) { map.removeLayer(x.m); });
+    markers.forEach(function (x) { x.m.remove(); });
     markers = [];
     var buildings = state.dataset.buildings;
     dotsDisabled = buildings.length > 260;
@@ -964,23 +1218,20 @@
         var t = TYPES[b.type];
         var label = t.label + ' ' + (b.households > 0 ? fmt(b.households) : '?');
         var html = '<div class="bmark" style="--c:' + t.color + '"><i class="bdot"></i><span class="blabel">' + esc(label) + '</span></div>';
-        var icon = L.divIcon({ className: 'bm-wrap', html: html, iconSize: null });
-        var m = L.marker([b.lat, b.lng], { icon: icon, keyboard: false, riseOnHover: false });
-        m.on('click', function (e) { onMarkerClick(b, e); });
-        m.addTo(map);
-        var el = m.getElement() ? m.getElement().firstChild : null;
-        var x = { b: b, m: m, el: el, label: label };
+        var h = ENGINE.addMarker({
+          lat: b.lat, lng: b.lng, html: html, wrapClass: 'bm-wrap', zIndex: 200,
+          onClick: function () { onMarkerClick(b); }
+        });
+        var x = { b: b, m: h, el: h.el, label: label };
         b._mk = x;
         markers.push(x);
       })(buildings[i]);
     }
   }
 
-  function onMarkerClick(b, e) {
-    if (state.mode === 'polygon' && !state.polyClosed) {
-      if (e && e.latlng) addPolyVertex(e.latlng);
-      return;
-    }
+  function onMarkerClick(b) {
+    lastOverlayClick = Date.now();
+    if (state.mode === 'polygon' && !state.polyClosed) { addPolyVertex({ lat: b.lat, lng: b.lng }); return; }
     selectBuilding(b, false);
   }
 
@@ -997,11 +1248,13 @@
       el.classList.toggle('farout', dotsDisabled && !b._in && !sel);
       el.classList.toggle('sel', sel);
       if (!b._in || !en) el.classList.remove('hide');
-      x.m.setZIndexOffset(sel ? 1200 : (b._in ? 200 : -100));
+      x.m.setZ(sel ? 1200 : (b._in ? 200 : -100));
     }
   }
 
+  /* 겹침 계산은 지도 이동·줌이 끝난 idle 시점에만 수행 */
   function declutter() {
+    if (!state.dataset) return;
     var blocks = [topEl.getBoundingClientRect(), sheetEl.getBoundingClientRect()];
     var rcEl = document.querySelector('.rctrl');
     if (rcEl && window.getComputedStyle(rcEl).opacity !== '0') blocks.push(rcEl.getBoundingClientRect());
@@ -1068,6 +1321,11 @@
       xd.el.classList.toggle('hide', blocked);
     }
   }
+  var declutterRaf = 0;
+  function scheduleDeclutter() {
+    if (declutterRaf) return;
+    declutterRaf = requestAnimationFrame(function () { declutterRaf = 0; declutter(); });
+  }
 
   /* =========================================================
      생활편의시설(POI) 마커 — 편의점 · 마트·슈퍼 (설정은 POI_CATEGORIES / POI_BRANDS)
@@ -1084,27 +1342,24 @@
   function poiEnabled(p) { return !!poiState.brand[p.brand]; }
 
   function buildPoiMarkers() {
-    poiMarkers.forEach(function (x) { map.removeLayer(x.m); });
+    poiMarkers.forEach(function (x) { x.m.remove(); });
     poiMarkers = [];
     DEMO_POIS.forEach(function (p, i) {
       var b = POI_BRAND[p.brand] || POI_BRANDS[0];
       p.id = 'poi_' + i;
       p._b = b;
       var html = '<div class="poi" style="--c:' + b.color + ';--ink:' + (b.ink || '#FFFFFF') + '"><span>' + esc(b.mark) + '</span></div>';
-      var icon = L.divIcon({ className: 'pm-wrap', html: html, iconSize: null });
-      var m = L.marker([p.lat, p.lng], { icon: icon, keyboard: false, riseOnHover: false });
-      m.on('click', function (e) { onPoiClick(p, e); });
-      m.addTo(map);
-      var el = m.getElement() ? m.getElement().firstChild : null;
-      poiMarkers.push({ p: p, m: m, el: el });
+      var h = ENGINE.addMarker({
+        lat: p.lat, lng: p.lng, html: html, wrapClass: 'pm-wrap', zIndex: 300,
+        onClick: function () { onPoiClick(p); }
+      });
+      poiMarkers.push({ p: p, m: h, el: h.el });
     });
   }
 
-  function onPoiClick(p, e) {
-    if (state.mode === 'polygon' && !state.polyClosed) {
-      if (e && e.latlng) addPolyVertex(e.latlng);
-      return;
-    }
+  function onPoiClick(p) {
+    lastOverlayClick = Date.now();
+    if (state.mode === 'polygon' && !state.polyClosed) { addPolyVertex({ lat: p.lat, lng: p.lng }); return; }
     selectPoi(p);
   }
 
@@ -1123,7 +1378,7 @@
       });
       bh += '</div>';
     });
-    bh += '<div class="poinote">업체명·주소: 소상공인 상가정보 기반 공개 목록(2026-12) · 좌표: 도로명주소 지오코딩(OSM). “단지 위치 기준”은 아파트 상가를 단지 중심 좌표로 표시.</div>';
+    bh += '<div class="poinote">업체명·주소: 소상공인 상가정보 기반 공개 목록(2026-12) · 좌표: 도로명주소 지오코딩. “단지 위치 기준”은 아파트 상가를 단지 중심 좌표로 표시.</div>';
     poiBrands.innerHTML = bh;
 
     poiSec.addEventListener('click', function (e) {
@@ -1193,7 +1448,7 @@
       el.classList.toggle('off', !en);
       el.classList.toggle('sel', sel);
       if (!en || !x.p._in) el.classList.add('hide');
-      x.m.setZIndexOffset(sel ? 1300 : 300);
+      x.m.setZ(sel ? 1300 : 300);
     }
   }
 
@@ -1334,8 +1589,6 @@
     listMeta.textContent = fmt(res.inside.length) + '개 · ' + fmt(res.total) + '세대';
   }
 
-  function syncDetailPos() { /* CSS var handles it */ }
-
   function renderList(res) {
     if (!state.sheetOpen) { listDirty = true; return; }
     listDirty = false;
@@ -1346,12 +1599,12 @@
       emptyBox.classList.remove('hidden');
       var html = '선택한 ' + (state.mode === 'radius' ? '반경' : '영역') + ' 안에 포함된 건물이 없습니다.';
       if (state.mode === 'polygon' && !state.polyClosed) html = '지도를 탭해 꼭짓점을 찍고 [영역 완성]을 누르면 집계합니다.';
-      if (state.dataset.kind === 'demo' && haversine(state.center.lat, state.center.lng, DEMO_CENTER[0], DEMO_CENTER[1]) > 900) {
-        html += '<br>데모 샘플 데이터는 대전 유성구 죽동 일대에만 있습니다.<br><button type="button" id="btnDemoGo">죽동 데모 지역으로 이동</button>';
+      if (state.dataset.kind === 'ledger' && haversine(state.center.lat, state.center.lng, DEMO_CENTER[0], DEMO_CENTER[1]) > 2500) {
+        html += '<br>기본 건축물대장 데이터는 대전 유성구 죽동 일대에만 있습니다.<br><button type="button" id="btnDemoGo">죽동 지역으로 이동</button>';
       }
       emptyBox.innerHTML = html;
       var go = $('btnDemoGo');
-      if (go) go.addEventListener('click', function () { selectPlace({ name: DEMO_SHORT, sub: '대전 유성구 죽동 일대 · 데모 샘플 데이터', lat: DEMO_CENTER[0], lng: DEMO_CENTER[1] }); });
+      if (go) go.addEventListener('click', function () { selectPlace({ name: DEMO_SHORT, sub: '건축물대장 실데이터 · 대전 유성구 죽동', lat: DEMO_CENTER[0], lng: DEMO_CENTER[1] }); });
       return;
     }
     emptyBox.classList.add('hidden');
@@ -1365,6 +1618,13 @@
         '<span class="lval">' + (b.households > 0 ? fmt(b.households) : '?') + '<span>세대</span></span></button>');
     }
     bldList.innerHTML = out.join('');
+    Array.prototype.forEach.call(bldList.querySelectorAll('.li'), function (li) {
+      li.addEventListener('click', function () {
+        var id = li.getAttribute('data-id');
+        var bld = state.dataset.buildings.filter(function (x) { return x.id === id; })[0];
+        if (bld) selectBuilding(bld, true);
+      });
+    });
   }
 
   var listTimer = null;
@@ -1397,7 +1657,7 @@
      상세 카드 · 선택
      ========================================================= */
   function srcTextFor(b) {
-    if (b.source === 'demo' || state.dataset.kind === 'demo') return '데모 샘플 값 (실제 건물 아님)';
+    if (state.dataset.kind === 'ledger') return '건축물대장 (국토교통부, 2026-12 조회)';
     if (state.dataset.kind === 'upload') return '업로드 파일';
     return '건축물대장 · VWorld/data.go.kr';
   }
@@ -1424,9 +1684,9 @@
     state.selectedId = b.id;
     renderDetail(b);
     refreshAll();
-    if (fly) {
-      var z = Math.max(map.getZoom(), 17);
-      map.flyTo([b.lat, b.lng], z, { duration: 0.45 });
+    if (fly && ENGINE) {
+      var z = Math.max(ENGINE.getZoom(), 17);
+      ENGINE.setView(b.lat, b.lng, z, true);
     }
   }
   $('detailClose').addEventListener('click', function () { hideDetail(); refreshAll(); });
@@ -1495,7 +1755,7 @@
     var lines = ['유형,건물명,세대수,위도,경도,주소,출처'];
     for (var i = 0; i < rows.length; i++) {
       var b = rows[i];
-      var src = state.dataset.kind === 'demo' ? '데모 샘플' : (state.dataset.kind === 'upload' ? '업로드 파일' : '건축물대장(VWorld·data.go.kr)');
+      var src = state.dataset.kind === 'ledger' ? '건축물대장(data.go.kr)' : (state.dataset.kind === 'upload' ? '업로드 파일' : '건축물대장(VWorld·data.go.kr)');
       lines.push([TYPES[b.type].label, b.name, b.households, b.lat, b.lng, b.address || '', src].map(csvCell).join(','));
     }
     return '\uFEFF' + lines.join('\r\n');
@@ -1519,21 +1779,35 @@
   /* =========================================================
      모드 · 반경 · 다각형
      ========================================================= */
-  var polyLine = null;
+  var polyPath = null;
   var vertexMarkers = [];
 
-  function setRadius(r, fit) {
-    r = Math.max(100, Math.min(500, Math.round(Number(r) || 200)));
-    state.radius = r;
-    radiusEl.value = String(r);
+  function clampRadius(r) { return Math.max(100, Math.min(500, Math.round(Number(r) || 200))); }
+  function applyRadiusUI(r) {
     radiusBadge.innerHTML = '<i></i>반경 ' + r + 'm · 면적 약 ' + fmt(Math.PI * r * r) + '㎡';
+    radiusEl.value = String(r);
     radiusEl.style.setProperty('--p', ((r - 100) / 400 * 100).toFixed(1) + '%');
     Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
       btn.classList.toggle('on', Number(btn.getAttribute('data-r')) === r);
     });
-    if (circleLayer && map.hasLayer(circleLayer)) circleLayer.setRadius(r);
+  }
+  function setRadius(r, fit) {
+    r = clampRadius(r);
+    state.radius = r;
+    applyRadiusUI(r);
+    if (ENGINE) ENGINE.setCircleRadius(r);
     if (fit) fitToArea(true);
     refreshAll();
+  }
+  /* 슬라이더 조작: 원 크기만 즉시 갱신하고, 집계·마커 재배치는 55ms 뒤 한 번에 */
+  var radiusTimer = null;
+  function setRadiusLive(r) {
+    r = clampRadius(r);
+    state.radius = r;
+    applyRadiusUI(r);
+    if (ENGINE) ENGINE.setCircleRadius(r);
+    if (radiusTimer) return;
+    radiusTimer = setTimeout(function () { radiusTimer = null; refreshAll(); }, 55);
   }
 
   function setMode(m) {
@@ -1547,14 +1821,10 @@
     modeRadiusBtn.setAttribute('aria-selected', isR ? 'true' : 'false');
     modePolyBtn.setAttribute('aria-selected', !isR ? 'true' : 'false');
     $('btnCenter').classList.toggle('hidden', !isR);
-    if (isR) {
-      map.addLayer(circleLayer);
-      map.addLayer(centerMarker);
-      map.doubleClickZoom.enable();
-    } else {
-      map.removeLayer(circleLayer);
-      map.removeLayer(centerMarker);
-      map.doubleClickZoom.disable();
+    if (ENGINE) {
+      ENGINE.showCircle(isR);
+      ENGINE.showCenterMarker(isR);
+      ENGINE.setDoubleClickZoom(isR);
     }
     renderPolygon();
     updatePolyPanel();
@@ -1599,48 +1869,39 @@
   }
 
   function renderPolygon() {
-    if (polyLine) { map.removeLayer(polyLine); polyLine = null; }
-    vertexMarkers.forEach(function (m) { map.removeLayer(m); });
+    if (polyPath) { polyPath.remove(); polyPath = null; }
+    vertexMarkers.forEach(function (v) { v.remove(); });
     vertexMarkers = [];
-    if (state.mode !== 'polygon' || !state.poly.length) return;
-    var pts = state.poly.map(function (p) { return [p[0], p[1]]; });
-    if (state.polyClosed) {
-      polyLine = L.polygon(pts, { color: '#1D6FE8', weight: 1.6, opacity: 0.95, fillColor: '#2E7CF6', fillOpacity: 0.09, interactive: false });
-    } else {
-      polyLine = L.polyline(pts, { color: '#1D6FE8', weight: 2, opacity: 0.95, dashArray: '5 6', interactive: false });
-    }
-    polyLine.addTo(map);
+    if (!ENGINE || state.mode !== 'polygon' || !state.poly.length) return;
+    polyPath = ENGINE.addPath(state.poly, state.polyClosed);
 
     state.poly.forEach(function (p, i) {
-      var icon = L.divIcon({ className: 'vm-wrap', html: '<div class="vmark' + (i === 0 ? ' first' : '') + '"></div>', iconSize: null });
-      var vm = L.marker(p, { icon: icon, draggable: state.polyClosed, keyboard: false, zIndexOffset: 1100 });
-      vm.on('click', function (e) {
-        L.DomEvent.stopPropagation(e);
-        if (!state.polyClosed && state.poly.length >= 3 && i === 0) closePolygon();
+      var h = ENGINE.addMarker({
+        lat: p[0], lng: p[1], wrapClass: 'vm-wrap',
+        html: '<div class="vmark' + (i === 0 ? ' first' : '') + '"></div>',
+        zIndex: 1100, draggable: state.polyClosed,
+        onClick: function () {
+          if (!state.polyClosed && state.poly.length >= 3 && i === 0) closePolygon();
+        }
       });
-      vm.on('drag', function (e) {
-        var q = e.target.getLatLng();
-        state.poly[i] = [q.lat, q.lng];
-        if (polyLine) polyLine.setLatLngs(state.poly);
+      h.onDrag(function (lat, lng) {
+        state.poly[i] = [lat, lng];
+        if (polyPath) polyPath.setPaths(state.poly);
         updatePolyPanel();
         if (state.polyClosed) scheduleRefresh();
       });
-      vm.on('dragend', function () {
-        updatePolyPanel();
-        refreshAll();
-      });
-      vm.addTo(map);
-      vertexMarkers.push(vm);
+      h.onDragEnd(function () { updatePolyPanel(); refreshAll(); });
+      vertexMarkers.push(h);
     });
   }
 
   function updatePolyPanel() {
     if (state.mode !== 'polygon') return;
-    updateTopVar();
     var n = state.poly.length;
     if (!n) {
       polyInfo.innerHTML = '지도를 탭해 꼭짓점을 추가하세요<small>3개 이상 찍으면 영역이 됩니다</small>';
       polyUndo.classList.add('hidden'); polyClose.classList.add('hidden'); polyAdd.classList.add('hidden'); polyClear.classList.add('hidden');
+      updateTopVar();
       return;
     }
     polyUndo.classList.remove('hidden'); polyClear.classList.remove('hidden');
@@ -1673,7 +1934,8 @@
   Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
     btn.addEventListener('click', function () { setRadius(Number(btn.getAttribute('data-r')), true); });
   });
-  radiusEl.addEventListener('input', function () { setRadius(Number(radiusEl.value), false); });
+  radiusEl.addEventListener('input', function () { setRadiusLive(Number(radiusEl.value)); });
+  radiusEl.addEventListener('change', function () { if (radiusTimer) { clearTimeout(radiusTimer); radiusTimer = null; } refreshAll(); });
 
   /* =========================================================
      지도 이동 · 맞춤
@@ -1683,43 +1945,62 @@
     document.documentElement.style.setProperty('--top-h', Math.ceil(topEl.getBoundingClientRect().height) + 'px');
   }
 
-  function layoutPads() {
-    if (window.innerWidth >= 900) return { tl: [432, 24], br: [24, 24] };
-    return { tl: [0, topHeight() + 10], br: [0, curSheetH + 24] };
+  /* 오버레이에 가리지 않는 실제 보이는 지도 영역 (px) */
+  function visibleRect() {
+    var W = window.innerWidth, H = window.innerHeight;
+    if (W >= 900) return { x0: 436, y0: 16, x1: W - 70, y1: H - 16 };
+    var topB = topEl.getBoundingClientRect().bottom + 10;
+    return { x0: 10, y0: topB, x1: W - 58, y1: H - curSheetH - 8 };
+  }
+  function zoomForSpan(midLat, wM, hM, maxW, maxH, maxZoom, minZoom) {
+    var z = maxZoom || 18;
+    var minZ = minZoom || 12;
+    while (z > minZ) {
+      var mpp = 156543.03392 * Math.cos(midLat * Math.PI / 180) / Math.pow(2, z);
+      if (wM / mpp <= maxW && hM / mpp <= maxH) break;
+      z--;
+    }
+    return z;
+  }
+  /* 상자를 보이는 영역 '중앙'에 놓이도록 정수 줌(네이버 지도)에 맞춰 즉시/애니메이션 이동 */
+  function fitToBox(minLat, maxLat, minLng, maxLng, animate, maxZoom, opts) {
+    if (!ENGINE) return;
+    opts = opts || {};
+    var r = visibleRect();
+    var aw = Math.max(120, r.x1 - r.x0), ah = Math.max(120, r.y1 - r.y0);
+    var midLat = (minLat + maxLat) / 2, midLng = (minLng + maxLng) / 2;
+    var wM = Math.max(1, (maxLng - minLng) * 111320 * Math.cos(midLat * Math.PI / 180));
+    var hM = Math.max(1, (maxLat - minLat) * 110540);
+    var z = zoomForSpan(midLat, wM, hM, opts.slackW ? Math.max(aw, window.innerWidth + opts.slackW) : aw - 20, opts.slackH ? Math.max(ah, ah + opts.slackH) : ah - 20, maxZoom || 17, 12);
+    var cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+    var wx = lngToWorldX(midLng, z) - (cx - window.innerWidth / 2);
+    var wy = latToWorldY(midLat, z) - (cy - window.innerHeight / 2);
+    ENGINE.setView(worldYToLat(wy, z), worldXToLng(wx, z), z, animate !== false);
   }
   function fitToArea(animate) {
-    var pads = layoutPads();
+    if (!ENGINE) return;
     if (state.mode === 'radius') {
-      var c = L.latLng(state.center.lat, state.center.lng);
-      var bounds = c.toBounds(state.radius * 2.05);
-      map.fitBounds(bounds, {
-        paddingTopLeft: pads.tl,
-        paddingBottomRight: pads.br,
-        maxZoom: 17.5,
-        animate: animate !== false,
-        duration: 0.45
-      });
+      var dLat = state.radius / 110540;
+      var dLng = state.radius / (111320 * Math.cos(state.center.lat * Math.PI / 180));
+      /* 반경 원은 정수 줌에서 딱 떨어지지 않아, 화면 폭/가시 높이를 조금 넘기는 것까지 허용해 가장 크게 맞춤 */
+      fitToBox(state.center.lat - dLat, state.center.lat + dLat, state.center.lng - dLng, state.center.lng + dLng, animate, 17, { slackW: 34, slackH: 26 });
     } else if (state.poly.length >= 2) {
-      map.fitBounds(L.latLngBounds(state.poly.map(function (p) { return [p[0], p[1]]; })), {
-        paddingTopLeft: pads.tl,
-        paddingBottomRight: pads.br,
-        maxZoom: 17.5,
-        animate: animate !== false,
-        duration: 0.45
-      });
+      var la = state.poly.map(function (p) { return p[0]; });
+      var ln = state.poly.map(function (p) { return p[1]; });
+      fitToBox(Math.min.apply(null, la), Math.max.apply(null, la), Math.min.apply(null, ln), Math.max.apply(null, ln), animate, 17);
     } else {
-      map.setView([state.center.lat, state.center.lng], 16, { animate: animate !== false });
+      ENGINE.setView(state.center.lat, state.center.lng, 16, animate !== false);
     }
   }
 
-  $('zIn').addEventListener('click', function () { map.zoomIn(0.5); });
-  $('zOut').addEventListener('click', function () { map.zoomOut(0.5); });
+  $('zIn').addEventListener('click', function () { ENGINE.zoomBy(1); });
+  $('zOut').addEventListener('click', function () { ENGINE.zoomBy(-1); });
   $('btnCenter').addEventListener('click', function () {
     if (state.mode !== 'radius') return;
-    var c = map.getCenter();
+    var c = ENGINE.getCenter();
     state.center = { lat: c.lat, lng: c.lng };
-    circleLayer.setLatLng(c);
-    centerMarker.setLatLng(c);
+    ENGINE.setCircle(c.lat, c.lng);
+    ENGINE.setCenterMarker(c.lat, c.lng);
     state.centerName = '화면 중심 기준점';
     state.centerSub = '';
     updatePill();
@@ -1728,19 +2009,19 @@
   });
 
   function updatePill() {
-    var ds = state.dataset || { kind: 'demo' };
+    var ds = state.dataset || { kind: 'ledger' };
     var place = state.centerName || DEMO_SHORT;
     var cls = '', text;
     if (ds.kind === 'upload') { cls = ' upload'; text = '업로드 · ' + (ds.fileName || '파일'); }
     else if (ds.kind === 'api') { cls = ' real'; text = '실데이터 · ' + place; }
-    else { text = '데모 샘플 · ' + place; }
+    else { cls = ' real'; text = '건축물대장 실데이터 · ' + place; }
     srcPill.className = 'srcpill' + cls;
     pillTextEl.textContent = text;
     srcPill.title = state.centerSub || state.centerName || '';
   }
 
   /* =========================================================
-     검색
+     검색 — Naver Geocoding(기본) + Nominatim(자동완성·폴백) + Kakao/VWorld(키 등록 시)
      ========================================================= */
   var suggestSeq = 0;
   var suggestItems = [];
@@ -1780,10 +2061,36 @@
     if (q.length < 2) { hideSuggest(); return; }
     suggestTimer = setTimeout(function () { runSuggest(q); }, 420);
   }
+  function naverReady() { return !!(window.naver && naver.maps && naver.maps.Service && naver.maps.Service.geocode); }
+  function naverGeocode(q, limit) {
+    return new Promise(function (resolve) {
+      if (!naverReady()) return resolve([]);
+      try {
+        naver.maps.Service.geocode({ query: q, count: limit || 5 }, function (status, response) {
+          if (status !== naver.maps.Service.Status.OK) return resolve([]);
+          var arr = (response && response.v2 && response.v2.addresses) || [];
+          var out = [];
+          for (var i = 0; i < arr.length && out.length < (limit || 5); i++) {
+            var a = arr[i];
+            var x = Number(a.x), y = Number(a.y);
+            if (!isFinite(x) || !isFinite(y) || (!x && !y)) continue;
+            var road = a.roadAddress || '', jib = a.jibunAddress || '';
+            out.push({ name: road || jib || q, sub: (road && jib) ? jib : '', lat: y, lng: x });
+          }
+          resolve(out);
+        });
+      } catch (e) { resolve([]); }
+    });
+  }
   function runSuggest(q) {
     var seq = ++suggestSeq;
     var p;
-    if (settings.kakao) p = kakaoSearch(q, 6);
+    if (naverReady()) {
+      p = naverGeocode(q, 6).then(function (items) {
+        if (items && items.length) return items;
+        return settings.kakao ? kakaoSearch(q, 6) : nominatimSearch(q, 6);
+      });
+    } else if (settings.kakao) p = kakaoSearch(q, 6);
     else p = nominatimSearch(q, 6);
     p.then(function (items) {
       if (seq !== suggestSeq) return;
@@ -1880,9 +2187,9 @@
     state.centerName = nm || sub.split(',')[0] || '선택한 위치';
     state.centerSub = sub;
     updatePill();
-    if (state.mode === 'radius') {
-      circleLayer.setLatLng([state.center.lat, state.center.lng]);
-      centerMarker.setLatLng([state.center.lat, state.center.lng]);
+    if (state.mode === 'radius' && ENGINE) {
+      ENGINE.setCircle(state.center.lat, state.center.lng);
+      ENGINE.setCenterMarker(state.center.lat, state.center.lng);
     }
     hideSuggest();
     try { qEl.blur(); } catch (e) {}
@@ -1890,8 +2197,8 @@
     refreshAll();
     if (settings.vworld && settings.datagokr) {
       setTimeout(function () { loadRealData(); }, 700);
-    } else if (state.dataset.kind === 'demo' && haversine(state.center.lat, state.center.lng, DEMO_CENTER[0], DEMO_CENTER[1]) > 900) {
-      toast('이 위치에는 불러온 건물 데이터가 없습니다. 데모 데이터는 죽동 일대에만 있습니다.');
+    } else if (state.dataset.kind === 'ledger' && haversine(state.center.lat, state.center.lng, DEMO_CENTER[0], DEMO_CENTER[1]) > 2500) {
+      toast('이 위치에는 불러온 건물 데이터가 없습니다. 기본 건축물대장 데이터는 죽동 일대에만 있습니다.');
     }
   }
 
@@ -1900,6 +2207,7 @@
     if (!q) return;
     hideSuggest();
     var attempts = [];
+    attempts.push(function () { return naverGeocode(q, 1).then(function (l) { return (l && l[0]) || null; }); });
     if (settings.vworld) attempts.push(function () { return vworldGeocode(q); });
     if (settings.kakao) attempts.push(function () { return kakaoSearch(q, 1).then(function (l) { return (l && l[0]) || null; }); });
     attempts.push(function () { return nominatimSearch(q, 1).then(function (l) { return (l && l[0]) || null; }); });
@@ -2013,7 +2321,7 @@
     var hasBoth = settings.vworld && settings.datagokr;
     if (hasBoth) setApiStatus('ok', '키를 저장했습니다. 주소를 검색하거나 [현재 지도 위치의 건물 불러오기]를 누르면 실데이터로 전환됩니다.');
     else if (settings.vworld || settings.datagokr) setApiStatus('info', '저장했습니다. 실데이터 자동 불러오기는 VWorld 키와 data.go.kr 인증키가 모두 있어야 동작합니다.');
-    else setApiStatus('info', '키를 비웠습니다. 지금은 기본 검색(Nominatim)만 사용합니다.');
+    else setApiStatus('info', '키를 비웠습니다. 지금은 Naver 주소검색·기본 검색만 사용합니다.');
   }
   function clearKeys() {
     settings = { datagokr: '', vworld: '', kakao: '' };
@@ -2033,16 +2341,16 @@
     try { localStorage.removeItem(LS_DATASET); } catch (e) {}
     state.center = { lat: DEMO_CENTER[0], lng: DEMO_CENTER[1] };
     state.centerName = DEMO_SHORT;
-    state.centerSub = '대전 유성구 죽동 일대 · 데모 샘플 데이터';
+    state.centerSub = '건축물대장 실데이터 · 대전 유성구 죽동';
     state.poly = []; state.polyClosed = false;
-    setDataset(demoDataset());
+    setDataset(ledgerDataset());
     updatePill();
     renderPolygon();
     updatePolyPanel();
     fitToArea(false);
     refreshAll();
     closeSettings();
-    toast('데모 샘플 데이터로 되돌렸습니다.');
+    toast('기본 건축물대장 데이터로 되돌렸습니다.');
   });
 
   /* =========================================================
@@ -2061,7 +2369,7 @@
   function geomCentroid(g) {
     if (!g || !g.type) return null;
     function ringCentroid(ring) {
-      var coords = ring && ring[0] && typeof ring[0][0] === 'number' ? ring : ring; // ring = [[x,y],...]
+      var coords = ring && ring[0] && typeof ring[0][0] === 'number' ? ring : ring;
       var x = 0, y = 0, n = 0;
       for (var i = 0; i < coords.length; i++) {
         var c = coords[i];
@@ -2071,7 +2379,6 @@
     }
     function polyCentroid(poly) {
       if (!poly || !poly.length) return null;
-      // 바깥 링 중 가장 큰 것
       var best = null, bestN = -1;
       for (var i = 0; i < poly.length; i++) {
         var n = poly[i] && poly[i].length ? poly[i].length : 0;
@@ -2151,8 +2458,8 @@
         if (!parsed.length) { toast('파일에서 건물 데이터를 찾지 못했습니다. 지원 형식을 확인해 주세요.'); return; }
         var ds = { kind: 'upload', label: '업로드 파일', fileName: file.name, savedAt: Date.now(), buildings: parsed };
         setDataset(ds);
-        var b = L.latLngBounds(parsed.map(function (x) { return [x.lat, x.lng]; }));
-        map.fitBounds(b, { paddingTopLeft: [0, topHeight() + 10], paddingBottomRight: [0, curSheetH + 24], maxZoom: 17, animate: true });
+        var las = parsed.map(function (x) { return x.lat; }), lns = parsed.map(function (x) { return x.lng; });
+        fitToBox(Math.min.apply(null, las), Math.max.apply(null, las), Math.min.apply(null, lns), Math.max.apply(null, lns), true, 17);
         toast('파일에서 건물 ' + fmt(parsed.length) + '개를 불러왔습니다.');
         closeSettings();
       } catch (err) {
@@ -2278,7 +2585,6 @@
   }
 
   function joinRealData(feats, titles, recaps) {
-    // 필지(PNU 뒷 9자리: 산1+번4+지4) 단위로 묶기
     var parcels = {};
     for (var i = 0; i < feats.length; i++) {
       var f = feats[i];
@@ -2411,9 +2717,34 @@
   /* =========================================================
      초기화
      ========================================================= */
-  function init() {
+  function startWithEngine(E) {
+    ENGINE = E;
+    ENGINE.onIdle(function () { scheduleDeclutter(); });
+    ENGINE.onClick(function (p) {
+      if (Date.now() - lastOverlayClick < 120) return;
+      if (state.mode === 'polygon' && !state.polyClosed) addPolyVertex(p);
+    });
+    ENGINE.onCenterDrag(function (p) {
+      state.center = { lat: p.lat, lng: p.lng };
+      ENGINE.setCircle(p.lat, p.lng);
+      state.centerName = '지도에서 옮긴 기준점';
+      state.centerSub = '';
+      updatePill();
+      scheduleRefresh();
+    });
+    ENGINE.onCenterDragEnd(function () {
+      state.centerName = '지도에서 옮긴 기준점';
+      state.centerSub = '';
+      updatePill();
+      refreshAll();
+    });
+    initApp();
+  }
+
+  function initApp() {
     updatePill();
-    setRadius(state.radius, false);
+    applyRadiusUI(state.radius);
+    if (ENGINE) ENGINE.setCircleRadius(state.radius);
     buildPoiUI();
     buildPoiMarkers();
 
@@ -2423,13 +2754,13 @@
         state.center = { lat: +saved.center.lat, lng: +saved.center.lng };
         state.centerName = saved.centerName || '저장된 실데이터 위치';
         state.centerSub = '';
-        circleLayer.setLatLng([state.center.lat, state.center.lng]);
-        centerMarker.setLatLng([state.center.lat, state.center.lng]);
+        ENGINE.setCircle(state.center.lat, state.center.lng);
+        ENGINE.setCenterMarker(state.center.lat, state.center.lng);
         updatePill();
       }
       setDataset(saved, { persist: false });
     } else {
-      setDataset(demoDataset(), { persist: false });
+      setDataset(ledgerDataset(), { persist: false });
     }
 
     setMode('radius');
@@ -2447,43 +2778,79 @@
     });
 
     window.addEventListener('resize', debounce(function () {
-      map.invalidateSize();
+      if (ENGINE) ENGINE.invalidateSize();
       updateTopVar();
       if (state.sheetOpen) { var oh = openHeightPx(); sheetEl.style.height = oh + 'px'; applySheetH(oh); }
       else { peekH = Math.ceil(sheetEl.getBoundingClientRect().height); applySheetH(peekH); }
       declutter();
     }, 200));
-    window.addEventListener('orientationchange', function () { setTimeout(function () { map.invalidateSize(); declutter(); }, 350); });
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () { if (ENGINE) ENGINE.invalidateSize(); declutter(); }, 350);
+    });
   }
 
-  init();
+  function boot() {
+    var useOsm = /[?&]osm=1\b/.test(location.search);
+    if (useOsm) {
+      loadLeafletScript(function (ok) {
+        if (!ok) { showNotice('OSM 임시 지도도 불러오지 못했습니다. 네트워크를 확인해 주세요.', '새로고침', function () { location.reload(); }); return; }
+        startWithEngine(createLeafletEngine());
+        showNotice('임시 OSM 지도로 표시 중 · 네이버 지도 설정 후 새로고침하면 돌아갑니다', '네이버 지도 다시 시도', function () { location.href = location.pathname; }, true);
+      });
+      return;
+    }
+    window.__naverAuthFailed = false;
+    window.navermap_authFailure = function () { window.__naverAuthFailed = true; };
+    loadNaverScript(function (loaded) {
+      if (!loaded) { failNaver(); return; }
+      setTimeout(function () {
+        if (window.__naverAuthFailed || !window.naver || !naver.maps) { failNaver(); return; }
+        try { startWithEngine(createNaverEngine()); }
+        catch (e) { failNaver(); }
+      }, 650);
+    });
+  }
+
+  function failNaver() {
+    showNotice('네이버 지도 인증에 실패했어요 · Web 서비스 URL·Dynamic Map 설정을 확인해 주세요', 'OSM 임시 지도로 보기', function () {
+      location.href = location.pathname + '?osm=1';
+    });
+  }
+
+  boot();
 
   /* 테스트·디버그용 핸들 */
   window.MM = {
     state: state,
+    get engine() { return ENGINE; },
     get dataset() { return state.dataset; },
     get result() { return lastRes; },
     setMode: setMode,
     setRadius: setRadius,
+    setRadiusLive: setRadiusLive,
     selectPlace: selectPlace,
     addPolyVertex: addPolyVertex,
     closePolygon: closePolygon,
     clearPoly: clearPoly,
     setSheet: setSheet,
     refresh: refreshAll,
+    fitToArea: fitToArea,
     exportCSV: exportCSV,
     buildCSV: buildCSV,
     loadRealData: loadRealData,
     parseBuildingFile: parseBuildingFile,
+    naverGeocode: naverGeocode,
     polyAreaM2: polyAreaM2,
     haversine: haversine,
     settings: function () { return settings; },
     poiState: poiState,
     pois: DEMO_POIS,
     POI_BRANDS: POI_BRANDS,
-    POI_CATEGORIES: POI_CATEGORIES
+    POI_CATEGORIES: POI_CATEGORIES,
+    LEDGER_BUILDINGS: LEDGER_BUILDINGS
   };
 })();
+
 </script>
 </body>
 </html>
