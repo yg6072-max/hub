@@ -1479,7 +1479,7 @@
             <label class="radbox"><input id="drivePopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="5" aria-label="차량 분 직접 입력 (3분~15분)"></label>
             <button type="button" id="drivePopApply" class="rapply">적용</button>
           </div>
-          <div class="zhint"><b>추정</b> · 도심 평균 30km/h(1분 500m · 5분 ≈ 2.5km) · <b>실시간 정체·신호대기 제외 추정</b> · 데이터 조회는 직선 2km까지</div>
+          <div class="zhint"><b>추정</b> · OSM 차량 도로망(주행 가능 도로) 자율형 · 도로 등급별 속도 가중(5분 ≈ 최대 2.5km) · <b>실시간 정체·신호대기 제외 추정</b> · 데이터 조회는 직선 2km까지</div>
         </div>
       </div>
     </div>
@@ -1982,6 +1982,8 @@
   var ZONE_WALK_M_PER_MIN = 67;    // 도보 시속 4km
   var ZONE_DRIVE_M_PER_MIN = 500;  // 도심 평균 30km/h = 500m/분 (5분 ≈ 2.5km)
   var ZONE_MAX_QUERY_M = 2000;     // 데이터 조회 상한 (Worker radius 상한과 동일)
+  var WIDE_MARKER_MAX = 140;       // v20.4 — 광역 모드(차량(분)·r>1,000m)에서 이름표로 표시할 대형 거점(아파트 등) 상한
+  var WIDE_COMP_MAX = 60;          // v20.4 — 광역 모드 경쟁점 배지 상한(가까운 순)
   var settings = { datagokr: '', vworld: '', kakao: '' };
   try {
     var _s = JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}');
@@ -2594,6 +2596,19 @@
     markers.forEach(function (x) { x.m.remove(); });
     markers = [];
     var buildings = activeBuildings();
+    var wide = wideZone();
+    document.body.classList.toggle('wide-zone', wide);
+    if (wide) {
+      /* v20.4 — 광역 모드(차량(분)·r>1,000m): 아파트·주상복합·도시형생활주택·오피스텔(대형 거점)만 이름표로 표시
+         — 수천 개의 단독·다가구·빌라 옛 점(.bdot)을 그리지 않아 렌더·드래그가 가볍다(요약 수치는 전체 건물 그대로 집계) */
+      var bigs = [];
+      for (var wi = 0; wi < buildings.length; wi++) {
+        var wt = buildings[wi] && buildings[wi].type;
+        if (wt === 'apt' || wt === 'mix' || wt === 'urban' || wt === 'officetel') bigs.push(buildings[wi]);
+      }
+      bigs.sort(function (a, b) { return (b.households || 0) - (a.households || 0); });
+      buildings = bigs.slice(0, WIDE_MARKER_MAX);
+    }
     for (var i = 0; i < buildings.length; i++) {
       (function (b) {
         var t = typeOf(b.type);
@@ -2695,6 +2710,87 @@
 
   /* 도트는 겹침 숨김 없이 전부 표시 (숨김·클러스터링 없음) · v17.1: 라벨 통합 충돌 회피 */
   function declutter() { layoutOverlayLabels(); }
+  /* v20.4 — 광역 모드(차량(분)·r>1,000m) 경량 라벨 배치:
+     개별 세대 점(.bdot)이 없으므로 고정 라벨(아파트 이름표·경쟁점 배지·학교)만 장애물로 두고,
+     「N 업소」·버스 알약만 8방향 × 4링의 가까운 빈 자리로 가볍게 배치한다 — 동별 칩·학교·기업 핀·1곳 배지 루프 생략 */
+  function layoutOverlayWide() {
+    if (!ENGINE) return;
+    var vp = visibleRect();
+    var cmEl = document.querySelector('.cmark');
+    if (cmEl) {
+      var cr = cmEl.getBoundingClientRect();
+      var ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2;
+      Array.prototype.forEach.call(document.querySelectorAll('.aname-wrap'), function (wrap) {
+        var an = wrap.querySelector('.aname');
+        if (!an) return;
+        var near = false;
+        if (!an.classList.contains('off') && an.offsetParent !== null) {
+          var wr = wrap.getBoundingClientRect();
+          var dx = wr.left - ccx, dy = wr.top - ccy;
+          near = (dx * dx + dy * dy) <= 28 * 28;
+        }
+        an.classList.toggle('avoid-cmark', near);
+      });
+    }
+    var placed = [];
+    function addBox(el) {
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return;
+      placed.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, .rctrl button, .rctrl .modes, .rctrl .cgroup, #viewSeg, #heatLegend'), addBox);
+    function ovl(a, b) {
+      var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+      var h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+      return (w > 0 && h > 0) ? w * h : 0;
+    }
+    var dirs = [45, 315, 135, 225, 0, 90, 180, 270];
+    var roots = Array.prototype.slice.call(document.querySelectorAll('.lylead:not(.schlead)'));
+    var items = [];
+    roots.forEach(function (root, idx) {
+      var pill = root.querySelector('.leadpill'), dot = root.querySelector('.lylead-dot');
+      if (!pill || !dot) return;
+      var rr = root.getBoundingClientRect();
+      var ax = rr.left, ay = rr.top;
+      if (ax < vp.x0 - 80 || ax > vp.x1 + 80 || ay < vp.y0 - 80 || ay > vp.y1 + 80) return;
+      if (root.classList.contains('host-bdot')) root.classList.remove('host-bdot');   // 광역 모드엔 .bdot 이 없음 → 자유 배치
+      items.push({ root: root, pill: pill, ax: ax, ay: ay, pw: pill.offsetWidth || 44, ph: pill.offsetHeight || 20, count: Number(pill.getAttribute('data-count')) || 0, idx: idx, isBus: root.classList.contains('buslead') });
+    });
+    items.sort(function (a, b) { return (a.isBus ? 1 : 0) - (b.isBus ? 1 : 0) || b.count - a.count || a.idx - b.idx; });
+    items.forEach(function (it) {
+      var best = null;
+      for (var di = 0; di < dirs.length; di++) {
+        var deg = dirs[di], rad = deg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+        var halfAlong = Math.abs(c) * it.pw / 2 + Math.abs(s) * it.ph / 2;
+        var baseD = halfAlong + 9;
+        for (var ri = 0; ri < 4; ri++) {
+          var d = baseD + ri * 14;
+          var px = it.ax + c * d, py = it.ay + s * d;
+          var box = { x1: px - it.pw / 2 - 2, y1: py - it.ph / 2 - 2, x2: px + it.pw / 2 + 2, y2: py + it.ph / 2 + 2 };
+          var score = ri * 14 + di * 1.5;
+          if (box.x1 < vp.x0 || box.x2 > vp.x1 || box.y1 < vp.y0 || box.y2 > vp.y1) score += 2500;
+          for (var oi = 0; oi < placed.length; oi++) score += ovl(box, placed[oi]);
+          if (!best || score < best.score) best = { score: score, deg: deg, d: d, px: px, py: py, box: box, c: c, s: s };
+        }
+      }
+      if (!best) return;
+      it.pill.style.left = (best.px - it.ax).toFixed(1) + 'px';
+      it.pill.style.top = (best.py - it.ay).toFixed(1) + 'px';
+      var line = it.root.querySelector('.lylead-line');
+      if (line) {
+        var tx = Math.abs(best.c) > 1e-4 ? (it.pw / 2) / Math.abs(best.c) : 1e9;
+        var ty = Math.abs(best.s) > 1e-4 ? (it.ph / 2) / Math.abs(best.s) : 1e9;
+        var edge = Math.min(tx, ty);
+        line.style.left = '0px'; line.style.top = '0px';
+        line.style.width = Math.max(3, best.d - edge - 4).toFixed(1) + 'px';
+        line.style.transform = 'rotate(' + best.deg + 'deg)';
+      }
+      placed.push(best.box);
+    });
+    applyStorePillFocus();
+  }
   /* =========================================================
      v17.1 (#60027) — 라벨 통합 충돌 회피 (화면 px 좌표 하나의 루프)
      우선순위: 경쟁점 배지(고정) > 아파트 이름표(고정) > 동별 X-ray 칩 > 버스·학교 > 「N 업소」 알약
@@ -2702,6 +2798,7 @@
      ========================================================= */
   function layoutOverlayLabels() {
     if (!ENGINE) return;
+    if (wideZone()) { layoutOverlayWide(); return; }   // v20.4 — 광역 모드: O(N²) 개별 점·라벨 충돌 회피 루프 대신 경량 배치
     var vp = visibleRect();
     /* v17.5 — 반경 마커 A안: 줌 16 미만이면 파랑 원 안의 세대수 숫자를 숨긴다(작은 점으로) */
     var bdotZ = Number(ENGINE.getZoom());
@@ -3017,7 +3114,7 @@
       }
     });
   }
-  var declutterRaf = 0;
+  var declutterRaf = 0, wideIdleTimer = 0;
   function scheduleDeclutter() {
     if (declutterRaf) return;
     declutterRaf = requestAnimationFrame(function () { declutterRaf = 0; declutter(); });
@@ -3848,6 +3945,7 @@
       if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
     }
     if (!need.length || compGeoRunKey === key) return;
+    if (wideZone() && need.length > 24) need = need.slice(0, 24);   // v20.4 — 광역 모드: 좌표 재보정은 가까운 24곳까지만
     compGeoRunKey = key;
     var qi = 0, done = 0;
     function next() {
@@ -3860,7 +3958,7 @@
         if (pt) { c.gLat = pt.lat; c.gLng = pt.lng; c._g = 1; compGeoSave(addr, pt); }
         else c._g = -1;   // 실패 시 기존 API 좌표 유지 (이번 세션 재시도 안 함)
         done++;
-        if (layers.stores || layers.storePills) renderLayerMarkers('stores');
+        if ((layers.stores || layers.storePills) && (!wideZone() || done % 6 === 0 || done === need.length)) renderLayerMarkers('stores');
         if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
         if (done === need.length) { compGeoRunKey = ''; if (layers.heat) scheduleHeatRender(); }
         next();
@@ -4679,14 +4777,25 @@
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var kw = String(input.value || '').replace(/\s+/g, ' ').trim();
-        if (!kw) { toast('검색할 업종·브랜드 키워드를 입력해 주세요. (예: 다이소, 올리브영, 약국)', 2400); try { input.focus(); } catch (er) {} return; }
+        if (!kw) { toast('검색할 업종·브랜드 키워드를 입력해 주세요. (예: 다이소, 올리브영, 약국)', 2400); setPcSearchDown(false); try { input.focus(); } catch (er) {} return; }
         sectorState.custom = kw;
         sectorState.active = 'custom';
         syncSectorChips();
         clearSectorSelection();
+        setPcSearchDown(false);   // v20.4 (#62240) — PC(≥900px) 직접 검색도 제출(Enter·적용) 시 카드 리프트업
         if (!state.active) { toast('먼저 지도에서 영역(반경)을 선택해 주세요.', 2200); return; }
         refreshSector(true);
       });
+      /* v20.4 (#62240) — PC(≥900px) 직접 검색 입력창도 상단 검색창(#q)과 동일하게
+         focus/input 시 좌측 카드(시트·탭 패널)가 내려가고, 제출·Esc·×(clear)·빈 값·blur 시 다시 올라온다 */
+      input.addEventListener('focus', function () { if (typeof pcSearchDesktop === 'function' && pcSearchDesktop()) setPcSearchDown(true); });
+      input.addEventListener('input', function () {
+        if (typeof pcSearchDesktop !== 'function' || !pcSearchDesktop()) { setPcSearchDown(false); return; }
+        setPcSearchDown(String(input.value || '').trim().length > 0);
+      });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') setPcSearchDown(false); });
+      input.addEventListener('blur', function () { setPcSearchDown(false); });
+      input.addEventListener('search', function () { if (!String(input.value || '').trim()) setPcSearchDown(false); });   // type=search × 버튼
     }
   })();
   /* 경쟁점 목록/최인접 배너 탭 → 지도보기 탭 전환 · 해당 점포로 이동 · 상세 카드 */
@@ -4736,7 +4845,7 @@
   }
   function currentAreaM2() {
     if (state.mode === 'radius') {
-      if (state.zoneMode === 'walk' && state.zonePoly && state.zonePoly.length >= 3 && state.zonePolyKey === zonePolyKeyNow()) return polyAreaM2(state.zonePoly);
+      if (zonePolyActive()) return polyAreaM2(state.zonePoly);
       return Math.PI * state.radius * state.radius;
     }
     if (state.polyClosed) return polyAreaM2(state.poly);
@@ -4744,7 +4853,7 @@
   }
   function areaShort() {
     if (state.mode === 'radius') {
-      if (state.zoneMode === 'walk' && state.zonePoly && state.zonePoly.length >= 3 && state.zonePolyKey === zonePolyKeyNow()) return '면적 약 ' + fmt(polyAreaM2(state.zonePoly)) + '㎡';
+      if (zonePolyActive()) return '면적 약 ' + fmt(polyAreaM2(state.zonePoly)) + '㎡';
       return '면적 약 ' + fmt(Math.PI * state.radius * state.radius) + '㎡';
     }
     if (state.polyClosed && state.poly.length >= 3) return '면적 약 ' + fmt(polyAreaM2(state.poly)) + '㎡';
@@ -5100,6 +5209,10 @@
   }
   function ensureDongXray() {
     if (!state.dataset || !state.active) return;
+    if (wideZone()) {   // v20.4 — 광역 모드: 동별 Overpass·VWorld 폴리곤 조회(느린 네트워크 다발) 생략
+      if (layerMarkers.dongchips && layerMarkers.dongchips.length) clearLayerMarkers('dongchips');
+      return;
+    }
     var bs = activeBuildings();
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
@@ -5451,6 +5564,7 @@
   }
   function ensureAptGates() {
     if (!ENGINE || !state.active || !state.dataset || !state.markersOn) { clearLayerMarkers('gates'); return; }
+    if (wideZone()) { clearLayerMarkers('gates'); return; }   // v20.4 — 광역 모드: 아파트 출입구(⋈) Overpass 조회 생략
     var q = areaCircleQuery();
     if (!q) { clearLayerMarkers('gates'); return; }
     var key = aptGateKey(q);
@@ -5579,6 +5693,7 @@
   function renderAptGates() {
     clearLayerMarkers('gates');
     if (!ENGINE || !state.active || !state.markersOn) return;
+    if (wideZone()) return;   // v20.4 — 광역 모드: 출입구 배지 생략
     var pts = aptGateCollect();
     if (!pts.length) return;
     var arr = [];
@@ -5613,6 +5728,7 @@
     if (!ENGINE) return;
     clearLayerMarkers('dongchips');
     if (!state.active) return;
+    if (wideZone()) return;   // v20.4 — 광역 모드: 동별 X-ray 칩 생략
     var bs = activeBuildings(), arr = [];
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
@@ -6185,10 +6301,18 @@
     return clampRadius(min != null ? min : state.baseRadius);
   }
   function fmtZoneKm(m) { return m >= 1000 ? (m / 1000).toFixed(1) + 'km' : fmt(m) + 'm'; }
+  /* v20.4 — 광역 모드: 차량(분) 권역 또는 반경 > 1,000m → 개별 점·라벨 충돌 회피를 경량화(핵심 거점 중심 표시) */
+  function wideZone() {
+    return state.mode === 'radius' && (state.zoneMode === 'drive' || (state.zoneMode === 'radius' && state.radius > 1000));
+  }
+  function zonePolyMode() { return (state.zoneMode === 'walk' || state.zoneMode === 'drive') ? state.zoneMode : ''; }
+  function zonePolyActive() {
+    return !!(state.mode === 'radius' && zonePolyMode() && state.zonePoly && state.zonePoly.length >= 3 && state.zonePolyKey === zonePolyKeyNow());
+  }
   function zoneInside(lat, lng) {
     if (state.mode === 'polygon' && state.polyClosed && state.poly.length >= 3) return pointInPoly(lat, lng, state.poly);
     if (state.mode === 'radius') {
-      if (state.zoneMode === 'walk' && state.zonePoly && state.zonePoly.length >= 3 && state.zonePolyKey === zonePolyKeyNow()) return pointInPoly(lat, lng, state.zonePoly);
+      if (zonePolyActive()) return pointInPoly(lat, lng, state.zonePoly);
       return haversine(lat, lng, state.center.lat, state.center.lng) <= state.radius;
     }
     return false;
@@ -6199,14 +6323,18 @@
       var src = state.zonePolySource === 'osm' ? 'OSM 도로망 방향 보정 근사' : (state.zonePolySource === 'approx' ? '도로 방향 근사(OSM 미수신)' : '원형 근사(OSM 미수신)');
       return '신호대기·경사 제외 추정 · 도보 ' + state.walkMin + '분 · ' + src;
     }
-    if (state.zoneMode === 'drive') return '실시간 정체·신호대기 제외 추정 · 차량 ' + state.driveMin + '분 · 도심 평균 30km/h(약 ' + fmtZoneKm(zoneMeters()) + ')' + (zoneMeters() > ZONE_MAX_QUERY_M ? ' · 데이터 조회는 직선 2km까지' : '');
+    if (state.zoneMode === 'drive') {
+      var pend = !!zoneDrivePending[zonePolyKeyNow()];
+      var dsrc = state.zonePolySource === 'osm' ? 'OSM 차량 도로망 자율형' : (pend ? 'OSM 차량 도로망 확인 중…' : '원형 근사(OSM 미수신)');
+      return '실시간 정체·신호대기 제외 추정 · 차량 ' + state.driveMin + '분 · ' + dsrc + ' · 최대 ' + fmtZoneKm(zoneMeters()) + (zoneMeters() > ZONE_MAX_QUERY_M ? ' · 데이터 조회는 직선 2km까지' : '');
+    }
     return '';
   }
   function updateZoneBadge() {
     if (!zoneBadgeEl) return;
     var on = !!state.active && state.mode === 'radius' && state.zoneMode !== 'radius';
     zoneBadgeEl.classList.toggle('hidden', !on);
-    if (on) zoneBadgeEl.innerHTML = '<i></i><span>' + esc(zoneBadgeText()) + '</span>';
+    if (on) zoneBadgeEl.innerHTML = '<i></i><span>' + esc(zoneBadgeText()) + '</span>' + (wideZone() ? '<small> · 광역 모드 · 핵심 거점 중심 표시</small>' : '');
   }
   function updateZoneUI() {
     Array.prototype.forEach.call(document.querySelectorAll('.zsegbtn'), function (b) {
@@ -6238,7 +6366,7 @@
   function renderZoneOverlay() {
     if (!ENGINE) return;
     var isR = state.mode === 'radius';
-    var usePoly = isR && state.zoneMode === 'walk' && state.zonePoly && state.zonePoly.length >= 3 && state.zonePolyKey === zonePolyKeyNow();
+    var usePoly = isR && zonePolyActive();
     if (usePoly) {
       if (zoneOverlayKey !== state.zonePolyKey) {
         if (zoneOverlay) { try { zoneOverlay.remove(); } catch (e) {} zoneOverlay = null; }
@@ -6334,7 +6462,7 @@
     }
     return poly;
   }
-  function zonePolyKeyNow() { return state.center.lat.toFixed(5) + ',' + state.center.lng.toFixed(5) + ':' + state.walkMin; }
+  function zonePolyKeyNow() { var zm = zonePolyMode() || 'walk'; return state.center.lat.toFixed(5) + ',' + state.center.lng.toFixed(5) + ':' + zm + ':' + (zm === 'drive' ? state.driveMin : state.walkMin); }
   function afterZonePolyChanged() {
     renderZoneOverlay();
     updateZoneUI();
@@ -6388,6 +6516,235 @@
     }
     attempt();
   }
+  /* =========================================================
+     v20.4 (#62229) — 차량(분) 권역: OSM 차량 주행 도로망 자율형 다각형
+     · 차량 주행 가능 도로(motorway·trunk·primary·secondary·tertiary·unclassified·residential·service + _link)만 사용
+       — 보행자 전용·계단·자전거길·하천·공원 산책로는 제외
+     · 도로 등급별 속도(OSM maxspeed가 있으면 반영)로 중심점에서의 주행 시간을 계산(Dijkstra · 신호·정체 제외 추정)
+       → 차량 N분 안에 도달 가능한 도로 지점만 36방위 외곽선으로 연결(산·하천·차로 불가 구역은 자동으로 안쪽으로 줄어듦)
+     · Overpass 무료 미러(7일 캐시) · 실패/빈 결과일 때만 원형 근사로 폴백하고 배지에 정직하게 표기
+     ========================================================= */
+  var DRIVE_ROAD_LS = 'spoton_drive_road_v1';
+  var DRIVE_ROAD_TTL = 7 * 24 * 3600 * 1000;
+  var DRIVE_SPEED_KMH = { motorway: 70, motorway_link: 55, trunk: 50, trunk_link: 45, primary: 40, primary_link: 35, secondary: 35, secondary_link: 30, tertiary: 30, tertiary_link: 25, unclassified: 25, residential: 20, service: 12 };
+  var DRIVE_BINS = 36;
+  var driveRoadMem = {}, zoneDrivePending = {}, zoneDriveFailAt = {}, zoneDriveWaiters = {};
+  function driveRoadLoad() {
+    try { var o = JSON.parse(localStorage.getItem(DRIVE_ROAD_LS) || '{}'); if (o && typeof o === 'object') return o; } catch (e) {}
+    return {};
+  }
+  function driveRoadGet(key) {
+    if (driveRoadMem[key]) return driveRoadMem[key];
+    var o = driveRoadLoad(), it = o[key];
+    if (it && it.poly && it.poly.length >= 12 && (Date.now() - (it.at || 0) < DRIVE_ROAD_TTL)) { driveRoadMem[key] = it.poly; return it.poly; }
+    return null;
+  }
+  function driveRoadStore(key, poly) {
+    driveRoadMem[key] = poly;
+    try {
+      var o = driveRoadLoad(); o[key] = { at: Date.now(), poly: poly };
+      var keys = Object.keys(o);
+      if (keys.length > 8) { keys.sort(function (a, b) { return (o[a].at || 0) - (o[b].at || 0); }); for (var i = 0; i < keys.length - 8; i++) delete o[keys[i]]; }
+      localStorage.setItem(DRIVE_ROAD_LS, JSON.stringify(o));
+    } catch (e) { /* 용량 초과 등은 무시 — 메모리 캐시 유지 */ }
+  }
+  function driveSpeedMpm(tags) {
+    var hw = String((tags && tags.highway) || '').toLowerCase();
+    var kmh = DRIVE_SPEED_KMH[hw] || 20;
+    var ms = tags && tags.maxspeed;
+    if (ms != null) {
+      var m = String(ms).split(';')[0].match(/([0-9]+(?:\.[0-9]+)?)/);
+      if (m) { var v = Number(m[1]); if (v > 5 && v <= 120) kmh = Math.min(Math.max(v, 10), 100); }
+    }
+    return kmh * 1000 / 60;
+  }
+  /* 도로 그래프 Dijkstra(이진 힙) → 차량 T분 안에 도달 가능한 지점만 36방위 외곽 반지름 → 자율형 다각형 */
+  function buildDriveIsoPoly(elements, cen, Tmin) {
+    var R = Math.round(Tmin * ZONE_DRIVE_M_PER_MIN);
+    var kx = 111320 * Math.cos(cen.lat * Math.PI / 180), ky = 110540;
+    var g = {}, ll = {}, i, j;
+    var nEl = elements ? elements.length : 0;
+    for (i = 0; i < nEl; i++) {
+      var el = elements[i];
+      if (!el || el.type !== 'way' || !el.geometry || el.geometry.length < 2) continue;
+      var hw = String((el.tags && el.tags.highway) || '').toLowerCase();
+      if (!hw || !DRIVE_SPEED_KMH[hw]) continue;
+      var mpm = driveSpeedMpm(el.tags), geo = el.geometry;
+      for (j = 0; j < geo.length - 1; j++) {
+        var a = geo[j], b = geo[j + 1];
+        if (!a || !b) continue;
+        var segLen = haversine(a.lat, a.lon, b.lat, b.lon);
+        if (!(segLen > 0) || segLen > 2000) continue;
+        var ka = a.lat.toFixed(6) + ',' + a.lon.toFixed(6), kb = b.lat.toFixed(6) + ',' + b.lon.toFixed(6);
+        if (ka === kb) continue;
+        ll[ka] = [a.lat, a.lon]; ll[kb] = [b.lat, b.lon];
+        var cost = segLen / mpm;   // 분
+        (g[ka] || (g[ka] = [])).push(kb, cost);
+        (g[kb] || (g[kb] = [])).push(ka, cost);
+      }
+    }
+    var keys = Object.keys(g);
+    if (!keys.length) return null;
+    var start = null, sd = 1e9;
+    for (i = 0; i < keys.length; i++) {
+      var p = ll[keys[i]], dd = haversine(cen.lat, cen.lng, p[0], p[1]);
+      if (dd < sd) { sd = dd; start = keys[i]; }
+    }
+    if (!start || sd > Math.min(900, R * 0.5)) return null;   // 중심 주변에 차량 도로가 없으면 차량 권역으로 보지 않는다
+    var dist = {}, hk = [start], hv = [0];
+    dist[start] = 0;
+    function hpush(k, v) {
+      var idx = hk.length; hk.push(k); hv.push(v);
+      while (idx > 0) { var pi = (idx - 1) >> 1; if (hv[pi] <= hv[idx]) break; var tk = hk[pi], tv = hv[pi]; hk[pi] = hk[idx]; hv[pi] = hv[idx]; hk[idx] = tk; hv[idx] = tv; idx = pi; }
+    }
+    function hpop() {
+      var topK = hk[0], topV = hv[0], lk = hk.pop(), lv = hv.pop(), n = hk.length;
+      if (n > 0) {
+        hk[0] = lk; hv[0] = lv;
+        var idx2 = 0;
+        while (true) {
+          var l = idx2 * 2 + 1, r = l + 1, sm = idx2;
+          if (l < n && hv[l] < hv[sm]) sm = l;
+          if (r < n && hv[r] < hv[sm]) sm = r;
+          if (sm === idx2) break;
+          var tk2 = hk[sm], tv2 = hv[sm]; hk[sm] = hk[idx2]; hv[sm] = hv[idx2]; hk[idx2] = tk2; hv[idx2] = tv2; idx2 = sm;
+        }
+      }
+      return [topK, topV];
+    }
+    var limit = Tmin + 0.05;
+    while (hk.length) {
+      var top = hpop(), t = top[1], nk = top[0];
+      if (t > (dist[nk] == null ? 1e9 : dist[nk]) + 1e-9) continue;
+      var adj = g[nk] || [];
+      for (var e = 0; e < adj.length; e += 2) {
+        var nt = t + adj[e + 1];
+        if (nt > limit) continue;
+        var m2 = adj[e];
+        if (dist[m2] == null || nt < dist[m2] - 1e-9) { dist[m2] = nt; hpush(m2, nt); }
+      }
+    }
+    var B = [], reach = Object.keys(dist);
+    for (i = 0; i < DRIVE_BINS; i++) B.push(0);
+    for (i = 0; i < reach.length; i++) {
+      var q = ll[reach[i]], dx = (q[1] - cen.lng) * kx, dy = (q[0] - cen.lat) * ky;
+      var r = Math.sqrt(dx * dx + dy * dy);
+      if (r < 1 || r > R) continue;
+      var az = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+      var bi = Math.round(az / (360 / DRIVE_BINS)) % DRIVE_BINS;
+      if (r > B[bi]) B[bi] = r;
+    }
+    /* 차량 도로가 닿지 않는 방위(산·하천·공원 등) → 이웃 방위에서 강하게 감쇠해 안쪽으로 축소 */
+    var out = B.slice(), MINR = R * 0.2;
+    for (i = 0; i < DRIVE_BINS; i++) {
+      if (B[i] > 0) continue;
+      var prev = 0, next = 0, pd = 0, nd = 0, j2;
+      for (j2 = 1; j2 < DRIVE_BINS; j2++) {
+        if (!prev) { var pv = B[(i - j2 + DRIVE_BINS) % DRIVE_BINS]; if (pv > 0) { prev = pv; pd = j2; } }
+        if (!next) { var nv = B[(i + j2) % DRIVE_BINS]; if (nv > 0) { next = nv; nd = j2; } }
+        if (prev && next) break;
+      }
+      var near = (prev && next) ? (prev * nd + next * pd) / (pd + nd) : (prev || next || MINR);
+      var v = near * Math.max(0.3, 1 - 0.28 * Math.min(pd, nd));
+      if (v > R * 0.85) v = R * 0.85;
+      if (v < MINR) v = MINR;
+      out[i] = v;
+    }
+    var sm = [];
+    for (i = 0; i < DRIVE_BINS; i++) sm.push((out[(i + DRIVE_BINS - 1) % DRIVE_BINS] + out[i] * 1.4 + out[(i + 1) % DRIVE_BINS]) / 3.4);
+    var poly = [], FLOOR = R * 0.16;
+    for (i = 0; i < DRIVE_BINS; i++) {
+      var az2 = i * (360 / DRIVE_BINS) * Math.PI / 180;
+      var rr = Math.max(FLOOR, Math.min(R, sm[i]));
+      poly.push([cen.lat + (Math.cos(az2) * rr) / ky, cen.lng + (Math.sin(az2) * rr) / kx]);
+    }
+    return poly;
+  }
+  function driveResolveWaiters(key) {
+    var w = zoneDriveWaiters[key]; if (!w || !w.length) return 0;
+    zoneDriveWaiters[key] = [];
+    var n = w.length;
+    for (var i = 0; i < n; i++) { try { w[i](); } catch (e) {} }
+    return n;
+  }
+  function afterDriveZoneChanged() {
+    renderZoneOverlay();
+    updateZoneUI();
+    refreshAll();
+    if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
+  }
+  function driveZoneFallback(key) {
+    if (zonePolyKeyNow() !== key) return;
+    state.zonePoly = null; state.zonePolyKey = ''; state.zonePolySource = '';
+    driveResolveWaiters(key);
+    afterDriveZoneChanged();
+  }
+  function ensureDriveZone() {
+    if (state.mode !== 'radius' || state.zoneMode !== 'drive' || !state.center) return;
+    var R = zoneMeters('drive'), T = clampZoneMin('drive', state.driveMin);
+    var key = zonePolyKeyNow();
+    if (zonePolyActive() && state.zonePolyKey === key) return;
+    if (zoneDrivePending[key]) return;
+    var hit = driveRoadGet(key);
+    if (hit) {
+      state.zonePoly = hit; state.zonePolyKey = key; state.zonePolySource = 'osm';
+      driveResolveWaiters(key);
+      afterDriveZoneChanged();
+      return;
+    }
+    var fa = zoneDriveFailAt[key];
+    if (fa && (Date.now() - fa) < 30000) { driveZoneFallback(key); return; }
+    zoneDrivePending[key] = true;
+    updateZoneBadge();
+    var around = Math.min(3200, Math.round(R * 1.12 + 150));
+    var query = '[out:json][timeout:12];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service)(_link)?$"](around:' + around + ',' + state.center.lat.toFixed(6) + ',' + state.center.lng.toFixed(6) + ');out tags geom;';
+    var idx = 0, MAX_TRY = 2;
+    function done() { delete zoneDrivePending[key]; }
+    function attempt() {
+      if (idx >= Math.min(HEAT_ROAD_URLS.length, MAX_TRY)) { done(); zoneDriveFailAt[key] = Date.now(); updateZoneBadge(); driveZoneFallback(key); return; }
+      var url = HEAT_ROAD_URLS[idx++];
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var tmo = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 5000);
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        clearTimeout(tmo);
+        var poly = buildDriveIsoPoly((d && d.elements) || [], state.center, T);
+        if (!poly || poly.length < 12) throw new Error('no_drive_roads');
+        done(); zoneDriveFailAt[key] = 0;
+        if (zonePolyKeyNow() !== key) return;
+        state.zonePoly = poly; state.zonePolyKey = key; state.zonePolySource = 'osm';
+        driveRoadStore(key, poly);
+        var waited = driveResolveWaiters(key);
+        afterDriveZoneChanged();
+        if (!waited && state.active) syncArea({});
+      }).catch(function () { clearTimeout(tmo); attempt(); });
+    }
+    attempt();
+  }
+  /* 차량(분): 자율형 다각형이 준비될 때까지 법정동 샘플링을 잠시 기다렸다가(최대 12초) 그 다각형 기준으로 조회 */
+  function zonePolyGate() {
+    if (state.mode !== 'radius' || state.zoneMode !== 'drive' || !state.active) return Promise.resolve();
+    if (zonePolyActive()) return Promise.resolve();
+    var key = zonePolyKeyNow();
+    if (zoneDriveFailAt[key] && (Date.now() - zoneDriveFailAt[key]) < 30000) return Promise.resolve();
+    ensureDriveZone();
+    if (zonePolyActive()) return Promise.resolve();
+    if (!zoneDrivePending[key]) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var w = zoneDriveWaiters[key] || (zoneDriveWaiters[key] = []);
+      var fin = false;
+      function finNow() { if (fin) return; fin = true; resolve(); }
+      w.push(finNow);
+      setTimeout(function () { var i = w.indexOf(finNow); if (i >= 0) w.splice(i, 1); finNow(); }, 12000);
+    });
+  }
   function applyZoneMode(zm, opts) {
     opts = opts || {};
     if (zm !== 'radius' && zm !== 'walk' && zm !== 'drive') return;
@@ -6401,7 +6758,8 @@
     var m = zoneMeters();
     state.radius = m;
     if (state.zoneMode === 'radius') state.baseRadius = m;
-    if (state.zoneMode !== 'walk') { state.zonePoly = null; state.zonePolyKey = ''; state.zonePolySource = ''; }
+    if (state.zoneMode === 'radius') { state.zonePoly = null; state.zonePolyKey = ''; state.zonePolySource = ''; }
+    else if (state.zonePoly && state.zonePolyKey !== zonePolyKeyNow()) { state.zonePoly = null; state.zonePolyKey = ''; state.zonePolySource = ''; }
     if (ENGINE) ENGINE.setCircleRadius(m);
     if (compCircle) { try { compCircle.setRadius(m); } catch (e) {} }
     var _cr = $('cprCircleRad'); if (_cr) _cr.textContent = m + 'm';
@@ -6413,6 +6771,7 @@
     refreshAll();
     if (state.active) onAreaChanged();
     if (state.zoneMode === 'walk') ensureWalkZone();
+    else if (state.zoneMode === 'drive') ensureDriveZone();
   }
   function applyZoneMinInput(zm) {
     var inp = zm === 'walk' ? walkPopInput : drivePopInput;
@@ -6422,7 +6781,7 @@
     if (inp) inp.value = String(v);
     if (zm === 'walk') state.walkMin = v; else state.driveMin = v;
     syncZoneRadius({ fit: true });
-    toast((zm === 'walk' ? '도보 ' + v + '분 권역(약 ' + fmt(zoneMeters()) + 'm)' : '차량 ' + v + '분 권역(약 ' + fmtZoneKm(zoneMeters()) + ')') + ' · ' + (zm === 'walk' ? '신호대기·경사 제외 추정' : '실시간 정체·신호대기 제외 추정'));
+    toast((zm === 'walk' ? '도보 ' + v + '분 권역(약 ' + fmt(zoneMeters()) + 'm)' : '차량 ' + v + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · OSM 차량 도로망 자율형') + ' · ' + (zm === 'walk' ? '신호대기·경사 제외 추정' : '실시간 정체·신호대기 제외 추정'));
     radiusPopOpen(false);
   }
 
@@ -6605,6 +6964,7 @@
     updateRadiusGuide();
     renderZoneOverlay();
     if (state.zoneMode === 'walk') ensureWalkZone();
+    else if (state.zoneMode === 'drive') ensureDriveZone();
     renderPolygon();
     updatePill();
     // 하단 범례 카드는 idle 동안 display:none 이라 이때 실제 높이를 측정
@@ -6931,7 +7291,7 @@
       if (zm === state.zoneMode) return;
       applyZoneMode(zm, { fit: true });
       var ko = zm === 'radius' ? '반경(m)' : (zm === 'walk' ? '도보(분)' : '차량(분)');
-      toast('권역 모드를 ' + ko + '로 바꿨습니다 · ' + zoneScopeLabel() + (zm === 'walk' ? ' · 신호대기·경사 제외 추정' : (zm === 'drive' ? ' · 실시간 정체·신호대기 제외 추정' : '')));
+      toast('권역 모드를 ' + ko + '로 바꿨습니다 · ' + zoneScopeLabel() + (zm === 'walk' ? ' · 신호대기·경사 제외 추정' : (zm === 'drive' ? ' · 차량 도로망 자율형 · 실시간 정체·신호대기 제외 추정' : '')));
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.zpreset'), function (b) {
@@ -6940,7 +7300,7 @@
       var zm = pn ? pn.getAttribute('data-zm') : state.zoneMode;
       var min = Number(b.getAttribute('data-min'));
       if (zm === 'walk') { state.walkMin = clampZoneMin('walk', min); syncZoneRadius({ fit: true }); toast('도보 ' + state.walkMin + '분 권역(약 ' + fmt(zoneMeters()) + 'm) · 신호대기·경사 제외 추정'); }
-      else if (zm === 'drive') { state.driveMin = clampZoneMin('drive', min); syncZoneRadius({ fit: true }); toast('차량 ' + state.driveMin + '분 권역(약 ' + fmtZoneKm(zoneMeters()) + ') · 실시간 정체·신호대기 제외 추정'); }
+      else if (zm === 'drive') { state.driveMin = clampZoneMin('drive', min); syncZoneRadius({ fit: true }); toast('차량 ' + state.driveMin + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · OSM 차량 도로망 자율형 · 실시간 정체·신호대기 제외 추정'); }
     });
   });
   if (walkPopApply) walkPopApply.addEventListener('click', function () { applyZoneMinInput('walk'); });
@@ -8346,6 +8706,8 @@
   var JANGDAE_CODE = '3020011700';
   var GEO_CONCURRENCY = 8;   // 동별 지오코딩 동시성
   var GEO_GLOBAL_CONCURRENCY = 8;  // 여러 동을 동시에 불러와도 전체 지오코딩 동시 호출은 8개로 제한(네이버 지오코딩 초당 한도 보호)
+  /* v20.4 — 광역 모드(차량(분)·r>1,000m)는 여러 동을 한꺼번에 받으므로 전역 동시 호출을 16개로 올려 병렬 처리 */
+  function geoGlobalLimit() { return wideZone() ? 16 : GEO_GLOBAL_CONCURRENCY; }
   var liveCache = {};          // 법정동코드(10) → 건축물대장 데이터셋 (메모리 캐시)
   var livePending = {};        // 법정동코드(10) → 진행 중 Promise
   var liveStatus = { ok: false, msg: '아직 실시간 조회 없음', code: '', at: 0 };
@@ -8803,7 +9165,7 @@
     });
   }
   function pumpGeo() {
-    while (geoActive < GEO_GLOBAL_CONCURRENCY && geoQueue.length) {
+    while (geoActive < geoGlobalLimit() && geoQueue.length) {
       (function (item) {
         geoActive++;
         Promise.resolve().then(item.fn).then(item.resolve, item.reject).then(function () { geoActive--; pumpGeo(); });
@@ -8865,9 +9227,10 @@
   var LP_TXT_DONE = '완료';
   var LP_TICK_MS = 200;           // 180~220ms 주기로 잔여 폭에 비례해 계속 움직인다
   var livePillPct = $('livePillPct'), livePillBar = $('livePillBar');
-  var lp = { on: false, pct: 0, label: '', names: [], jobs: {}, timer: null, labelTimer: null, outTimer: null, hideTimer: null };
+  var lp = { on: false, pct: 0, label: '', names: [], jobs: {}, done: 0, timer: null, labelTimer: null, outTimer: null, hideTimer: null };
 
-  /* 0~70% 라벨: '해당(둔산동) 상권조사 중입니다.' / 여러 동이면 '해당(갈마동,월평동) …' (최대 3개, 4개 이상은 외 N곳) */
+  /* 0~70% 라벨: '해당(둔산동) 상권조사 중입니다.' / 여러 동이면 '해당(갈마동,월평동) …' (최대 3개, 4개 이상은 외 N곳)
+     v20.4 — 완료한 동 수를 ' (n/total동)' 로 함께 표시 */
   function lpSetDongs(names) {
     lp.names = (names || []).filter(function (n) { return !!n; });
     if (lp.on) lpPaint(lp.pct);
@@ -8877,7 +9240,8 @@
     if (!names.length) return LP_TXT_1;
     var shown = names.slice(0, 3).join(',');
     var rest = names.length > 3 ? (' 외 ' + (names.length - 3) + '곳') : '';
-    return '해당(' + shown + rest + ') 상권조사 중입니다.';
+    var total = names.length, done = Math.min(lp.done || 0, total);
+    return '해당(' + shown + rest + ') 상권조사 중입니다. (' + done + '/' + total + '동)';
   }
   function lpLabel(lbl) {
     if (!livePillText || lp.label === lbl) return;
@@ -8907,7 +9271,7 @@
   function lpBegin() {
     if (!livePill) return;
     clearInterval(lp.timer); clearTimeout(lp.outTimer); clearTimeout(lp.hideTimer); clearTimeout(lp.labelTimer);
-    lp.on = true; lp.jobs = {}; lp.pct = 0; lp.label = ''; lp.names = [];
+    lp.on = true; lp.jobs = {}; lp.pct = 0; lp.label = ''; lp.names = []; lp.done = 0;
     livePill.classList.remove('hidden', 'out', 'done');
     if (livePillText) { livePillText.textContent = LP_TXT_1; livePillText.classList.remove('fade'); }
     lp.label = LP_TXT_1;
@@ -8929,8 +9293,10 @@
   function lpJobDone(code) {
     if (!lp.on) return;
     var j = lp.jobs[code]; if (!j) return;
+    if (!j.d) { j.d = 1; lp.done = (lp.done || 0) + 1; }
     j.f = 1; j.cap = 1;
     lpKick();
+    lpPaint(lp.pct);   // v20.4 — (n/total동) 진행 문구 즉시 갱신
   }
   function lpKick() {
     if (!lp.on) return;
@@ -9077,7 +9443,8 @@
       });
     }
     var ws = [];
-    for (var w = 0; w < Math.min(3, list.length); w++) ws.push(worker());
+    var vw = wideZone() ? 5 : 3;   // v20.4 — 광역 모드: 층별개요(오피스텔 판별) 동시 확인 3 → 5
+    for (var w = 0; w < Math.min(vw, list.length); w++) ws.push(worker());
     return Promise.all(ws).then(function () {
       var out = [];
       for (var k = 0; k < cands.length; k++) { if (cands[k]._drop) continue; out.push(cands[k]); }
@@ -9190,6 +9557,17 @@
 
   function sampleAreaPoints() {
     if (state.mode === 'radius') {
+      if (state.zoneMode === 'drive' && zonePolyActive()) {
+        /* v20.4 — 차량 자율형 다각형: 중심 + 꼭짓점(2~3개 간격) + 변 중점 → 도달 가능한 방향의 법정동만 샘플링 */
+        var out = [{ lat: state.center.lat, lng: state.center.lng }];
+        var pp = state.zonePoly, n = pp.length, step = Math.max(1, Math.round(n / 14));
+        for (var pi = 0; pi < n; pi += step) {
+          out.push({ lat: pp[pi][0], lng: pp[pi][1] });
+          var pn2 = pp[(pi + 1) % n];
+          out.push({ lat: (pp[pi][0] + pn2[0]) / 2, lng: (pp[pi][1] + pn2[1]) / 2 });
+        }
+        return out;
+      }
       var sr = Math.min(state.radius, ZONE_MAX_QUERY_M);   // v18 — 차량 권역 등 2km 초과 시 법정동 샘플링은 2km 로 제한
       var pts = [{ lat: state.center.lat, lng: state.center.lng }];
       var i;
@@ -9334,6 +9712,7 @@
     refreshCenterAddr();
     refreshAll();
     if (state.zoneMode === 'walk') ensureWalkZone();
+    else if (state.zoneMode === 'drive') ensureDriveZone();
   }
 
   var dongToastAt = 0;
@@ -9343,13 +9722,16 @@
     opts = opts || {};
     if (!state.active) return Promise.resolve(null);
     var seq = ++areaSeq;
-    var pts = sampleAreaPoints();
-    if (!pts.length) return Promise.resolve(null);
     setCenterLoading(true);
     setSummaryLoading(true);
     lpBegin();
     var textHint = (opts.text != null) ? opts.text : (state.lastTextHint || '');
-    return resolveSampleDongs(textHint).then(function (dongs) {
+    /* v20.4 — 차량(분): OSM 차량 도로망 자율형 다각형이 준비될 때까지 잠시 기다린 뒤 그 다각형 기준으로 법정동을 샘플링 */
+    return zonePolyGate().then(function () {
+      if (seq !== areaSeq) return null;
+      var pts = sampleAreaPoints();
+      if (!pts.length) { setCenterLoading(false); setSummaryLoading(false); lpAbort(); return null; }
+      return resolveSampleDongs(textHint).then(function (dongs) {
       if (seq !== areaSeq) return null;
       if (!dongs || !dongs.length) {
         lpAbort(); setCenterLoading(false); setSummaryLoading(false); if (state.dataset) refreshAll();
@@ -9386,6 +9768,7 @@
         if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
         refreshLayers();
         return comp.ds;
+      });
       });
     });
   }
@@ -9553,6 +9936,7 @@
       if (layers.storePills) {
       var tierData = storeBuildingTiers(d);
       var allStoreB = tierData.multi;
+      if (wideZone()) allStoreB = allStoreB.filter(function (bb) { return bb && bb.lat && bb.lng && zoneInside(bb.lat, bb.lng); });   // v20.4 — 광역 모드: 자율형 권역 안의 사가 건물만
       storeShopAnchorResolve(allStoreB);
       for (var si = 0; si < allStoreB.length; si++) {
         var sbx = allStoreB[si];
@@ -9592,7 +9976,7 @@
          주거 세대가 없는 단독 1층 상가 건물만 진한 바이올렛 원 「1」 로 표시(탭하면 같은 업소 목록 카드) */
       /* v20 — layers.stores ON일 때, 단독 1곳 상가(b1._single)가 이미 경쟁점 배지(CU·GS·E24·SE·NH·마트·SSM)로
          표시되고 있으면 보라 원 「1」 및 .st1ring 중복 표시를 생략한다 (예: 씨유 대전천년나무점 → CU 배지) */
-      if (zStoreSingle && tierData.single.length) {
+      if (zStoreSingle && tierData.single.length && !wideZone()) {   // v20.4 — 광역 모드: 1곳 미니 배지(최대 120개) 생략
         var singles = tierData.single.slice(0, 120);
         for (var sbi = 0; sbi < singles.length; sbi++) {
           (function (b1) {
@@ -9617,6 +10001,10 @@
          주소를 네이버 지오코딩으로 보정한 좌표(gLat/gLng)가 있으면 그 좌표를 사용한다 */
       var ccp = areaCenterPoint();
       var comps = (storeComps && storeComps.length) ? storeComps : storeCompetitors(d, ccp.lat, ccp.lng);
+      if (wideZone()) {   // v20.4 — 광역 모드: 차량 도로망 자율형 권역 안의 경쟁점만, 가까운 순 상한까지 표시
+        comps = comps.filter(function (c) { return c && c.lat && c.lng && zoneInside(Number(c.gLat || c.lat), Number(c.gLng || c.lng)); });
+        if (comps.length > WIDE_COMP_MAX) comps = comps.slice().sort(function (a, b) { return (a.dist || 0) - (b.dist || 0); }).slice(0, WIDE_COMP_MAX);
+      }
       for (var ci = 0; ci < comps.length; ci++) {
         (function (c) {
           if (!c || !c.lat || !c.lng) return;
@@ -12220,8 +12608,12 @@
           renderSubwayMarkers();
         }
       }
-      if (ENGINE.getZoom() !== state._clusterZoom) refreshAll();
-      else scheduleDeclutter();
+      if (ENGINE.getZoom() !== state._clusterZoom) {
+        if (wideZone()) {   // v20.4 — 광역 모드: 지도 이동·줌이 멈춘 뒤 한 번만 다시 그린다(중간 재계산 생략)
+          clearTimeout(wideIdleTimer);
+          wideIdleTimer = setTimeout(function () { state._clusterZoom = ENGINE.getZoom(); refreshAll(); }, 160);
+        } else refreshAll();
+      } else scheduleDeclutter();
       if (layers.heat) {
         var hz = ENGINE.getZoom();
         if (hz !== state._heatZoom) { state._heatZoom = hz; scheduleHeatRender(); }
@@ -12622,9 +13014,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v20.3.2';
+  var APP_VERSION = '2026.12.26-v20.4';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.4 — ① 차량(분) 권역을 원형 근사 → OSM 차량 주행 도로망(고속·간선·지선·이면도로·서비스로, 보행자 전용·계단·하천 제외) + 도로 등급별 속도 가중(Dijkstra) 자율형 다각형으로 업그레이드 — 산·하천·차로 불가 구역은 자동으로 안쪽으로 줄어들고, 그 도형 기준으로 법정동을 샘플링·집계(Overpass 7일 캐시, 실패 시에만 원형 폴백 정직 표기) ② 광역 모드(차량(분)·r>1,000m) 경량화: 동별 X-ray·아파트 출입구(⋈) 조회 생략, 개별 단독·다가구 점(.bdot)·1곳 배지·동별 칩 생략(아파트 등 대형 거점 이름표·경쟁점 배지·요약 수치 중심 + 배지 「광역 모드 · 핵심 거점 중심 표시」), 충돌 회피(declutter) O(N²) 루프 대신 경량 배치, 지도 이동 멈춘 뒤 한 번만 재렌더 ③ 병렬 조회: 광역 모드 네이버 지오코딩 전역 동시성 8→16 · 오피스텔 판별 층별개요 동시 확인 3→5 · 진행 필에 「(n/total동)」 표시 ④ PC(≥900px) 직접 검색 입력창(#sectorCustomInput)도 상단 검색창과 동일하게 포커스·입력 시 좌측 카드가 내려가고 제출·Esc·×·빈 값·blur 시 올라오는 연동 적용',
     'v20.3.2 — (#62196) AI분석 탭 카드 순서를 「세대 정보(현재 선택 영역: 총 세대수 · 건물 수 · 면적 · 유형별 세대 구성) → 상권 유형 분석 → 경쟁점 현황 → SWOT 자동 분석 → 특이사항 → 세대수 상위 건물」로 정리해 세대 정보를 최상단으로 올렸습니다(PC · 모바일 공통)',
     'v20.3.1 — PC(≥900px) 좌측 요약 시트 · AI분석/환경설정 탭 패널의 슬라이드 모션을 묵직하고 우아하게 다듬었습니다: 0.34s 휙 내려가던 궤도를 Apple ease-out(cubic-bezier(0.22, 1, 0.36, 1)) 0.55s 슬라이드 + 0.42s 페이드(가라앉을 때 opacity 0 → 복귀 시 1)로 바꿔 스르륵 가라앉고 부드럽게 떠오르며, 탭 전환 라이즈(tpRisePc)도 같은 곡선 0.42s로 통일(모션 줄이기 설정 존중)',
     'v20.3 — ① PC(≥900px) 로그인 직후 좌측 하단 요약 시트 기본 펼침: 전체 세대·유형별 세대·건물 수·면적 요약 수치가 한눈에 보이는 펼침 상태로 시작(모바일 ≤899px은 기존 기본 접힘 유지 · 초기화 후에도 PC는 펼침) ② PC 주소 검색: 펼쳐진 상태에서 검색창에 포커스·입력하면 시트가 부드럽게 내려가고 검색 선택 완료(추천 클릭·Enter)·지우기(×)·Esc·포커스 아웃 시 즉시 다시 리프트업(펼침 복귀) ③ PC AI분석·환경설정 탭을 화면 중앙 모달 대신 좌측 하단 요약 시트와 같은 단일 카드 공간(left 16px · 404px)에서 전환 — 지도 영역을 가리지 않고 탭 선택에 따라 같은 자리의 내용만 교체되며 검색 중에는 시트와 함께 내려갔다 올라옴',
