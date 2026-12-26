@@ -846,6 +846,8 @@
   .tp-info .v.ok { color: #0B7A4B; }
   .tp-info .v.bad { color: #B91C1C; }
   .tp-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  /* v17.2 (#60203) — 계정·보안. 비밀번호 변경 · 로그아웃을 세로 2줄 → 가로 1줄(2컬럼)로 */
+  .tp-actions.tp-actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .tp-btn { flex: 1 1 auto; min-height: 42px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12px; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap; }
   .tp-btn.primary { background: var(--key2); border-color: var(--key2); color: #FFFFFF; }
   .tp-empty { padding: 10px 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.5; text-align: center; }
@@ -9779,7 +9781,7 @@
         : '<div class="tp-note" style="padding:2px 2px 0;">경쟁점 상세 카드의 「폐업 · 오류 제외」를 누르면 여기에 쌓이고 여기서 복원할 수 있습니다.</div>') +
       '</div>';
     var naiveNote = ENGINE && ENGINE.kind === 'leaflet' ? ' · OSM 지도에서는 꺼짐' : '';
-    var pwHtml = state.pwOpen
+    var acctActionsHtml = state.pwOpen
       ? ('<div class="pw-box">' +
           '<div class="acct-form">' +
             '<input type="password" id="pwCur" class="acct-in" autocomplete="current-password" placeholder="현재 비밀번호" aria-label="현재 비밀번호">' +
@@ -9788,8 +9790,12 @@
             '<div class="cfg-btns"><button type="button" class="tp-btn primary acct-go" id="pwGo" data-act="changePw">변경</button><button type="button" class="tp-btn" data-act="pwClose">취소</button></div>' +
           '</div>' +
           '<div id="pwMsg" class="acct-msg" role="status" aria-live="polite"></div>' +
-        '</div>')
-      : '<div class="tp-actions"><button type="button" class="tp-btn" data-act="pwOpen">비밀번호 변경</button></div>';
+        '</div>' +
+        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="logout">로그아웃</button></div>')
+      : ('<div class="tp-actions tp-actions-2">' +   /* v17.2 (#60203) — 비밀번호 변경 · 로그아웃 가로 1줄(2컬럼) */
+          '<button type="button" class="tp-btn" data-act="pwOpen">비밀번호 변경</button>' +
+          '<button type="button" class="tp-btn" data-act="logout">로그아웃</button>' +
+        '</div>');
     return '' +
       /* ① 지도 레이어 */
       '<div class="tp-card" id="cfgLayers">' +
@@ -9827,8 +9833,7 @@
         '<div class="tp-info"><span class="k">로그인</span><span class="v">' + acctId + '</span></div>' +
         '<div class="tp-info"><span class="k">세션 만료</span><span class="v">' + esc(authFormatExp(spotAuth.exp)) + '</span></div>' +
         layerTog('autologin', '자동 로그인', (authAutoLoginOn() ? '켜짐 · 이 브라우저에 토큰 보관(다음 방문에도 로그인 유지)' : '해제됨 · 이 탭을 닫으면 로그아웃') + ' · 눌러서 즉시 ' + (authAutoLoginOn() ? '해제' : '켜기'), authAutoLoginOn()) +
-        pwHtml +
-        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="logout">로그아웃</button></div>' +
+        acctActionsHtml +
       '</div>' +
       /* ④ 앱 정보 */
       '<div class="tp-card" id="cfgAbout">' +
@@ -10310,7 +10315,7 @@
   var APP_VERSION = '2026.12.26-v17.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    'v17.2 — 첫 진입(초기 로드) 시 하단 요약 시트를 접힘 미니바로 시작해 지도 선택을 넓게 — 사용자가 ▲를 누르거나 탭을 전환하면 기존처럼 펼침 · 하단 시트 접기/펼치기 버튼을 「올리기」 문구 없이 같은 모양의 원형 화살표 아이콘만으로 통일(접힘 ▲ / 펼침 ▼) · 빨간 중심점(.cmark)이 아파트 이름표 글자(푸르지오 638세대 등)를 가리지 않게 라벨을 중심점 위에 그리게(z-index) 조정하고, 단지 좌표가 중심점과 28px 이내인 이름표는 위로 30px 비켜 배치',
+    'v17.2 — 첫 진입(초기 로드) 시 하단 요약 시트를 접힘 미니바로 시작해 지도 선택을 넓게 — 사용자가 ▲를 누르거나 탭을 전환하면 기존처럼 펼침 · 하단 시트 접기/펼치기 버튼을 「올리기」 문구 없이 같은 모양의 원형 화살표 아이콘만으로 통일(접힘 ▲ / 펼침 ▼) · 환경설정 > 계정 · 보안의 「비밀번호 변경」·「로그아웃」 버튼을 세로 2줄에서 가로 1줄(2컬럼)로 배치 · 빨간 중심점(.cmark)이 아파트 이름표 글자(푸르지오 638세대 등)를 가리지 않게 라벨을 중심점 위에 그리게(z-index) 조정하고, 단지 좌표가 중심점과 28px 이내인 이름표는 위로 30px 비켜 배치',
     'v17.1 — 아파트 동별 X-ray 를 VWorld LT_C_SPBD(도로명주소 건물)로 보완: OSM 건물에 동 번호가 없거나 0개인 단지(대원칸타빌·천년나무5단지 등)는 건물 부명칭(buld_nm_dc=동 번호)·도로명 일치로 동별 좌표를 찾아 실제 포함 동만 합산합니다(OSM 우선 → 부족분만 VWorld, 7일 캐시) · 상가주택 LOD: 줌 17 이하는 「N 업소」 알약을 숨기고 세대 점에 보라색 링(#7C3AED), 줌 18 이상은 세대 점과 보라 점·알약을 좌/우 분리 배치 · 단지내 상가는 「{단지명} 상가」 네이버 지역 검색으로 실제 상가동 좌표로 앵커 보정 · 상단 검색창에 상호·장소명을 입력하면 NAVER 지역 검색 결과(상호+도로명주소)를 우선 후보로 표시하고 탭하면 그 좌표로 이동(주소 입력은 기존 지오코딩) · 지도 빈 곳을 탭하면 펼쳐진 하단 시트·탭 패널을 접힘 상태로 내려 지도를 넓게 표시 · 로그인 직후 최초 1회 위치 권한 동의를 자동 요청(허용 시 현 위치로 이동·조회, 거부 시 조용히 유지) · 라벨 통합 충돌 회피(경쟁점 배지 > 아파트 이름표 > 동별 칩 > 버스·학교 > N 업소 알약, 밀려난 라벨은 리더 라인) + 동별 칩 컴팩트 축소 + 라벨 z-index 상향',    'v17 — 아파트 동별 X-ray 반경 동적 확장(고정 260m → 단지 중심·영역 반경에 맞춰 최소 260m~최대 900m, 경계 1m 스침 단지까지 후보) + Worker 건물 응답 경량화(중심점)·미러 우선 폴백 · landuse.name 이 비어 있거나 표제부 단지명과 달라도 표제부 동 번호 집합 일치·대표점 폴리곤 내포로 단지 경계 자동 매칭 · 동별 좌표가 없어도 OSM 단지 경계로 「전체 포함/제외/일부 포함」을 판정(일부 포함은 세대수 합계에서 제외하고 투명 표시, 가짜 추정 없음) · 경쟁점/업종 배지 2초 길게 누르면 빨간 점선 반경 교집합 원 미리보기(손 떼면 즉시 해제, 짧은 탭은 카드만 열기)',
     'v16.7 — 경쟁점·업종 상세 카드에서 「배후세대 (200m) · 경합 중첩 · 후보지 독점」 3줄을 제거하고, 상호명+주소로 바로 여는 「네이버플레이스 바로가기」 버튼(실제 리뷰·평점 확인 안내 포함)과 「최초 오픈일」 줄을 추가했습니다. 최초 오픈일은 지방행정 인허가데이터 API를 현재 키로 조회할 수 없어(활용신청 필요) 가짜 값 없이 「인허가 미연동」으로 표시합니다.',
     'v16.6 — 다각형(영역 그리기) 꼭짓점을 찍는 중(영역 미완성)에는 기존 반경·영역의 데이터 오버레이(히트맵 선·「N 업소」·「버스 N」 알약·경쟁점/업종/학교/대학/숙박/지하철/기업 마커·건물 점·아파트 이름표·동별 칩·경쟁점 교집합 원·중심점)를 지도에서 모두 숨기고 그리는 꼭짓점 점·선만 표시합니다. 꼭짓점 3개 이상 찍고 [영역 완성](첫 점 탭)으로 영역을 닫으면 해당 영역 안의 정보가 즉시 다시 표시되고, 반경 모드로 돌아가면 기존처럼 반경 원 정보가 바로 표시됩니다.',
