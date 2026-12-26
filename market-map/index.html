@@ -570,6 +570,27 @@
   .aname.off { display: none; }
   .aname.planned { border-style: dashed; }
 
+  /* ---------- v16: 아파트 동별 X-ray — 부분 포함 이름표 배지 · 동별 칩 · 상세 카드 ---------- */
+  .aname .an-part { font-style: normal; flex: none; margin-left: 2px; padding: 1px 4px; border-radius: 3px; background: #FFFFFF; color: var(--c, #DC2626); font-size: 8px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+  .aname.out .an-part { background: #E2E8F0; color: #64748B; }
+  .bm-wrap.dchip-wrap { overflow: visible; }
+  .dchip { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 6px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--c, #DC2626); color: #111214; font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); cursor: pointer; }
+  .dchip b { font-size: 9.5px; font-weight: 900; color: var(--c, #DC2626); }
+  .dchip span { font-size: 9px; font-weight: 700; color: #4B5563; }
+  .dxray { margin: 7px 0 0; padding: 8px 10px; border-radius: 10px; background: #FFF7F7; border: 1px solid #FECACA; font-size: 11.5px; font-weight: 700; color: #7F1D1D; line-height: 1.4; word-break: keep-all; }
+  .dxray.full { background: #F8FAFC; border-color: #E2E8F0; color: #334155; }
+  .dxray.miss { background: #F8FAFC; border-color: #E2E8F0; color: #64748B; }
+  .dxray .dx-main { font-weight: 800; }
+  .dxray .dx-list { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px; }
+  .dxray .dx-d { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 999px; background: #FFFFFF; border: 1px solid #FCA5A5; font-size: 10px; font-weight: 800; color: #111214; }
+  .dxray .dx-d i { font-style: normal; color: #B91C1C; font-weight: 900; }
+  .dxray .dx-d span { font-weight: 700; color: #4B5563; }
+  .dxray .dx-d.out { border-color: #E2E8F0; color: #94A3B8; }
+  .dxray .dx-d.out i { color: #94A3B8; }
+  .dxray .dx-d.out span { color: #94A3B8; }
+  .dxray .dx-note { margin-top: 4px; font-size: 10px; font-weight: 600; color: #64748B; }
+  .cp-cat { margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: #EFF6FF; color: #1D4ED8; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; }
+
   /* 네이버 GPS 스타일 현재 위치 빨간 점 + 펄스 링 */
   .gps-wrap { background: transparent; border: 0; overflow: visible; }
   .gpsdot { position: absolute; left: 0; top: 0; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; }
@@ -1199,6 +1220,7 @@
   <div class="d-num" id="dNum"><b id="dHh">0</b><span id="dHhUnit">세대</span><em id="dExtra"></em></div>
   <div class="d-poi hidden" id="dPoi"></div>
   <div class="d-meta" id="dMeta"></div>
+  <div id="dXray" class="dxray hidden"></div>
   <div id="cpReport" class="cpr hidden"></div>
   <div id="stReport" class="cpr hidden"></div>
   <div class="d-spec" id="dSpec"></div>
@@ -2236,8 +2258,23 @@
       el.classList.toggle('out', !b._in && !sel);
       el.classList.toggle('sel', sel);
       if (el.classList.contains('hide')) el.classList.remove('hide');
+      if (x.big) updateAnameText(el, b);
       applyTip(x);
     }
+  }
+  /* v16 — 이름표 세대수·부분 포함 배지 갱신 (부분 포함 단지는 「124세대 · 3/13동」) */
+  function updateAnameText(el, b) {
+    var bot = el.querySelector ? el.querySelector('.an-bot') : null;
+    if (!bot) return;
+    var xr = b._xr, eh = xrayEffHh(b);
+    var part = (xr && xr.partial) ? '<em class="an-part">' + xr.inN + '/' + xr.allN + '동</em>' : '';
+    var sig = (eh > 0 ? eh : '?') + '|' + part;
+    if (bot.getAttribute('data-sig') !== sig) {
+      bot.setAttribute('data-sig', sig);
+      bot.innerHTML = (eh > 0 ? fmt(eh) : '?') + '<span>세대</span>' + part;
+    }
+    var tip = (eh > 0 ? fmt(eh) + '세대' : '') + (xr && xr.partial ? ' (전체 ' + fmt(b.households) + '세대 · 포함 ' + xr.inN + '/' + xr.allN + '동)' : '') + ' · ' + b.name;
+    if (el.getAttribute('title') !== tip) el.setAttribute('title', tip);
   }
 
   /* 마커 ON/OFF — OFF 시 반경 원·다각형·하단 범례 카드는 그대로 두고 지도 위 마커만 숨김 */
@@ -2558,7 +2595,7 @@
     $('dMeta').textContent = [p.address, '공공 상가정보·공개 목록 기준 (2026-12)'].filter(Boolean).join(' · ');
     var _cprp = $('cpReport'); if (_cprp) _cprp.classList.add('hidden');
     var _strp = $('stReport'); if (_strp) _strp.classList.add('hidden');
-    if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden');
+    if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
   }
   /* 점포 반경 radius 내 배후 세대수 + 후보지와의 경합(중첩) 세대 — 현재 로드된 건물 메모리 계산(추가 API 0) */
   function competitorBackdrop(c, radius) {
@@ -2572,8 +2609,9 @@
       if (!state.enabled[b.type]) continue;           // 유형 ON · 유령(미말소 구 대장) 제외된 표시 대상만
       var d = haversine(b.lat, b.lng, lat, lng);
       if (d <= radius) {
-        hh += (b.households || 0);
-        if (b._in) overlap += (b.households || 0);     // 후보지 영역 안 && 점포 반경 안 = 경합(중첩)
+        var eh = xrayEffHh(b);
+        hh += eh;
+        if (b._in) overlap += eh;     // 후보지 영역 안 && 점포 반경 안 = 경합(중첩)
       }
     }
     var overlapPct = total > 0 ? (overlap / total * 100) : 0;
@@ -2633,7 +2671,7 @@
     dPoi.classList.add('hidden');
     if (dSpec) dSpec.classList.add('hidden');
     if (dSpecNote) dSpecNote.classList.add('hidden');
-    if (dLand) dLand.classList.add('hidden');
+    if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
     /* --- 3차 리포트 스타일 상세 --- */
     var pool = (cpListCache && cpListCache.length) ? cpListCache : storeCompetitors(layerState.data.stores, cp.lat, cp.lng);
     var nearCv = null, nd = Infinity;
@@ -2792,7 +2830,7 @@
     $('dMeta').textContent = [b.addr, std].filter(Boolean).join(' · ');
     if (dSpec) dSpec.classList.add('hidden');
     if (dSpecNote) dSpecNote.classList.add('hidden');
-    if (dLand) dLand.classList.add('hidden');
+    if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
     var html = '<div class="st-rep-head"><span class="k">입점 업소 목록</span><b>' + fmt(n) + '곳</b>' + (list.length < n ? '<em>목록 ' + fmt(list.length) + '곳</em>' : '') + '</div>';
     if (list.length) {
       html += '<div class="st-rep-list">' + list.map(function (s) {
@@ -2916,7 +2954,7 @@
     var nm = String(c.name || '') + ' ' + String(c.bizesNm || '') + ' ' + String(c.brchNm || '');
     var cat = String(isNaver ? (c.category || c.cat || '') : (c.cat || ''));
     if (/ATM|현금\s*인출|CD기/i.test(nm) || /ATM|현금\s*인출기|금융/.test(cat)) return false;
-    if (/영네일|자활\s*센터|화장품\s*마트|반품\s*마트/.test(nm)) return false;
+    if (/영네일|자활\s*센터|화장품\s*마트|반품\s*마트|올리브영|다이소|롭스|랄라블라/.test(nm)) return false;
     if (isNaver) {
       if (!/편의점|슈퍼|마트/.test(cat)) return false;
       if (/미용|네일|약국|부동산|공인중개|카페|커피|음식|식당|베이커리|빵집|디저트|학원|정육|청과|수산|꽃집|반려|애견|문구|완구|철물|공구|주유|세탁|의원|병원|화장품|반품/.test(cat)) return false;
@@ -3320,6 +3358,7 @@
     var def = sectorDef();
     if (!q || def.id === 'cv') {
       clearLayerMarkers('sector'); sectorState.key = ''; sectorState.loadingKey = ''; sectorState.loaded = false; sectorState.items = []; sectorState.token++;
+      if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
       return;
     }
     var terms = sectorTerms(def);
@@ -3395,6 +3434,7 @@
       sectorState.loadingKey = '';
       sectorState.lastCount = all.length;
       renderSectorMarkers();
+      if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
       var label = def.id === 'custom' ? ('"' + terms[0] + '"') : def.label;
       toast('반경 ' + q.radius + 'm 안 ' + label + ' ' + fmt(all.length) + '곳' + (sectorState.failed ? ' · 일부 조회 실패 ' + sectorState.failed : ''), 2600);
     });
@@ -3441,7 +3481,7 @@
     dPoi.classList.add('hidden');
     if (dSpec) dSpec.classList.add('hidden');
     if (dSpecNote) dSpecNote.classList.add('hidden');
-    if (dLand) dLand.classList.add('hidden');
+    if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
     var same = 0;
     for (var i = 0; i < sectorState.items.length; i++) {
       var x = sectorState.items[i];
@@ -3495,6 +3535,7 @@
   function activateSector(id) {
     if (!SECTOR_DEFS[id]) return;
     sectorState.active = id;
+    sectorFilter = '';
     syncSectorChips();
     clearSectorSelection();
     if (id === 'custom') {
@@ -3507,6 +3548,7 @@
     }
     if (!state.active) { toast('먼저 지도에서 영역(반경)을 선택해 주세요.', 2200); return; }
     refreshSector(true);
+    if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
   }
   (function () {
     var bar = $('sectorBar');
@@ -3607,20 +3649,213 @@
   var lastRes = null;
   var listDirty = true;
 
+  /* =========================================================
+     v16 — 아파트 동별 X-ray (표제부 dongNm·hhldCnt × OSM 건물 외곽 좌표)
+     · 전체가 영역 안에 들어온 단지: 기존처럼 단지 전체 세대수(깔끔한 단지 이름표 유지)
+     · 일부 동만 걸친 단지: 영역 안에 실제로 들어온 동의 표제부 세대수만 합산 + 지도 동별 칩
+     · OSM(Overpass)에 동 번호 태그(addr:unit · name · ref)가 없으면 위치 미매칭으로 투명하게 표시(가짜 숫자 금지)
+     ========================================================= */
+  var XRAY_LS = 'spoton_dongxray_v1';
+  var XRAY_TTL = 7 * 24 * 3600 * 1000;
+  var xrayMem = null, xrayPending = {}, xrayTriedAt = {};
+  function xrayCacheLoad() {
+    if (xrayMem) return xrayMem;
+    xrayMem = {};
+    try { var o = JSON.parse(localStorage.getItem(XRAY_LS) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) xrayMem = o; } catch (e) { xrayMem = {}; }
+    return xrayMem;
+  }
+  function xrayKeyOf(b) {
+    return String(b && (b.pk || ((b.name || '') + '|' + Number(b.lat).toFixed(5) + ',' + Number(b.lng).toFixed(5))));
+  }
+  function xrayCacheGet(k) {
+    var m = xrayCacheLoad(), it = m[k];
+    return (it && it.dx && (Date.now() - (it.at || 0) < XRAY_TTL)) ? it : null;
+  }
+  function xrayCachePut(k, rec) {
+    var m = xrayCacheLoad(); m[k] = rec;
+    var keys = Object.keys(m);
+    if (keys.length > 40) {
+      keys.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); });
+      for (var i = 0; i < keys.length - 40; i++) delete m[keys[i]];
+    }
+    try { localStorage.setItem(XRAY_LS, JSON.stringify(m)); } catch (e) { /* 저장공간 부족 등 무시 */ }
+  }
+  function xrayNormName(s) {
+    return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').replace(/아파트|주상복합|오피스텔|단지|주공/g, '').toLowerCase();
+  }
+  function xrayLcs(a, b) {
+    var best = 0;
+    for (var i = 0; i < a.length; i++) for (var j = 0; j < b.length; j++) {
+      var k = 0; while (i + k < a.length && j + k < b.length && a.charAt(i + k) === b.charAt(j + k)) k++;
+      if (k > best) best = k;
+    }
+    return best;
+  }
+  /* 동 번호 추출 — '101동' · '제101동' · '101' → '101' (숫자만, 앞자리 0 제거) */
+  function xrayDongNum(s) {
+    var m = String(s || '').match(/(\d{1,4})/);
+    if (!m) return '';
+    return String(parseInt(m[1], 10));
+  }
+  function xrayFootNums(f) {
+    var out = [];
+    function add(v) { var n = xrayDongNum(v); if (n && out.indexOf(n) < 0) out.push(n); }
+    add(f.u); add(f.n); add(f.r);
+    return out;
+  }
+  /* Overpass 응답(건물 외곽 + 단지 landuse)을 이 단지의 동별 좌표 dx{동번호:{lat,lng}} 로 매칭 */
+  function xrayApplyResp(b, resp) {
+    if (!b || !resp || !resp.ok) return null;
+    var polys = resp.landuse || [], pool = resp.buildings || [];
+    var pnorm = xrayNormName(b.name);
+    var best = null, bestScore = 0;
+    for (var i = 0; i < polys.length; i++) {
+      var pl = polys[i], sc = 0;
+      if (pl.poly && pl.poly.length >= 3 && pointInPoly(b.lat, b.lng, pl.poly)) sc += 3;
+      var pn = xrayNormName(pl.name);
+      if (pn && pnorm) {
+        if (pn === pnorm) sc += 3;
+        else if (pn.indexOf(pnorm) >= 0 || pnorm.indexOf(pn) >= 0) sc += 2;
+        else if (xrayLcs(pn, pnorm) >= 3) sc += 1;
+      }
+      if (sc > bestScore) { bestScore = sc; best = pl; }
+    }
+    if (best && best.poly && best.poly.length >= 3) {
+      var inside = [];
+      for (var pi = 0; pi < pool.length; pi++) if (pointInPoly(pool[pi].lat, pool[pi].lng, best.poly)) inside.push(pool[pi]);
+      if (inside.length) pool = inside;
+    }
+    var byNum = {};
+    for (var fi = 0; fi < pool.length; fi++) {
+      var f = pool[fi], nums = xrayFootNums(f);
+      for (var ni = 0; ni < nums.length; ni++) { var nn = nums[ni]; (byNum[nn] = byNum[nn] || []).push(f); }
+    }
+    var dx = {}, matched = 0, unmatched = [];
+    for (var di = 0; di < b.dongRows.length; di++) {
+      var d = b.dongRows[di], num = xrayDongNum(d.n);
+      var arr = num ? byNum[num] : null;
+      if (!arr || !arr.length) { unmatched.push(d.n); continue; }
+      /* 같은 동 번호가 여러 조각(분할 도면)이면 대표점에서 가장 가까운 조각 기준 ±25m 이내 조각을 합산 */
+      var near = arr[0], nd = haversine(b.lat, b.lng, near.lat, near.lng);
+      for (var ai = 1; ai < arr.length; ai++) { var dd = haversine(b.lat, b.lng, arr[ai].lat, arr[ai].lng); if (dd < nd) { nd = dd; near = arr[ai]; } }
+      var sLa = 0, sLn = 0, cnt = 0;
+      for (var aj = 0; aj < arr.length; aj++) if (haversine(near.lat, near.lng, arr[aj].lat, arr[aj].lng) <= 25) { sLa += arr[aj].lat; sLn += arr[aj].lng; cnt++; }
+      dx[num] = { lat: sLa / cnt, lng: sLn / cnt };
+      matched++;
+    }
+    return { dx: dx, matched: matched, total: b.dongRows.length, unmatched: unmatched, land: best ? (best.name || '') : '' };
+  }
+  /* 영역 근처(반경 +230m 또는 다각형 bbox 여유)의 아파트 단지만 OSM 조회 — 캐시 우선 */
+  function xrayNearArea(b) {
+    if (state.mode === 'radius' && state.center) return haversine(b.lat, b.lng, state.center.lat, state.center.lng) <= state.radius + 230;
+    if (state.mode === 'polygon' && state.poly && state.poly.length >= 3) {
+      var la0 = 90, la1 = -90, ln0 = 180, ln1 = -180;
+      for (var i = 0; i < state.poly.length; i++) { la0 = Math.min(la0, state.poly[i][0]); la1 = Math.max(la1, state.poly[i][0]); ln0 = Math.min(ln0, state.poly[i][1]); ln1 = Math.max(ln1, state.poly[i][1]); }
+      var padLa = 0.0023, padLn = 0.0029;
+      return b.lat >= la0 - padLa && b.lat <= la1 + padLa && b.lng >= ln0 - padLn && b.lng <= ln1 + padLn;
+    }
+    return false;
+  }
+  function xrayAttach(b, rec) {
+    b.dx = rec.dx;
+    b.dxMeta = { matched: rec.matched, total: rec.total, unmatched: rec.unmatched || [], land: rec.land || '', at: rec.at || Date.now(), ok: rec.matched > 0 };
+    b._xrTried = true;
+  }
+  var xrayQueue = [], xrayActive = 0, xrayRefreshTimer = null;
+  function xrayScheduleRefresh() {
+    if (xrayRefreshTimer) return;
+    xrayRefreshTimer = setTimeout(function () { xrayRefreshTimer = null; if (state.dataset) refreshAll(); }, 60);
+  }
+  function xrayPump() {
+    while (xrayActive < 2 && xrayQueue.length) {
+      (function (job) {
+        xrayActive++;
+        var b = job.b, k = job.k;
+        var url = WORKER_BASE + '/api/apt-dongs?lat=' + Number(b.lat).toFixed(6) + '&lng=' + Number(b.lng).toFixed(6) + '&r=260&name=' + encodeURIComponent(String(b.name || '').slice(0, 40));
+        fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (d) {
+          if (d && d.ok) {
+            var rec = xrayApplyResp(b, d);
+            if (rec) { rec.at = Date.now(); xrayCachePut(k, rec); xrayAttach(b, rec); xrayScheduleRefresh(); }
+          } else {
+            xrayTriedAt[k] = Date.now();
+            b.dxMeta = { matched: 0, total: (b.dongRows || []).length, unmatched: [], ok: false, failed: true, at: Date.now() };
+            xrayScheduleRefresh();
+          }
+        }).catch(function () {
+          xrayTriedAt[k] = Date.now();
+          b.dxMeta = { matched: 0, total: (b.dongRows || []).length, unmatched: [], ok: false, failed: true, at: Date.now() };
+          xrayScheduleRefresh();
+        }).then(function () {
+          delete xrayPending[k]; xrayActive--; xrayPump();
+        });
+      })(xrayQueue.shift());
+    }
+  }
+  function ensureDongXray() {
+    if (!state.dataset || !state.active) return;
+    var bs = activeBuildings();
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      if (!b || !b.dongRows || b.dongRows.length < 2) continue;
+      if (b.type !== 'apt' && b.type !== 'mix' && b.type !== 'urban') continue;
+      if (b.dx) continue;
+      if (!xrayNearArea(b)) continue;
+      var k = xrayKeyOf(b);
+      if (xrayPending[k]) continue;
+      var hit = xrayCacheGet(k);
+      if (hit) { xrayAttach(b, hit); xrayScheduleRefresh(); continue; }
+      if (xrayTriedAt[k] && (Date.now() - xrayTriedAt[k] < 60000)) continue;   // 실패 직후 1분간 재시도 안 함
+      xrayPending[k] = 1;
+      xrayQueue.push({ b: b, k: k });
+    }
+    xrayPump();
+  }
+  /* 표시용 세대수 — 영역 안(부분 포함 포함)이면 동별 합산값(_xh), 밖이면 단지 전체 세대수 */
+  function xrayEffHh(b) { return (b && b._in && b._xh != null) ? b._xh : (b ? (b.households || 0) : 0); }
+  function xrayEvalBuilding(b) {
+    var xr = null;
+    if (b.dx && b.dongRows && b.dongRows.length >= 2) {
+      var allN = b.dongRows.length;
+      var inD = [], outD = [], noPos = [], inHh = 0, matched = 0;
+      for (var i = 0; i < allN; i++) {
+        var d = b.dongRows[i], num = xrayDongNum(d.n), c = num ? b.dx[num] : null;
+        if (!c) { noPos.push(d); continue; }
+        matched++;
+        if (inArea({ lat: c.lat, lng: c.lng })) { inD.push(d); inHh += (d.hh || 0); } else outD.push(d);
+      }
+      if (matched > 0) {
+        xr = { partial: false, inN: inD.length, allN: allN, matched: matched, unmatched: noPos.length, inHh: inHh, totHh: b.households || 0, inD: inD, outD: outD, noPos: noPos, fallbackAll: false };
+        if (matched === allN) {
+          if (inD.length === allN) return { inside: true, hh: b.households || 0, xr: xr };
+          if (inD.length > 0) { xr.partial = true; return { inside: true, hh: inHh, xr: xr }; }
+          return { inside: false, hh: 0, xr: xr };
+        }
+        /* 위치 미매칭 동이 있는 단지 */
+        if (inArea(b) && inD.length > 0 && outD.length === 0) { xr.fallbackAll = true; return { inside: true, hh: b.households || 0, xr: xr }; }
+        if (inD.length > 0) { xr.partial = true; return { inside: true, hh: inHh, xr: xr }; }
+        if (inArea(b)) { xr.partial = true; xr.fallbackAll = true; return { inside: true, hh: b.households || 0, xr: xr }; }
+        return { inside: false, hh: 0, xr: xr };
+      }
+    }
+    return { inside: inArea(b), hh: b.households || 0, xr: xr };
+  }
+
   function computeResult() {
     var res = { byType: {}, inside: [], total: 0, bld: 0 };
     TYPE_KEYS.forEach(function (t) { res.byType[t] = { n: 0, sum: 0 }; });
     var bs = activeBuildings();
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
-      var inA = inArea(b);
-      b._in = inA;
-      if (inA) {
+      var ev = xrayEvalBuilding(b);
+      b._in = ev.inside;
+      b._xh = ev.hh;
+      b._xr = ev.xr;
+      if (ev.inside) {
         var tt = res.byType[b.type];
-        if (tt) { tt.n += 1; tt.sum += (b.households || 0); }
+        if (tt) { tt.n += 1; tt.sum += ev.hh; }
         if (state.enabled[b.type]) {
           res.inside.push(b);
-          res.total += (b.households || 0);
+          res.total += ev.hh;
           res.bld += 1;
         }
       }
@@ -3727,11 +3962,14 @@
     var out = [];
     for (var i = 0; i < rows.length; i++) {
       var b = rows[i], t = typeOf(b.type);
-      var sub = t.label + (b.dongs ? ' · ' + b.dongs + '개동' : '') + (b.address ? ' · ' + b.address : '');
+      var xr = b._xr;
+      var eh = xrayEffHh(b);
+      var sub = t.label + (b.dongs ? ' · ' + b.dongs + '개동' : '') + (xr && xr.partial ? ' · 포함 ' + xr.inN + '/' + xr.allN + '동' : '') + (b.address ? ' · ' + b.address : '');
+      var valTxt = (eh > 0 ? fmt(eh) : '?') + (xr && xr.partial ? ' / 전체 ' + fmt(b.households) : '');
       out.push('<button type="button" class="li" data-id="' + esc(b.id) + '">' +
         '<i class="ldot" style="background:' + t.color + '"></i>' +
         '<span class="lmain"><b>' + esc(b.name) + '</b><small>' + esc(sub) + '</small></span>' +
-        '<span class="lval">' + (b.households > 0 ? fmt(b.households) : '?') + '<span>세대</span></span></button>');
+        '<span class="lval">' + valTxt + '<span>세대</span></span></button>');
     }
     bldList.innerHTML = out.join('');
     Array.prototype.forEach.call(bldList.querySelectorAll('.li'), function (li) {
@@ -3760,8 +3998,31 @@
     scheduleListRender();
     styleMarkers();
     stylePoi();
+    renderDongChips();
     declutter();
+    ensureDongXray();
     if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
+  }
+  /* v16 — 부분 포함 단지: 영역 안에 들어온 개별 동 위치에 작은 동별 칩(「105동 · 64세대」) 표시 */
+  function renderDongChips() {
+    if (!ENGINE) return;
+    clearLayerMarkers('dongchips');
+    if (!state.active) return;
+    var bs = activeBuildings(), arr = [];
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      if (!b._xr || !b._xr.partial || !state.enabled[b.type]) continue;
+      var t = TYPES[b.type] || TYPES.apt;
+      for (var j = 0; j < b._xr.inD.length; j++) {
+        (function (d) {
+          var num = xrayDongNum(d.n), c = num ? b.dx[num] : null;
+          if (!c) return;
+          var html = '<div class="dchip" style="--c:' + t.color + '" title="' + esc(b.name + ' ' + d.n + ' · ' + fmt(d.hh || 0) + '세대 (단지 전체 ' + fmt(b.households) + '세대)') + '"><b>' + esc(d.n) + '</b><span>' + fmt(d.hh || 0) + '세대</span></div>';
+          arr.push(ENGINE.addMarker({ lat: c.lat, lng: c.lng, html: html, wrapClass: 'bm-wrap dchip-wrap', zIndex: 360, onClick: function () { selectBuilding(b, false); } }));
+        })(b._xr.inD[j]);
+      }
+    }
+    layerMarkers.dongchips = arr;
   }
   var _raf = false;
   function scheduleRefresh() {
@@ -3789,12 +4050,67 @@
     var dt = $('dType');
     dt.innerHTML = typeIcon(b.type) + '<span>' + esc(t.label) + '</span>'; dt.style.background = t.soft; dt.style.color = t.color;
     $('dName').textContent = b.name;
-    $('dHh').textContent = b.households > 0 ? fmt(b.households) : '?';
-    $('dHhUnit').textContent = b.households > 0 ? '세대' : '세대수 미입력';
-    $('dExtra').textContent = (b.dongs ? ' · ' + b.dongs + '개동' : '') + (isPlanned(b) ? ' · 입주예정' : '');
+    var xr = b._xr, eh = xrayEffHh(b);
+    $('dHh').textContent = eh > 0 ? fmt(eh) : '?';
+    $('dHhUnit').textContent = eh > 0 ? '세대' : '세대수 미입력';
+    if (xr && xr.partial) {
+      $('dExtra').textContent = ' · 포함 동 ' + xr.inN + ' / 전체 ' + xr.allN + '동 · ' + fmt(xr.inHh) + '세대 / 전체 ' + fmt(xr.totHh) + '세대';
+    } else {
+      $('dExtra').textContent = (b.dongs ? ' · ' + b.dongs + '개동' : '') + (isPlanned(b) ? ' · 입주예정' : '');
+    }
     $('dMeta').textContent = [srcTextFor(b), b.address].filter(Boolean).join(' · ');
     renderSpec(b);
     renderLandUse(b);
+    renderXrayBox(b);
+  }
+  /* v16 — 아파트 동별 X-ray 상세 박스: 포함 동 X / 전체 Y동 · N세대 / 전체 M세대 + 동별 목록 */
+  function renderXrayBox(b) {
+    var el = $('dXray'); if (!el) return;
+    if (!b || !b.dongRows || b.dongRows.length < 2) { el.classList.add('hidden'); return; }
+    el.classList.remove('hidden', 'full', 'miss');
+    var xr = b._xr;
+    if (!xr) {
+      el.classList.add('miss');
+      if (b.dxMeta && !b.dxMeta.ok) {
+        if (b.dxMeta.failed) {
+          el.innerHTML = '<div class="dx-main">동별 위치 조회 실패 · 단지 대표점 기준(전체 ' + fmt(b.households) + '세대)</div>' +
+            '<div class="dx-note">OSM 건물 정보를 불러오지 못해 전체 ' + fmt(b.households) + '세대를 단지 대표점 기준으로 집계합니다.</div>';
+        } else {
+          el.innerHTML = '<div class="dx-main">동별 위치 미매칭 · 단지 대표점 기준(전체 ' + fmt(b.households) + '세대)</div>' +
+            '<div class="dx-note">OSM 건물 외곽에 동 번호 태그(addr:unit · name · ref)가 없어 이 단지의 동별 좌표를 찾지 못했습니다. 전체 ' + fmt(b.households) + '세대를 단지 대표점 기준으로 집계합니다.</div>';
+        }
+      } else {
+        el.innerHTML = '<div class="dx-main">동별 위치 확인 중… <span style="font-weight:600;color:#94A3B8;">(전체 ' + fmt(b.households) + '세대 · ' + b.dongRows.length + '개동)</span></div>';
+      }
+      return;
+    }
+    if (xr.partial) {
+      var listHtml = b.dongRows.map(function (d) {
+        var num = xrayDongNum(d.n), c = num ? b.dx[num] : null;
+        var isIn = false;
+        for (var i = 0; i < xr.inD.length; i++) if (xr.inD[i] === d) isIn = true;
+        if (!c) return '<span class="dx-d out" title="동별 위치 미매칭"><i>' + esc(d.n || '?') + '</i><span>' + fmt(d.hh || 0) + '세대 · 위치 미매칭</span></span>';
+        return '<span class="dx-d' + (isIn ? '' : ' out') + '"><i>' + esc(d.n) + '</i><span>' + fmt(d.hh || 0) + '세대</span></span>';
+      }).join('');
+      el.innerHTML = '<div class="dx-main">포함 동 ' + xr.inN + ' / 전체 ' + xr.allN + '동 · ' + fmt(xr.inHh) + '세대 / 전체 ' + fmt(xr.totHh) + '세대</div>' +
+        '<div class="dx-list">' + listHtml + '</div>' +
+        (xr.unmatched ? '<div class="dx-note">위치 미매칭 ' + xr.unmatched + '동은 합계에서 제외' + (xr.fallbackAll ? ' · 대표점 기준 전체 세대수로 표시' : '') + '</div>' : '') +
+        '<div class="dx-note">표제부 동별 세대수(건축물대장) × OSM 건물 외곽(© OpenStreetMap contributors) — 영역 안에 실제로 들어온 동만 합산</div>';
+      return;
+    }
+    if (xr.fallbackAll) {
+      el.classList.add('miss');
+      el.innerHTML = '<div class="dx-main">전체 ' + xr.allN + '동 · ' + fmt(xr.totHh) + '세대 — 위치 미매칭 ' + xr.unmatched + '동 포함, 단지 대표점 기준</div>';
+      return;
+    }
+    if (xr.inN === xr.allN) {
+      el.classList.add('full');
+      el.innerHTML = '<div class="dx-main">전체 ' + xr.allN + '동 · ' + fmt(xr.totHh) + '세대 — 동별 X-ray: 모든 동이 영역 안</div>' +
+        (xr.unmatched ? '<div class="dx-note">위치 미매칭 ' + xr.unmatched + '동 포함 · 단지 대표점 기준 전체 세대수</div>' : '');
+      return;
+    }
+    el.classList.add('miss');
+    el.innerHTML = '<div class="dx-main">동별 좌표 매칭 ' + xr.matched + ' / ' + xr.allN + '동 · 영역 안 포함 동 없음</div>';
   }
 
   /* 건축물대장 핵심 정보 2열 스펙 그리드 — 없는 값은 추정하지 않고 '미수집'으로 정직하게 표기 */
@@ -3930,7 +4246,7 @@
     dPoi.classList.add('hidden');
     var _cprc = $('cpReport'); if (_cprc) _cprc.classList.add('hidden');
     var _strc = $('stReport'); if (_strc) _strc.classList.add('hidden');
-    if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden');
+    if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
     var t = typeOf(c.type);
     var dt = $('dType');
     dt.innerHTML = typeIcon(c.type) + '<span>' + esc(t.label) + '</span>'; dt.style.background = t.soft; dt.style.color = t.color;
@@ -5464,9 +5780,13 @@
     if (road && GHOST_ROAD_RE.test(road)) return false;
     var d = String(rec.useAprDay || '').replace(/\D/g, '');
     var y = d.length >= 4 ? parseInt(d.slice(0, 4), 10) : 0;
-    if (!(y > 0 && y < 1995)) return false;
-    if (num(rec.platArea) > 0) return false;
-    return true;
+    var pa = num(rec.platArea);
+    if (y > 0 && y < 1995 && !(pa > 0)) return true;
+    /* v16 — 사용승인일 자체가 없는 미말소 구 대장(도로명주소·대지면적·층수 모두 없음):
+       세종 소담동 9-40번지 총괄표제부 단독주택(fmlyCnt 2 → +2세대, mainBldCnt 2·연면적 146.67㎡·층수 0·사용승인일 없음)이
+       반경 200m 합계에 붙던 오류의 원인. 전국 공통으로 같은 형태의 옛 대장 잔재를 숨긴다. */
+    if (!y && !(pa > 0) && !(num(rec.grndFlrCnt) > 0) && !(num(rec.hhldCnt) > 0)) return true;
+    return false;
   }
   /* 같은 필지의 표제부(tr)·총괄표제부(rr) 묶음 → 유형별 { type, hh, dongs, amb, rec } 배열
      (한 필지에 아파트+오피스텔 등 여러 유형이 있으면 유형마다 하나씩 나온다) */
@@ -5773,7 +6093,7 @@
                           OFF: 매번 최신 실시간 조회(실패 시 저장분으로 폴백)
      ========================================================= */
   /* v2 (2026-12-26): 주거 7종 분류·구 대장 추정 표시 반영 — 구버전 캐시(v1)와 분리해 옛 분류(붉은 아파트 태그 등)가 다시 뜨지 않게 한다 */
-  var IDB_NAME = 'spoton_ledger_cache_v2', IDB_STORE = 'dongs', IDB_VER = 1;
+  var IDB_NAME = 'spoton_ledger_cache_v3', IDB_STORE = 'dongs', IDB_VER = 1;
   var LS_CACHE_PREF = 'spoton_cache_pref_v1';
   var LS_LAYERS = 'spoton_layers_v1';
   var cachePref = { fast: true, ttlDays: 7, ghost: true };
@@ -5811,7 +6131,7 @@
   function cacheFresh(ds) { return !!(ds && ds.savedAt && (Date.now() - ds.savedAt) <= cacheTtlMs()); }
 
   var idbPromise = null;
-  try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase('spoton_ledger_cache_v1'); } catch (e) { /* 구버전 캐시 정리 */ }
+  try { if (window.indexedDB && indexedDB.deleteDatabase) { indexedDB.deleteDatabase('spoton_ledger_cache_v1'); indexedDB.deleteDatabase('spoton_ledger_cache_v2'); } } catch (e) { /* 구버전 캐시 정리 */ }
   function idbOpen() {
     if (idbPromise) return idbPromise;
     if (!window.indexedDB) { idbPromise = Promise.resolve(null); return idbPromise; }
@@ -5915,7 +6235,7 @@
   };
   var layerKeys = { stores: '', bus: '', lodging: '', edu: '', companies: '', transit: '' };
   var layerPending = {};
-  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], companies: [], subway: [], heat: [], sector: [] };
+  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], companies: [], subway: [], heat: [], sector: [], dongchips: [] };
   /* 3차 보조 상태: 기업 도로명 지오코딩 캐시 · 상가 드릴다운 필터 · 경쟁점 필터 · 히트맵 계산 결과 */
   var companyGeo = { byAddr: {}, pts: [], key: '', seq: 0 };
   var storeFilter = { type: '', value: '' };
@@ -6152,7 +6472,12 @@
         if (!pk) { for (var c3 = 0; c3 < tr.length; c3++) { if (tr[c3].mgmBldrgstPk && recTypeOf(tr[c3]) === kd.type) { pk = String(tr[c3].mgmBldrgstPk); break; } } }
         if (!pk) pk = String(sigunguCd || '') + String(bjdongCd || '') + order[oi];
         var ghost = isGhostRecord(r0) ? 1 : 0;
-        out.push({
+        var dRows = null;
+        if (kd.type === 'apt' || kd.type === 'mix' || kd.type === 'urban') {
+          var dr = parcelDongRows(tr, rr, kd.type);
+          if (dr.length >= 2) dRows = dr;
+        }
+        var cand = {
           name: name, type: kd.type, households: Math.round(kd.hh), lat: 0, lng: 0,
           address: liveAddrShort(addrRoad || addrJibun),
           jibun: liveAddrShort(addrJibun || addrRoad),
@@ -6163,13 +6488,42 @@
           ho: num(r0.hoCnt) || 0, useAprDay: String(r0.useAprDay || '').trim(),
           dongs: kd.dongs > 0 ? kd.dongs : 0, amb: kd.amb ? 1 : 0, g: ghost,
           pk: pk + '#' + kd.type, sd: String((sigunguCd || '') + (bjdongCd || '')), gb: san, bun: bun, ji: ji
-        });
+        };
+        if (dRows) cand.dongRows = dRows;
+        out.push(cand);
       }
     }
     function rank(b) { return (b.type === 'apt' || b.type === 'mix' || b.type === 'urban' || b.type === 'officetel') ? 3 : (b.type === 'villa' ? 2 : (b.type === 'daga' ? 1 : 0)); }
     out.sort(function (x, y) { return rank(y) - rank(x) || y.households - x.households; });
     return out;
   }
+  /* v16 — 같은 필지 표제부(동별 레코드)에서 해당 유형의 동별 세대수 목록 추출
+     [{ n:'101동', hh:60, arch:474.2, fl:15, tot:6764, pk:'...' }, ...] — 표제부 hhldCnt 원본을 그대로 쓴다(분할·임의 균등분할 금지) */
+  function parcelDongRows(tr, rr, type) {
+    var complexParcel = false;
+    for (var ci = 0; ci < rr.length; ci++) if (num(rr[ci].mainBldCnt) >= 2) complexParcel = true;
+    var ctx = { complex: complexParcel };
+    var by = {}, order = [];
+    for (var i = 0; i < tr.length; i++) {
+      var rec = tr[i];
+      var nm = String(rec.dongNm || '').trim();
+      if (!nm) continue;
+      var parts = recPartsOf(rec, ctx), hh = 0;
+      for (var k = 0; k < parts.length; k++) if (parts[k].type === type) hh += parts[k].hh;
+      if (!(hh > 0)) continue;
+      var key = nm.replace(/\s+/g, '');
+      if (!by[key]) { by[key] = { n: nm, hh: 0, arch: 0, fl: 0, tot: 0, pk: '' }; order.push(key); }
+      by[key].hh += hh;
+      by[key].arch += num(rec.archArea) || 0;
+      by[key].tot += num(rec.totArea) || 0;
+      if ((num(rec.grndFlrCnt) || 0) > by[key].fl) by[key].fl = num(rec.grndFlrCnt) || 0;
+      if (!by[key].pk && rec.mgmBldrgstPk) by[key].pk = String(rec.mgmBldrgstPk);
+    }
+    var out = order.map(function (k) { return by[k]; });
+    out.sort(function (a, b) { var na = parseInt(xrayDongNum(a.n) || '0', 10), nb = parseInt(xrayDongNum(b.n) || '0', 10); return na - nb || String(a.n).localeCompare(String(b.n), 'ko'); });
+    return out;
+  }
+
   /* 전체 지오코딩 동시 호출 제한기(공유 큐) — 여러 동을 병렬 조회해도 한도 초과로 실패하지 않게 */
   var geoQueue = [], geoActive = 0;
   function geoRun(fn) {
@@ -6506,6 +6860,7 @@
           if (!b.lat || !b.lng) continue;
           var o = { name: b.name, type: b.type, households: b.households, lat: b.lat, lng: b.lng, address: b.address, jibun: b.jibun || '', pnu: b.pnu || '', source: 'live', pk: b.pk || '', sd: b.sd || '', gb: b.gb || '0', bun: b.bun || 0, ji: b.ji || 0 };
           if (b.dongs) o.dongs = b.dongs;
+          if (b.dongRows && b.dongRows.length >= 2) o.dongRows = b.dongRows;
           if (b.use) o.use = b.use;
           if (b.grndFlr) o.grndFlr = b.grndFlr;
           if (b.ugrndFlr) o.ugrndFlr = b.ugrndFlr;
@@ -7045,7 +7400,7 @@
       if (o.note) { dSpecNote.textContent = o.note; dSpecNote.classList.remove('hidden'); }
       else dSpecNote.classList.add('hidden');
     }
-    if (dLand) dLand.classList.add('hidden');
+    if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
   }
   function showSchoolDetail(sc) {
     var stu = findSchoolStudent(sc.schoolNm, sc.schoolSe);
@@ -7595,6 +7950,7 @@
       state._lastLayerArea = areaKeyNow;
       storeFilter.type = ''; storeFilter.value = '';
       cpFilter.kind = ''; cpFilter.brand = '';
+      sectorFilter = '';
       companyGeo.pts = [];
     }
     function needed(n) {
@@ -7708,7 +8064,7 @@
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
       if (!inArea(b)) continue;
-      var h = (b.households || 0) * (hhMul[b.type] || 1.5);
+      var h = xrayEffHh(b) * (hhMul[b.type] || 1.5);
       if (h > 0) src.household.push({ lat: b.lat, lng: b.lng, v: h });
     }
     var cd = layerState.data.companies;
@@ -8291,6 +8647,7 @@
     renderTabPanel();
     tabPanel.classList.remove('hidden');
     tabPanel.scrollTop = 0;
+    if (name === 'ai' && sectorState.active && sectorState.active !== 'cv') refreshSector(false);
   }
   function renderTabPanel() {
     if (!tabPanel || state.tab === 'map') return;
@@ -8452,8 +8809,78 @@
     return html;
   }
 
-  /* 경쟁점 현황 — 상가(상권)정보 실데이터의 편의점 · 슈퍼/마트 */
+  /* v16 — 선택 업종(커피·베이커리·치킨·직접 검색)일 때의 경쟁점 현황 카드: sectorState(네이버 지역 검색) 실시간 연동 */
+  var sectorFilter = '';
+  function sectorCompetitorCardHtml(def) {
+    var selLabel = def.id === 'custom' ? ('"' + String(sectorState.custom || '').trim() + '"') : def.label;
+    var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황 <span class="cp-cat">' + esc(selLabel) + '</span></div>';
+    if (!state.active) return html + '<div class="tp-note" style="padding:0;">먼저 지도에서 영역(반경)을 선택해 주세요.</div></div>';
+    var q = areaCircleQuery();
+    var terms = sectorTerms(def);
+    if (!q || !terms.length) return html + '<div class="tp-note" style="padding:0;">' + (def.id === 'custom' ? '검색어를 입력해 주세요.' : '업종을 선택해 주세요.') + '</div></div>';
+    var key = sectorAreaKey(q, terms);
+    if (!sectorState.loaded || sectorState.key !== key) {
+      return html + '<div class="tp-note" style="padding:0;">' + esc(selLabel) + ' 경쟁점을 불러오는 중… (네이버 지역 검색)</div></div>';
+    }
+    var all = sectorState.items || [];
+    var items = [];
+    for (var i = 0; i < all.length; i++) { var it = all[i]; if (it && pointInArea(it.lat, it.lng) && !isCompHidden(it)) items.push(it); }
+    items.sort(function (a, b) { return (a.dist || 0) - (b.dist || 0) || String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
+    cpListCache = items;
+    var brands = {}, bkeys = [];
+    for (var bi = 0; bi < items.length; bi++) {
+      var bm = items[bi].brandMeta || sectorMatchBrand(def, items[bi].term, items[bi].name);
+      var bk = bm.key || bm.code || bm.label;
+      if (!brands[bk]) { brands[bk] = { meta: bm, n: 0 }; bkeys.push(bk); }
+      brands[bk].n++;
+    }
+    bkeys.sort(function (a, b) { return brands[b].n - brands[a].n || String(brands[a].meta.label || brands[a].meta.code).localeCompare(String(brands[b].meta.label || brands[b].meta.code), 'ko'); });
+    var shown = items;
+    if (sectorFilter && brands[sectorFilter]) shown = items.filter(function (x) { var xm = x.brandMeta || sectorMatchBrand(def, x.term, x.name); return (xm.key || xm.code || xm.label) === sectorFilter; });
+    var near = items[0];
+    html += '<div class="cp-stats">' +
+      '<div class="cp-stat"><div class="k">' + esc(selLabel) + ' 총</div><div class="v"><b>' + fmt(items.length) + '</b>곳</div></div>' +
+      '<div class="cp-stat"><div class="k">최근접 거리</div><div class="v"><b>' + (near ? esc(compDistTxt(near.dist)) : '-') + '</b>' + (near ? '<small style="font-size:10px;font-weight:700;color:var(--quiet);"> · ' + esc(shortNameForCard(near.name)) + '</small>' : '') + '</div></div>' +
+      '</div>';
+    if (bkeys.length) {
+      var chipHtml = bkeys.slice(0, 10).map(function (bk) {
+        var x = brands[bk], bm = x.meta, on = sectorFilter === bk;
+        return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="secFilter" data-v="' + esc(bk) + '" title="' + esc(bm.label || bm.code || '') + '"><i style="--c:' + (bm.color || def.color || '#334155') + '">' + esc(bm.code || bm.label || '') + '</i><b>' + fmt(x.n) + '</b></button>';
+      }).join('');
+      html += '<div class="cp-chips">' + chipHtml + '</div>';
+    }
+    if (near) {
+      html += '<button type="button" class="cp-near" data-act="secOpen" data-idx="' + items.indexOf(near) + '">최인접 ' + esc(def.label) + ' <b>' + esc(near.name) + '</b><small>직선 ' + esc(compDistTxt(near.dist)) + ' · 도보 약 ' + compWalkMin(near.dist) + '분 (직선×1.25, 분속 67m) · 눌러서 지도에서 보기</small></button>';
+    } else {
+      html += '<div class="cp-near">최인접 ' + esc(def.label) + ' <b>없음</b><small>반경 내 ' + esc(def.label) + ' 업소가 없습니다</small></div>';
+    }
+    var showList = sectorFilter ? shown : shown.slice(0, 8);
+    if (showList.length) {
+      html += '<div class="tp-subt" style="margin:9px 0 0;">' + (sectorFilter ? '필터된 경쟁점' : '경쟁점 목록') + ' <span style="font-weight:600;">· 거리 가까운 순 · 눌러서 위치 확인</span>' + (sectorFilter ? '<button type="button" class="cp-clear" data-act="secFilterClear">필터 해제</button>' : '') + '</div>';
+      html += '<div class="tp-list cp-list">' + showList.map(function (c) {
+        var bm = c.brandMeta || sectorMatchBrand(def, c.term, c.name);
+        return '<button type="button" class="tp-li cp-rowbtn" data-act="secOpen" data-idx="' + items.indexOf(c) + '"><span class="cp-badge" style="--c:' + (bm.color || '#334155') + '">' + esc(bm.code || def.label) + '</span><span class="nm">' + esc(c.name || '') + '</span><span class="vl">' + esc(compDistTxt(c.dist)) + '</span></button>';
+      }).join('') + '</div>';
+      if (!sectorFilter && shown.length > 8) html += '<div style="margin-top:4px;font-size:10px;font-weight:600;color:var(--quiet);">외 ' + fmt(shown.length - 8) + '곳 · 지도에 배지로 표시</div>';
+    } else {
+      html += '<div class="tp-note" style="padding:4px 2px 0;">' + (sectorFilter ? '선택한 브랜드의 경쟁점이 없습니다.' : '반경 내 ' + esc(def.label) + ' 업소가 없습니다.') + '</div>';
+    }
+    html += '<div class="tp-note" style="padding:5px 2px 0;">데이터: 네이버 지도 지역 검색(검색어당 최대 5건)' + (sectorState.failed ? ' · 일부 조회 실패 ' + fmt(sectorState.failed) : '') + ' · 선택 업종 칩 「' + esc(selLabel) + '」 기준</div></div>';
+    return html;
+  }
+  function shortNameForCard(s) { s = String(s || ''); return s.length > 14 ? s.slice(0, 14) + '…' : s; }
+  function focusSectorItem(it) {
+    if (!it || !ENGINE) return;
+    setTab('map');
+    var z = ENGINE.getZoom ? ENGINE.getZoom() : 16;
+    if (z < 16) z = 16;
+    ENGINE.setView(Number(it.lat), Number(it.lng), z, true);
+    showSectorDetail(it);
+  }
+
+  /* 경쟁점 현황 — 상가(상권)정보 실데이터의 편의점 · 슈퍼/마트 (편의점 칩) / 선택 업종이면 sectorCompetitorCardHtml */
   function competitorCardHtml() {
+    if (sectorState.active && sectorState.active !== 'cv') return sectorCompetitorCardHtml(sectorDef());
     var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황</div>';
     if (!layers.stores) {
       return html + '<div class="tp-note" style="padding:0;">상가 업소수 레이어를 켜면 반경 내 편의점·슈퍼·마트 경쟁점을 자동으로 집계합니다.<br>환경설정 &gt; 지도 레이어에서 「상가 업소」를 켜세요.</div></div>';
@@ -8600,9 +9027,10 @@
       var pc = (r.pct > 0 && Math.round(r.pct) === 0) ? '&lt;1%' : (Math.round(r.pct) + '%');
       return '<div class="srow"><i class="dot" style="background:' + r.color + '"></i><span class="nm">' + esc(r.label) + '</span><span class="vl">' + fmt(r.sum) + '세대 · ' + fmt(r.n) + '개</span><span class="pc">' + pc + '</span></div>';
     }).join('') : '<div class="tp-sub" style="margin-top:0;">현재 영역에 켜진 주거 유형의 세대수가 없습니다 (반경 내 건물 ' + fmt(bld) + '개, 유형별 세대수 0).</div>';
-    var top = res.inside.slice().sort(function (a, b) { return (b.households || 0) - (a.households || 0); }).slice(0, 5);
+    var top = res.inside.slice().sort(function (a, b) { return xrayEffHh(b) - xrayEffHh(a); }).slice(0, 5);
     var topHtml = top.map(function (b, i) {
-      return '<div class="tp-li"><span class="rk">' + (i + 1) + '</span><i class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + typeOf(b.type).color + '"></i><span class="nm">' + esc(shortComplexName(b)) + '</span><span class="vl">' + fmt(b.households) + '세대</span></div>';
+      var xr = b._xr;
+      return '<div class="tp-li"><span class="rk">' + (i + 1) + '</span><i class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + typeOf(b.type).color + '"></i><span class="nm">' + esc(shortComplexName(b)) + '</span><span class="vl">' + fmt(xrayEffHh(b)) + '세대' + (xr && xr.partial ? ' <span style="font-weight:600;color:#94A3B8;">(포함 ' + xr.inN + '/' + xr.allN + '동 · 전체 ' + fmt(b.households) + ')</span>' : '') + '</span></div>';
     }).join('');
     var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
     var src = ds.kind === 'live' ? ('실시간 건축물대장 · ' + esc(dnames) + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : ''))
@@ -8727,6 +9155,9 @@
         else if (act === 'hiddenRestore') { var hk = el.getAttribute('data-key') || ''; restoreCompetitor(hk); hiddenCompListOpen = true; refreshCompetitorViews(); toast('제외한 경쟁점을 복원했습니다.'); }
         else if (act === 'hiddenRestoreAll') { restoreAllCompetitors(); hiddenCompListOpen = false; refreshCompetitorViews(); toast('제외한 경쟁점을 모두 복원했습니다.'); }
         else if (act === 'cpOpen') { var cidx = parseInt(el.getAttribute('data-idx'), 10); if (isFinite(cidx) && cpListCache[cidx]) focusCompetitor(cpListCache[cidx]); }
+        else if (act === 'secOpen') { var sidx = parseInt(el.getAttribute('data-idx'), 10); if (isFinite(sidx) && cpListCache[sidx]) focusSectorItem(cpListCache[sidx]); }
+        else if (act === 'secFilter') { var sfv = el.getAttribute('data-v') || ''; sectorFilter = (sectorFilter === sfv) ? '' : sfv; renderTabPanel(); }
+        else if (act === 'secFilterClear') { sectorFilter = ''; renderTabPanel(); }
         else if (act === 'storeFilter') { var ft = el.getAttribute('data-ftype'), fv = el.getAttribute('data-fval'); if (storeFilter.type === ft && storeFilter.value === fv) { storeFilter.type = ''; storeFilter.value = ''; } else { storeFilter.type = ft; storeFilter.value = fv; } renderTabPanel(); }
         else if (act === 'storeFilterClear') { storeFilter.type = ''; storeFilter.value = ''; renderTabPanel(); }
         else if (act === 'fastcache') { cachePref.fast = !cachePref.fast; saveCachePref(); renderTabPanel(); toast(cachePref.fast ? '초고속 캐시 우선 모드를 켰습니다.' : '매번 최신 조회 모드로 바꿨습니다.'); }
@@ -9150,9 +9581,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v15';
+  var APP_VERSION = '2026.12.26-v16';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v16 — 아파트 동별 X-ray: 표제부 동별 세대수(dongNm·hhldCnt)와 OSM 건물 외곽 좌표를 매칭해 반경 원·다각형 안에 실제로 들어온 개별 동만 합산(일부 동만 걸친 단지는 지도에 「105동 · 64세대」 동별 칩 + 상세 카드 「포함 동 X / 전체 Y동 · N세대 / 전체 M세대」, 전체가 들어온 단지는 기존 단지 이름표 유지) · 세종 소담동 새샘마을5단지 +2세대 원인(소담동 9-40번지 총괄표제부 단독 단독주택 2가구 · 사용승인일·도로명주소·대지면적·층수 없음)을 미말소 구 대장 필터로 제외 · AI분석 「경쟁점 현황」 카드를 선택 업종(커피·베이커리·치킨·직접 검색) 실시간 연동(제목·총 N곳·브랜드 칩·최인접 매장·목록) · 올리브영·다이소·롭스·랄라블라를 편의점 오분류에서 제외.',
     'v15 — 상단 업종 선택 칩 1줄(편의점·커피·베이커리·치킨·직접 검색 · 네이버 지역 검색 실좌표 배지 마커 · 탭 시 상세 카드+빨간 점선 반경 교집합 원) · GS더프레시/GS THE FRESH를 업종코드와 무관하게 SSM으로 분류 · 히트맵 선을 반경 원 경계까지 선분↔원 교차 클리핑해 원 테두리까지 꽉 차게(줌 연속 두께 보정) · 버스 알약 8방향 충돌 회피+리더 라인 · 학교/대학 이름표 충돌 회피+리더 라인 · 지도 12시 반경 라벨 제거 · 아파트 2단 이름표 밑 세모 꼬리를 타입 컬러 테두리·흰 내부 원형 점으로 교체.',
     'v14 — 주거 7종 원형 뱃지 복귀 · 오리지널 신규 아이콘 적용(진한 컬러 원형 뱃지 + 흰색 전용 라인 SVG · 아파트=계단식 트윈 타워+스카이브리지 · 주상복합=하단 상가 어닝 3칸+수직 레지던스 타워 · 도시형생활주택=L자 콤팩트 블록+루프톱 데크 · 오피스텔=사선 루프 글래스 타워+세로 커튼월 · 연립·빌라=3연속 계단식 타운하우스 · 다가구=3단 발코니 슬래브 큐브+외부 계단 · 단독주택=평지붕 모던 주택+굴뚝·나무+마당 라인) · 지도 2단 이름표 아이콘도 흰 원형 칩으로 통일.',
     'v13 — 주거 7종 아이콘을 「B안 · 틴트형 둥근 사각형」으로 교체(연한 틴트 배경 + 1.5px 컬러 테두리 + 전용 라인 SVG · 아파트 #DC2626 · 주상복합 #0D7A67 · 도시형생활주택 #DB2777 · 오피스텔 #D97706 · 연립·빌라 #7C3AED · 다가구 #2563EB · 단독주택 #16A34A) · 하단 시트 「더보기(상세) ›」를 단독주택 바로 아래로 이동하고 「터치해 표시」 안내를 상단 조회 법정동 옆 1회로 통일 · 환경설정 하단 중복 저작권 푸터를 1개(만든이 전영기)로 정리 · 「N 업소」 알약 8방향(360°) 분산·바운딩 박스 충돌 회피 + 얇은 리더 라인 + 선택 시 비선택 알약 디밍 · 경쟁점 상세에 빨간 점선 「반경 교집합 원」 토글 · 반경 원 정북단에 「200m」 라벨 · 후보지 중심 점 빨간색(#EF4444)으로 구분 · 학교 2단 이름표 z-index 상향 · 홈 화면 추가 아이콘을 SPOT:ON 파란 타깃으로 통일.',
