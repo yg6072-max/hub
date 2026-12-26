@@ -190,17 +190,13 @@
   .apphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; min-height: 26px; }
   .brand { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; text-shadow: 0 1px 6px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.9); white-space: nowrap; }
   .brand .logo { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(140deg, #0B3B8C, #2E7CF6); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
-  .srcpill { display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 10px 0 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: var(--shadow-sm); font-size: 11px; font-weight: 700; color: #22262C; letter-spacing: -0.01em; white-space: nowrap; max-width: 68%; overflow: hidden; }
-  .srcpill i { width: 7px; height: 7px; border-radius: 50%; background: #D97706; flex: none; }
-  .srcpill.real i { background: #0E9F6E; }
-  .srcpill.upload i { background: #1D6FE8; }
-  .srcpill span { overflow: hidden; text-overflow: ellipsis; }
+  /* v17.3 — 상단 우측 상태 배지(.srcpill 「건축물대장 · ○○」) 제거로 헤더 단순화 */
 
   .searchrow { display: flex; gap: 8px; align-items: stretch; }
   .searchbox { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; border-radius: 14px; padding: 0 4px 0 11px; }
   .searchbox .mag { flex: none; color: var(--quiet); display: flex; }
   #q { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 16px; font-weight: 600; color: var(--text); height: 100%; padding: 0 2px; }
-  #q::placeholder { color: var(--faint); font-weight: 500; }
+  #q::placeholder { color: var(--faint); font-weight: 500; font-size: 12.5px; letter-spacing: -0.01em; }   /* v17.3 (#60304/#60315) — 긴 안내 문구가 390px 폭에서 잘리지 않게 */
   #q::-webkit-search-cancel-button, #q::-webkit-search-decoration { display: none; -webkit-appearance: none; }
   .sgo, .sclear { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .sgo { background: var(--key2); color: #FFFFFF; }
@@ -1151,7 +1147,6 @@
         </span>
         <span class="bword">SPOT<b>:ON</b></span>
       </div>
-      <span id="srcPill" class="srcpill"><i></i><span id="pillText">위치를 선택하세요</span></span>
     </div>
 
     <form id="searchForm" class="searchrow" autocomplete="off">
@@ -1159,7 +1154,7 @@
         <span class="mag" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
         </span>
-        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="주소·장소 검색 (도로명·지번)" aria-label="주소 또는 장소 검색">
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아래 중심을 드래그하거나 주소를 입력하세요" aria-label="주소 또는 장소 검색">
         <button id="qClear" type="button" class="sclear hidden" aria-label="검색어 지우기">×</button>
         <button type="submit" class="sgo" aria-label="검색">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>
@@ -1701,7 +1696,7 @@
   var polyInfo = $('polyInfo');
   var polyUndo = $('polyUndo'), polyClose = $('polyClose'), polyAdd = $('polyAdd'), polyClear = $('polyClear');
   var modeRadiusBtn = $('modeRadius'), modePolyBtn = $('modePoly');
-  var srcNote = $('srcNote'), srcPill = $('srcPill'), pillTextEl = $('pillText');
+  var srcNote = $('srcNote'), srcPill = $('srcPill'), pillTextEl = $('pillText');   /* v17.3 — srcPill 은 DOM에서 제거됨(참조는 null-safe) */
   var radiusBadge = $('radiusBadge');
   var totalNum = $('totalNum'), totalBld = $('totalBld'), areaInfo = $('areaInfo');
   var sheetScope = $('sheetScope'), propbar = $('propbar');
@@ -5730,9 +5725,12 @@
     }
     else if (ds && ds.kind === 'api') { cls = ' real'; text = '실데이터 · ' + place; }
     else { cls = ''; text = '위치를 선택하세요'; }
-    srcPill.className = 'srcpill' + cls;
-    pillTextEl.textContent = text;
-    srcPill.title = state.centerSub || state.centerName || '';
+    /* v17.3 — 상단 우측 상태 배지 제거: 요소가 없어도 오류 없이 동작하도록 null-safe */
+    if (srcPill) {
+      srcPill.className = 'srcpill' + cls;
+      srcPill.title = state.centerSub || state.centerName || '';
+    }
+    if (pillTextEl) pillTextEl.textContent = text;
     updateAddrLine();
   }
 
@@ -10312,9 +10310,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v17.2';
+  var APP_VERSION = '2026.12.26-v17.3';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v17.3 — 상단 우측 \'건축물대장 · ○○\' 완료 배지 제거로 헤더 단순화 · 상단 검색창 안내 문구를 「아래 중심을 드래그하거나 주소를 입력하세요」로 변경(390px 폭에서 잘리지 않게 12.5px)',
     'v17.2 — 첫 진입(초기 로드) 시 하단 요약 시트를 접힘 미니바로 시작해 지도 선택을 넓게 — 사용자가 ▲를 누르거나 탭을 전환하면 기존처럼 펼침 · 하단 시트 접기/펼치기 버튼을 「올리기」 문구 없이 같은 모양의 원형 화살표 아이콘만으로 통일(접힘 ▲ / 펼침 ▼) · 환경설정 > 계정 · 보안의 「비밀번호 변경」·「로그아웃」 버튼을 세로 2줄에서 가로 1줄(2컬럼)로 배치 · 빨간 중심점(.cmark)이 아파트 이름표 글자(푸르지오 638세대 등)를 가리지 않게 라벨을 중심점 위에 그리게(z-index) 조정하고, 단지 좌표가 중심점과 28px 이내인 이름표는 위로 30px 비켜 배치',
     'v17.1 — 아파트 동별 X-ray 를 VWorld LT_C_SPBD(도로명주소 건물)로 보완: OSM 건물에 동 번호가 없거나 0개인 단지(대원칸타빌·천년나무5단지 등)는 건물 부명칭(buld_nm_dc=동 번호)·도로명 일치로 동별 좌표를 찾아 실제 포함 동만 합산합니다(OSM 우선 → 부족분만 VWorld, 7일 캐시) · 상가주택 LOD: 줌 17 이하는 「N 업소」 알약을 숨기고 세대 점에 보라색 링(#7C3AED), 줌 18 이상은 세대 점과 보라 점·알약을 좌/우 분리 배치 · 단지내 상가는 「{단지명} 상가」 네이버 지역 검색으로 실제 상가동 좌표로 앵커 보정 · 상단 검색창에 상호·장소명을 입력하면 NAVER 지역 검색 결과(상호+도로명주소)를 우선 후보로 표시하고 탭하면 그 좌표로 이동(주소 입력은 기존 지오코딩) · 지도 빈 곳을 탭하면 펼쳐진 하단 시트·탭 패널을 접힘 상태로 내려 지도를 넓게 표시 · 로그인 직후 최초 1회 위치 권한 동의를 자동 요청(허용 시 현 위치로 이동·조회, 거부 시 조용히 유지) · 라벨 통합 충돌 회피(경쟁점 배지 > 아파트 이름표 > 동별 칩 > 버스·학교 > N 업소 알약, 밀려난 라벨은 리더 라인) + 동별 칩 컴팩트 축소 + 라벨 z-index 상향',    'v17 — 아파트 동별 X-ray 반경 동적 확장(고정 260m → 단지 중심·영역 반경에 맞춰 최소 260m~최대 900m, 경계 1m 스침 단지까지 후보) + Worker 건물 응답 경량화(중심점)·미러 우선 폴백 · landuse.name 이 비어 있거나 표제부 단지명과 달라도 표제부 동 번호 집합 일치·대표점 폴리곤 내포로 단지 경계 자동 매칭 · 동별 좌표가 없어도 OSM 단지 경계로 「전체 포함/제외/일부 포함」을 판정(일부 포함은 세대수 합계에서 제외하고 투명 표시, 가짜 추정 없음) · 경쟁점/업종 배지 2초 길게 누르면 빨간 점선 반경 교집합 원 미리보기(손 떼면 즉시 해제, 짧은 탭은 카드만 열기)',
     'v16.7 — 경쟁점·업종 상세 카드에서 「배후세대 (200m) · 경합 중첩 · 후보지 독점」 3줄을 제거하고, 상호명+주소로 바로 여는 「네이버플레이스 바로가기」 버튼(실제 리뷰·평점 확인 안내 포함)과 「최초 오픈일」 줄을 추가했습니다. 최초 오픈일은 지방행정 인허가데이터 API를 현재 키로 조회할 수 없어(활용신청 필요) 가짜 값 없이 「인허가 미연동」으로 표시합니다.',
