@@ -1304,6 +1304,10 @@
      ========================================================= */
   @media (max-width: 899px) {
     .rctrl { right: calc(10px + env(safe-area-inset-right, 0px)); left: auto; top: calc(var(--top-h, 218px) + 12px); bottom: auto; }
+    /* v20.5 (#62483·#62486) — 모바일 상단 안내 배지: 오른쪽 컨트롤 버튼 줄(.rctrl .modes · 44×4+6×3=194px)과 0px도 겹치지 않게 왼쪽 안전폭만 사용
+       (390px 기준 168px · 360px 기준 138px) · PC는 기존 left:436px 배치 그대로 */
+    .zonebadge { font-size: 10px; max-width: calc(100vw - 10px - 194px - 10px - 8px - env(safe-area-inset-right, 0px)); }
+    .zonebadge small { display: none; }
     /* 팝오버·범례가 열린 동안에만 rctrl을 .top(630) 위로 올려 팝오버가 업종 칩·다른 컨트롤보다 최상단에 보이게 */
     body.radius-pop-open .rctrl, body.legend-open .rctrl { z-index: 680; }
     /* 팝오버 본체: 컨트롤 버튼 줄(44px) + 10px 아래, 좌우 12px 안전 여백 안에 꽉 차게 — 업종 칩·버튼과 절대 겹치지 않음 */
@@ -1511,7 +1515,7 @@
             <label class="radbox"><input id="walkPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="2" aria-label="도보 분 직접 입력 (1분~15분)"></label>
             <button type="button" id="walkPopApply" class="rapply">적용</button>
           </div>
-          <div class="zhint"><b>추정</b> · 분당 67m(시속 4km) · OSM 도로망 방향 보정 근사 · <b>신호대기·경사 제외 추정</b></div>
+          <div class="zhint"><b>추정</b> · 분당 67m(시속 4km) · OSM 보행로·횡단보도 그래프(대로는 횡단보도로만 횡단 · 계단 감속) · <b>실시간 신호대기·경사 제외</b></div>
         </div>
         <div class="zpanel hidden" data-zm="drive">
           <div class="presets">
@@ -1524,7 +1528,7 @@
             <label class="radbox"><input id="drivePopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="5" aria-label="차량 분 직접 입력 (3분~15분)"></label>
             <button type="button" id="drivePopApply" class="rapply">적용</button>
           </div>
-          <div class="zhint"><b>추정</b> · OSM 차량 도로망(주행 가능 도로) 자율형 · 도로 등급별 속도 가중(5분 ≈ 최대 2km · 데이터 조회 한도) · <b>실시간 정체·신호대기 제외 추정</b></div>
+          <div class="zhint"><b>추정</b> · OSM 차량 도로망(일방통행·진입불가·차단 노드 반영) · maxspeed 우선 등급별 속도 + 교차로 감속 · 5분 ≈ 최대 2km(데이터 조회 한도) · <b>실시간 정체·신호대기 제외</b></div>
         </div>
       </div>
     </div>
@@ -2019,9 +2023,9 @@
     baseRadius: 200,         // 반경(m) 모드로 돌아올 때 복원할 반경
     walkMin: 2,              // 도보 분 (1~15)
     driveMin: 5,             // 차량 분 (3~15)
-    zonePoly: null,          // 도보 OSM 도로망 방향 보정 근사 다각형 [[lat,lng],...]
+    zonePoly: null,          // v20.5 — 도보(횡단보도·보행로)·차량(일방통행·진입불가) OSM 도로망 자율형 다각형 [[lat,lng],...]
     zonePolyKey: '',
-    zonePolySource: '',      // 'osm' | 'approx' | ''
+    zonePolySource: '',      // 'osm' | 'approx'(도보 폴백) | ''
     dataset: null
   };
   var ZONE_WALK_M_PER_MIN = 67;    // 도보 시속 4km
@@ -6328,12 +6332,12 @@
   /* =========================================================
      v18 — 권역 모드 3단 토글: 반경(m) | 도보(분) | 차량(분)
      · 반경(m): 기존 100~1,000m 그대로
-     · 도보(분): 1~15분 · 분당 67m(시속 4km) · 무료 OSM 도로망(Overpass) 방향 보정 근사 다각형
-                실패 시 주변 데이터 방향 근사(없으면 원형 근사) + 안내 · 신호대기·경사 제외 추정
-     · 차량(분): 3~15분 · 도심 평균 30km/h(1분 500m · 5분 ≈ 2.5km) 권역 원 · 실시간 정체·신호대기 제외 추정
+     · 도보(분): 1~15분 · 분당 67m(시속 4km) · v20.5 — OSM 보행로·횡단보도 그래프(다익스트라) 자율형 다각형
+                (대로는 횡단보도로만 건널 수 있음 · 계단 0.7배 · 실시간 신호대기 제외 · 실패 시에만 근사 폴백 정직 표기)
+     · 차량(분): 3~15분 · v20.5 — OSM 차량 도로망(일방통행·진입불가·차단 노드 반영 · 다익스트라) 자율형 다각형
+                (속도 maxspeed 우선 + 등급별 속도표 + 교차로 감속 · 실시간 정체·신호대기 제외 · 최대 2km 데이터 조회 한도)
      ========================================================= */
   var zoneOverlay = null, zoneOverlayKey = '';
-  var zoneWalkPending = {}, zoneWalkFailAt = {};
   function clampZoneMin(zm, v) {
     v = Math.round(Number(v) || 0);
     if (zm === 'walk') return Math.max(1, Math.min(15, v || 1));
@@ -6362,17 +6366,31 @@
     }
     return false;
   }
+  function zoneBadgeMob() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 899px)').matches); } catch (e) { return false; } }
   function zoneBadgeText() {
     if (state.mode !== 'radius') return '';
+    var mob = zoneBadgeMob(), key = zonePolyKeyNow();
     if (state.zoneMode === 'walk') {
-      var src = state.zonePolySource === 'osm' ? 'OSM 도로망 방향 보정 근사' : (state.zonePolySource === 'approx' ? '도로 방향 근사(OSM 미수신)' : '원형 근사(OSM 미수신)');
-      return '신호대기·경사 제외 추정 · 도보 ' + state.walkMin + '분 · ' + src;
+      var wpend = !!zoneWalkPending[key];
+      /* v20.5 — 모바일(≤899px)은 컨트롤 버튼 줄과 겹치지 않는 짧은 한 줄 문구(PC는 전체 문구) */
+      if (mob) {
+        if (state.zonePolySource === 'osm') return '횡단보도·보행로 기준';
+        if (wpend) return 'OSM 도로망 확인 중…';
+        return state.zonePolySource === 'approx' ? '도로 방향 근사(미수신)' : '원형 근사(OSM 미수신)';
+      }
+      var src = state.zonePolySource === 'osm' ? '횡단보도·보행로 반영 (실시간 신호대기 제외)' : (wpend ? 'OSM 보행로 확인 중…' : (state.zonePolySource === 'approx' ? '도로 방향 근사(OSM 미수신)' : '원형 근사(OSM 미수신)'));
+      return '도보 ' + state.walkMin + '분 · ' + src;
     }
     if (state.zoneMode === 'drive') {
-      var pend = !!zoneDrivePending[zonePolyKeyNow()];
-      var dsrc = state.zonePolySource === 'osm' ? 'OSM 차량 도로망 자율형' : (pend ? 'OSM 차량 도로망 확인 중…' : '원형 근사(OSM 미수신)');
+      var pend = !!zoneDrivePending[key];
+      if (mob) {
+        if (state.zonePolySource === 'osm') return '일방통행·진입불가 반영';
+        if (pend) return 'OSM 도로망 확인 중…';
+        return '원형 근사(OSM 미수신)';
+      }
+      var dsrc = state.zonePolySource === 'osm' ? '일방통행·진입불가 반영 (실시간 정체 제외)' : (pend ? 'OSM 차량 도로망 확인 중…' : '원형 근사(OSM 미수신)');
       var over = state.driveMin * ZONE_DRIVE_M_PER_MIN > ZONE_MAX_QUERY_M;
-      return '실시간 정체·신호대기 제외 추정 · 차량 ' + state.driveMin + '분 · ' + dsrc + ' · 최대 ' + fmtZoneKm(zoneMeters()) + (over ? ' · 데이터 조회 한도' : '');
+      return '차량 ' + state.driveMin + '분 · ' + dsrc + ' · 최대 ' + fmtZoneKm(zoneMeters()) + (over ? ' · 데이터 조회 한도' : '');
     }
     return '';
   }
@@ -6423,61 +6441,295 @@
     if (isR && state.active) ENGINE.showCircle(!usePoly);
     updateZoneBadge();
   }
-  /* 도보 권역: OSM 도로망(Overpass)을 36방위로 샘플링해 도로가 뻗은 방향으로 길게 빼는 방향 보정 근사 다각형 */
-  function buildWalkIsoPoly(elements, cen, R) {
-    var bins = 36, B = [], i;
-    for (i = 0; i < bins; i++) B.push(0);
+  /* =========================================================
+     v20.5 (#62408) — 도보(분) 횡단보도·보행로 기준 & 차량(분) 진입불가·일방통행 동선 반영
+     · 공통: OSM Overpass(무료 미러 5곳)를 병렬 race(출발 시차 · 총 8.5~9.5초)로 조회 → 가장 먼저 성공한 응답 채택
+             · 성공 결과는 7일 캐시 → (OSM 미수신) 폴백 최소화 · 실패 시에만 근사 폴백을 배지에 정직하게 표기
+             · 캐시 키: 차량 spoton_drive_road_v3 / 도보 spoton_walk_road_v2 (구버전 캐시와 섞이지 않음)
+     ========================================================= */
+  var ZONE_OV_URLS = [
+    'https://overpass.openstreetmap.fr/api/interpreter',
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter'
+  ];
+  var ZONE_OV_DELAY = [0, 0, 600, 1400, 2400];   // 앞선 미러가 먼저 응답하면 늦게 출발할 미러는 아예 보내지 않는다
+  /* Overpass 병렬 race — 미러 여러 곳에 요청을 나눠 보내고 가장 먼저 유효 응답이 오면 나머지 요청은 abort */
+  function zoneOverpassFetch(query, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var done = false, pending = 0, started = 0, ctrls = [], timers = [];
+      var urls = ZONE_OV_URLS, delays = ZONE_OV_DELAY;
+      var deadline = null;
+      function cleanup() {
+        for (var a = 0; a < timers.length; a++) clearTimeout(timers[a]);
+        if (deadline) clearTimeout(deadline);
+        for (var b = 0; b < ctrls.length; b++) { try { ctrls[b].abort(); } catch (e) {} }
+      }
+      deadline = setTimeout(function () {
+        if (done) return; done = true; cleanup(); reject(new Error('zone_osm_timeout'));
+      }, timeoutMs);
+      function ok(d) { if (done) return; done = true; cleanup(); resolve(d); }
+      function fail() {
+        if (done) return; pending--;
+        if (started >= urls.length && pending <= 0) { done = true; cleanup(); reject(new Error('zone_osm_all_failed')); }
+      }
+      for (var i = 0; i < urls.length; i++) {
+        (function (url, delay) {
+          timers.push(setTimeout(function () {
+            if (done) return;
+            started++; pending++;
+            var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            if (ctrl) ctrls.push(ctrl);
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: 'data=' + encodeURIComponent(query),
+              signal: ctrl ? ctrl.signal : undefined
+            }).then(function (r) {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            }).then(function (d) {
+              if (d && d.elements && d.elements.length) ok(d); else fail();
+            }).catch(function () { fail(); });
+          }, delay));
+        })(urls[i], delays[i] || 0);
+      }
+    });
+  }
+  /* 36방위 반지름 배열 B → 빈 방위 보간(이웃에서 감쇠) + 스무딩 + 바닥 반경 → 자율형 다각형 [[lat,lng],...] */
+  function zoneStarPoly(B, cen, R, minRf, floorF, decayFloor) {
+    var bins = B.length, i, j;
     var kx = 111320 * Math.cos(cen.lat * Math.PI / 180), ky = 110540;
-    function addPt(lat, lng) {
-      var dx = (lng - cen.lng) * kx, dy = (lat - cen.lat) * ky;
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if (!(d > 1) || d > R) return;
-      var az = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
-      var bi = Math.round(az / (360 / bins)) % bins;
-      if (d > B[bi]) B[bi] = d;
-    }
-    for (var e = 0; e < elements.length; e++) {
-      var el = elements[e];
-      if (!el || el.type !== 'way' || !el.geometry || el.geometry.length < 2) continue;
-      var g = el.geometry;
-      for (var j = 0; j < g.length - 1; j++) {
-        var a = g[j], b = g[j + 1];
-        var segLen = haversine(a.lat, a.lon, b.lat, b.lon);
-        var steps = Math.max(1, Math.min(40, Math.ceil(segLen / 8)));
-        for (var s = 0; s <= steps; s++) {
-          var t = s / steps;
-          addPt(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t);
-        }
-      }
-    }
-    var any = false;
-    for (i = 0; i < bins; i++) if (B[i] > 0) any = true;
-    if (!any) return null;
-    var MINR = R * 0.5, out = [], j2;
+    var MINR = R * minRf, out = B.slice();
     for (i = 0; i < bins; i++) {
-      var v = B[i];
-      if (v <= 0) {
-        var prev = 0, next = 0, pd = 0, nd = 0;
-        for (j2 = 1; j2 < bins; j2++) {
-          if (!prev) { var pv = B[(i - j2 + bins) % bins]; if (pv > 0) { prev = pv; pd = j2; } }
-          if (!next) { var nv = B[(i + j2) % bins]; if (nv > 0) { next = nv; nd = j2; } }
-          if (prev && next) break;
-        }
-        var near = (prev && next) ? (prev * nd + next * pd) / (pd + nd) : (prev || next || MINR);
-        v = near * Math.max(0.55, 1 - 0.18 * Math.min(pd, nd));
-        if (v < MINR) v = MINR;
+      if (B[i] > 0) continue;
+      var prev = 0, next = 0, pd = 0, nd = 0;
+      for (j = 1; j < bins; j++) {
+        if (!prev) { var pv = B[(i - j + bins) % bins]; if (pv > 0) { prev = pv; pd = j; } }
+        if (!next) { var nv = B[(i + j) % bins]; if (nv > 0) { next = nv; nd = j; } }
+        if (prev && next) break;
       }
-      out.push(v);
+      var near = (prev && next) ? (prev * nd + next * pd) / (pd + nd) : (prev || next || MINR);
+      var v = near * Math.max(decayFloor, 1 - 0.28 * Math.min(pd, nd));
+      if (v > R * 0.85) v = R * 0.85;
+      if (v < MINR) v = MINR;
+      out[i] = v;
     }
     var sm = [];
     for (i = 0; i < bins; i++) sm.push((out[(i + bins - 1) % bins] + out[i] * 1.4 + out[(i + 1) % bins]) / 3.4);
-    var poly = [];
+    var poly = [], FLOOR = R * floorF;
     for (i = 0; i < bins; i++) {
       var az2 = i * (360 / bins) * Math.PI / 180;
-      var rr = Math.max(MINR, Math.min(R, sm[i]));
+      var rr = Math.max(FLOOR, Math.min(R, sm[i]));
       poly.push([cen.lat + (Math.cos(az2) * rr) / ky, cen.lng + (Math.sin(az2) * rr) / kx]);
     }
     return poly;
+  }
+  /* 2D 선분 교차(엄격 교차) — 중심에서 보행 노드로 가는 직선이 대로 차단선을 가로지르는지 검사 */
+  function zoneSegCross2D(ax, ay, bx, by, cx, cy, dx, dy) {
+    function ccw(px, py, qx, qy, rx, ry) { return (ry - py) * (qx - px) - (qy - py) * (rx - px); }
+    var d1 = ccw(cx, cy, dx, dy, ax, ay), d2 = ccw(cx, cy, dx, dy, bx, by);
+    var d3 = ccw(ax, ay, bx, by, cx, cy), d4 = ccw(ax, ay, bx, by, dx, dy);
+    return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+  }
+
+  /* ---------- v20.5 도보(분): 횡단보도·보행로 그래프 ---------- */
+  var WALK_ROAD_LS = 'spoton_walk_road_v2';
+  var WALK_ROAD_TTL = 7 * 24 * 3600 * 1000;
+  var WALK_HW_OK = { footway: 1, path: 1, pedestrian: 1, steps: 1, living_street: 1, residential: 1, service: 1, unclassified: 1, tertiary: 1, cycleway: 1 };
+  var WALK_MAJOR_HW = { primary: 1, primary_link: 1, secondary: 1, secondary_link: 1, trunk: 1, trunk_link: 1, motorway: 1, motorway_link: 1 };
+  var WALK_SPEED_MULT = { steps: 0.7, cycleway: 0.85, path: 0.9 };
+  var WALK_CROSS_BRIDGE_M = 30;
+  var WALK_SEED_DETOUR = 1.15;
+  var walkRoadMem = {}, zoneWalkPending = {}, zoneWalkFailAt = {}, zoneWalkWaiters = {};
+  function walkRoadLoad() {
+    try { var o = JSON.parse(localStorage.getItem(WALK_ROAD_LS) || '{}'); if (o && typeof o === 'object') return o; } catch (e) {}
+    return {};
+  }
+  function walkRoadGet(key) {
+    if (walkRoadMem[key]) return walkRoadMem[key];
+    var o = walkRoadLoad(), it = o[key];
+    if (it && it.poly && it.poly.length >= 12 && (Date.now() - (it.at || 0) < WALK_ROAD_TTL)) { walkRoadMem[key] = it.poly; return it.poly; }
+    return null;
+  }
+  function walkRoadStore(key, poly) {
+    walkRoadMem[key] = poly;
+    try {
+      var o = walkRoadLoad(); o[key] = { at: Date.now(), poly: poly };
+      var keys = Object.keys(o);
+      if (keys.length > 8) { keys.sort(function (a, b) { return (o[a].at || 0) - (o[b].at || 0); }); for (var i = 0; i < keys.length - 8; i++) delete o[keys[i]]; }
+      localStorage.setItem(WALK_ROAD_LS, JSON.stringify(o));
+    } catch (e) { /* 용량 초과 등은 무시 — 메모리 캐시 유지 */ }
+  }
+  function walkResolveWaiters(key) {
+    var w = zoneWalkWaiters[key]; if (!w || !w.length) return 0;
+    zoneWalkWaiters[key] = [];
+    var n = w.length;
+    for (var i = 0; i < n; i++) { try { w[i](); } catch (e) {} }
+    return n;
+  }
+  /* 도보 그래프: 보행 가능 길(footway·sidewalk·path·pedestrian·steps·living_street·residential·service·unclassified·tertiary·cycleway)
+     + 횡단보도 노드(highway=crossing · crossing 등)를 OSM 노드 ID 로 연결 → 다익스트라(분당 67m · 계단 0.7배)
+     · 대로(primary·secondary·trunk·motorway + _link)는 도보 간선으로 넣지 않고 '차단선'으로만 사용
+       — 시작점에서 같은 쪽 보행 노드까지만 직선(1.15배 보정)으로 출발(대로를 직선으로 가로지르는 노드는 시드 제외)
+       — 대로 반대편은 횡단보도 웨이(footway=crossing) 또는 횡단보도 노드(30m 연결)를 통해서만 건너갈 수 있다 */
+  function buildWalkIsoPoly(elements, cen, Tmin) {
+    var R = Tmin * ZONE_WALK_M_PER_MIN;
+    var kx = 111320 * Math.cos(cen.lat * Math.PI / 180), ky = 110540;
+    var g = {}, ll = {}, majorSegs = [], crossNodes = [], i, j;
+    var els = elements || [];
+    function addEdge(a, b, c) {
+      (g[a] || (g[a] = [])).push(b, c);
+      (g[b] || (g[b] = [])).push(a, c);
+    }
+    for (i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el) continue;
+      var tags = el.tags || {};
+      if (el.type === 'node') {
+        if (tags.highway === 'crossing' || tags.footway === 'crossing' || tags.crossing) crossNodes.push(el);
+        continue;
+      }
+      if (el.type !== 'way' || !el.geometry || el.geometry.length < 2) continue;
+      var hw = String(tags.highway || '').toLowerCase();
+      if (WALK_MAJOR_HW[hw]) {
+        for (j = 0; j < el.geometry.length - 1; j++) {
+          var ma = el.geometry[j], mb = el.geometry[j + 1];
+          if (!ma || !mb) continue;
+          majorSegs.push((ma.lon - cen.lng) * kx, (ma.lat - cen.lat) * ky, (mb.lon - cen.lng) * kx, (mb.lat - cen.lat) * ky);
+        }
+        continue;
+      }
+      if (!WALK_HW_OK[hw]) continue;
+      var foot = String(tags.foot || '').toLowerCase();
+      if (foot === 'no' || foot === 'private') continue;
+      var mult = WALK_SPEED_MULT[hw] || 1;
+      if (tags.footway === 'crossing' || tags.crossing) mult = 1;
+      var spd = ZONE_WALK_M_PER_MIN * mult;
+      var geo = el.geometry, ns = el.nodes || null;
+      var prevKey = null, prevLat = 0, prevLon = 0;
+      for (j = 0; j < geo.length; j++) {
+        var pt = geo[j];
+        if (!pt) { prevKey = null; continue; }
+        var key = (ns && ns[j] != null) ? ('n' + ns[j]) : ('p' + pt.lat.toFixed(6) + ',' + pt.lon.toFixed(6));
+        if (!ll[key]) ll[key] = [pt.lat, pt.lon];
+        if (prevKey && prevKey !== key) {
+          var segLen = haversine(prevLat, prevLon, pt.lat, pt.lon);
+          if (segLen > 0 && segLen <= 3000) addEdge(prevKey, key, segLen / spd);
+        }
+        prevKey = key; prevLat = pt.lat; prevLon = pt.lon;
+      }
+    }
+    var keys = Object.keys(g);
+    if (!keys.length) return null;
+    /* 횡단보도 노드 → 30m 안의 보행 노드(인도 양쪽·진입로)와 연결 — 횡단보도 웨이가 없어도 실제 횡단보도 지점에서만 대로를 건너게 */
+    if (crossNodes.length) {
+      var CELL = 0.0005, grid = {};
+      for (i = 0; i < keys.length; i++) {
+        var kk = keys[i], ck = Math.floor(ll[kk][0] / CELL) + ',' + Math.floor(ll[kk][1] / CELL);
+        (grid[ck] || (grid[ck] = [])).push(kk);
+      }
+      for (i = 0; i < crossNodes.length; i++) {
+        var cn = crossNodes[i], cid = 'x' + cn.id;
+        ll[cid] = [cn.lat, cn.lon];
+        var gla = Math.floor(cn.lat / CELL), glo = Math.floor(cn.lon / CELL);
+        for (var dLa = -1; dLa <= 1; dLa++) {
+          for (var dLo = -1; dLo <= 1; dLo++) {
+            var bucket = grid[(gla + dLa) + ',' + (glo + dLo)];
+            if (!bucket) continue;
+            for (j = 0; j < bucket.length; j++) {
+              var wk = bucket[j], wll = ll[wk];
+              var dCross = haversine(cn.lat, cn.lon, wll[0], wll[1]);
+              if (dCross > 0.5 && dCross <= WALK_CROSS_BRIDGE_M) addEdge(cid, wk, dCross / ZONE_WALK_M_PER_MIN);
+            }
+          }
+        }
+      }
+    }
+    /* 시드: 중심에서 직선(1.15배 보정)으로 걸어 닿는 같은 쪽 보행 노드 — 대로를 직선으로 가로지르는 노드는 제외 */
+    function blockedByMajor(dx, dy) {
+      for (var s = 0; s < majorSegs.length; s += 4) {
+        if (zoneSegCross2D(0, 0, dx, dy, majorSegs[s], majorSegs[s + 1], majorSegs[s + 2], majorSegs[s + 3])) return true;
+      }
+      return false;
+    }
+    var dist = {}, hk = [], hv = [];
+    function hpush(k, v) {
+      var idx = hk.length; hk.push(k); hv.push(v);
+      while (idx > 0) { var pi = (idx - 1) >> 1; if (hv[pi] <= hv[idx]) break; var tk = hk[pi], tv = hv[pi]; hk[pi] = hk[idx]; hv[pi] = hv[idx]; hk[idx] = tk; hv[idx] = tv; idx = pi; }
+    }
+    function hpop() {
+      var topK = hk[0], topV = hv[0], lk = hk.pop(), lv = hv.pop(), n = hk.length;
+      if (n > 0) {
+        hk[0] = lk; hv[0] = lv;
+        var idx2 = 0;
+        while (true) {
+          var l = idx2 * 2 + 1, r = l + 1, smi = idx2;
+          if (l < n && hv[l] < hv[smi]) smi = l;
+          if (r < n && hv[r] < hv[smi]) smi = r;
+          if (smi === idx2) break;
+          var tk2 = hk[smi], tv2 = hv[smi]; hk[smi] = hk[idx2]; hv[smi] = hv[idx2]; hk[idx2] = tk2; hv[idx2] = tv2; idx2 = smi;
+        }
+      }
+      return [topK, topV];
+    }
+    var seedMax = R / WALK_SEED_DETOUR, seeded = 0;
+    for (i = 0; i < keys.length; i++) {
+      var sk = keys[i], sll = ll[sk];
+      var sdx = (sll[1] - cen.lng) * kx, sdy = (sll[0] - cen.lat) * ky;
+      var sd = Math.sqrt(sdx * sdx + sdy * sdy);
+      if (sd > seedMax) continue;
+      if (sd > 3 && majorSegs.length && blockedByMajor(sdx, sdy)) continue;
+      var sc = sd * WALK_SEED_DETOUR / ZONE_WALK_M_PER_MIN;
+      if (sc < Tmin && (dist[sk] == null || sc < dist[sk])) { dist[sk] = sc; hpush(sk, sc); seeded++; }
+    }
+    if (!seeded) return null;
+    var limit = Tmin + 1e-6;
+    while (hk.length) {
+      var top = hpop(), t = top[1], nk = top[0];
+      if (t > (dist[nk] == null ? 1e9 : dist[nk]) + 1e-9) continue;
+      var adj = g[nk] || [];
+      for (var e = 0; e < adj.length; e += 2) {
+        var nt = t + adj[e + 1];
+        if (nt > limit) continue;
+        var m2 = adj[e];
+        if (dist[m2] == null || nt < dist[m2] - 1e-9) { dist[m2] = nt; hpush(m2, nt); }
+      }
+    }
+    var B = [], bins = 36;
+    for (i = 0; i < bins; i++) B.push(0);
+    function addPt(la, lo) {
+      var dx = (lo - cen.lng) * kx, dy = (la - cen.lat) * ky;
+      var r = Math.sqrt(dx * dx + dy * dy);
+      if (!(r > 1) || r > R) return;
+      var az = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+      var bi = Math.round(az / (360 / bins)) % bins;
+      if (r > B[bi]) B[bi] = r;
+    }
+    var reach = Object.keys(dist);
+    for (i = 0; i < reach.length; i++) {
+      var uk = reach[i], du = dist[uk], ul = ll[uk];
+      addPt(ul[0], ul[1]);
+      if (du >= Tmin) continue;
+      var uadj = g[uk] || [];
+      for (var e2 = 0; e2 < uadj.length; e2 += 2) {
+        var vk = uadj[e2], ec = uadj[e2 + 1], vl = ll[vk];
+        if (!vl || !(ec > 1e-9)) continue;
+        var rem = Tmin - du, f = rem >= ec ? 1 : rem / ec;
+        if (!(f > 0)) continue;
+        var segL = haversine(ul[0], ul[1], vl[0], vl[1]);
+        var st = Math.max(1, Math.min(40, Math.ceil(segL * f / 8)));
+        for (var s2 = 1; s2 <= st; s2++) {
+          var tf = f * s2 / st;
+          addPt(ul[0] + (vl[0] - ul[0]) * tf, ul[1] + (vl[1] - ul[1]) * tf);
+        }
+      }
+    }
+    var anyB = false;
+    for (i = 0; i < bins; i++) if (B[i] > 0) anyB = true;
+    if (!anyB) return null;
+    return zoneStarPoly(B, cen, R, 0.3, 0.18, 0.3);
   }
   /* Overpass 실패/미수신 폴백: 주변 건물·상가 데이터가 있는 방향으로 근사(데이터도 없으면 원형 근사 유지) */
   function buildApproxWalkPoly(cen, R) {
@@ -6510,6 +6762,7 @@
   }
   function zonePolyKeyNow() { var zm = zonePolyMode() || 'walk'; return state.center.lat.toFixed(5) + ',' + state.center.lng.toFixed(5) + ':' + zm + ':' + (zm === 'drive' ? state.driveMin : state.walkMin); }
   function afterZonePolyChanged() {
+    walkResolveWaiters(zonePolyKeyNow());
     renderZoneOverlay();
     updateZoneUI();
     refreshAll();
@@ -6526,53 +6779,59 @@
   }
   function ensureWalkZone() {
     if (state.mode !== 'radius' || state.zoneMode !== 'walk' || !state.center) return;
-    var R = zoneMeters('walk');
+    var R = zoneMeters('walk'), T = clampZoneMin('walk', state.walkMin);
     var key = zonePolyKeyNow();
-    if (state.zonePolyKey === key && state.zonePoly && state.zonePoly.length) return;
+    if (zonePolyActive() && state.zonePolyKey === key) return;
     if (zoneWalkPending[key]) return;
+    var hit = walkRoadGet(key);
+    if (hit) {
+      state.zonePoly = hit; state.zonePolyKey = key; state.zonePolySource = 'osm';
+      walkResolveWaiters(key);
+      afterZonePolyChanged();
+      return;
+    }
     var fa = zoneWalkFailAt[key];
     if (fa && (Date.now() - fa) < 30000) { applyApproxWalkPoly(key, R); return; }
     zoneWalkPending[key] = true;
-    var around = Math.round(Math.min(2000, R * 1.6 + 30));
-    var query = '[out:json][timeout:5];way["highway"~"^(footway|path|pedestrian|steps|living_street|residential|service|unclassified|tertiary|secondary|primary)$"](around:' + around + ',' + state.center.lat.toFixed(6) + ',' + state.center.lng.toFixed(6) + ');out geom;';
-    var idx = 0;
-    function done() { delete zoneWalkPending[key]; }
-    function attempt() {
-      if (idx >= HEAT_ROAD_URLS.length) { done(); zoneWalkFailAt[key] = Date.now(); applyApproxWalkPoly(key, R); return; }
-      var url = HEAT_ROAD_URLS[idx++];
-      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var tmo = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 4500);
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(query),
-        signal: ctrl ? ctrl.signal : undefined
-      }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (d) {
-        clearTimeout(tmo);
-        var poly = buildWalkIsoPoly((d && d.elements) || [], state.center, R);
-        if (!poly || poly.length < 8) throw new Error('no_roads');
-        done(); zoneWalkFailAt[key] = 0;
-        if (zonePolyKeyNow() !== key) return;
-        state.zonePoly = poly; state.zonePolyKey = key; state.zonePolySource = 'osm';
-        afterZonePolyChanged();
-      }).catch(function () { clearTimeout(tmo); attempt(); });
-    }
-    attempt();
+    updateZoneBadge();
+    var cen = { lat: state.center.lat, lng: state.center.lng };
+    var around = Math.round(Math.min(2000, R * 1.15 + 120));
+    var query = '[out:json][timeout:10];(way["highway"~"^(footway|path|pedestrian|steps|living_street|residential|service|unclassified|tertiary|cycleway|primary|secondary|trunk|motorway)(_link)?$"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + ');node["highway"="crossing"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + ');node["crossing"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + '););out geom;';
+    zoneOverpassFetch(query, 9000).then(function (d) {
+      delete zoneWalkPending[key];
+      var poly = buildWalkIsoPoly((d && d.elements) || [], cen, T);
+      if (!poly || poly.length < 12) throw new Error('no_walk_roads');
+      zoneWalkFailAt[key] = 0;
+      walkRoadStore(key, poly);
+      if (zonePolyKeyNow() !== key) { walkResolveWaiters(key); return; }
+      state.zonePoly = poly; state.zonePolyKey = key; state.zonePolySource = 'osm';
+      var waited = walkResolveWaiters(key);
+      afterZonePolyChanged();
+      if (!waited && state.active) syncArea({});
+    }).catch(function () {
+      delete zoneWalkPending[key];
+      zoneWalkFailAt[key] = Date.now();
+      if (zonePolyKeyNow() !== key) { walkResolveWaiters(key); return; }
+      updateZoneBadge();
+      applyApproxWalkPoly(key, R);
+    });
   }
   /* =========================================================
-     v20.4 (#62229) — 차량(분) 권역: OSM 차량 주행 도로망 자율형 다각형
-     · 차량 주행 가능 도로(motorway·trunk·primary·secondary·tertiary·unclassified·residential·service + _link)만 사용
-       — 보행자 전용·계단·자전거길·하천·공원 산책로는 제외
-     · 도로 등급별 속도(OSM maxspeed가 있으면 반영)로 중심점에서의 주행 시간을 계산(Dijkstra · 신호·정체 제외 추정)
-       → 차량 N분 안에 도달 가능한 도로 지점만 36방위 외곽선으로 연결(산·하천·차로 불가 구역은 자동으로 안쪽으로 줄어듦)
-     · Overpass 무료 미러(7일 캐시) · 실패/빈 결과일 때만 원형 근사로 폴백하고 배지에 정직하게 표기
+     v20.5 (#62408) — 차량(분) 권역: 차량 진입불가·일방통행 동선 전부 반영한 OSM 차량 도로망 자율형 다각형
+     · 사용 도로: motorway·trunk·primary·secondary·tertiary·unclassified·residential·living_street·service(+_link)
+     · 제외(차량 통과 불가): pedestrian·footway·steps·cycleway·path·track 등 + access/motor_vehicle/motorcar = no|private|customers 등
+       + barrier=bollard·block·gate·fence·wall·lift_gate·cycle_barrier 등 차단 노드(단 access=yes 예외)
+     · 일방통행(oneway=yes|1|true 정방향 · -1 역방향 · roundabout) 방향 간선만 추가
+     · 양방향 분리 도로(중앙분리대)는 OSM 노드 ID 기준 그래프로 분리 → 임의 좌회전·횡단 불가
+     · 속도: maxspeed 태그 우선 + 도로 등급별 속도표 · 교차로/분기 통과 감속(+0.1분) · service=parking_aisle 8km/h
+     · Overpass 병렬 race · 7일 캐시(spoton_drive_road_v3) · 2km 데이터 조회 한도(ZONE_MAX_QUERY_M) 유지
      ========================================================= */
-  var DRIVE_ROAD_LS = 'spoton_drive_road_v2';
+  var DRIVE_ROAD_LS = 'spoton_drive_road_v3';
   var DRIVE_ROAD_TTL = 7 * 24 * 3600 * 1000;
-  var DRIVE_SPEED_KMH = { motorway: 70, motorway_link: 55, trunk: 50, trunk_link: 45, primary: 40, primary_link: 35, secondary: 35, secondary_link: 30, tertiary: 30, tertiary_link: 25, unclassified: 25, residential: 20, service: 12 };
+  var DRIVE_SPEED_KMH = { motorway: 70, motorway_link: 55, trunk: 50, trunk_link: 45, primary: 40, primary_link: 35, secondary: 35, secondary_link: 30, tertiary: 30, tertiary_link: 25, unclassified: 25, residential: 20, living_street: 10, service: 12 };
+  var DRIVE_NO_ACCESS = { no: 1, private: 1, customers: 1, agricultural: 1, forestry: 1, delivery: 1, military: 1, permit: 1 };
+  var DRIVE_BLOCK_BARRIER = { bollard: 1, block: 1, gate: 1, fence: 1, wall: 1, lift_gate: 1, cycle_barrier: 1, chain: 1, swing_gate: 1, sliding_gate: 1, turnstile: 1, kissing_gate: 1, jersey_barrier: 1, stile: 1 };
+  var DRIVE_JUNCTION_PENALTY_MIN = 0.1;
   var DRIVE_BINS = 36;
   var driveRoadMem = {}, zoneDrivePending = {}, zoneDriveFailAt = {}, zoneDriveWaiters = {};
   function driveRoadLoad() {
@@ -6599,34 +6858,71 @@
     var kmh = DRIVE_SPEED_KMH[hw] || 20;
     var ms = tags && tags.maxspeed;
     if (ms != null) {
-      var m = String(ms).split(';')[0].match(/([0-9]+(?:\.[0-9]+)?)/);
-      if (m) { var v = Number(m[1]); if (v > 5 && v <= 120) kmh = Math.min(Math.max(v, 10), 100); }
+      var raw = String(ms).split(';')[0].trim().toLowerCase();
+      var m = raw.match(/([0-9]+(?:\.[0-9]+)?)/);
+      if (m) {
+        var v = Number(m[1]);
+        if (/mph/.test(raw)) v = v * 1.609;
+        if (v > 5 && v <= 120) kmh = Math.min(Math.max(v, 10), 100);
+      }
     }
+    if (String((tags && tags.service) || '').toLowerCase() === 'parking_aisle') kmh = Math.min(kmh, 8);   // 주차장 통로는 완화
     return kmh * 1000 / 60;
   }
-  /* 도로 그래프 Dijkstra(이진 힙) → 차량 T분 안에 도달 가능한 지점만 36방위 외곽 반지름 → 자율형 다각형 */
+  /* 도로 그래프 Dijkstra(이진 힙 · 방향성 간선) → 차량 T분 안에 도달 가능한 지점만 36방위 외곽 반지름 → 자율형 다각형 */
   function buildDriveIsoPoly(elements, cen, Tmin) {
     var R = Math.min(Math.round(Tmin * ZONE_DRIVE_M_PER_MIN), ZONE_MAX_QUERY_M);   // v20.4 — 데이터 조회 한도(2km) 안에서만 도달권을 그린다
     var kx = 111320 * Math.cos(cen.lat * Math.PI / 180), ky = 110540;
     var g = {}, ll = {}, i, j;
-    var nEl = elements ? elements.length : 0;
+    var els = elements || [], nEl = els.length;
+    /* 1) 차량 통과를 막는 barrier 노드 (bollard·block·gate·fence·wall·lift_gate … / 단 access=yes 예외) */
+    var blockedNode = {};
     for (i = 0; i < nEl; i++) {
-      var el = elements[i];
+      var ne = els[i];
+      if (!ne || ne.type !== 'node') continue;
+      var nt = ne.tags || {};
+      var bt = String(nt.barrier || '').toLowerCase();
+      if (!bt || !DRIVE_BLOCK_BARRIER[bt]) continue;
+      var allow = nt.access === 'yes' || nt.access === 'permissive' || nt.access === 'destination' ||
+                  nt.motor_vehicle === 'yes' || nt.motor_vehicle === 'permissive' || nt.motor_vehicle === 'destination' ||
+                  nt.motorcar === 'yes' || nt.motorcar === 'permissive' || nt.motorcar === 'destination';
+      if (!allow) blockedNode[ne.id] = 1;
+    }
+    function addEdge(a, b, c) { (g[a] || (g[a] = [])).push(b, c); }
+    /* 2) 차량 주행 가능 도로 — 방향성(oneway)·진입불가(access·motor_vehicle·motorcar·barrier) 반영, OSM 노드 ID 기준으로 중앙분리 도로 분리 */
+    for (i = 0; i < nEl; i++) {
+      var el = els[i];
       if (!el || el.type !== 'way' || !el.geometry || el.geometry.length < 2) continue;
-      var hw = String((el.tags && el.tags.highway) || '').toLowerCase();
-      if (!hw || !DRIVE_SPEED_KMH[hw]) continue;
-      var mpm = driveSpeedMpm(el.tags), geo = el.geometry;
+      var tags = el.tags || {};
+      var hw = String(tags.highway || '').toLowerCase();
+      if (!DRIVE_SPEED_KMH[hw]) continue;
+      var acc = String(tags.access || '').toLowerCase();
+      var mv = String(tags.motor_vehicle || '').toLowerCase();
+      var mc = String(tags.motorcar || '').toLowerCase();
+      if (DRIVE_NO_ACCESS[acc] || DRIVE_NO_ACCESS[mv] || DRIVE_NO_ACCESS[mc]) continue;
+      var ow = String(tags.oneway || '').toLowerCase();
+      var junc = String(tags.junction || '').toLowerCase();
+      var fwd = true, bwd = true;
+      if (ow === 'yes' || ow === '1' || ow === 'true' || ow === 'reversible') bwd = false;
+      else if (ow === '-1' || ow === 'reverse') fwd = false;
+      else if (ow === 'no' || ow === '0' || ow === 'false') { /* 양방향 */ }
+      else if (junc === 'roundabout' || junc === 'circular') bwd = false;
+      var mpm = driveSpeedMpm(tags), geo = el.geometry, ns = el.nodes || null;
       for (j = 0; j < geo.length - 1; j++) {
         var a = geo[j], b = geo[j + 1];
         if (!a || !b) continue;
+        var nidA = (ns && ns[j] != null) ? ns[j] : null, nidB = (ns && ns[j + 1] != null) ? ns[j + 1] : null;
+        if (nidA != null && blockedNode[nidA]) continue;
+        if (nidB != null && blockedNode[nidB]) continue;
         var segLen = haversine(a.lat, a.lon, b.lat, b.lon);
         if (!(segLen > 0) || segLen > 2000) continue;
-        var ka = a.lat.toFixed(6) + ',' + a.lon.toFixed(6), kb = b.lat.toFixed(6) + ',' + b.lon.toFixed(6);
+        var ka = nidA != null ? ('n' + nidA) : ('p' + a.lat.toFixed(6) + ',' + a.lon.toFixed(6));
+        var kb = nidB != null ? ('n' + nidB) : ('p' + b.lat.toFixed(6) + ',' + b.lon.toFixed(6));
         if (ka === kb) continue;
         ll[ka] = [a.lat, a.lon]; ll[kb] = [b.lat, b.lon];
         var cost = segLen / mpm;   // 분
-        (g[ka] || (g[ka] = [])).push(kb, cost);
-        (g[kb] || (g[kb] = [])).push(ka, cost);
+        if (fwd) addEdge(ka, kb, cost);
+        if (bwd) addEdge(kb, ka, cost);
       }
     }
     var keys = Object.keys(g);
@@ -6637,6 +6933,8 @@
       if (dd < sd) { sd = dd; start = keys[i]; }
     }
     if (!start || sd > Math.min(900, R * 0.5)) return null;   // 중심 주변에 차량 도로가 없으면 차량 권역으로 보지 않는다
+    var deg = {};
+    for (i = 0; i < keys.length; i++) deg[keys[i]] = g[keys[i]].length / 2;   // 분기(교차로) 노드 판별 — 통과 시 감속
     var dist = {}, hk = [start], hv = [0];
     dist[start] = 0;
     function hpush(k, v) {
@@ -6649,11 +6947,11 @@
         hk[0] = lk; hv[0] = lv;
         var idx2 = 0;
         while (true) {
-          var l = idx2 * 2 + 1, r = l + 1, sm = idx2;
-          if (l < n && hv[l] < hv[sm]) sm = l;
-          if (r < n && hv[r] < hv[sm]) sm = r;
-          if (sm === idx2) break;
-          var tk2 = hk[sm], tv2 = hv[sm]; hk[sm] = hk[idx2]; hv[sm] = hv[idx2]; hk[idx2] = tk2; hv[idx2] = tv2; idx2 = sm;
+          var l = idx2 * 2 + 1, r = l + 1, smi = idx2;
+          if (l < n && hv[l] < hv[smi]) smi = l;
+          if (r < n && hv[r] < hv[smi]) smi = r;
+          if (smi === idx2) break;
+          var tk2 = hk[smi], tv2 = hv[smi]; hk[smi] = hk[idx2]; hv[smi] = hv[idx2]; hk[idx2] = tk2; hv[idx2] = tv2; idx2 = smi;
         }
       }
       return [topK, topV];
@@ -6662,49 +6960,50 @@
     while (hk.length) {
       var top = hpop(), t = top[1], nk = top[0];
       if (t > (dist[nk] == null ? 1e9 : dist[nk]) + 1e-9) continue;
+      var pen = (nk !== start && deg[nk] >= 3) ? DRIVE_JUNCTION_PENALTY_MIN : 0;   // 교차로·분기 진입 감속
       var adj = g[nk] || [];
       for (var e = 0; e < adj.length; e += 2) {
-        var nt = t + adj[e + 1];
+        var nt = t + pen + adj[e + 1];
         if (nt > limit) continue;
         var m2 = adj[e];
         if (dist[m2] == null || nt < dist[m2] - 1e-9) { dist[m2] = nt; hpush(m2, nt); }
       }
     }
-    var B = [], reach = Object.keys(dist);
-    for (i = 0; i < DRIVE_BINS; i++) B.push(0);
-    for (i = 0; i < reach.length; i++) {
-      var q = ll[reach[i]], dx = (q[1] - cen.lng) * kx, dy = (q[0] - cen.lat) * ky;
+    var B = [], bins = DRIVE_BINS;
+    for (i = 0; i < bins; i++) B.push(0);
+    function addPt(la, lo) {
+      var dx = (lo - cen.lng) * kx, dy = (la - cen.lat) * ky;
       var r = Math.sqrt(dx * dx + dy * dy);
-      if (r < 1 || r > R) continue;
+      if (!(r > 1) || r > R) return;
       var az = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
-      var bi = Math.round(az / (360 / DRIVE_BINS)) % DRIVE_BINS;
+      var bi = Math.round(az / (360 / bins)) % bins;
       if (r > B[bi]) B[bi] = r;
     }
-    /* 차량 도로가 닿지 않는 방위(산·하천·공원 등) → 이웃 방위에서 강하게 감쇠해 안쪽으로 축소 */
-    var out = B.slice(), MINR = R * 0.2;
-    for (i = 0; i < DRIVE_BINS; i++) {
-      if (B[i] > 0) continue;
-      var prev = 0, next = 0, pd = 0, nd = 0, j2;
-      for (j2 = 1; j2 < DRIVE_BINS; j2++) {
-        if (!prev) { var pv = B[(i - j2 + DRIVE_BINS) % DRIVE_BINS]; if (pv > 0) { prev = pv; pd = j2; } }
-        if (!next) { var nv = B[(i + j2) % DRIVE_BINS]; if (nv > 0) { next = nv; nd = j2; } }
-        if (prev && next) break;
+    var reach = Object.keys(dist);
+    for (i = 0; i < reach.length; i++) {
+      var uk2 = reach[i], du = dist[uk2], ul = ll[uk2];
+      addPt(ul[0], ul[1]);
+      if (du >= Tmin) continue;
+      var upen = (uk2 !== start && deg[uk2] >= 3) ? DRIVE_JUNCTION_PENALTY_MIN : 0;
+      var uadj = g[uk2] || [];
+      for (var e2 = 0; e2 < uadj.length; e2 += 2) {
+        var vk = uadj[e2], ec = uadj[e2 + 1], vl = ll[vk];
+        if (!vl || !(ec > 1e-9)) continue;
+        var rem = Tmin - du - upen;
+        if (!(rem > 0)) continue;
+        var f = rem >= ec ? 1 : rem / ec;
+        var segL = haversine(ul[0], ul[1], vl[0], vl[1]);
+        var st = Math.max(1, Math.min(60, Math.ceil(segL * f / 10)));
+        for (var s2 = 1; s2 <= st; s2++) {
+          var tf = f * s2 / st;
+          addPt(ul[0] + (vl[0] - ul[0]) * tf, ul[1] + (vl[1] - ul[1]) * tf);
+        }
       }
-      var near = (prev && next) ? (prev * nd + next * pd) / (pd + nd) : (prev || next || MINR);
-      var v = near * Math.max(0.3, 1 - 0.28 * Math.min(pd, nd));
-      if (v > R * 0.85) v = R * 0.85;
-      if (v < MINR) v = MINR;
-      out[i] = v;
     }
-    var sm = [];
-    for (i = 0; i < DRIVE_BINS; i++) sm.push((out[(i + DRIVE_BINS - 1) % DRIVE_BINS] + out[i] * 1.4 + out[(i + 1) % DRIVE_BINS]) / 3.4);
-    var poly = [], FLOOR = R * 0.16;
-    for (i = 0; i < DRIVE_BINS; i++) {
-      var az2 = i * (360 / DRIVE_BINS) * Math.PI / 180;
-      var rr = Math.max(FLOOR, Math.min(R, sm[i]));
-      poly.push([cen.lat + (Math.cos(az2) * rr) / ky, cen.lng + (Math.sin(az2) * rr) / kx]);
-    }
-    return poly;
+    var anyB = false;
+    for (i = 0; i < bins; i++) if (B[i] > 0) anyB = true;
+    if (!anyB) return null;
+    return zoneStarPoly(B, cen, R, 0.2, 0.16, 0.3);
   }
   function driveResolveWaiters(key) {
     var w = zoneDriveWaiters[key]; if (!w || !w.length) return 0;
@@ -6742,43 +7041,48 @@
     if (fa && (Date.now() - fa) < 30000) { driveZoneFallback(key); return; }
     zoneDrivePending[key] = true;
     updateZoneBadge();
+    var cen = { lat: state.center.lat, lng: state.center.lng };
     var around = Math.min(3200, Math.round(R * 1.12 + 150));
-    var query = '[out:json][timeout:12];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service)(_link)?$"](around:' + around + ',' + state.center.lat.toFixed(6) + ',' + state.center.lng.toFixed(6) + ');out tags geom;';
-    var idx = 0, MAX_TRY = 2;
-    function done() { delete zoneDrivePending[key]; }
-    function attempt() {
-      if (idx >= Math.min(HEAT_ROAD_URLS.length, MAX_TRY)) { done(); zoneDriveFailAt[key] = Date.now(); updateZoneBadge(); driveZoneFallback(key); return; }
-      var url = HEAT_ROAD_URLS[idx++];
-      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var tmo = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 5000);
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(query),
-        signal: ctrl ? ctrl.signal : undefined
-      }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (d) {
-        clearTimeout(tmo);
-        var poly = buildDriveIsoPoly((d && d.elements) || [], state.center, T);
-        if (!poly || poly.length < 12) throw new Error('no_drive_roads');
-        done(); zoneDriveFailAt[key] = 0;
-        if (zonePolyKeyNow() !== key) return;
-        state.zonePoly = poly; state.zonePolyKey = key; state.zonePolySource = 'osm';
-        driveRoadStore(key, poly);
-        var waited = driveResolveWaiters(key);
-        afterDriveZoneChanged();
-        if (!waited && state.active) syncArea({});
-      }).catch(function () { clearTimeout(tmo); attempt(); });
-    }
-    attempt();
+    var query = '[out:json][timeout:12];(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|living_street)(_link)?$"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + ');node["barrier"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + '););out geom;';
+    zoneOverpassFetch(query, 9500).then(function (d) {
+      delete zoneDrivePending[key];
+      var poly = buildDriveIsoPoly((d && d.elements) || [], cen, T);
+      if (!poly || poly.length < 12) throw new Error('no_drive_roads');
+      zoneDriveFailAt[key] = 0;
+      driveRoadStore(key, poly);
+      if (zonePolyKeyNow() !== key) { driveResolveWaiters(key); return; }
+      state.zonePoly = poly; state.zonePolyKey = key; state.zonePolySource = 'osm';
+      var waited = driveResolveWaiters(key);
+      afterDriveZoneChanged();
+      if (!waited && state.active) syncArea({});
+    }).catch(function () {
+      delete zoneDrivePending[key];
+      zoneDriveFailAt[key] = Date.now();
+      if (zonePolyKeyNow() !== key) { driveResolveWaiters(key); return; }
+      updateZoneBadge();
+      driveZoneFallback(key);
+    });
   }
-  /* 차량(분): 자율형 다각형이 준비될 때까지 법정동 샘플링을 잠시 기다렸다가(최대 12초) 그 다각형 기준으로 조회 */
+  /* 도보·차량(분): 자율형 다각형이 준비될 때까지 법정동 샘플링을 잠시 기다렸다가(차량 12초 · 도보 6초) 그 다각형 기준으로 조회 */
   function zonePolyGate() {
-    if (state.mode !== 'radius' || state.zoneMode !== 'drive' || !state.active) return Promise.resolve();
+    if (state.mode !== 'radius' || !state.active) return Promise.resolve();
+    var zm = state.zoneMode;
+    if (zm !== 'drive' && zm !== 'walk') return Promise.resolve();
     if (zonePolyActive()) return Promise.resolve();
     var key = zonePolyKeyNow();
+    if (zm === 'walk') {
+      if (zoneWalkFailAt[key] && (Date.now() - zoneWalkFailAt[key]) < 30000) return Promise.resolve();
+      ensureWalkZone();
+      if (zonePolyActive()) return Promise.resolve();
+      if (!zoneWalkPending[key]) return Promise.resolve();
+      return new Promise(function (resolve) {
+        var w = zoneWalkWaiters[key] || (zoneWalkWaiters[key] = []);
+        var fin = false;
+        function finNow() { if (fin) return; fin = true; resolve(); }
+        w.push(finNow);
+        setTimeout(function () { var i = w.indexOf(finNow); if (i >= 0) w.splice(i, 1); finNow(); }, 6000);
+      });
+    }
     if (zoneDriveFailAt[key] && (Date.now() - zoneDriveFailAt[key]) < 30000) return Promise.resolve();
     ensureDriveZone();
     if (zonePolyActive()) return Promise.resolve();
@@ -6827,7 +7131,7 @@
     if (inp) inp.value = String(v);
     if (zm === 'walk') state.walkMin = v; else state.driveMin = v;
     syncZoneRadius({ fit: true });
-    toast((zm === 'walk' ? '도보 ' + v + '분 권역(약 ' + fmt(zoneMeters()) + 'm)' : '차량 ' + v + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · OSM 차량 도로망 자율형') + ' · ' + (zm === 'walk' ? '신호대기·경사 제외 추정' : '실시간 정체·신호대기 제외 추정'));
+    toast((zm === 'walk' ? '도보 ' + v + '분 권역(약 ' + fmt(zoneMeters()) + 'm) · 횡단보도·보행로 기준' : '차량 ' + v + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · 일방통행·진입불가 반영') + ' · ' + (zm === 'walk' ? '실시간 신호대기 제외 추정' : '실시간 정체·신호대기 제외 추정'));
     radiusPopOpen(false);
   }
 
@@ -7339,7 +7643,7 @@
       if (zm === state.zoneMode) return;
       applyZoneMode(zm, { fit: true });
       var ko = zm === 'radius' ? '반경(m)' : (zm === 'walk' ? '도보(분)' : '차량(분)');
-      toast('권역 모드를 ' + ko + '로 바꿨습니다 · ' + zoneScopeLabel() + (zm === 'walk' ? ' · 신호대기·경사 제외 추정' : (zm === 'drive' ? ' · 차량 도로망 자율형 · 실시간 정체·신호대기 제외 추정' : '')));
+      toast('권역 모드를 ' + ko + '로 바꿨습니다 · ' + zoneScopeLabel() + (zm === 'walk' ? ' · 횡단보도·보행로 기준 · 실시간 신호대기 제외 추정' : (zm === 'drive' ? ' · 일방통행·진입불가 반영 · 실시간 정체·신호대기 제외 추정' : '')));
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.zpreset'), function (b) {
@@ -7347,8 +7651,8 @@
       var pn = b.closest ? b.closest('.zpanel') : null;
       var zm = pn ? pn.getAttribute('data-zm') : state.zoneMode;
       var min = Number(b.getAttribute('data-min'));
-      if (zm === 'walk') { state.walkMin = clampZoneMin('walk', min); syncZoneRadius({ fit: true }); toast('도보 ' + state.walkMin + '분 권역(약 ' + fmt(zoneMeters()) + 'm) · 신호대기·경사 제외 추정'); }
-      else if (zm === 'drive') { state.driveMin = clampZoneMin('drive', min); syncZoneRadius({ fit: true }); toast('차량 ' + state.driveMin + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · OSM 차량 도로망 자율형 · 실시간 정체·신호대기 제외 추정'); }
+      if (zm === 'walk') { state.walkMin = clampZoneMin('walk', min); syncZoneRadius({ fit: true }); toast('도보 ' + state.walkMin + '분 권역(약 ' + fmt(zoneMeters()) + 'm) · 횡단보도·보행로 기준 · 실시간 신호대기 제외 추정'); }
+      else if (zm === 'drive') { state.driveMin = clampZoneMin('drive', min); syncZoneRadius({ fit: true }); toast('차량 ' + state.driveMin + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · 일방통행·진입불가 반영 · 실시간 정체 제외 추정'); }
     });
   });
   if (walkPopApply) walkPopApply.addEventListener('click', function () { applyZoneMinInput('walk'); });
@@ -9611,8 +9915,9 @@
 
   function sampleAreaPoints() {
     if (state.mode === 'radius') {
-      if (state.zoneMode === 'drive' && zonePolyActive()) {
-        /* v20.4 — 차량 자율형 다각형: 중심 + 꼭짓점(2~3개 간격) + 변 중점 → 도달 가능한 방향의 법정동만 샘플링 */
+      if (zonePolyActive()) {
+        /* v20.4 — 차량(분) 자율형 다각형: 중심 + 꼭짓점(2~3개 간격) + 변 중점 → 도달 가능한 방향의 법정동만 샘플링
+           v20.5 — 도보(분) 횡단보도·보행로 다각형도 같은 방식으로 샘플링(대로 건너편 동은 제외) */
         var out = [{ lat: state.center.lat, lng: state.center.lng }];
         var pp = state.zonePoly, n = pp.length, step = Math.max(1, Math.round(n / 14));
         for (var pi = 0; pi < n; pi += step) {
@@ -9780,7 +10085,7 @@
     setSummaryLoading(true);
     lpBegin();
     var textHint = (opts.text != null) ? opts.text : (state.lastTextHint || '');
-    /* v20.4 — 차량(분): OSM 차량 도로망 자율형 다각형이 준비될 때까지 잠시 기다린 뒤 그 다각형 기준으로 법정동을 샘플링 */
+    /* v20.4 — 차량(분): OSM 차량 도로망 자율형 다각형이 준비될 때까지 잠시 기다린 뒤 그 다각형 기준으로 법정동을 샘플링 (v20.5 — 도보(분)도 동일) */
     return zonePolyGate().then(function () {
       if (seq !== areaSeq) return null;
       var pts = sampleAreaPoints();
@@ -13436,9 +13741,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.4.2';
+  var APP_VERSION = '2026.12.27-v20.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.5 — ① 도보(분) 권역을 횡단보도·보행로 기준 OSM 보행 그래프(Dijkstra)로 고도화: 보행 가능 길(footway·sidewalk·path·pedestrian·steps·living_street·residential·service·unclassified·tertiary·cycleway) + 횡단보도 노드(highway=crossing·crossing·footway=crossing)를 OSM 노드 ID로 연결 — 대로(primary·secondary·trunk·motorway)는 도로 간선으로 넣지 않고 차단선으로만 써서 횡단보도가 없는 지점에서 직선으로 반대편으로 건너뛰지 못하게 함(시작점에서 같은 쪽 보행로까지 직선 1.15배 도보 후 출발 · 대로 반대편은 횡단보도 웨이·횡단보도 노드 30m 연결로만 횡단) · 분당 67m(시속 4km) · 계단 0.7배 · 자전거길 0.85배 · 비포장 path 0.9배 · 7일 캐시(spoton_walk_road_v2) · 배지 「횡단보도·보행로 반영 (실시간 신호대기 제외)」 ② 차량(분) 권역을 차량 진입불가·일방통행 동선 전부 반영하도록 고도화: 제외(pedestrian·footway·steps·cycleway·path·track · access/motor_vehicle/motorcar=no|private|customers 등 · barrier=bollard·block·gate·fence·wall·lift_gate 등 차단 노드, access=yes 예외) · 일방통행(oneway=yes|1|true 정방향 · -1 역방향 · roundabout) 방향 간선만 추가 · 중앙분리 도로(양방향 별도 way)는 OSM 노드 ID 그래프로 분리해 임의 좌회전·횡단 불가 · maxspeed 태그 우선 + 등급별 속도표(living_street 추가 · service=parking_aisle 8km/h) + 교차로/분기 통과 감속(+0.1분) · 7일 캐시(spoton_drive_road_v3) · 2km 데이터 조회 한도 유지 · 배지 「일방통행·진입불가 반영 (실시간 정체 제외)」 ③ Overpass 미수신 폴백 최소화: 미러 5곳(openstreetmap.fr·overpass-api.de·overpass.kumi.systems·maps.mail.ru·private.coffee) 병렬 race(출발 시차 0/0/0.6/1.4/2.4초 · 총 8.5~9.5초) + 성공 7일 캐시 ④ 모바일(≤899px) 상단 안내 배지가 오른쪽 컨트롤 버튼 줄(.rctrl .modes)에 가려져 잘리던 문제 수정: 모바일에서만 배지 max-width를 버튼 줄 왼쪽 안전폭으로 제한(390px 기준 168px) + 짧은 한 줄 문구(횡단보도·보행로 기준 / 일방통행·진입불가 반영) · PC 배치·문구는 전체 문구 그대로',
     'v20.4.2 — (#62338) AI분석 업종별 맞춤 어드바이스: 선택 업종마다 SWOT 4칸 · 특이사항 · 상권 유형 해석을 해당 업종 관점으로 완전 분리 — 비(非)편의점 업종의 편의점·SSM·담배·하나로마트 문구 제거 · 커피(저가 메가·컴포즈·Paik\'s vs 스페셜티·감성카페 포지셔닝 / 직장인 모닝·런치 · 주거 테이크아웃·주말 · 학생 오후 시간대 / 디저트·객단가·회전율·좌석·주차·테라스 / 동일 업종 경쟁 수·거리) · 베이커리(주거·학교·학부모 간식 / 오전 굽는 시간·퇴근길 / 시그니처·선물 / 주차·가시성) · 치킨(세대·야간·주말 배달 / 1인가구·원룸 비중 / 포장·홀 유동 / 배달 경쟁 밀도·프랜차이즈 중복 회피) · 직접 검색(입력 키워드를 제목·SWOT·조언에 그대로 반영 + 음식·외식 / 의료·약국 / 뷰티·생활서비스 / 운동·학원 / 생활·소매 / 기타 카테고리 맞춤 조언) · SWOT·특이사항 제목에 업종 표기 · PC 검색 시작 시 AI분석·환경설정 탭 패널 슬라이드 모션을 시트와 동일하게 통일(내려갈 때 transform 0.95s · opacity 0.7s, 올라올 때 0.65s · 0.45s)',
     'v20.4.1 — PC(≥900px) 검색 시 좌측 요약 카드가 내려가는 모션을 더 느리고 묵직하게 다듬었습니다: 내려갈 때 transform 0.95s · opacity 0.7s(Apple ease-out cubic-bezier(0.22, 1, 0.36, 1)), 올라올 때 transform 0.65s · opacity 0.45s로 균형 조정(모션 줄이기 설정 시 기존과 동일하게 즉시)',
     'v20.4 — ① 차량(분) 권역을 원형 근사 → OSM 차량 주행 도로망(고속·간선·지선·이면도로·서비스로, 보행자 전용·계단·하천 제외) + 도로 등급별 속도 가중(Dijkstra) 자율형 다각형으로 업그레이드 — 산·하천·차로 불가 구역은 자동으로 안쪽으로 줄어들고, 그 도형 기준으로 법정동을 샘플링·집계(최대 2km 데이터 조회 한도, Overpass 7일 캐시, 실패 시에만 원형 폴백 정직 표기) ② 광역 모드(차량(분)·r>1,000m) 경량화: 동별 X-ray·아파트 출입구(⋈) 조회 생략, 개별 단독·다가구 점(.bdot)·1곳 배지·동별 칩 생략(아파트 등 대형 거점 이름표·경쟁점 배지·요약 수치 중심 + 배지 「광역 모드 · 핵심 거점 중심 표시」), 충돌 회피(declutter) O(N²) 루프 대신 경량 배치, 지도 이동 멈춘 뒤 한 번만 재렌더 ③ 병렬 조회: 광역 모드 네이버 지오코딩 전역 동시성 8→32 · 오피스텔 판별 층별개요 동시 확인 3→5 · 진행 필에 「(n/total동)」 표시 ④ PC(≥900px) 직접 검색 입력창(#sectorCustomInput)도 상단 검색창과 동일하게 포커스·입력 시 좌측 카드가 내려가고 제출·Esc·×·빈 값·blur 시 올라오는 연동 적용',
