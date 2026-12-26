@@ -780,9 +780,10 @@
     body.sheet-open .rctrl { opacity: 1; pointer-events: auto; }
     /* v20.2 — PC 검색 시작 시 좌측 하단 시트가 부드럽게 내려가고(검색 종료 시 원래 상태로 복귀)
        v20.3.1 (#62182) — 0.34s 휙 내려가던 궤도를 묵직하고 우아하게: Apple ease-out(cubic-bezier(0.22, 1, 0.36, 1)) 0.55s 슬라이드 + opacity 0.42s 페이드 */
-    .sheet { transition: height 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease; }
-    body.pc-search-down .sheet { transform: translateY(calc(100% + 84px)); opacity: 0; pointer-events: none; }
-    @media (prefers-reduced-motion: reduce) { .sheet { transition: height 0.01s, transform 0.01s, opacity 0.01s; } }
+    .sheet { transition: height 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
+    /* v20.4.1 (#62305) — 내려갈 때(pc-search-down)를 더 느리고 묵직하게: transform 0.95s + opacity 0.7s · 올라올 때(기본 복귀)는 0.65s/0.45s */
+    body.pc-search-down .sheet { transform: translateY(calc(100% + 84px)); opacity: 0; pointer-events: none; transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease; }
+    @media (prefers-reduced-motion: reduce) { .sheet, body.pc-search-down .sheet { transition: height 0.01s, transform 0.01s, opacity 0.01s; } }
     .leaflet-bottom { bottom: calc(4px + var(--tab-h, 0px)) !important; }
     .toast { left: calc(50% + 210px); bottom: calc(24px + var(--tab-h, 0px)); }
   }
@@ -13021,9 +13022,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v20.4';
+  var APP_VERSION = '2026.12.26-v20.4.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.4.1 — PC(≥900px) 검색 시 좌측 요약 카드가 내려가는 모션을 더 느리고 묵직하게 다듬었습니다: 내려갈 때 transform 0.95s · opacity 0.7s(Apple ease-out cubic-bezier(0.22, 1, 0.36, 1)), 올라올 때 transform 0.65s · opacity 0.45s로 균형 조정(모션 줄이기 설정 시 기존과 동일하게 즉시)',
     'v20.4 — ① 차량(분) 권역을 원형 근사 → OSM 차량 주행 도로망(고속·간선·지선·이면도로·서비스로, 보행자 전용·계단·하천 제외) + 도로 등급별 속도 가중(Dijkstra) 자율형 다각형으로 업그레이드 — 산·하천·차로 불가 구역은 자동으로 안쪽으로 줄어들고, 그 도형 기준으로 법정동을 샘플링·집계(최대 2km 데이터 조회 한도, Overpass 7일 캐시, 실패 시에만 원형 폴백 정직 표기) ② 광역 모드(차량(분)·r>1,000m) 경량화: 동별 X-ray·아파트 출입구(⋈) 조회 생략, 개별 단독·다가구 점(.bdot)·1곳 배지·동별 칩 생략(아파트 등 대형 거점 이름표·경쟁점 배지·요약 수치 중심 + 배지 「광역 모드 · 핵심 거점 중심 표시」), 충돌 회피(declutter) O(N²) 루프 대신 경량 배치, 지도 이동 멈춘 뒤 한 번만 재렌더 ③ 병렬 조회: 광역 모드 네이버 지오코딩 전역 동시성 8→32 · 오피스텔 판별 층별개요 동시 확인 3→5 · 진행 필에 「(n/total동)」 표시 ④ PC(≥900px) 직접 검색 입력창(#sectorCustomInput)도 상단 검색창과 동일하게 포커스·입력 시 좌측 카드가 내려가고 제출·Esc·×·빈 값·blur 시 올라오는 연동 적용',
     'v20.3.2 — (#62196) AI분석 탭 카드 순서를 「세대 정보(현재 선택 영역: 총 세대수 · 건물 수 · 면적 · 유형별 세대 구성) → 상권 유형 분석 → 경쟁점 현황 → SWOT 자동 분석 → 특이사항 → 세대수 상위 건물」로 정리해 세대 정보를 최상단으로 올렸습니다(PC · 모바일 공통)',
     'v20.3.1 — PC(≥900px) 좌측 요약 시트 · AI분석/환경설정 탭 패널의 슬라이드 모션을 묵직하고 우아하게 다듬었습니다: 0.34s 휙 내려가던 궤도를 Apple ease-out(cubic-bezier(0.22, 1, 0.36, 1)) 0.55s 슬라이드 + 0.42s 페이드(가라앉을 때 opacity 0 → 복귀 시 1)로 바꿔 스르륵 가라앉고 부드럽게 떠오르며, 탭 전환 라이즈(tpRisePc)도 같은 곡선 0.42s로 통일(모션 줄이기 설정 존중)',
