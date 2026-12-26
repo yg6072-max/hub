@@ -620,6 +620,10 @@
   .cpr-row .v em { font-style: normal; font-weight: 700; font-size: 10.5px; color: #64748B; margin-left: 3px; }
   .cpr-row .v.na { color: #94A3B8; font-weight: 600; }
   .cpr-foot { margin-top: 8px; font-size: 9.5px; font-weight: 600; color: #94A3B8; line-height: 1.4; }
+  .cpr-src { display: flex; align-items: center; gap: 4px; margin: 0 1px 7px; font-size: 9.5px; font-weight: 700; color: #64748B; letter-spacing: -0.01em; }
+  .cpr-src i { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #94A3B8; }
+  .cpr-src.naver i { background: #16A34A; }
+  .cpr-src b { font-weight: 800; color: #334155; }
   .cpr-hidebtn { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 36px; margin-top: 9px; padding: 0 10px; border-radius: 10px; border: 1px solid #FECACA; background: #FEF2F2; color: #B91C1C; font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; }
   .cpr-hidebtn small { font-size: 9.5px; font-weight: 700; color: #DC2626; opacity: 0.75; }
   .cpr-hidebtn:active { background: #FEE2E2; }
@@ -1344,7 +1348,7 @@
   <div class="tp-foot" aria-label="저작권 정보">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
 </section>
 
-<div id="heatLegend" class="heatlegend" role="status"><span class="hl-bar"></span><span class="hl-txt"><b><span class="hl-title-full">유동 수요 추정치 (자체 모델)</span><span class="hl-title-short">유동 추정치</span></b><small class="hl-note">※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다</small><small id="heatLegendSub" class="hl-note">도로·골목(OSM © OpenStreetMap) 축 기준 · 겹침 없음</small></span><button type="button" id="heatLegendInfo" class="hl-info" aria-label="유동 수요 추정치 안내" aria-expanded="false">i</button><div id="heatLegendPop" class="hl-pop hidden"><b>유동 수요 추정치 (자체 모델)</b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.<br><span id="heatLegendPopSub">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준</span></div></div>
+<div id="heatLegend" class="heatlegend" role="status"><span class="hl-bar"></span><span class="hl-txt"><b><span class="hl-title-full">유동 수요 추정치 (자체 모델)</span><span class="hl-title-short">유동 추정치</span></b><small class="hl-note">※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다</small><small id="heatLegendSub" class="hl-note">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 직선</small></span><button type="button" id="heatLegendInfo" class="hl-info" aria-label="유동 수요 추정치 안내" aria-expanded="false">i</button><div id="heatLegendPop" class="hl-pop hidden"><b>유동 수요 추정치 (자체 모델)</b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.<br><span id="heatLegendPopSub">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준</span></div></div>
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
@@ -1737,6 +1741,23 @@
         }
         return { remove: function () { for (var i = 0; i < arr.length; i++) { try { arr[i].setMap(null); } catch (e) {} } } };
       },
+      addHeatLines: function (lines) {
+        var arr = [];
+        for (var i = 0; i < lines.length; i++) {
+          (function (l) {
+            var path = l.pts.map(function (p) { return new naver.maps.LatLng(p[0], p[1]); });
+            var pl = new naver.maps.Polyline({
+              map: map, paths: path,
+              strokeColor: l.color, strokeOpacity: l.opacity, strokeWeight: l.weight,
+              strokeStyle: 'solid', strokeLineCap: 'round', strokeLineJoin: 'round',
+              clickable: !!l.onClick, zIndex: 5
+            });
+            if (l.onClick) naver.maps.Event.addListener(pl, 'click', function () { lastOverlayClick = Date.now(); l.onClick(); });
+            arr.push(pl);
+          })(lines[i]);
+        }
+        return { remove: function () { for (var i = 0; i < arr.length; i++) { try { arr[i].setMap(null); } catch (e) {} } } };
+      },
       addPath: function (pts, closed, opts) {
         opts = opts || {};
         var path = pts.map(function (p) { return new naver.maps.LatLng(p[0], p[1]); });
@@ -1864,6 +1885,18 @@
             if (c.onClick) circle.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); lastOverlayClick = Date.now(); c.onClick(); });
             arr.push(circle);
           })(cells[i]);
+        }
+        return { remove: function () { for (var i = 0; i < arr.length; i++) { try { map.removeLayer(arr[i]); } catch (e) {} } } };
+      },
+      addHeatLines: function (lines) {
+        var arr = [];
+        for (var i = 0; i < lines.length; i++) {
+          (function (l) {
+            var pl = L.polyline(l.pts, { color: l.color, opacity: l.opacity, weight: l.weight, lineCap: 'round', lineJoin: 'round', interactive: !!l.onClick });
+            pl.addTo(map);
+            if (l.onClick) pl.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); lastOverlayClick = Date.now(); l.onClick(); });
+            arr.push(pl);
+          })(lines[i]);
         }
         return { remove: function () { for (var i = 0; i < arr.length; i++) { try { map.removeLayer(arr[i]); } catch (e) {} } } };
       },
@@ -2322,7 +2355,9 @@
       } else bldTxt = '연면적 미수집';
     }
     var bres = competitorBackdrop(c, 200);
-    var html = '<div class="cpr-grid2">' +
+    var srcIsNaver = c.source === 'naver';
+    var srcLine = '<div class="cpr-src' + (srcIsNaver ? ' naver' : '') + '"><i></i>위치·상호 출처: <b>' + (srcIsNaver ? '네이버 지도 기준' : '공공데이터 기준') + '</b></div>';
+    var html = srcLine + '<div class="cpr-grid2">' +
       '<div class="cpr-card"><div class="cpr-k">후보지 거리</div><div class="cpr-v">' + distVal + '</div><div class="cpr-s">도보 약 ' + compWalkMin(dist) + '분</div></div>' +
       '<div class="cpr-card"><div class="cpr-k">인접 편의점</div><div class="cpr-v">' + nearVal + '</div><div class="cpr-s">' + esc(nearSub) + '</div></div>' +
       '</div>' +
@@ -2461,7 +2496,7 @@
     var need = [], applied = 0;
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
-      if (!c || !c.addr || c._g) continue;
+      if (!c || !c.addr || c._g || c.source === 'naver') continue;   // 네이버 실제 상가 좌표 항목은 Geocoding 재보정 건너뜀
       var v = compGeoLookup(c.addr);
       if (v) { c.gLat = v.lat; c.gLng = v.lng; c._g = 1; applied++; }
       else need.push(c);
@@ -2491,6 +2526,245 @@
       }).catch(function () { c._g = -1; done++; next(); });
     }
     next();
+  }
+  /* =========================================================
+     v11: 네이버 지역 검색 실제 상가 좌표·상호 병합
+     · 조회된 법정동마다 /api/naver-comps 1회 (Worker 24h 엣지 캐시 + 프런트 localStorage 24h 캐시)
+     · 소상공인 경쟁점과 병합: 동일 브랜드 ≤120m · 동일 상호/지점명 · 동일 도로명주소 매칭 시
+       좌표(lat/lng)·상호명을 네이버 실제 상가 기준으로 교체(source:'naver'), 누락분은 추가
+     · 비소매 오탐(ATM·현금인출기·영네일·자활센터·화장품마트·반품마트 등)은 제외
+     · 사용자가 「폐업 · 오류 제외」한 경쟁점(spoton_hidden_competitors_v1)은 최우선 제외
+     ========================================================= */
+  var NAVER_COMP_LS = 'spoton_naver_comps_v1';
+  var NAVER_COMP_TTL = 24 * 3600 * 1000;
+  var naverCompCacheMem = null;
+  var naverCompState = { key: '', byDong: {}, items: [], pending: 0, failed: 0, total: 0 };
+
+  function pointInArea(lat, lng) {
+    if (state.mode === 'radius') return haversine(lat, lng, state.center.lat, state.center.lng) <= state.radius + 1;
+    if (state.mode === 'polygon' && state.polyClosed && state.poly.length >= 3) return pointInPoly(lat, lng, state.poly);
+    return false;
+  }
+  function naverCompCacheLoad() {
+    if (naverCompCacheMem) return naverCompCacheMem;
+    naverCompCacheMem = {};
+    try {
+      var o = JSON.parse(localStorage.getItem(NAVER_COMP_LS) || '{}');
+      if (o && typeof o === 'object' && !Array.isArray(o)) naverCompCacheMem = o;
+    } catch (e) { naverCompCacheMem = {}; }
+    return naverCompCacheMem;
+  }
+  function naverCompCacheGet(k) {
+    var m = naverCompCacheLoad(), it = m[k];
+    return (it && it.items && (Date.now() - (it.at || 0) < NAVER_COMP_TTL)) ? it : null;
+  }
+  function naverCompCachePut(k, items) {
+    var m = naverCompCacheLoad();
+    m[k] = { at: Date.now(), items: items };
+    var keys = Object.keys(m);
+    if (keys.length > 60) {
+      keys.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); });
+      for (var i = 0; i < keys.length - 60; i++) delete m[keys[i]];
+    }
+    try { localStorage.setItem(NAVER_COMP_LS, JSON.stringify(m)); } catch (e) { /* 저장공간 부족 등은 무시 */ }
+  }
+  /* 비소매 오탐 제외 — ATM·현금인출기(금융) · 영네일 · 자활센터 · 화장품마트 · 반품마트 등 */
+  function compIsRetail(c, isNaver) {
+    if (!c) return false;
+    var nm = String(c.name || '') + ' ' + String(c.bizesNm || '') + ' ' + String(c.brchNm || '');
+    var cat = String(isNaver ? (c.category || c.cat || '') : (c.cat || ''));
+    if (/ATM|현금\s*인출|CD기/i.test(nm) || /ATM|현금\s*인출기|금융/.test(cat)) return false;
+    if (/영네일|자활\s*센터|화장품\s*마트|반품\s*마트/.test(nm)) return false;
+    if (isNaver) {
+      if (!/편의점|슈퍼|마트/.test(cat)) return false;
+      if (/미용|네일|약국|부동산|공인중개|카페|커피|음식|식당|베이커리|빵집|디저트|학원|정육|청과|수산|꽃집|반려|애견|문구|완구|철물|공구|주유|세탁|의원|병원|화장품|반품/.test(cat)) return false;
+    }
+    return true;
+  }
+  var NAVER_BRAND_PREFIX_RE = {
+    CU: /^(?:씨유|CU)\s*/i,
+    GS: /^(?:지에스\s*25\s*S?|GS\s*25\s*S?)\s*/i,
+    E24: /^(?:이마트\s*24|emart\s*24)\s*/i,
+    SE: /^(?:세븐일레븐|7\s*-?\s*ELEVEN)\s*/i
+  };
+  /* 네이버 상호에서 브랜드 접두사를 떼어 지점명만 남긴다 (compTitle 이 브랜드 라벨을 다시 붙임) */
+  function naverBranchName(full, brand, kind) {
+    var t = String(full || '').replace(/\s+/g, ' ').trim();
+    if (kind !== 'cv') return t;
+    var re = NAVER_BRAND_PREFIX_RE[brand];
+    if (!re) return t;
+    var s = t.replace(re, '').trim();
+    return s || t;
+  }
+  function compNameKey(s) {
+    return String(s || '')
+      .replace(/씨유/gi, 'CU').replace(/지에스\s*25\s*S?/gi, 'GS25').replace(/GS\s*25\s*S?/gi, 'GS25')
+      .replace(/이마트\s*24|emart\s*24/gi, '이마트24').replace(/세븐일레븐|7\s*-?\s*ELEVEN/gi, '세븐일레븐')
+      .replace(/[\s()\[\]{}·・,.\-_/]/g, '').toLowerCase();
+  }
+  function compAddrKey(s) {
+    return String(s || '').split('(')[0]
+      .replace(/\s+/g, ' ')
+      .replace(/\s*(?:지하\s*)?\d+\s*층.*$/, '')
+      .trim().toLowerCase();
+  }
+  function compNameSimilar(a, b) {
+    var ak = compNameKey(a), bk = compNameKey(b);
+    if (!ak || !bk) return false;
+    if (ak === bk) return true;
+    return ak.length >= 4 && bk.length >= 4 && (ak.indexOf(bk) >= 0 || bk.indexOf(ak) >= 0);
+  }
+  /* 소상공인 경쟁점 목록 + 네이버 경쟁점 병합 결과(배열) */
+  function mergeNaverCompetitors(pubRaw, naverItems, cenLat, cenLng) {
+    var pubs = [], nas = [];
+    for (var i = 0; i < pubRaw.length; i++) {
+      var c = pubRaw[i];
+      if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
+      if (!compIsRetail(c, false)) continue;
+      var p = {
+        kind: c.kind === 'mart' ? 'mart' : 'cv',
+        brand: c.brand || (c.kind === 'mart' ? 'MART' : 'ETC'),
+        name: c.name || '', bizesNm: c.bizesNm || '', brchNm: c.brchNm || '',
+        addr: c.addr || '', cat: c.cat || '',
+        lat: Number(c.lat), lng: Number(c.lng),
+        gLat: c.gLat || 0, gLng: c.gLng || 0, _g: c._g || 0,
+        source: 'public'
+      };
+      p._pubKey = compKey(p);
+      pubs.push(p);
+    }
+    for (var j = 0; j < (naverItems || []).length; j++) {
+      var nv = naverItems[j];
+      if (!nv || !isFinite(nv.lat) || !isFinite(nv.lng)) continue;
+      if (!pointInArea(Number(nv.lat), Number(nv.lng))) continue;
+      if (!compIsRetail(nv, true)) continue;
+      var full = String(nv.name || '').replace(/\s+/g, ' ').trim();
+      var isMart = nv.kind === 'mart' || nv.kind === 'ssm' || nv.brand === 'SSM' || nv.brand === 'MART';
+      var bnd = ['CU', 'GS', 'E24', 'SE'].indexOf(nv.brand) >= 0 ? nv.brand : (isMart ? (nv.brand === 'SSM' ? 'SSM' : 'MART') : 'ETC');
+      var branch = naverBranchName(full, bnd, isMart ? 'mart' : 'cv');
+      var n = {
+        kind: isMart ? 'mart' : 'cv', brand: bnd,
+        name: branch, bizesNm: full, brchNm: branch,
+        addr: nv.roadAddress || nv.address || nv.addr || '',
+        cat: nv.category || '',
+        lat: Number(nv.lat), lng: Number(nv.lng),
+        gLat: 0, gLng: 0, _g: 1, source: 'naver', _full: full
+      };
+      n._naverKey = compKey(n);
+      nas.push(n);
+    }
+    /* 매칭 후보: 동일 브랜드 + ≤120m · 동일 상호/지점명 · 동일 도로명주소 (우선순위 → 가까운 순) */
+    var pairs = [];
+    for (var pi = 0; pi < pubs.length; pi++) {
+      var p0 = pubs[pi];
+      for (var ni = 0; ni < nas.length; ni++) {
+        var n0 = nas[ni];
+        if (p0.kind !== n0.kind) continue;
+        var dd = haversine(p0.lat, p0.lng, n0.lat, n0.lng);
+        var nameOk = compNameSimilar(p0.name, n0.name);
+        var addrOk = !!compAddrKey(p0.addr) && compAddrKey(p0.addr) === compAddrKey(n0.addr);
+        var brandOk = (p0.kind === 'cv' && p0.brand !== 'ETC' && p0.brand === n0.brand && dd <= 120);
+        if (!(nameOk || addrOk || brandOk)) continue;
+        if ((nameOk || addrOk) && dd > 400) continue;
+        pairs.push({ pi: pi, ni: ni, d: dd, pri: nameOk ? 0 : (addrOk ? 1 : 2) });
+      }
+    }
+    pairs.sort(function (a, b) { return a.pri - b.pri || a.d - b.d; });
+    var usedP = {}, usedN = {};
+    for (var k = 0; k < pairs.length; k++) {
+      var pr = pairs[k];
+      if (usedP[pr.pi] || usedN[pr.ni]) continue;
+      usedP[pr.pi] = 1; usedN[pr.ni] = 1;
+      var mp = pubs[pr.pi], mn = nas[pr.ni];
+      mp._aliasKeys = [mp._pubKey, mn._naverKey];
+      mp.name = mn.name; mp.bizesNm = mn.bizesNm; mp.brchNm = mn.brchNm;
+      mp.addr = mn.addr; mp.cat = mn.cat || mp.cat;
+      mp.brand = mn.brand; mp.kind = mn.kind;
+      mp.lat = mn.lat; mp.lng = mn.lng; mp.gLat = 0; mp.gLng = 0; mp._g = 1;
+      mp.source = 'naver';
+    }
+    var out = pubs.slice();
+    for (var m2 = 0; m2 < nas.length; m2++) if (!usedN[m2]) out.push(nas[m2]);
+    for (var o2 = 0; o2 < out.length; o2++) {
+      var o = out[o2];
+      o.dist = Math.round(haversine(cenLat, cenLng, Number(o.gLat || o.lat), Number(o.gLng || o.lng)));
+    }
+    out.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
+    return out;
+  }
+  function rebuildStoresCompetitors() {
+    var d = layerState.data.stores;
+    if (!d || !d.ok) return;
+    if (!d._pubCompetitors) d._pubCompetitors = (d.competitors || []).slice();
+    var ccp = areaCenterPoint();
+    var merged = mergeNaverCompetitors(d._pubCompetitors, naverCompState.items, ccp.lat, ccp.lng);
+    d.competitors = merged;
+    var nvCount = 0;
+    for (var i = 0; i < merged.length; i++) if (merged[i].source === 'naver') nvCount++;
+    d.naverMerged = { count: nvCount, dongs: Object.keys(naverCompState.byDong || {}), pending: naverCompState.pending, failed: naverCompState.failed, totalDongs: naverCompState.total };
+    if (layers.stores) renderLayerMarkers('stores');
+    if (state.tab === 'ai' || state.tab === 'cfg') { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); }
+  }
+  function applyNaverCompetitors() {
+    var bd = naverCompState.byDong || {};
+    var all = [], seen = {};
+    Object.keys(bd).forEach(function (dong) {
+      var arr = bd[dong] || [];
+      for (var i = 0; i < arr.length; i++) {
+        var it = arr[i]; if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
+        var k = String(it.name || '').replace(/\s+/g, '').toLowerCase() + '|' + Math.round(Number(it.lat) * 1e4) + ',' + Math.round(Number(it.lng) * 1e4);
+        if (seen[k]) continue; seen[k] = 1; all.push(it);
+      }
+    });
+    naverCompState.items = all;
+    rebuildStoresCompetitors();
+  }
+  /* 조회된 법정동마다 /api/naver-comps 1회 (법정동·영역 캐시 24h) → 소상공인 경쟁점과 병합 */
+  function ensureNaverCompetitors(q, reg, key) {
+    if (!q || !key) return;
+    if (naverCompState.key !== key) naverCompState = { key: key, byDong: {}, items: [], pending: 0, failed: 0, total: 0 };
+    var dlist = (state.dataset && state.dataset.dongs) || [];
+    var names = [];
+    for (var i = 0; i < dlist.length; i++) {
+      var nm = String((dlist[i] && (dlist[i].name || dlist[i].dong)) || '').replace(/\s+/g, ' ').trim();
+      if (nm && names.indexOf(nm) < 0) names.push(nm);
+    }
+    if (!names.length) return;
+    var lat = q.lat, lng = q.lng, radius = Math.max(50, Math.min(2000, Math.round(q.radius)));
+    var waiting = 0;
+    for (var j = 0; j < names.length; j++) {
+      (function (dong) {
+        if (naverCompState.byDong[dong] !== undefined) return;
+        var ck = dong + '|' + lat.toFixed(3) + ',' + lng.toFixed(3) + '|' + radius;
+        var hit = naverCompCacheGet(ck);
+        if (hit) { naverCompState.byDong[dong] = hit.items || []; return; }
+        naverCompState.byDong[dong] = null;
+        naverCompState.pending++; naverCompState.total++;
+        waiting++;
+        var u = WORKER_BASE + '/api/naver-comps?dong=' + encodeURIComponent(dong) + '&lat=' + lat.toFixed(6) + '&lng=' + lng.toFixed(6) + '&radius=' + radius;
+        fetch(u, { headers: { 'Accept': 'application/json' } }).then(function (r) {
+          return r.json().catch(function () { return null; });
+        }).then(function (d) {
+          if (naverCompState.key !== key) return;
+          naverCompState.pending--;
+          if (!d || !d.ok || !d.competitors) {
+            naverCompState.failed++;
+            naverCompState.byDong[dong] = [];
+          } else {
+            naverCompCachePut(ck, d.competitors);
+            naverCompState.byDong[dong] = d.competitors;
+          }
+          applyNaverCompetitors();
+        }).catch(function () {
+          if (naverCompState.key !== key) return;
+          naverCompState.pending--;
+          naverCompState.failed++;
+          naverCompState.byDong[dong] = [];
+          applyNaverCompetitors();
+        });
+      })(names[j]);
+    }
+    if (!waiting) applyNaverCompetitors();
   }
   /* 경쟁점 목록/최인접 배너 탭 → 지도보기 탭 전환 · 해당 점포로 이동 · 상세 카드 */
   function focusCompetitor(c) {
@@ -2647,13 +2921,16 @@
     for (var i = 0; i < raw.length; i++) {
       var c = raw[i];
       if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
-      var la = Number(c.gLat || c.lat), ln = Number(c.gLng || c.lng);   // 네이버 지오코딩 보정 좌표 우선
+      if (!compIsRetail(c, c.source === 'naver')) continue;   // 비소매 오탐(ATM·영네일·자활센터 등) 제외
+      var la = Number(c.gLat || c.lat), ln = Number(c.gLng || c.lng);   // 네이버 지도 실제 상가 좌표(또는 Geocoding 보정) 우선
       if (!la || !ln) continue;
       var item = {
         kind: c.kind === 'mart' ? 'mart' : 'cv',
         brand: c.brand || (c.kind === 'mart' ? 'MART' : 'ETC'),
         name: c.name || '', bizesNm: c.bizesNm || '', brchNm: c.brchNm || '', addr: c.addr || '', cat: c.cat || '',
-        lat: la, lng: ln, dist: Math.round(haversine(lat, lng, la, ln))
+        lat: la, lng: ln, dist: Math.round(haversine(lat, lng, la, ln)),
+        source: c.source === 'naver' ? 'naver' : 'public',
+        _aliasKeys: c._aliasKeys || null
       };
       if (isCompHidden(item)) continue;   // 사용자가 폐업·오류로 제외한 경쟁점은 모든 계산에서 제외
       out.push(item);
@@ -4863,8 +5140,21 @@
   }
   function isCompHidden(c) {
     var k = compKey(c);
-    if (!k || k === '|') return false;
-    return !!hiddenCompLoad()[k];
+    var m = hiddenCompLoad();
+    if (k && k !== '|' && m[k]) return true;
+    var al = c && c._aliasKeys;
+    if (al && al.length) {
+      for (var i = 0; i < al.length; i++) if (al[i] && m[al[i]]) return true;
+    }
+    /* 제외 당시의 공공데이터 키를 alias 로 저장한 항목(네이버 좌표 병합 전 제외분)도 매칭 */
+    var ek = Object.keys(m);
+    for (var j = 0; j < ek.length; j++) {
+      var a2 = m[ek[j]] && m[ek[j]].alias;
+      if (!a2 || !a2.length) continue;
+      if (k && a2.indexOf(k) >= 0) return true;
+      if (al && al.length) for (var x = 0; x < al.length; x++) if (al[x] && a2.indexOf(al[x]) >= 0) return true;
+    }
+    return false;
   }
   function hiddenCompCount() { return Object.keys(hiddenCompLoad()).length; }
   function hideCompetitor(c) {
@@ -4872,13 +5162,30 @@
     var k = compKey(c);
     if (!k || k === '|') return false;
     var m = hiddenCompLoad();
+    var al = (c._aliasKeys || []).filter(function (x) { return x && x !== k; });
     m[k] = { name: compTitle(c), addr: c.addr || '', kind: c.kind || '', brand: c.brand || '', at: Date.now() };
+    if (al.length) m[k].alias = al;
+    /* 같은 점포의 다른 키로 저장된 옛 제외 항목은 정리(중복 행 방지) */
+    var ks = Object.keys(m);
+    for (var i = 0; i < ks.length; i++) {
+      if (ks[i] === k) continue;
+      var e = m[ks[i]];
+      if (!e) continue;
+      var sameA = e.alias && e.alias.indexOf(k) >= 0;
+      var sameB = al.indexOf(ks[i]) >= 0;
+      if (sameA || sameB) delete m[ks[i]];
+    }
     hiddenCompSave();
     return true;
   }
   function restoreCompetitor(k) {
     var m = hiddenCompLoad();
-    if (m[k]) { delete m[k]; hiddenCompSave(); }
+    if (m[k]) { delete m[k]; hiddenCompSave(); return; }
+    var ks = Object.keys(m);
+    for (var i = 0; i < ks.length; i++) {
+      var e = m[ks[i]];
+      if (e && e.alias && e.alias.indexOf(k) >= 0) { delete m[ks[i]]; hiddenCompSave(); return; }
+    }
   }
   function restoreAllCompetitors() { hiddenCompMem = {}; hiddenCompSave(); }
   /* 제외/복원 후 — 지도 핀 · 최인접 편의점 · AI분석 경쟁점 현황 · 경합/배후 비교(경쟁점 상세 풀)에 즉시 반영 */
@@ -6302,6 +6609,7 @@
             layerState.error[name] = '';
             layerState.status[name] = { ok: true, msg: '연결됨', at: Date.now() };
           }
+          if (name === 'stores') ensureNaverCompetitors(q, reg, key);
           renderLayerMarkers(name);
           updateInfra();
           if (name === 'stores') refineCompetitorCoords();
@@ -6351,7 +6659,7 @@
     return 'rgb(190,18,60)';
   }
   /* 도로·골목 샘플 캐시 (OSM Overpass · 무료 공개 미러) */
-  var HEAT_ROAD_LS = 'spoton_heat_roads_v2';
+  var HEAT_ROAD_LS = 'spoton_heat_roads_v3';
   var HEAT_ROAD_TTL = 7 * 24 * 3600 * 1000;
   var HEAT_ROAD_TIMEOUT = 4000;
   var HEAT_ROAD_URLS = [
@@ -6362,7 +6670,7 @@
   ];
   var HEAT_ROAD_W = { pedestrian: 1.22, living_street: 1.14, residential: 1.06, tertiary: 1.0, secondary: 0.95, primary: 0.9, service: 0.84, unclassified: 0.9 };
   var HEAT_SRC_KEYS = ['household', 'company', 'school', 'univ', 'transit', 'lodging', 'store'];
-  var HEAT_POINT_CAP = 480;
+  var HEAT_LINE_VERTEX_CAP = 8000;
   var heatRoadMem = {}, heatRoadPending = {}, heatRoadFailAt = {};
   var heatRoadLast = null;
   function heatSources(q) {
@@ -6424,11 +6732,11 @@
   function heatRoadGet(key) {
     if (heatRoadMem[key]) return heatRoadMem[key];
     var o = heatRoadLoad(), it = o[key];
-    if (it && it.pts && it.pts.length && (Date.now() - (it.at || 0) < HEAT_ROAD_TTL)) { heatRoadMem[key] = it; return it; }
+    if (it && it.lines && it.lines.length && (Date.now() - (it.at || 0) < HEAT_ROAD_TTL)) { heatRoadMem[key] = it; return it; }
     return null;
   }
-  function heatRoadStore(key, pts) {
-    var rec = { at: Date.now(), pts: pts };
+  function heatRoadStore(key, lines) {
+    var rec = { at: Date.now(), lines: lines };
     heatRoadMem[key] = rec;
     try {
       var o = heatRoadLoad(); o[key] = rec;
@@ -6443,12 +6751,6 @@
   function heatInside(lat, lng, q, cen) {
     if (state.mode === 'polygon' && state.poly && state.poly.length >= 3) return pointInPoly(lat, lng, state.poly);
     return haversine(lat, lng, cen.lat, cen.lng) <= q.radius;
-  }
-  function heatSubsample(arr, cap) {
-    if (arr.length <= cap) return arr;
-    var out = [], step = arr.length / cap;
-    for (var i = 0; i < cap; i++) out.push(arr[Math.floor(i * step)]);
-    return out;
   }
   /* 대로변 인도 오프셋(m) — primary/secondary/tertiary 또는 lanes>=4.
      lanes 태그가 있으면 min(18, max(5, lanes*1.9+2.0))m, 없으면 도로 등급 기본값(primary 13 · secondary 9.5 · tertiary 6.5) */
@@ -6473,21 +6775,65 @@
     if (tags && String(tags.junction || '') === 'roundabout') return 1;
     return 0;
   }
-  /* Overpass 응답(way geometry) → 영역 안 도로 샘플점 [lat,lng,도로가중치]
-     · 대로변(primary·secondary·tertiary, lanes>=4)은 중심선의 수직 법선(왼쪽·오른쪽) 방향으로 인도 2줄 오프셋
-     · oneway(중앙분리대 기준 이중화 도로)는 바깥 인도 쪽 1줄(3.5m)만 사용해 4줄 겹침을 피함
-     · 골목(residential·living_street·pedestrian·service·unclassified)은 중앙 1줄 유지 */
-  function heatSampleRoads(els, q) {
+  /* 도로 way(geometry) → 인도 오프셋 폴리라인 정점들 (정점별 인접 구간 법선 평균)
+     · 대로(primary·secondary·tertiary, lanes>=4)는 중심선 좌·우 인도 2줄, oneway는 바깥쪽 1줄(3.5m) */
+  function heatOffsetWay(g, off, cosL) {
+    var out = [], n = g.length;
+    for (var i = 0; i < n; i++) {
+      var p = g[i];
+      if (!off) { out.push([p.lat, p.lon]); continue; }
+      var nx = 0, ny = 0, cnt = 0;
+      if (i > 0) {
+        var a = g[i - 1];
+        var ex1 = (p.lon - a.lon) * 111320 * cosL, ny1 = (p.lat - a.lat) * 111320;
+        var l1 = Math.sqrt(ex1 * ex1 + ny1 * ny1) || 1;
+        nx += -ny1 / l1; ny += ex1 / l1; cnt++;
+      }
+      if (i < n - 1) {
+        var b = g[i + 1];
+        var ex2 = (b.lon - p.lon) * 111320 * cosL, ny2 = (b.lat - p.lat) * 111320;
+        var l2 = Math.sqrt(ex2 * ex2 + ny2 * ny2) || 1;
+        nx += -ny2 / l2; ny += ex2 / l2; cnt++;
+      }
+      if (!cnt) { out.push([p.lat, p.lon]); continue; }
+      var m = Math.sqrt(nx * nx + ny * ny) || 1;
+      out.push([p.lat + (ny / m) * off / 111320, p.lon + (nx / m) * off / (111320 * cosL)]);
+    }
+    return out;
+  }
+  /* Overpass 응답(way geometry) → 영역 안 도로·인도 폴리라인 [{ p: [[lat,lng],...], w }]
+     · 대로(primary·secondary·tertiary, lanes>=4)는 좌·우 인도 2줄, oneway 이중화 도로는 바깥쪽 1줄(3.5m)
+     · 골목(residential·living_street·pedestrian·service·unclassified)은 중앙 1줄
+     · 폴리라인은 도로 way 순서를 그대로 따라가며(꺾임 유지) 최대 step 간격으로 세분화 */
+  function heatRoadLines(els, q) {
     var cen = areaCenterPoint(), R = q.radius;
-    var step = Math.max(5, Math.min(11, R / 34));
-    var out = [], seen = {};
-    function add(lat, lng, w) {
-      if (!isFinite(lat) || !isFinite(lng)) return;
-      if (!heatInside(lat, lng, q, cen)) return;
-      var k = Math.round(lat * 40000) + ',' + Math.round(lng * 40000);
-      if (seen[k]) return;
-      seen[k] = 1;
-      out.push([+lat.toFixed(6), +lng.toFixed(6), w]);
+    var step = Math.max(14, Math.min(44, R / 13));
+    var cosC = Math.cos(cen.lat * Math.PI / 180) || 1;
+    var out = [], total = 0;
+    function pushRun(run, w) {
+      if (run.length < 2) return;
+      var dens = [];
+      for (var j = 0; j < run.length - 1; j++) {
+        var a = run[j], b = run[j + 1];
+        dens.push(a);
+        var d = haversine(a[0], a[1], b[0], b[1]);
+        var n = Math.floor(d / step);
+        for (var s = 1; s < n; s++) {
+          var t = s / n;
+          dens.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+      }
+      dens.push(run[run.length - 1]);
+      var rp = [], last = null;
+      for (var k = 0; k < dens.length; k++) {
+        var pp = [Math.round(dens[k][0] * 1e6) / 1e6, Math.round(dens[k][1] * 1e6) / 1e6];
+        if (last && Math.abs(last[0] - pp[0]) < 1e-7 && Math.abs(last[1] - pp[1]) < 1e-7) continue;
+        rp.push(pp); last = pp;
+      }
+      if (rp.length < 2) return;
+      total += rp.length;
+      if (total > HEAT_LINE_VERTEX_CAP) return;
+      out.push({ p: rp, w: w });
     }
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
@@ -6498,33 +6844,18 @@
       var off = heatRoadOffset(tags);
       var ow = heatRoadOneway(tags);
       var g = el.geometry;
-      var lastNxE = 0, lastNxN = 0, lastCos = 1;
-      var emit = function (lat, lng, nxE, nxN, cosL) {
-        if (!off) { add(lat, lng, w); return; }
-        if (ow) {
-          var sgn = -ow;   // oneway=yes → 진행방향 오른쪽(바깥) 인도, oneway=-1 → 왼쪽(바깥)
-          add(lat + nxN * HEAT_ONEWAY_OFF * sgn / 111320, lng + nxE * HEAT_ONEWAY_OFF * sgn / (111320 * cosL), w);
-        } else {
-          add(lat + nxN * off / 111320, lng + nxE * off / (111320 * cosL), w);
-          add(lat - nxN * off / 111320, lng - nxE * off / (111320 * cosL), w);
+      var variants = [];
+      if (!off) variants.push(g.map(function (p) { return [p.lat, p.lon]; }));
+      else if (ow) variants.push(heatOffsetWay(g, -ow * HEAT_ONEWAY_OFF, cosC));
+      else { variants.push(heatOffsetWay(g, off, cosC)); variants.push(heatOffsetWay(g, -off, cosC)); }
+      for (var v = 0; v < variants.length; v++) {
+        var pts = variants[v], run = [];
+        for (var j = 0; j < pts.length; j++) {
+          if (heatInside(pts[j][0], pts[j][1], q, cen)) run.push(pts[j]);
+          else { pushRun(run, w); run = []; }
         }
-      };
-      for (var j = 0; j < g.length - 1; j++) {
-        var a = g[j], b = g[j + 1];
-        var cosL = Math.cos((a.lat + b.lat) / 2 * Math.PI / 180) || 1;
-        var ex = (b.lon - a.lon) * 111320 * cosL, ny = (b.lat - a.lat) * 111320;
-        var len = Math.sqrt(ex * ex + ny * ny) || 1;
-        var nxE = -ny / len, nxN = ex / len;   // 왼쪽 수직 법선 (동, 북)
-        lastNxE = nxE; lastNxN = nxN; lastCos = cosL;
-        var seg = haversine(a.lat, a.lon, b.lat, b.lon);
-        var n = Math.max(1, Math.round(seg / step));
-        for (var s = 0; s < n; s++) {
-          var t = s / n;
-          emit(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t, nxE, nxN, cosL);
-        }
+        pushRun(run, w);
       }
-      var last = g[g.length - 1];
-      emit(last.lat, last.lon, lastNxE, lastNxN, lastCos);
     }
     return out;
   }
@@ -6554,13 +6885,12 @@
         return r.json();
       }).then(function (d) {
         clearTimeout(tmo);
-        var pts = heatSampleRoads((d && d.elements) || [], q);
-        if (!pts.length) throw new Error('no_roads');
-        pts = heatSubsample(pts, 3000);
+        var lines = heatRoadLines((d && d.elements) || [], q);
+        if (!lines.length) throw new Error('no_roads');
         done();
         heatRoadFailAt[key] = 0;
-        heatRoadStore(key, pts);
-        heatRoadLast = { key: key, at: Date.now(), host: url.split('/')[2], count: pts.length };
+        heatRoadStore(key, lines);
+        heatRoadLast = { key: key, at: Date.now(), host: url.split('/')[2], count: lines.length };
         var cur = areaCircleQuery();
         if (layers.heat && cur && heatRoadKey(cur) === key) scheduleHeatRender();
       }).catch(function () { clearTimeout(tmo); attempt(); });
@@ -6568,8 +6898,8 @@
     attempt();
   }
   /* Overpass 실패/대기 중 폴백: 실제 도로변에 있는 상가·정류장·지하철역·숙박·건물 좌표를
-     가까운 이웃과 이어 만든 보조 샘플점 (허공·아파트 단지 중앙 난사 방지) */
-  function heatFallbackCandidates(q) {
+     가까운 이웃과 곧은 선으로 이어 만든 보조 폴리라인 (허공·아파트 단지 중앙 난사 방지) */
+  function heatFallbackLines(q) {
     var cen = areaCenterPoint(), R = q.radius;
     var anchors = [], seen = {};
     function addA(lat, lng, w) {
@@ -6607,18 +6937,23 @@
         addA(b2.lat, b2.lng, 0.8);
       }
     }
-    var step = Math.max(8, Math.min(16, R / 28));
-    var out = [], seen2 = {};
-    function addP(lat, lng, w) {
-      if (!heatInside(lat, lng, q, cen)) return;
-      var k = Math.round(lat * 25000) + ',' + Math.round(lng * 25000);
-      if (seen2[k]) return;
-      seen2[k] = 1;
-      out.push([+lat.toFixed(6), +lng.toFixed(6), w]);
+    var step = Math.max(12, Math.min(30, R / 18));
+    var out = [], used = {};
+    function pushSeg(pa, pb, w) {
+      var d = haversine(pa.lat, pa.lng, pb.lat, pb.lng);
+      if (d < 4) return;
+      var n = Math.max(1, Math.ceil(d / step));
+      var run = [];
+      for (var s = 0; s <= n; s++) {
+        var t = s / n;
+        var la = pa.lat + (pb.lat - pa.lat) * t, ln = pa.lng + (pb.lng - pa.lng) * t;
+        if (heatInside(la, ln, q, cen)) run.push([+la.toFixed(6), +ln.toFixed(6)]);
+        else { if (run.length >= 2) out.push({ p: run, w: w }); run = []; }
+      }
+      if (run.length >= 2) out.push({ p: run, w: w });
     }
     for (var ai = 0; ai < anchors.length; ai++) {
       var a = anchors[ai];
-      addP(a.lat, a.lng, a.w);
       var best = -1, bestD = 110;
       for (var bi = 0; bi < anchors.length; bi++) {
         if (bi === ai) continue;
@@ -6626,11 +6961,11 @@
         if (dd < bestD) { bestD = dd; best = bi; }
       }
       if (best >= 0) {
-        var bx = anchors[best], n = Math.floor(bestD / step);
-        for (var s = 1; s < n; s++) {
-          var t = s / n;
-          addP(a.lat + (bx.lat - a.lat) * t, a.lng + (bx.lng - a.lng) * t, (a.w + bx.w) / 2);
-        }
+        var ek = ai < best ? ai + '-' + best : best + '-' + ai;
+        if (used[ek]) continue;
+        used[ek] = 1;
+        var bx = anchors[best];
+        pushSeg(a, bx, (a.w + bx.w) / 2);
       }
     }
     return out;
@@ -6647,62 +6982,20 @@
     }
     return { total: total, cont: cont };
   }
-  /* 줌별 목표 픽셀 반지름 → 미터 반지름(반경 대비 상·하한 클램프) */
-  function heatZoomPx(z) {
+  /* 히트맵 직선 스타일 — 줌에 따라 3~5px, 둥근 끝, 색 구간 7단계 */
+  var HEAT_LINE_BUCKETS = 7;
+  function heatLineWeight(z) {
     z = Math.max(11, Math.min(19, Number(z) || 16));
-    if (z <= 13) return 2.6;
-    if (z <= 14) return 3.1;
-    if (z <= 15) return 3.6;
-    if (z <= 16) return 4.2;
-    if (z <= 17) return 5.5;
-    if (z <= 18) return 6.2;
-    return 6.8;
+    if (z <= 14) return 3;
+    if (z <= 15) return 3.4;
+    if (z <= 16) return 3.8;
+    if (z <= 17) return 4.2;
+    if (z <= 18) return 4.6;
+    return 5;
   }
-  function heatCircleRadiusM(R, lat, zoom) {
-    var z = Math.max(11, Math.min(19, Number(zoom) || 16));
-    var mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
-    var r = mpp * heatZoomPx(z);
-    var lo = Math.max(2.0, R * 0.010), hi = Math.max(lo, R * 0.085);
-    return Math.max(lo, Math.min(hi, r));
-  }
-  function heatGreedySpacing(items, minDist, cen) {
-    var cosC = Math.cos(cen.lat * Math.PI / 180);
-    var cell = minDist, grid = {}, out = [];
-    var mPerLat = 111320, mPerLng = 111320 * cosC;
-    var md2 = minDist * minDist;
-    for (var i = 0; i < items.length; i++) {
-      var p = items[i];
-      var x = (p.lat - cen.lat) * mPerLat, y = (p.lng - cen.lng) * mPerLng;
-      var cx = Math.floor(x / cell), cy = Math.floor(y / cell);
-      var ok = true;
-      for (var gx = cx - 1; gx <= cx + 1 && ok; gx++) {
-        for (var gy = cy - 1; gy <= cy + 1 && ok; gy++) {
-          var bucket = grid[gx + ',' + gy];
-          if (!bucket) continue;
-          for (var b = 0; b < bucket.length; b++) {
-            var dx = bucket[b][0] - x, dy = bucket[b][1] - y;
-            if (dx * dx + dy * dy < md2) { ok = false; break; }
-          }
-        }
-      }
-      if (!ok) continue;
-      var ck = cx + ',' + cy;
-      (grid[ck] = grid[ck] || []).push([x, y]);
-      out.push(p);
-    }
-    return out;
-  }
-  /* 점수가 높은 순으로 최소 이격 거리를 지키며 채택. 상한을 넘으면 이격을 키워 다시 채택 */
-  function heatDecluster(items, minDist, cen, cap) {
-    items.sort(function (a, b) { return b.score - a.score; });
-    var d = minDist, out = [];
-    for (var round = 0; round < 5; round++) {
-      out = heatGreedySpacing(items, d, cen);
-      if (out.length <= cap) break;
-      d *= Math.sqrt(out.length / cap) * 1.05;
-    }
-    if (out.length > cap) out = out.slice(0, cap);
-    return { pts: out, minDist: d };
+  function heatLineOpacity(t) {
+    t = Math.max(0, Math.min(1, Number(t) || 0));
+    return Math.round((0.45 + 0.27 * t) * 100) / 100;
   }
   function computeHeat() {
     var q = areaCircleQuery(); if (!q) return null;
@@ -6713,35 +7006,71 @@
     var sum = { household: 0, company: 0, school: 0, univ: 0, transit: 0, lodging: 0, store: 0 };
     keys.forEach(function (k) { for (var i = 0; i < src[k].length; i++) sum[k] += src[k][i].v; });
     var zoom = (ENGINE && ENGINE.getZoom) ? ENGINE.getZoom() : 16;
-    var radiusM = heatCircleRadiusM(R, cen.lat, zoom);
-    var gapM = Math.max(1.2, radiusM * 0.24);
-    var minDist0 = radiusM * 2 + gapM;
     var rkey = heatRoadKey(q);
     var rd = heatRoadGet(rkey);
-    var basis = 'fallback', raw = null, roadAt = 0;
-    if (rd && rd.pts && rd.pts.length) { basis = 'road'; raw = rd.pts; roadAt = rd.at || 0; }
-    else { raw = heatFallbackCandidates(q); ensureHeatRoads(q); }
-    if (!raw || !raw.length) return null;
-    var items = [];
-    for (var i = 0; i < raw.length; i++) {
-      var p = raw[i];
-      var sc = heatScorePoint(p[0], p[1], src, R);
-      items.push({ lat: p[0], lng: p[1], w: p[2] || 1, total: sc.total, cont: sc.cont, score: sc.total * (p[2] || 1) });
+    var basis = 'fallback', rawLines = null, roadAt = 0;
+    if (rd && rd.lines && rd.lines.length) { basis = 'road'; rawLines = rd.lines; roadAt = rd.at || 0; }
+    else { rawLines = heatFallbackLines(q); ensureHeatRoads(q); }
+    if (!rawLines || !rawLines.length) return null;
+    /* 정점별 수요 점수 → 최댓값 대비 t(0~1) */
+    var vLines = [], maxS = 0;
+    for (var li = 0; li < rawLines.length; li++) {
+      var rl = rawLines[li], pts = rl.p || [], lw = rl.w || 1;
+      if (pts.length < 2) continue;
+      var arr = [];
+      for (var vi = 0; vi < pts.length; vi++) {
+        var sc = heatScorePoint(pts[vi][0], pts[vi][1], src, R);
+        var score = sc.total * lw;
+        if (score > maxS) maxS = score;
+        arr.push({ lat: pts[vi][0], lng: pts[vi][1], total: sc.total, cont: sc.cont, score: score });
+      }
+      vLines.push(arr);
     }
-    var maxS = 0;
-    for (var j = 0; j < items.length; j++) if (items[j].score > maxS) maxS = items[j].score;
     if (maxS <= 0) maxS = 1;
-    for (var k2 = 0; k2 < items.length; k2++) {
-      var it = items[k2];
-      var t = Math.pow(Math.max(0, it.score / maxS), 0.72);
-      it.t = t;
-      it.color = heatColor(t);
-      it.opacity = 0.16 + 0.46 * t;
+    function tOf(s) { return Math.pow(Math.max(0, Math.min(1, s / maxS)), 0.72); }
+    var NB = HEAT_LINE_BUCKETS;
+    var outLines = [], segCount = 0, vertexCnt = 0;
+    for (var l2 = 0; l2 < vLines.length; l2++) {
+      var va = vLines[l2], n = va.length;
+      /* 인접 3정점 이동평균(인접 2구간)으로 구간 점수를 매끄럽게 */
+      var ts = [];
+      for (var v2 = 0; v2 < n; v2++) {
+        var ssum = 0, cnt = 0;
+        for (var k2 = -1; k2 <= 1; k2++) { var ix = v2 + k2; if (ix >= 0 && ix < n) { ssum += va[ix].score; cnt++; } }
+        ts.push(tOf(ssum / cnt));
+      }
+      var run = null;
+      for (var s2 = 0; s2 < n - 1; s2++) {
+        var t = (ts[s2] + ts[s2 + 1]) / 2;
+        var bkt = Math.min(NB - 1, Math.round(t * (NB - 1)));
+        if (!run || run.bucket !== bkt) {
+          if (run) outLines.push(run);
+          run = { bucket: bkt, pts: [[va[s2].lat, va[s2].lng]], cont: {}, total: 0, cnt: 0, score: 0 };
+        }
+        run.pts.push([va[s2 + 1].lat, va[s2 + 1].lng]);
+        var cc = va[s2].cont || {};
+        for (var ck in cc) if (cc.hasOwnProperty(ck)) run.cont[ck] = (run.cont[ck] || 0) + cc[ck];
+        run.total += va[s2].total || 0; run.score += va[s2].score || 0; run.cnt++;
+        segCount++;
+      }
+      if (run) outLines.push(run);
     }
-    var dec = heatDecluster(items, minDist0, cen, HEAT_POINT_CAP);
-    var cells = dec.pts.map(function (p) {
-      return { lat: p.lat, lng: p.lng, radius: radiusM, color: p.color, opacity: p.opacity, cont: p.cont, total: p.total, score: p.score };
-    });
+    if (!outLines.length) return null;
+    var b1 = NB - 1;
+    for (var oi = 0; oi < outLines.length; oi++) {
+      var ol = outLines[oi];
+      var ot = ol.bucket / b1;
+      ol.color = heatColor(ot);
+      ol.opacity = heatLineOpacity(ot);
+      ol.t = ot;
+      vertexCnt += ol.pts.length;
+      /* 클릭 시 기여 비율 토스트용 — 선 평균 기여 */
+      var cAvg = {}, cn = ol.cnt || 1, keysC = Object.keys(ol.cont);
+      for (var ci = 0; ci < keysC.length; ci++) cAvg[keysC[ci]] = ol.cont[keysC[ci]] / cn;
+      ol.cont = cAvg;
+      ol.total = ol.total / cn;
+      ol.score = ol.score / cn;
+    }
     var dates = {
       hh: '건축물대장 실시간',
       co: (layerState.data.companies && layerState.data.companies.ok) ? yyyymmText(layerState.data.companies.month) : '미수집',
@@ -6749,7 +7078,7 @@
       sch: (layerState.data.edu && layerState.data.edu.ok && layerState.data.edu.schools && layerState.data.edu.schools.referenceDate) || '미수집',
       univ: (layerState.data.edu && layerState.data.edu.ok && layerState.data.edu.univ && layerState.data.edu.univ.referenceDate) || '미수집'
     };
-    return { q: q, cells: cells, sum: sum, maxV: maxS, radiusM: radiusM, minDist: dec.minDist, basis: basis, roadAt: roadAt, zoom: zoom, count: cells.length, candCount: items.length, dates: dates };
+    return { q: q, lines: outLines, sum: sum, maxV: maxS, basis: basis, roadAt: roadAt, zoom: zoom, count: outLines.length, segCount: segCount, vertexCount: vertexCnt, dates: dates };
   }
   function heatLegendPopClose() {
     var p = $('heatLegendPop'); if (p) p.classList.add('hidden');
@@ -6786,15 +7115,16 @@
     heatInfo = null;
     if (!layers.heat || !ENGINE || !state.active) { hideHeatLegend(); return; }
     var h = computeHeat();
-    if (!h || !h.cells.length) { hideHeatLegend(); return; }
+    if (!h || !h.lines || !h.lines.length) { hideHeatLegend(); return; }
     heatInfo = h;
-    var cells = h.cells.map(function (c) {
-      return { lat: c.lat, lng: c.lng, radius: c.radius, color: c.color, opacity: c.opacity, onClick: function () { toastHeatCell(c); } };
+    var weight = heatLineWeight((ENGINE.getZoom ? ENGINE.getZoom() : 16));
+    var lines = h.lines.map(function (l) {
+      return { pts: l.pts, color: l.color, opacity: l.opacity, weight: weight, onClick: function () { toastHeatCell(l); } };
     });
-    var handle = ENGINE.addHeatCells ? ENGINE.addHeatCells(cells) : null;
+    var handle = ENGINE.addHeatLines ? ENGINE.addHeatLines(lines) : null;
     if (handle) layerMarkers.heat = [handle];
     var subTxt = h.basis === 'road'
-      ? '도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 원 ' + h.count + '개 겹침 없음'
+      ? '도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 직선 ' + fmt(h.count) + '줄'
       : '도로망 수신 전 — 상가·정류장·건물 기준 임시 배치';
     var sub = $('heatLegendSub');
     if (sub) sub.textContent = subTxt;
@@ -6929,7 +7259,7 @@
     if (parts.length) html += '<div class="tp-list">' + parts.map(function (p) {
       return '<div class="tp-li"><span class="nm">' + p[0] + '</span><span class="vl">' + fmt(Math.round(p[1])) + '명 · ' + Math.round(p[1] / (total || 1) * 100) + '%</span></div>';
     }).join('') + '</div>';
-    html += '<div class="tp-note" style="padding:4px 2px 0;">배치: ' + (h.basis === 'road' ? '도로·골목(OSM) 축' : '임시(상가·정류장·건물 연결) — 도로망 수신 전') + ' · 원 ' + fmt(h.count) + '개 · 반지름 ' + Math.round(h.radiusM) + 'm · 이격 ' + Math.round(h.minDist) + 'm' + (h.basis === 'road' ? ' · 도로망 © OpenStreetMap contributors' : '') + '</div>';
+    html += '<div class="tp-note" style="padding:4px 2px 0;">배치: ' + (h.basis === 'road' ? '도로·골목(OSM) 축(대로변 인도 2줄·골목 1줄) · 직선 ' + fmt(h.count) + '줄 · 구간 ' + fmt(h.segCount) + '개' : '임시(상가·정류장·건물 연결) — 도로망 수신 전') + (h.basis === 'road' ? ' · 도로망 © OpenStreetMap contributors' : '') + '</div>';
     html += '<div class="tp-note" style="padding:5px 2px 0;"><b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.</b><br>세대(건축물대장) — ' + esc(h.dates.hh) + ' · 직원 — ' + esc(h.dates.co) + ' · 교통 ' + esc(h.dates.tr) + ' · 학교 ' + esc(h.dates.sch) + '</div></div>';
     return html;
   }
@@ -7098,7 +7428,13 @@
       html += '<div class="tp-note" style="padding:4px 2px 0;">' + (filterOn ? '선택한 조건의 경쟁점이 없습니다.' : '반경 내 편의점·슈퍼·마트가 없습니다.') + '</div>';
     }
     var std = d.stdrYm ? (' · 기준 ' + esc(d.stdrYm.slice(0, 4) + '.' + d.stdrYm.slice(4, 6))) : '';
-    html += '<div class="tp-note" style="padding:5px 2px 0;">데이터: 소상공인시장진흥공단 상가(상권)정보' + std + ' · 직선거리' + (d.truncated ? ' · 일부만 집계' : '') + '</div></div>';
+    var nvm = d.naverMerged || null, nvTxt = '';
+    if (nvm) {
+      if (nvm.pending > 0) nvTxt = ' · 네이버 상가 좌표 보강 중…';
+      else if (nvm.count > 0) nvTxt = ' · 위치·상호 ' + fmt(nvm.count) + '곳 네이버 지도 기준';
+      else if (nvm.failed > 0) nvTxt = ' · 네이버 좌표 미수신(공공데이터 기준)';
+    }
+    html += '<div class="tp-note" style="padding:5px 2px 0;">데이터: 소상공인시장진흥공단 상가(상권)정보' + std + nvTxt + ' · 직선거리' + (d.truncated ? ' · 일부만 집계' : '') + '</div></div>';
     return html;
   }
 
@@ -7707,9 +8043,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v10';
+  var APP_VERSION = '2026.12.26-v11';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '경쟁점을 네이버 지도 실제 상가 좌표·상호로 보강했습니다. 조회된 법정동마다 /api/naver-comps를 1회(24시간 캐시) 불러 소상공인 경쟁점과 병합해, 같은 점포는 실제 상가동 좌표·깔끔한 네이버 상호로 교체하고 누락된 편의점·SSM·마트는 추가합니다(비소매 오탐·제외 목록은 최우선 제외, 상세 카드에 출처 표기). 히트맵은 원 수백 개 대신 대로변 좌·우 인도 2줄 + 골목 1줄의 반투명 직선(폴리라인)으로 이어 신호등/혼잡도처럼 한눈에 보이도록 단순화했습니다.',
     '유동 히트맵 정밀화 — 원을 약 50% 더 작게(줌 17 5.5px·18 6.2px·16 4.2px) 줄이고 골목 안쪽까지 촘촘히(최대 480개) 배치했습니다. 대로변(primary·secondary·tertiary·lanes≥4)은 도로 중심선에서 양쪽 인도 2줄로 오프셋하고 oneway 이중화 도로는 바깥쪽 1줄만 씁니다. 범례는 모바일 한 줄 알약+ⓘ, 데스크톱 우측 상단 2줄 이하로 슬림하게 정리했습니다. 지도 「N 업소」 알약을 누르면 입점 업소 목록 상세 카드가 열리고, 경쟁점 카드의 「폐업 · 오류 제외」로 뺀 경쟁점은 지도·최인접·AI분석에서 빠지며 환경설정 > 데이터·캐시에서 복원할 수 있습니다.',
     '3차 통합: 지하철역 · 학교·대학 · 기업·직원수 실데이터 레이어와 유동인구 히트맵(무료 공공데이터 기반 자체 추정 · 통신사 실측 아님)을 추가했습니다.',
     '상권 인프라 3그룹 실데이터 연결 — 지하철역(N역 · 일 M명) · 학교·대학(초·중·고 N곳 · 대학 정원) · 기업·직원수(N곳 · M명), 기업·학교·지하철 지도 마커와 상세 카드.',
