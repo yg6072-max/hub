@@ -1843,7 +1843,7 @@
   <button type="button" class="vsegbtn" data-vs="hh" aria-pressed="false">세대</button>
   <button type="button" class="vsegbtn" data-vs="shop" aria-pressed="false">업소</button>
 </div>
-<div id="heatLegend" class="heatlegend" role="status"><span class="hl-bar"></span><span class="hl-txt"><b><span class="hl-title-full">유동 수요 추정치 (자체 모델)</span><span class="hl-title-short">유동 추정치</span></b><small class="hl-note">※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다</small><small id="heatLegendSub" class="hl-note">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 직선</small></span><button type="button" id="heatLegendInfo" class="hl-info" aria-label="유동 수요 추정치 안내" aria-expanded="false">i</button><div id="heatLegendPop" class="hl-pop hidden"><b>유동 수요 추정치 (자체 모델)</b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.<br><span id="heatLegendPopSub">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준</span></div></div>
+<div id="heatLegend" class="heatlegend" role="status"><span class="hl-bar"></span><span class="hl-txt"><b><span id="heatLegendTitleFull" class="hl-title-full">유동 수요 추정치 (자체 모델)</span><span id="heatLegendTitleShort" class="hl-title-short">유동 추정치</span></b><small class="hl-note">※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다</small><small id="heatLegendSub" class="hl-note">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 직선</small></span><button type="button" id="heatLegendInfo" class="hl-info" aria-label="유동 수요 추정치 안내" aria-expanded="false">i</button><div id="heatLegendPop" class="hl-pop hidden"><b id="heatLegendPopTitle">유동 수요 추정치 (자체 모델)</b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.<br><span id="heatLegendPopSub">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준</span></div></div>
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
@@ -7122,6 +7122,7 @@
     if (state.active) onAreaChanged();
     if (state.zoneMode === 'walk') ensureWalkZone();
     else if (state.zoneMode === 'drive') ensureDriveZone();
+    if (layers.heat) scheduleHeatRender();   /* v20.6 — 모드 전환 즉시 히트맵·범례 갱신 */
   }
   function applyZoneMinInput(zm) {
     var inp = zm === 'walk' ? walkPopInput : drivePopInput;
@@ -11491,16 +11492,73 @@
     return 'rgb(190,18,60)';
   }
   /* 도로·골목 샘플 캐시 (OSM Overpass · 무료 공개 미러) */
-  var HEAT_ROAD_LS = 'spoton_heat_roads_v4';   // v15 — 반경 원 경계까지 교차 클리핑한 선으로 재계산
+  var HEAT_ROAD_LS = 'spoton_heat_roads_v5';   // v20.6 — 반경(m)·도보(분)·차량(분) 모드별 캐시 분리
   var HEAT_ROAD_TTL = 7 * 24 * 3600 * 1000;
   var HEAT_ROAD_TIMEOUT = 4000;
   var HEAT_ROAD_URLS = [
+    'https://overpass.openstreetmap.fr/api/interpreter',   // v20.5 실측 기준 가장 빠름 · 실패 시 아래 미러로 순차 폴백
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.openstreetmap.fr/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter'
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
   ];
+  /* v20.6 — 유동 히트맵 모드 판별: 반경(m) = 'radius'(종합) · 도보(분) = 'walk' · 차량(분) = 'drive' */
+  function heatZoneKind() {
+    if (state.mode === 'radius') {
+      if (state.zoneMode === 'walk') return 'walk';
+      if (state.zoneMode === 'drive') return 'drive';
+    }
+    return 'radius';
+  }
+  var HEAT_MODE_TEXT = {
+    radius: { full: '유동 수요 추정치 (자체 모델)', short: '유동 추정치', sub: '도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준' },
+    walk: { full: '도보 유동 추정치 (자체 모델)', short: '도보 유동 추정치', sub: '보행로·골목·횡단보도·인도 2줄 기준 · OSM © OpenStreetMap' },
+    drive: { full: '차량 유동 추정치 (자체 모델)', short: '차량 유동 추정치', sub: '주행 도로·간선·이면도로 축 기준 (보행자 전용·계단 제외) · OSM © OpenStreetMap' }
+  };
   var HEAT_ROAD_W = { pedestrian: 1.22, living_street: 1.14, residential: 1.06, tertiary: 1.0, secondary: 0.95, primary: 0.9, service: 0.84, unclassified: 0.9 };
+  /* v20.6 도보(분) — 보행로·골목·횡단보도 중심 가중치(대로변 인도 2줄 가중 UP · 차도 중앙 직선 제외) */
+  var HEAT_WALK_W = { sidewalk: 1.36, footway: 1.36, pedestrian: 1.32, crossing: 1.30, living_street: 1.20, residential: 1.08, path: 1.02, steps: 0.86, service: 0.84, unclassified: 0.90, cycleway: 0.68 };
+  var HEAT_WALK_SIDEWALK_W = 1.16;
+  var HEAT_WALK_BLOCK_ACC = { no: 1, private: 1, agricultural: 1, forestry: 1, military: 1 };
+  /* v20.6 차량(분) — 주행 도로 등급별 통행량 가중치 + oneway(한 방향)·lanes 보정 · 비차량 도로·진입불가 제외 */
+  var HEAT_DRIVE_W = { trunk: 1.32, trunk_link: 1.05, primary: 1.25, primary_link: 1.0, secondary: 1.15, secondary_link: 0.92, tertiary: 1.05, tertiary_link: 0.84, unclassified: 0.90, residential: 0.78, living_street: 0.60, service: 0.50 };
+  var HEAT_DRIVE_BLOCK_ACC = { no: 1, private: 1, customers: 1, agricultural: 1, forestry: 1, delivery: 1, military: 1, permit: 1 };
+  var HEAT_DRIVE_ONEWAY_MULT = 0.86;
+  function heatWalkWayWeight(tags) {
+    var hw = String((tags && tags.highway) || '').toLowerCase();
+    if (HEAT_WALK_BLOCK_ACC[String((tags && tags.access) || '').toLowerCase()]) return 0;
+    var foot = String((tags && tags.foot) || '').toLowerCase();
+    if (foot === 'no' || foot === 'private') return 0;
+    if (hw === 'primary' || hw === 'secondary' || hw === 'tertiary') return HEAT_WALK_SIDEWALK_W;   /* 차도 중앙 직선 제외 — heatRoadOffset 인도 2줄만 사용 */
+    if (hw === 'trunk' || hw === 'trunk_link' || hw === 'motorway' || hw === 'motorway_link' || hw === 'primary_link' || hw === 'secondary_link' || hw === 'tertiary_link') return 0;   /* 고속·간선·연결로는 보행 통행 불가 */
+    var fw = String((tags && tags.footway) || '').toLowerCase();
+    var cr = String((tags && tags.crossing) || '').toLowerCase();
+    if (hw === 'crossing' || fw === 'crossing' || (cr && cr !== 'no')) return HEAT_WALK_W.crossing;
+    return HEAT_WALK_W[hw] || 0;
+  }
+  function heatDriveWayWeight(tags) {
+    var hw = String((tags && tags.highway) || '').toLowerCase();
+    var w = HEAT_DRIVE_W[hw];
+    if (!w) return 0;   /* footway·pedestrian·steps·cycleway·path 등 보행자 전용·계단·비포장 도로 제외 */
+    if (HEAT_DRIVE_BLOCK_ACC[String((tags && tags.access) || '').toLowerCase()]) return 0;
+    if (HEAT_DRIVE_BLOCK_ACC[String((tags && tags.motor_vehicle) || '').toLowerCase()]) return 0;
+    if (HEAT_DRIVE_BLOCK_ACC[String((tags && tags.motorcar) || '').toLowerCase()]) return 0;
+    if (heatRoadOneway(tags)) w *= HEAT_DRIVE_ONEWAY_MULT;
+    var lanes = heatRoadLanes(tags);
+    if (lanes >= 6) w *= 1.15; else if (lanes >= 4) w *= 1.08;
+    return w;
+  }
+  function heatOverpassQuery(kind, around, lat, lng) {
+    var c = lat.toFixed(6) + ',' + lng.toFixed(6);
+    if (kind === 'walk') {
+      /* v20.6 도보 — 보행로·인도·횡단보도·골목 중심(대로는 인도 2줄 오프셋에만 사용) */
+      return '[out:json][timeout:6];(way["highway"~"^(footway|pedestrian|sidewalk|path|steps|cycleway|living_street|residential|service|unclassified|tertiary|secondary|primary|crossing)$"](around:' + around + ',' + c + ');way["footway"="crossing"](around:' + around + ',' + c + '););out geom;';
+    }
+    if (kind === 'drive') {
+      /* v20.6 차량 — 주행 가능한 간선·보조간선·이면도로만(보행자 전용·계단·자전거길·비포장은 질의에서 제외) */
+      return '[out:json][timeout:6];way["highway"~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|trunk_link|primary_link|secondary_link|tertiary_link)$"](around:' + around + ',' + c + ');out geom;';
+    }
+    return '[out:json][timeout:6];way["highway"~"^(primary|secondary|tertiary|residential|living_street|pedestrian|service|unclassified)$"](around:' + around + ',' + c + ');out geom;';
+  }
   var HEAT_SRC_KEYS = ['household', 'company', 'school', 'univ', 'transit', 'lodging', 'store'];
   var HEAT_LINE_VERTEX_CAP = 8000;
   var heatRoadMem = {}, heatRoadPending = {}, heatRoadFailAt = {};
@@ -11556,9 +11614,12 @@
     }
     return src;
   }
-  function heatRoadKey(q) { return q.lat.toFixed(4) + ',' + q.lng.toFixed(4) + ':' + q.radius; }
+  function heatRoadKey(q) { return q.lat.toFixed(4) + ',' + q.lng.toFixed(4) + ':' + q.radius + ':' + heatZoneKind(); }
   function heatRoadLoad() {
-    try { var o = JSON.parse(localStorage.getItem(HEAT_ROAD_LS) || '{}'); if (o && typeof o === 'object') return o; } catch (e) {}
+    try {
+      localStorage.removeItem('spoton_heat_roads_v4');   /* v20.6 — 모드 구분 없는 구버전 캐시 정리 */
+      var o = JSON.parse(localStorage.getItem(HEAT_ROAD_LS) || '{}'); if (o && typeof o === 'object') return o;
+    } catch (e) {}
     return {};
   }
   function heatRoadGet(key) {
@@ -11582,6 +11643,7 @@
   }
   function heatInside(lat, lng, q, cen) {
     if (state.mode === 'polygon' && state.poly && state.poly.length >= 3) return pointInPoly(lat, lng, state.poly);
+    if (state.mode === 'radius' && zonePolyActive()) return pointInPoly(lat, lng, state.zonePoly);
     return haversine(lat, lng, cen.lat, cen.lng) <= q.radius;
   }
   /* v15 — 꼭짓점(점) 단위 제외 대신 선분을 반경 원(또는 다각형) 경계까지 교차 클리핑한다.
@@ -11589,7 +11651,9 @@
      · 반환: 영역 안에 들어오는 [꼭짓점…] 구간 배열 — 원 테두리까지 선이 끊김 없이 꽉 찬다 */
   function heatClipRuns(pts, q, cen) {
     if (!pts || pts.length < 2) return [];
-    var poly = (state.mode === 'polygon' && state.poly && state.poly.length >= 3) ? state.poly : null;
+    /* v20.6 — 도보(분)·차량(분) 자율형 다각형(zonePoly) 안쪽으로도 교차 클리핑 */
+    var poly = (state.mode === 'polygon' && state.poly && state.poly.length >= 3) ? state.poly
+      : ((state.mode === 'radius' && zonePolyActive()) ? state.zonePoly : null);
     function inside(lat, lng) { return poly ? pointInPoly(lat, lng, poly) : haversine(lat, lng, cen.lat, cen.lng) <= q.radius; }
     function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
     function edge(a, b) {   // a: 안, b: 밖 → 경계 교차점 (26회 이분탐색)
@@ -11676,7 +11740,8 @@
      · 대로(primary·secondary·tertiary, lanes>=4)는 좌·우 인도 2줄, oneway 이중화 도로는 바깥쪽 1줄(3.5m)
      · 골목(residential·living_street·pedestrian·service·unclassified)은 중앙 1줄
      · 폴리라인은 도로 way 순서를 그대로 따라가며(꺾임 유지) 최대 step 간격으로 세분화 */
-  function heatRoadLines(els, q) {
+  function heatRoadLines(els, q, kind) {
+    kind = kind || 'radius';
     var cen = areaCenterPoint(), R = q.radius;
     var step = Math.max(14, Math.min(44, R / 13));
     var cosC = Math.cos(cen.lat * Math.PI / 180) || 1;
@@ -11710,14 +11775,18 @@
       var el = els[i];
       if (!el || el.type !== 'way' || !el.geometry || el.geometry.length < 2) continue;
       var tags = el.tags || {};
-      var hw = tags.highway || '';
-      var w = HEAT_ROAD_W[hw] || 0.9;
-      var off = heatRoadOffset(tags);
+      var hw = String(tags.highway || '').toLowerCase();
+      var w;
+      if (kind === 'walk') { w = heatWalkWayWeight(tags); if (!w) continue; }
+      else if (kind === 'drive') { w = heatDriveWayWeight(tags); if (!w) continue; }
+      else w = HEAT_ROAD_W[hw] || 0.9;
+      /* v20.6 — 차량(분)은 도로 중심선 통행 축(인도 오프셋 없음) · 도보(분)는 대로변 인도 2줄 오프셋 */
+      var off = (kind === 'drive') ? 0 : heatRoadOffset(tags);
       var ow = heatRoadOneway(tags);
       var g = el.geometry;
       var variants = [];
       if (!off) variants.push(g.map(function (p) { return [p.lat, p.lon]; }));
-      else if (ow) variants.push(heatOffsetWay(g, -ow * HEAT_ONEWAY_OFF, cosC));
+      else if (ow && kind !== 'walk') variants.push(heatOffsetWay(g, -ow * HEAT_ONEWAY_OFF, cosC));
       else { variants.push(heatOffsetWay(g, off, cosC)); variants.push(heatOffsetWay(g, -off, cosC)); }
       for (var v = 0; v < variants.length; v++) {
         var runs = heatClipRuns(variants[v], q, cen);
@@ -11728,13 +11797,14 @@
   }
   /* 비동기 도로망 조회 — 실패·지연이면 미러를 차례로 시도(각 4초 타임아웃) */
   function ensureHeatRoads(q) {
+    var kind = heatZoneKind();
     var key = heatRoadKey(q);
     if (heatRoadGet(key) || heatRoadPending[key]) return;
     var fa = heatRoadFailAt[key];
     if (fa && (Date.now() - fa) < 60000) return;
     heatRoadPending[key] = true;
     var around = Math.round(Math.min(2000, q.radius + 20));
-    var query = '[out:json][timeout:6];way["highway"~"^(primary|secondary|tertiary|residential|living_street|pedestrian|service|unclassified)$"](around:' + around + ',' + q.lat.toFixed(6) + ',' + q.lng.toFixed(6) + ');out geom;';
+    var query = heatOverpassQuery(kind, around, q.lat, q.lng);
     var idx = 0;
     function done() { delete heatRoadPending[key]; }
     function attempt() {
@@ -11752,12 +11822,12 @@
         return r.json();
       }).then(function (d) {
         clearTimeout(tmo);
-        var lines = heatRoadLines((d && d.elements) || [], q);
+        var lines = heatRoadLines((d && d.elements) || [], q, kind);
         if (!lines.length) throw new Error('no_roads');
         done();
         heatRoadFailAt[key] = 0;
         heatRoadStore(key, lines);
-        heatRoadLast = { key: key, at: Date.now(), host: url.split('/')[2], count: lines.length };
+        heatRoadLast = { key: key, at: Date.now(), host: url.split('/')[2], count: lines.length, kind: kind };
         var cur = areaCircleQuery();
         if (layers.heat && cur && heatRoadKey(cur) === key) scheduleHeatRender();
       }).catch(function () { clearTimeout(tmo); attempt(); });
@@ -11869,6 +11939,7 @@
   }
   function computeHeat() {
     var q = areaCircleQuery(); if (!q) return null;
+    var kind = heatZoneKind();
     var R = q.radius;
     var cen = areaCenterPoint();
     var src = heatSources(q);
@@ -11948,7 +12019,7 @@
       sch: (layerState.data.edu && layerState.data.edu.ok && layerState.data.edu.schools && layerState.data.edu.schools.referenceDate) || '미수집',
       univ: (layerState.data.edu && layerState.data.edu.ok && layerState.data.edu.univ && layerState.data.edu.univ.referenceDate) || '미수집'
     };
-    return { q: q, lines: outLines, sum: sum, maxV: maxS, basis: basis, roadAt: roadAt, zoom: zoom, count: outLines.length, segCount: segCount, vertexCount: vertexCnt, dates: dates };
+    return { q: q, lines: outLines, sum: sum, maxV: maxS, basis: basis, roadAt: roadAt, zoom: zoom, count: outLines.length, segCount: segCount, vertexCount: vertexCnt, dates: dates, kind: kind };
   }
   function heatLegendPopClose() {
     var p = $('heatLegendPop'); if (p) p.classList.add('hidden');
@@ -11973,12 +12044,13 @@
       heatLegendPopClose();
     });
   })();
-  function toastHeatCell(c) {
+  function toastHeatCell(c, kind) {
     var mapKeys = [['household', '거주'], ['company', '직원'], ['school', '학생'], ['univ', '대학'], ['transit', '교통'], ['lodging', '숙박'], ['store', '상가']];
     var arr = mapKeys.map(function (k) { return { label: k[1], v: c.cont[k[0]] || 0 }; }).filter(function (x) { return x.v > 0; }).sort(function (a, b) { return b.v - a.v; });
     var tot = arr.reduce(function (s2, x) { return s2 + x.v; }, 0) || 1;
     var txt = arr.slice(0, 3).map(function (x) { return x.label + ' ' + Math.round(x.v / tot * 100) + '%'; }).join(' · ');
-    toast('유동 수요 추정(자체 모델) · 이 지점 기여: ' + (txt || '데이터 없음') + ' · ※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치', 3600);
+    var prefix = kind === 'walk' ? '도보 유동 추정(자체 모델)' : (kind === 'drive' ? '차량 유동 추정(자체 모델)' : '유동 수요 추정(자체 모델)');
+    toast(prefix + ' · 이 지점 기여: ' + (txt || '데이터 없음') + ' · ※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치', 3600);
   }
   function renderHeat() {
     clearLayerMarkers('heat');
@@ -11987,15 +12059,21 @@
     var h = computeHeat();
     if (!h || !h.lines || !h.lines.length) { hideHeatLegend(); return; }
     heatInfo = h;
+    var kind = h.kind || heatZoneKind();
+    var mt = HEAT_MODE_TEXT[kind] || HEAT_MODE_TEXT.radius;
     var weight = heatLineWeight((ENGINE.getZoom ? ENGINE.getZoom() : 16));
     var lines = h.lines.map(function (l) {
-      return { pts: l.pts, color: l.color, opacity: l.opacity, weight: weight, onClick: function () { toastHeatCell(l); } };
+      return { pts: l.pts, color: l.color, opacity: l.opacity, weight: weight, onClick: function () { toastHeatCell(l, kind); } };
     });
     var handle = ENGINE.addHeatLines ? ENGINE.addHeatLines(lines) : null;
     if (handle) layerMarkers.heat = [handle];
     var subTxt = h.basis === 'road'
-      ? '도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 직선 ' + fmt(h.count) + '줄'
-      : '도로망 수신 전 — 상가·정류장·건물 기준 임시 배치';
+      ? mt.sub + ' · 직선 ' + fmt(h.count) + '줄'
+      : (kind === 'walk' ? '보행로망' : (kind === 'drive' ? '차량 도로망' : '도로망')) + ' 수신 전 — 상가·정류장·건물 기준 임시 배치';
+    var tf = $('heatLegendTitleFull'); if (tf) tf.textContent = mt.full;
+    var ts = $('heatLegendTitleShort'); if (ts) ts.textContent = mt.short;
+    var ib = $('heatLegendInfo'); if (ib) ib.setAttribute('aria-label', mt.full + ' 안내');
+    var tp = $('heatLegendPopTitle'); if (tp) tp.textContent = mt.full;
     var sub = $('heatLegendSub');
     if (sub) sub.textContent = subTxt;
     var sub2 = $('heatLegendPopSub');
@@ -12147,7 +12225,8 @@
   function shortLayerBldName(b) { var n = String((b && b.name) || ''); return n.length > 16 ? n.slice(0, 16) + '…' : n; }
   function heatCardHtml() {
     var h = heatInfo;
-    var html = '<div class="tp-card heat-card" style="margin-top:8px;"><div class="tp-cap">유동 수요 추정치 (자체 모델)</div>';
+    var hk = (h && h.kind) || heatZoneKind();
+    var html = '<div class="tp-card heat-card" style="margin-top:8px;"><div class="tp-cap">' + esc((HEAT_MODE_TEXT[hk] || HEAT_MODE_TEXT.radius).full) + '</div>';
     if (!h) return html + '<div class="tp-note" style="padding:0;">현재 영역의 무료 공공데이터를 불러오면 추정치가 표시됩니다.</div></div>';
     var s = h.sum;
     var total = s.household + s.company + s.school + s.univ + s.transit + s.lodging + s.store;
@@ -13069,7 +13148,9 @@
       items.push('<b>기업·직원수</b> 국민연금 가입 사업장 기준' + (co.month ? ' ' + esc(yyyymmText(co.month)) : '') + (co.detailPending ? ' · 상세 ' + fmt(co.detailCovered) + '/' + fmt(co.workplaceCount) : '') + ' · 원본에 좌표·건물번호가 없어 ' + (coNv2 ? ('네이버 지역 검색 실제 건물 좌표로 ' + fmt(coNv2) + '/' + fmt(coIts2.length) + '곳 보정 · 나머지는 도로명 기준 근사 위치') : '도로명 기준 근사 위치'));
     }
     if (layers.heat && heatInfo) {
-      items.push('<b>유동 수요 추정</b> ' + esc(heatInfo.basis === 'road' ? '도로·골목(OSM) 축(대로변 인도 2줄·골목 1줄) · 직선 ' + fmt(heatInfo.count) + '줄 · 구간 ' + fmt(heatInfo.segCount) + '개 · 도로망 © OpenStreetMap contributors' : '임시(상가·정류장·건물 연결) — 도로망 수신 전') + ' · ※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다. 세대 ' + esc(heatInfo.dates.hh) + ' · 직원 ' + esc(heatInfo.dates.co) + ' · 교통 ' + esc(heatInfo.dates.tr) + ' · 학교 ' + esc(heatInfo.dates.sch));
+      var hKind = heatInfo.kind || 'radius';
+      var hAxis = hKind === 'walk' ? '보행로·골목·횡단보도·인도 2줄(OSM) 축' : (hKind === 'drive' ? '차량 주행 도로·간선·이면도로(OSM) 축(보행자 전용·계단 제외)' : '도로·골목(OSM) 축(대로변 인도 2줄·골목 1줄)');
+      items.push('<b>' + (hKind === 'walk' ? '도보 유동 수요 추정' : (hKind === 'drive' ? '차량 유동 수요 추정' : '유동 수요 추정')) + '</b> ' + esc(heatInfo.basis === 'road' ? hAxis + ' · 직선 ' + fmt(heatInfo.count) + '줄 · 구간 ' + fmt(heatInfo.segCount) + '개 · 도로망 © OpenStreetMap contributors' : '임시(상가·정류장·건물 연결) — 도로망 수신 전') + ' · ※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다. 세대 ' + esc(heatInfo.dates.hh) + ' · 직원 ' + esc(heatInfo.dates.co) + ' · 교통 ' + esc(heatInfo.dates.tr) + ' · 학교 ' + esc(heatInfo.dates.sch));
     }
     items.push('레이어는 환경설정 > 지도 레이어 또는 지도 「범례」에서 켠 것만 조회합니다.');
     return '<div class="tp-srcpanel" role="region" aria-label="출처"><ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
@@ -13741,9 +13822,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.5';
+  var APP_VERSION = '2026.12.27-v20.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.6 — 유동 수요 히트맵을 권역 모드별로 분리 연동: ① 반경(m)은 기존 종합 유동 수요 추정치(도로·골목·대로변 인도 2줄) 유지 ② 도보(분)는 「도보 유동 추정치 (자체 모델)」 — 보행로·인도·골목·횡단보도(footway·sidewalk·pedestrian·crossing·living_street·residential·path·steps, 횡단보도 가중↑) 중심, 대로(primary·secondary·tertiary)는 차도 중앙 직선을 빼고 양쪽 인도 2줄에 보행 유동 가중↑, 보행 불가(access=no/private·foot=no·motorway) 제외 · 안내 「보행로·골목·횡단보도·인도 2줄 기준」 ③ 차량(분)은 「차량 유동 추정치 (자체 모델)」 — 주행 가능한 간선·보조간선·이면도로(trunk·primary·secondary·tertiary·unclassified·residential·living_street·service)만, 보행자 전용·계단·자전거길·비포장(footway·pedestrian·steps·cycleway·path)과 access=no/private·motor_vehicle=no 제외, 도로 등급별 통행량 가중 + 일방통행(oneway) 0.86·차로(lanes) 보정, 인도 오프셋 없이 도로 중심선 축 · 안내 「주행 도로·간선·이면도로 축 기준 (보행자 전용·계단 제외)」 ④ 도보·차량 자율형 다각형(zonePoly) 안쪽으로 히트맵 선을 교차 클리핑해 밖으로 삐져나가지 않게 연동(heatClipRuns) ⑤ 모드별 OSM 도로망 질의·캐시 분리(spoton_heat_roads_v5 · 반경/도보/차량 키) · 범례·AI분석 카드·기여 토스트 제목도 모드별로 표기 · 무료 OSM 기반 자체 추정(통신사 실측 아님) 고지 유지',
     'v20.5 — ① 도보(분) 권역을 횡단보도·보행로 기준 OSM 보행 그래프(Dijkstra)로 고도화: 보행 가능 길(footway·sidewalk·path·pedestrian·steps·living_street·residential·service·unclassified·tertiary·cycleway) + 횡단보도 노드(highway=crossing·crossing·footway=crossing)를 OSM 노드 ID로 연결 — 대로(primary·secondary·trunk·motorway)는 도로 간선으로 넣지 않고 차단선으로만 써서 횡단보도가 없는 지점에서 직선으로 반대편으로 건너뛰지 못하게 함(시작점에서 같은 쪽 보행로까지 직선 1.15배 도보 후 출발 · 대로 반대편은 횡단보도 웨이·횡단보도 노드 30m 연결로만 횡단) · 분당 67m(시속 4km) · 계단 0.7배 · 자전거길 0.85배 · 비포장 path 0.9배 · 7일 캐시(spoton_walk_road_v2) · 배지 「횡단보도·보행로 반영 (실시간 신호대기 제외)」 ② 차량(분) 권역을 차량 진입불가·일방통행 동선 전부 반영하도록 고도화: 제외(pedestrian·footway·steps·cycleway·path·track · access/motor_vehicle/motorcar=no|private|customers 등 · barrier=bollard·block·gate·fence·wall·lift_gate 등 차단 노드, access=yes 예외) · 일방통행(oneway=yes|1|true 정방향 · -1 역방향 · roundabout) 방향 간선만 추가 · 중앙분리 도로(양방향 별도 way)는 OSM 노드 ID 그래프로 분리해 임의 좌회전·횡단 불가 · maxspeed 태그 우선 + 등급별 속도표(living_street 추가 · service=parking_aisle 8km/h) + 교차로/분기 통과 감속(+0.1분) · 7일 캐시(spoton_drive_road_v3) · 2km 데이터 조회 한도 유지 · 배지 「일방통행·진입불가 반영 (실시간 정체 제외)」 ③ Overpass 미수신 폴백 최소화: 미러 5곳(openstreetmap.fr·overpass-api.de·overpass.kumi.systems·maps.mail.ru·private.coffee) 병렬 race(출발 시차 0/0/0.6/1.4/2.4초 · 총 8.5~9.5초) + 성공 7일 캐시 ④ 모바일(≤899px) 상단 안내 배지가 오른쪽 컨트롤 버튼 줄(.rctrl .modes)에 가려져 잘리던 문제 수정: 모바일에서만 배지 max-width를 버튼 줄 왼쪽 안전폭으로 제한(390px 기준 168px) + 짧은 한 줄 문구(횡단보도·보행로 기준 / 일방통행·진입불가 반영) · PC 배치·문구는 전체 문구 그대로',
     'v20.4.2 — (#62338) AI분석 업종별 맞춤 어드바이스: 선택 업종마다 SWOT 4칸 · 특이사항 · 상권 유형 해석을 해당 업종 관점으로 완전 분리 — 비(非)편의점 업종의 편의점·SSM·담배·하나로마트 문구 제거 · 커피(저가 메가·컴포즈·Paik\'s vs 스페셜티·감성카페 포지셔닝 / 직장인 모닝·런치 · 주거 테이크아웃·주말 · 학생 오후 시간대 / 디저트·객단가·회전율·좌석·주차·테라스 / 동일 업종 경쟁 수·거리) · 베이커리(주거·학교·학부모 간식 / 오전 굽는 시간·퇴근길 / 시그니처·선물 / 주차·가시성) · 치킨(세대·야간·주말 배달 / 1인가구·원룸 비중 / 포장·홀 유동 / 배달 경쟁 밀도·프랜차이즈 중복 회피) · 직접 검색(입력 키워드를 제목·SWOT·조언에 그대로 반영 + 음식·외식 / 의료·약국 / 뷰티·생활서비스 / 운동·학원 / 생활·소매 / 기타 카테고리 맞춤 조언) · SWOT·특이사항 제목에 업종 표기 · PC 검색 시작 시 AI분석·환경설정 탭 패널 슬라이드 모션을 시트와 동일하게 통일(내려갈 때 transform 0.95s · opacity 0.7s, 올라올 때 0.65s · 0.45s)',
     'v20.4.1 — PC(≥900px) 검색 시 좌측 요약 카드가 내려가는 모션을 더 느리고 묵직하게 다듬었습니다: 내려갈 때 transform 0.95s · opacity 0.7s(Apple ease-out cubic-bezier(0.22, 1, 0.36, 1)), 올라올 때 transform 0.65s · opacity 0.45s로 균형 조정(모션 줄이기 설정 시 기존과 동일하게 즉시)',
@@ -13886,6 +13968,14 @@
     storeCompetitors: storeCompetitors,
     heatInfo: function () { return heatInfo; },
     computeHeat: computeHeat,
+    heatZoneKind: heatZoneKind,
+    heatRoadKey: heatRoadKey,
+    heatRoadLines: heatRoadLines,
+    heatClipRuns: heatClipRuns,
+    heatOverpassQuery: heatOverpassQuery,
+    HEAT_ROAD_W: HEAT_ROAD_W,
+    HEAT_WALK_W: HEAT_WALK_W,
+    HEAT_DRIVE_W: HEAT_DRIVE_W,
     sectorState: function () { return sectorState; },
     refreshSector: refreshSector,
     activateSector: activateSector,
