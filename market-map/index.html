@@ -832,6 +832,8 @@
   .cfg-sel { height: 30px; padding: 0 8px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.14); background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 800; color: var(--text); }
   .cfg-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .cfg-btns .tp-btn { flex: 1 1 auto; }
+  .cfg-sub { display: flex; gap: 6px; justify-content: flex-end; margin-top: 7px; }
+  .cfg-linkbtn { height: 27px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; font: inherit; font-size: 10.5px; font-weight: 700; color: var(--quiet); cursor: pointer; }
   .pw-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #F8FAFC; border: 1px solid rgba(15, 23, 42, 0.08); }
   .app-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(15, 23, 42, 0.08); text-align: center; font-size: 10.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.6; }
 
@@ -5768,27 +5770,11 @@
       '<span class="sw"><i></i></span></button>';
   }
   function cfgPanelHtml() {
-    var ds = state.dataset;
-    var planned = 0;
-    if (ds && ds.buildings) for (var i = 0; i < ds.buildings.length; i++) if (isPlanned(ds.buildings[i])) planned++;
-    var srcTxt = !ds ? '아직 불러온 데이터 없음 (지도에서 위치를 선택하세요)'
-      : (ds.kind === 'live' ? '실시간 · ' + esc(ds.label || '') + ' (건물 ' + fmt((ds.buildings || []).length) + '개 · ' + fmt((ds.dongs || []).length) + '개 동)'
-        : (ds.kind === 'upload' ? '업로드 · ' + esc(ds.fileName || '-') + ' (건물 ' + fmt((ds.buildings || []).length) + '개)' : 'VWorld · data.go.kr 실데이터'));
-    var liveTxt = liveStatus.ok ? ('연결됨 · ' + esc(liveStatus.msg) + ' · ' + timeStamp()) : (liveStatus.at ? esc(liveStatus.msg) : '조회 시 연결 (market-map-proxy.workers.dev)');
-    var liveCls = liveStatus.ok ? ' ok' : (liveStatus.at ? ' bad' : '');
-    var naiveNote = ENGINE && ENGINE.kind === 'leaflet' ? ' (OSM 임시 지도에서는 꺼짐)' : '';
-    function layerTxt(n) {
-      if (!layers[n]) return '꺼짐';
-      var stt = layerState.status[n];
-      if (stt && stt.ok) return '켜짐 · 연결됨 · ' + timeStamp();
-      if (stt && stt.at && !stt.ok) return '켜짐 · ' + stt.msg;
-      return '켜짐 · 영역을 선택하면 조회';
-    }
-    function layerCls(n) { var stt = layerState.status[n]; return layers[n] ? (stt && stt.ok ? ' ok' : (stt && stt.at ? ' bad' : '')) : ''; }
     var ttlOpts = [[1, '24시간'], [7, '7일'], [30, '30일']].map(function (o) {
       return '<option value="' + o[0] + '"' + (cachePref.ttlDays === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
     }).join('');
     var acctId = esc(spotAuth.id || lsGet(AUTH_ID_KEY) || '-');
+    var naiveNote = ENGINE && ENGINE.kind === 'leaflet' ? ' · OSM 지도에서는 꺼짐' : '';
     var pwHtml = state.pwOpen
       ? ('<div class="pw-box">' +
           '<div class="acct-form">' +
@@ -5801,48 +5787,36 @@
         '</div>')
       : '<div class="tp-actions"><button type="button" class="tp-btn" data-act="pwOpen">비밀번호 변경</button></div>';
     return '' +
-      /* ① 레이어 표시 */
+      /* ① 지도 레이어 */
       '<div class="tp-card" id="cfgLayers">' +
-        '<div class="tp-cap">레이어 표시</div>' +
-        layerTog('layerStores', '상가 업소수', '반경 내 업소수 요약 · 집합상가 표시', layers.stores) +
-        layerTog('layerBus', '버스정류장', '반경 내 정류소와 경유 노선 수', layers.bus) +
-        layerTog('layerLodging', '숙박업', '반경 내 숙박업소(영업 중)', layers.lodging) +
-        '<div class="tp-info"><span class="k">상가 API</span><span class="v' + layerCls('stores') + '">' + esc(layerTxt('stores')) + '</span></div>' +
-        '<div class="tp-info"><span class="k">버스 API</span><span class="v' + layerCls('bus') + '">' + esc(layerTxt('bus')) + '</span></div>' +
-        '<div class="tp-info"><span class="k">숙박업 API</span><span class="v' + layerCls('lodging') + '">' + esc(layerTxt('lodging')) + '</span></div>' +
-        layerTog('cadastral', '지적편집도 (지적도)', '네이버 지도 지적편집도 레이어 ON/OFF' + naiveNote, state.cadastralOn) +
-        layerTog('markers', '이름표 마커', '아파트·오피스텔 이름표와 다가구·주택 도트 표시', state.markersOn) +
-        '<div class="tp-note">기본 지도 화면을 어지럽히지 않도록 레이어는 켠 것만 조회·표시됩니다.</div>' +
+        '<div class="tp-cap">지도 레이어</div>' +
+        layerTog('markers', '주거 점 · 아파트/오피스텔 이름표', '세대수 마커 · 이름표 · 주택 도트', state.markersOn) +
+        layerTog('cadastral', '지적도', '네이버 지도 지적편집도' + naiveNote, state.cadastralOn) +
+        layerTog('layerStores', '상가 업소', '업소수 · 편의점·마트 · 집합상가 배지', layers.stores) +
+        layerTog('layerBus', '버스정류장', '정류소 · 경유 노선 수', layers.bus) +
+        layerTog('layerLodging', '숙박업', '영업 중 숙박업소 · 객실', layers.lodging) +
       '</div>' +
       /* ② 데이터 · 캐시 */
       '<div class="tp-card" id="cfgData">' +
         '<div class="tp-cap">데이터 · 캐시</div>' +
-        '<div class="tp-info"><span class="k">현재 데이터</span><span class="v">' + srcTxt + '</span></div>' +
-        '<div class="tp-info"><span class="k">실시간 건축물대장 프록시</span><span class="v' + liveCls + '">' + liveTxt + '</span></div>' +
-        '<div class="tp-info"><span class="k">전국 법정동 코드</span><span class="v">내장 (' + fmt(buildDongIndex().length) + '개 시군구 · 전국)</span></div>' +
-        '<div class="tp-info"><span class="k">입주예정 표시</span><span class="v">' + (planned > 0 ? '현재 ' + planned + '개 건물 표시 중' : '현재 데이터 해당 없음 (스키마 준비됨)') + '</span></div>' +
-        '<div class="acct-sec">조회 속도 · 캐시</div>' +
-        layerTog('fastcache', '초고속 캐시 우선', '켜면 저장된 동은 서버 호출 없이 즉시 표시 · 끄면 매번 최신 실시간 조회', cachePref.fast) +
-        layerTog('ghostf', '미말소 구 대장 추정 건 제외', '도로명주소·대지면적 없이 1995년 이전 사용승인된 옛 대장(유령 주택 추정)을 전국 공통으로 숨김', cachePref.ghost !== false) +
-        '<div class="tp-info"><span class="k">숨긴 추정 건</span><span class="v" id="ghostStats">' + esc(ghostStatsText()) + '</span></div>' +
+        layerTog('fastcache', '초고속 캐시 우선', '저장된 동은 즉시 표시', cachePref.fast) +
+        layerTog('ghostf', '미말소 구 대장 제외', '1995년 이전 유령 주택 추정 숨김', cachePref.ghost !== false) +
         '<div class="cfg-row"><span class="k">캐시 보관 기간</span><select id="cacheTtl" class="cfg-sel" aria-label="캐시 보관 기간">' + ttlOpts + '</select></div>' +
-        '<div class="tp-info"><span class="k">저장된 동 캐시</span><span class="v" id="cacheStats">확인 중…</span></div>' +
+        '<div class="tp-info"><span class="k">저장된 캐시</span><span class="v" id="cacheStats">확인 중…</span></div>' +
         '<div class="cfg-btns">' +
           '<button type="button" class="tp-btn" data-act="cacheRefresh">지금 새로고침</button>' +
           '<button type="button" class="tp-btn" data-act="cacheClear">캐시 비우기</button>' +
         '</div>' +
-        '<div class="cfg-btns">' +
-          '<button type="button" class="tp-btn" data-act="upload">JSON 업로드</button>' +
-          '<button type="button" class="tp-btn" data-act="csv">CSV 내보내기</button>' +
-          '<button type="button" class="tp-btn" data-act="settings">데이터 · API 설정</button>' +
+        '<div class="cfg-sub">' +
+          '<button type="button" class="cfg-linkbtn" data-act="upload">JSON 업로드</button>' +
+          '<button type="button" class="cfg-linkbtn" data-act="csv">CSV 내보내기</button>' +
         '</div>' +
         '<input type="file" id="cfgFile" accept=".json,.geojson,application/json,application/geo+json" class="sr-only" aria-label="건물 JSON 파일 업로드">' +
-        '<div class="tp-note">한 번 본 동은 기기(IndexedDB)에 저장되어 다음에는 서버 호출 없이 1초 안에 표시됩니다. 처음 보는 동만 data.go.kr 조회 + 좌표 확인으로 수 초 걸립니다. API 키는 프록시 서버(Cloudflare Worker Secret)에만 보관되며 이 화면·코드에는 없습니다.</div>' +
       '</div>' +
       /* ③ 계정 · 보안 */
       '<div class="tp-card" id="cfgAccount">' +
         '<div class="tp-cap">계정 · 보안</div>' +
-        '<div class="tp-info"><span class="k">로그인 아이디</span><span class="v">' + acctId + '</span></div>' +
+        '<div class="tp-info"><span class="k">로그인</span><span class="v">' + acctId + '</span></div>' +
         '<div class="tp-info"><span class="k">세션 만료</span><span class="v">' + esc(authFormatExp(spotAuth.exp)) + '</span></div>' +
         pwHtml +
         '<div class="tp-actions"><button type="button" class="tp-btn" data-act="logout">로그아웃</button></div>' +
@@ -5850,10 +5824,9 @@
       /* ④ 앱 정보 */
       '<div class="tp-card" id="cfgAbout">' +
         '<div class="tp-cap">앱 정보</div>' +
-        '<div class="tp-info"><span class="k">서비스</span><span class="v">SPOT:ON — 한눈에 보는 상권 데이터</span></div>' +
-        '<div class="tp-info"><span class="k">데이터 출처</span><span class="v">국토교통부 건축HUB 건축물대장 · 소상공인시장진흥공단 상가(상권)정보 · 국토교통부 TAGO 버스 · 행정안전부 문화_숙박업</span></div>' +
-        '<div class="tp-note">반경·다각형이 걸치는 인접 법정동을 자동으로 함께 조회해 경계 지역 누락을 막습니다. 추정 점수·가짜 데이터 없이 실데이터만 표시합니다. · <button type="button" class="tp-btn" data-act="reset" style="height:26px;padding:0 10px;font-size:11px;">죽동 일대로 이동</button></div>' +
-        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="verInfo" style="min-height:34px;font-size:11.5px;">업데이트 내역 보기 · ' + esc(APP_VERSION) + '</button></div>' +
+        '<div class="tp-info"><span class="k">버전</span><span class="v">SPOT:ON ' + esc(APP_VERSION) + '</span></div>' +
+        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="verInfo" style="min-height:34px;font-size:11.5px;">업데이트 내역 보기</button></div>' +
+        '<div class="tp-note" style="padding:6px 0 0;">출처: 국토교통부 건축물대장 · 소상공인시장진흥공단 상가(상권)정보 · TAGO 버스 · 행정안전부 숙박업</div>' +
         '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기</div>' +
       '</div>';
   }
@@ -6033,7 +6006,7 @@
       if (loginEl && !loginEl.classList.contains('hidden')) {
         setTimeout(function () { try { (slId.value ? slPass : slId).focus(); } catch (e) {} }, 520);
       }
-      setTimeout(function () { maybeShowUpdateNotice(); }, 560);
+      setTimeout(function () { /* 업데이트 안내 자동 팝업 없음 — 환경설정 > 앱 정보 > 업데이트 내역 보기에서 확인 */ }, 0);
     }, wait);
   }
   function onSplashTap(ev) {
@@ -6150,7 +6123,7 @@
     document.body.classList.remove('auth-locked');
     if (slPass) slPass.value = '';
     if (slErr) slErr.textContent = '';
-    setTimeout(function () { maybeShowUpdateNotice(); }, 80);
+    /* 업데이트 안내 자동 팝업 없음 — 환경설정 > 앱 정보 > 업데이트 내역 보기에서 확인 */
   }
 
   function doSpotLogin(ev) {
@@ -6252,14 +6225,16 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v6';
+  var APP_VERSION = '2026.12.26-v7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    '주거 유형을 7종(아파트 · 주상복합 · 도시형생활주택 · 오피스텔 · 연립·빌라 · 다가구 · 단독주택)으로 세분화하고 유형별 미니 아이콘을 넣었습니다.',
-    '전국 8개 상권 실제 건축물대장 감사 — 일반 오피스 빌딩이 오피스텔로 잡히던 오분류와 누락을 바로잡았습니다.',
-    '도로명주소·대지면적 없이 남아 있던 「미말소 구 대장 추정 건(유령 주택)」을 전국 공통으로 제외합니다. (환경설정 > 데이터 · 캐시 · 기본 ON)',
-    '진행 바에 동 이름이 표시되고(해당(둔산동) 상권조사 중입니다.) 멈춤 없이 부드럽게 차오릅니다.',
-    '캐시를 v2로 갱신해 기기에 저장돼 있던 예전 분류가 다시 뜨지 않습니다.'
+    'AI분석 「상가 업소수」 대분류 · 상위 중분류를 회색 섹션 라벨 + 줄바꿈되는 칩(pill) 목록으로 정리하고 「집합상가별 업소수」 소제목을 추가했습니다.',
+    '지도에 편의점 브랜드 배지 — CU(보라) · GS(파랑) · 이마트24(주황) · 세븐일레븐(초록) · 기타 편의점(슬레이트)과 슈퍼·마트(틸) 배지를 표시합니다. 탭하면 지점명 · 직선거리 · 도보 예상 · 주소를 보여 줍니다.',
+    'AI분석 맨 위 「경쟁점 현황」 카드 — 편의점 총 N곳(브랜드별 집계) · 슈퍼·마트 총 N곳 · 최인접 편의점 · 거리순 경쟁점 목록(최대 8곳). 데이터는 소상공인시장진흥공단 상가(상권)정보 실데이터입니다.',
+    '하단 시트 「최인접 편의점」을 상가 레이어 ON 시 실데이터로 자동 계산합니다. (직선거리 · 도보 추정 = 직선×1.25, 분속 67m)',
+    '숙박업 객실 수를 「객실 미기재」와 구분해 표시하고, AI분석 숙박 목록에서는 거리 대신 업태 · 객실 수만 보여 줍니다.',
+    '상권 인프라를 상권·숙박 / 교통 / 교육·기업 3그룹(「터치해 표시」)으로 묶고, 상가 업소 · 숙박업 값은 위아래 2줄(409곳 / 집합상가 N개, 5곳 / 객실 4실(1곳 기재))로 정리했습니다.',
+    '업데이트 안내 자동 팝업을 없애고 환경설정 > 앱 정보 > 업데이트 내역 보기에서 확인합니다. 환경설정 탭을 지도 레이어 · 데이터·캐시 · 계정·보안 · 앱 정보 4개 카드로 직관적으로 재정돈했습니다.'
   ];
   var verModalEl = document.getElementById('verModal');
   function appVerSeen() { try { return localStorage.getItem(APP_VERSION_KEY) || ''; } catch (e) { return ''; } }
@@ -6276,12 +6251,8 @@
     if (markSeen) { try { localStorage.setItem(APP_VERSION_KEY, APP_VERSION); } catch (e) {} }
   }
   function maybeShowUpdateNotice() {
-    if (!verModalEl) return;
-    if (typeof splashDone !== 'undefined' && splashDone === false) return;   // 스플래시가 끝난 뒤에만
-    if (!spotAuth || !spotAuth.authed) return;                               // 로그인 이후
-    if (document.body.classList.contains('auth-locked')) return;
-    if (appVerSeen() === APP_VERSION) return;
-    openVersionModal();
+    /* 자동 업데이트 안내 팝업 비활성화 — 환경설정 > 앱 정보 > 업데이트 내역 보기 버튼으로만 열림 */
+    return;
   }
   var verOkBtn = document.getElementById('verOk'), verBackEl = document.getElementById('verBack');
   if (verOkBtn) verOkBtn.addEventListener('click', function () { closeVersionModal(true); });
