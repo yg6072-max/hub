@@ -8050,9 +8050,13 @@
   /* 히트맵 직선 스타일 — 줌에 따라 3~5px, 둥근 끝, 색 구간 7단계 */
   var HEAT_LINE_BUCKETS = 7;
   function heatLineWeight(z) {
-    /* v15 — 줌 레벨에 연속적으로 반응(±1줌마다 약 0.42px): z11 2.4 · z14 3.4 · z17 4.7 · z19 5.5 */
-    z = Math.max(11, Math.min(19, Number(z) || 16));
-    return Math.round(Math.max(2.4, Math.min(5.6, 2.6 + (z - 12) * 0.42)) * 10) / 10;
+    /* v15 — 줌 레벨에 따라 단계적으로 굵어짐(네이버 Polyline은 정수 px로 반올림 렌더): ≤13 2px · 14~15 3px · 16~17 4px · 18 5px · 19 6px */
+    z = Math.max(11, Math.min(19, Math.round(Number(z) || 16)));
+    if (z <= 13) return 2;
+    if (z <= 15) return 3;
+    if (z <= 17) return 4;
+    if (z === 18) return 5;
+    return 6;
   }
   function heatLineOpacity(t) {
     t = Math.max(0, Math.min(1, Number(t) || 0));
