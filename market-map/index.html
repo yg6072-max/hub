@@ -40,13 +40,18 @@
     --house-soft: #DCFCE7;
     --glass: rgba(255, 255, 255, 0.82);
     --glass-strong: rgba(255, 255, 255, 0.92);
-    --shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
-    --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.05);
+    /* v19 — elevation 3단계 토큰 통일: 1(내부 요소) · 2(떠 있는 컨트롤·칩) · 3(시트·패널·모달) */
+    --elev-1: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+    --elev-2: 0 4px 14px rgba(15, 23, 42, 0.13), 0 1px 3px rgba(15, 23, 42, 0.07);
+    --elev-3: 0 12px 34px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.07);
+    --shadow: var(--elev-2);
+    --shadow-sm: var(--elev-2);
     --sheet-h: 190px;
     --col: 520px;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ground); }
+  html { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
   body {
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
@@ -57,13 +62,14 @@
     user-select: none;
     overscroll-behavior: none;
   }
-  input, select, textarea { font-size: 16px; font-family: inherit; -webkit-user-select: text; user-select: text; }
-  button { font-family: inherit; }
+  input, select, textarea { font-size: 16px; font-family: inherit; font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+  button { font-family: inherit; font-variant-numeric: tabular-nums; }
+  table, td, th { font-variant-numeric: tabular-nums; }
   .hidden { display: none !important; }
   .glass {
     background: rgba(255, 255, 255, 0.94);
     border: 1px solid rgba(255, 255, 255, 0.72);
-    box-shadow: var(--shadow);
+    box-shadow: var(--elev-2);
   }
 
   /* ---------- map ---------- */
@@ -240,7 +246,7 @@
   .pp-row { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.35; padding: 1px 0 2px; }
   .pp-row small { display: block; font-size: 11px; font-weight: 600; color: var(--quiet); margin-top: 1px; }
   .pp-btns { display: flex; gap: 6px; }
-  .pbtn { flex: 1; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.82); font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; }
+  .pbtn { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.82); font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; }
   .pbtn.primary { background: var(--key2); border-color: var(--key2); color: #FFFFFF; }
   .pbtn:disabled { opacity: 0.4; }
 
@@ -289,8 +295,9 @@
     backdrop-filter: saturate(160%) blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.7); border-bottom: 0;
     border-radius: 20px 20px 0 0;
-    box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.16);
-    transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: var(--elev-3);
+    transition: height 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: height;
     max-height: min(74vh, calc(100dvh - 130px));
   }
   .sheet .full-only, .sheet.open .s-body { touch-action: pan-y; }
@@ -407,7 +414,7 @@
   .infrarow.planned .ival { font-size: 11px; font-weight: 700; color: #A3AFBF; }
 
   .f-actions { display: flex; gap: 8px; margin-top: 12px; }
-  .abtn { flex: 1; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12.5px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
+  .abtn { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12.5px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
   .abtn svg { flex: none; color: var(--key); }
   .srcnote { margin-top: 8px; font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.4; padding: 0 2px; }
 
@@ -423,7 +430,8 @@
   .empty button { margin-top: 8px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12.5px; font-weight: 700; color: var(--key); cursor: pointer; }
 
   /* ---------- toast / progress ---------- */
-  .toast { position: fixed; z-index: 900; left: 50%; transform: translateX(-50%); bottom: calc(var(--sheet-h) + 46px + var(--tab-h, 0px)); max-width: calc(100% - 28px); width: max-content; padding: 10px 14px; border-radius: 12px; background: rgba(20, 24, 31, 0.88); color: #FFFFFF; font-size: 12.5px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); transition: opacity 0.2s; }
+  /* v19 — 개발자풍 검은 토스트 → 밝은 글래스 알약으로 정리 (완료 알림은 조용히 숨김) */
+  .toast { position: fixed; z-index: 900; left: 50%; transform: translateX(-50%); bottom: calc(var(--sheet-h) + 46px + var(--tab-h, 0px)); max-width: calc(100% - 28px); width: max-content; padding: 10px 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.08); color: #1B1F24; font-size: 12.5px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: var(--elev-3); transition: opacity 0.2s; }
   .toast.show { opacity: 1; }
 
   .progress { position: fixed; inset: 0; z-index: 950; background: rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -438,7 +446,7 @@
   /* ---------- settings modal ---------- */
   .modal { position: fixed; inset: 0; z-index: 800; display: flex; align-items: flex-end; justify-content: center; }
   .modal .mback { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.4); }
-  .msheet { position: relative; width: 100%; max-width: var(--col); max-height: 88vh; display: flex; flex-direction: column; background: var(--ground); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25); overflow: hidden; }
+  .msheet { position: relative; width: 100%; max-width: var(--col); max-height: 88vh; display: flex; flex-direction: column; background: var(--ground); border-radius: 20px 20px 0 0; box-shadow: var(--elev-3); overflow: hidden; }
   .mhead { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
   .mhead strong { font-size: 15px; font-weight: 800; }
   .mhead button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--fill); color: var(--quiet); font-size: 16px; font-weight: 700; cursor: pointer; }
@@ -455,7 +463,7 @@
   .mnote { margin-top: 9px; font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
   .mnote code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; background: var(--fill); padding: 1px 4px; border-radius: 4px; }
   .mrow { display: flex; gap: 8px; margin-top: 12px; }
-  .btn { flex: 1; height: 42px; border-radius: 11px; border: 1px solid var(--line); background: #FFFFFF; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
+  .btn { flex: 1; min-height: 44px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line); background: #FFFFFF; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
   .btn.primary { background: var(--key2); border-color: var(--key2); color: #FFFFFF; }
   .btn.wide { width: 100%; }
   .btn:disabled { opacity: 0.5; }
@@ -763,7 +771,7 @@
   .guidecard .gc-loc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 800; color: #111214; letter-spacing: -0.02em; }
   .guidecard .gc-cap { flex: none; font-size: 10px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; white-space: nowrap; }
   .guidecard .gc-toggle { display: flex; gap: 2px; padding: 2px; border-radius: 13px; background: rgba(118, 118, 128, 0.13); }
-  .guidecard .gc-seg { flex: 1 1 0; min-width: 0; height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 11px; background: transparent; font-family: inherit; font-size: 13px; font-weight: 800; color: #5B6472; letter-spacing: -0.02em; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+  .guidecard .gc-seg { flex: 1 1 0; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 11px; background: transparent; font-family: inherit; font-size: 13px; font-weight: 800; color: #5B6472; letter-spacing: -0.02em; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; overflow: hidden; }
   .guidecard .gc-seg > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .guidecard .gc-seg svg { width: 14px; height: 14px; flex: none; }
   .guidecard .gc-seg[aria-pressed="true"] { background: #FFFFFF; color: var(--key); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16), 0 0 0 0.5px rgba(15, 23, 42, 0.06); }
@@ -807,7 +815,10 @@
     overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     background: rgba(255, 255, 255, 0.97); -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px);
     border-radius: 20px 20px 0 0; border: 1px solid rgba(255, 255, 255, 0.72); border-bottom: 0;
-    box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.18); padding: 13px 16px calc(16px + env(safe-area-inset-bottom)); }
+    box-shadow: var(--elev-3); padding: 13px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .tabpanel:not(.hidden) { animation: tpRise 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+  @keyframes tpRise { from { opacity: 0; transform: translate(-50%, 18px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @media (prefers-reduced-motion: reduce) { .tabpanel:not(.hidden) { animation: none; } }
   .tabpanel.tab-cfg { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .tabpanel::-webkit-scrollbar { width: 0; height: 0; display: none; }
   .tp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -867,7 +878,7 @@
   .tp-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   /* v17.2 (#60203) — 계정·보안. 비밀번호 변경 · 로그아웃을 세로 2줄 → 가로 1줄(2컬럼)로 */
   .tp-actions.tp-actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .tp-btn { flex: 1 1 auto; min-height: 42px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12px; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .tp-btn { flex: 1 1 auto; min-height: 44px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12px; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap; }
   .tp-btn.primary { background: var(--key2); border-color: var(--key2); color: #FFFFFF; }
   .tp-empty { padding: 10px 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.5; text-align: center; }
   .tp-note { font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; padding: 4px 2px 0; }
@@ -881,7 +892,7 @@
   .cp-stat .v b { font-size: 19px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.15; }
   .cp-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
   .cp-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 4px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.86); font-size: 11px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-  .cp-chip i, .cp-badge { display: inline-flex; align-items: center; justify-content: center; height: 17px; min-width: 22px; padding: 0 5px; border-radius: 999px; background: var(--c, #475569); color: #FFFFFF; font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
+  .cp-chip i, .cp-badge { display: inline-flex; align-items: center; justify-content: center; height: 17px; min-width: 22px; padding: 0 5px; border-radius: 999px; background: var(--c, #475569); color: var(--ink, #FFFFFF); font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
   .cp-badge { flex: none; }
   .cp-near { margin-top: 7px; padding: 7px 9px; border-radius: 11px; background: var(--keysoft); font-size: 11.5px; font-weight: 700; color: #1F2937; line-height: 1.4; word-break: keep-all; }
   .cp-near b { font-weight: 800; color: var(--key); }
@@ -989,7 +1000,9 @@
   .lylead { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
   .lylead-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: #6D28D9; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.42); pointer-events: none; }
   .lylead-line { position: absolute; left: 0; top: 0; width: 31px; height: 1.4px; border-radius: 2px; background: rgba(109, 40, 217, 0.45); transform-origin: 0 50%; transform: rotate(45deg); pointer-events: none; }
-  .lymk.lystore.leadpill { opacity: 1; box-shadow: 0 2px 5px rgba(76, 29, 149, 0.3); transition: opacity 0.16s; }
+  /* v19 — 「N 업소」 알약 컴팩트: 높이 17px·패딩 5.5px·폰트 9.5px (겹침 완화) */
+  .lymk.lystore.leadpill { opacity: 1; height: 17px; padding: 0 5.5px; font-size: 9.5px; gap: 2px; box-shadow: var(--elev-1); transition: opacity 0.16s; }
+  .lymk.lystore.leadpill b { font-size: 9.8px; }
   .lymk.lystore.leadpill.dim { opacity: 0.35; }
   /* v17.4 — 상가 업소 3단 위계: 1곳(연보라 미니) · 2~9곳(보라 「N 업소」 알약) · 10곳+(진보라 #5B21B6 굵은 알약)
      v17.5 A안 — 1곳(단일 점포)은 진한 보라 원(#7C3AED 채움 + 흰 테두리 + 흰색 「1」) */
@@ -999,8 +1012,8 @@
   .lymk.lystore.st1.dim, .lymk.lystore.st1w.dim { opacity: 0.32; }
   .lymk.lystore.st1.sc-hide, .lymk.lystore.st1w.sc-hide { display: none !important; }
   .lymk.lystore.leadpill.st3, .lymk.lystore.st3 { background: #4C1D95; border-color: #4C1D95; color: #FFFFFF; font-weight: 900; box-shadow: 0 2px 7px rgba(76, 29, 149, 0.45); }
-  .lymk.lystore.leadpill.st3 { height: 22px; padding: 0 8px; font-size: 10.5px; }
-  .lymk.lystore.st3 b { color: #FFFFFF; font-size: 11px; }
+  .lymk.lystore.leadpill.st3 { height: 18px; padding: 0 6px; font-size: 10px; }
+  .lymk.lystore.leadpill.st3 b, .lymk.lystore.st3 b { color: #FFFFFF; font-size: 10.2px; }
   .lylead.st3 .lylead-dot { background: #4C1D95; }
   .lylead.st3 .lylead-line { background: rgba(76, 29, 149, 0.5); }
   .sname { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 8px)); display: flex; flex-direction: column; align-items: stretch; max-width: 168px; border-radius: 7px; background: #FFFFFF; border: 1.5px solid var(--c, #146C94); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2); cursor: pointer; white-space: nowrap; overflow: visible; transition: box-shadow 0.15s, transform 0.12s; }
@@ -1021,7 +1034,7 @@
   .summore { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 2px 5px; }
   .summore.summore-bottom { justify-content: stretch; padding: 5px 2px 4px; }
   .summore.summore-bottom .morebtn { flex: 1; }
-  .morebtn { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 29px; border-radius: 9px; border: 1px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8; font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
+  .morebtn { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 11px; border: 1px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8; font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
   .morebtn:active { background: #DBEAFE; }
   .morebtn.ghost { flex: none; padding: 0 10px; border-color: var(--line); background: #FFFFFF; color: var(--text); }
   /* 범례 — 반경 원 밖 지도 모서리(데스크톱 우측 상단) · 데스크톱은 2줄 이하 슬림 */
@@ -1075,7 +1088,7 @@
   /* ---------- v6: 업데이트 안내 모달 · 반경 힌트 ---------- */
   #verModal { align-items: center; justify-content: center; padding: 20px; z-index: 1500; }
   #verModal .mback { background: rgba(15, 23, 42, 0.46); }
-  .vcard { position: relative; width: min(360px, 92vw); border-radius: 20px; background: #FFFFFF; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32); padding: 18px 16px 14px; }
+  .vcard { position: relative; width: min(360px, 92vw); border-radius: 20px; background: #FFFFFF; box-shadow: var(--elev-3); padding: 18px 16px 14px; }
   .vhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .vhead .vbadge { flex: none; height: 20px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; background: var(--keysoft); color: var(--key); font-size: 10px; font-weight: 900; letter-spacing: 0.04em; }
   .vhead strong { font-size: 16px; font-weight: 900; color: var(--text); letter-spacing: -0.02em; }
@@ -1092,7 +1105,7 @@
   .sectorbar { display: flex; flex-direction: column; gap: 6px; }
   .sectorchips { display: flex; align-items: center; gap: 5px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 1px 1px 2px; }
   .sectorchips::-webkit-scrollbar { display: none; }
-  .schip { flex: none; height: 29px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.78); background: rgba(255, 255, 255, 0.94); box-shadow: var(--shadow-sm); font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: #334155; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .schip { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.78); background: rgba(255, 255, 255, 0.94); box-shadow: var(--shadow-sm); font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: #334155; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
   .schip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc, #64748B); flex: none; }
   .schip.on { background: var(--key2); border-color: var(--key2); color: #FFFFFF; box-shadow: 0 2px 8px rgba(29, 111, 232, 0.32); }
   .schip.on i { background: #FFFFFF; }
@@ -1138,6 +1151,71 @@
   @media (min-width: 900px) { .zonebadge { left: 436px; top: 16px; } }
   .pcback { position: fixed; left: 50%; transform: translateX(-50%); top: 8px; z-index: 900; display: none; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35); cursor: pointer; }
   body.pc-preview .pcback { display: inline-flex; }
+
+  /* ---------- v19: 접이식 「범례」 버튼 · 범례 팝오버 ---------- */
+  .minilegend { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px 0 9px; border-radius: 999px; border: 0; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; color: #1B1F24; white-space: nowrap; cursor: pointer; }
+  .minilegend .mlg-i { display: inline-flex; align-items: center; gap: 4px; }
+  .minilegend .lg-dot { width: 17px; height: 17px; font-size: 8.5px; }
+  .minilegend .lg-pill { height: 16px; padding: 0 5px; font-size: 9px; }
+  .minilegend .mlg-cap { display: inline-flex; align-items: center; gap: 1px; padding-left: 6px; border-left: 1px solid var(--line); color: var(--key); font-weight: 800; }
+  .minilegend .mlg-cap svg { width: 13px; height: 13px; }
+  .minilegend[aria-expanded="true"] { background: var(--key2); color: #FFFFFF; border-color: var(--key2); }
+  .minilegend[aria-expanded="true"] .mlg-cap { color: #FFFFFF; border-left-color: rgba(255, 255, 255, 0.4); }
+  .legendpop { position: absolute; right: 0; top: calc(100% + 6px); width: 248px; max-height: calc(100dvh - var(--top-h, 220px) - var(--tab-h, 0px) - 140px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 10px 11px 11px; border-radius: 16px; z-index: 45; }
+  .legendpop::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  @media (min-width: 900px) { .legendpop { top: auto; bottom: calc(100% + 6px); max-height: 72vh; } }
+  .lg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .lg-head strong { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .lg-close { width: 34px; height: 34px; margin: -5px -5px -5px 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 16px; font-weight: 700; cursor: pointer; }
+  .lg-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 6px; padding-bottom: 8px; }
+  .lg-i { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 10.5px; font-weight: 700; color: #334155; letter-spacing: -0.02em; white-space: nowrap; }
+  .lg-i > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .lg-dot { flex: none; width: 19px; height: 19px; border-radius: 50%; background: #1E40AF; color: #FFFFFF; font-style: normal; font-size: 9px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .lg-dot.ring { box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 3px #6D28D9; margin: 0 2px; }
+  .lg-st1 { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #6D28D9; border: 1.2px solid #FFFFFF; color: #FFFFFF; font-style: normal; font-size: 8.5px; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 0.5px #6D28D9; }
+  .lg-pill { flex: none; display: inline-flex; align-items: center; height: 17px; padding: 0 5.5px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #6D28D9; color: #111214; font-size: 9.5px; font-weight: 800; line-height: 1; }
+  .lg-pill.ten { background: #4C1D95; border-color: #4C1D95; color: #FFFFFF; font-size: 9.5px; font-weight: 900; }
+  .lg-badges { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+  .lg-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 17px; min-width: 22px; padding: 0 4px; border-radius: 999px; background: var(--c, #334155); color: var(--ink, #FFFFFF); font-style: normal; font-size: 8px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; }
+  .lg-sep { margin: 2px 0 2px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 10px; font-weight: 800; color: var(--quiet); letter-spacing: 0.01em; }
+  .lg-togs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .lg-tog { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 1px; font-size: 11.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; }
+  .lg-tog input { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--key2); cursor: pointer; }
+
+  /* ---------- v19: AI분석 — 특이사항 · SWOT · 출처 보기 · 상위 건물 더보기 ---------- */
+  .ai-chips { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+  .ai-chip { display: flex; align-items: flex-start; gap: 6px; padding: 7px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; word-break: keep-all; }
+  .ai-chip::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: currentColor; }
+  .ai-chip.warn { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+  .ai-chip.good { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+  .ai-chip.info { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+  .swot-card .tp-cap span { font-weight: 600; color: #94A3B8; }
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .swot-q { min-width: 0; border-radius: 12px; padding: 8px 9px 9px; border: 1px solid var(--line); background: #FFFFFF; }
+  .swot-h { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; }
+  .swot-h i { flex: none; width: 18px; height: 18px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 10.5px; font-weight: 900; color: #FFFFFF; }
+  .swot-q ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .swot-q li { position: relative; padding-left: 8px; font-size: 10.5px; font-weight: 600; color: #24303F; line-height: 1.42; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
+  .swot-q li::before { content: ""; position: absolute; left: 0; top: 5px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+  .swot-q li.none { color: var(--faint); }
+  .swot-q.swot-s { background: #F0FDF9; border-color: #A7F3D0; } .swot-s .swot-h { color: #047857; } .swot-s .swot-h i { background: #059669; }
+  .swot-q.swot-w { background: #FFFBEB; border-color: #FDE68A; } .swot-w .swot-h { color: #B45309; } .swot-w .swot-h i { background: #D97706; }
+  .swot-q.swot-o { background: #EFF6FF; border-color: #BFDBFE; } .swot-o .swot-h { color: #1D4ED8; } .swot-o .swot-h i { background: #2563EB; }
+  .swot-q.swot-t { background: #FEF2F2; border-color: #FECACA; } .swot-t .swot-h { color: #B91C1C; } .swot-t .swot-h i { background: #DC2626; }
+  .tp-topmore { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 4px; border-radius: 11px; border: 1px dashed rgba(29, 111, 232, 0.32); background: rgba(255, 255, 255, 0.7); font: inherit; font-size: 11.5px; font-weight: 800; color: var(--key); letter-spacing: -0.02em; cursor: pointer; }
+  .tp-topmore svg { width: 14px; height: 14px; transition: transform 0.2s; }
+  .tp-topmore[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .tp-srcbtn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 2px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.86); font: inherit; font-size: 12px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; cursor: pointer; }
+  .tp-srcbtn[aria-expanded="true"] { color: var(--key); border-color: #BFDBFE; background: #EFF6FF; }
+  .tp-srcbtn svg { width: 14px; height: 14px; transition: transform 0.2s; }
+  .tp-srcbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .tp-srcpanel { border-radius: 12px; background: #F8FAFC; border: 1px solid var(--line); padding: 9px 10px; font-size: 10.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; word-break: keep-all; }
+  .tp-srcpanel ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .tp-srcpanel li { position: relative; padding-left: 8px; }
+  .tp-srcpanel li::before { content: ""; position: absolute; left: 0; top: 6px; width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
+  .tp-srcpanel b { color: #475569; font-weight: 800; }
+  /* v19 — 세대 없는 순수 상가 건물의 제자리 알약: 보라 도트·설명선 없이 알약만 제자리 */
+  .lylead.inplace .lylead-dot, .lylead.inplace .lylead-line { display: none !important; }
 </style>
 </head>
 <body class="mm-idle">
@@ -1214,7 +1292,7 @@
         <span class="mag" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
         </span>
-        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="아래 중심을 드래그하거나 주소를 입력하세요" aria-label="주소 또는 장소 검색">
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="주소 검색 또는 지도를 탭·드래그하세요" aria-label="주소 또는 장소 검색">
         <button id="qClear" type="button" class="sclear hidden" aria-label="검색어 지우기">×</button>
         <button type="submit" class="sgo" aria-label="검색">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>
@@ -1265,7 +1343,7 @@
           <span>주소로 찾기</span>
         </button>
       </div>
-      <p class="gc-hint">아래 중심을 드래그하거나 주소를 입력하세요</p>
+      <p class="gc-hint">주소 검색 또는 지도를 탭·드래그하세요</p>
     </div>
     <div id="livePill" class="livepill glass hidden" role="status" aria-live="polite">
       <div class="lp-top"><span id="livePillText" class="lp-label">상권조사 중입니다.</span><b id="livePillPct" class="lp-pct">0%</b></div>
@@ -1335,6 +1413,42 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 5.8-3 9.8H7l-3-9.8z"/><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="17" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.7" fill="currentColor" stroke="none"/></svg>
     </button>
     <button type="button" id="btnCadastral" class="cbtn glass cad" aria-pressed="false" aria-label="지적편집도 표시" title="지적편집도 ON/OFF">지적도</button>
+  </div>
+  <div class="rbtnwrap" id="legendWrap">
+      <button type="button" id="btnMapLegend" class="minilegend glass" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="범례 · 지도 레이어" title="눌러서 범례 · 레이어 펼치기">
+        <span class="mlg-i"><i class="lg-dot">8</i>세대수</span>
+        <span class="mlg-i"><i class="lg-pill">3</i>업소수</span>
+        <span class="mlg-cap">범례<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg></span>
+      </button>
+      <div id="mapLegend" class="legendpop glass hidden" role="dialog" aria-label="범례 · 지도 레이어">
+        <div class="lg-head"><strong>범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
+        <div class="lg-swatches">
+          <span class="lg-i"><i class="lg-dot">8</i><span>주거 세대수</span></span>
+          <span class="lg-i"><i class="lg-dot ring">8</i><span>1업종 바이올렛 링</span></span>
+          <span class="lg-i"><i class="lg-st1">1</i><span>단독 1업소</span></span>
+          <span class="lg-i"><i class="lg-pill">3</i><span>N 업소</span></span>
+          <span class="lg-i"><i class="lg-pill ten">10+</i><span>10곳+ 대형</span></span>
+          <span class="lg-i"><span class="lg-badges"><i class="lg-badge" style="--c:#6B21A8">CU</i><i class="lg-badge" style="--c:#0066CC">GS</i></span><span>경쟁점</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#1E3A8A">기업</i><span>기업 핀</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#2563EB">학교</i><span>학교·대학</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">버스</i><span>버스</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#B45309">숙박</i><span>숙박</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#0F8A5F">역</i><span>지하철</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">NH</i><span>하나로마트</span></span>
+        </div>
+        <div class="lg-sep">지도 레이어 ON / OFF</div>
+        <div class="lg-togs">
+          <label class="lg-tog"><input type="checkbox" data-lg="markers" checked><span>세대수·이름표</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="competitors" checked><span>경쟁점</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="storePills"><span>업소수 알약</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="bus"><span>버스정류장</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="subway"><span>지하철역</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="edu"><span>학교·대학</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="companies"><span>기업·직원수</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="lodging"><span>숙박업</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="heat"><span>유동 히트맵</span></label>
+        </div>
+      </div>
   </div>
   <div class="cgroup glass">
     <button type="button" id="zIn" aria-label="확대">+</button>
@@ -2441,6 +2555,7 @@
       btnMarkerToggle.setAttribute('aria-pressed', state.markersOn ? 'true' : 'false');
       btnMarkerToggle.innerHTML = '<i></i>마커 ' + (state.markersOn ? 'ON' : 'OFF');
     }
+    if (typeof mapLegendBtnSync === 'function') mapLegendBtnSync();
   }
   if (btnMarkerToggle) btnMarkerToggle.addEventListener('click', function () {
     setMarkersOn(!state.markersOn);
@@ -2592,6 +2707,7 @@
       var hostBdot = root.classList.contains('host-bdot');
       var it0 = { root: root, pill: pill, dot: dot, ax: ax, ay: ay, pw: pill.offsetWidth || 44, ph: pill.offsetHeight || 20,
         count: Number(pill.getAttribute('data-count')) || 0, idx: idx, isBus: root.classList.contains('buslead'),
+        inplace: root.classList.contains('inplace'),
         hostBdot: hostBdot, hx: 0, hy: 0, hr: 0 };
       if (hostBdot) {
         /* v18 — 같은 건물 세대수 원의 실제 화면 중심·반지름: 중복 보라 도트를 숨기고 원 테두리에서 설명선 출발 */
@@ -2607,20 +2723,21 @@
       var pad = 2;
       return (c.cx - c.r) >= vr.x0 - pad && (c.cx + c.r) <= vr.x1 + pad && (c.cy - c.r) >= vr.y0 - pad && (c.cy + c.r) <= vr.y1 + pad;
     }
-    var busItems = [], storeItems = [];
-    pillItems.forEach(function (it) { if (it.isBus) busItems.push(it); else storeItems.push(it); });
-    /* 빈 공간 8방향 자유 배치 (버스 알약 · 다각형 모드의 「N 업소」 알약) */
+    var busItems = [], storeItems = [], inplaceItems = [];
+    pillItems.forEach(function (it) { if (it.isBus) busItems.push(it); else if (it.inplace) inplaceItems.push(it); else storeItems.push(it); });
+    /* 빈 공간 8방향 자유 배치 (버스 알약 · 다각형 모드의 「N 업소」 알약 · 세대 없는 상가의 제자리 알약) */
     var pDirs = [45, 315, 135, 225, 0, 90, 180, 270];
     function placeFreePill(it) {
       var useHost = it.hostBdot && it.hr > 0;
       var cx0 = it.ax + (useHost ? it.hx : 0), cy0 = it.ay + (useHost ? it.hy : 0);
       var best = null;
+      var inplace = !!it.inplace;
       for (var di = 0; di < pDirs.length; di++) {
         var deg = pDirs[di], rad = deg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
         var halfAlong = Math.abs(c) * it.pw / 2 + Math.abs(s) * it.ph / 2;
-        var baseD = halfAlong + (useHost ? it.hr : 0) + 6;
+        var baseD = inplace ? 0 : (halfAlong + (useHost ? it.hr : 0) + 6);
         for (var ri = 0; ri < 9; ri++) {
-          var d = baseD + ri * 12;
+          var d = baseD + ri * (inplace ? 9 : 12);
           var px = cx0 + c * d, py = cy0 + s * d;
           var box = { x1: px - it.pw / 2 - 2, y1: py - it.ph / 2 - 2, x2: px + it.pw / 2 + 2, y2: py + it.ph / 2 + 2 };
           var score = ri * 8 + di * 1.2;
@@ -2650,11 +2767,15 @@
     /* v18 — 반경 원이 화면 안에 온전히 들어오면(와이드) 원 바깥 좌·우 균일 정렬 열을 쓰고,
        확대해 원 테두리가 화면 밖으로 나가면 좌·우 정렬 OFF → 각 건물 바로 근처 빈 공간에 짧게 비켜 배치(거미줄 방지) */
     var circleGeom = areaCircleScreen();
-    if (circleGeom && storeItems.length && circleFullyInView(circleGeom, vp)) {
-      layoutStoreColumns(storeItems, circleGeom, vp, placed);
+    var colItems = storeItems.filter(function (it) { return it.hostBdot; });
+    if (circleGeom && colItems.length && circleFullyInView(circleGeom, vp)) {
+      layoutStoreColumns(colItems, circleGeom, vp, placed);
+      storeItems.filter(function (it) { return !it.hostBdot; }).sort(function (a, b) { return b.count - a.count || a.idx - b.idx; }).forEach(placeFreePill);
     } else {
       storeItems.sort(function (a, b) { return b.count - a.count || a.idx - b.idx; }).forEach(placeFreePill);
     }
+    /* v19 — 세대 없는 순수 상가 건물: 제자리(중심 0px) 우선, 겹치면 가까운 빈 자리로 */
+    inplaceItems.sort(function (a, b) { return b.count - a.count || a.idx - b.idx; }).forEach(placeFreePill);
     busItems.sort(function (a, b) { return b.count - a.count || a.idx - b.idx; }).forEach(placeFreePill);
     applyStorePillFocus();
   }
@@ -2662,7 +2783,7 @@
      centerX 기준 anchorX < centerX → 왼쪽 바깥 열 · anchorX >= centerX → 오른쪽 바깥 열.
      각 열은 anchorY(위→아래) 순으로 균일 간격(pitch) 정렬하고, 화면 좌우 여백(padding 8px)·보이는 영역 안으로 클램핑.
      각 건물의 보라 도트에서 알약 가장자리까지 얇은 보라 설명선을 연결한다. */
-  var STORE_COL_PAD = 8, STORE_COL_OUT = 9, STORE_COL_GAP = 6, STORE_COL_PITCH = 26;
+  var STORE_COL_PAD = 8, STORE_COL_OUT = 9, STORE_COL_GAP = 4, STORE_COL_PITCH = 20;   /* v19 — 알약 실제 높이 + 4px 타이트 */
   function layoutStoreColumns(items, circle, vp, placed) {
     var W = window.innerWidth;
     var xL = Math.max(STORE_COL_PAD, vp.x0), xR = Math.min(W - STORE_COL_PAD, vp.x1);
@@ -3423,7 +3544,7 @@
           delete shopAnchorPending[sk0];
           pick = h;
           shopAnchorPut(sk0, pick ? { at: Date.now(), lat: pick.lat, lng: pick.lng, name: pick.name } : { at: Date.now(), lat: 0, lng: 0, name: '' });
-          if (pick) { b0.lat = pick.lat; b0.lng = pick.lng; b0._anchor = pick; if (layers.stores) setTimeout(function () { renderLayerMarkers('stores'); }, 30); }
+          if (pick) { b0.lat = pick.lat; b0.lng = pick.lng; b0._anchor = pick; if (layers.stores || layers.storePills) setTimeout(function () { renderLayerMarkers('stores'); }, 30); }
         });
       })(sb, cx, sk);
     }
@@ -3540,7 +3661,7 @@
       else need.push(c);
     }
     if (applied) {
-      if (layers.stores) renderLayerMarkers('stores');
+      if (layers.stores || layers.storePills) renderLayerMarkers('stores');
       if (layers.heat) scheduleHeatRender();
       if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
     }
@@ -3557,7 +3678,7 @@
         if (pt) { c.gLat = pt.lat; c.gLng = pt.lng; c._g = 1; compGeoSave(addr, pt); }
         else c._g = -1;   // 실패 시 기존 API 좌표 유지 (이번 세션 재시도 안 함)
         done++;
-        if (layers.stores) renderLayerMarkers('stores');
+        if (layers.stores || layers.storePills) renderLayerMarkers('stores');
         if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
         if (done === need.length) { compGeoRunKey = ''; if (layers.heat) scheduleHeatRender(); }
         next();
@@ -3779,7 +3900,7 @@
     var nvCount = 0;
     for (var i = 0; i < merged.length; i++) if (merged[i].source === 'naver') nvCount++;
     d.naverMerged = { count: nvCount, dongs: Object.keys(naverCompState.byDong || {}), pending: naverCompState.pending, failed: naverCompState.failed, totalDongs: naverCompState.total };
-    if (layers.stores) renderLayerMarkers('stores');
+    if (layers.stores || layers.storePills) renderLayerMarkers('stores');
     if (state.tab === 'ai' || state.tab === 'cfg') { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); }
   }
   function applyNaverCompetitors() {
@@ -3864,15 +3985,19 @@
       catRe: /커피|카페|스무디|주스|디저트/,
       genericTerms: ['커피'], genericRe: /커피|카페|COFFEE/i,
       excludeRe: /학원|교육|부동산|공인중개/,
-      terms: ['메가커피', '컴포즈커피', '빽다방', '스타벅스', '투썸플레이스', '이디야커피', '커피'],
+      terms: ['메가커피', '컴포즈커피', '빽다방', '스타벅스', '투썸플레이스', '이디야커피', '할리스커피', '텐퍼센트', '커피'],
+      /* v19 — 각 브랜드 시그니처 컬러 (메가·컴포즈는 배경/글자색을 반대로 해 구분)
+         · 상호 매칭 키(빽다방·할리스·텐퍼센트)는 그대로 유지, 배지 표기만 변경 */
       brands: [
-        { key: '메가', keys: ['메가MGC', '메가커피', '메가'], code: '메가', label: '메가커피', color: '#F59E0B', ink: '#3B2E00' },
-        { key: '컴포즈커피', code: '컴포즈', label: '컴포즈커피', color: '#EAB308', ink: '#3B2E00' },
-        { key: '빽다방', code: '빽', label: '빽다방', color: '#DC2626', ink: '#FFFFFF' },
-        { key: '스타벅스', code: '스타벅스', label: '스타벅스', color: '#006241', ink: '#FFFFFF' },
-        { key: '투썸플레이스', code: '투썸', label: '투썸플레이스', color: '#9F1239', ink: '#FFFFFF' },
-        { key: '이디야', code: '이디야', label: '이디야커피', color: '#1D4ED8', ink: '#FFFFFF' },
-        { key: '커피', code: '커피', label: '커피', color: '#78350F', ink: '#FFFFFF' }
+        { key: '메가', keys: ['메가MGC', '메가커피', '메가'], code: '메가', label: '메가MGC커피', color: '#FFD400', ink: '#1A1A1A' },
+        { key: '컴포즈커피', code: '컴포즈', label: '컴포즈커피', color: '#18181B', ink: '#FACC15' },
+        { key: '빽다방', keys: ['빽다방', "Paik's 다방"], code: "Paik's", label: "Paik's 다방", color: '#0D2C6C', ink: '#FFE100' },
+        { key: '스타벅스', code: '스타벅스', label: '스타벅스', color: '#00704A', ink: '#FFFFFF' },
+        { key: '투썸플레이스', code: '투썸', label: '투썸플레이스', color: '#9B111E', ink: '#FFFFFF' },
+        { key: '이디야', code: '이디야', label: '이디야커피', color: '#1D357E', ink: '#FFFFFF' },
+        { key: '할리스', keys: ['할리스'], code: '할리스', label: '할리스커피', color: '#D62828', ink: '#FFFFFF' },
+        { key: '텐퍼센트', keys: ['텐퍼센트', 'TENPERCENT', '10%커피'], code: '텐퍼', label: '텐퍼센트', color: '#1F2937', ink: '#FFFFFF' },
+        { key: '커피', code: '커피', label: '커피', color: '#6B4226', ink: '#FFFFFF' }
       ]
     },
     bakery: {
@@ -4094,7 +4219,7 @@
       renderSectorMarkers();
       if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
       var label = def.id === 'custom' ? ('"' + terms[0] + '"') : def.label;
-      toast('반경 ' + q.radius + 'm 안 ' + label + ' ' + fmt(all.length) + '곳' + (sectorState.failed ? ' · 일부 조회 실패 ' + sectorState.failed : ''), 2600);
+      /* v19 — 완료 토스트 제거(조용히 숨김): 로딩 중에는 하단 미니바 「분석 중…」만 표시 */
     });
   }
   function renderSectorMarkers() {
@@ -5315,6 +5440,7 @@
       sheetEl.style.height = peekH + 'px';
     }
     state.sheetOpen = !!open;
+    if (open && legendOpen) setMapLegendOpen(false);
     if (open) {
       sheetEl.style.height = peekH + 'px';
       sheetEl.classList.add('open');
@@ -7346,7 +7472,6 @@
           var ds = { kind: 'api', label: '실데이터 · 건축물대장', savedAt: Date.now(), buildings: joined.buildings, center: { lat: c.lat, lng: c.lng }, centerName: state.centerName };
           setDataset(ds);
           hideProgress();
-          toast('실데이터로 전환: 건물 ' + fmt(ds.buildings.length) + '개 (' + Math.round((Date.now() - t0) / 1000) + '초)');
           if (state.sheetOpen) renderList(lastRes);
           return ds;
         });
@@ -7638,8 +7763,12 @@
   /* 선택형 레이어 — 기본값: 상가 업소만 ON(메인 지도에 경쟁점 배지가 바로 보이도록).
      나머지는 쿼터 절약을 위해 기본 OFF — 환경설정 > 지도 레이어 또는 상권 인프라에서 켠다.
      localStorage 에 사용자가 직접 끈/켠 기록이 있으면 그 값을 존중한다. */
-  var LAYER_DEFAULTS = { stores: true, bus: false, lodging: false, edu: false, companies: false, subway: false, heat: false };
-  var layers = { stores: true, bus: false, lodging: false, edu: false, companies: false, subway: false, heat: false };
+  /* v19 — 기본 ON: 주거 세대수·아파트 이름표 · 경쟁점(상가 업소) · 업소수 알약(storePills).
+     · 세대와 겹치는 상가 건물(같은 자리 세대수 원)은 3규칙(1업종 링 / 2곳+ 원 바깥 설명선·좌우 열)
+     · 세대가 없는 순수 상가 건물은 제자리 슬림 알약(1곳은 보라 원 1)
+     버스·지하철·학교·기업·숙박·히트맵은 기본 OFF(환경설정 또는 지도 「범례」에서 켠다). */
+  var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, companies: false, subway: false, heat: false };
+  var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, companies: false, subway: false, heat: false };
   try {
     var _ly = JSON.parse(localStorage.getItem(LS_LAYERS) || '{}');
     if (_ly && typeof _ly === 'object') {
@@ -7734,7 +7863,7 @@
   function restoreAllCompetitors() { hiddenCompMem = {}; hiddenCompSave(); }
   /* 제외/복원 후 — 지도 핀 · 최인접 편의점 · AI분석 경쟁점 현황 · 경합/배후 비교(경쟁점 상세 풀)에 즉시 반영 */
   function refreshCompetitorViews() {
-    if (layers.stores) renderLayerMarkers('stores');
+    if (layers.stores || layers.storePills) renderLayerMarkers('stores');
     if (typeof renderSectorMarkers === 'function' && sectorState.active !== 'cv') renderSectorMarkers();
     var d = layerState.data.stores;
     var ccp = areaCenterPoint();
@@ -8531,12 +8660,10 @@
         }
         applyLiveDataset(comp.ds, { center: center });
         lpFinish();
-        var c = countTypes(comp.ds.buildings);
         var names = comp.ds.dongs.map(function (d) { return d.name; }).join(' · ');
         liveStatus = { ok: true, msg: '실시간 조회 성공 · ' + comp.ds.dongs.length + '개 동 · ' + fmt(comp.ds.buildings.length) + '개 건물', code: comp.ds.dongCode, at: Date.now() };
         if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
         refreshLayers();
-        toast(names + ' 건축물대장 완료: 건물 ' + fmt(comp.ds.buildings.length) + '개 · ' + fmt(c.hh) + '세대' + (comp.failed.length ? ' (일부 동 실패 ' + comp.failed.length + ')' : ''), 3200);
         return comp.ds;
       });
     });
@@ -8680,7 +8807,7 @@
     clearLayerMarkers(name);
     if (!ENGINE || !state.active) return;
     if (name === 'companies') { if (layers.companies || layers.heat) renderCompanyMarkers(); return; }
-    if (!layers[name]) return;   /* 유동 히트맵 계산용으로 데이터만 받은 경우 마커는 표시하지 않음 */
+    if (name === 'stores' ? !(layers.stores || layers.storePills) : !layers[name]) return;   /* 유동 히트맵 계산용으로 데이터만 받은 경우 마커는 표시하지 않음 */
     var d = layerState.data[name];
     if (!d || !d.ok) return;
     var arr = [];
@@ -8699,6 +8826,7 @@
       document.body.classList.toggle('lod-z18', z18);
       document.body.classList.toggle('bdot-num-off', zOk && zNow < 16);
       clearShopHosts();
+      if (layers.storePills) {
       var tierData = storeBuildingTiers(d);
       var allStoreB = tierData.multi;
       storeShopAnchorResolve(allStoreB);
@@ -8723,11 +8851,11 @@
           if (!b.lat || !b.lng) return;
           var sk = storeKeyOfBuilding(b);
           var tier = (Number(b.count) || 0) >= 10 ? 3 : 2;
-          var hostCls = b._bdotHost ? ' host-bdot' : '';
+          var hostCls = b._bdotHost ? ' host-bdot' : ' inplace';
           var hbid = b._bdotHost ? (' data-hbid="' + esc(b._bdotHost.b.id) + '"') : '';
-          var ttl = b.name + ' · ' + b.addr + ' · 업소 ' + fmt(b.count) + '곳' + (b._anchor ? ' · 네이버 상가동 좌표 보정(' + b._anchor.name + ')' : (b._bdotHost ? ' · 같은 건물 세대수 원에 연결' : ''));
+          var ttl = b.name + ' · ' + b.addr + ' · 업소 ' + fmt(b.count) + '곳' + (b._anchor ? ' · 네이버 상가동 좌표 보정(' + b._anchor.name + ')' : (b._bdotHost ? ' · 같은 건물 세대수 원에 연결' : ' · 세대 없는 상가 건물 · 제자리 표시'));
           var html = '<div class="lylead st' + tier + hostCls + '" data-sk="' + esc(sk) + '"' + hbid + '><i class="lylead-dot"></i><i class="lylead-line"></i>' +
-            '<div class="lymk lystore leadpill st' + tier + '" data-sk="' + esc(sk) + '" data-count="' + (Number(b.count) || 0) + '" style="left:22px;top:22px" title="' + esc(ttl) + '"><b>' + fmt(b.count) + '</b>업소</div></div>';
+            '<div class="lymk lystore leadpill st' + tier + (b._bdotHost ? '' : ' inplace') + '" data-sk="' + esc(sk) + '" data-count="' + (Number(b.count) || 0) + '" style="' + (b._bdotHost ? 'left:22px;top:22px' : 'left:0;top:0') + '" title="' + esc(ttl) + '"><b>' + fmt(b.count) + '</b>업소</div></div>';
           arr.push(ENGINE.addMarker({
             lat: b.lat, lng: b.lng, html: html, wrapClass: 'ly-wrap', zIndex: 800,
             onClick: function () { showStoreListDetail(b); }
@@ -8754,6 +8882,8 @@
           })(singles[sbi]);
         }
       }
+      } /* end if (layers.storePills) */
+      if (layers.stores) {
       /* 편의점(CU/GS/E24/SE/개편/NH 하나로마트) · 슈퍼·마트(마트/SSM) 핀 배지 마커 — 탭 시 상세 카드
          주소를 네이버 지오코딩으로 보정한 좌표(gLat/gLng)가 있으면 그 좌표를 사용한다 */
       var ccp = areaCenterPoint();
@@ -8772,6 +8902,7 @@
           arr.push(mh);
         })(comps[ci]);
       }
+      } /* end if (layers.stores) */
       scheduleDeclutter();
     } else if (name === 'bus') {
       var stops = d.stops || [];
@@ -9210,6 +9341,81 @@
     }
     updateConvLine();
   }
+  /* ---------- v19: 접이식 「범례」 — 업소수 시각 범례 + 레이어 ON/OFF ---------- */
+  var legendOpen = false;
+  function mapLegendBtnSync() {
+    var btn = $('btnMapLegend');
+    if (btn) {
+      btn.setAttribute('aria-expanded', legendOpen ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', legendOpen ? 'true' : 'false');
+    }
+    var root = $('mapLegend');
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('input[data-lg]'), function (inp) {
+      var k = inp.getAttribute('data-lg');
+      var on = k === 'markers' ? !!state.markersOn
+        : (k === 'competitors' ? !!layers.stores
+        : (k === 'storePills' ? !!layers.storePills : !!layers[k]));
+      inp.checked = on;
+    });
+  }
+  function syncMapLegend() { mapLegendBtnSync(); }
+  function setMapLegendOpen(on) {
+    legendOpen = !!on;
+    var root = $('mapLegend');
+    if (root) root.classList.toggle('hidden', !legendOpen);
+    mapLegendBtnSync();
+  }
+  /* 레이어 ON/OFF — 범례 체크박스 · 환경설정 토글 · 상권 인프라가 같은 경로를 쓴다 */
+  function setLayerOn(name, on) {
+    on = !!on;
+    if (name === 'heat') {
+      layers.heat = on; saveLayers(); refreshLayers();
+      if (layers.heat) { state._heatZoom = null; scheduleHeatRender(); }
+      else { clearLayerMarkers('heat'); hideHeatLegend(); heatInfo = null; }
+    } else if (name === 'edu') {
+      layers.edu = on; saveLayers(); refreshLayers();
+      if (!layers.edu) clearLayerMarkers('edu');
+    } else if (name === 'companies') {
+      layers.companies = on; saveLayers(); refreshLayers();
+      if (!layers.companies) clearLayerMarkers('companies');
+    } else if (name === 'storePills') {
+      layers.storePills = on; saveLayers();
+      if (state.active && (layers.stores || layers.storePills)) {
+        if (layerState.data.stores && layerState.data.stores.ok) renderLayerMarkers('stores');
+        else refreshLayers();
+      } else clearLayerMarkers('stores');
+    } else {
+      layers[name] = on; saveLayers(); refreshLayers();
+    }
+    updateInfra();
+    if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
+    syncMapLegend();
+  }
+  (function bindMapLegend() {
+    var root = $('mapLegend'), btn = $('btnMapLegend'), close = $('legendClose');
+    if (!btn || !root) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setMapLegendOpen(!legendOpen);
+    });
+    if (close) close.addEventListener('click', function () { setMapLegendOpen(false); });
+    root.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || t.type !== 'checkbox') return;
+      var k = t.getAttribute('data-lg');
+      if (!k) return;
+      if (k === 'markers') { setMarkersOn(t.checked); return; }
+      setLayerOn(k === 'competitors' ? 'stores' : k, t.checked);
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!legendOpen) return;
+      var wrap = $('legendWrap');
+      if (wrap && e.target && wrap.contains(e.target)) return;
+      setMapLegendOpen(false);
+    }, true);
+    mapLegendBtnSync();
+  })();
   function refreshTransitLayer(force, q, reg) {
     var mode = (layers.heat || (layers.subway && layers.bus)) ? 'all' : (layers.subway ? 'subway' : (layers.bus ? 'bus' : ''));
     if (!mode) { clearLayerMarkers('subway'); layerKeys.transit = ''; layerState.data.transit = null; return; }
@@ -9448,6 +9654,7 @@
     }
     function needed(n) {
       if (layers[n]) return true;
+      if (n === 'stores' && layers.storePills) return true;
       if (layers.heat && (n === 'stores' || n === 'lodging' || n === 'edu' || n === 'companies')) return true;
       return false;
     }
@@ -9455,7 +9662,7 @@
       (function (name) {
         if (!needed(name)) { clearLayerMarkers(name); layerKeys[name] = ''; return; }
         var key = layerKeyOf(name, q, reg);
-        if (!force && layerKeys[name] === key && layerState.data[name]) { if (layers[name] || (name === 'companies' && layers.heat)) renderLayerMarkers(name); else if (!layers[name]) clearLayerMarkers(name); return; }
+        if (!force && layerKeys[name] === key && layerState.data[name]) { if (layers[name] || (name === 'companies' && layers.heat) || (name === 'stores' && layers.storePills)) renderLayerMarkers(name); else clearLayerMarkers(name); return; }
         if (layerPending[key]) return;
         layerKeys[name] = key;
         layerState.data[name] = null;
@@ -10129,6 +10336,7 @@
   function setTab(name) {
     if (name !== 'ai' && name !== 'cfg') name = 'map';
     state.tab = name;
+    if (legendOpen) setMapLegendOpen(false);
     Object.keys(TAB_IDS).forEach(function (k) {
       var b = $(TAB_IDS[k]);
       if (!b) return;
@@ -10178,25 +10386,24 @@
     if (parts.length) html += '<div class="tp-list">' + parts.map(function (p) {
       return '<div class="tp-li"><span class="nm">' + p[0] + '</span><span class="vl">' + fmt(Math.round(p[1])) + '명 · ' + Math.round(p[1] / (total || 1) * 100) + '%</span></div>';
     }).join('') + '</div>';
-    html += '<div class="tp-note" style="padding:4px 2px 0;">배치: ' + (h.basis === 'road' ? '도로·골목(OSM) 축(대로변 인도 2줄·골목 1줄) · 직선 ' + fmt(h.count) + '줄 · 구간 ' + fmt(h.segCount) + '개' : '임시(상가·정류장·건물 연결) — 도로망 수신 전') + (h.basis === 'road' ? ' · 도로망 © OpenStreetMap contributors' : '') + '</div>';
-    html += '<div class="tp-note" style="padding:5px 2px 0;"><b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.</b><br>세대(건축물대장) — ' + esc(h.dates.hh) + ' · 직원 — ' + esc(h.dates.co) + ' · 교통 ' + esc(h.dates.tr) + ' · 학교 ' + esc(h.dates.sch) + '</div></div>';
+    html += '</div>';
     return html;
   }
   function layerAiCardHtml() {
-    var anyOn = layers.stores || layers.bus || layers.lodging || layers.edu || layers.companies || layers.subway || layers.heat;
+    var anyOn = layers.stores || layers.storePills || layers.bus || layers.lodging || layers.edu || layers.companies || layers.subway || layers.heat;
     if (!anyOn) {
       return '<div class="tp-card"><div class="tp-cap">상권 레이어 (선택형)</div><div class="tp-note">환경설정 &gt; 지도 레이어 또는 하단 상권 인프라에서 「상가 업소 · 버스정류장 · 숙박업 · 지하철역 · 학교/대학 · 기업/직원수 · 유동인구 히트맵」을 켜면 이 영역의 실데이터 요약이 여기에 표시됩니다.</div></div>';
     }
     var html = '<div class="tp-card"><div class="tp-cap">상권 레이어 요약</div>';
     var d = layerState.data.stores;
-    if (layers.stores) {
+    if (layers.stores || layers.storePills) {
       html += '<div class="tp-role"><b>상가 업소수</b>';
       if (d && d.ok) {
-        html += ' <span>반경 내 ' + fmt(d.totalCount) + '곳' + (d.stdrYm ? ' · 기준 ' + esc(d.stdrYm.slice(0, 4) + '.' + d.stdrYm.slice(4, 6)) : '') + (d.truncated ? ' (일부만 집계)' : '') + '</span></div>';
+        html += ' <span>반경 내 ' + fmt(d.totalCount) + '곳' + (d.truncated ? ' (일부만 집계)' : '') + '</span></div>';
         var chipBtn = function (label, arr, n, ftype) {
           var list = (arr || []).slice(0, n);
           if (!list.length) return '';
-          return '<div class="tp-cat"><div class="tp-cat-k">' + label + ' <span style="font-weight:600;color:#94A3B8;">눌러서 업소 보기</span></div><div class="tp-chips">' +
+          return '<div class="tp-cat"><div class="tp-cat-k">' + label + '</div><div class="tp-chips">' +
             list.map(function (x) {
               var sel = storeFilter.type === ftype && storeFilter.value === x.name;
               return '<button type="button" class="tp-chip st-chip' + (sel ? ' on' : '') + '" data-act="storeFilter" data-ftype="' + ftype + '" data-fval="' + esc(x.name) + '"><span>' + esc(x.name) + '</span><b>' + fmt(x.count) + '</b></button>';
@@ -10271,20 +10478,15 @@
         }).join('') + '</div>';
         var ul = ((ed.univ && ed.univ.items) || []).slice(0, 3);
         if (ul.length) html += '<div class="tp-list">' + ul.map(function (u) { return '<div class="tp-li"><span class="nm">' + esc(u.schoolNm) + '</span><span class="vl">' + (u.quota != null ? '정원 ' + fmt(u.quota) + '명' : '정원 미조회') + '</span></div>'; }).join('') + '</div>';
-        var allSch = (ed.schools && ed.schools.items) || [];
-        var stuMatched = 0;
-        for (var smi = 0; smi < allSch.length; smi++) { var smr = findSchoolStudent(allSch[smi].schoolNm, allSch[smi].schoolSe); if (smr && smr.students != null) stuMatched += 1; }
-        html += '<div class="tp-note" style="padding:4px 2px 0;">학생수: 학교알리미 공시' + (schoolStuState.pbanYr ? ' ' + esc(String(schoolStuState.pbanYr)) : '') + ' 기준(학생수 매칭 ' + fmt(stuMatched) + '/' + fmt(allSch.length) + '곳' + (schoolStuState.pending ? ' · 불러오는 중' : '') + ') · 학교 기준 ' + esc((ed.schools && ed.schools.referenceDate) || '-') + ' · 대학 기준 ' + esc((ed.univ && ed.univ.referenceDate) || '-') + '</div>';
       } else html += ' <span>' + esc(layerState.error.edu || '불러오는 중…') + '</span></div>';
     }
     var co = layerState.data.companies;
     if (layers.companies) {
       html += '<div class="tp-role" style="margin-top:6px;"><b>기업 · 직원수</b>';
       if (co && co.ok) {
-        html += ' <span>' + fmt(co.workplaceCount) + '곳 · ' + fmt(co.staffTotal) + '명' + (co.month ? ' · 기준 ' + esc(yyyymmText(co.month)) : '') + (co.detailPending ? ' · 상세 ' + fmt(co.detailCovered) + '/' + fmt(co.workplaceCount) : '') + '</span></div>';
+        html += ' <span>' + fmt(co.workplaceCount) + '곳 · ' + fmt(co.staffTotal) + '명</span></div>';
         var topCo = (co.items || []).filter(function (x) { return x.staff != null; }).slice().sort(function (a, b) { return b.staff - a.staff; }).slice(0, 5);
         if (topCo.length) html += '<div class="tp-list">' + topCo.map(function (x) { return '<div class="tp-li"><span class="nm">' + esc(x.name) + '</span><span class="vl">' + fmt(x.staff) + '명 · ' + esc(x.industry || '') + '</span></div>'; }).join('') + '</div>';
-        html += '<div class="tp-note" style="padding:4px 2px 0;">국민연금 가입 사업장 기준 · 도로명 기준 근사 위치</div>';
       } else html += ' <span>' + esc(layerState.error.companies || '불러오는 중…') + '</span></div>';
     }
     if (layers.subway) {
@@ -10298,7 +10500,7 @@
       } else html += ' <span>' + esc(layerState.error.subway || '불러오는 중…') + '</span></div>';
     }
     if (layers.heat) html += heatCardHtml();
-    html += '<div class="tp-note">※ 레이어는 환경설정 &gt; 지도 레이어에서 켠 것만 조회합니다.<br>데이터: 상가 — 소상공인시장진흥공단 상가(상권)정보 · 버스·지하철 이용량 — 국토교통부 · 숙박 — 행정안전부 · 학교 — 교육부 · 대학 — 대학교육협의회/교육개발원 · 기업 — 국민연금공단</div></div>';
+    html += '</div>';
     return html;
   }
 
@@ -10338,27 +10540,27 @@
     if (bkeys.length) {
       var chipHtml = bkeys.slice(0, 10).map(function (bk) {
         var x = brands[bk], bm = x.meta, on = sectorFilter === bk;
-        return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="secFilter" data-v="' + esc(bk) + '" title="' + esc(bm.label || bm.code || '') + '"><i style="--c:' + (bm.color || def.color || '#334155') + '">' + esc(bm.code || bm.label || '') + '</i><b>' + fmt(x.n) + '</b></button>';
+        return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="secFilter" data-v="' + esc(bk) + '" title="' + esc(bm.label || bm.code || '') + '"><i style="--c:' + (bm.color || def.color || '#334155') + ';--ink:' + (bm.ink || '#FFFFFF') + '">' + esc(bm.code || bm.label || '') + '</i><b>' + fmt(x.n) + '</b></button>';
       }).join('');
       html += '<div class="cp-chips">' + chipHtml + '</div>';
     }
     if (near) {
-      html += '<button type="button" class="cp-near" data-act="secOpen" data-idx="' + items.indexOf(near) + '">최인접 ' + esc(def.label) + ' <b>' + esc(near.name) + '</b><small>직선 ' + esc(compDistTxt(near.dist)) + ' · 도보 약 ' + compWalkMin(near.dist) + '분 (직선×1.25, 분속 67m) · 눌러서 지도에서 보기</small></button>';
+      html += '<button type="button" class="cp-near" data-act="secOpen" data-idx="' + items.indexOf(near) + '">최인접 ' + esc(def.label) + ' <b>' + esc(near.name) + '</b><small>직선 ' + esc(compDistTxt(near.dist)) + ' · 도보 약 ' + compWalkMin(near.dist) + '분 · 눌러서 지도에서 보기</small></button>';
     } else {
-      html += '<div class="cp-near">최인접 ' + esc(def.label) + ' <b>없음</b><small>반경 내 ' + esc(def.label) + ' 업소가 없습니다</small></div>';
+      html += '<div class="cp-near">최인접 ' + esc(def.label) + ' <b>없음</b></div>';
     }
     var showList = sectorFilter ? shown : shown.slice(0, 8);
     if (showList.length) {
       html += '<div class="tp-subt" style="margin:9px 0 0;">' + (sectorFilter ? '필터된 경쟁점' : '경쟁점 목록') + ' <span style="font-weight:600;">· 거리 가까운 순 · 눌러서 위치 확인</span>' + (sectorFilter ? '<button type="button" class="cp-clear" data-act="secFilterClear">필터 해제</button>' : '') + '</div>';
       html += '<div class="tp-list cp-list">' + showList.map(function (c) {
         var bm = c.brandMeta || sectorMatchBrand(def, c.term, c.name);
-        return '<button type="button" class="tp-li cp-rowbtn" data-act="secOpen" data-idx="' + items.indexOf(c) + '"><span class="cp-badge" style="--c:' + (bm.color || '#334155') + '">' + esc(bm.code || def.label) + '</span><span class="nm">' + esc(c.name || '') + '</span><span class="vl">' + esc(compDistTxt(c.dist)) + '</span></button>';
+        return '<button type="button" class="tp-li cp-rowbtn" data-act="secOpen" data-idx="' + items.indexOf(c) + '"><span class="cp-badge" style="--c:' + (bm.color || '#334155') + ';--ink:' + (bm.ink || '#FFFFFF') + '">' + esc(bm.code || def.label) + '</span><span class="nm">' + esc(c.name || '') + '</span><span class="vl">' + esc(compDistTxt(c.dist)) + '</span></button>';
       }).join('') + '</div>';
       if (!sectorFilter && shown.length > 8) html += '<div style="margin-top:4px;font-size:10px;font-weight:600;color:var(--quiet);">외 ' + fmt(shown.length - 8) + '곳 · 지도에 배지로 표시</div>';
     } else {
-      html += '<div class="tp-note" style="padding:4px 2px 0;">' + (sectorFilter ? '선택한 브랜드의 경쟁점이 없습니다.' : '반경 내 ' + esc(def.label) + ' 업소가 없습니다.') + '</div>';
+      html += '<div class="tp-note" style="padding:4px 2px 0;">선택한 브랜드의 경쟁점이 없습니다.</div>';
     }
-    html += '<div class="tp-note" style="padding:5px 2px 0;">데이터: 네이버 지도 지역 검색(검색어당 최대 5건)' + (sectorState.failed ? ' · 일부 조회 실패 ' + fmt(sectorState.failed) : '') + ' · 선택 업종 칩 「' + esc(selLabel) + '」 기준</div></div>';
+    html += '</div>';
     return html;
   }
   function shortNameForCard(s) { s = String(s || ''); return s.length > 14 ? s.slice(0, 14) + '…' : s; }
@@ -10376,7 +10578,7 @@
     if (sectorState.active && sectorState.active !== 'cv') return sectorCompetitorCardHtml(sectorDef());
     var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황</div>';
     if (!layers.stores) {
-      return html + '<div class="tp-note" style="padding:0;">상가 업소수 레이어를 켜면 반경 내 편의점·슈퍼·마트 경쟁점을 자동으로 집계합니다.<br>환경설정 &gt; 지도 레이어에서 「상가 업소」를 켜세요.</div></div>';
+      return html + '<div class="tp-note" style="padding:0;">경쟁점·상가 레이어를 켜면 반경 내 편의점·슈퍼·마트 경쟁점을 자동으로 집계합니다.</div></div>';
     }
     var d = layerState.data.stores;
     if (!d || !d.ok) {
@@ -10409,9 +10611,9 @@
     html += '<div class="cp-chips">' + chipHtml + '</div>';
     if (cvs.length) {
       var nr = cvs[0];
-      html += '<button type="button" class="cp-near" data-act="cpOpen" data-idx="' + list.indexOf(nr) + '">최인접 편의점 <b>' + esc(compTitle(nr)) + '</b><small>직선 ' + compDistTxt(nr.dist) + ' · 도보 약 ' + compWalkMin(nr.dist) + '분 (직선×1.25, 분속 67m) · 눌러서 지도에서 보기</small></button>';
+      html += '<button type="button" class="cp-near" data-act="cpOpen" data-idx="' + list.indexOf(nr) + '">최인접 편의점 <b>' + esc(compTitle(nr)) + '</b><small>직선 ' + compDistTxt(nr.dist) + ' · 도보 약 ' + compWalkMin(nr.dist) + '분 · 눌러서 지도에서 보기</small></button>';
     } else {
-      html += '<div class="cp-near">최인접 편의점 <b>없음</b><small>반경 내 편의점 업소가 없습니다</small></div>';
+      html += '<div class="cp-near">최인접 편의점 <b>없음</b></div>';
     }
     var showList = filterOn ? shown : shown.slice(0, 8);
     if (showList.length) {
@@ -10422,22 +10624,15 @@
       }).join('') + '</div>';
       if (!filterOn && list.length > 8) html += '<div style="margin-top:4px;font-size:10px;font-weight:600;color:var(--quiet);">외 ' + fmt(list.length - 8) + '곳 · 지도에 배지로 표시</div>';
     } else {
-      html += '<div class="tp-note" style="padding:4px 2px 0;">' + (filterOn ? '선택한 조건의 경쟁점이 없습니다.' : '반경 내 편의점·슈퍼·마트가 없습니다.') + '</div>';
+      html += '<div class="tp-note" style="padding:4px 2px 0;">선택한 조건의 경쟁점이 없습니다.</div>';
     }
-    var std = d.stdrYm ? (' · 기준 ' + esc(d.stdrYm.slice(0, 4) + '.' + d.stdrYm.slice(4, 6))) : '';
-    var nvm = d.naverMerged || null, nvTxt = '';
-    if (nvm) {
-      if (nvm.pending > 0) nvTxt = ' · 네이버 상가 좌표 보강 중…';
-      else if (nvm.count > 0) nvTxt = ' · 위치·상호 ' + fmt(nvm.count) + '곳 네이버 지도 기준';
-      else if (nvm.failed > 0) nvTxt = ' · 네이버 좌표 미수신(공공데이터 기준)';
-    }
-    html += '<div class="tp-note" style="padding:5px 2px 0;">데이터: 소상공인시장진흥공단 상가(상권)정보' + std + nvTxt + ' · 직선거리' + (d.truncated ? ' · 일부만 집계' : '') + '</div></div>';
+    html += '</div>';
     return html;
   }
 
   /* 상권 유형 정의 — 현재 켜진 주거 7종 세대수 + 켜져 있는 상가·숙박·버스 레이어 실수치만으로 판정 (추정·가짜 지표 금지) */
   function tradeCardHtml(res, total) {
-    var sd = (layers.stores && layerState.data.stores && layerState.data.stores.ok) ? layerState.data.stores : null;
+    var sd = ((layers.stores || layers.storePills) && layerState.data.stores && layerState.data.stores.ok) ? layerState.data.stores : null;
     var ld = (layers.lodging && layerState.data.lodging && layerState.data.lodging.ok) ? layerState.data.lodging : null;
     var bd = (layers.bus && layerState.data.bus && layerState.data.bus.ok) ? layerState.data.bus : null;
     var storeCount = sd ? (sd.totalCount || 0) : 0;
@@ -10489,8 +10684,241 @@
       '<div class="tp-cap">상권 유형 분석</div>' +
       '<div class="trade-verdict">' + (empty ? esc(verdict) : '최종 상권은 <b>' + esc(verdict) + '</b>으로 분석됩니다.') + '</div>' +
       (basis ? '<div class="trade-basis">' + esc(basis) + '</div>' : '') +
-      '<div class="trade-foot">※ 학교·기업·유동인구 연동 시 학원가·오피스가 판정이 추가됩니다</div>' +
       '</div>';
+  }
+
+  /* =========================================================
+     v19 — AI분석 실무 리포트: 특이사항 · SWOT 4칸 · 출처 보기 · 상위 건물 접기/더보기
+     · 모든 문구는 지금 불러온 실데이터 값으로만 생성 (가짜 수치·허위 단정 금지)
+     ========================================================= */
+  var aiTopOpen = false;
+  var aiSourceOpen = false;
+
+  function aiAreaFacts(res, total) {
+    var f = { total: total, bld: res.bld };
+    var pctOf = function (v) { return total > 0 ? Math.round(v / total * 100) : 0; };
+    var sumOn = function (keys) { var s = 0; keys.forEach(function (k) { if (state.enabled[k]) s += (res.byType[k] ? res.byType[k].sum : 0); }); return s; };
+    f.apt = sumOn(['apt']); f.aptP = pctOf(f.apt);
+    var topB = null;
+    for (var i = 0; i < res.inside.length; i++) {
+      var b = res.inside[i], eh = xrayEffHh(b);
+      if (!topB || eh > topB.hh) topB = { name: shortComplexName(b), hh: eh, type: b.type };
+    }
+    f.topB = topB;
+    /* 상가(상권)정보 — 레이어 데이터가 실제로 있을 때만 (없는 값을 0으로 단정하지 않음) */
+    var sd = layerState.data.stores;
+    if (sd && sd.ok) {
+      f.storesOk = true;
+      f.storeCount = Number(sd.totalCount) || 0;
+      var blds = sd.buildings || [];
+      f.storeBld = sd.buildingTotal || blds.length;
+      var multiN = 0, multiSum = 0;
+      for (var j = 0; j < blds.length; j++) { var c = Number(blds[j].count) || 0; if (c >= 2) { multiN++; multiSum += c; } }
+      f.multiN = multiN;
+      f.multiShare = f.storeCount > 0 ? multiSum / f.storeCount : 0;
+      var cp = areaCenterPoint();
+      var comps = storeCompetitors(sd, cp.lat, cp.lng);
+      var cvs = comps.filter(function (x) { return x.kind === 'cv'; });
+      var marts = comps.filter(function (x) { return x.kind === 'mart'; });
+      f.cvCount = cvs.length; f.cvNear = cvs.length ? cvs[0].dist : null; f.cvNearName = cvs.length ? compTitle(cvs[0]) : '';
+      f.martCount = marts.length; f.martNear = marts.length ? marts[0].dist : null; f.martNearName = marts.length ? compTitle(marts[0]) : '';
+      f.ssmNh = marts.filter(function (x) { return x.brand === 'SSM' || x.brand === 'NH'; }).length;
+    }
+    /* 선택 업종(편의점/커피/베이커리/치킨/직접 검색) 경쟁점 */
+    var def = sectorDef();
+    if (def.id === 'cv') {
+      f.sectorId = 'cv'; f.sectorLabel = '편의점';
+      if (f.storesOk) { f.sectorOk = true; f.sectorCount = f.cvCount; f.sectorNear = f.cvNear; f.sectorNearName = f.cvNearName; }
+    } else {
+      f.sectorId = def.id;
+      f.sectorLabel = def.id === 'custom' ? ('"' + String(sectorState.custom || '').trim() + '"') : def.label;
+      var q = areaCircleQuery();
+      var skey = (q && sectorState.active) ? sectorAreaKey(q, sectorTerms(def)) : '';
+      if (sectorState.loaded && skey && sectorState.key === skey) {
+        var sitems = (sectorState.items || []).filter(function (it) { return it && pointInArea(it.lat, it.lng) && !isCompHidden(it); });
+        sitems.sort(function (a, b) { return (a.dist || 0) - (b.dist || 0); });
+        f.sectorOk = true; f.sectorCount = sitems.length; f.sectorNear = sitems.length ? sitems[0].dist : null; f.sectorNearName = sitems.length ? (sitems[0].name || '') : '';
+      }
+    }
+    /* 숙박 */
+    var ld = layerState.data.lodging;
+    if (layers.lodging && ld && ld.ok) {
+      f.lodgeOk = true; f.lodgeCount = Number(ld.count) || 0;
+      var rooms = 0; (ld.items || []).forEach(function (it) { if ((it.rooms || 0) > 0) rooms += it.rooms; });
+      f.lodgeRooms = rooms;
+    }
+    /* 버스 */
+    var bd = layerState.data.bus;
+    if (layers.bus && bd && bd.ok) { f.busOk = true; f.busCount = Number(bd.stopCount) || 0; }
+    /* 지하철 + 일 승하차 (transit) */
+    var tr = layerState.data.transit;
+    if (tr && tr.ok) {
+      var stops = tr.stops || [];
+      var busStops = stops.filter(function (s) { return s.kind === 'bus'; });
+      var subs = stops.filter(function (s) { return s.kind === 'subway'; });
+      if (layers.bus) {
+        var bt = 0, bTop = null;
+        busStops.forEach(function (s) { var t = s.daily ? (Number(s.daily.total) || 0) : 0; bt += t; if (t > 0 && (!bTop || t > bTop.total)) bTop = { name: s.name, total: t }; });
+        f.busUsage = bt; f.busUsageTop = bTop;
+      }
+      if (layers.subway) { f.subwayOk = true; f.subwayCount = subs.length; var st = 0; subs.forEach(function (s) { if (s.daily) st += Number(s.daily.total) || 0; }); f.subwayUsage = st; }
+    } else if (layers.subway) { f.subwayOk = true; f.subwayCount = 0; }
+    /* 교육 */
+    var ed = layerState.data.edu;
+    if (layers.edu && ed && ed.ok) {
+      f.eduOk = true;
+      var sch = (ed.schools && ed.schools.ok && ed.schools.items) || [];
+      f.schoolCount = sch.length;
+      var stuTot = 0, stuN = 0;
+      for (var k = 0; k < sch.length; k++) { var st2 = findSchoolStudent(sch[k].schoolNm, sch[k].schoolSe); if (st2 && st2.students != null) { stuTot += st2.students; stuN++; } }
+      f.schoolStu = stuTot; f.schoolStuN = stuN;
+      var un = (ed.univ && ed.univ.ok && ed.univ.items) || [];
+      f.univCount = un.length;
+      var qsum = 0; un.forEach(function (u) { if (u.quota) qsum += u.quota; });
+      f.univQuota = qsum;
+    }
+    /* 기업 */
+    var co = layerState.data.companies;
+    if (layers.companies && co && co.ok) {
+      f.coOk = true; f.coCount = Number(co.workplaceCount) || 0; f.coStaff = Number(co.staffTotal) || 0;
+    }
+    return f;
+  }
+
+  /* 특이사항 — 실무에서 진짜 중요한 것만 깔끔한 칩으로 (최대 5개) */
+  function aiInsight(f) {
+    var notes = [];
+    function add(kind, text) { notes.push({ kind: kind, text: text }); }
+    var selLabel = f.sectorId === 'cv' ? '편의점' : (f.sectorLabel || '선택 업종');
+    if (f.sectorOk) {
+      if (f.sectorCount === 0) add('good', '동일 업종(' + selLabel + ') 0곳입니다. 선점 기회이자 수요·입지 검증이 필요합니다.');
+      else if (f.sectorCount >= 4) add('warn', (f.sectorId === 'cv' ? '경쟁점 밀집' : selLabel + ' 경쟁점 밀집') + ' (' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ') — 면적·전면·주차 등 우위 입지 비교가 필요합니다.');
+    }
+    if (f.cvCount > 0 && f.cvNear != null) {
+      if (f.cvNear <= 50) add('warn', '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + ' (50m 이내)');
+      else if (f.cvNear <= 100) add('warn', '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + ' (100m 이내)');
+    }
+    if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) add('info', '집합건물 상가가 다수(건물 ' + fmt(f.multiN) + '곳 · 업소 비중 ' + Math.round(f.multiShare * 100) + '%) — 상주인원은 점검 필요');
+    if (f.martCount > 0 && f.martNear != null && f.martNear <= 300) add('warn', '대형 마트 인접 — ' + f.martNearName + ' ' + compDistTxt(f.martNear) + (f.ssmNh ? ' (SSM·NH ' + fmt(f.ssmNh) + '곳)' : ''));
+    if (f.topB && f.topB.hh >= 500 && /apt|mix|urban|officetel/.test(f.topB.type || '')) add('good', '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대 배후');
+    if (f.coOk && f.coStaff >= 300) add('good', '국민연금 기업 직원 ' + fmt(f.coStaff) + '명 배후 (' + fmt(f.coCount) + '곳)');
+    if (f.eduOk && (f.schoolStu + f.univQuota) >= 500) add('good', '학생 ' + fmt(f.schoolStu) + '명 · 대학 정원 ' + fmt(f.univQuota) + '명 배후');
+    if (f.lodgeOk && f.lodgeCount >= 5) add('info', '숙박 ' + fmt(f.lodgeCount) + '곳 밀집' + (f.lodgeRooms ? ' (객실 ' + fmt(f.lodgeRooms) + '실)' : '') + ' — 야간 수요 가능');
+    if (f.total > 0 && f.total < 300) add('warn', '배후 세대 적음 (' + fmt(f.total) + '세대) — 수요 검증 필요');
+    if (f.storesOk && f.storeCount === 0) add('info', '반경 내 상가 업소 0곳');
+    return notes.slice(0, 5);
+  }
+
+  /* SWOT 4칸 — 불러온 실데이터 수치만으로 자동 요약 */
+  function aiSwot(f) {
+    var S = [], W = [], O = [], T = [];
+    var push = function (arr, txt) { if (txt && arr.indexOf(txt) < 0) arr.push(txt); };
+    var selLabel = f.sectorId === 'cv' ? '편의점' : (f.sectorLabel || '선택 업종');
+    var resiType = /apt|mix|urban|officetel/.test((f.topB && f.topB.type) || '');
+    /* S — 강점 */
+    if (f.total >= 500) push(S, '배후 세대 ' + fmt(f.total) + '세대 · 건물 ' + fmt(f.bld) + '개');
+    if (f.topB && resiType && f.topB.hh >= 400) push(S, '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대');
+    if (f.total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% (' + fmt(f.apt) + '세대)');
+    if (f.eduOk && f.schoolCount > 0) push(S, '초·중·고 ' + fmt(f.schoolCount) + '곳' + (f.schoolStu > 0 ? ' · 학생 ' + fmt(f.schoolStu) + '명' : ''));
+    if (f.eduOk && f.univCount > 0) push(S, '대학 ' + fmt(f.univCount) + '곳' + (f.univQuota ? ' · 입학정원 ' + fmt(f.univQuota) + '명' : ''));
+    if (f.coOk && f.coStaff > 0) push(S, '국민연금 기업 ' + fmt(f.coCount) + '곳 · 직원 ' + fmt(f.coStaff) + '명');
+    if (f.busOk && f.busUsage > 0) push(S, '버스 일 승하차 ' + fmt(f.busUsage) + '명' + (f.busUsageTop ? ' (' + f.busUsageTop.name + ' ' + fmt(f.busUsageTop.total) + '명)' : ''));
+    if (f.subwayOk && f.subwayCount > 0) push(S, '지하철 ' + fmt(f.subwayCount) + '역' + (f.subwayUsage ? ' · 일 ' + fmt(f.subwayUsage) + '명' : ''));
+    /* W — 약점 */
+    if (f.total === 0) push(W, '반경 내 확인된 주거 세대 없음');
+    else if (f.total < 500) push(W, '배후 세대 적음 (' + fmt(f.total) + '세대)');
+    if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
+    if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
+    if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
+    if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
+    if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음');
+    if (f.coOk && f.coStaff < 50) push(W, '직원 배후 적음 (' + fmt(f.coStaff) + '명)');
+    var un = [];
+    if (!f.storesOk) un.push('상가·경쟁점');
+    if (!f.busOk && !f.subwayOk) un.push('교통(버스·지하철)');
+    if (!f.eduOk) un.push('학교·대학');
+    if (!f.coOk) un.push('기업·직원');
+    if (un.length) push(W, '미확인: ' + un.join(' · ') + ' — 레이어를 켜면 반영');
+    /* O — 기회 */
+    if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(' + selLabel + ') 0곳 — 선점 기회 (수요·입지 검증 필요)');
+    if (f.coOk && f.coStaff >= 200) push(O, '직원 ' + fmt(f.coStaff) + '명 배후 — 점심·간식 수요 기대');
+    if (f.eduOk && (f.schoolStu + f.univQuota) >= 500) push(O, '학생·대학 정원 ' + fmt(f.schoolStu + f.univQuota) + '명 배후 — 간식·식음 수요 기대');
+    if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — 야간·주말 수요 기대');
+    if (f.busOk && f.busUsage >= 2000) push(O, '버스 일 승하차 ' + fmt(f.busUsage) + '명 — 유동 수요 기대');
+    /* T — 위협 */
+    if (f.storesOk) {
+      if (f.cvCount > 0) push(T, '편의점 ' + fmt(f.cvCount) + '곳 · 최근접 ' + compDistTxt(f.cvNear) + (f.cvCount >= 4 ? ' — 밀집' : ''));
+      if (f.cvNear != null && f.cvNear <= 100) push(T, '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + (f.cvNear <= 50 ? ' (50m 이내)' : ' (100m 이내)'));
+      if (f.martCount > 0) push(T, (f.ssmNh ? 'SSM·하나로마트 ' : '슈퍼·마트 ') + fmt(f.martCount) + '곳 · 최근접 ' + compDistTxt(f.martNear) + (f.martNearName ? ' (' + f.martNearName + ')' : ''));
+    } else push(T, '경쟁점 미확인 — 상가 레이어 꺼짐');
+    if (f.sectorId !== 'cv' && f.sectorOk && f.sectorCount > 0) push(T, selLabel + ' 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear));
+    return { S: S.slice(0, 4), W: W.slice(0, 4), O: O.slice(0, 3), T: T.slice(0, 3) };
+  }
+  function aiNotesCardHtml(f) {
+    var notes = aiInsight(f);
+    if (!notes.length) return '';
+    return '<div class="tp-card ai-notes-card"><div class="tp-cap">특이사항</div><div class="ai-chips">' +
+      notes.map(function (n) { return '<div class="ai-chip ' + n.kind + '">' + esc(n.text) + '</div>'; }).join('') + '</div></div>';
+  }
+  function swotCardHtml(f) {
+    var sw = aiSwot(f);
+    function q(cls, letter, title, items, noneTxt) {
+      var lis = (items.length ? items : [null]).map(function (t) { return t ? '<li>' + esc(t) + '</li>' : '<li class="none">' + noneTxt + '</li>'; }).join('');
+      return '<div class="swot-q ' + cls + '"><div class="swot-h"><i>' + letter + '</i>' + title + '</div><ul>' + lis + '</ul></div>';
+    }
+    return '<div class="tp-card swot-card"><div class="tp-cap">SWOT 자동 분석 <span>· 불러온 실데이터 기준</span></div><div class="swot-grid">' +
+      q('swot-s', 'S', '강점', sw.S, '아직 확인된 강점 없음') +
+      q('swot-w', 'W', '약점', sw.W, '확인된 약점 없음') +
+      q('swot-o', 'O', '기회', sw.O, '확인된 기회 요인 없음') +
+      q('swot-t', 'T', '위협', sw.T, '반경 내 근접 경쟁점 없음') +
+      '</div></div>';
+  }
+  /* 출처 보기 — 기존 카드마다 흩어져 있던 출처·기준·면책 문구를 한 패널로 */
+  function aiSourceHtml() {
+    var ds = state.dataset || {};
+    var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
+    var src = ds.kind === 'live' ? ('실시간 건축물대장 · ' + esc(dnames) + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : ''))
+      : (ds.kind === 'upload' ? '업로드 파일 · ' + esc(ds.fileName || '') : 'VWorld · data.go.kr 실데이터');
+    var items = [];
+    items.push('<b>건축물대장</b> ' + src + ' · 건물 ' + fmt((ds.buildings || []).length) + '개');
+    items.push('※ 추정 점수·가짜 매출 없이 지금 불러온 건축물대장 실데이터(표제부·총괄표제부)만으로 계산한 요약입니다.');
+    items.push('상권 유형 판정 — 주거 유형 비중 + 켜진 상가·숙박·버스 레이어 실수치 기준 · ※ 학교·기업·유동인구 연동 시 학원가·오피스가 판정이 추가됩니다');
+    items.push('거리 — 직선거리 기준 · 도보 추정 = 직선×1.25, 분속 67m');
+    var sd = layerState.data.stores;
+    if (sd && sd.ok) {
+      var std = sd.stdrYm ? ('기준 ' + sd.stdrYm.slice(0, 4) + '.' + sd.stdrYm.slice(4, 6)) : '';
+      var nvTxt = '';
+      var nvm = sd.naverMerged || null;
+      if (nvm) {
+        if (nvm.pending > 0) nvTxt = ' · 네이버 상가 좌표 보강 중…';
+        else if (nvm.count > 0) nvTxt = ' · 위치·상호 ' + fmt(nvm.count) + '곳 네이버 지도 기준';
+        else if (nvm.failed > 0) nvTxt = ' · 네이버 좌표 미수신(공공데이터 기준)';
+      }
+      items.push('<b>상가 업소</b> 소상공인시장진흥공단 상가(상권)정보' + (std ? ' · ' + std : '') + nvTxt + (sd.truncated ? ' · 일부만 집계' : ''));
+    }
+    if (sectorState.active && sectorState.active !== 'cv') {
+      var def = sectorDef();
+      items.push('<b>선택 업종 경쟁점</b> 네이버 지도 지역 검색(검색어당 최대 5건)' + (sectorState.failed ? ' · 일부 조회 실패 ' + fmt(sectorState.failed) : '') + ' · 선택 업종 칩 「' + esc(def.id === 'custom' ? (sectorState.custom || '') : def.label) + '」 기준');
+    }
+    var tr = layerState.data.transit;
+    if (layers.bus || layers.subway) {
+      items.push('<b>버스·지하철</b> 국토교통부 TAGO 정류소 + 정류장별 경유노선별 이용량(15142065)' + (tr && tr.dailyDate ? ' · 기준일 ' + esc(tr.dailyDate + (tr.dailyDow ? ' ' + tr.dailyDow : '')) : '') + (tr && tr.partial ? ' · 일부만 조회' : ''));
+    }
+    var ld = layerState.data.lodging;
+    if (ld && ld.ok) items.push('<b>숙박</b> 행정안전부 문화_숙박업 조회서비스(영업 중) · 객실수는 신고 정보(한실 KSRM_CNT · 양실 WSRM_CNT)');
+    var ed = layerState.data.edu;
+    if (ed && ed.ok) {
+      var allSch = (ed.schools && ed.schools.items) || [], stuM = 0;
+      for (var smi = 0; smi < allSch.length; smi++) { var smr = findSchoolStudent(allSch[smi].schoolNm, allSch[smi].schoolSe); if (smr && smr.students != null) stuM += 1; }
+      items.push('<b>학교·대학</b> 교육부 학교알리미 공시' + (schoolStuState.pbanYr ? ' ' + esc(String(schoolStuState.pbanYr)) : '') + ' 기준(학생수 매칭 ' + fmt(stuM) + '/' + fmt(allSch.length) + '곳' + (schoolStuState.pending ? ' · 불러오는 중' : '') + ') · 학교 ' + esc((ed.schools && ed.schools.referenceDate) || '-') + ' · 대학 ' + esc((ed.univ && ed.univ.referenceDate) || '-') + ' · 입학정원은 신입학 정원(재학생 수 아님)');
+    }
+    var co = layerState.data.companies;
+    if (co && co.ok) items.push('<b>기업·직원수</b> 국민연금 가입 사업장 기준' + (co.month ? ' ' + esc(yyyymmText(co.month)) : '') + (co.detailPending ? ' · 상세 ' + fmt(co.detailCovered) + '/' + fmt(co.workplaceCount) : '') + ' · 원본에 좌표·건물번호가 없어 도로명 기준 근사 위치');
+    if (layers.heat && heatInfo) {
+      items.push('<b>유동 수요 추정</b> ' + esc(heatInfo.basis === 'road' ? '도로·골목(OSM) 축(대로변 인도 2줄·골목 1줄) · 직선 ' + fmt(heatInfo.count) + '줄 · 구간 ' + fmt(heatInfo.segCount) + '개 · 도로망 © OpenStreetMap contributors' : '임시(상가·정류장·건물 연결) — 도로망 수신 전') + ' · ※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다. 세대 ' + esc(heatInfo.dates.hh) + ' · 직원 ' + esc(heatInfo.dates.co) + ' · 교통 ' + esc(heatInfo.dates.tr) + ' · 학교 ' + esc(heatInfo.dates.sch));
+    }
+    items.push('레이어는 환경설정 > 지도 레이어 또는 지도 「범례」에서 켠 것만 조회합니다.');
+    return '<div class="tp-srcpanel" role="region" aria-label="출처"><ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
   }
 
   function aiPanelHtml() {
@@ -10520,16 +10948,19 @@
       var pc = (r.pct > 0 && Math.round(r.pct) === 0) ? '&lt;1%' : (Math.round(r.pct) + '%');
       return '<div class="srow"><i class="dot" style="background:' + r.color + '"></i><span class="nm">' + esc(r.label) + '</span><span class="vl">' + fmt(r.sum) + '세대 · ' + fmt(r.n) + '개</span><span class="pc">' + pc + '</span></div>';
     }).join('') : '<div class="tp-sub" style="margin-top:0;">현재 영역에 켜진 주거 유형의 세대수가 없습니다 (반경 내 건물 ' + fmt(bld) + '개, 유형별 세대수 0).</div>';
-    var top = res.inside.slice().sort(function (a, b) { return xrayEffHh(b) - xrayEffHh(a); }).slice(0, 5);
+    var facts = aiAreaFacts(res, total);
+    var topAll = res.inside.slice().sort(function (a, b) { return xrayEffHh(b) - xrayEffHh(a); }).slice(0, 5);
+    var top = aiTopOpen ? topAll : topAll.slice(0, 3);   /* v19 — 기본 3곳만, 더보기/접기 */
     var topHtml = top.map(function (b, i) {
       var xr = b._xr;
       return '<div class="tp-li"><span class="rk">' + (i + 1) + '</span><i class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + typeOf(b.type).color + '"></i><span class="nm">' + esc(shortComplexName(b)) + '</span><span class="vl">' + (xrayEffHh(b) > 0 ? fmt(xrayEffHh(b)) : '?') + '세대' + (xr && xr.partial ? (xr.unknown ? ' <span style="font-weight:600;color:#94A3B8;">(일부 포함 · 동별 위치 미수집 · 전체 ' + fmt(b.households) + ')</span>' : ' <span style="font-weight:600;color:#94A3B8;">(포함 ' + xr.inN + '/' + xr.allN + '동 · 전체 ' + fmt(b.households) + ')</span>') : '') + '</span></div>';
     }).join('');
+    var topMore = topAll.length > 3 ? ('<button type="button" class="tp-topmore" data-act="aiTop" aria-expanded="' + (aiTopOpen ? 'true' : 'false') + '"><span>' + (aiTopOpen ? '접기' : '더보기 (' + fmt(topAll.length - 3) + '곳)') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>') : '';
     var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
-    var src = ds.kind === 'live' ? ('실시간 건축물대장 · ' + esc(dnames) + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : ''))
-      : (ds.kind === 'upload' ? '업로드 파일 · ' + esc(ds.fileName || '') : 'VWorld · data.go.kr 실데이터');
     return '' +
       tradeCardHtml(res, total) +
+      aiNotesCardHtml(facts) +
+      swotCardHtml(facts) +
       competitorCardHtml() +
       '<div class="tp-card">' +
         '<div class="tp-cap">현재 선택 영역 · ' + esc(scopeShort()) + ' · ' + esc(areaShort()) + (dnames ? ' · ' + esc(dnames) : '') + '</div>' +
@@ -10538,9 +10969,10 @@
         '<div class="tp-share">' + share + '</div>' +
         (posRows.length ? '<div class="tp-sub">' + posRows.map(function (r) { return esc(r.label) + ' ' + pctTxt(r.sum, total); }).join(' · ') + ' (세대수 비중)</div>' : '') +
       '</div>' +
-      (top.length ? '<div class="tp-card"><div class="tp-cap">세대수 상위 건물</div><div class="tp-list">' + topHtml + '</div></div>' : '') +
+      (topAll.length ? '<div class="tp-card"><div class="tp-cap">세대수 상위 건물</div><div class="tp-list">' + topHtml + '</div>' + topMore + '</div>' : '') +
       layerAiCardHtml() +
-      '<div class="tp-note">※ 추정 점수·가짜 매출 없이 지금 불러온 건축물대장 실데이터(표제부·총괄표제부)만으로 계산한 요약입니다.<br>데이터: ' + src + '</div>';
+      '<button type="button" class="tp-srcbtn" data-act="aiSource" aria-expanded="' + (aiSourceOpen ? 'true' : 'false') + '"><span>출처 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
+      (aiSourceOpen ? aiSourceHtml() : '');
   }
 
   function layerTog(act, title, sub, on) {
@@ -10590,7 +11022,8 @@
       '<div class="tp-card" id="cfgLayers">' +
         '<div class="tp-cap">지도 레이어</div>' +
         layerTog('markers', '주거 점 · 아파트/오피스텔 이름표', '세대수 마커 · 이름표 · 주택 도트', state.markersOn) +
-        layerTog('layerStores', '상가 업소', '업소수 · 편의점·마트 · 집합상가 배지', layers.stores) +
+        layerTog('layerStores', '경쟁점 · 상가 업소', '편의점·마트 배지 · 상가 업소 데이터', layers.stores) +
+        layerTog('layerStorePills', '상가 업소수 알약', 'N 업소 · 단독 1 · 10곳+ (세대 겹침은 3규칙)', layers.storePills) +
         layerTog('layerBus', '버스정류장', '정류소 · 경유 노선 수 · 일 승하차', layers.bus) +
         layerTog('layerSubway', '지하철역', '대전 1호선 · 일 승하차', layers.subway) +
         layerTog('layerEdu', '학교 · 대학', '초·중·고 위치 · 대학 입학정원', layers.edu) +
@@ -10643,13 +11076,16 @@
         var act = el.getAttribute('data-act');
         if (act === 'markers') { setMarkersOn(!state.markersOn); renderTabPanel(); toast(state.markersOn ? '지도 마커를 표시합니다.' : '지도 마커를 숨겼습니다.'); }
         else if (act === 'cadastral') { setCadastral(!state.cadastralOn); }
-        else if (act === 'layerStores') { layers.stores = !layers.stores; saveLayers(); renderTabPanel(); refreshLayers(); toast(layers.stores ? '상가 업소수 레이어를 켰습니다.' : '상가 업소수 레이어를 껐습니다.'); }
-        else if (act === 'layerBus') { layers.bus = !layers.bus; saveLayers(); renderTabPanel(); refreshLayers(); toast(layers.bus ? '버스정류장 레이어를 켰습니다.' : '버스정류장 레이어를 껐습니다.'); }
-        else if (act === 'layerLodging') { layers.lodging = !layers.lodging; saveLayers(); renderTabPanel(); refreshLayers(); toast(layers.lodging ? '숙박업 레이어를 켰습니다.' : '숙박업 레이어를 껐습니다.'); }
-        else if (act === 'layerSubway') { layers.subway = !layers.subway; saveLayers(); renderTabPanel(); refreshLayers(); toast(layers.subway ? '지하철역 레이어를 켰습니다.' : '지하철역 레이어를 껐습니다.'); }
-        else if (act === 'layerEdu') { layers.edu = !layers.edu; saveLayers(); renderTabPanel(); refreshLayers(); if (!layers.edu) clearLayerMarkers('edu'); toast(layers.edu ? '학교·대학 레이어를 켰습니다.' : '학교·대학 레이어를 껐습니다.'); }
-        else if (act === 'layerCompanies') { layers.companies = !layers.companies; saveLayers(); renderTabPanel(); refreshLayers(); if (!layers.companies) clearLayerMarkers('companies'); toast(layers.companies ? '기업·직원수 레이어를 켰습니다.' : '기업·직원수 레이어를 껐습니다.'); }
-        else if (act === 'layerHeat') { layers.heat = !layers.heat; saveLayers(); renderTabPanel(); refreshLayers(); if (layers.heat) { state._heatZoom = null; scheduleHeatRender(); } else { clearLayerMarkers('heat'); hideHeatLegend(); heatInfo = null; } toast(layers.heat ? '유동 수요 히트맵(자체 추정)을 켰습니다. ※ 통신사 실측이 아닙니다.' : '유동 수요 히트맵을 껐습니다.'); }
+        else if (act === 'layerStores') { setLayerOn('stores', !layers.stores); toast(layers.stores ? '경쟁점 · 상가 레이어를 켰습니다.' : '경쟁점 · 상가 레이어를 껐습니다.'); }
+        else if (act === 'layerStorePills') { setLayerOn('storePills', !layers.storePills); toast(layers.storePills ? '상가 업소수 알약을 표시합니다.' : '상가 업소수 알약을 숨겼습니다.'); }
+        else if (act === 'layerBus') { setLayerOn('bus', !layers.bus); toast(layers.bus ? '버스정류장 레이어를 켰습니다.' : '버스정류장 레이어를 껐습니다.'); }
+        else if (act === 'layerLodging') { setLayerOn('lodging', !layers.lodging); toast(layers.lodging ? '숙박업 레이어를 켰습니다.' : '숙박업 레이어를 껐습니다.'); }
+        else if (act === 'layerSubway') { setLayerOn('subway', !layers.subway); toast(layers.subway ? '지하철역 레이어를 켰습니다.' : '지하철역 레이어를 껐습니다.'); }
+        else if (act === 'layerEdu') { setLayerOn('edu', !layers.edu); toast(layers.edu ? '학교·대학 레이어를 켰습니다.' : '학교·대학 레이어를 껐습니다.'); }
+        else if (act === 'layerCompanies') { setLayerOn('companies', !layers.companies); toast(layers.companies ? '기업·직원수 레이어를 켰습니다.' : '기업·직원수 레이어를 껐습니다.'); }
+        else if (act === 'layerHeat') { setLayerOn('heat', !layers.heat); toast(layers.heat ? '유동 수요 히트맵(자체 추정)을 켰습니다. ※ 통신사 실측이 아닙니다.' : '유동 수요 히트맵을 껐습니다.'); }
+        else if (act === 'aiSource') { aiSourceOpen = !aiSourceOpen; renderTabPanel(); }
+        else if (act === 'aiTop') { aiTopOpen = !aiTopOpen; renderTabPanel(); }
         else if (act === 'cpFilter') { var cf = el.getAttribute('data-f'), cv2 = el.getAttribute('data-v'); if (cpFilter[cf] === cv2) cpFilter[cf] = ''; else { cpFilter[cf] = cv2; if (cf === 'kind' && cv2 === 'mart') cpFilter.brand = ''; if (cf === 'brand') cpFilter.kind = ''; } renderTabPanel(); }
         else if (act === 'cpFilterClear') { cpFilter.kind = ''; cpFilter.brand = ''; renderTabPanel(); }
         else if (act === 'hiddenRestore') { var hk = el.getAttribute('data-key') || ''; restoreCompetitor(hk); hiddenCompListOpen = true; refreshCompetitorViews(); toast('제외한 경쟁점을 복원했습니다.'); }
@@ -10725,7 +11161,7 @@
       if (state._layerZoomBucket !== zBucket) {
         state._layerZoomBucket = zBucket;
         if (state.active) {
-          if (layers.stores) renderLayerMarkers('stores');
+          if (layers.stores || layers.storePills) renderLayerMarkers('stores');
           if (layers.bus) renderLayerMarkers('bus');
           if (layers.lodging) renderLayerMarkers('lodging');
           if (layers.edu) renderLayerMarkers('edu');
@@ -10742,6 +11178,7 @@
     });
     ENGINE.onClick(function (p) {
       if (Date.now() - lastOverlayClick < 120) return;
+      if (legendOpen) setMapLegendOpen(false);
       if (state.mode === 'polygon') {
         if (!state.polyClosed) addPolyVertex(p);
         return;
@@ -11132,9 +11569,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v18';
+  var APP_VERSION = '2026.12.26-v19';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v19 — ① AI분석 실무 리포트: 특이사항 칩(동일 업종 0곳 선점 기회 · 경쟁점 밀집 · 담배거리 50m/100m 주의 · 집합건물 상가 다수 상주인원 점검 · 대형 마트 인접 · 대단지 배후) + 실데이터 기반 SWOT 4칸 자동 분석(강점·약점·기회·위협, 불러온 값만 사용) + 세대수 상위 건물 기본 3곳 + 더보기/접기 + 카드마다 흩어진 출처·기준·면책 문구를 「출처 보기」 버튼 하나로 정리 ② 하단 검은 완료 토스트 제거(로딩 중 밝은 「분석 중…」 미니바만 유지 · 토스트는 밝은 글래스 알약으로) ③ 지도 우측 접이식 「범례」 — 접힘 상태에서도 핵심 2가지(세대수·업소수) 미니 표시, 펼치면 업소수 시각 범례(네이비 세대수 · 1업종 바이올렛 링 · 단독 1 · N 업소 · 10+ · 브랜드 컬러 경쟁점 · 기업 · 학교 · 버스 · 숙박 · 지하철) + 레이어 ON/OFF 체크박스 ④ 기본 ON: 세대수·아파트 이름표·경쟁점·업소수 알약 — 세대와 겹치는 상가는 3규칙(1업종 링 · 2곳+ 원 바깥 설명선/좌우 열), 세대 없는 순수 상가 건물은 제자리 슬림 알약(1곳은 보라 원 1), 「N 업소」 알약 컴팩트(높이 17~18px · 패딩 5.5px · 열 간격 20px) ⑤ 커피 브랜드 시그니처 컬러·배지(스타벅스 #00704A · 메가 #FFD400 · 컴포즈 #18181B · 이디야 #1D357E · Paik\'s #0D2C6C · 투썸 #9B111E · 할리스 #D62828 · 텐퍼 #1F2937 · 기타 #6B4226) ⑥ 검색창 안내 「주소 검색 또는 지도를 탭·드래그하세요」 ⑦ UI 폴리시: 그림자 3단계 토큰(--elev-1/2/3) · tabular-nums 일괄 · 주요 버튼/탭 44px 터치 영역 · 하단 시트 스냅 이징 · 탭 패널 라이즈 트랜지션',
     'v18 — ① 국민연금 기업정보 지도 핀: Worker /api/companies 대신 정적 스냅샷(./data/companies-sample.json · 47동 2,825곳 86,280명 · 2026-11) 로더로 교체 → 반경(+도로명 근사 180m) 필터 · 아파트 이름표처럼 「기업명 / N명」 2단 핀 · 상세 카드(실제 국민연금 가입자수 · 업종명 · 법인/개인 · 주소 · 기준월 2026-11 · 업종 기반 근무형태 참고 배지 — API 원본에 없음 명시) · 상권 인프라 합계 연결 ② 3규칙 마커 + 차분한 팔레트: 세대수 원 네이비 블루 #1E40AF·흰 테두리·슬림 흰 숫자 · 1업종은 같은 건물 세대수 원 바깥 흰 틈+바이올렛 링(#6D28D9)으로 통합(주거 없는 단독 상가만 바이올렛 원 1) · 2곳+ 「N 업소」 알약은 같은 건물 세대수 원 테두리에서 설명선 출발(중복 보라 도트 제거) · 설명선 rgba(109,40,217,0.45) 1.4px · 10곳+ 알약 #4C1D95 ③ 확대 시 거미줄 방지: 반경 원이 화면 안에 온전히 들어올 때만 좌·우 균일 정렬 열, 확대해 원이 화면보다 크면 좌·우 정렬 OFF → 건물 바로 근처 빈 공간에 짧게 비켜 배치 ④ 환경설정 > 앱 정보 「🖥️ PC 화면으로 보기」 테스트 버튼(?view=pc → 뷰포트 1280px 데스크톱 레이아웃 · 📱 모바일로 돌아가기) ⑤ 권역 모드 3단 토글 반경(m)|도보(분)|차량(분): 도보 1~15분(분당 67m·4km/h·프리셋 2·3·5·10분·OSM 도로망 방향 보정 근사 다각형/실패 시 폴백) · 차량 3~15분(도심 30km/h·1분 500m·5분≈2.5km·프리셋 5·7·10분) + 신호대기·경사 제외 추정 / 실시간 정체·신호대기 제외 추정 배지',
     'v17.5 — A안 마커: 주거 점을 파랑 원(#2563EB)으로 키우고 그 안에 세대수 숫자를 흰색 슬림 폰트(1자리 9px·2자리 8px·3자리 7px·4자리 6px, 굵기 700)로 표기 · 줌 16 미만과 반경 밖 건물은 숫자를 숨기고 작은 파랑 점으로 · 상가주택은 보라 링(#7C3AED) 유지 · 단일 업소(1곳)는 진보라 채움 원(#7C3AED + 흰 테두리 + 흰색 「1」) · 2곳 이상 「N 업소」 알약(2~9곳 흰 보라 · 10곳+ 진보라 #5B21B6)은 반경 원 바깥 좌·우 열에 anchorY 순 위→아래 균일 간격으로 정렬하고 보라 도트에서 얇은 설명선으로 연결(모바일 390px 좌우 여백 8px 안으로 자동 클램핑)',
     'v17.4 — 첫 진입 메인 화면을 위치 기반 「{행정동} 분석 시작」 카드로 정리(위치 권한 확인 후에도 세대수 조회를 바로 시작하지 않고 죽동 분석 시작 · 주소로 찾기 세그먼트 토글과 검색창 안내 문구로 안내 · 누르면 조회 시작) · 영역 조회 완료 전 미니바·요약의 「전체 0세대」 대신 스피너와 「분석 중…」/「–」 표시 · 상가 업소 3단 위계: 1곳은 연보라 미니 「1」 배지, 2~9곳은 보라 「N 업소」 알약, 10곳+ 대형 상가는 진보라(#5B21B6) 굵은 알약 · 와이드로 줌아웃해도 다수 업소 알약 표시 유지(1곳 배지는 13px 초슬림으로 축소)',
