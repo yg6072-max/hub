@@ -4035,11 +4035,11 @@
     return false;
   }
   /* =========================================================
-     v20.7 — 다각형 모드 경쟁점 범위: 그린 다각형 '경계' +250m (내부 포함)
+     v20.7 — 다각형 모드 경쟁점 범위: 그린 다각형 '경계' +350m (내부 포함)
      · 세대수·건물수·면적 집계(zoneInside / pointInArea)는 지금처럼 다각형 안쪽만 엄격 유지
-     · 경쟁점(편의점·커피·베이커리·치킨·직접 검색)만 경계 기준 250m 이내 전부 조회·표시
+     · 경쟁점(편의점·커피·베이커리·치킨·직접 검색)만 경계 기준 350m 이내 전부 조회·표시
      ========================================================= */
-  var COMP_POLY_OUT_M = 250;
+  var COMP_POLY_OUT_M = 350;
   function polyAreaClosed() {
     return !!(state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3);
   }
@@ -4055,13 +4055,13 @@
     }
     return dmin;
   }
-  /* 경쟁점 표시·집계 범위: 반경 모드 = 기존 영역 그대로, 다각형 모드 = 다각형 경계 +250m 이내(내부 포함) */
+  /* 경쟁점 표시·집계 범위: 반경 모드 = 기존 영역 그대로, 다각형 모드 = 다각형 경계 +350m 이내(내부 포함) */
   function pointInCompArea(lat, lng) {
     if (state.mode === 'radius') return zoneInside(lat, lng);
     if (polyAreaClosed()) return distToPolyM(lat, lng, state.poly) <= COMP_POLY_OUT_M;
     return false;
   }
-  /* v20.7 — 다각형 모드에서 경쟁점만 '외접 반경 + 250m'까지 커버하도록 별도 조회한 /api/stores 응답(소상공인 경쟁점·업종 업소) */
+  /* v20.7 — 다각형 모드에서 경쟁점만 '외접 반경 + 350m'까지 커버하도록 별도 조회한 /api/stores 응답(소상공인 경쟁점·업종 업소) */
   var polyCompState = { key: '', pending: false, ok: false, failed: false, competitors: [], stores: [] };
   function resetPolyCompState() {
     polyCompState = { key: '', pending: false, ok: false, failed: false, competitors: [], stores: [] };
@@ -4165,7 +4165,7 @@
     for (var j = 0; j < (naverItems || []).length; j++) {
       var nv = naverItems[j];
       if (!nv || !isFinite(nv.lat) || !isFinite(nv.lng)) continue;
-      if (!pointInCompArea(Number(nv.lat), Number(nv.lng))) continue;   // v20.7 — 다각형이면 경계 +250m 이내까지
+      if (!pointInCompArea(Number(nv.lat), Number(nv.lng))) continue;   // v20.7 — 다각형이면 경계 +350m 이내까지
       if (!compIsRetail(nv, true)) continue;
       var full = String(nv.name || '').replace(/\s+/g, ' ').trim();
       /* v15 — GS더프레시·GS THE FRESH·지에스더프레시·GS수퍼는 어떤 kind/brand로 와도 SSM으로 통일 */
@@ -4268,7 +4268,7 @@
     if (!d || !d.ok) return;
     if (!d._pubCompetitors) d._pubCompetitors = (d.competitors || []).slice();
     var ccp = areaCenterPoint();
-    /* v20.7 — 다각형 모드: 경계 +250m까지 받아 둔 확장 조회 결과(polyCompState)를 소상공인 경쟁점 원본으로 쓴다 */
+    /* v20.7 — 다각형 모드: 경계 +350m까지 받아 둔 확장 조회 결과(polyCompState)를 소상공인 경쟁점 원본으로 쓴다 */
     var poly = polyAreaClosed();
     var base = (poly && polyCompState.ok) ? polyCompState.competitors : d._pubCompetitors;
     var merged = mergeNaverCompetitors(base, naverCompState.items, ccp.lat, ccp.lng);
@@ -4313,7 +4313,7 @@
       entries.push({ key: nm, query: qn || nm });
     }
     if (!entries.length) return;
-    /* v20.7 — 다각형 모드에서는 경쟁점 조회 반경을 다각형 외접 반경 + 250m 로 확장해 전달 */
+    /* v20.7 — 다각형 모드에서는 경쟁점 조회 반경을 다각형 외접 반경 + 350m 로 확장해 전달 */
     var cq = compCircleQuery() || q;
     var lat = cq.lat, lng = cq.lng, radius = Math.max(50, Math.min(2000, Math.round(cq.radius)));
     var waiting = 0;
@@ -4352,7 +4352,7 @@
     }
     if (!waiting) applyNaverCompetitors();
   }
-  /* v20.7 — 다각형 모드 경쟁점 확장 조회: 다각형 외접 반경 + 250m 원의 /api/stores(소상공인 상가정보)를 따로 받아
+  /* v20.7 — 다각형 모드 경쟁점 확장 조회: 다각형 외접 반경 + 350m 원의 /api/stores(소상공인 상가정보)를 따로 받아
      경쟁점(competitors)과 업종 업소(stores, 커피·베이커리·치킨 개인 점포 포함용)만 사용한다.
      상가 업소수·건물별 업소수 등 기존 통계는 종전처럼 다각형 외접 원(areaCircleQuery) 응답을 그대로 쓴다. */
   function ensurePolyCompetitors() {
@@ -4593,7 +4593,7 @@
   function sectorStoreItems(def, q) {
     var sd = layerState && layerState.data && layerState.data.stores;
     if (!def.storeCatRe) return [];
-    /* v20.7 — 다각형 모드: 경계 +250m까지 받아 둔 확장 업소 목록(polyCompState.stores)까지 합산 */
+    /* v20.7 — 다각형 모드: 경계 +350m까지 받아 둔 확장 업소 목록(polyCompState.stores)까지 합산 */
     var lists = [];
     if (sd && sd.ok && sd.stores && sd.stores.length) lists.push(sd.stores);
     if (polyAreaClosed() && polyCompState.ok && polyCompState.stores && polyCompState.stores.length) lists.push(polyCompState.stores);
@@ -4604,7 +4604,7 @@
       for (var i = 0; i < stArr.length; i++) {
         var s = stArr[i];
         if (!s || !isFinite(s.lat) || !isFinite(s.lng) || !s.lat || !s.lng) continue;
-        if (!pointInCompArea(Number(s.lat), Number(s.lng))) continue;   // v20.7 — 다각형 경계 +250m 이내
+        if (!pointInCompArea(Number(s.lat), Number(s.lng))) continue;   // v20.7 — 다각형 경계 +350m 이내
         var cat = [s.scls, s.mcls, s.lcls].filter(Boolean).join(' ');
         if (!cat) continue;
         if (def.excludeRe && def.excludeRe.test(cat)) continue;
@@ -4652,7 +4652,7 @@
       clearLayerMarkers('sector'); sectorState.key = ''; sectorState.loadingKey = ''; sectorState.loaded = false; sectorState.items = []; sectorState.token++;
       return;
     }
-    var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +250m까지 커버하는 확장 원
+    var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +350m까지 커버하는 확장 원
     var def = sectorDef();
     if (!q || def.id === 'cv') {
       clearLayerMarkers('sector'); sectorState.key = ''; sectorState.loadingKey = ''; sectorState.loaded = false; sectorState.items = []; sectorState.token++;
@@ -4723,7 +4723,7 @@
       for (var i = 0; i < raws.length; i++) {
         var it = raws[i];
         if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
-        if (!pointInCompArea(it.lat, it.lng)) continue;   // v20.7 — 다각형 경계 +250m 이내
+        if (!pointInCompArea(it.lat, it.lng)) continue;   // v20.7 — 다각형 경계 +350m 이내
         if (!it._fromStore) {
           if (!it.source) it.source = 'naver';
           if (def.id !== 'custom') {
@@ -4777,7 +4777,7 @@
     var nearIdx = -1;
     for (var ni = 0; ni < items.length; ni++) {
       var nit = items[ni];
-      if (!nit || !pointInCompArea(nit.lat, nit.lng) || isCompHidden(nit)) continue;   // v20.7 — 다각형 경계 +250m 이내
+      if (!nit || !pointInCompArea(nit.lat, nit.lng) || isCompHidden(nit)) continue;   // v20.7 — 다각형 경계 +350m 이내
       nearIdx = ni; break;
     }
     for (var i = 0; i < items.length; i++) {
@@ -5634,7 +5634,7 @@
       if (!compIsRetail(c, c.source === 'naver')) continue;   // 비소매 오탐(ATM·영네일·자활센터 등) 제외
       var la = Number(c.gLat || c.lat), ln = Number(c.gLng || c.lng);   // 네이버 지도 실제 상가 좌표(또는 Geocoding 보정) 우선
       if (!la || !ln) continue;
-      /* v20.7 — 다각형 모드: 경계 +250m 밖은 제외 (내부는 0m로 전부 포함) */
+      /* v20.7 — 다각형 모드: 경계 +350m 밖은 제외 (내부는 0m로 전부 포함) */
       if (polyAreaClosed() && distToPolyM(la, ln, state.poly) > COMP_POLY_OUT_M) continue;
       var itemKind = c.kind === 'mart' ? 'mart' : 'cv';
       var item = {
@@ -10383,7 +10383,7 @@
     }
     return null;
   }
-  /* v20.7 — 경쟁점 조회 전용 원: 다각형 모드이면 외접 반경 + 250m(최대 2km)까지 받아 경계 +250m 경쟁점을 빠짐없이 조회 */
+  /* v20.7 — 경쟁점 조회 전용 원: 다각형 모드이면 외접 반경 + 350m(최대 2km)까지 받아 경계 +350m 경쟁점을 빠짐없이 조회 */
   function compCircleQuery() {
     var q = areaCircleQuery();
     if (!q) return null;
@@ -11603,7 +11603,7 @@
       if (layers.heat && (n === 'stores' || n === 'lodging' || n === 'edu' || n === 'companies')) return true;
       return false;
     }
-    /* v20.7 — 다각형 모드면 경쟁점 전용 확장(경계 +250m) 상가정보 조회를 별도로 보장 */
+    /* v20.7 — 다각형 모드면 경쟁점 전용 확장(경계 +350m) 상가정보 조회를 별도로 보장 */
     if (needed('stores')) ensurePolyCompetitors();
     else if (polyCompState.key) resetPolyCompState();
     for (var i = 0; i < names.length; i++) {
@@ -12570,8 +12570,8 @@
     var selLabel = def.id === 'custom' ? ('"' + String(sectorState.custom || '').trim() + '"') : def.label;
     var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황 <span class="cp-cat">' + esc(selLabel) + '</span></div>';
     if (!state.active) return html + '<div class="tp-note" style="padding:0;">먼저 지도에서 영역(반경)을 선택해 주세요.</div></div>';
-    if (polyAreaClosed()) html += '<div class="tp-note" style="padding:0 2px 6px;">기준: 다각형 경계 +250m 이내(다각형 안 + 경계 밖 250m) · 세대·건물·면적 집계는 다각형 안쪽만</div>';   // v20.7
-    var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +250m 확장 원
+    if (polyAreaClosed()) html += '<div class="tp-note" style="padding:0 2px 6px;">기준: 다각형 경계 +350m 이내(다각형 안 + 경계 밖 350m) · 세대·건물·면적 집계는 다각형 안쪽만</div>';   // v20.7
+    var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +350m 확장 원
     var terms = sectorTerms(def);
     if (!q || !terms.length) return html + '<div class="tp-note" style="padding:0;">' + (def.id === 'custom' ? '검색어를 입력해 주세요.' : '업종을 선택해 주세요.') + '</div></div>';
     var key = sectorAreaKey(q, terms);
@@ -12581,7 +12581,7 @@
     }
     var all = sectorState.items || [];
     var items = [];
-    for (var i = 0; i < all.length; i++) { var it = all[i]; if (it && pointInCompArea(it.lat, it.lng) && !isCompHidden(it)) items.push(it); }   // v20.7 — 다각형 경계 +250m 이내
+    for (var i = 0; i < all.length; i++) { var it = all[i]; if (it && pointInCompArea(it.lat, it.lng) && !isCompHidden(it)) items.push(it); }   // v20.7 — 다각형 경계 +350m 이내
     items.sort(function (a, b) { return (a.dist || 0) - (b.dist || 0) || String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
     cpListCache = items;
     var brands = {}, bkeys = [];
@@ -12639,7 +12639,7 @@
   function competitorCardHtml() {
     if (sectorState.active && sectorState.active !== 'cv') return sectorCompetitorCardHtml(sectorDef());
     var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황</div>';
-    if (polyAreaClosed()) html += '<div class="tp-note" style="padding:0 2px 6px;">기준: 다각형 경계 +250m 이내(다각형 안 + 경계 밖 250m) · 세대·건물·면적 집계는 다각형 안쪽만</div>';   // v20.7
+    if (polyAreaClosed()) html += '<div class="tp-note" style="padding:0 2px 6px;">기준: 다각형 경계 +350m 이내(다각형 안 + 경계 밖 350m) · 세대·건물·면적 집계는 다각형 안쪽만</div>';   // v20.7
     if (!layers.stores) {
       return html + '<div class="tp-note" style="padding:0;">경쟁점·상가 레이어를 켜면 반경 내 편의점·슈퍼·마트 경쟁점을 자동으로 집계합니다.</div></div>';
     }
@@ -12802,7 +12802,7 @@
     } else {
       f.sectorId = def.id;
       f.sectorLabel = def.id === 'custom' ? ('"' + (aiCustomKw() || '직접 검색') + '"') : def.label;
-      var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +250m 확장 원
+      var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +350m 확장 원
       var skey = (q && sectorState.active) ? sectorAreaKey(q, sectorTerms(def)) : '';
       if (sectorState.loaded && skey && sectorState.key === skey) {
         var sitems = (sectorState.items || []).filter(function (it) { return it && pointInCompArea(it.lat, it.lng) && !isCompHidden(it); });
@@ -14032,10 +14032,11 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.7';
+  var APP_VERSION = '2026.12.27-v20.7.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    'v20.7 — ① 다각형(영역 그리기) 모드에서 경쟁점을 「다각형 경계 +250m 이내」까지 전부 조회·표시: distToPolyM(내부 0m · 외부는 모든 변까지 최단거리) 기준 — 편의점(CU·GS·E24·SE·NH·마트·SSM)은 소상공인 상가정보를 다각형 외접 반경 +250m로 별도 조회하고 네이버 지역 검색도 같은 확장 반경으로 조회해 병합, 커피·베이커리·치킨·직접 검색은 네이버 지역 검색 결과 + 소상공인 업종 업소를 경계 +250m로 확장 필터 ② 세대수·건물수·면적 집계는 종전과 동일하게 그린 다각형 안쪽만 엄격 유지(상가 업소수·건물별 업소수 통계도 기존 조회 그대로) ③ AI분석 > 경쟁점 현황에 다각형 모드 기준 안내 한 줄 추가(「기준: 다각형 경계 +250m 이내 · 세대·건물·면적 집계는 다각형 안쪽만」)',
+    'v20.7.1 — 다각형(영역 그리기) 모드 경쟁점 확장 반경을 다각형 경계 +250m → +350m로 넓혀 근거리 경쟁점이 누락되지 않게 했습니다(경쟁점 조회 원·네이버 지역 검색·소상공인 상가정보 확장 반경과 AI분석 안내 문구 모두 +350m 일치 · 세대·건물·면적 집계는 종전대로 다각형 안쪽만)',
+    'v20.7 — ① 다각형(영역 그리기) 모드에서 경쟁점을 「다각형 경계 +350m 이내」까지 전부 조회·표시: distToPolyM(내부 0m · 외부는 모든 변까지 최단거리) 기준 — 편의점(CU·GS·E24·SE·NH·마트·SSM)은 소상공인 상가정보를 다각형 외접 반경 +350m로 별도 조회하고 네이버 지역 검색도 같은 확장 반경으로 조회해 병합, 커피·베이커리·치킨·직접 검색은 네이버 지역 검색 결과 + 소상공인 업종 업소를 경계 +350m로 확장 필터 ② 세대수·건물수·면적 집계는 종전과 동일하게 그린 다각형 안쪽만 엄격 유지(상가 업소수·건물별 업소수 통계도 기존 조회 그대로) ③ AI분석 > 경쟁점 현황에 다각형 모드 기준 안내 한 줄 추가(「기준: 다각형 경계 +350m 이내 · 세대·건물·면적 집계는 다각형 안쪽만」)',
     'v20.6.1 — 아파트 동별 X-ray 조회 실패 자동 회복(세종 소담동 새샘마을 1·5단지 미분리 수정): /api/apt-dongs 일시 장애(OSM Overpass 미러 장애·타임아웃)로 동별 좌표를 못 받은 단지가 대표점 기준 「반경 밖(ALL-OUT)」 회색으로 남던 문제 — ① Worker 실패 시 브라우저가 OSM Overpass 를 직접 조회해 우회(같은 응답 모양으로 정규화해 기존 매칭 로직 재사용) ② 그래도 실패하면 2.5초 → 6초 → 14초 간격으로 자동 재시도해 스스로 회복(3회 실패 시에만 1분 대기) ③ Worker /api/apt-dongs Overpass 조회를 3개 미러 순차 폴백(openstreetmap.fr 429 혼잡 시 1.3초 후 1회 재시도 → maps.mail.ru → overpass-api.de)으로 보강하고, Overpass 가 런타임 오류·타임아웃(remark)이 붙은 불완전 응답을 돌려주면 실패로 보고 다음 미러로 넘어가 엣지 캐시에 잘린 결과가 저장되지 않게 수정 ④ 동별 좌표·단지 경계 모두 없는 빈 응답은 캐시하지 않고 재시도하며, 기존에 남아 있던 잘린 결과 캐시를 무효화(localStorage spoton_dongxray v3→v4 · Worker 엣지 캐시 v2→v3)',
     'v20.6 — 유동 수요 히트맵을 권역 모드별로 분리 연동: ① 반경(m)은 기존 종합 유동 수요 추정치(도로·골목·대로변 인도 2줄) 유지 ② 도보(분)는 「도보 유동 추정치 (자체 모델)」 — 보행로·인도·골목·횡단보도(footway·sidewalk·pedestrian·crossing·living_street·residential·path·steps, 횡단보도 가중↑) 중심, 대로(primary·secondary·tertiary)는 차도 중앙 직선을 빼고 양쪽 인도 2줄에 보행 유동 가중↑, 보행 불가(access=no/private·foot=no·motorway) 제외 · 안내 「보행로·골목·횡단보도·인도 2줄 기준」 ③ 차량(분)은 「차량 유동 추정치 (자체 모델)」 — 주행 가능한 간선·보조간선·이면도로(trunk·primary·secondary·tertiary·unclassified·residential·living_street·service)만, 보행자 전용·계단·자전거길·비포장(footway·pedestrian·steps·cycleway·path)과 access=no/private·motor_vehicle=no 제외, 도로 등급별 통행량 가중 + 일방통행(oneway) 0.86·차로(lanes) 보정, 인도 오프셋 없이 도로 중심선 축 · 안내 「주행 도로·간선·이면도로 축 기준 (보행자 전용·계단 제외)」 ④ 도보·차량 자율형 다각형(zonePoly) 안쪽으로 히트맵 선을 교차 클리핑해 밖으로 삐져나가지 않게 연동(heatClipRuns) ⑤ 모드별 OSM 도로망 질의·캐시 분리(spoton_heat_roads_v5 · 반경/도보/차량 키) · 범례·AI분석 카드·기여 토스트 제목도 모드별로 표기 · 무료 OSM 기반 자체 추정(통신사 실측 아님) 고지 유지',
     'v20.5 — ① 도보(분) 권역을 횡단보도·보행로 기준 OSM 보행 그래프(Dijkstra)로 고도화: 보행 가능 길(footway·sidewalk·path·pedestrian·steps·living_street·residential·service·unclassified·tertiary·cycleway) + 횡단보도 노드(highway=crossing·crossing·footway=crossing)를 OSM 노드 ID로 연결 — 대로(primary·secondary·trunk·motorway)는 도로 간선으로 넣지 않고 차단선으로만 써서 횡단보도가 없는 지점에서 직선으로 반대편으로 건너뛰지 못하게 함(시작점에서 같은 쪽 보행로까지 직선 1.15배 도보 후 출발 · 대로 반대편은 횡단보도 웨이·횡단보도 노드 30m 연결로만 횡단) · 분당 67m(시속 4km) · 계단 0.7배 · 자전거길 0.85배 · 비포장 path 0.9배 · 7일 캐시(spoton_walk_road_v2) · 배지 「횡단보도·보행로 반영 (실시간 신호대기 제외)」 ② 차량(분) 권역을 차량 진입불가·일방통행 동선 전부 반영하도록 고도화: 제외(pedestrian·footway·steps·cycleway·path·track · access/motor_vehicle/motorcar=no|private|customers 등 · barrier=bollard·block·gate·fence·wall·lift_gate 등 차단 노드, access=yes 예외) · 일방통행(oneway=yes|1|true 정방향 · -1 역방향 · roundabout) 방향 간선만 추가 · 중앙분리 도로(양방향 별도 way)는 OSM 노드 ID 그래프로 분리해 임의 좌회전·횡단 불가 · maxspeed 태그 우선 + 등급별 속도표(living_street 추가 · service=parking_aisle 8km/h) + 교차로/분기 통과 감속(+0.1분) · 7일 캐시(spoton_drive_road_v3) · 2km 데이터 조회 한도 유지 · 배지 「일방통행·진입불가 반영 (실시간 정체 제외)」 ③ Overpass 미수신 폴백 최소화: 미러 5곳(openstreetmap.fr·overpass-api.de·overpass.kumi.systems·maps.mail.ru·private.coffee) 병렬 race(출발 시차 0/0/0.6/1.4/2.4초 · 총 8.5~9.5초) + 성공 7일 캐시 ④ 모바일(≤899px) 상단 안내 배지가 오른쪽 컨트롤 버튼 줄(.rctrl .modes)에 가려져 잘리던 문제 수정: 모바일에서만 배지 max-width를 버튼 줄 왼쪽 안전폭으로 제한(390px 기준 168px) + 짧은 한 줄 문구(횡단보도·보행로 기준 / 일방통행·진입불가 반영) · PC 배치·문구는 전체 문구 그대로',
