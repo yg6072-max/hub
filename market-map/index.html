@@ -261,7 +261,8 @@
   .pbtn:disabled { opacity: 0.4; }
 
   /* ---------- right controls ---------- */
-  .rctrl { position: fixed; z-index: 560; right: max(10px, calc(50% - 250px)); top: calc(var(--top-h, 218px) + 12px); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; transition: top 0.2s, opacity 0.18s; pointer-events: none; }
+  /* v20.4.2 — 모바일·PC 위치는 각 미디어 쿼리에서만 지정 (PC용 우상단 배치 규칙이 모바일로 새지 않도록 분리) */
+  .rctrl { position: fixed; z-index: 560; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; transition: top 0.2s, opacity 0.18s; pointer-events: none; }
   .rctrl > * { pointer-events: auto; }
   body.sheet-open .rctrl { opacity: 0; pointer-events: none; }
   .cgroup { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
@@ -273,7 +274,7 @@
   .modebtn { color: #1B1F24; }
   .modebtn.active { background: var(--key2); color: #FFFFFF; }
   .rbtnwrap { position: relative; }
-  .rpop { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); width: 218px; padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 40; }
+  .rpop { position: absolute; width: 218px; padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 40; }
   .rpop-title { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
   .rpop-lab { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; margin: -3px 0 -4px; }
   .rpop .preset { flex: 1; width: auto; min-width: 0; height: 32px; border-radius: 10px; font-size: 12px; font-weight: 800; }
@@ -870,12 +871,13 @@
     .tabpanel { left: 16px; transform: none; width: 404px; max-width: none; bottom: calc(16px + var(--tab-h, 0px));
       max-height: min(74vh, calc(100dvh - var(--top-h, 149px) - var(--tab-h, 0px) - 24px));
       border-radius: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.72);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease; }
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
     .tabpanel:not(.hidden) { animation: tpRisePc 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes tpRisePc { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
     body.tab-panel-open .sheet { visibility: hidden; pointer-events: none; }
-    body.pc-search-down .tabpanel { transform: translateY(calc(100% + 84px)); opacity: 0; pointer-events: none; }
-    @media (prefers-reduced-motion: reduce) { .tabpanel { transition: transform 0.01s, opacity 0.01s; } .tabpanel:not(.hidden) { animation: none; } }
+    /* v20.4.2 — 검색 시작(body.pc-search-down) 시 탭 패널도 시트와 같은 속도로 통일: 내려갈 때 transform 0.95s · opacity 0.7s(Apple ease-out), 올라올 때 0.65s · opacity 0.45s */
+    body.pc-search-down .tabpanel { transform: translateY(calc(100% + 84px)); opacity: 0; pointer-events: none; transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease; }
+    @media (prefers-reduced-motion: reduce) { .tabpanel, body.pc-search-down .tabpanel { transition: transform 0.01s, opacity 0.01s; } .tabpanel:not(.hidden) { animation: none; } }
   }
   .tp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .tp-head strong { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
@@ -887,6 +889,8 @@
   .trade-verdict { font-size: 14px; font-weight: 800; color: #111214; line-height: 1.42; letter-spacing: -0.02em; word-break: keep-all; }
   .trade-verdict b { color: var(--key); font-weight: 900; }
   .trade-basis { margin-top: 5px; font-size: 11.5px; font-weight: 700; color: #374151; line-height: 1.45; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; word-break: keep-all; }
+  .trade-advice { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(29, 111, 232, 0.28); font-size: 11.5px; font-weight: 700; color: #1E3A8A; line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all; }
+  .trade-advice b { font-weight: 800; color: #1D4ED8; }
   .trade-foot { margin-top: 6px; font-size: 10px; font-weight: 600; color: var(--quiet); line-height: 1.4; word-break: keep-all; }
   .tp-cap { font-size: 10.5px; font-weight: 800; color: var(--quiet); letter-spacing: 0.01em; margin-bottom: 3px; }
   .tp-big { display: flex; align-items: baseline; gap: 4px; }
@@ -1264,7 +1268,7 @@
   .ai-chip.warn { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
   .ai-chip.good { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
   .ai-chip.info { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-  .swot-card .tp-cap span { font-weight: 600; color: #94A3B8; }
+  .swot-card .tp-cap span, .ai-notes-card .tp-cap span { font-weight: 600; color: #94A3B8; }
   .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
   .swot-q { min-width: 0; border-radius: 12px; padding: 8px 9px 9px; border: 1px solid var(--line); background: #FFFFFF; }
   .swot-h { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; }
@@ -1291,6 +1295,46 @@
   .tp-srcpanel b { color: #475569; font-weight: 800; }
   /* v19 — 세대 없는 순수 상가 건물의 제자리 알약: 보라 도트·설명선 없이 알약만 제자리 */
   .lylead.inplace .lylead-dot, .lylead.inplace .lylead-line { display: none !important; }
+
+  /* =========================================================
+     v20.4.2 (#62368) — 모바일 전용 (≤899px) 우측 컨트롤 · 반경 팝오버 · 범례 배치
+     · PC(≥900px) 배치 규칙과 완전 분리: 모바일 컨트롤은 업종 칩(.top) 아래에만 두고,
+       반경/도보/차량 팝오버는 화면 좌·우 안전 여백(12px) 안에 100% 들어오게 fixed로 올린다.
+     · 팝오버·범례가 열리면 겹치는 주변 버튼은 오른쪽/왼쪽으로 슬라이드 퇴장, 닫히면 제자리 복귀.
+     ========================================================= */
+  @media (max-width: 899px) {
+    .rctrl { right: calc(10px + env(safe-area-inset-right, 0px)); left: auto; top: calc(var(--top-h, 218px) + 12px); bottom: auto; }
+    /* 팝오버·범례가 열린 동안에만 rctrl을 .top(630) 위로 올려 팝오버가 업종 칩·다른 컨트롤보다 최상단에 보이게 */
+    body.radius-pop-open .rctrl, body.legend-open .rctrl { z-index: 680; }
+    /* 팝오버 본체: 컨트롤 버튼 줄(44px) + 10px 아래, 좌우 12px 안전 여백 안에 꽉 차게 — 업종 칩·버튼과 절대 겹치지 않음 */
+    .rctrl .rpop {
+      position: fixed; left: 12px; right: 12px; top: calc(var(--top-h, 218px) + 12px + 44px + 10px); bottom: auto;
+      width: auto; min-width: 0; max-width: calc(100vw - 24px); transform: none; z-index: 700;
+      max-height: calc(100dvh - var(--top-h, 218px) - 12px - 44px - 10px - var(--tab-h, 56px) - 20px);
+      overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    }
+    #radiusPop { min-width: 0; }
+    .rctrl .rpop .zseg button { min-height: 34px; }
+    .rctrl .rpop .preset, .rctrl .rpop .zpreset { min-height: 34px; }
+    /* 열림 상태에서 겹치는 컨트롤의 좌·우 슬라이드 퇴장/복귀 트랜지션 */
+    .rctrl .modes > *, .rctrl > #legendWrap, .rctrl > .cgroup, .rctrl > #btnCenter,
+    .viewseg, .heatlegend { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+    body.radius-pop-open .rctrl .modes > *:not(:first-child),
+    body.radius-pop-open .rctrl > #legendWrap,
+    body.radius-pop-open .rctrl > .cgroup,
+    body.radius-pop-open .rctrl > #btnCenter,
+    body.legend-open .rctrl > .cgroup,
+    body.legend-open .rctrl > #btnCenter {
+      transform: translateX(calc(100vw + 40px)); opacity: 0; pointer-events: none;
+    }
+    body.radius-pop-open .viewseg, body.radius-pop-open .heatlegend,
+    body.legend-open .viewseg, body.legend-open .heatlegend {
+      transform: translateX(calc(-100vw - 40px)); opacity: 0; pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rctrl .modes > *, .rctrl > #legendWrap, .rctrl > .cgroup, .rctrl > #btnCenter, .viewseg, .heatlegend { transition: none; }
+    }
+  }
 </style>
 </head>
 <body class="mm-idle">
@@ -7234,7 +7278,9 @@
   polyClear.addEventListener('click', clearPoly);
   function radiusPopOpen(on) {
     if (!radiusPop) return;
+    on = !!on;
     radiusPop.classList.toggle('hidden', !on);
+    if (document.body) document.body.classList.toggle('radius-pop-open', on);   /* v20.4.2 — 모바일: 열린 동안 겹치는 컨트롤 좌·우 슬라이드 퇴장 */
     if (modeRadiusBtn) modeRadiusBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on && radiusPopInput) radiusPopInput.value = String(state.radius);
     if (on) {
@@ -10708,6 +10754,7 @@
     legendOpen = !!on;
     var root = $('mapLegend');
     if (root) root.classList.toggle('hidden', !legendOpen);
+    if (document.body) document.body.classList.toggle('legend-open', legendOpen);   /* v20.4.2 — 모바일: 열린 동안 겹치는 컨트롤 좌·우 슬라이드 퇴장 */
     mapLegendBtnSync();
   }
   /* 레이어 ON/OFF — 범례 체크박스 · 환경설정 토글 · 상권 인프라가 같은 경로를 쓴다 */
@@ -11774,7 +11821,7 @@
   function renderTabPanel() {
     if (!tabPanel || state.tab === 'map') return;
     var isCfg = state.tab === 'cfg';
-    if (!isCfg) { tpTitle.textContent = 'AI 분석'; tpBody.innerHTML = aiPanelHtml(); }
+    if (!isCfg) { tpTitle.textContent = 'AI 분석' + aiPanelTitleSuffix(); tpBody.innerHTML = aiPanelHtml(); }
     else { tpTitle.textContent = '환경설정'; tpBody.innerHTML = cfgPanelHtml(); }
     tabPanel.classList.toggle('tab-cfg', isCfg);
     var tpFoot = tabPanel.querySelector('.tp-foot');
@@ -11967,9 +12014,9 @@
       html += '<div class="cp-chips">' + chipHtml + '</div>';
     }
     if (near) {
-      html += '<button type="button" class="cp-near" data-act="secOpen" data-idx="' + items.indexOf(near) + '">최인접 ' + esc(def.label) + ' <b>' + esc(near.name) + '</b><small>직선 ' + esc(compDistTxt(near.dist)) + ' · 도보 약 ' + compWalkMin(near.dist) + '분 · 눌러서 지도에서 보기</small></button>';
+      html += '<button type="button" class="cp-near" data-act="secOpen" data-idx="' + items.indexOf(near) + '">최인접 ' + esc(selLabel) + ' <b>' + esc(near.name) + '</b><small>직선 ' + esc(compDistTxt(near.dist)) + ' · 도보 약 ' + compWalkMin(near.dist) + '분 · 눌러서 지도에서 보기</small></button>';
     } else {
-      html += '<div class="cp-near">최인접 ' + esc(def.label) + ' <b>없음</b></div>';
+      html += '<div class="cp-near">최인접 ' + esc(selLabel) + ' <b>없음</b></div>';
     }
     var showList = sectorFilter ? shown : shown.slice(0, 8);
     if (showList.length) {
@@ -12102,10 +12149,12 @@
     if (ld) extra.push('숙박 ' + fmt(lodgeCount) + '곳');
     if (bd) extra.push('버스 ' + fmt(busCount) + '곳');
     if (extra.length) basis += (basis ? ' · ' : '') + extra.join(' · ');
+    var advice = aiTradeAdvice(verdict, { aptP: aptP, dagaP: dagaP, urbanP: urbanP, lowP: lowP, storeMany: storeMany, empty: empty });
     return '<div class="tp-card trade-card">' +
       '<div class="tp-cap">상권 유형 분석</div>' +
       '<div class="trade-verdict">' + (empty ? esc(verdict) : '최종 상권은 <b>' + esc(verdict) + '</b>으로 분석됩니다.') + '</div>' +
       (basis ? '<div class="trade-basis">' + esc(basis) + '</div>' : '') +
+      (advice ? '<div class="trade-advice">' + advice + '</div>' : '') +
       '</div>';
   }
 
@@ -12121,6 +12170,10 @@
     var pctOf = function (v) { return total > 0 ? Math.round(v / total * 100) : 0; };
     var sumOn = function (keys) { var s = 0; keys.forEach(function (k) { if (state.enabled[k]) s += (res.byType[k] ? res.byType[k].sum : 0); }); return s; };
     f.apt = sumOn(['apt']); f.aptP = pctOf(f.apt);
+    /* v20.4.2 — 업종별 맞춤 어드바이스용 주거 구성 지표 (치킨: 1인가구·원룸 비중 등) */
+    f.urban = sumOn(['officetel', 'mix', 'urban']); f.urbanP = pctOf(f.urban);
+    f.daga = sumOn(['daga']); f.dagaP = pctOf(f.daga);
+    f.oneN = f.urban + f.daga + sumOn(['villa']); f.oneP = pctOf(f.oneN);
     var topB = null;
     for (var i = 0; i < res.inside.length; i++) {
       var b = res.inside[i], eh = xrayEffHh(b);
@@ -12154,7 +12207,7 @@
       if (f.storesOk) { f.sectorOk = true; f.sectorCount = f.cvCount; f.sectorNear = f.cvNear; f.sectorNearName = f.cvNearName; }
     } else {
       f.sectorId = def.id;
-      f.sectorLabel = def.id === 'custom' ? ('"' + String(sectorState.custom || '').trim() + '"') : def.label;
+      f.sectorLabel = def.id === 'custom' ? ('"' + (aiCustomKw() || '직접 검색') + '"') : def.label;
       var q = areaCircleQuery();
       var skey = (q && sectorState.active) ? sectorAreaKey(q, sectorTerms(def)) : '';
       if (sectorState.loaded && skey && sectorState.key === skey) {
@@ -12208,8 +12261,366 @@
     return f;
   }
 
+  /* =========================================================
+     v20.4.2 (#62338) — 업종별 맞춤 AI분석 어드바이스
+     · 선택 업종(커피·베이커리·치킨·직접 검색)마다 SWOT 4칸 · 특이사항 · 상권 유형 해석을
+       해당 업종 관점으로만 생성한다. (비(非)편의점 업종에 편의점·SSM·담배·하나로마트 문구 금지)
+     · 직접 검색은 입력 키워드를 제목·SWOT·조언에 그대로 녹이고 키워드 카테고리(음식·외식 /
+       의료·약국 / 뷰티·생활서비스 / 운동·학원 / 생활·소매 / 기타)에 맞는 입지 조언을 더한다.
+     · 편의점(기본)은 기존 실데이터 기반 편의점 어드바이스를 그대로 유지한다.
+     ========================================================= */
+  var AI_CUSTOM_CATS = [
+    { id: 'food', label: '음식·외식', re: /(삼겹살|고기|구이|고깃집|식당|맛집|음식|분식|떡볶이|김밥|국밥|냉면|초밥|스시|일식|중식|한식|양식|파스타|피자|버거|햄버거|치킨|족발|보쌈|찜닭|칼국수|국수|마라탕|샤브|뷔페|도시락|반찬|떡집|아이스크림|디저트|와플|도넛|호프|술집|포차|주점|횟집|해물|곱창|막창|돈까스|카레|덮밥|쌀국수|베트남|태국|인도|멕시칸|타코|브런치|카페|커피|베이커리|빵집|제과)/ },
+    { id: 'medical', label: '의료·약국', re: /(약국|약재|한약|병원|의원|치과|한의원|안과|내과|소아과|피부과|정형외과|이비인후과|산부인과|비뇨기과|신경과|정신과|재활|보건소|물리치료|검진|요양|간호|조산|영상의학)/ },
+    { id: 'beauty', label: '뷰티·생활서비스', re: /(미용실|헤어|커트|염색|펌|네일|속눈썹|왁싱|피부관리|에스테틱|메이크업|바버|이발|세탁|수선|열쇠|부동산|중개|인쇄|복사|문구|사진관|증명사진|택배|휴대폰|폰수리|수리|철물|꽃집|화원|반려동물|애견|동물병원|안경|렌즈)/ },
+    { id: 'fitness', label: '운동·학원', re: /(헬스|헬스장|gym|요가|필라테스|수영|복싱|클라이밍|크로스핏|태권도|유도|주짓수|검도|무용|댄스|학원|교습소|과외|공부방|영어|수학|코딩|미술|피아노|음악|바둑|논술|독서|보드게임|당구|볼링|골프|PT|피티)/i },
+    { id: 'retail', label: '생활·소매', re: /(마트|슈퍼|청과|정육|과일|야채|채소|수산|건어물|식자재|생활용품|잡화|의류|패션|신발|가방|화장품|향수|주얼리|액세서리|시계|전자|가전|휴대폰|컴퓨터|서점|완구|장난감|꽃|식물|반려|사료|주류|와인|전통주|건강원|홍삼)/ }
+  ];
+  function aiCustomKw() { return String(sectorState.custom || '').replace(/\s+/g, ' ').trim().slice(0, 30); }
+  function aiCustomCat(kw) {
+    var k = String(kw || '').replace(/\s+/g, ' ').trim();
+    if (/동물병원|애견|반려동물|펫/.test(k)) return { id: 'beauty', label: '뷰티·생활서비스' };
+    for (var i = 0; i < AI_CUSTOM_CATS.length; i++) if (AI_CUSTOM_CATS[i].re.test(k)) return AI_CUSTOM_CATS[i];
+    return { id: 'etc', label: '기타' };
+  }
+  function aiSectorSelLabel() {
+    var def = sectorDef();
+    if (def.id === 'custom') { var kw = aiCustomKw(); return kw ? ('"' + kw + '"') : '직접 검색'; }
+    return def.label;
+  }
+  function aiPanelTitleSuffix() {
+    var def = sectorDef();
+    if (def.id === 'cv') return '';
+    if (def.id === 'custom') { var kw = aiCustomKw(); return kw ? (' · "' + kw + '"') : ''; }
+    return ' · ' + def.label;
+  }
+  /* 내장 업종(커피·베이커리·치킨) — 배후 지표를 업종 수요로 해석 */
+  function aiSectorTip(sid, kind) {
+    if (sid === 'coffee') {
+      if (kind === 'density') return '저가(메가·컴포즈·Paik\'s) vs 스페셜티·감성카페 포지셔닝 점검';
+      if (kind === 'house') return '주거 테이크아웃·주말 수요';
+      if (kind === 'work') return '출근길 모닝·런치 수요';
+      if (kind === 'edu') return '오후 시간대 수요';
+      if (kind === 'lodge') return '주말·야간 카페 수요';
+      if (kind === 'weak') return '객단가·회전율·좌석/주차·테라스 조건 미확인 — 현장 실사 필요';
+      if (kind === 'threat') return '저가(메가·컴포즈·Paik\'s) 인접 시 가격 경쟁 — 스페셜티·개인카페·감성카페로 차별화';
+    } else if (sid === 'bakery') {
+      if (kind === 'density') return '시그니처 품목·선물 수요로 차별화 점검';
+      if (kind === 'house') return '아침·간식 수요';
+      if (kind === 'work') return '오전 굽는 시간·퇴근길 수요';
+      if (kind === 'edu') return '방과 후·학부모 간식 수요';
+      if (kind === 'lodge') return '선물·조식 수요';
+      if (kind === 'weak') return '주차·가시성 미확인 — 퇴근길 동선이 불리하면 이탈 위험';
+      if (kind === 'threat') return '프랜차이즈(파리바게뜨·뚜레쥬르·던킨) 인접 시 가격·접근성 경쟁 — 시그니처 품목·선물 구성으로 차별화';
+    } else if (sid === 'chicken') {
+      if (kind === 'density') return '배달 경쟁 밀도·프랜차이즈 중복 회피 점검';
+      if (kind === 'house') return '야간·주말 배달 수요';
+      if (kind === 'work') return '점심·야간 포장 수요';
+      if (kind === 'edu') return '저녁·야간 배달 수요';
+      if (kind === 'lodge') return '야간 배달 수요';
+      if (kind === 'weak') return '홀 유동 불리·배달 의존 시 배달앱 수수료 부담 — 포장·픽업 동선 점검';
+      if (kind === 'threat') return '동일 프랜차이즈 중복 입점·배달 수수료 — 브랜드 중복 회피·손익 점검';
+    }
+    return '';
+  }
+  /* 직접 검색 — 키워드 카테고리별 입지 어드바이스 */
+  function aiCustomTip(cid, kind) {
+    if (cid === 'food') {
+      if (kind === 'density') return '메뉴·가격·시간대 차별화 점검';
+      if (kind === 'house') return '외식·배달 수요';
+      if (kind === 'work') return '점심·회식 수요';
+      if (kind === 'edu') return '방과 후·저녁 수요';
+      if (kind === 'lodge') return '여행객 외식 수요';
+      if (kind === 'weak') return '시간대별(점심·저녁·야간) 수요 편차·좌석/환기/주차 미확인 — 현장 실사 필요';
+      if (kind === 'threat') return '임대료·인건비·식자재 원가·배달 수수료 변동 — 손익 점검 필요';
+    } else if (cid === 'medical') {
+      if (kind === 'density') return '처방 연계·접근성 차별화 점검';
+      if (kind === 'house') return '가족·단골 내방 수요';
+      if (kind === 'work') return '직장인 이용 수요';
+      if (kind === 'edu') return '소아·가정 내방 수요';
+      if (kind === 'lodge') return '여행객 상비약 수요';
+      if (kind === 'weak') return '1층 노출·대로변 접근성·주차 미확인 — 내방형 업종은 접근성이 핵심';
+      if (kind === 'threat') return '주변 의료기관·처방 흐름 미확인 — 병원·의원 동선과 운영시간 점검 필요';
+    } else if (cid === 'beauty') {
+      if (kind === 'density') return '시술·가격·예약제 차별화 점검';
+      if (kind === 'house') return '주거 단골 수요';
+      if (kind === 'work') return '퇴근 후·점심 이용 수요';
+      if (kind === 'edu') return '학생·학부모 수요';
+      if (kind === 'lodge') return '여행객 이용 수요';
+      if (kind === 'weak') return '가시성·1층 접근성·주차 미확인 — 방문형 업종은 노출·동선이 핵심';
+      if (kind === 'threat') return '가격·시술 경쟁 — 차별화 부족 시 단골 확보 난이도·임대료 대비 객단가 점검';
+    } else if (cid === 'fitness') {
+      if (kind === 'density') return '프로그램·시간대·가격 차별화 점검';
+      if (kind === 'house') return '주민 운동·성인 수요';
+      if (kind === 'work') return '퇴근 후 야간 수요';
+      if (kind === 'edu') return '방과 후·학생 수요';
+      if (kind === 'lodge') return '여행객 이용 수요';
+      if (kind === 'weak') return '면적·층고·주차·방음 미확인 — 시설 조건 현장 실사 필요';
+      if (kind === 'threat') return '가격·수업 경쟁 — 회원권·프로그램 차별화와 접근성·주차 점검 필요';
+    } else if (cid === 'retail') {
+      if (kind === 'density') return '품목·가격·신선도 차별화 점검';
+      if (kind === 'house') return '생활 구매·단골 수요';
+      if (kind === 'work') return '직장인 구매 수요';
+      if (kind === 'edu') return '학생 구매 수요';
+      if (kind === 'lodge') return '여행객 구매 수요';
+      if (kind === 'weak') return '주차·가시성·1층 노출 미확인 — 소매는 노출과 접근성이 핵심';
+      if (kind === 'threat') return '온라인·대형점 대비 가격 경쟁 — 차별 품목·서비스·단골 관리 필요';
+    }
+    if (kind === 'density') return '업종 특성·차별화 점검';
+    if (kind === 'house') return '주거 배후 수요';
+    if (kind === 'work') return '직장인 수요';
+    if (kind === 'edu') return '학생 수요';
+    if (kind === 'lodge') return '숙박 수요';
+    if (kind === 'weak') return '업종 특성·객단가·주차 미확인 — 현장 실사 필요';
+    if (kind === 'threat') return '업종 특성·경쟁 강도·임대료 대비 손익 — 현장 검증 필요';
+    return '';
+  }
+  /* 비(非)편의점 업종 — 특이사항: 해당 업종에 의미 있는 배후 지표만 (세대수·기업 직원수·학교 학생수·숙박 객실수·동일 업종 밀도) */
+  function aiSectorInsight(f) {
+    var notes = [];
+    function add(kind, text) { notes.push({ kind: kind, text: text }); }
+    var sid = f.sectorId;
+    var kw = sid === 'custom' ? aiCustomKw() : '';
+    var qkw = kw || '입력 업종';
+    var cat = sid === 'custom' ? aiCustomCat(kw) : null;
+    var cid = cat ? cat.id : '';
+    var tip = function (kind) { return sid === 'custom' ? aiCustomTip(cid, kind) : aiSectorTip(sid, kind); };
+    var selLabel = f.sectorLabel || (sid === 'custom' ? ('"' + qkw + '"') : '선택 업종');
+    /* ① 동일 업종 밀도 */
+    if (f.sectorOk) {
+      if (f.sectorCount === 0) add('good', '동일 업종(' + selLabel + ') 0곳입니다. 선점 기회이자 수요·입지 검증이 필요합니다.');
+      else if (f.sectorCount >= 4) add('warn', selLabel + ' 경쟁점 밀집 (' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ') — ' + tip('density'));
+      else add('info', selLabel + ' 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
+    }
+    /* ② 배후 지표 — 세대수·기업 직원수·학교 학생수·숙박 객실수 */
+    if (f.topB && f.topB.hh >= 500 && /apt|mix|urban|officetel/.test(f.topB.type || '')) {
+      add('good', '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대 배후 — ' + tip('house'));
+    }
+    if (f.coOk && f.coStaff >= 300) add('good', '국민연금 기업 직원 ' + fmt(f.coStaff) + '명 배후 (' + fmt(f.coCount) + '곳) — ' + tip('work'));
+    if (f.eduOk && ((f.schoolStu || 0) + (f.univQuota || 0)) >= 500) {
+      var ep = [];
+      if (f.schoolStu > 0) ep.push('학생 ' + fmt(f.schoolStu) + '명');
+      if (f.univQuota > 0) ep.push('대학 정원 ' + fmt(f.univQuota) + '명');
+      if (ep.length) add('good', ep.join(' · ') + ' 배후 — ' + tip('edu'));
+    }
+    if (f.lodgeOk && f.lodgeCount >= 5) {
+      add('info', '숙박 ' + fmt(f.lodgeCount) + '곳' + (f.lodgeRooms ? ' (객실 ' + fmt(f.lodgeRooms) + '실)' : '') + ' — ' + tip('lodge'));
+    }
+    if (f.total > 0 && f.total < 300) add('warn', '배후 세대 적음 (' + fmt(f.total) + '세대) — 수요 검증 필요');
+    if (!notes.length) add('info', selLabel + ' 관점 — 세대·직원·학생·숙박·동일 업종 데이터를 켜면 맞춤 진단이 표시됩니다.');
+    return notes.slice(0, 5);
+  }
+  /* 비(非)편의점 업종 — SWOT 4칸: 업종 관점 조언 + 실데이터 수치만 사용 */
+  function aiSectorSwot(f) {
+    var sid = f.sectorId;
+    var kw = sid === 'custom' ? aiCustomKw() : '';
+    var qkw = kw || '입력 업종';
+    var cat = sid === 'custom' ? aiCustomCat(kw) : null;
+    var cid = cat ? cat.id : '';
+    var catLabel = cat ? cat.label : '';
+    var name = f.sectorLabel || (sid === 'custom' ? ('"' + qkw + '"') : '선택 업종');
+    var tip = function (kind) { return sid === 'custom' ? aiCustomTip(cid, kind) : aiSectorTip(sid, kind); };
+    var S = [], W = [], O = [], T = [];
+    var push = function (arr, txt) { if (txt && arr.indexOf(txt) < 0) arr.push(txt); };
+    var total = f.total, topB = f.topB;
+    var resiType = /apt|mix|urban|officetel/.test((topB && topB.type) || '');
+    var topHh = (topB && resiType) ? topB.hh : 0;
+    var stuN = (f.schoolStu || 0) + (f.univQuota || 0);
+    var trBits = [];
+    if (f.busOk && f.busUsage > 0) trBits.push('버스 일 승하차 ' + fmt(f.busUsage) + '명');
+    if (f.subwayOk && f.subwayCount > 0) trBits.push('지하철 ' + fmt(f.subwayCount) + '역' + (f.subwayUsage ? ' · 일 ' + fmt(f.subwayUsage) + '명' : ''));
+    var trTxt = trBits.join(' · ');
+    var oneP = f.oneP || 0;
+    var un = [];
+    if (!f.storesOk) un.push('상가·경쟁점');
+    if (!f.busOk && !f.subwayOk) un.push('교통(버스·지하철)');
+    if (!f.eduOk) un.push('학교·대학');
+    if (!f.coOk) un.push('기업·직원');
+    var missTxt = un.length ? ('미확인: ' + un.join(' · ') + ' — 레이어를 켜면 반영') : '';
+
+    if (sid === 'coffee') {
+      /* S — 커피 전문점·카페 관점 */
+      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — ' + tip('house'));
+      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — ' + tip('house'));
+      if (f.coOk && f.coStaff > 0) push(S, '직원 ' + fmt(f.coStaff) + '명 — ' + tip('work'));
+      if (f.eduOk && stuN > 0) push(S, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
+      if (trTxt) push(S, trTxt + ' — 유동 테이크아웃 수요');
+      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — 주거·주말 수요 안정');
+      /* W */
+      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — 테이크아웃·유동 수요 검증 필요');
+      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — 테이크아웃 비중·직장·학생 수요로 보완 필요');
+      push(W, tip('weak'));
+      push(W, missTxt);
+      if (f.coOk && f.coStaff < 50) push(W, '직원 배후 적음 (' + fmt(f.coStaff) + '명) — 모닝·런치 수요 제한');
+      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — 오후 학생 수요 제한');
+      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
+      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
+      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
+      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
+      /* O */
+      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(커피) 0곳 — 선점 기회 (수요·입지 검증 필요)');
+      if (f.sectorOk && f.sectorCount > 0) push(O, '커피 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
+      if (f.coOk && f.coStaff >= 200) push(O, '직원 ' + fmt(f.coStaff) + '명 — ' + tip('work') + ' 기대');
+      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — 오후 간식·음료 수요');
+      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — ' + tip('lodge'));
+      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — 테이크아웃 회전 수요');
+      push(O, '디저트·음료 객단가로 회전율 보완 — 저가 브랜드와 겹치지 않는 시그니처 메뉴 검토');
+      /* T */
+      if (f.sectorOk) {
+        if (f.sectorCount >= 4) push(T, '커피 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 밀집 (저가 프랜차이즈 가격 경쟁)');
+        else if (f.sectorCount > 0) push(T, '커피 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 메뉴·포지셔닝 차별화 필요');
+      } else push(T, '커피 경쟁점 미확인 — 업종 조회 대기/실패');
+      push(T, tip('threat'));
+      push(T, '좌석·주차·테라스 부족 시 체류·회전율 저하 — 입지 조건 사전 점검');
+    } else if (sid === 'bakery') {
+      /* S — 베이커리·디저트 관점 */
+      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — ' + tip('house'));
+      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — 학부모·간식 수요');
+      if (f.eduOk && f.schoolStu > 0) push(S, '학생 ' + fmt(f.schoolStu) + '명 — ' + tip('edu'));
+      if (f.eduOk && f.univQuota > 0) push(S, '대학 정원 ' + fmt(f.univQuota) + '명 — 오전·오후 간식 수요');
+      if (f.coOk && f.coStaff > 0) push(S, '직원 ' + fmt(f.coStaff) + '명 — ' + tip('work'));
+      if (trTxt) push(S, trTxt + ' — 오전·퇴근길 구매 수요');
+      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — 주거·학부모 수요 안정');
+      /* W */
+      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — 간식·선물 수요 검증 필요');
+      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — 주거·학교 간식 수요 검증 필요');
+      push(W, tip('weak'));
+      push(W, missTxt);
+      if (f.coOk && f.coStaff < 50) push(W, '직원 배후 적음 (' + fmt(f.coStaff) + '명) — 오전·퇴근길 수요 제한');
+      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — 방과 후·학부모 수요 제한');
+      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
+      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
+      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
+      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
+      /* O */
+      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(베이커리) 0곳 — 선점 기회 (수요·입지 검증 필요)');
+      if (f.sectorOk && f.sectorCount > 0) push(O, '베이커리 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
+      if (f.coOk && f.coStaff >= 200) push(O, '직원 ' + fmt(f.coStaff) + '명 — ' + tip('work'));
+      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
+      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — ' + tip('lodge'));
+      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — 유동 구매 수요');
+      push(O, '오전 굽는 시간에 맞춘 시그니처 품목·선물 세트로 퇴근길 수요 공략');
+      /* T */
+      if (f.sectorOk) {
+        if (f.sectorCount >= 4) push(T, '베이커리 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 밀집 (프랜차이즈·저가 경쟁)');
+        else if (f.sectorCount > 0) push(T, '베이커리 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 시그니처 품목·선물 구성 차별화 필요');
+      } else push(T, '베이커리 경쟁점 미확인 — 업종 조회 대기/실패');
+      push(T, tip('threat'));
+      push(T, '주차·가시성 불리 시 이탈 — 퇴근길 동선·전면 사전 점검');
+    } else if (sid === 'chicken') {
+      /* S — 치킨·배달/홀 관점 */
+      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — ' + tip('house'));
+      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — 가족 단위 배달 수요');
+      if (oneP >= 35) push(S, '오피스텔·원룸(1인가구 추정) ' + oneP + '% (' + fmt(f.oneN) + '세대) — 배달·포장 수요');
+      if (f.eduOk && stuN > 0) push(S, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
+      if (f.coOk && f.coStaff > 0) push(S, '직원 ' + fmt(f.coStaff) + '명 — ' + tip('work'));
+      if (trTxt) push(S, trTxt + ' — 포장·홀 유동 수요');
+      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — 가족 단위 홀·배달 수요');
+      /* W */
+      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — 배달권 수요 검증 필요');
+      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — 배달권·1인가구 수요 검증 필요');
+      push(W, tip('weak'));
+      push(W, missTxt);
+      if (f.coOk && f.coStaff < 50) push(W, '직원 배후 적음 (' + fmt(f.coStaff) + '명) — 점심·야간 포장 수요 제한');
+      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — 야간 학생 수요 제한');
+      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
+      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
+      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
+      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
+      /* O */
+      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(치킨) 0곳 — 선점 기회 (배달권 수요 검증 필요)');
+      if (f.sectorOk && f.sectorCount > 0) push(O, '치킨 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
+      if (f.coOk && f.coStaff >= 200) push(O, '직원 ' + fmt(f.coStaff) + '명 — ' + tip('work'));
+      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
+      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — ' + tip('lodge'));
+      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — 포장·홀 유동 수요');
+      push(O, '야간·주말 배달 수요에 포장 할인·픽업 동선을 더해 배달 수수료 보완');
+      /* T */
+      if (f.sectorOk) {
+        if (f.sectorCount >= 4) push(T, '치킨 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 배달 경쟁 밀집');
+        else if (f.sectorCount > 0) push(T, '치킨 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 프랜차이즈 중복·배달 경쟁 점검');
+      } else push(T, '치킨 경쟁점 미확인 — 업종 조회 대기/실패');
+      push(T, tip('threat'));
+      push(T, '배달앱 수수료·최소주문·홀 유동 불리 시 수익성 악화 — 손익 점검');
+    } else {
+      /* 직접 검색 — 입력 키워드(kw)를 제목·SWOT·조언에 그대로 녹이고 카테고리 힌트 적용 */
+      /* S */
+      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — "' + qkw + '"(' + catLabel + ') ' + tip('house'));
+      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — "' + qkw + '" 배후 수요');
+      if (f.coOk && f.coStaff > 0) push(S, '직원 ' + fmt(f.coStaff) + '명 — "' + qkw + '" ' + tip('work'));
+      if (f.eduOk && stuN > 0) push(S, '학생·대학 정원 ' + fmt(stuN) + '명 — "' + qkw + '" ' + tip('edu'));
+      if (trTxt) push(S, trTxt + ' — 유동 수요 ("' + qkw + '")');
+      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — "' + qkw + '" 주거 배후 안정');
+      /* W */
+      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — "' + qkw + '" 수요 검증 필요');
+      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — "' + qkw + '" 수요 검증 필요');
+      push(W, '"' + qkw + '" — ' + tip('weak'));
+      push(W, missTxt);
+      if (f.coOk && f.coStaff < 50) push(W, '직원 배후 적음 (' + fmt(f.coStaff) + '명) — "' + qkw + '" 직장 수요 제한');
+      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — "' + qkw + '" 학생 수요 제한');
+      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
+      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
+      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
+      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
+      /* O */
+      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(' + name + ') 0곳 — "' + qkw + '" 선점 기회 (수요·입지 검증 필요)');
+      if (f.sectorOk && f.sectorCount > 0) push(O, '"' + qkw + '" 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
+      if (f.coOk && f.coStaff >= 200) push(O, '직원 ' + fmt(f.coStaff) + '명 — "' + qkw + '" ' + tip('work'));
+      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — "' + qkw + '" ' + tip('edu'));
+      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — "' + qkw + '" ' + tip('lodge'));
+      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — "' + qkw + '" 유동 수요');
+      push(O, '"' + qkw + '" — ' + catLabel + ' 관점: ' + tip('density') + ' (' + tip('house') + ' 기반)');
+      /* T */
+      if (f.sectorOk) {
+        if (f.sectorCount >= 4) push(T, '"' + qkw + '" 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 밀집 (가격·메뉴·서비스 경쟁)');
+        else if (f.sectorCount > 0) push(T, '"' + qkw + '" 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
+      } else push(T, '"' + qkw + '" 경쟁점 미확인 — 업종 조회 대기/실패');
+      push(T, tip('threat'));
+      push(T, '"' + qkw + '" ' + catLabel + ' — 주 고객·시간대·객단가·주차 현장 검증 필요');
+    }
+    return { S: S.slice(0, 4), W: W.slice(0, 4), O: O.slice(0, 3), T: T.slice(0, 3) };
+  }
+  /* 상권 유형 분석 카드에 붙는 업종 맞춤 한 줄 해석 (편의점은 기존 유지 → 빈 문자열) */
+  function aiTradeAdvice(verdict, m) {
+    var def = sectorDef();
+    var sid = def.id;
+    if (sid === 'cv') return '';
+    var kw = aiCustomKw();
+    var cat = sid === 'custom' ? aiCustomCat(kw) : null;
+    var head = sid === 'custom' ? ('"' + (kw || '입력 업종') + '"' + (cat ? ' · ' + cat.label : '')) : def.label;
+    var apt = /아파트/.test(verdict), daga = /다가구|원룸|저층/.test(verdict), urban = /오피스텔|도심|상가 밀집|숙박/.test(verdict);
+    var line = '';
+    if (sid === 'coffee') {
+      if (apt) line = '아파트 배후 주거형 — 모닝·주말 테이크아웃 중심, 저가(메가·컴포즈·Paik\'s)와 스페셜티·감성카페 포지셔닝 분리 필요';
+      else if (daga) line = '원룸·1인가구 밀집형 — 오후·야간 테이크아웃, 저가·테이크아웃 전문 포지셔닝 검토';
+      else if (urban) line = '직장·유동형 — 모닝·런치 회전율과 좌석·테라스, 디저트 객단가로 승부';
+      else line = '복합형 — 직장인(모닝·런치)·주거(테이크아웃·주말)·학생(오후) 시간대별 수요에 맞춘 메뉴·좌석 운영';
+    } else if (sid === 'bakery') {
+      if (apt) line = '아파트 배후 — 학부모·아침 간식, 오전 굽는 시간과 퇴근길 수요 중심';
+      else if (daga) line = '원룸·1인가구 — 낱개·간단 빵과 퇴근길 수요 중심';
+      else if (urban) line = '직장·유동형 — 오전 굽는 시간·런치·퇴근길 선물 수요, 가시성·진열 중요';
+      else line = '복합형 — 시그니처 품목·선물 세트와 오전 굽는 시간·퇴근길 수요를 함께 공략';
+    } else if (sid === 'chicken') {
+      if (apt) line = '아파트 배후 — 가족 단위 야간·주말 배달 중심, 프랜차이즈 중복 회피';
+      else if (daga) line = '원룸·1인가구 밀집 — 배달·포장 중심, 객단가·배달 수수료 관리';
+      else if (urban) line = '직장·유동형 — 점심·야간 포장·홀 수요와 배달 병행';
+      else line = '복합형 — 야간·주말 배달과 포장·홀 유동을 함께 점검';
+    } else {
+      var cid = cat ? cat.id : 'etc';
+      var sum = apt ? '주거 배후' : daga ? '1인가구·원룸 밀집' : urban ? '직장·유동형' : '복합형';
+      if (cid === 'food') line = sum + ' — 점심·저녁·야간 시간대 외식 수요, 좌석·환기·주차 확인';
+      else if (cid === 'medical') line = sum + ' — 가족·단골·유동 내방 수요, 1층 노출·대로변 접근성·처방 동선 확인';
+      else if (cid === 'beauty') line = sum + ' — 단골·예약 방문 수요, 가시성·1층 접근성·주차 확인';
+      else if (cid === 'fitness') line = sum + ' — 프로그램·시간대 차별화, 면적·층고·주차·방음 확인';
+      else if (cid === 'retail') line = sum + ' — 생활 구매·단골 수요, 품목·가격·가시성 확인';
+      else line = sum + ' — 주 고객·시간대·객단가·주차 현장 확인';
+    }
+    return '<b>' + esc(head) + ' 관점</b> · ' + esc(line);
+  }
+
   /* 특이사항 — 실무에서 진짜 중요한 것만 깔끔한 칩으로 (최대 5개) */
   function aiInsight(f) {
+    if (f.sectorId && f.sectorId !== 'cv') return aiSectorInsight(f);
     var notes = [];
     function add(kind, text) { notes.push({ kind: kind, text: text }); }
     var selLabel = f.sectorId === 'cv' ? '편의점' : (f.sectorLabel || '선택 업종');
@@ -12242,6 +12653,7 @@
 
   /* SWOT 4칸 — 불러온 실데이터 수치만으로 자동 요약 */
   function aiSwot(f) {
+    if (f.sectorId && f.sectorId !== 'cv') return aiSectorSwot(f);
     var S = [], W = [], O = [], T = [];
     var push = function (arr, txt) { if (txt && arr.indexOf(txt) < 0) arr.push(txt); };
     var selLabel = f.sectorId === 'cv' ? '편의점' : (f.sectorLabel || '선택 업종');
@@ -12288,7 +12700,8 @@
   function aiNotesCardHtml(f) {
     var notes = aiInsight(f);
     if (!notes.length) return '';
-    return '<div class="tp-card ai-notes-card"><div class="tp-cap">특이사항</div><div class="ai-chips">' +
+    var cap = (f && f.sectorId && f.sectorId !== 'cv') ? (' <span>· ' + esc(f.sectorLabel || '선택 업종') + ' 맞춤</span>') : '';
+    return '<div class="tp-card ai-notes-card"><div class="tp-cap">특이사항' + cap + '</div><div class="ai-chips">' +
       notes.map(function (n) { return '<div class="ai-chip ' + n.kind + '">' + esc(n.text) + '</div>'; }).join('') + '</div></div>';
   }
   function swotCardHtml(f) {
@@ -12297,7 +12710,8 @@
       var lis = (items.length ? items : [null]).map(function (t) { return t ? '<li>' + esc(t) + '</li>' : '<li class="none">' + noneTxt + '</li>'; }).join('');
       return '<div class="swot-q ' + cls + '"><div class="swot-h"><i>' + letter + '</i>' + title + '</div><ul>' + lis + '</ul></div>';
     }
-    return '<div class="tp-card swot-card"><div class="tp-cap">SWOT 자동 분석 <span>· 불러온 실데이터 기준</span></div><div class="swot-grid">' +
+    var cap = (f && f.sectorId && f.sectorId !== 'cv') ? (' · ' + esc(f.sectorLabel || '선택 업종') + (f.sectorId === 'custom' ? ' (' + esc(aiCustomCat(aiCustomKw()).label) + ')' : '') + ' 맞춤') : '';
+    return '<div class="tp-card swot-card"><div class="tp-cap">SWOT 자동 분석' + cap + ' <span>· 불러온 실데이터 기준</span></div><div class="swot-grid">' +
       q('swot-s', 'S', '강점', sw.S, '아직 확인된 강점 없음') +
       q('swot-w', 'W', '약점', sw.W, '확인된 약점 없음') +
       q('swot-o', 'O', '기회', sw.O, '확인된 기회 요인 없음') +
@@ -13022,9 +13436,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v20.4.1';
+  var APP_VERSION = '2026.12.27-v20.4.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.4.2 — (#62338) AI분석 업종별 맞춤 어드바이스: 선택 업종마다 SWOT 4칸 · 특이사항 · 상권 유형 해석을 해당 업종 관점으로 완전 분리 — 비(非)편의점 업종의 편의점·SSM·담배·하나로마트 문구 제거 · 커피(저가 메가·컴포즈·Paik\'s vs 스페셜티·감성카페 포지셔닝 / 직장인 모닝·런치 · 주거 테이크아웃·주말 · 학생 오후 시간대 / 디저트·객단가·회전율·좌석·주차·테라스 / 동일 업종 경쟁 수·거리) · 베이커리(주거·학교·학부모 간식 / 오전 굽는 시간·퇴근길 / 시그니처·선물 / 주차·가시성) · 치킨(세대·야간·주말 배달 / 1인가구·원룸 비중 / 포장·홀 유동 / 배달 경쟁 밀도·프랜차이즈 중복 회피) · 직접 검색(입력 키워드를 제목·SWOT·조언에 그대로 반영 + 음식·외식 / 의료·약국 / 뷰티·생활서비스 / 운동·학원 / 생활·소매 / 기타 카테고리 맞춤 조언) · SWOT·특이사항 제목에 업종 표기 · PC 검색 시작 시 AI분석·환경설정 탭 패널 슬라이드 모션을 시트와 동일하게 통일(내려갈 때 transform 0.95s · opacity 0.7s, 올라올 때 0.65s · 0.45s)',
     'v20.4.1 — PC(≥900px) 검색 시 좌측 요약 카드가 내려가는 모션을 더 느리고 묵직하게 다듬었습니다: 내려갈 때 transform 0.95s · opacity 0.7s(Apple ease-out cubic-bezier(0.22, 1, 0.36, 1)), 올라올 때 transform 0.65s · opacity 0.45s로 균형 조정(모션 줄이기 설정 시 기존과 동일하게 즉시)',
     'v20.4 — ① 차량(분) 권역을 원형 근사 → OSM 차량 주행 도로망(고속·간선·지선·이면도로·서비스로, 보행자 전용·계단·하천 제외) + 도로 등급별 속도 가중(Dijkstra) 자율형 다각형으로 업그레이드 — 산·하천·차로 불가 구역은 자동으로 안쪽으로 줄어들고, 그 도형 기준으로 법정동을 샘플링·집계(최대 2km 데이터 조회 한도, Overpass 7일 캐시, 실패 시에만 원형 폴백 정직 표기) ② 광역 모드(차량(분)·r>1,000m) 경량화: 동별 X-ray·아파트 출입구(⋈) 조회 생략, 개별 단독·다가구 점(.bdot)·1곳 배지·동별 칩 생략(아파트 등 대형 거점 이름표·경쟁점 배지·요약 수치 중심 + 배지 「광역 모드 · 핵심 거점 중심 표시」), 충돌 회피(declutter) O(N²) 루프 대신 경량 배치, 지도 이동 멈춘 뒤 한 번만 재렌더 ③ 병렬 조회: 광역 모드 네이버 지오코딩 전역 동시성 8→32 · 오피스텔 판별 층별개요 동시 확인 3→5 · 진행 필에 「(n/total동)」 표시 ④ PC(≥900px) 직접 검색 입력창(#sectorCustomInput)도 상단 검색창과 동일하게 포커스·입력 시 좌측 카드가 내려가고 제출·Esc·×·빈 값·blur 시 올라오는 연동 적용',
     'v20.3.2 — (#62196) AI분석 탭 카드 순서를 「세대 정보(현재 선택 영역: 총 세대수 · 건물 수 · 면적 · 유형별 세대 구성) → 상권 유형 분석 → 경쟁점 현황 → SWOT 자동 분석 → 특이사항 → 세대수 상위 건물」로 정리해 세대 정보를 최상단으로 올렸습니다(PC · 모바일 공통)',
