@@ -576,9 +576,9 @@
   .aname .an-part { font-style: normal; flex: none; margin-left: 2px; padding: 1px 4px; border-radius: 3px; background: #FFFFFF; color: var(--c, #DC2626); font-size: 8px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
   .aname.out .an-part { background: #E2E8F0; color: #64748B; }
   .bm-wrap.dchip-wrap { overflow: visible; }
-  .dchip { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 6px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--c, #DC2626); color: #111214; font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); cursor: pointer; }
-  .dchip b { font-size: 9.5px; font-weight: 900; color: var(--c, #DC2626); }
-  .dchip span { font-size: 9px; font-weight: 700; color: #4B5563; }
+  .dchip { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 1px; height: 15px; padding: 0 4.5px; border-radius: 999px; background: #FFFFFF; border: 1.2px solid var(--c, #DC2626); color: #111214; font-size: 8.6px; font-weight: 800; letter-spacing: -0.04em; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22); cursor: pointer; }
+  .dchip b { font-size: 8.8px; font-weight: 900; color: var(--c, #DC2626); }
+  .dchip span { font-size: 8.1px; font-weight: 700; color: #4B5563; }
   .dxray { margin: 7px 0 0; padding: 8px 10px; border-radius: 10px; background: #FFF7F7; border: 1px solid #FECACA; font-size: 11.5px; font-weight: 700; color: #7F1D1D; line-height: 1.4; word-break: keep-all; }
   .dxray.full { background: #F8FAFC; border-color: #E2E8F0; color: #334155; }
   .dxray.miss { background: #F8FAFC; border-color: #E2E8F0; color: #64748B; }
@@ -710,6 +710,21 @@
   /* 최인접 편의점 체크 슬롯 */
   .convline { margin: 2px 2px 4px; font-size: 10px; font-weight: 600; color: var(--quiet); line-height: 1.4; letter-spacing: -0.01em; }
   .convline.has { color: #111214; font-weight: 700; }
+
+  /* ---------- v17.1: 상가주택 LOD · 라벨 리더라인 · 라벨 레이어 z-index ---------- */
+  .bdot.shophost { box-shadow: 0 0 0 2.6px #7C3AED, 0 0 0 4.2px rgba(255, 255, 255, 0.95), 0 1px 4px rgba(9, 14, 24, 0.35); }
+  body.lod-z18 .bdot.shophost { box-shadow: 0 1px 4px rgba(9, 14, 24, 0.35); }
+  body:not(.lod-z18) .lylead.shop-host { display: none !important; }
+  .dlead { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), var(--c, #DC2626)); transform-origin: 0 50%; pointer-events: none; opacity: 0; }
+  .dchip.moved { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); }
+  /* v17.1 — 라벨 레이어(동별 칩·아파트 이름표·알약)를 세대 점(.bdot)보다 항상 위로 */
+  .dchip { z-index: 3; }
+  .aname { z-index: 2; }
+  .lymk { z-index: 4; }
+  .lylead { z-index: 4; }
+  .sname { z-index: 2; }
+  .sg .sg-src { display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 4px; background: #E8F3FF; color: #1D6FE8; font-size: 9px; font-weight: 800; vertical-align: 1px; }
+  .sg .sg-cat { display: block; margin-top: 1px; font-size: 10px; font-weight: 600; color: #64748B; }
 
   /* ---------- desktop / tablet landscape ---------- */
   @media (min-width: 900px) {
@@ -2232,7 +2247,7 @@
           html = '<div class="bdot" style="--c:' + t.color + '"></div><div class="btip">' + esc(tipText(b)) + '</div>';
         }
         var h = ENGINE.addMarker({
-          lat: b.lat, lng: b.lng, html: html, wrapClass: wrapClass, zIndex: big ? 340 : 300,
+          lat: b.lat, lng: b.lng, html: html, wrapClass: wrapClass, zIndex: big ? 600 : 150,
           onClick: function () { onMarkerClick(b); }
         });
         var x = { b: b, m: h, wrap: h.wrap, el: h.el, hover: false, big: big };
@@ -2249,7 +2264,7 @@
     var sel = (state.selectedId === x.b.id);
     var on = sel || x.hover;
     if (x.wrap) x.wrap.classList.toggle('tip-on', on);
-    x.m.setZ(sel ? 3000 : (x.hover ? 2000 : (x.big ? 340 : 300)));
+    x.m.setZ(sel ? 3000 : (x.hover ? 2000 : (x.big ? 600 : 150)));
   }
   function onMarkerClick(b) {
     lastOverlayClick = Date.now();
@@ -2302,8 +2317,158 @@
     toast(state.markersOn ? '지도 마커를 표시합니다.' : '지도 마커를 숨겼습니다. (반경 원·범례는 유지)');
   });
 
-  /* 도트는 겹침 숨김 없이 전부 표시 (숨김·클러스터링 없음) · v13: 「N 업소」 알약 8방향 충돌 회피 배치 */
-  function declutter() { layoutSchoolNames(); layoutStorePills(); }
+  /* 도트는 겹침 숨김 없이 전부 표시 (숨김·클러스터링 없음) · v17.1: 라벨 통합 충돌 회피 */
+  function declutter() { layoutOverlayLabels(); }
+  /* =========================================================
+     v17.1 (#60027) — 라벨 통합 충돌 회피 (화면 px 좌표 하나의 루프)
+     우선순위: 경쟁점 배지(고정) > 아파트 이름표(고정) > 동별 X-ray 칩 > 버스·학교 > 「N 업소」 알약
+     · 앞 순위가 뒤 순위를 밀어내고, 밀려난 라벨은 얇은 리더 라인으로 원래 좌표와 연결한다.
+     ========================================================= */
+  function layoutOverlayLabels() {
+    if (!ENGINE) return;
+    var vp = visibleRect();
+    function boxOf(el) {
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return null;
+      if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return null;
+      return { x1: r.left, y1: r.top, x2: r.right, y2: r.bottom };
+    }
+    function ovl(a, b) {
+      var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+      var h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+      return (w > 0 && h > 0) ? w * h : 0;
+    }
+    var placed = [];
+    /* 1) 고정 — 경쟁점 배지 · 숙박/지하철/학교뱃지/기업 · 아파트 이름표 · 세대 점 */
+    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .cmark, .aname, .bdot';
+    Array.prototype.forEach.call(document.querySelectorAll(fixedSel), function (el) {
+      var bx = boxOf(el);
+      if (bx) placed.push(bx);
+    });
+    /* 2) 동별 X-ray 칩 (.dchip) — 겹치면 가까운 빈 자리로 밀고 리더 라인 */
+    Array.prototype.forEach.call(document.querySelectorAll('.dchip-wrap'), function (wrap) {
+      var chip = wrap.querySelector('.dchip'); if (!chip) return;
+      var lead = wrap.querySelector('.dlead');
+      chip.style.left = ''; chip.style.top = ''; chip.classList.remove('moved');
+      if (lead) { lead.style.opacity = '0'; lead.style.width = '0px'; }
+      var wr = wrap.getBoundingClientRect();
+      if (wr.left < vp.x0 - 40 || wr.left > vp.x1 + 40 || wr.top < vp.y0 - 40 || wr.top > vp.y1 + 40) return;
+      var it = { ax: wr.left, ay: wr.top, w: chip.offsetWidth || 48, h: chip.offsetHeight || 15 };
+      var best = null, chipDirs = [0, 180, 90, 270, 45, 135, 225, 315];
+      for (var di = 0; di < chipDirs.length; di++) {
+        var deg = chipDirs[di], rad = deg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+        for (var k = 0; k <= 5; k++) {
+          var d = k * 8;
+          var px = c * d, py = s * d;
+          var box = { x1: it.ax + px - it.w / 2 - 1, y1: it.ay + py - it.h / 2 - 1, x2: it.ax + px + it.w / 2 + 1, y2: it.ay + py + it.h / 2 + 1 };
+          var score = k * 60 + (k ? di * 2 : 0);
+          if (box.x1 < vp.x0 || box.x2 > vp.x1 || box.y1 < vp.y0 || box.y2 > vp.y1) score += 4000;
+          for (var oi = 0; oi < placed.length; oi++) score += ovl(box, placed[oi]);
+          if (!best || score < best.score) best = { score: score, deg: deg, d: d, px: px, py: py, box: box };
+        }
+      }
+      if (!best) return;
+      if (best.d > 0.5) {
+        chip.style.left = best.px.toFixed(1) + 'px'; chip.style.top = best.py.toFixed(1) + 'px'; chip.classList.add('moved');
+        if (lead) {
+          var c2 = Math.cos(best.deg * Math.PI / 180), s2 = Math.sin(best.deg * Math.PI / 180);
+          var edge = Math.min(Math.abs(c2) > 1e-4 ? (it.w / 2) / Math.abs(c2) : 1e9, Math.abs(s2) > 1e-4 ? (it.h / 2) / Math.abs(s2) : 1e9);
+          lead.style.width = Math.max(2, best.d - edge).toFixed(1) + 'px';
+          lead.style.transform = 'rotate(' + best.deg + 'deg)';
+          lead.style.opacity = '1';
+        }
+      }
+      placed.push(best.box);
+    });
+    /* 3) 학교·대학 2단 이름표 (.lylead.schlead .sname) */
+    var schDirs = [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 1, y: -1 }, { x: -1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }];
+    Array.prototype.forEach.call(document.querySelectorAll('.lylead.schlead'), function (root) {
+      var boxEl = root.querySelector('.sname'); if (!boxEl) return;
+      var line = root.querySelector('.lylead-line');
+      var rr = root.getBoundingClientRect();
+      var ax = rr.left, ay = rr.top;
+      if (ax < vp.x0 - 90 || ax > vp.x1 + 90 || ay < vp.y0 - 90 || ay > vp.y1 + 90) return;
+      var it = { w: boxEl.offsetWidth || 90, h: boxEl.offsetHeight || 34 };
+      var best = null;
+      for (var di = 0; di < schDirs.length; di++) {
+        var dd = schDirs[di], len = Math.sqrt(dd.x * dd.x + dd.y * dd.y) || 1, ux = dd.x / len, uy = dd.y / len;
+        var edgeAlong = Math.min(Math.abs(ux) > 0.01 ? (it.w / 2) / Math.abs(ux) : 1e9, Math.abs(uy) > 0.01 ? (it.h / 2) / Math.abs(uy) : 1e9);
+        for (var ri = 0; ri < 7; ri++) {
+          var dist = edgeAlong + 9 + ri * 14;
+          var px = ux * dist, py = uy * dist;
+          var bx = { x1: ax + px - it.w / 2 - 2, y1: ay + py - it.h / 2 - 2, x2: ax + px + it.w / 2 + 2, y2: ay + py + it.h / 2 + 2 };
+          var score = ri * 14 + di * 12;
+          if (bx.x1 < vp.x0 || bx.x2 > vp.x1 || bx.y1 < vp.y0 || bx.y2 > vp.y1) score += 3000;
+          for (var oi = 0; oi < placed.length; oi++) score += ovl(bx, placed[oi]);
+          if (!best || score < best.score) best = { score: score, px: px, py: py, box: bx, ux: ux, uy: uy, dist: dist, edge: edgeAlong };
+        }
+      }
+      if (!best) return;
+      boxEl.style.left = best.px.toFixed(1) + 'px'; boxEl.style.top = best.py.toFixed(1) + 'px';
+      if (line) {
+        var ang = Math.atan2(best.uy, best.ux) * 180 / Math.PI;
+        line.style.width = Math.max(3, best.dist - best.edge - 1.5).toFixed(1) + 'px';
+        line.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+      }
+      placed.push(best.box);
+    });
+    /* 4) 버스·「N 업소」 알약 (.lylead:not(.schlead)) */
+    var roots = Array.prototype.slice.call(document.querySelectorAll('.lylead:not(.schlead)'));
+    var pillItems = [];
+    roots.forEach(function (root, idx) {
+      var pill = root.querySelector('.leadpill'), dot = root.querySelector('.lylead-dot');
+      if (!pill || !dot) return;
+      var rr = root.getBoundingClientRect();
+      var ax = rr.left, ay = rr.top;
+      if (ax < vp.x0 - 80 || ax > vp.x1 + 80 || ay < vp.y0 - 80 || ay > vp.y1 + 80) return;
+      pillItems.push({ root: root, pill: pill, dot: dot, ax: ax, ay: ay, pw: pill.offsetWidth || 44, ph: pill.offsetHeight || 20,
+        count: Number(pill.getAttribute('data-count')) || 0, idx: idx, isBus: root.classList.contains('buslead'), shopHost: root.classList.contains('shop-host') });
+    });
+    pillItems.sort(function (a, b) {
+      return (a.isBus ? 0 : 1) - (b.isBus ? 0 : 1) || (a.shopHost ? 1 : 0) - (b.shopHost ? 1 : 0) || b.count - a.count || a.idx - b.idx;
+    });
+    var pDirs = [45, 315, 135, 225, 0, 90, 180, 270];
+    var pDirsShop = [0, 180, 45, 315, 135, 225];
+    pillItems.forEach(function (it) {
+      var dirsUse = it.shopHost ? pDirsShop : pDirs;
+      var best = null;
+      for (var di = 0; di < dirsUse.length; di++) {
+        var deg = dirsUse[di], rad = deg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+        var halfAlong = Math.abs(c) * it.pw / 2 + Math.abs(s) * it.ph / 2;
+        var baseD = halfAlong + (it.shopHost ? 16 : 11);
+        for (var ri = 0; ri < 9; ri++) {
+          var d = baseD + ri * 12;
+          var px = it.ax + c * d, py = it.ay + s * d;
+          var box = { x1: px - it.pw / 2 - 2, y1: py - it.ph / 2 - 2, x2: px + it.pw / 2 + 2, y2: py + it.ph / 2 + 2 };
+          var score = ri * 1.5 + (it.shopHost ? di * 3 : 0);
+          if (box.x1 < vp.x0 || box.x2 > vp.x1 || box.y1 < vp.y0 || box.y2 > vp.y1) score += 2500;
+          for (var oi = 0; oi < placed.length; oi++) score += ovl(box, placed[oi]);
+          if (!best || score < best.score) best = { score: score, deg: deg, d: d, px: px, py: py, box: box };
+        }
+      }
+      if (!best) return;
+      it.pill.style.left = (best.px - it.ax).toFixed(1) + 'px';
+      it.pill.style.top = (best.py - it.ay).toFixed(1) + 'px';
+      var line = it.root.querySelector('.lylead-line');
+      if (line) {
+        var rr2 = best.deg * Math.PI / 180, cc = Math.cos(rr2), ss = Math.sin(rr2);
+        var tx = Math.abs(cc) > 1e-4 ? (it.pw / 2) / Math.abs(cc) : 1e9;
+        var ty = Math.abs(ss) > 1e-4 ? (it.ph / 2) / Math.abs(ss) : 1e9;
+        var edge = Math.min(tx, ty);
+        line.style.width = Math.max(3, best.d - edge - 1.5).toFixed(1) + 'px';
+        line.style.transform = 'rotate(' + best.deg + 'deg)';
+      }
+      /* 상가주택(줌 ≥18): 보라 점을 세대 점과 좌/우로 분리 */
+      if (it.shopHost) {
+        var side = (Math.cos(best.deg * Math.PI / 180) >= 0) ? 1 : -1;
+        it.dot.style.left = (side * 9) + 'px';
+        if (line) line.style.left = (side * 9) + 'px';
+      } else { it.dot.style.left = ''; if (line) line.style.left = ''; }
+      placed.push(best.box);
+    });
+    applyStorePillFocus();
+  }
   var declutterRaf = 0;
   function scheduleDeclutter() {
     if (declutterRaf) return;
@@ -2846,6 +3011,103 @@
   var stDetailSeq = 0;
   function storeKeyOfBuilding(b) { return (b && (b.name || b.addr)) || ''; }
   function storeKeyOfItem(s) { return (s && (s.bldNm || s.addr)) || ''; }
+  /* =========================================================
+     v17.1 — 상가주택(상가 입점 세대) 판별 · 단지내 상가 네이버 상가동 좌표 보정
+     ========================================================= */
+  /* 상가 건물과 같은 자리(≤18m)의 연립·다가구·단독 주거 건물 → 상가주택 */
+  function storeHouseMatch(sb) {
+    if (!sb || !sb.lat || !sb.lng || !state.dataset) return null;
+    var bs = state.dataset.buildings || [], best = null, bd = 18;
+    for (var i = 0; i < bs.length; i++) {
+      var hb = bs[i];
+      if (!hb || (hb.type !== 'villa' && hb.type !== 'daga' && hb.type !== 'house')) continue;
+      var dd = haversine(sb.lat, sb.lng, hb.lat, hb.lng);
+      if (dd <= bd) { bd = dd; best = hb; }
+    }
+    return best;
+  }
+  function clearShopHosts() {
+    if (!state.dataset) return;
+    var bs = state.dataset.buildings || [];
+    for (var i = 0; i < bs.length; i++) {
+      var hb = bs[i];
+      if (hb && hb._shop) { delete hb._shop; if (hb._mk && hb._mk.el) hb._mk.el.classList.remove('shophost'); }
+    }
+  }
+  /* 단지내 상가: 상가 건물이 아파트·주상복합 단지명 또는 대표 도로명주소에 묶여 있는지 */
+  function storeComplexOf(sb) {
+    var ds = state.dataset; if (!ds) return null;
+    var bs = ds.buildings || [];
+    var nm = xrayNormName(sb.name || ''), ad = String(sb.addr || '').replace(/\s+/g, '').replace(/^대한민국/, '').replace(/^대전광역시/, '대전');
+    for (var i = 0; i < bs.length; i++) {
+      var hb = bs[i];
+      if (!hb || (hb.type !== 'apt' && hb.type !== 'mix' && hb.type !== 'urban' && hb.type !== 'officetel')) continue;
+      var hn = xrayNormName(hb.name || '');
+      if (nm.length >= 3 && hn.length >= 3 && (nm === hn || nm.indexOf(hn) >= 0 || hn.indexOf(nm) >= 0)) return hb;
+      var ha = String(hb.address || '').replace(/\s+/g, '').replace(/^대한민국/, '').replace(/^대전광역시/, '대전');
+      if (ha && ad && ad === ha) return hb;
+    }
+    return null;
+  }
+  var SHOP_ANCHOR_LS = 'spoton_shop_anchor_v1';
+  var SHOP_ANCHOR_TTL = 7 * 24 * 3600 * 1000;
+  var shopAnchorMem = null, shopAnchorPending = {}, shopAnchorTried = {};
+  function shopAnchorCache() {
+    if (shopAnchorMem) return shopAnchorMem;
+    shopAnchorMem = {};
+    try { var o = JSON.parse(localStorage.getItem(SHOP_ANCHOR_LS) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) shopAnchorMem = o; } catch (e) { shopAnchorMem = {}; }
+    return shopAnchorMem;
+  }
+  function shopAnchorGet(sk) {
+    var m = shopAnchorCache(), it = m[sk];
+    if (!it || (Date.now() - (it.at || 0) > SHOP_ANCHOR_TTL)) return null;
+    return it;
+  }
+  function shopAnchorPut(sk, rec) {
+    var m = shopAnchorCache(); m[sk] = rec;
+    var keys = Object.keys(m);
+    if (keys.length > 80) { keys.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); }); for (var i = 0; i < keys.length - 80; i++) delete m[keys[i]]; }
+    try { localStorage.setItem(SHOP_ANCHOR_LS, JSON.stringify(m)); } catch (e) {}
+  }
+  /* 「{단지명} 상가」 네이버 지역 검색(Worker 24h 캐시) → 실제 상가동 좌표가 잡히면 앵커 보정. 렌더당 최대 3건만 조회 */
+  function storeShopAnchorResolve(allStoreB) {
+    var budget = 3;
+    for (var i = 0; i < allStoreB.length && budget > 0; i++) {
+      var sb = allStoreB[i];
+      if (sb._host || sb._anchor) continue;
+      var cx = storeComplexOf(sb);
+      if (!cx) continue;
+      var sk = storeKeyOfBuilding(sb);
+      var hit = shopAnchorGet(sk);
+      if (hit) { if (hit.lat && hit.lng) { sb._anchor = hit; sb.lat = hit.lat; sb.lng = hit.lng; } continue; }
+      if (shopAnchorPending[sk] || (shopAnchorTried[sk] && Date.now() - shopAnchorTried[sk] < 300000)) continue;
+      budget--;
+      shopAnchorPending[sk] = 1; shopAnchorTried[sk] = Date.now();
+      (function (b0, cx0, sk0) {
+        var q = shortComplexName(cx0) + ' 상가';
+        fetch(WORKER_BASE + '/api/naver-local?q=' + encodeURIComponent(q) + '&display=5', { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.json().catch(function () { return null; }); })
+          .then(function (dd) {
+            delete shopAnchorPending[sk0];
+            var pick = null, bestD = 420;
+            var items = (dd && dd.ok && dd.items) || [];
+            for (var j = 0; j < items.length; j++) {
+              var it = items[j];
+              if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
+              var tt = String(it.title || '');
+              var d2 = haversine(cx0.lat, cx0.lng, it.lat, it.lng);
+              if (d2 < 12 || d2 > bestD) continue;
+              var isShop = /상가|상가동|근린생활|상가건물/.test(tt) || /상가/.test(String(it.category || ''));
+              if (!isShop) continue;
+              bestD = d2; pick = { lat: Number(it.lat), lng: Number(it.lng), name: tt };
+            }
+            shopAnchorPut(sk0, pick ? { at: Date.now(), lat: pick.lat, lng: pick.lng, name: pick.name } : { at: Date.now(), lat: 0, lng: 0, name: '' });
+            if (pick) { b0.lat = pick.lat; b0.lng = pick.lng; b0._anchor = pick; if (layers.stores) setTimeout(function () { renderLayerMarkers('stores'); }, 30); }
+          })
+          .catch(function () { delete shopAnchorPending[sk0]; });
+      })(sb, cx, sk);
+    }
+  }
   function storeItemsForBuilding(b) {
     var d = layerState.data.stores;
     var all = (d && d.stores) || [];
@@ -3732,7 +3994,7 @@
      · 일부 동만 걸친 단지: 영역 안에 실제로 들어온 동의 표제부 세대수만 합산 + 지도 동별 칩
      · OSM(Overpass)에 동 번호 태그(addr:unit · name · ref)가 없으면 위치 미매칭으로 투명하게 표시(가짜 숫자 금지)
      ========================================================= */
-  var XRAY_LS = 'spoton_dongxray_v2';        // v17 — 반경(r)·landuse 경계 메타 포함으로 캐시 형식 갱신
+  var XRAY_LS = 'spoton_dongxray_v3';        // v17.1 — VWorld LT_C_SPBD 동별 좌표 보완 병합으로 캐시 형식 갱신
   var XRAY_TTL = 7 * 24 * 3600 * 1000;
   /* v17 — 전국 동별 X-ray 조회 반경 동적 확장(최소 260m ~ 최대 900m) · 경계 기반 부분 포함 판정 */
   var XRAY_MIN_R = 260, XRAY_MAX_R = 900;
@@ -3841,6 +4103,99 @@
     }
     return 'none';
   }
+  /* =========================================================
+     v17.1 — VWorld LT_C_SPBD(도로명주소 건물) JSONP — 동별 좌표 보완
+     · 실측: Cloudflare Worker → api.vworld.kr 는 HTTP 520(VWorld WAF 차단) → 브라우저가 직접 JSONP 호출
+     · 키: 설정에 저장한 VWorld 키가 있으면 사용, 없으면 로그인 세션으로 Worker /api/auth/vworld-key 에서
+       1회만 받아 메모리에 둔다 (localStorage·파일 저장 없음)
+     · 응답 필드 실측: properties.buld_nm(건물명) · buld_nm_dc(건물 부명칭 = 동 번호 "201") · gro_flo_co(지상층수)
+       · bd_mgt_sn(관리번호) · buld_no·rd_nm(도로명) · geometry MultiPolygon(EPSG:4326)
+     ========================================================= */
+  var vwKeyMem = '', vwKeyPending = null;
+  function vworldKeyGet() {
+    if (settings && settings.vworld) return Promise.resolve(String(settings.vworld).trim());
+    if (vwKeyMem) return Promise.resolve(vwKeyMem);
+    if (vwKeyPending) return vwKeyPending;
+    var token = (typeof authStoredToken === 'function') ? (authStoredToken() || '') : '';
+    if (!token) return Promise.resolve('');
+    vwKeyPending = fetch(WORKER_BASE + '/api/auth/vworld-key', { headers: { 'Authorization': 'Bearer ' + token }, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (d) { vwKeyPending = null; if (d && d.ok && d.key) { vwKeyMem = d.key; return vwKeyMem; } return ''; })
+      .catch(function () { vwKeyPending = null; return ''; });
+    return vwKeyPending;
+  }
+  function vworldSpbdBox(lat, lng, half) {
+    return vworldKeyGet().then(function (key) {
+      if (!key) return [];
+      var dLat = half / 111320, dLng = half / (111320 * Math.cos(lat * Math.PI / 180));
+      var box = 'BOX(' + (lng - dLng).toFixed(6) + ',' + (lat - dLat).toFixed(6) + ',' + (lng + dLng).toFixed(6) + ',' + (lat + dLat).toFixed(6) + ')';
+      var all = [], page = 1, total = Infinity;
+      function next() {
+        if (page > 4) return Promise.resolve(all);
+        return jsonp('https://api.vworld.kr/req/data', {
+          key: key, domain: location.hostname, service: 'data', version: '2.0',
+          request: 'GetFeature', format: 'json', errorformat: 'json', size: 1000, page: page,
+          geometry: 'true', attribute: 'true', crs: 'EPSG:4326', geomfilter: box, data: 'LT_C_SPBD'
+        }).then(function (d) {
+          var resp = d && d.response;
+          if (!resp || resp.status !== 'OK') return all;
+          var r = resp.result || {}, fc = r.featureCollection || {}, fs = fc.features || [];
+          all = all.concat(fs);
+          var tot = Number((resp.record && resp.record.total) || r.total || fc.total || all.length) || all.length;
+          if (all.length >= tot || !fs.length) return all;
+          page += 1; return next();
+        });
+      }
+      return next().catch(function () { return all; });
+    });
+  }
+  /* OSM 매칭이 부족한(또는 0인) 단지: VWorld LT_C_SPBD 의 동 번호(buld_nm_dc) 건물 좌표로 dx 를 보완 */
+  function xrayVworldEnrich(b, rec, rq) {
+    if (!rec || rec.matched >= rec.total) return Promise.resolve(rec);
+    var ledgerNums = {};
+    for (var i = 0; i < b.dongRows.length; i++) { var ln = xrayDongNum(b.dongRows[i].n); if (ln) ledgerNums[ln] = 1; }
+    var half = Math.max(260, Math.min(600, rq || XRAY_MIN_R));
+    return vworldSpbdBox(b.lat, b.lng, half).then(function (feats) {
+      if (!feats || !feats.length) return rec;
+      var addrNorm = String(b.address || '').replace(/\s+/g, '').replace(/^대한민국/, '').replace(/^대전광역시/, '대전');
+      var cands = [];
+      for (var fi = 0; fi < feats.length; fi++) {
+        var f = feats[fi] || {}, p = f.properties || {};
+        var num = xrayDongNum(p.buld_nm_dc);         // 건물 부명칭 = 동 번호 ("201" · "101동")
+        if (!num || !ledgerNums[num]) continue;
+        if (rec.dx && rec.dx[num]) continue;          // OSM 에서 이미 찾은 동은 그대로
+        var c = f.geometry ? geomCentroid(f.geometry) : null;
+        if (!c || !isFinite(c[0]) || !isFinite(c[1])) continue;
+        var dd = haversine(b.lat, b.lng, c[1], c[0]);
+        if (dd > XRAY_MATCH_MAX) continue;
+        var rdTxt = (String(p.rd_nm || '') + String(p.buld_no || '')).replace(/\s+/g, '');
+        var roadHit = !!(rdTxt && addrNorm && addrNorm.indexOf(rdTxt) >= 0);
+        cands.push({ num: num, lat: c[1], lng: c[0], dist: dd, road: roadHit });
+      }
+      if (!cands.length) return rec;
+      var pool = cands.filter(function (x) { return x.road; });
+      if (!pool.length) pool = cands;                 // 도로명주소 일치 건물이 있으면 그것만, 없으면 동 번호+거리 기준
+      var byNum = {};
+      for (var pi = 0; pi < pool.length; pi++) (byNum[pool[pi].num] = byNum[pool[pi].num] || []).push(pool[pi]);
+      var dx = rec.dx || {}, matched = 0, unmatched = [];
+      for (var di = 0; di < b.dongRows.length; di++) {
+        var drow = b.dongRows[di], num2 = xrayDongNum(drow.n);
+        if (!num2) { unmatched.push(drow.n); continue; }
+        if (dx[num2]) { matched++; continue; }
+        var arr = byNum[num2];
+        if (!arr || !arr.length) { unmatched.push(drow.n); continue; }
+        var sLa = 0, sLn = 0, cnt = 0;
+        for (var ai = 0; ai < arr.length; ai++) { sLa += arr[ai].lat; sLn += arr[ai].lng; cnt++; }
+        dx[num2] = { lat: sLa / cnt, lng: sLn / cnt };
+        matched++;
+      }
+      var out = {};
+      for (var k in rec) if (Object.prototype.hasOwnProperty.call(rec, k)) out[k] = rec[k];
+      out.dx = dx; out.matched = matched; out.unmatched = unmatched;
+      out.vworld = (rec.vworld || 0) + Math.max(0, matched - (rec.matched || 0));
+      return out;
+    }).catch(function () { return rec; });
+  }
   /* Overpass 응답(건물 중심 + 단지 landuse 경계)을 이 단지의 동별 좌표 dx{동번호:{lat,lng}} 로 매칭
      v17 — ① landuse.name 이 비어 있거나 표제부 단지명과 달라도: 대표점의 폴리곤 내포 + 그 안 건물의 동 번호가
             표제부 동 번호 집합과 겹치는지로 단지 경계를 자동 선택(이름 없는 landuse 도 대표점이 안이면 인정)
@@ -3921,7 +4276,7 @@
   function xrayAttach(b, rec) {
     b.dx = rec.dx;
     b.dxMeta = { matched: rec.matched, total: rec.total, unmatched: rec.unmatched || [], land: rec.land || '', at: rec.at || Date.now(), ok: rec.matched > 0,
-      poly: rec.poly || null, bldIn: (rec.bldIn == null ? null : rec.bldIn), r: rec.r || 0 };
+      poly: rec.poly || null, bldIn: (rec.bldIn == null ? null : rec.bldIn), r: rec.r || 0, vw: rec.vworld || 0 };
     b._xrTried = true;
   }
   var xrayQueue = [], xrayActive = 0, xrayRefreshTimer = null;
@@ -3939,7 +4294,17 @@
         fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (d) {
           if (d && d.ok) {
             var rec = xrayApplyResp(b, d);
-            if (rec) { rec.at = Date.now(); rec.r = rq; xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh(); }
+            if (rec) {
+              rec.at = Date.now(); rec.r = rq;
+              if (rec.matched < rec.total) {
+                /* v17.1 — OSM 매칭 부족·0 → VWorld LT_C_SPBD(도로명 건물) 동별 좌표로 보완 */
+                return xrayVworldEnrich(b, rec, rq).then(function (r2) {
+                  rec = r2;
+                  xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
+                });
+              }
+              xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
+            }
           } else {
             xrayTriedAt[k] = Date.now();
             b.dxMeta = { matched: 0, total: (b.dongRows || []).length, unmatched: [], ok: false, failed: true, at: Date.now() };
@@ -4197,7 +4562,7 @@
           var num = xrayDongNum(d.n), c = num ? bb.dx[num] : null;
           if (!c) return;
           var html = '<div class="dchip" style="--c:' + t.color + '" title="' + esc(bb.name + ' ' + d.n + ' · ' + fmt(d.hh || 0) + '세대 (단지 전체 ' + fmt(bb.households) + '세대)') + '"><b>' + esc(d.n) + '</b><span>' + fmt(d.hh || 0) + '세대</span></div>';
-          arr.push(ENGINE.addMarker({ lat: c.lat, lng: c.lng, html: html, wrapClass: 'bm-wrap dchip-wrap', zIndex: 360, onClick: function () { lastOverlayClick = Date.now(); selectBuilding(bb, false); } }));
+          arr.push(ENGINE.addMarker({ lat: c.lat, lng: c.lng, html: html + '<i class="dlead" style="--c:' + t.color + '"></i>', wrapClass: 'bm-wrap dchip-wrap', zIndex: 720, onClick: function () { lastOverlayClick = Date.now(); selectBuilding(bb, false); } }));
         })(b, b._xr.inD[j]);
       }
     }
@@ -4282,7 +4647,7 @@
       el.innerHTML = '<div class="dx-main">포함 동 ' + xr.inN + ' / 전체 ' + xr.allN + '동 · ' + fmt(xr.inHh) + '세대 / 전체 ' + fmt(xr.totHh) + '세대</div>' +
         '<div class="dx-list">' + listHtml + '</div>' +
         (xr.unmatched ? '<div class="dx-note">위치 미매칭 ' + xr.unmatched + '동은 합계에서 제외' + (xr.fallbackAll ? ' · 대표점 기준 전체 세대수로 표시' : '') + '</div>' : '') +
-        '<div class="dx-note">표제부 동별 세대수(건축물대장) × OSM 건물 외곽(© OpenStreetMap contributors) — 영역 안에 실제로 들어온 동만 합산</div>';
+        '<div class="dx-note">표제부 동별 세대수(건축물대장) × OSM 건물 외곽(© OpenStreetMap contributors)' + (b.dxMeta && b.dxMeta.vw ? ' · VWorld LT_C_SPBD 보완 ' + b.dxMeta.vw + '동' : '') + ' — 영역 안에 실제로 들어온 동만 합산</div>';
       return;
     }
     if (xr.fallbackAll) {
@@ -4577,6 +4942,12 @@
       applySheetH(peekH);
     }
     setTimeout(declutter, 300);
+  }
+  /* v17.1 (#59775) — 메인 지도 탭 시 하단 시트·탭 패널 자동 접기 */
+  function collapseSheetForMapTap() {
+    if (state.tab && state.tab !== 'map') { try { setTab('map'); } catch (e) {} }
+    if (state.sheetOpen) setSheet(false);
+    if (!state.sheetCollapsed) setCollapsed(true);
   }
   function setSheet(open) {
     if (!open && state.sheetCollapsed) return;
@@ -5343,7 +5714,7 @@
     var html = [];
     for (var i = 0; i < suggestItems.length; i++) {
       var it = suggestItems[i];
-      html.push('<div class="sg" role="option" data-i="' + i + '"><b>' + esc(it.name || '') + '</b><small>' + esc(it.sub || '') + '</small></div>');
+      html.push('<div class="sg" role="option" data-i="' + i + '"><b>' + esc(it.name || '') + (it.src === 'naver' ? '<span class="sg-src">네이버</span>' : '') + '</b><small>' + esc(it.sub || '') + '</small></div>');
     }
     suggestEl.innerHTML = html.join('');
     suggestEl.classList.remove('hidden');
@@ -5387,6 +5758,53 @@
       } catch (e) { resolve([]); }
     });
   }
+  /* v17.1 — 상단 검색창: NAVER API HUB 지역 검색(상호·장소) 우선 후보 (Worker 24h 엣지 캐시) */
+  function naverLocalSearch(q, display) {
+    return fetch(WORKER_BASE + '/api/naver-local?q=' + encodeURIComponent(q) + '&display=' + (display || 5), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (d) {
+        if (!d || !d.ok || !d.items) return [];
+        var out = [];
+        for (var i = 0; i < d.items.length; i++) {
+          var it = d.items[i];
+          if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
+          out.push({
+            name: it.title || '', sub: [it.category, it.roadAddress || it.address].filter(Boolean).join(' · '),
+            road: it.roadAddress || '', jibun: it.address || '', cat: it.category || '', src: 'naver',
+            lat: Number(it.lat), lng: Number(it.lng)
+          });
+        }
+        return out;
+      }).catch(function () { return []; });
+  }
+  /* 네이버 지역 검색 후보를 앞에, 주소 지오코딩 후보를 뒤에 — 같은 좌표(약 25m) 중복 제거 */
+  function mergeSuggest(naverItems, addrItems) {
+    var out = [], seen = {};
+    function add(it, src) {
+      if (!it || !isFinite(it.lat) || !isFinite(it.lng)) return;
+      var key = src + '|' + Math.round(it.lat * 3000) + ',' + Math.round(it.lng * 3000);
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push(it);
+    }
+    for (var i = 0; i < (naverItems || []).length; i++) add(naverItems[i], 'n');
+    for (var j = 0; j < (addrItems || []).length; j++) {
+      var a = addrItems[j];
+      if (!a) continue;
+      out.push(a);
+    }
+    return out.slice(0, 10);
+  }
+  /* 주소 형태(도로명·지번·번지)면 기존 지오코딩을 먼저 — 그 밖의 상호·장소명은 네이버 지역 검색을 우선 */
+  function looksLikeAddress(q) {
+    var t = String(q || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    if (/(로|길|대로)\s*\d/.test(t)) return true;
+    if (/\d+\s*-\s*\d+/.test(t)) return true;
+    if (/(번지|호|층)$/.test(t)) return true;
+    if (/(특별시|광역시|도|시|군|구)\s+/.test(t) && /(동|읍|면|리|가)\s*\d*/.test(t)) return true;
+    return false;
+  }
   function runSuggest(q) {
     var seq = ++suggestSeq;
     var p;
@@ -5397,8 +5815,11 @@
       });
     } else if (settings.kakao) p = kakaoSearch(q, 6);
     else p = nominatimSearch(q, 6);
-    p.then(function (items) {
+    /* v17.1 — 상호·장소명이면 NAVER 지역 검색 결과(상호 + 도로명주소)를 우선 후보로 보여 준다 */
+    var nlp = (q.length >= 2 && !looksLikeAddress(q)) ? naverLocalSearch(q, 5) : Promise.resolve([]);
+    Promise.all([nlp, p.catch(function () { return []; })]).then(function (arr) {
       if (seq !== suggestSeq) return;
+      var items = mergeSuggest(arr[0], arr[1]);
       renderSuggest(items, q);
     }).catch(function () {
       if (seq !== suggestSeq) return;
@@ -5530,10 +5951,15 @@
     suggestSeq++;
     hideSuggest();
     var attempts = [];
+    /* v17.1 — 상호·장소명이면 NAVER 지역 검색을 최우선 후보로 (정확한 네이버 좌표) · 주소면 기존 지오코딩 우선 */
+    var nlFirst = q.length >= 2 && !looksLikeAddress(q);
+    var naverLocalTry = function () { return naverLocalSearch(q, 1).then(function (l) { return (l && l[0]) || null; }); };
+    if (nlFirst) attempts.push(naverLocalTry);
     attempts.push(function () { return naverGeocode(q, 1).then(function (l) { return (l && l[0]) || null; }); });
     if (settings.vworld) attempts.push(function () { return vworldGeocode(q); });
     if (settings.kakao) attempts.push(function () { return kakaoSearch(q, 1).then(function (l) { return (l && l[0]) || null; }); });
     attempts.push(function () { return nominatimSearch(q, 1).then(function (l) { return (l && l[0]) || null; }); });
+    if (!nlFirst) attempts.push(naverLocalTry);
 
     var p = Promise.resolve(null);
     attempts.forEach(function (fn) {
@@ -5544,6 +5970,7 @@
     });
     p.then(function (item) {
       if (!item) { toast('검색 결과가 없습니다. 주소를 더 자세히 입력해 보세요.'); return; }
+      if (item.src === 'naver' && !item.bjdong) { item.name = item.name || q; item.sub = item.sub || ''; }
       selectPlace(item);
     });
   }
@@ -7473,16 +7900,34 @@
     var arr = [];
     var detailZ = detailZoomVisible();
     if (name === 'stores') {
-      /* v12 — 「N 업소」 알약은 건물 좌표에 작은 점 + 얇은 리더 라인으로 이어 오프셋 표시 (아파트 이름표·경쟁점 핀과 겹침 방지) */
-      var blds = detailZ ? (d.buildings || []).slice(0, 12) : [];
+      /* v17.1 — 상가주택 LOD(줌 ≤17: 세대 점 보라 링·알약 숨김 / 줌 ≥18: 세대 점과 분리 배치) + 단지내 상가 좌표 보정 */
+      var zNow = Number(ENGINE.getZoom());
+      var z18 = !isFinite(zNow) || zNow >= 18;
+      document.body.classList.toggle('lod-z18', z18);
+      clearShopHosts();
+      var allStoreB = (d.buildings || []).filter(function (bb) { return bb && bb.lat && bb.lng; });
+      for (var si = 0; si < allStoreB.length; si++) {
+        var hb = storeHouseMatch(allStoreB[si]);
+        if (hb) {
+          allStoreB[si]._host = hb;
+          hb._shop = { count: allStoreB[si].count, sk: storeKeyOfBuilding(allStoreB[si]) };
+          if (hb._mk && hb._mk.el) hb._mk.el.classList.add('shophost');
+        }
+      }
+      storeShopAnchorResolve(allStoreB);
+      /* v12 — 「N 업소」 알약은 건물 좌표에 작은 점 + 얇은 리더 라인으로 이어 오프셋 표시 (아파트 이름표·경쟁점 핀과 겹침 방지)
+         v17.1 — 줌 ≤17 에서 상가주택 알약은 숨기고(세대 점 보라 링으로 표시) 줌 ≥18 에서만 좌/우 분리해 표시 */
+      var blds = detailZ ? allStoreB.filter(function (bb) { return z18 || !bb._host; }).slice(0, 12) : [];
       for (var i = 0; i < blds.length; i++) {
         (function (b) {
           if (!b.lat || !b.lng) return;
           var sk = storeKeyOfBuilding(b);
-          var html = '<div class="lylead" data-sk="' + esc(sk) + '"><i class="lylead-dot"></i><i class="lylead-line"></i>' +
-            '<div class="lymk lystore leadpill" data-sk="' + esc(sk) + '" data-count="' + (Number(b.count) || 0) + '" style="left:22px;top:22px" title="' + esc(b.name + ' · ' + b.addr + ' · 업소 ' + fmt(b.count) + '곳') + '"><b>' + fmt(b.count) + '</b>업소</div></div>';
+          var hostCls = b._host ? ' shop-host' : '';
+          var ttl = b.name + ' · ' + b.addr + ' · 업소 ' + fmt(b.count) + '곳' + (b._anchor ? ' · 네이버 상가동 좌표 보정(' + b._anchor.name + ')' : (b._host ? ' · 상가주택(' + b._host.name + ')' : ''));
+          var html = '<div class="lylead' + hostCls + '" data-sk="' + esc(sk) + '"><i class="lylead-dot"></i><i class="lylead-line"></i>' +
+            '<div class="lymk lystore leadpill" data-sk="' + esc(sk) + '" data-count="' + (Number(b.count) || 0) + '" style="left:22px;top:22px" title="' + esc(ttl) + '"><b>' + fmt(b.count) + '</b>업소</div></div>';
           arr.push(ENGINE.addMarker({
-            lat: b.lat, lng: b.lng, html: html, wrapClass: 'ly-wrap', zIndex: 400,
+            lat: b.lat, lng: b.lng, html: html, wrapClass: 'ly-wrap', zIndex: 800,
             onClick: function () { showStoreListDetail(b); }
           }));
         })(blds[i]);
@@ -7505,7 +7950,6 @@
           arr.push(mh);
         })(comps[ci]);
       }
-      setTimeout(layoutStorePills, 0);
       scheduleDeclutter();
     } else if (name === 'bus') {
       var stops = d.stops || [];
@@ -7524,7 +7968,7 @@
           }));
         })(stops[j]);
       }
-      if (busLeadN) { setTimeout(layoutStorePills, 0); scheduleDeclutter(); }
+      if (busLeadN) { scheduleDeclutter(); }
     } else if (name === 'lodging') {
       var items = d.items || [];
       for (var k = 0; k < items.length; k++) {
@@ -9436,7 +9880,8 @@
     ENGINE.onIdle(function () {
       /* v12 — 줌 단계(≤16 / ≥17)가 바뀌면 레이어 마커를 다시 그려 세부 알약을 단계적으로 보이거나 숨긴다 */
       var zNow = ENGINE.getZoom();
-      var zBucket = (isFinite(Number(zNow)) && Number(zNow) >= 17) ? 1 : 0;
+      /* v17.1 — 줌 단계 3구간: ≤16 / 17 / ≥18 (상가주택 LOD: 17 이하 보라 링, 18 이상 세대 점과 분리 배치) */
+      var zBucket = !isFinite(Number(zNow)) ? 2 : (Number(zNow) >= 18 ? 2 : (Number(zNow) >= 17 ? 1 : 0));
       if (state._layerZoomBucket !== zBucket) {
         state._layerZoomBucket = zBucket;
         if (state.active) {
@@ -9461,6 +9906,8 @@
         if (!state.polyClosed) addPolyVertex(p);
         return;
       }
+      // v17.1 (#59775) — 지도 빈 곳/새 기준점을 탭하면 펼쳐진 하단 시트·탭 패널을 항상 접힘 상태로 내려 지도를 넓게 본다
+      if (state.active) collapseSheetForMapTap();
       // 반경 모드: 지도 탭 = 그 지점으로 반경 중심 이동(첫 탭이면 영역 생성)
       setCenterFromMap(p);
     });
@@ -9702,6 +10149,25 @@
     /* 업데이트 안내 자동 팝업 없음 — 환경설정 > 앱 정보 > 업데이트 내역 보기에서 확인 */
   }
 
+  /* v17.1 (#60015) — 로그인 완료 직후(또는 로그인 상태 진입 직후) 최초 1회 위치 권한 동의 요청
+     · 세션당 1회(sessionStorage) · 허용 시 현재 좌표로 지도 중심 이동 + 후보점 조회(applyGpsLocation)
+     · 거부·미지원·타임아웃은 팝업 없이 조용히 기존 화면 유지 · 우하단 「내 위치」 버튼은 수동 재호출 가능 */
+  function autoAskLocationOnce() {
+    try {
+      if (sessionStorage.getItem('spoton_geo_asked_v1')) return;
+      sessionStorage.setItem('spoton_geo_asked_v1', '1');
+    } catch (e) { /* sessionStorage 불가 시에도 1회 시도 */ }
+    if (!navigator.geolocation) return;
+    setTimeout(function () {
+      try {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          var la = pos && pos.coords ? pos.coords.latitude : NaN, lo = pos && pos.coords ? pos.coords.longitude : NaN;
+          if (!isFinite(la) || !isFinite(lo)) return;
+          applyGpsLocation(la, lo);
+        }, function () { /* 권한 거부·실패: 팝업 없이 조용히 유지 */ }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+      } catch (e) {}
+    }, 350);
+  }
   function doSpotLogin(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     if (!slForm || slBtn.disabled) return;
@@ -9725,6 +10191,7 @@
         slPass.value = '';
         hideLogin();
         toast('로그인되었습니다.');
+        autoAskLocationOnce();
         if (state.tab === 'cfg') renderTabPanel();
       } else {
         slErr.textContent = d.message || '아이디 또는 비밀번호가 올바르지 않습니다.';
@@ -9790,6 +10257,7 @@
       if (r.ok) {
         spotAuth = { authed: true, id: r.id, exp: r.exp, token: token };
         hideLogin();
+        autoAskLocationOnce();
       } else {
         if (r.status === 401) authClearToken();   // 만료·무효 토큰만 정리 (네트워크 오류 시에는 보존)
         showLogin(r.error === 'network' ? r.message : '');
@@ -9801,10 +10269,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v17';
+  var APP_VERSION = '2026.12.26-v17.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    'v17 — 아파트 동별 X-ray 반경 동적 확장(고정 260m → 단지 중심·영역 반경에 맞춰 최소 260m~최대 900m, 경계 1m 스침 단지까지 후보) + Worker 건물 응답 경량화(중심점)·미러 우선 폴백 · landuse.name 이 비어 있거나 표제부 단지명과 달라도 표제부 동 번호 집합 일치·대표점 폴리곤 내포로 단지 경계 자동 매칭 · 동별 좌표가 없어도 OSM 단지 경계로 「전체 포함/제외/일부 포함」을 판정(일부 포함은 세대수 합계에서 제외하고 투명 표시, 가짜 추정 없음) · 경쟁점/업종 배지 2초 길게 누르면 빨간 점선 반경 교집합 원 미리보기(손 떼면 즉시 해제, 짧은 탭은 카드만 열기)',
+    'v17.1 — 아파트 동별 X-ray 를 VWorld LT_C_SPBD(도로명주소 건물)로 보완: OSM 건물에 동 번호가 없거나 0개인 단지(대원칸타빌·천년나무5단지 등)는 건물 부명칭(buld_nm_dc=동 번호)·도로명 일치로 동별 좌표를 찾아 실제 포함 동만 합산합니다(OSM 우선 → 부족분만 VWorld, 7일 캐시) · 상가주택 LOD: 줌 17 이하는 「N 업소」 알약을 숨기고 세대 점에 보라색 링(#7C3AED), 줌 18 이상은 세대 점과 보라 점·알약을 좌/우 분리 배치 · 단지내 상가는 「{단지명} 상가」 네이버 지역 검색으로 실제 상가동 좌표로 앵커 보정 · 상단 검색창에 상호·장소명을 입력하면 NAVER 지역 검색 결과(상호+도로명주소)를 우선 후보로 표시하고 탭하면 그 좌표로 이동(주소 입력은 기존 지오코딩) · 지도 빈 곳을 탭하면 펼쳐진 하단 시트·탭 패널을 접힘 상태로 내려 지도를 넓게 표시 · 로그인 직후 최초 1회 위치 권한 동의를 자동 요청(허용 시 현 위치로 이동·조회, 거부 시 조용히 유지) · 라벨 통합 충돌 회피(경쟁점 배지 > 아파트 이름표 > 동별 칩 > 버스·학교 > N 업소 알약, 밀려난 라벨은 리더 라인) + 동별 칩 컴팩트 축소 + 라벨 z-index 상향',    'v17 — 아파트 동별 X-ray 반경 동적 확장(고정 260m → 단지 중심·영역 반경에 맞춰 최소 260m~최대 900m, 경계 1m 스침 단지까지 후보) + Worker 건물 응답 경량화(중심점)·미러 우선 폴백 · landuse.name 이 비어 있거나 표제부 단지명과 달라도 표제부 동 번호 집합 일치·대표점 폴리곤 내포로 단지 경계 자동 매칭 · 동별 좌표가 없어도 OSM 단지 경계로 「전체 포함/제외/일부 포함」을 판정(일부 포함은 세대수 합계에서 제외하고 투명 표시, 가짜 추정 없음) · 경쟁점/업종 배지 2초 길게 누르면 빨간 점선 반경 교집합 원 미리보기(손 떼면 즉시 해제, 짧은 탭은 카드만 열기)',
     'v16.7 — 경쟁점·업종 상세 카드에서 「배후세대 (200m) · 경합 중첩 · 후보지 독점」 3줄을 제거하고, 상호명+주소로 바로 여는 「네이버플레이스 바로가기」 버튼(실제 리뷰·평점 확인 안내 포함)과 「최초 오픈일」 줄을 추가했습니다. 최초 오픈일은 지방행정 인허가데이터 API를 현재 키로 조회할 수 없어(활용신청 필요) 가짜 값 없이 「인허가 미연동」으로 표시합니다.',
     'v16.6 — 다각형(영역 그리기) 꼭짓점을 찍는 중(영역 미완성)에는 기존 반경·영역의 데이터 오버레이(히트맵 선·「N 업소」·「버스 N」 알약·경쟁점/업종/학교/대학/숙박/지하철/기업 마커·건물 점·아파트 이름표·동별 칩·경쟁점 교집합 원·중심점)를 지도에서 모두 숨기고 그리는 꼭짓점 점·선만 표시합니다. 꼭짓점 3개 이상 찍고 [영역 완성](첫 점 탭)으로 영역을 닫으면 해당 영역 안의 정보가 즉시 다시 표시되고, 반경 모드로 돌아가면 기존처럼 반경 원 정보가 바로 표시됩니다.',
     'v16.5 — 모바일 유동 수요 추정치 알약을 검색창 아래 좌측 → 화면 좌측 하단(접힘 하단 시트 바 바로 위) 고정으로 이동해 반경 선택 팝오버(150m·200m·250m·직접입력)를 가리지 않게 했습니다. 시트·상세 카드·반경 선택 팝오버가 위로 올라와도 알약은 같은 자리에 낮은 z-index로 뒤에 깔리고, ⓘ 안내 팝오버는 알약 위쪽으로 열립니다.',
