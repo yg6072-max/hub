@@ -304,7 +304,8 @@
   .s-head { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 2px 14px 2px; cursor: pointer; touch-action: none; }
   .s-title { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 7px; min-width: 0; }
   .s-scope { font-size: 11px; font-weight: 700; color: var(--key); background: var(--keysoft); height: 21px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; white-space: nowrap; letter-spacing: -0.01em; }
-  .s-chev { color: var(--quiet); display: flex; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0; cursor: pointer; transition: transform 0.25s; }
+  .s-chev { flex: none; width: 30px; height: 30px; border-radius: 999px; background: var(--keysoft); color: var(--key); display: inline-flex; align-items: center; justify-content: center; border: 0; padding: 0; cursor: pointer; transition: transform 0.25s; }
+  .s-chev svg { width: 16px; height: 16px; }
   .s-mini { display: none; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 52px; padding: 0 10px 0 12px; border: 0; background: transparent; cursor: pointer; text-align: left; color: var(--text); touch-action: none; }
   .sheet.isCollapsed .s-mini { display: flex; }
   .sheet.isCollapsed .s-grab, .sheet.isCollapsed .s-head, .sheet.isCollapsed .s-body { display: none; }
@@ -312,7 +313,9 @@
   .sm-total { flex: 1; min-width: 0; display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; }
   .sm-total b { font-size: 21px; font-weight: 800; color: var(--key); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
   .sm-total small { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
-  .sm-up { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--keysoft); color: var(--key); font-size: 12px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  /* v17.2 (#60112) — 시트 토글 버튼 통일: 「올리기」 문구 없이 같은 모양의 원형 화살표 아이콘만 (접힘 ▲ / 펼침 ▼) */
+  .sm-up { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; background: var(--keysoft); color: var(--key); }
+  .sm-up svg { width: 16px; height: 16px; display: block; }
   .s-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 0 14px calc(12px + env(safe-area-inset-bottom)); }
   .sheet.open .s-body { padding-bottom: calc(34px + env(safe-area-inset-bottom) + var(--tab-h, 0px) * 0); }
   .sheet.open { max-height: min(74vh, calc(100dvh - 130px)); }
@@ -569,6 +572,9 @@
   .aname.out::after { border-color: #94A3B8; background: #FFFFFF; }
   .aname.sel { transform: translate(-50%, calc(-100% - 8px)) scale(1.05); box-shadow: 0 0 0 2.5px #111318, 0 6px 14px rgba(15, 23, 42, 0.34); z-index: 60; }
   .aname:hover { box-shadow: 0 0 0 1.5px rgba(17, 19, 24, 0.55), 0 4px 10px rgba(15, 23, 42, 0.28); z-index: 55; }
+  /* v17.2 (#60099) — 빨간 중심점(.cmark)과 단지 좌표가 28px 이내인 아파트 이름표는 위로 30px 비켜 배치 */
+  .aname.avoid-cmark { transform: translate(-50%, calc(-100% - 8px - 30px)); }
+  .aname.sel.avoid-cmark { transform: translate(-50%, calc(-100% - 8px - 30px)) scale(1.05); }
   .aname.off { display: none; }
   .aname.planned { border-style: dashed; }
 
@@ -717,7 +723,7 @@
   body:not(.lod-z18) .lylead.shop-host { display: none !important; }
   .dlead { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), var(--c, #DC2626)); transform-origin: 0 50%; pointer-events: none; opacity: 0; }
   .dchip.moved { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); }
-  /* v17.1 — 라벨 레이어(동별 칩·아파트 이름표·알약)를 세대 점(.bdot)보다 항상 위로 */
+  /* v17.2 — 라벨 레이어(동별 칩·아파트 이름표·알약)를 세대 점(.bdot)과 빨간 중심점(.cmark)보다 항상 위로 (중심점 마커 z=200, 라벨 마커 300~800) */
   .dchip { z-index: 3; }
   .aname { z-index: 2; }
   .lymk { z-index: 4; }
@@ -1266,14 +1272,14 @@
   <button type="button" class="s-mini" id="sMini" aria-label="요약 펼치기">
     <span class="sm-scope" id="miniScope">반경 200m</span>
     <span class="sm-total">전체 <b id="miniTotal">0</b><small>세대</small></span>
-    <span class="sm-up">올리기 ▲</span>
+    <span class="sm-up" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg></span>
   </button>
   <div class="s-head" id="sHead">
     <div class="addrrow" aria-label="기준점 주소">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg>
       <span id="centerAddrText">대전 유성구 죽동</span>
       <button type="button" id="sChev" class="s-chev" aria-label="요약 시트 내리기 / 올리기">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
     </div>
   </div>
@@ -1652,7 +1658,7 @@
     _clusterZoom: null,
     _heatZoom: null,
     sheetOpen: false,
-    sheetCollapsed: false,
+    sheetCollapsed: true,    // v17.2 (#60099) — 첫 진입 시 하단 시트는 접힘(미니바 ▲)으로 시작
     active: false,           // false = 클린 스타트(영역 미선택: 원·마커·범례 카드 숨김)
     markersOn: true,         // 지도 위 건물 마커(이름표+점) ON/OFF
     gps: null,               // 마지막으로 확인한 현재 위치(GPS 빨간 점)
@@ -1789,7 +1795,7 @@
       wrap.innerHTML = '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i></div>';
       cmMk = new naver.maps.Marker({
         position: new naver.maps.LatLng(state.center.lat, state.center.lng),
-        map: null, draggable: true, clickable: true, zIndex: 1500,
+        map: null, draggable: true, clickable: true, zIndex: 200,   /* v17.2 — 글자 라벨(.aname 600·.dchip 720·알약 300~800) 아래에 그려 이름표 글자를 가리지 않게 */
         icon: { content: wrap, anchor: new naver.maps.Point(0, 0) }
       });
       naver.maps.Event.addListener(cmMk, 'drag', function (e) {
@@ -1982,7 +1988,7 @@
     function ensureCenterMarker() {
       if (cmMarker) return;
       var icon = L.divIcon({ className: 'cm-wrap', html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i></div>', iconSize: null });
-      cmMarker = L.marker([state.center.lat, state.center.lng], { icon: icon, draggable: true, keyboard: false, zIndexOffset: 1500 });
+      cmMarker = L.marker([state.center.lat, state.center.lng], { icon: icon, draggable: true, keyboard: false, zIndexOffset: 200 });   /* v17.2 — 라벨(300+) 아래 */
       cmMarker.on('drag', function (e) { var p = e.target.getLatLng(); if (cmDrag) cmDrag({ lat: p.lat, lng: p.lng }); });
       cmMarker.on('dragend', function (e) { var p = e.target.getLatLng(); if (cmDragEnd) cmDragEnd({ lat: p.lat, lng: p.lng }); });
     }
@@ -2327,6 +2333,24 @@
   function layoutOverlayLabels() {
     if (!ENGINE) return;
     var vp = visibleRect();
+    /* v17.2 (#60099) — 빨간 중심점이 아파트 이름표 글자를 가리지 않게:
+       이름표 앵커(단지 좌표)와 중심점 화면 좌표가 28px 이내면 이름표를 위로 30px 비켜 배치 */
+    var cmEl = document.querySelector('.cmark');
+    if (cmEl) {
+      var cr = cmEl.getBoundingClientRect();
+      var ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2;
+      Array.prototype.forEach.call(document.querySelectorAll('.aname-wrap'), function (wrap) {
+        var an = wrap.querySelector('.aname');
+        if (!an) return;
+        var near = false;
+        if (!an.classList.contains('off') && an.offsetParent !== null) {
+          var wr = wrap.getBoundingClientRect();
+          var dx = wr.left - ccx, dy = wr.top - ccy;
+          near = (dx * dx + dy * dy) <= 28 * 28;
+        }
+        an.classList.toggle('avoid-cmark', near);
+      });
+    }
     function boxOf(el) {
       if (!el) return null;
       var r = el.getBoundingClientRect();
@@ -5298,7 +5322,8 @@
     clearCompCircle(); setStorePillFocus('');
     detailEl.classList.add('hidden');
     if (state.sheetOpen) { state.sheetOpen = false; sheetEl.classList.remove('open'); document.body.classList.remove('sheet-open'); collapsePoiBrands(); }
-    if (state.sheetCollapsed) { state.sheetCollapsed = false; sheetEl.classList.remove('isCollapsed'); sheetEl.style.height = ''; }
+    sheetEl.classList.remove('isCollapsed'); sheetEl.style.height = '';
+    state.sheetCollapsed = true;   // v17.2 — 초기화 후 새 영역을 골라도 시트는 접힘(미니바)에서 시작
     state.poly = [];
     state.polyClosed = false;
     if (ENGINE) { ENGINE.showCircle(false); ENGINE.showCenterMarker(false); }
@@ -10282,9 +10307,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v17.1';
+  var APP_VERSION = '2026.12.26-v17.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v17.2 — 첫 진입(초기 로드) 시 하단 요약 시트를 접힘 미니바로 시작해 지도 선택을 넓게 — 사용자가 ▲를 누르거나 탭을 전환하면 기존처럼 펼침 · 하단 시트 접기/펼치기 버튼을 「올리기」 문구 없이 같은 모양의 원형 화살표 아이콘만으로 통일(접힘 ▲ / 펼침 ▼) · 빨간 중심점(.cmark)이 아파트 이름표 글자(푸르지오 638세대 등)를 가리지 않게 라벨을 중심점 위에 그리게(z-index) 조정하고, 단지 좌표가 중심점과 28px 이내인 이름표는 위로 30px 비켜 배치',
     'v17.1 — 아파트 동별 X-ray 를 VWorld LT_C_SPBD(도로명주소 건물)로 보완: OSM 건물에 동 번호가 없거나 0개인 단지(대원칸타빌·천년나무5단지 등)는 건물 부명칭(buld_nm_dc=동 번호)·도로명 일치로 동별 좌표를 찾아 실제 포함 동만 합산합니다(OSM 우선 → 부족분만 VWorld, 7일 캐시) · 상가주택 LOD: 줌 17 이하는 「N 업소」 알약을 숨기고 세대 점에 보라색 링(#7C3AED), 줌 18 이상은 세대 점과 보라 점·알약을 좌/우 분리 배치 · 단지내 상가는 「{단지명} 상가」 네이버 지역 검색으로 실제 상가동 좌표로 앵커 보정 · 상단 검색창에 상호·장소명을 입력하면 NAVER 지역 검색 결과(상호+도로명주소)를 우선 후보로 표시하고 탭하면 그 좌표로 이동(주소 입력은 기존 지오코딩) · 지도 빈 곳을 탭하면 펼쳐진 하단 시트·탭 패널을 접힘 상태로 내려 지도를 넓게 표시 · 로그인 직후 최초 1회 위치 권한 동의를 자동 요청(허용 시 현 위치로 이동·조회, 거부 시 조용히 유지) · 라벨 통합 충돌 회피(경쟁점 배지 > 아파트 이름표 > 동별 칩 > 버스·학교 > N 업소 알약, 밀려난 라벨은 리더 라인) + 동별 칩 컴팩트 축소 + 라벨 z-index 상향',    'v17 — 아파트 동별 X-ray 반경 동적 확장(고정 260m → 단지 중심·영역 반경에 맞춰 최소 260m~최대 900m, 경계 1m 스침 단지까지 후보) + Worker 건물 응답 경량화(중심점)·미러 우선 폴백 · landuse.name 이 비어 있거나 표제부 단지명과 달라도 표제부 동 번호 집합 일치·대표점 폴리곤 내포로 단지 경계 자동 매칭 · 동별 좌표가 없어도 OSM 단지 경계로 「전체 포함/제외/일부 포함」을 판정(일부 포함은 세대수 합계에서 제외하고 투명 표시, 가짜 추정 없음) · 경쟁점/업종 배지 2초 길게 누르면 빨간 점선 반경 교집합 원 미리보기(손 떼면 즉시 해제, 짧은 탭은 카드만 열기)',
     'v16.7 — 경쟁점·업종 상세 카드에서 「배후세대 (200m) · 경합 중첩 · 후보지 독점」 3줄을 제거하고, 상호명+주소로 바로 여는 「네이버플레이스 바로가기」 버튼(실제 리뷰·평점 확인 안내 포함)과 「최초 오픈일」 줄을 추가했습니다. 최초 오픈일은 지방행정 인허가데이터 API를 현재 키로 조회할 수 없어(활용신청 필요) 가짜 값 없이 「인허가 미연동」으로 표시합니다.',
     'v16.6 — 다각형(영역 그리기) 꼭짓점을 찍는 중(영역 미완성)에는 기존 반경·영역의 데이터 오버레이(히트맵 선·「N 업소」·「버스 N」 알약·경쟁점/업종/학교/대학/숙박/지하철/기업 마커·건물 점·아파트 이름표·동별 칩·경쟁점 교집합 원·중심점)를 지도에서 모두 숨기고 그리는 꼭짓점 점·선만 표시합니다. 꼭짓점 3개 이상 찍고 [영역 완성](첫 점 탭)으로 영역을 닫으면 해당 영역 안의 정보가 즉시 다시 표시되고, 반경 모드로 돌아가면 기존처럼 반경 원 정보가 바로 표시됩니다.',
