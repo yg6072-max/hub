@@ -6093,7 +6093,7 @@
                           OFF: 매번 최신 실시간 조회(실패 시 저장분으로 폴백)
      ========================================================= */
   /* v2 (2026-12-26): 주거 7종 분류·구 대장 추정 표시 반영 — 구버전 캐시(v1)와 분리해 옛 분류(붉은 아파트 태그 등)가 다시 뜨지 않게 한다 */
-  var IDB_NAME = 'spoton_ledger_cache_v3', IDB_STORE = 'dongs', IDB_VER = 1;
+  var IDB_NAME = 'spoton_ledger_cache_v4', IDB_STORE = 'dongs', IDB_VER = 1;
   var LS_CACHE_PREF = 'spoton_cache_pref_v1';
   var LS_LAYERS = 'spoton_layers_v1';
   var cachePref = { fast: true, ttlDays: 7, ghost: true };
@@ -6131,7 +6131,7 @@
   function cacheFresh(ds) { return !!(ds && ds.savedAt && (Date.now() - ds.savedAt) <= cacheTtlMs()); }
 
   var idbPromise = null;
-  try { if (window.indexedDB && indexedDB.deleteDatabase) { indexedDB.deleteDatabase('spoton_ledger_cache_v1'); indexedDB.deleteDatabase('spoton_ledger_cache_v2'); } } catch (e) { /* 구버전 캐시 정리 */ }
+  try { if (window.indexedDB && indexedDB.deleteDatabase) { indexedDB.deleteDatabase('spoton_ledger_cache_v1'); indexedDB.deleteDatabase('spoton_ledger_cache_v2'); indexedDB.deleteDatabase('spoton_ledger_cache_v3'); } } catch (e) { /* 구버전 캐시 정리 */ }
   function idbOpen() {
     if (idbPromise) return idbPromise;
     if (!window.indexedDB) { idbPromise = Promise.resolve(null); return idbPromise; }
@@ -6364,7 +6364,7 @@
 
   /* 건축물대장 프록시 호출 — 간헐적 502·네트워크 실패는 잠시 후 자동 재시도 (최대 3회) */
   function fetchLedgerProxy(type, sigunguCd, bjdongCd, page) {
-    var url = WORKER_BASE + '/api/ledger?type=' + type + '&sigunguCd=' + sigunguCd + '&bjdongCd=' + bjdongCd + '&page=' + (page || 1);
+    var url = WORKER_BASE + '/api/ledger?type=' + type + '&sigunguCd=' + sigunguCd + '&bjdongCd=' + bjdongCd + '&page=' + (page || 1) + '&cv=16';   // v16 — 동별 X-ray(dongNm) 반영된 응답을 받도록 브라우저 옛 캐시 우회
     function once() {
       return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) {
         if (r.status >= 500) { var e5 = new Error('건축물대장 프록시 서버 오류 (HTTP ' + r.status + ')'); e5.retry = true; throw e5; }
