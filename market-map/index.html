@@ -5532,14 +5532,17 @@
     return '';
   }
   function guideDongName() {
+    var cn = String(state.centerName || '');
+    var gpsMode = cn === '현 위치';
+    /* 일반 중심(기본 죽동·주소 검색 등)은 화면에 적힌 기준점 이름의 동을 우선(예: '대전 유성구 죽동' → 죽동),
+       현 위치(GPS)는 역지오코딩으로 확인한 동을 사용한다 */
+    if (!gpsMode && cn && cn.indexOf('지도에서') < 0 && cn.indexOf('선택한') < 0 && cn.indexOf('검색') < 0) {
+      var d0 = shortDongName(cn);
+      if (d0) return d0;
+    }
     if (state.centerDong) return state.centerDong;
     if (state.dongName) return state.dongName;
     if (state.areaDongs && state.areaDongs[0] && state.areaDongs[0].name) return state.areaDongs[0].name;
-    var cn = String(state.centerName || '');
-    if (cn && cn !== '현 위치' && cn.indexOf('지도에서') < 0 && cn.indexOf('선택한') < 0 && cn.indexOf('검색') < 0) {
-      var d = shortDongName(cn) || shortDongName(state.lastTextHint || '');
-      if (d) return d;
-    }
     return shortDongName(state.lastTextHint || '');
   }
   function updateGuideStart() {
