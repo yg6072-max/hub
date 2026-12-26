@@ -4795,10 +4795,12 @@
     var t0 = Date.now();
     setDongJob(code10, dongName, '건축물대장 조회 중…');
     lpJobStart(code10);
+    var ledgerRes = null;
     return fetchLedgerDong(sigunguCd, bjdongCd, function (st, have, total) {
       setDongJob(code10, dongName, '건축물대장 ' + fmt(have) + '/' + fmt(total));
       if (total > 0) lpJobSet(code10, 0.03 + 0.30 * Math.min(1, have / total), 0.33);
     }).then(function (res) {
+      ledgerRes = res;
       var cands0 = buildLiveCandidates(res.titles, res.recaps, dongName, sigunguCd, bjdongCd);
       if (!cands0.length) throw new Error(dongName + ': 건축물대장에서 주거용 건물을 찾지 못했습니다. (표제부 ' + fmt(res.titleTotal) + '건)');
       var hasAmb = false;
@@ -4848,7 +4850,7 @@
           kind: 'live', dongCode: code10, dongName: dongName, label: fullName, sido: meta.sido || '', sgg: meta.sgg || '',
           savedAt: Date.now(), buildings: bs,
           center: { lat: sl / bs.length, lng: sn / bs.length }, centerName: fullName,
-          stats: { titleTotal: res.titleTotal, recapTotal: res.recapTotal, candidates: cands.length, geocoded: bs.length, dropped: cands.length - bs.length, uniqueAddr: totalQ, ms: Date.now() - t0 }
+          stats: { titleTotal: ledgerRes ? ledgerRes.titleTotal : 0, recapTotal: ledgerRes ? ledgerRes.recapTotal : 0, candidates: cands.length, geocoded: bs.length, dropped: cands.length - bs.length, uniqueAddr: totalQ, ms: Date.now() - t0 }
         };
         liveCache[code10] = ds;
         idbPut(code10, ds);   // IndexedDB 캐시(spoton_ledger_cache_v2)에 저장 → 다음 방문은 즉시
