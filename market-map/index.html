@@ -846,10 +846,11 @@
   .ly-wrap { overflow: visible; background: transparent; border: 0; }
   .lymk { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--lc, #7C3AED); color: #111214; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22); cursor: pointer; }
   .lymk b { font-size: 10.5px; font-weight: 900; color: var(--lc, #7C3AED); font-variant-numeric: tabular-nums; }
-  .lymk.lystore { --lc: #7C3AED; }
+  .lymk.lystore { --lc: #7C3AED; font-size: 10px; opacity: 0.9; }
   .lymk.lybus { --lc: #0E7490; }
   .lymk.lylodging { --lc: #B45309; }
-  .lymk.lycv { --lc: #475569; height: 22px; padding: 0 8px; border: 1.5px solid #FFFFFF; background: var(--lc); color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.38); }
+  .lymk.lycv { --lc: #475569; height: 22px; padding: 0 8px; border: 2px solid #FFFFFF; background: var(--lc); color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); transform: translate(-50%, calc(-100% - 7px)); z-index: 60; }
+  .lymk.lycv::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 0; height: 0; border-style: solid; border-width: 5px 4px 0 4px; border-color: var(--lc) transparent transparent transparent; }
   .lymk.lycv.mart { padding: 0 9px; letter-spacing: -0.03em; }
   .lydot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; background: #0E7490; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3); }
   body.mm-idle .ly-wrap { display: none !important; }
@@ -2301,7 +2302,9 @@
       if (host && host.className && host.className.indexOf('cpr-row') < 0) host.className = na ? 'v na' : 'v';
     }
     if (bld && typeof fetchFloorsProxy === 'function' && bld.sd) {
-      fetchFloorsProxy(bld.sd, bld.gb, bld.bun, bld.ji).then(function (d) {
+      var floorP = fetchFloorsProxy(bld.sd, bld.gb, bld.bun, bld.ji);
+      var floorT = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 6000); });
+      Promise.race([floorP, floorT]).then(function (d) {
         if (seq !== cpDetailSeq) return;
         var items = (d && d.items) || [];
         var areaSum = 0, purps = {}, any = false;
@@ -2323,6 +2326,65 @@
     } else setFlr1('미기재', true);
   }
   function resDiffSign(v) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v)); }
+  /* ---------- 경쟁점 주소 → 네이버 Geocoding 보정 (반경 내 3~20곳만 · 주소별 메모리+localStorage 캐시) ---------- */
+  var COMP_GEO_LS = 'spoton_comp_geo_v1';
+  var compGeoMem = null;
+  var compGeoRunKey = '';
+  function compGeoLoad() {
+    if (compGeoMem) return compGeoMem;
+    compGeoMem = {};
+    try { var o = JSON.parse(localStorage.getItem(COMP_GEO_LS) || '{}'); if (o && typeof o === 'object') compGeoMem = o; } catch (e) { compGeoMem = {}; }
+    return compGeoMem;
+  }
+  function compGeoLookup(addr) {
+    var m = compGeoLoad(); var v = m[addr];
+    return (v && isFinite(v.lat) && isFinite(v.lng) && v.lat && v.lng) ? v : null;
+  }
+  function compGeoSave(addr, pt) {
+    var m = compGeoLoad(); var keys = Object.keys(m);
+    if (keys.length > 600 && !m[addr]) { for (var i = 0; i < 120; i++) delete m[keys[i]]; }
+    m[addr] = { lat: pt.lat, lng: pt.lng };
+    try { localStorage.setItem(COMP_GEO_LS, JSON.stringify(m)); } catch (e) { /* 용량 초과 등은 무시 */ }
+  }
+  function refineCompetitorCoords() {
+    var d = layerState.data.stores;
+    if (!d || !d.ok || !d.competitors || !d.competitors.length) return;
+    if (typeof naverReady !== 'function' || !naverReady()) return;   // 네이버 지도(Geocoding) 없을 때는 기존 좌표 유지
+    var list = d.competitors, key = layerKeys.stores;
+    var need = [], applied = 0;
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c || !c.addr || c._g) continue;
+      var v = compGeoLookup(c.addr);
+      if (v) { c.gLat = v.lat; c.gLng = v.lng; c._g = 1; applied++; }
+      else need.push(c);
+    }
+    if (applied) {
+      if (layers.stores) renderLayerMarkers('stores');
+      if (layers.heat) scheduleHeatRender();
+      if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
+    }
+    if (!need.length || compGeoRunKey === key) return;
+    compGeoRunKey = key;
+    var qi = 0, done = 0;
+    function next() {
+      if (qi >= need.length) { compGeoRunKey = ''; return; }
+      var c = need[qi++], addr = c.addr;
+      geoRun(function () { return naverGeocode(addr, 1); }).then(function (arr) {
+        if (layerKeys.stores !== key) return;
+        var it = (arr && arr.length) ? arr[0] : null;
+        var pt = (it && isFinite(it.lat) && isFinite(it.lng) && it.lat && it.lng) ? { lat: Number(it.lat), lng: Number(it.lng) } : null;
+        if (pt) { c.gLat = pt.lat; c.gLng = pt.lng; c._g = 1; compGeoSave(addr, pt); }
+        else c._g = -1;   // 실패 시 기존 API 좌표 유지 (이번 세션 재시도 안 함)
+        done++;
+        if (layers.stores) renderLayerMarkers('stores');
+        if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
+        if (done === need.length) { compGeoRunKey = ''; if (layers.heat) scheduleHeatRender(); }
+        next();
+      }).catch(function () { c._g = -1; done++; next(); });
+    }
+    next();
+  }
   /* 경쟁점 목록/최인접 배너 탭 → 지도보기 탭 전환 · 해당 점포로 이동 · 상세 카드 */
   function focusCompetitor(c) {
     if (!c || !ENGINE) return;
@@ -2478,7 +2540,7 @@
     for (var i = 0; i < raw.length; i++) {
       var c = raw[i];
       if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
-      var la = Number(c.lat), ln = Number(c.lng);
+      var la = Number(c.gLat || c.lat), ln = Number(c.gLng || c.lng);   // 네이버 지오코딩 보정 좌표 우선
       if (!la || !ln) continue;
       out.push({
         kind: c.kind === 'mart' ? 'mart' : 'cv',
@@ -5537,23 +5599,24 @@
           if (!b.lat || !b.lng) return;
           var html = '<div class="lymk lystore" title="' + esc(b.name + ' · ' + b.addr) + '"><b>' + fmt(b.count) + '</b>업소</div>';
           arr.push(ENGINE.addMarker({
-            lat: b.lat, lng: b.lng, html: html, wrapClass: 'ly-wrap', zIndex: 420,
+            lat: b.lat, lng: b.lng, html: html, wrapClass: 'ly-wrap', zIndex: 400,
             onClick: function () { toast(b.name + ' · 상가 업소 ' + fmt(b.count) + '곳' + (b.addr ? ' (' + b.addr + ')' : ''), 2800); }
           }));
         })(blds[i]);
       }
-      /* 편의점(CU/GS/E24/SE/편) · 슈퍼·마트 브랜드 배지 마커 — 탭 시 상세 카드 */
-      var comps = d.competitors || [];
+      /* 편의점(CU/GS/E24/SE/개편) · 슈퍼·마트(마트/SSM) 핀 배지 마커 — 탭 시 상세 카드
+         주소를 네이버 지오코딩으로 보정한 좌표(gLat/gLng)가 있으면 그 좌표를 사용한다 */
       var ccp = areaCenterPoint();
+      var comps = storeCompetitors(d, ccp.lat, ccp.lng);
       for (var ci = 0; ci < comps.length; ci++) {
         (function (c) {
           if (!c || !c.lat || !c.lng) return;
           var bm = compBrand(c.brand);
-          var cd = Math.round(haversine(ccp.lat, ccp.lng, Number(c.lat), Number(c.lng)));
+          var cd = Math.round(c.dist);
           var html = '<div class="lymk lycv' + (c.kind === 'mart' ? ' mart' : '') + '" style="--lc:' + bm.color + '" title="' + esc(compTitle(c) + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분') + '">' + esc(bm.code) + '</div>';
           arr.push(ENGINE.addMarker({
-            lat: Number(c.lat), lng: Number(c.lng), html: html, wrapClass: 'ly-wrap', zIndex: c.kind === 'mart' ? 450 : 455,
-            onClick: function () { cpListCache = storeCompetitors(layerState.data.stores, ccp.lat, ccp.lng); showCompetitorDetail(c); }
+            lat: Number(c.lat), lng: Number(c.lng), html: html, wrapClass: 'ly-wrap', zIndex: c.kind === 'mart' ? 470 : 475,
+            onClick: function () { cpListCache = comps; showCompetitorDetail(c); }
           }));
         })(comps[ci]);
       }
@@ -6066,6 +6129,7 @@
           }
           renderLayerMarkers(name);
           updateInfra();
+          if (name === 'stores') refineCompetitorCoords();
           if (name === 'lodging' || name === 'stores') { if (layers.heat) scheduleHeatRender(); }
           if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
         }).catch(function () {
