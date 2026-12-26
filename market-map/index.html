@@ -597,6 +597,7 @@
   .d-spec .sp .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #111214; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .d-spec .sp .v.na { color: var(--faint); font-weight: 600; font-size: 10px; }
   .d-spec .sp.wide { grid-column: 1 / -1; }
+  .d-spec .sp.wide .v { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
   .d-specnote { margin-top: 4px; font-size: 9.5px; font-weight: 600; color: var(--quiet); line-height: 1.35; padding: 0 2px; }
   .d-land { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
   .d-land-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
@@ -2396,8 +2397,8 @@
   }
   function compTitle(c) {
     if (!c) return '편의점';
-    if (c.kind === 'mart') return c.name || c.bizesNm || '슈퍼·마트';
-    if (c.brand === 'ETC') return c.name || c.bizesNm || '편의점';
+    if (c.kind === 'mart') return c.name || c.bizesNm || (c.brand === 'SSM' ? 'SSM' : '슈퍼·마트');
+    if (c.brand === 'ETC') return c.name || c.bizesNm || '개인 편의점';
     return (compBrand(c.brand).label + (c.name ? ' ' + c.name : '')).trim();
   }
   function compDistTxt(d) { d = Number(d) || 0; return d >= 1000 ? (d / 1000).toFixed(1) + 'km' : Math.round(d) + 'm'; }
@@ -4604,8 +4605,9 @@
     GS: { code: 'GS', label: 'GS25', color: '#0066CC' },
     E24: { code: 'E24', label: '이마트24', color: '#EA580C' },
     SE: { code: 'SE', label: '세븐일레븐', color: '#007A53' },
-    ETC: { code: '편', label: '기타 편의점', color: '#475569' },
-    MART: { code: '마트', label: '슈퍼·마트', color: '#0F766E' }
+    ETC: { code: '개편', label: '개인 편의점', color: '#475569' },
+    MART: { code: '마트', label: '슈퍼·마트', color: '#0F766E' },
+    SSM: { code: 'SSM', label: '기업형 슈퍼(SSM)', color: '#0E7490' }
   };
 
   /* 건축물대장 프록시 호출 — 간헐적 502·네트워크 실패는 잠시 후 자동 재시도 (최대 3회) */
@@ -6423,11 +6425,12 @@
     cpListCache = list;
     var cvs = list.filter(function (c) { return c.kind === 'cv'; });
     var marts = list.filter(function (c) { return c.kind === 'mart'; });
-    var brands = { CU: 0, GS: 0, E24: 0, SE: 0, ETC: 0 };
+    var brands = { CU: 0, GS: 0, E24: 0, SE: 0, ETC: 0, SSM: 0 };
     cvs.forEach(function (c) { brands[c.brand] = (brands[c.brand] || 0) + 1; });
+    list.forEach(function (c) { if (c.kind === 'mart' && c.brand === 'SSM') brands.SSM += 1; });
     var shown = list;
     if (cpFilter.kind) shown = shown.filter(function (c) { return c.kind === cpFilter.kind; });
-    if (cpFilter.brand) shown = shown.filter(function (c) { return c.kind === 'cv' && c.brand === cpFilter.brand; });
+    if (cpFilter.brand) shown = shown.filter(function (c) { return c.brand === cpFilter.brand; });
     var filterOn = !!(cpFilter.kind || cpFilter.brand);
     html += '<div class="cp-stats">' +
       '<button type="button" class="cp-stat' + (cpFilter.kind === 'cv' ? ' on' : '') + '" data-act="cpFilter" data-f="kind" data-v="cv"><div class="k">편의점 총</div><div class="v"><b>' + fmt(cvs.length) + '</b>곳</div></button>' +
@@ -6438,7 +6441,8 @@
       var on = cpFilter.brand === b;
       return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="' + b + '" title="' + esc(bm.label) + '"><i style="--c:' + bm.color + '">' + esc(bm.code) + '</i><b>' + fmt(brands[b] || 0) + '</b></button>';
     }).join('');
-    if (brands.ETC) chipHtml += '<button type="button" class="cp-chip' + (cpFilter.brand === 'ETC' ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="ETC" title="기타 편의점"><i style="--c:' + COMP_BRAND.ETC.color + '">편</i><b>' + fmt(brands.ETC) + '</b></button>';
+    if (brands.ETC) chipHtml += '<button type="button" class="cp-chip' + (cpFilter.brand === 'ETC' ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="ETC" title="개인 편의점"><i style="--c:' + COMP_BRAND.ETC.color + '">' + COMP_BRAND.ETC.code + '</i><b>' + fmt(brands.ETC) + '</b></button>';
+    if (brands.SSM) chipHtml += '<button type="button" class="cp-chip' + (cpFilter.brand === 'SSM' ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="SSM" title="기업형 슈퍼마켓(SSM)"><i style="--c:' + COMP_BRAND.SSM.color + '">' + COMP_BRAND.SSM.code + '</i><b>' + fmt(brands.SSM) + '</b></button>';
     html += '<div class="cp-chips">' + chipHtml + '</div>';
     if (cvs.length) {
       var nr = cvs[0];
