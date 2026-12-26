@@ -4930,7 +4930,7 @@
      · 일부 동만 걸친 단지: 영역 안에 실제로 들어온 동의 표제부 세대수만 합산 + 지도 동별 칩
      · OSM(Overpass)에 동 번호 태그(addr:unit · name · ref)가 없으면 위치 미매칭으로 투명하게 표시(가짜 숫자 금지)
      ========================================================= */
-  var XRAY_LS = 'spoton_dongxray_v3';        // v17.1 — VWorld LT_C_SPBD 동별 좌표 보완 병합으로 캐시 형식 갱신
+  var XRAY_LS = 'spoton_dongxray_v4';        // v20.6.1 — 빈 응답(동별 0·경계 없음)이 캐시에 남아 회색 ALL-OUT 으로 고정되던 문제로 캐시 형식 갱신
   var XRAY_TTL = 7 * 24 * 3600 * 1000;
   /* v17 — 전국 동별 X-ray 조회 반경 동적 확장(최소 260m ~ 최대 900m) · 경계 기반 부분 포함 판정 */
   var XRAY_MIN_R = 260, XRAY_MAX_R = 900;
@@ -5306,6 +5306,11 @@
   function xrayJobOk(k) {
     delete xrayFailN[k]; delete xrayRetryAt[k];
   }
+  /* v20.6.1 — 쓸 수 있는 응답인지: 동별 좌표 1개 이상 매칭 또는 단지 경계(poly)라도 있음
+     · 둘 다 없는 빈 응답(Overpass 타임아웃·빈 결과)을 캐시에 남기면 7일간 '반경 밖(ALL-OUT)'으로 고정되므로 저장하지 않고 재시도 */
+  function xrayRecGood(rec) {
+    return !!(rec && (rec.matched > 0 || (rec.poly && rec.poly.length >= 3)));
+  }
   function xrayFailJob(k, b) {
     var n = (xrayFailN[k] || 0) + 1;
     xrayFailN[k] = n;
@@ -5327,6 +5332,7 @@
     var rec = xrayApplyResp(b, d);
     if (!rec) return false;
     rec.at = Date.now(); rec.r = rq;
+    if (!xrayRecGood(rec)) { xrayFailJob(k, b); return false; }   // v20.6.1 — 빈 응답은 캐시하지 않고 재시도
     if (rec.matched < rec.total) {
       /* v17.1 — OSM 매칭 부족·0 → VWorld LT_C_SPBD(도로명 건물) 동별 좌표로 보완 */
       return xrayVworldEnrich(b, rec, rq).then(function (r2) {
@@ -5377,7 +5383,7 @@
       if (xrayPending[k]) continue;
       var needR = xrayReqRadius(b);                 // v17 — 단지 중심·영역 반경에 맞춘 필요 반경(260~900m)
       var hit = xrayCacheGet(k);
-      if (hit && (hit.matched >= (hit.total || 0) || (hit.r || 0) >= needR)) {
+      if (hit && xrayRecGood(hit) && (hit.matched >= (hit.total || 0) || (hit.r || 0) >= needR)) {
         if (!b.dx) { xrayAttach(b, hit); xrayScheduleRefresh(); }
         continue;
       }
@@ -13934,7 +13940,7 @@
   var APP_VERSION = '2026.12.27-v20.6.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    'v20.6.1 — 아파트 동별 X-ray 조회 실패 자동 회복(세종 소담동 새샘마을 1·5단지 미분리 수정): /api/apt-dongs 일시 장애(OSM Overpass 미러 장애·타임아웃)로 동별 좌표를 못 받은 단지가 대표점 기준 「반경 밖(ALL-OUT)」 회색으로 남던 문제 — ① Worker 실패 시 브라우저가 OSM Overpass 를 직접 조회해 우회(같은 응답 모양으로 정규화해 기존 매칭 로직 재사용) ② 그래도 실패하면 2.5초 → 6초 → 14초 간격으로 자동 재시도해 스스로 회복(3회 실패 시에만 1분 대기) ③ Worker /api/apt-dongs Overpass 조회를 3개 미러 순차 폴백(openstreetmap.fr 429 혼잡 시 1.3초 후 1회 재시도 → maps.mail.ru → overpass-api.de)으로 보강하고, Overpass 가 런타임 오류·타임아웃(remark)이 붙은 불완전 응답을 돌려주면 실패로 보고 다음 미러로 넘어가 엣지 캐시에 잘린 결과가 저장되지 않게 수정',
+    'v20.6.1 — 아파트 동별 X-ray 조회 실패 자동 회복(세종 소담동 새샘마을 1·5단지 미분리 수정): /api/apt-dongs 일시 장애(OSM Overpass 미러 장애·타임아웃)로 동별 좌표를 못 받은 단지가 대표점 기준 「반경 밖(ALL-OUT)」 회색으로 남던 문제 — ① Worker 실패 시 브라우저가 OSM Overpass 를 직접 조회해 우회(같은 응답 모양으로 정규화해 기존 매칭 로직 재사용) ② 그래도 실패하면 2.5초 → 6초 → 14초 간격으로 자동 재시도해 스스로 회복(3회 실패 시에만 1분 대기) ③ Worker /api/apt-dongs Overpass 조회를 3개 미러 순차 폴백(openstreetmap.fr 429 혼잡 시 1.3초 후 1회 재시도 → maps.mail.ru → overpass-api.de)으로 보강하고, Overpass 가 런타임 오류·타임아웃(remark)이 붙은 불완전 응답을 돌려주면 실패로 보고 다음 미러로 넘어가 엣지 캐시에 잘린 결과가 저장되지 않게 수정 ④ 동별 좌표·단지 경계 모두 없는 빈 응답은 캐시하지 않고 재시도하며, 기존에 남아 있던 잘린 결과 캐시를 무효화(localStorage spoton_dongxray v3→v4 · Worker 엣지 캐시 v2→v3)',
     'v20.6 — 유동 수요 히트맵을 권역 모드별로 분리 연동: ① 반경(m)은 기존 종합 유동 수요 추정치(도로·골목·대로변 인도 2줄) 유지 ② 도보(분)는 「도보 유동 추정치 (자체 모델)」 — 보행로·인도·골목·횡단보도(footway·sidewalk·pedestrian·crossing·living_street·residential·path·steps, 횡단보도 가중↑) 중심, 대로(primary·secondary·tertiary)는 차도 중앙 직선을 빼고 양쪽 인도 2줄에 보행 유동 가중↑, 보행 불가(access=no/private·foot=no·motorway) 제외 · 안내 「보행로·골목·횡단보도·인도 2줄 기준」 ③ 차량(분)은 「차량 유동 추정치 (자체 모델)」 — 주행 가능한 간선·보조간선·이면도로(trunk·primary·secondary·tertiary·unclassified·residential·living_street·service)만, 보행자 전용·계단·자전거길·비포장(footway·pedestrian·steps·cycleway·path)과 access=no/private·motor_vehicle=no 제외, 도로 등급별 통행량 가중 + 일방통행(oneway) 0.86·차로(lanes) 보정, 인도 오프셋 없이 도로 중심선 축 · 안내 「주행 도로·간선·이면도로 축 기준 (보행자 전용·계단 제외)」 ④ 도보·차량 자율형 다각형(zonePoly) 안쪽으로 히트맵 선을 교차 클리핑해 밖으로 삐져나가지 않게 연동(heatClipRuns) ⑤ 모드별 OSM 도로망 질의·캐시 분리(spoton_heat_roads_v5 · 반경/도보/차량 키) · 범례·AI분석 카드·기여 토스트 제목도 모드별로 표기 · 무료 OSM 기반 자체 추정(통신사 실측 아님) 고지 유지',
     'v20.5 — ① 도보(분) 권역을 횡단보도·보행로 기준 OSM 보행 그래프(Dijkstra)로 고도화: 보행 가능 길(footway·sidewalk·path·pedestrian·steps·living_street·residential·service·unclassified·tertiary·cycleway) + 횡단보도 노드(highway=crossing·crossing·footway=crossing)를 OSM 노드 ID로 연결 — 대로(primary·secondary·trunk·motorway)는 도로 간선으로 넣지 않고 차단선으로만 써서 횡단보도가 없는 지점에서 직선으로 반대편으로 건너뛰지 못하게 함(시작점에서 같은 쪽 보행로까지 직선 1.15배 도보 후 출발 · 대로 반대편은 횡단보도 웨이·횡단보도 노드 30m 연결로만 횡단) · 분당 67m(시속 4km) · 계단 0.7배 · 자전거길 0.85배 · 비포장 path 0.9배 · 7일 캐시(spoton_walk_road_v2) · 배지 「횡단보도·보행로 반영 (실시간 신호대기 제외)」 ② 차량(분) 권역을 차량 진입불가·일방통행 동선 전부 반영하도록 고도화: 제외(pedestrian·footway·steps·cycleway·path·track · access/motor_vehicle/motorcar=no|private|customers 등 · barrier=bollard·block·gate·fence·wall·lift_gate 등 차단 노드, access=yes 예외) · 일방통행(oneway=yes|1|true 정방향 · -1 역방향 · roundabout) 방향 간선만 추가 · 중앙분리 도로(양방향 별도 way)는 OSM 노드 ID 그래프로 분리해 임의 좌회전·횡단 불가 · maxspeed 태그 우선 + 등급별 속도표(living_street 추가 · service=parking_aisle 8km/h) + 교차로/분기 통과 감속(+0.1분) · 7일 캐시(spoton_drive_road_v3) · 2km 데이터 조회 한도 유지 · 배지 「일방통행·진입불가 반영 (실시간 정체 제외)」 ③ Overpass 미수신 폴백 최소화: 미러 5곳(openstreetmap.fr·overpass-api.de·overpass.kumi.systems·maps.mail.ru·private.coffee) 병렬 race(출발 시차 0/0/0.6/1.4/2.4초 · 총 8.5~9.5초) + 성공 7일 캐시 ④ 모바일(≤899px) 상단 안내 배지가 오른쪽 컨트롤 버튼 줄(.rctrl .modes)에 가려져 잘리던 문제 수정: 모바일에서만 배지 max-width를 버튼 줄 왼쪽 안전폭으로 제한(390px 기준 168px) + 짧은 한 줄 문구(횡단보도·보행로 기준 / 일방통행·진입불가 반영) · PC 배치·문구는 전체 문구 그대로',
     'v20.4.2 — (#62338) AI분석 업종별 맞춤 어드바이스: 선택 업종마다 SWOT 4칸 · 특이사항 · 상권 유형 해석을 해당 업종 관점으로 완전 분리 — 비(非)편의점 업종의 편의점·SSM·담배·하나로마트 문구 제거 · 커피(저가 메가·컴포즈·Paik\'s vs 스페셜티·감성카페 포지셔닝 / 직장인 모닝·런치 · 주거 테이크아웃·주말 · 학생 오후 시간대 / 디저트·객단가·회전율·좌석·주차·테라스 / 동일 업종 경쟁 수·거리) · 베이커리(주거·학교·학부모 간식 / 오전 굽는 시간·퇴근길 / 시그니처·선물 / 주차·가시성) · 치킨(세대·야간·주말 배달 / 1인가구·원룸 비중 / 포장·홀 유동 / 배달 경쟁 밀도·프랜차이즈 중복 회피) · 직접 검색(입력 키워드를 제목·SWOT·조언에 그대로 반영 + 음식·외식 / 의료·약국 / 뷰티·생활서비스 / 운동·학원 / 생활·소매 / 기타 카테고리 맞춤 조언) · SWOT·특이사항 제목에 업종 표기 · PC 검색 시작 시 AI분석·환경설정 탭 패널 슬라이드 모션을 시트와 동일하게 통일(내려갈 때 transform 0.95s · opacity 0.7s, 올라올 때 0.65s · 0.45s)',
