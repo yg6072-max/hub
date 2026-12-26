@@ -516,6 +516,8 @@
 
   /* ---------- v2: 클린 스타트 · 아실 이름표 · GPS 빨간 점 · 핸들 ---------- */
   body.mm-idle .bm-wrap, body.markers-off .bm-wrap { display: none !important; }
+  /* v16.6 — 다각형(영역 그리기) 꼭짓점 찍는 중(영역 미완성)에는 기존 영역 데이터 오버레이(건물 점·아파트 이름표·동별 칩·상가/버스/경쟁점/학교/대학/숙박/지하철/기업/업종 핀·생활편의시설)를 모두 숨김 (꼭짓점 점·선만 표시) */
+  body.poly-drawing .bm-wrap, body.poly-drawing .pm-wrap, body.poly-drawing .ly-wrap { display: none !important; }
   body.mm-idle #sheet, body.mm-idle #detail { display: none !important; }
   .guidepill { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: 14px; padding: 5px 5px 5px 10px; }
   .guidepill > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 700; color: #2A2F35; letter-spacing: -0.03em; line-height: 1.3; }
@@ -4602,6 +4604,27 @@
     });
   }
 
+  /* v16.6 — 다각형 그리기 중(영역 미완성) 여부: polygon 모드이면서 꼭짓점 3개 이상 + [영역 완성](polyClosed)이 아닌 상태 */
+  function polyDrawing() {
+    return state.mode === 'polygon' && !(state.polyClosed && state.poly && state.poly.length >= 3);
+  }
+  /* v16.6 — 그리기 중이면 기존 영역 데이터 오버레이(히트맵 선·교집합 원·heat 범례)를 숨기고,
+     영역이 완성되거나 반경 모드로 돌아오면 다시 표시한다. (DOM 마커는 body.poly-drawing CSS로 숨김) */
+  function syncPolyOverlayState() {
+    var drawing = polyDrawing();
+    document.body.classList.toggle('poly-drawing', drawing);
+    if (drawing) {
+      clearTimeout(heatRenderTimer);
+      clearLayerMarkers('heat');
+      hideHeatLegend();
+      heatInfo = null;
+      hideCompIntersectCircle();
+    } else {
+      if (compCircleOn && compCirclePoint) showCompIntersectCircle(compCirclePoint);
+      if (layers.heat) scheduleHeatRender();
+    }
+  }
+
   function setMode(m) {
     if (m !== 'radius' && m !== 'polygon') return;
     state.mode = m;
@@ -4619,11 +4642,13 @@
       ENGINE.showCenterMarker(isR && state.active);
       ENGINE.setDoubleClickZoom(isR);
     }
+    syncPolyOverlayState();
     updateRadiusGuide();
     renderPolygon();
     updatePolyPanel();
     updateTopVar();
     refreshAll();
+    refreshLayers(false);
   }
 
   function addPolyVertex(latlng) {
@@ -4637,8 +4662,10 @@
     state.polyClosed = true;
     renderPolygon();
     updatePolyPanel();
+    syncPolyOverlayState();
     if (!state.active) activate();
     else refreshAll();
+    refreshLayers(false);
     state.lastTextHint = '';
     onAreaChanged();
   }
@@ -4648,6 +4675,7 @@
     if (state.poly.length < 3) state.polyClosed = false;
     renderPolygon();
     updatePolyPanel();
+    syncPolyOverlayState();
     refreshAll();
   }
   function clearPoly() {
@@ -4655,14 +4683,18 @@
     state.polyClosed = false;
     renderPolygon();
     updatePolyPanel();
+    syncPolyOverlayState();
     refreshAll();
+    refreshLayers(false);
   }
   function reopenPoly() {
     if (!state.polyClosed) return;
     state.polyClosed = false;
     renderPolygon();
     updatePolyPanel();
+    syncPolyOverlayState();
     refreshAll();
+    refreshLayers(false);
   }
 
   /* =========================================================
@@ -4705,6 +4737,7 @@
     if (gpsMarker) { gpsMarker.remove(); gpsMarker = null; }
     state.gps = null;
     document.body.classList.add('mm-idle');
+    syncPolyOverlayState();
     renderPolygon();
     updatePolyPanel();
     updateRadiusGuide();
@@ -8535,7 +8568,7 @@
   function renderHeat() {
     clearLayerMarkers('heat');
     heatInfo = null;
-    if (!layers.heat || !ENGINE || !state.active) { hideHeatLegend(); return; }
+    if (!layers.heat || !ENGINE || !state.active || polyDrawing()) { hideHeatLegend(); return; }
     var h = computeHeat();
     if (!h || !h.lines || !h.lines.length) { hideHeatLegend(); return; }
     heatInfo = h;
@@ -9582,9 +9615,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v16.5';
+  var APP_VERSION = '2026.12.26-v16.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v16.6 — 다각형(영역 그리기) 꼭짓점을 찍는 중(영역 미완성)에는 기존 반경·영역의 데이터 오버레이(히트맵 선·「N 업소」·「버스 N」 알약·경쟁점/업종/학교/대학/숙박/지하철/기업 마커·건물 점·아파트 이름표·동별 칩·경쟁점 교집합 원·중심점)를 지도에서 모두 숨기고 그리는 꼭짓점 점·선만 표시합니다. 꼭짓점 3개 이상 찍고 [영역 완성](첫 점 탭)으로 영역을 닫으면 해당 영역 안의 정보가 즉시 다시 표시되고, 반경 모드로 돌아가면 기존처럼 반경 원 정보가 바로 표시됩니다.',
     'v16.5 — 모바일 유동 수요 추정치 알약을 검색창 아래 좌측 → 화면 좌측 하단(접힘 하단 시트 바 바로 위) 고정으로 이동해 반경 선택 팝오버(150m·200m·250m·직접입력)를 가리지 않게 했습니다. 시트·상세 카드·반경 선택 팝오버가 위로 올라와도 알약은 같은 자리에 낮은 z-index로 뒤에 깔리고, ⓘ 안내 팝오버는 알약 위쪽으로 열립니다.',
     'v16 — 아파트 동별 X-ray: 표제부 동별 세대수(dongNm·hhldCnt)와 OSM 건물 외곽 좌표를 매칭해 반경 원·다각형 안에 실제로 들어온 개별 동만 합산(일부 동만 걸친 단지는 지도에 「105동 · 64세대」 동별 칩 + 상세 카드 「포함 동 X / 전체 Y동 · N세대 / 전체 M세대」, 전체가 들어온 단지는 기존 단지 이름표 유지) · 세종 소담동 새샘마을5단지 +2세대 원인(소담동 9-40번지 총괄표제부 단독 단독주택 2가구 · 사용승인일·도로명주소·대지면적·층수 없음)을 미말소 구 대장 필터로 제외 · AI분석 「경쟁점 현황」 카드를 선택 업종(커피·베이커리·치킨·직접 검색) 실시간 연동(제목·총 N곳·브랜드 칩·최인접 매장·목록) · 올리브영·다이소·롭스·랄라블라를 편의점 오분류에서 제외.',
     'v15 — 상단 업종 선택 칩 1줄(편의점·커피·베이커리·치킨·직접 검색 · 네이버 지역 검색 실좌표 배지 마커 · 탭 시 상세 카드+빨간 점선 반경 교집합 원) · GS더프레시/GS THE FRESH를 업종코드와 무관하게 SSM으로 분류 · 히트맵 선을 반경 원 경계까지 선분↔원 교차 클리핑해 원 테두리까지 꽉 차게(줌 연속 두께 보정) · 버스 알약 8방향 충돌 회피+리더 라인 · 학교/대학 이름표 충돌 회피+리더 라인 · 지도 12시 반경 라벨 제거 · 아파트 2단 이름표 밑 세모 꼬리를 타입 컬러 테두리·흰 내부 원형 점으로 교체.',
