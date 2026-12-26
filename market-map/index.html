@@ -9244,6 +9244,12 @@
     var total = names.length, done = Math.min(lp.done || 0, total);
     return '해당(' + shown + rest + ') 상권조사 중입니다. (' + done + '/' + total + '동)';
   }
+  /* v20.4 — 70% 이후 문구에도 (n/total동) 진행률을 계속 표시 */
+  function lpResultLabel() {
+    var total = (lp.names || []).length;
+    if (!total) return LP_TXT_2;
+    return LP_TXT_2 + ' (' + Math.min(lp.done || 0, total) + '/' + total + '동)';
+  }
   function lpLabel(lbl) {
     if (!livePillText || lp.label === lbl) return;
     lp.label = lbl;
@@ -9267,7 +9273,7 @@
       } else livePillBar.style.width = pct.toFixed(1) + '%';
     }
     if (livePillPct) livePillPct.textContent = Math.round(pct) + '%';
-    lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? LP_TXT_2 : lpDongLabel()));
+    lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? lpResultLabel() : lpDongLabel()));
   }
   function lpBegin() {
     if (!livePill) return;
