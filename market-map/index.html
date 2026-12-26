@@ -2712,18 +2712,20 @@
     out.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
     return out;
   }
-  /* 동일 프랜차이즈 · 직선 ≤35m 중복 판정 — 지점명 유사/동일 도로명주소(「코리아」 법인 표기 포함) 우선, 15m 이내는 같은 건물로 봄 */
+  /* 동일 프랜차이즈 · 직선 ≤35m 중복 판정 — 지점명 유사/동일 도로명주소(「코리아」 법인 표기 포함) 우선, 15m 이내는 같은 건물로 봄
+     · 다른 브랜드라도 같은 도로명주소 + 같은 지점명이면 한 매장이 브랜드를 잘못 달고 중복 등록된 것(예: GS25·CU 같은 주소·같은 지점명)으로 보고 정리 */
   function compIsDupCompetitor(a, b) {
     if (!a || !b) return false;
     if (a.kind !== b.kind) return false;
-    if (!a.brand || a.brand !== b.brand) return false;
-    if (['CU', 'GS', 'E24', 'SE'].indexOf(a.brand) < 0) return false;
+    var KNOWN = ['CU', 'GS', 'E24', 'SE'];
+    if (!a.brand || KNOWN.indexOf(a.brand) < 0 || KNOWN.indexOf(b.brand) < 0) return false;
     var dd = haversine(Number(a.lat), Number(a.lng), Number(b.lat), Number(b.lng));
     if (dd > 35) return false;
     var an = String(a.name || '').replace(/코리아/g, ''), bn = String(b.name || '').replace(/코리아/g, '');
-    var nameOk = compNameSimilar(a.name, b.name) || compNameSimilar(an, bn) || compNameKey(an) === compNameKey(bn);
     var aa = compAddrKey(a.addr), ba = compAddrKey(b.addr);
     var addrOk = !!aa && aa === ba;
+    var nameOk = compNameSimilar(a.name, b.name) || compNameSimilar(an, bn) || compNameKey(an) === compNameKey(bn);
+    if (a.brand !== b.brand) return addrOk && nameOk;
     return nameOk || addrOk || dd <= 15;
   }
   function rebuildStoresCompetitors() {
