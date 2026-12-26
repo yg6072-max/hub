@@ -1,0 +1,121 @@
+name: "SPOT:ON 기업정보 갱신 (국민연금 3046071)"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# [처음 1회 준비 — GitHub Secrets 등록 (약 1분)]
+#   1) https://github.com/yg6072-max/hub/settings/secrets/actions 접속
+#   2) "New repository secret" 클릭
+#   3) Name   : DATA_GO_KR_API_KEY
+#      Secret : 공공데이터포털(developers.data.go.kr)의 3046071 「국민연금공단_국민연금 가입
+#               사업장 내역」 개발계정 일반 인증키 (Encoding/Decoding 어느 쪽이어도 됩니다 —
+#               스크립트가 % 포함 시 한 번 풀어서 사용)
+#   4) "Add secret" 저장 → 끝. (이 워크플로가 쓰는 유일한 시크릿)
+#
+#   ※ Secrets 가 없으면 아래 'Check secret' 단계에서 안내 문구와 함께 즉시 멈춥니다
+#      (키 없이 API 를 호출하지 않습니다).
+#   ※ 저장소 Actions 가 꺼져 있으면 Actions 탭 → "I understand my workflows, go ahead and
+#      enable them" 한 번 눌러 주세요.
+#   ※ 공개 저장소(public)이므로 GitHub Actions 표준 러너 사용료는 무료.
+#      data.go.kr 3046071 개발계정 한도는 10,000콜/일 — 기본 예산 6,500콜로 여유를 남깁니다.
+#
+# [동작]
+#   scripts/fetch_companies.py 가 companies-areas.json 의 47개 법정동을 돌며
+#   ① 동당 1콜로 최신 기준월(dataCrtYm) 확인 → 같은 달이면 스킵(다음 주 실행은 47콜만 소비)
+#   ② 새 기준월이면 오래된 동부터 예산 안에서 목록+상세(직원수·업종, jnngpCnt/vldtVlKrnNm) 조회
+#   ③ 가입자수 10명 이상 사업장만 market-map/data/companies-sample.json (+ 권역별 분할)로 저장
+#   ④ 도로명주소 좌표는 OpenStreetMap Nominatim 1req/s 로 지오코딩(캐시 company-geocodes.json)
+#   변경분이 있을 때만 자동 커밋·푸시합니다.
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  schedule:
+    - cron: "30 0 * * 1" # 매주 월요일 09:30 KST (00:30 UTC) — 원본 자료는 월 1회(전월분) 갱신
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "이번 실행 최대 API 호출 수 (개발계정 한도 10,000/일)"
+        required: false
+        default: "6500"
+      force:
+        description: "이미 최신월이어도 강제 재수집 (true/false)"
+        required: false
+        type: choice
+        default: "false"
+        options:
+          - "false"
+          - "true"
+      only:
+        description: "특정 10자리 법정동코드만 (쉼표 구분, 비우면 전체)"
+        required: false
+        default: ""
+      geocode_max:
+        description: "이번 실행에서 새로 지오코딩할 도로명주소 최대 개수 (Nominatim 1req/s)"
+        required: false
+        default: "600"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-companies
+  cancel-in-progress: false
+
+jobs:
+  update-companies:
+    name: 국민연금 3046071 수집 → companies-sample.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check secret (DATA_GO_KR_API_KEY)
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+        run: |
+          if [ -z "$DATA_GO_KR_API_KEY" ]; then
+            echo "::error title=시크릿 없음::GitHub Secrets 에 DATA_GO_KR_API_KEY 를 등록해 주세요. (Settings → Secrets and variables → Actions → New repository secret → Name: DATA_GO_KR_API_KEY / Value: data.go.kr 3046071 일반 인증키)"
+            exit 1
+          fi
+          echo "secret OK (값은 출력하지 않습니다)"
+
+      - name: Fetch companies (NPS 3046071)
+        env:
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          BUDGET: ${{ inputs.budget || '6500' }}
+          FORCE: ${{ inputs.force || 'false' }}
+          ONLY: ${{ inputs.only || '' }}
+          GEOCODE_MAX: ${{ inputs.geocode_max || '600' }}
+        run: |
+          ARGS="--budget=${BUDGET} --geocode-max=${GEOCODE_MAX}"
+          if [ "${FORCE}" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ -n "${ONLY}" ]; then ARGS="$ARGS --only=${ONLY}"; fi
+          echo "run: python3 scripts/fetch_companies.py ${ARGS}"
+          python3 scripts/fetch_companies.py ${ARGS}
+
+      - name: Commit & push if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market-map/data/companies-sample.json market-map/data/company-geocodes.json market-map/data/companies
+          if git diff --cached --quiet; then
+            echo "변경 없음 — 커밋하지 않습니다."
+            exit 0
+          fi
+          MONTH=$(python3 -c "import json;print(json.load(open('market-map/data/companies-sample.json')).get('month',''))")
+          git commit -m "data: SPOT:ON 기업정보 자동 갱신 (국민연금 3046071 · 기준월 ${MONTH} · $(date -u +%Y-%m-%d))"
+          # 실행 중 다른 커밋이 올라왔을 수 있으니 rebase 후 푸시 (충돌 시 1회 재시도)
+          for i in 1 2 3; do
+            git pull --rebase origin main || true
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::푸시에 실패했습니다 (권한/충돌 확인 필요)"
+          exit 1
