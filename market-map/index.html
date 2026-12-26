@@ -260,7 +260,7 @@
   .modebtn { color: #1B1F24; }
   .modebtn.active { background: var(--key2); color: #FFFFFF; }
   .rbtnwrap { position: relative; }
-  .rpop { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); width: 218px; padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 8; }
+  .rpop { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); width: 218px; padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 40; }
   .rpop-title { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
   .rpop-lab { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; margin: -3px 0 -4px; }
   .rpop .preset { flex: 1; width: auto; min-width: 0; height: 32px; border-radius: 10px; font-size: 12px; font-weight: 800; }
@@ -968,16 +968,17 @@
   .heatlegend .hl-info[aria-expanded="true"] { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
   .heatlegend .hl-pop { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); width: max-content; max-width: min(320px, calc(100vw - 32px)); white-space: normal; text-align: left; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.985); border: 1px solid rgba(15,23,42,0.1); box-shadow: 0 6px 18px rgba(15,23,42,0.2); font-size: 10px; font-weight: 700; color: #334155; line-height: 1.45; }
   .heatlegend .hl-pop b { display: block; font-size: 10.5px; font-weight: 800; color: #0F172A; }
-  /* 모바일·좁은 화면(≤899px): 한 줄 슬림 알약 + ⓘ — 검색창 바로 아래 좌측, 반경 원 중심부를 가리지 않음 */
+  /* 모바일·좁은 화면(≤899px): 한 줄 슬림 알약 + ⓘ — 좌측 하단 고정(접힘 미니바 54px 바로 위 · v16.5)
+     "아래가 무언가 올라와도 그 자리에": 좌표는 --sheet-h(시트 높이)와 무관하게 고정, z-index 540은 rctrl(560 · 반경 선택 팝오버 포함) · detail(620) · sheet(640) · tabpanel(700) · tabbar(720)보다 낮아 위로 올라오는 것 뒤로 깔림 */
   @media (max-width: 899px) {
-    .heatlegend { top: calc(var(--top-h, 112px) + 6px); left: 10px; right: auto; bottom: auto; transform: none; padding: 5px 9px; gap: 6px; border-radius: 999px; font-size: 10.5px; max-width: calc(100vw - 90px); white-space: nowrap; }
+    .heatlegend { top: auto; bottom: calc(var(--tab-h, 56px) + 54px + 12px); left: 10px; right: auto; transform: none; z-index: 540; padding: 5px 9px; gap: 6px; border-radius: 999px; font-size: 10.5px; max-width: calc(100vw - 90px); white-space: nowrap; }
     .heatlegend .hl-bar { width: 44px; height: 7px; }
     .heatlegend .hl-txt { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 0; overflow: hidden; }
     .heatlegend .hl-txt b { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
     .heatlegend .hl-title-full, .heatlegend .hl-note { display: none; }
     .heatlegend .hl-title-short { display: inline; }
     .heatlegend .hl-info { display: inline-flex; }
-    .heatlegend .hl-pop { display: block; top: calc(100% + 6px); bottom: auto; left: 0; transform: none; }
+    .heatlegend .hl-pop { display: block; top: auto; bottom: calc(100% + 6px); left: 0; transform: none; }
     .heatlegend .hl-pop.hidden { display: none !important; }
   }
   button.cp-stat, button.cp-chip, button.cp-near, button.cp-rowbtn, button.st-chip, button.st-bldrow { font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -9581,9 +9582,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v16';
+  var APP_VERSION = '2026.12.26-v16.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v16.5 — 모바일 유동 수요 추정치 알약을 검색창 아래 좌측 → 화면 좌측 하단(접힘 하단 시트 바 바로 위) 고정으로 이동해 반경 선택 팝오버(150m·200m·250m·직접입력)를 가리지 않게 했습니다. 시트·상세 카드·반경 선택 팝오버가 위로 올라와도 알약은 같은 자리에 낮은 z-index로 뒤에 깔리고, ⓘ 안내 팝오버는 알약 위쪽으로 열립니다.',
     'v16 — 아파트 동별 X-ray: 표제부 동별 세대수(dongNm·hhldCnt)와 OSM 건물 외곽 좌표를 매칭해 반경 원·다각형 안에 실제로 들어온 개별 동만 합산(일부 동만 걸친 단지는 지도에 「105동 · 64세대」 동별 칩 + 상세 카드 「포함 동 X / 전체 Y동 · N세대 / 전체 M세대」, 전체가 들어온 단지는 기존 단지 이름표 유지) · 세종 소담동 새샘마을5단지 +2세대 원인(소담동 9-40번지 총괄표제부 단독 단독주택 2가구 · 사용승인일·도로명주소·대지면적·층수 없음)을 미말소 구 대장 필터로 제외 · AI분석 「경쟁점 현황」 카드를 선택 업종(커피·베이커리·치킨·직접 검색) 실시간 연동(제목·총 N곳·브랜드 칩·최인접 매장·목록) · 올리브영·다이소·롭스·랄라블라를 편의점 오분류에서 제외.',
     'v15 — 상단 업종 선택 칩 1줄(편의점·커피·베이커리·치킨·직접 검색 · 네이버 지역 검색 실좌표 배지 마커 · 탭 시 상세 카드+빨간 점선 반경 교집합 원) · GS더프레시/GS THE FRESH를 업종코드와 무관하게 SSM으로 분류 · 히트맵 선을 반경 원 경계까지 선분↔원 교차 클리핑해 원 테두리까지 꽉 차게(줌 연속 두께 보정) · 버스 알약 8방향 충돌 회피+리더 라인 · 학교/대학 이름표 충돌 회피+리더 라인 · 지도 12시 반경 라벨 제거 · 아파트 2단 이름표 밑 세모 꼬리를 타입 컬러 테두리·흰 내부 원형 점으로 교체.',
     'v14 — 주거 7종 원형 뱃지 복귀 · 오리지널 신규 아이콘 적용(진한 컬러 원형 뱃지 + 흰색 전용 라인 SVG · 아파트=계단식 트윈 타워+스카이브리지 · 주상복합=하단 상가 어닝 3칸+수직 레지던스 타워 · 도시형생활주택=L자 콤팩트 블록+루프톱 데크 · 오피스텔=사선 루프 글래스 타워+세로 커튼월 · 연립·빌라=3연속 계단식 타운하우스 · 다가구=3단 발코니 슬래브 큐브+외부 계단 · 단독주택=평지붕 모던 주택+굴뚝·나무+마당 라인) · 지도 2단 이름표 아이콘도 흰 원형 칩으로 통일.',
