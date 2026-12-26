@@ -471,7 +471,14 @@
 
   /* ---------- v2: 도트 마커 · 요약 카드 (IMG_9687 스타일) ---------- */
   .bm-wrap { overflow: visible; }
-  .bdot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; background: var(--c, #3B82F6); border: 1.5px solid #FFFFFF; box-shadow: 0 1px 4px rgba(9, 14, 24, 0.35); cursor: pointer; transition: opacity 0.15s, transform 0.12s; }
+  /* v17.5 — A안 마커: 파랑 원(#2563EB) 안에 세대수 숫자(흰색 슬림 폰트 · 1자리 9px / 2자리 8px / 3자리 7px / 4자리 6px) · 줌 16 미만(bdot-num-off)은 숫자를 숨기고 작은 점으로 */
+  .bdot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; background: #2563EB; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 4px rgba(9, 14, 24, 0.35); cursor: pointer; transition: opacity 0.15s, transform 0.12s; display: inline-flex; align-items: center; justify-content: center; padding: 0; overflow: hidden; color: #FFFFFF; font-size: 9px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bdot > span { display: none; }
+  body:not(.bdot-num-off) .bdot.has-num > span { display: block; }
+  body:not(.bdot-num-off) .bdot.d1 { width: 16px; height: 16px; font-size: 9px; }
+  body:not(.bdot-num-off) .bdot.d2 { width: 18px; height: 18px; font-size: 8px; letter-spacing: -0.04em; }
+  body:not(.bdot-num-off) .bdot.d3 { width: 21px; height: 21px; font-size: 7px; letter-spacing: -0.04em; }
+  body:not(.bdot-num-off) .bdot.d4 { width: 24px; height: 24px; font-size: 6px; letter-spacing: -0.05em; }
   .bdot.big { width: 14px; height: 14px; border-width: 2px; }
   .bdot.out { opacity: 0.42; }
   .bdot.off { display: none; }
@@ -720,7 +727,7 @@
   .convline.has { color: #111214; font-weight: 700; }
 
   /* ---------- v17.1: 상가주택 LOD · 라벨 리더라인 · 라벨 레이어 z-index ---------- */
-  .bdot.shophost { box-shadow: 0 0 0 2.6px #7C3AED, 0 0 0 4.2px rgba(255, 255, 255, 0.95), 0 1px 4px rgba(9, 14, 24, 0.35); }
+  .bdot.shophost { box-shadow: 0 0 0 2.6px #7C3AED, 0 0 0 4.2px rgba(255, 255, 255, 0.95), 0 1px 4px rgba(9, 14, 24, 0.42); }
   body.lod-z18 .bdot.shophost { box-shadow: 0 1px 4px rgba(9, 14, 24, 0.35); }
   body:not(.lod-z18) .lylead.shop-host { display: none !important; }
   .dlead { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), var(--c, #DC2626)); transform-origin: 0 50%; pointer-events: none; opacity: 0; }
@@ -979,11 +986,12 @@
   .lylead-line { position: absolute; left: 0; top: 0; width: 31px; height: 1.6px; border-radius: 2px; background: linear-gradient(90deg, rgba(124, 58, 237, 0.45), rgba(124, 58, 237, 0.95)); transform-origin: 0 50%; transform: rotate(45deg); pointer-events: none; }
   .lymk.lystore.leadpill { opacity: 1; box-shadow: 0 2px 5px rgba(76, 29, 149, 0.3); transition: opacity 0.16s; }
   .lymk.lystore.leadpill.dim { opacity: 0.35; }
-  /* v17.4 — 상가 업소 3단 위계: 1곳(연보라 미니) · 2~9곳(보라 「N 업소」 알약) · 10곳+(진보라 #5B21B6 굵은 알약) */
-  .lymk.lystore.st1, .lymk.lystore.st1w { padding: 0; justify-content: center; border-radius: 50%; background: #EDE9FE; border-color: #C4B5FD; color: #6D28D9; letter-spacing: 0; line-height: 1; font-weight: 900; box-shadow: 0 1px 2px rgba(76, 29, 149, 0.22); opacity: 0.95; }
-  .lymk.lystore.st1 { width: 14px; height: 14px; font-size: 8px; border-width: 1.2px; }
-  .lymk.lystore.st1w { width: 11px; height: 11px; font-size: 7px; border-width: 1px; box-shadow: 0 1px 2px rgba(76, 29, 149, 0.2); }
-  .lymk.lystore.st1.dim, .lymk.lystore.st1w.dim { opacity: 0.28; }
+  /* v17.4 — 상가 업소 3단 위계: 1곳(연보라 미니) · 2~9곳(보라 「N 업소」 알약) · 10곳+(진보라 #5B21B6 굵은 알약)
+     v17.5 A안 — 1곳(단일 점포)은 진한 보라 원(#7C3AED 채움 + 흰 테두리 + 흰색 「1」) */
+  .lymk.lystore.st1, .lymk.lystore.st1w { padding: 0; justify-content: center; border-radius: 50%; background: #7C3AED; border-color: #FFFFFF; color: #FFFFFF; letter-spacing: 0; line-height: 1; font-weight: 900; box-shadow: 0 1px 3px rgba(76, 29, 149, 0.42); opacity: 1; }
+  .lymk.lystore.st1 { width: 16px; height: 16px; font-size: 9px; border-width: 1.5px; }
+  .lymk.lystore.st1w { width: 13px; height: 13px; font-size: 8px; border-width: 1.5px; box-shadow: 0 1px 3px rgba(76, 29, 149, 0.36); }
+  .lymk.lystore.st1.dim, .lymk.lystore.st1w.dim { opacity: 0.32; }
   .lymk.lystore.st1.sc-hide, .lymk.lystore.st1w.sc-hide { display: none !important; }
   .lymk.lystore.leadpill.st3, .lymk.lystore.st3 { background: #5B21B6; border-color: #4C1D95; color: #FFFFFF; font-weight: 900; box-shadow: 0 2px 7px rgba(76, 29, 149, 0.45); }
   .lymk.lystore.leadpill.st3 { height: 22px; padding: 0 8px; font-size: 10.5px; }
@@ -2288,7 +2296,11 @@
             '<div class="an-bot">' + (b.households > 0 ? fmt(b.households) : '?') + '<span>세대</span></div>' +
             '</div>';
         } else {
-          html = '<div class="bdot" style="--c:' + t.color + '"></div><div class="btip">' + esc(tipText(b)) + '</div>';
+          /* v17.5 A안 — 파랑 원(#2563EB) 안에 세대수 숫자 (1~4자리 슬림 폰트 · 줌 16 미만은 숫자 숨김) */
+          var hhN = Math.round(Number(xrayEffHh(b)) || 0);
+          var hhTxt = hhN > 0 ? String(hhN) : '';
+          var hhCls = hhTxt ? (' has-num d' + Math.min(4, hhTxt.length)) : '';
+          html = '<div class="bdot' + hhCls + '" style="--c:' + t.color + '"><span>' + esc(hhTxt) + '</span></div><div class="btip">' + esc(tipText(b)) + '</div>';
         }
         var h = ENGINE.addMarker({
           lat: b.lat, lng: b.lng, html: html, wrapClass: wrapClass, zIndex: big ? 600 : 150,
@@ -2371,6 +2383,9 @@
   function layoutOverlayLabels() {
     if (!ENGINE) return;
     var vp = visibleRect();
+    /* v17.5 — 반경 마커 A안: 줌 16 미만이면 파랑 원 안의 세대수 숫자를 숨긴다(작은 점으로) */
+    var bdotZ = Number(ENGINE.getZoom());
+    document.body.classList.toggle('bdot-num-off', isFinite(bdotZ) && bdotZ < 16);
     /* v17.2 (#60099) — 빨간 중심점이 아파트 이름표 글자를 가리지 않게:
        이름표 앵커(단지 좌표)와 중심점 화면 좌표가 28px 이내면 이름표를 위로 30px 비켜 배치 */
     var cmEl = document.querySelector('.cmark');
@@ -2501,12 +2516,12 @@
       pillItems.push({ root: root, pill: pill, dot: dot, ax: ax, ay: ay, pw: pill.offsetWidth || 44, ph: pill.offsetHeight || 20,
         count: Number(pill.getAttribute('data-count')) || 0, idx: idx, isBus: root.classList.contains('buslead'), shopHost: root.classList.contains('shop-host') });
     });
-    pillItems.sort(function (a, b) {
-      return (a.isBus ? 0 : 1) - (b.isBus ? 0 : 1) || (a.shopHost ? 1 : 0) - (b.shopHost ? 1 : 0) || b.count - a.count || a.idx - b.idx;
-    });
+    var busItems = [], storeItems = [];
+    pillItems.forEach(function (it) { if (it.isBus) busItems.push(it); else storeItems.push(it); });
+    /* 빈 공간 8방향 자유 배치 (버스 알약 · 다각형 모드의 「N 업소」 알약) */
     var pDirs = [45, 315, 135, 225, 0, 90, 180, 270];
     var pDirsShop = [0, 180, 45, 315, 135, 225];
-    pillItems.forEach(function (it) {
+    function placeFreePill(it) {
       var dirsUse = it.shopHost ? pDirsShop : pDirs;
       var best = null;
       for (var di = 0; di < dirsUse.length; di++) {
@@ -2537,13 +2552,81 @@
       }
       /* 상가주택(줌 ≥18): 보라 점을 세대 점과 좌/우로 분리 */
       if (it.shopHost) {
-        var side = (Math.cos(best.deg * Math.PI / 180) >= 0) ? 1 : -1;
-        it.dot.style.left = (side * 9) + 'px';
-        if (line) line.style.left = (side * 9) + 'px';
+        var sd = (Math.cos(best.deg * Math.PI / 180) >= 0) ? 1 : -1;
+        it.dot.style.left = (sd * SHOP_HOST_DOT_SEP) + 'px';
+        if (line) line.style.left = (sd * SHOP_HOST_DOT_SEP) + 'px';
       } else { it.dot.style.left = ''; if (line) line.style.left = ''; }
       placed.push(best.box);
-    });
+    }
+    /* v17.5 — 반경 모드: 다수 업소 알약은 반경 원 바깥 좌·우 열에 anchorY 순 위→아래 균일 간격으로 정렬 */
+    var circleGeom = areaCircleScreen();
+    if (circleGeom && storeItems.length) {
+      layoutStoreColumns(storeItems, circleGeom, vp, placed);
+    } else {
+      storeItems.sort(function (a, b) {
+        return (a.shopHost ? 1 : 0) - (b.shopHost ? 1 : 0) || b.count - a.count || a.idx - b.idx;
+      }).forEach(placeFreePill);
+    }
+    busItems.sort(function (a, b) { return b.count - a.count || a.idx - b.idx; }).forEach(placeFreePill);
     applyStorePillFocus();
+  }
+  var SHOP_HOST_DOT_SEP = 15;   /* v17.5 — 상가주택 보라 점을 키운 세대수 원(16~20px) 바깥으로 분리 */
+  /* v17.5 — 「N 업소」 알약 반경 원 바깥 좌·우 열 정렬:
+     centerX 기준 anchorX < centerX → 왼쪽 바깥 열 · anchorX >= centerX → 오른쪽 바깥 열.
+     각 열은 anchorY(위→아래) 순으로 균일 간격(pitch) 정렬하고, 화면 좌우 여백(padding 8px)·보이는 영역 안으로 클램핑.
+     각 건물의 보라 도트에서 알약 가장자리까지 얇은 보라 설명선을 연결한다. */
+  var STORE_COL_PAD = 8, STORE_COL_OUT = 9, STORE_COL_GAP = 6, STORE_COL_PITCH = 26;
+  function layoutStoreColumns(items, circle, vp, placed) {
+    var W = window.innerWidth;
+    var xL = Math.max(STORE_COL_PAD, vp.x0), xR = Math.min(W - STORE_COL_PAD, vp.x1);
+    var cols = { L: [], R: [] };
+    items.forEach(function (it) { (it.ax < circle.cx ? cols.L : cols.R).push(it); });
+    ['L', 'R'].forEach(function (key) {
+      var list = cols[key];
+      if (!list.length) return;
+      var side = key === 'L' ? -1 : 1;
+      list.sort(function (a, b) { return a.ay - b.ay || b.count - a.count || a.idx - b.idx; });
+      var maxH = 0, maxW = 0, sumAy = 0;
+      for (var i = 0; i < list.length; i++) { maxH = Math.max(maxH, list[i].ph); maxW = Math.max(maxW, list[i].pw); sumAy += list[i].ay; }
+      var pitch = Math.max(STORE_COL_PITCH, maxH + STORE_COL_GAP);
+      var span = (list.length - 1) * pitch + maxH;
+      var top = (sumAy / list.length) - span / 2;
+      var minTop = vp.y0 + 4, maxTop = vp.y1 - span - 4;
+      if (maxTop < minTop) maxTop = minTop;
+      if (top < minTop) top = minTop;
+      if (top > maxTop) top = maxTop;
+      /* 열의 nearEdge: 원 테두리 바깥에 붙이되 화면 좌우 여백(8px)·우측 컨트롤 회피 안으로 클램핑 */
+      var nearEdge;
+      if (side < 0) nearEdge = Math.max(xL + maxW, circle.cx - circle.r - STORE_COL_OUT);
+      else nearEdge = Math.min(xR - maxW, circle.cx + circle.r + STORE_COL_OUT);
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j];
+        var py = top + j * pitch + maxH / 2;
+        /* 왼쪽 열은 오른쪽 끝(원 쪽), 오른쪽 열은 왼쪽 끝(원 쪽)을 기준으로 균일 정렬 */
+        var px = side < 0 ? (nearEdge - it.pw / 2) : (nearEdge + it.pw / 2);
+        var dx = px - it.ax, dy = py - it.ay;
+        it.pill.style.left = dx.toFixed(1) + 'px';
+        it.pill.style.top = dy.toFixed(1) + 'px';
+        var dotX = 0;
+        if (it.shopHost) { dotX = side * SHOP_HOST_DOT_SEP; it.dot.style.left = dotX + 'px'; }
+        else it.dot.style.left = '';
+        var line = it.root.querySelector('.lylead-line');
+        if (line) {
+          /* 설명선: 보라 도트 → 알약 사각형에서 가장 가까운 가장자리 점 */
+          var rL = dx - it.pw / 2, rR = dx + it.pw / 2, rT = dy - it.ph / 2, rB = dy + it.ph / 2;
+          var nx = Math.max(rL, Math.min(rR, dotX));
+          var ny = Math.max(rT, Math.min(rB, 0));
+          var vx = nx - dotX, vy = ny;
+          var len = Math.sqrt(vx * vx + vy * vy);
+          var ang = Math.atan2(vy, vx) * 180 / Math.PI;
+          line.style.left = dotX.toFixed(1) + 'px';
+          line.style.top = '0px';
+          line.style.width = Math.max(2, len - 1).toFixed(1) + 'px';
+          line.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+        }
+        placed.push({ x1: it.ax + dx - it.pw / 2 - 2, y1: it.ay + dy - it.ph / 2 - 2, x2: it.ax + dx + it.pw / 2 + 2, y2: it.ay + dy + it.ph / 2 + 2 });
+      }
+    });
   }
   var declutterRaf = 0;
   function scheduleDeclutter() {
@@ -4605,6 +4688,22 @@
       var c = polyCenterPoint(); if (c) return c;
     }
     return { lat: state.center.lat, lng: state.center.lng };
+  }
+  /* v17.5 — 반경 원의 화면 좌표(중심 cx·cy, 반지름 r px). 반경 원 바깥 좌·우 설명선 열 배치에 사용 */
+  function areaCircleScreen() {
+    if (!ENGINE || state.mode !== 'radius') return null;
+    var z = Number(ENGINE.getZoom());
+    if (!isFinite(z) || !(z > 0)) return null;
+    var c = areaCenterPoint(), mc = ENGINE.getCenter();
+    if (!c || !mc) return null;
+    var mpp = 156543.03392 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, z);
+    if (!(mpp > 0)) return null;
+    return {
+      cx: window.innerWidth / 2 + (lngToWorldX(c.lng, z) - lngToWorldX(mc.lng, z)),
+      cy: window.innerHeight / 2 + (latToWorldY(c.lat, z) - latToWorldY(mc.lat, z)),
+      r: (Number(state.radius) || 0) / mpp,
+      zoom: z
+    };
   }
   function compTitle(c) {
     if (!c) return '편의점';
@@ -8176,6 +8275,7 @@
       var zStorePills = !zOk || zNow >= 14;    // 와이드 줄아웃: 다수 업소 알약 유지 (13 이하는 10곳+만)
       var zStoreSingle = !zOk || zNow >= 15;   // 1곳 배지: 줌 15 이상에서만
       document.body.classList.toggle('lod-z18', z18);
+      document.body.classList.toggle('bdot-num-off', zOk && zNow < 16);
       clearShopHosts();
       var tierData = storeBuildingTiers(d);
       var allStoreB = tierData.multi;
@@ -10571,9 +10671,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v17.4';
+  var APP_VERSION = '2026.12.26-v17.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v17.5 — A안 마커: 주거 점을 파랑 원(#2563EB)으로 키우고 그 안에 세대수 숫자를 흰색 슬림 폰트(1자리 9px·2자리 8px·3자리 7px·4자리 6px, 굵기 700)로 표기 · 줌 16 미만에서는 숫자를 숨기고 작은 파랑 점으로 · 상가주택은 보라 링(#7C3AED) 유지 · 단일 업소(1곳)는 진보라 채움 원(#7C3AED + 흰 테두리 + 흰색 「1」) · 2곳 이상 「N 업소」 알약(2~9곳 흰 보라 · 10곳+ 진보라 #5B21B6)은 반경 원 바깥 좌·우 열에 anchorY 순 위→아래 균일 간격으로 정렬하고 보라 도트에서 얇은 설명선으로 연결(모바일 390px 좌우 여백 8px 안으로 자동 클램핑)',
     'v17.4 — 첫 진입 메인 화면을 위치 기반 「{행정동} 분석 시작」 카드로 정리(위치 권한 확인 후에도 세대수 조회를 바로 시작하지 않고 죽동 분석 시작 · 주소로 찾기 세그먼트 토글과 검색창 안내 문구로 안내 · 누르면 조회 시작) · 영역 조회 완료 전 미니바·요약의 「전체 0세대」 대신 스피너와 「분석 중…」/「–」 표시 · 상가 업소 3단 위계: 1곳은 연보라 미니 「1」 배지, 2~9곳은 보라 「N 업소」 알약, 10곳+ 대형 상가는 진보라(#5B21B6) 굵은 알약 · 와이드로 줌아웃해도 다수 업소 알약 표시 유지(1곳 배지는 13px 초슬림으로 축소)',
     'v17.3 — 상단 우측 \'건축물대장 · ○○\' 완료 배지 제거로 헤더 단순화 · 상단 검색창 안내 문구를 「아래 중심을 드래그하거나 주소를 입력하세요」로 변경(390px 폭에서 잘리지 않게 12.5px)',
     'v17.2 — 첫 진입(초기 로드) 시 하단 요약 시트를 접힘 미니바로 시작해 지도 선택을 넓게 — 사용자가 ▲를 누르거나 탭을 전환하면 기존처럼 펼침 · 하단 시트 접기/펼치기 버튼을 「올리기」 문구 없이 같은 모양의 원형 화살표 아이콘만으로 통일(접힘 ▲ / 펼침 ▼) · 환경설정 > 계정 · 보안의 「비밀번호 변경」·「로그아웃」 버튼을 세로 2줄에서 가로 1줄(2컬럼)로 배치 · 빨간 중심점(.cmark)이 아파트 이름표 글자(푸르지오 638세대 등)를 가리지 않게 라벨을 중심점 위에 그리게(z-index) 조정하고, 단지 좌표가 중심점과 28px 이내인 이름표는 위로 30px 비켜 배치',
