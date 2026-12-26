@@ -111,9 +111,9 @@ jobs:
           fi
           MONTH=$(python3 -c "import json;print(json.load(open('market-map/data/companies-sample.json')).get('month',''))")
           git commit -m "data: SPOT:ON 기업정보 자동 갱신 (국민연금 3046071 · 기준월 ${MONTH} · $(date -u +%Y-%m-%d))"
-          # 실행 중 다른 커밋이 올라왔을 수 있으니 rebase 후 푸시 (충돌 시 1회 재시도)
+          # 실행 중 다른 커밋이 올라왔을 수 있으니 rebase 후 푸시 (최대 3회 재시도)
           for i in 1 2 3; do
-            git pull --rebase origin main || true
+            if ! git pull --rebase origin main; then git rebase --abort || true; sleep 5; continue; fi
             if git push origin HEAD:main; then exit 0; fi
             sleep 5
           done
