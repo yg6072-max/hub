@@ -770,8 +770,18 @@
     .sheet { left: 16px; transform: none; width: 404px; max-width: none; bottom: calc(16px + var(--tab-h, 0px)); border-radius: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.7); }
     .s-head { padding-top: 2px; }
     .detail { left: 436px; right: auto; transform: none; width: 320px; bottom: calc(16px + var(--tab-h, 0px)); }
-    .rctrl { right: 16px; bottom: calc(16px + var(--tab-h, 0px)); top: auto; }
+    /* v20.2 — PC 우측 메뉴 재배치: 우상단(유동 추정치 배너 아래) = 모드(반경·영역·지적도·위성)+미니 범례, 우하단 = 확대/축소(+ −)+현위치(GPS)만 유지 */
+    .rctrl { right: 16px; top: 14px; bottom: auto; }
+    body.heat-on .rctrl { top: 60px; }
+    .rctrl > .cgroup, .rctrl > #btnCenter { position: fixed; right: 16px; }
+    .rctrl > .cgroup { bottom: calc(16px + var(--tab-h, 0px) + 52px); }
+    .rctrl > #btnCenter { bottom: calc(16px + var(--tab-h, 0px)); }
+    .rctrl .rpop { top: 0; transform: none; right: calc(100% + 8px); }
     body.sheet-open .rctrl { opacity: 1; pointer-events: auto; }
+    /* v20.2 — PC 검색 시작 시 좌측 하단 시트가 부드럽게 내려가고(검색 종료 시 원래 상태로 복귀) */
+    .sheet { transition: height 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.34s cubic-bezier(0.32, 0.72, 0, 1); }
+    body.pc-search-down .sheet { transform: translateY(calc(100% + 32px)); pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .sheet { transition: height 0.01s, transform 0.01s; } }
     .leaflet-bottom { bottom: calc(4px + var(--tab-h, 0px)) !important; }
     .toast { left: calc(50% + 210px); bottom: calc(24px + var(--tab-h, 0px)); }
   }
@@ -1205,7 +1215,7 @@
   .minilegend[aria-expanded="true"] .mlg-cap { color: #FFFFFF; border-left-color: rgba(255, 255, 255, 0.4); }
   .legendpop { position: absolute; right: 0; top: calc(100% + 6px); width: 276px; max-width: calc(100vw - 10px); max-height: calc(100dvh - var(--top-h, 220px) - var(--tab-h, 0px) - 120px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 9px 9px 9px; border-radius: 16px; z-index: 45; }
   .legendpop::-webkit-scrollbar { width: 0; height: 0; display: none; }
-  @media (min-width: 900px) { .legendpop { top: auto; bottom: 0; right: calc(100% + 30px); max-height: 72vh; } }
+  @media (min-width: 900px) { .legendpop { top: calc(100% + 6px); bottom: auto; right: 0; max-height: calc(100dvh - 170px); } }
   /* v20 — 좁은 데스크톱(900~1024px): 상세 카드를 시트 위·우측 컨트롤 왼쪽으로 올려 서로 가리지 않게 */
   @media (min-width: 900px) and (max-width: 1024px) { .detail { left: auto; right: 224px; width: 270px; bottom: calc(84px + var(--tab-h, 0px)); } }
   .lg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
@@ -7537,6 +7547,34 @@
     }, 220);
   });
   qClear.addEventListener('click', function () { qEl.value = ''; qClear.classList.add('hidden'); hideSuggest(); qEl.focus(); });
+  /* v20.2 — PC(≥900px) 검색 연동 시트: 검색창 포커스·입력 시 시트가 부드럽게 내려가고,
+     취소(Esc)·지우기(×/백스페이스)·포커스 아웃 시 (원래 상태 그대로) 자연스럽게 다시 올라온다. 모바일은 영향 없음 */
+  var pcSearchMQ = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
+  var pcSearchDown = false;
+  function pcSearchDesktop() { return pcSearchMQ ? pcSearchMQ.matches : (window.innerWidth >= 900); }
+  function setPcSearchDown(on) {
+    var next = !!on && pcSearchDesktop();
+    if (next === pcSearchDown) return;
+    pcSearchDown = next;
+    document.body.classList.toggle('pc-search-down', next);
+    setTimeout(function () { try { if (typeof declutter === 'function') declutter(); } catch (e) {} }, 380);
+  }
+  qEl.addEventListener('focus', function () { if (pcSearchDesktop()) setPcSearchDown(true); });
+  qEl.addEventListener('input', function () {
+    if (!pcSearchDesktop()) { setPcSearchDown(false); return; }
+    setPcSearchDown(String(qEl.value || '').trim().length > 0);
+  });
+  qEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') setPcSearchDown(false);
+  });
+  qEl.addEventListener('blur', function () { setPcSearchDown(false); });
+  /* × 버튼: 위 기존 핸들러(qEl.focus() 동기 호출 → focus 이벤트로 내려감) 뒤에 실행되어 다시 올림 */
+  qClear.addEventListener('click', function () { setPcSearchDown(false); });
+  if (pcSearchMQ) {
+    var pcSearchMQChange = function () { if (!pcSearchMQ.matches) setPcSearchDown(false); };
+    if (pcSearchMQ.addEventListener) pcSearchMQ.addEventListener('change', pcSearchMQChange);
+    else if (pcSearchMQ.addListener) pcSearchMQ.addListener(pcSearchMQChange);
+  }
 
   /* 현 위치(GPS): 상단 검색창 옆 버튼 제거 → 우측 − 아래 조준점 버튼 1곳 + 초기 안내 필 '현 위치 바로 보기'로 통합 */
   function locateMe(btn) {
@@ -10281,11 +10319,14 @@
   /* ---------- v19.1 — 메인 보기 3단 세그먼트 [ 전체 | 세대 | 업소 ] ----------
      전체 = 세대수·이름표 ON + 업소수 ON · 세대 = 세대만 · 업소 = 업소수만
      기존 setMarkersOn / setLayerOn 경로를 그대로 써서 범례 체크박스와 실시간 동기화된다. */
-  function syncViewSeg() {
-    if (!viewSegEl) return;
-    var mode = (state.markersOn && layers.storePills) ? 'all'
+  function currentViewMode() {
+    return (state.markersOn && layers.storePills) ? 'all'
       : (state.markersOn && !layers.storePills) ? 'hh'
       : (!state.markersOn && layers.storePills) ? 'shop' : '';
+  }
+  function syncViewSeg() {
+    if (!viewSegEl) return;
+    var mode = currentViewMode();
     Array.prototype.forEach.call(viewSegEl.querySelectorAll('.vsegbtn'), function (b) {
       var on = b.getAttribute('data-vs') === mode;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -10315,8 +10356,10 @@
     viewSegEl.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.vsegbtn') : null;
       if (!b) return;
-      if (b.classList.contains('on')) return;
-      setViewMode(b.getAttribute('data-vs'));
+      var want = b.getAttribute('data-vs');
+      /* v20.2 — 연타 가드: DOM 클래스(.on)가 아니라 실제 state 기준으로 판정 → 어긋나면 클릭으로도 즉시 복구 */
+      if (want && want === currentViewMode()) { syncViewSeg(); return; }
+      setViewMode(want);
     });
   }
   (function bindMapLegend() {
@@ -10588,10 +10631,13 @@
     }
     for (var i = 0; i < names.length; i++) {
       (function (name) {
-        if (!needed(name)) { clearLayerMarkers(name); layerKeys[name] = ''; return; }
+        /* v20.2 — 레이어 OFF여도 layerKeys 는 유지(마커만 제거): 연타로 껐다 켜거나 응답이 늦게 와도
+           layerKeys 가 ''로 지워져 도착 데이터가 버려지던 경쟁 조건 방지 → 다시 켜면 캐시로 즉시 렌더 */
+        if (!needed(name)) { clearLayerMarkers(name); return; }
         var key = layerKeyOf(name, q, reg);
         if (!force && layerKeys[name] === key && layerState.data[name]) { if (layers[name] || (name === 'companies' && layers.heat) || (name === 'stores' && layers.storePills)) renderLayerMarkers(name); else clearLayerMarkers(name); return; }
-        if (layerPending[key]) return;
+        /* v20.2 — 같은 key 요청이 이미 진행 중이면 layerKeys 를 현재 key 로 맞춰 두고 대기 → 도착한 응답이 버려지지 않고 현재 모드로 렌더 */
+        if (layerPending[key]) { layerKeys[name] = key; return; }
         layerKeys[name] = key;
         layerState.data[name] = null;
         layerState.error[name] = '';
@@ -12545,9 +12591,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v20';
+  var APP_VERSION = '2026.12.26-v20.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.2 — ① PC(≥900px) 검색 연동 시트: 검색창 포커스·입력 시 좌측 하단 요약 시트가 부드럽게 내려가고, 검색 취소(Esc)·지우기(×/빈칸)·포커스 아웃 시 원래 상태(펼침/기본) 그대로 자연스럽게 복귀 ② [ 전체 | 세대 | 업소 ] 연타 가드: 실제 state 기준 활성 판정·복구 + 레이어 응답 경쟁 조건 방지로 5~10회 연속 클릭에도 막힘·콘솔 에러 없음 ③ PC 우측 메뉴 재배치: 반경·영역·지적도·위성 모드와 미니 범례는 우상단(유동 추정치 배너 아래)으로, 우하단은 확대/축소(+ −)·현위치(GPS)만 유지 · 범례 팝오버는 우상단 버튼 아래·왼쪽으로 열림(모바일 레이아웃 동일)',
     'v20 — ① iOS에서 동작하지 않던 햅틱 진동 코드(haptic · 숨김 switch · hapticRing) 완전 제거 ② layers.stores ON일 때 단독 1곳 상가가 이미 경쟁점 배지(CU·GS·E24·SE·NH·마트·SSM)로 표시되면 보라 원 「1」·st1ring 중복 표시 생략(씨유 대전천년나무점 등) ③ 전국 모든 업종(편의점·커피·베이커리·치킨·직접 검색) 동일 브랜드 + 동일 주소지/≤35m 상시 중복 제거(BHC 중복 1개 통합 · source naver 우선) ④ 치킨 프랜차이즈 46곳 + 일반 키워드 8개 = 54개 검색어·시그니처 컬러 배지 확장(가마치통닭·60계·자담·노랑통닭·바른치킨·호식이·처갓집·멕시카나·또래오래·지코바·깐부·또봉이·후참잘·부어치킨·오꾸닭·보드람·쌀통닭·티바·누구나홀딱반한닭·아웃닭·치킨신드롬·컬투치킨·치킨마루·훌랄라·디디치킨·바르다치킨·호치킨·이서방·가마로·자코·만석닭강정·오븐에빠진닭·썬더치킨·치킨플러스·치킨매니아·치킨뱅이·불로만·강정이기가막혀·땅땅치킨·BBQ·BHC·교촌·굽네·푸라닭·네네·페리카나) + 개인카페·개인 베이커리·개인 치킨점은 소상공인 상가 업종 데이터(d.stores)와 네이버 검색을 합쳐 표시(개인 점포는 기본 업종 컬러 배지 — 개인카페 #6B4226 「카페」) ⑤ 상단 검색 자동완성: 현재 구/동 + q 와 q 병렬 조회 → state.center 기준 가까운 순 정렬 + Nm/Nkm 거리 배지 · 디바운스 220ms · 검색 중… 표시 · #suggest를 검색창 바로 아래(sectorBar 위) z-index 45로 절대 배치 · 한글 조합 입력/blur 개선 ⑥ 아파트 정문·후문·쪽문 미니 나비넥타이(⋈) — 무료 OSM Overpass(barrier=gate · entrance=main · 단지 경계 교차 보행 출입구) 7일 캐시·현재 영역만, 미등록 단지 추정 생성 없음 ⑦ 현재 선택 업종의 최인접 1순위 경쟁점 배지에만 은은한 펄스 링 애니메이션(reduced-motion 시 정지) ⑧ 모바일 핀치 줌·스와이프 개선(#map touch-action none · Naver pinchZoom·draggable 명시 · Leaflet touchZoom·dragging · gesture 페이지 확대 차단 · .rctrl 투명 영역 pointer-events none) ⑨ PC(≥900px) 레이아웃: [전체|세대|업소] 상단 배치 · 상세 카드 시트 옆(좁은 데스크톱 별도 위치) · 범례 팝오버 왼쪽 열림 · 우측 컨트롤 탭바 보정 · 범례(.rctrl) 버튼을 마커 충돌 회피 장애물로 등록',
     'v19.3 — ① 업소 모드 버그 수정: [전체|세대|업소]에서 「업소」를 골라 세대수 마커를 숨기면 세대+상가(1곳) 건물이 보라 원 「1」 없이 사라지던 문제를 고쳤습니다. 업소 모드에서는 1곳 건물 모두 보라 원 「1」로 표시하고, 2곳+ 「N 업소」 알약도 자체 보라 기준점 도트에서 설명선을 긋습니다(전체·세대 모드에서는 기존처럼 세대수 원 바깥 통합 링) ② 범례 정리: 미니 범례·시각 범례의 세대수/업소수 원·알약 숫자를 모두 「N」(업종 1개 1 · 업소수 10개 이상 10+ 유지)으로 통일하고, 시각 목록 라벨을 「세대+업종(1개) · 업종(1개) · N(업소수 2~9개 이내) · (업소수 10개 이상)」으로, 「기업·직장」을 「기업체(직원수)」로 바꿨으며 경쟁점·하나로마트 항목은 뺐습니다(지도 레이어 ON/OFF의 경쟁점 체크박스는 유지).',
     'v19.2 — ① 범례 단순화: 접힘 미니 범례의 예시 숫자(8·3) 제거(● 세대수 · ○ 업소수) · 12종 문구에서 어려운 말(바이올렛 링·N 업소)을 걷어내고 「세대+상가 (1곳) · 상가 단독 (1곳) · 상가 다수 (2곳+) · 대형 상가 (10곳+)」로 정리, 아이콘 안 숫자 제거(10+ 유지) · 기업·직장 · 버스정류장 · 숙박업 · 지하철역 ② 모바일 범례 패널 여백·행 높이 슬림화로 9개 레이어 체크박스를 한눈에 ③ 1업종 통합 링의 흰 틈을 1px 헤어라인으로 줄이고 보라 테두리(1.6px)가 파란 세대수 원을 감싸도록 다듬음 ④ AI분석 카드 순서: 경쟁점 현황을 상권 유형 분석 바로 아래로 올리고 특이사항은 SWOT 아래로 내림',
