@@ -736,7 +736,8 @@
 
   /* ---------- v18: 1업종 통합 링(#6D28D9) · 중복 보라 도트 제거 · 라벨 레이어 z-index ---------- */
   /* 1업종(단일 업소 1곳) 건물이 세대수 원과 같은 자리면 별도 보라 「1」 점 대신 원 바깥 흰 틈 + 보라색 테두리 링으로 통합 */
-  .bdot.st1ring { box-shadow: 0 0 0 1.6px #FFFFFF, 0 0 0 3.4px #6D28D9, 0 1px 4px rgba(9, 14, 24, 0.42); }
+  /* v19.2 — 흰 틈은 1px 헤어라인(테두리)으로 줄이고, 보라 링(1.6px)이 파란 원 테두리를 살짝 감싸도록 */
+  .bdot.st1ring { border-width: 1px; box-shadow: 0 0 0 1.6px #6D28D9, 0 1px 4px rgba(9, 14, 24, 0.42); }
   /* 같은 건물에 세대수 원이 이미 있으면 별도 보라 기준점 도트(●)를 숨기고 세대수 원 테두리에서 설명선이 바로 출발 */
   .lylead.host-bdot .lylead-dot { display: none !important; }
   .dlead { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), var(--c, #DC2626)); transform-origin: 0 50%; pointer-events: none; opacity: 0; }
@@ -1173,34 +1174,38 @@
   body.pc-preview .pcback { display: inline-flex; }
 
   /* ---------- v19: 접이식 「범례」 버튼 · 범례 팝오버 ---------- */
-  .minilegend { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px 0 9px; border-radius: 999px; border: 0; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; color: #1B1F24; white-space: nowrap; cursor: pointer; }
+  .minilegend { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px 0 9px; border-radius: 999px; border: 0; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; color: #1B1F24; white-space: nowrap; cursor: pointer; }
   .minilegend .mlg-i { display: inline-flex; align-items: center; gap: 4px; }
-  .minilegend .lg-dot { width: 17px; height: 17px; font-size: 8.5px; }
-  .minilegend .lg-pill { height: 16px; padding: 0 5px; font-size: 9px; }
+  /* v19.2 — 미니 범례: 예시 숫자(8·3) 제거, 파란 점(세대수) · 빈 보라 테두리 알약(업소수) */
+  .minilegend .lg-dot { width: 12px; height: 12px; }
+  .minilegend .lg-pill { height: 12px; padding: 0; }
   .minilegend .mlg-cap { display: inline-flex; align-items: center; gap: 1px; padding-left: 6px; border-left: 1px solid var(--line); color: var(--key); font-weight: 800; }
   .minilegend .mlg-cap svg { width: 13px; height: 13px; }
   .minilegend[aria-expanded="true"] { background: var(--key2); color: #FFFFFF; border-color: var(--key2); }
   .minilegend[aria-expanded="true"] .mlg-cap { color: #FFFFFF; border-left-color: rgba(255, 255, 255, 0.4); }
-  .legendpop { position: absolute; right: 0; top: calc(100% + 6px); width: 248px; max-height: calc(100dvh - var(--top-h, 220px) - var(--tab-h, 0px) - 140px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 10px 11px 11px; border-radius: 16px; z-index: 45; }
+  .legendpop { position: absolute; right: 0; top: calc(100% + 6px); width: 248px; max-width: calc(100vw - 10px); max-height: calc(100dvh - var(--top-h, 220px) - var(--tab-h, 0px) - 120px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; padding: 9px 9px 9px; border-radius: 16px; z-index: 45; }
   .legendpop::-webkit-scrollbar { width: 0; height: 0; display: none; }
   @media (min-width: 900px) { .legendpop { top: auto; bottom: calc(100% + 6px); max-height: 72vh; } }
-  .lg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .lg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
   .lg-head strong { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
-  .lg-close { width: 34px; height: 34px; margin: -5px -5px -5px 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 16px; font-weight: 700; cursor: pointer; }
-  .lg-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 6px; padding-bottom: 8px; }
-  .lg-i { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 10.5px; font-weight: 700; color: #334155; letter-spacing: -0.02em; white-space: nowrap; }
+  .lg-close { width: 30px; height: 30px; margin: -4px -3px -4px 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 15px; font-weight: 700; cursor: pointer; }
+  /* v19.2 — 모바일 슬림화: 12종 스와치 6행 + 9개 체크박스 5행이 390px 폰에서도 한 화면에 들어오게 간격·행 높이 축소 */
+  .lg-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; padding-bottom: 5px; }
+  .lg-i { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 10px; font-weight: 700; color: #334155; letter-spacing: -0.02em; white-space: nowrap; }
   .lg-i > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .lg-dot { flex: none; width: 19px; height: 19px; border-radius: 50%; background: #1E40AF; color: #FFFFFF; font-style: normal; font-size: 9px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-  .lg-dot.ring { box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 3px #6D28D9; margin: 0 2px; }
-  .lg-st1 { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #6D28D9; border: 1.2px solid #FFFFFF; color: #FFFFFF; font-style: normal; font-size: 8.5px; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 0.5px #6D28D9; }
-  .lg-pill { flex: none; display: inline-flex; align-items: center; height: 17px; padding: 0 5.5px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #6D28D9; color: #111214; font-size: 9.5px; font-weight: 800; line-height: 1; }
-  .lg-pill.ten { background: #4C1D95; border-color: #4C1D95; color: #FFFFFF; font-size: 9.5px; font-weight: 900; }
+  .lg-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #1E40AF; font-style: normal; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .lg-dot.ring { box-shadow: 0 0 0 1px #FFFFFF, 0 0 0 2.5px #6D28D9; margin: 0 2px; }
+  .lg-st1 { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #6D28D9; border: 1.2px solid #FFFFFF; font-style: normal; line-height: 1; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 0.5px #6D28D9; }
+  .lg-pill { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 16px; padding: 0 5px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid #6D28D9; color: #111214; font-style: normal; font-size: 9px; font-weight: 800; line-height: 1; }
+  .lg-pill:empty { width: 21px; padding: 0; }
+  .lg-pill.ten { background: #4C1D95; border-color: #4C1D95; color: #FFFFFF; font-size: 8.5px; font-weight: 900; padding: 0 4px; }
+  .minilegend .lg-pill:empty { width: 18px; height: 12px; border-width: 1.5px; }
   .lg-badges { display: inline-flex; align-items: center; gap: 2px; flex: none; }
-  .lg-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 17px; min-width: 22px; padding: 0 4px; border-radius: 999px; background: var(--c, #334155); color: var(--ink, #FFFFFF); font-style: normal; font-size: 8px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; }
-  .lg-sep { margin: 2px 0 2px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 10px; font-weight: 800; color: var(--quiet); letter-spacing: 0.01em; }
-  .lg-togs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
-  .lg-tog { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 1px; font-size: 11.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; }
-  .lg-tog input { flex: none; width: 19px; height: 19px; margin: 0; accent-color: var(--key2); cursor: pointer; }
+  .lg-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 16px; min-width: 22px; padding: 0 4px; border-radius: 999px; background: var(--c, #334155); color: var(--ink, #FFFFFF); font-style: normal; font-size: 8px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; }
+  .lg-sep { margin: 2px 0 0; padding-top: 5px; border-top: 1px solid var(--line); font-size: 9.5px; font-weight: 800; color: var(--quiet); letter-spacing: 0.01em; line-height: 1.3; }
+  .lg-togs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; }
+  .lg-tog { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 1px; font-size: 11px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; }
+  .lg-tog input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--key2); cursor: pointer; }
 
   /* ---------- v19: AI분석 — 특이사항 · SWOT · 출처 보기 · 상위 건물 더보기 ---------- */
   .ai-chips { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
@@ -1437,24 +1442,24 @@
   </div>
   <div class="rbtnwrap" id="legendWrap">
       <button type="button" id="btnMapLegend" class="minilegend glass" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="범례 · 지도 레이어" title="눌러서 범례 · 레이어 펼치기">
-        <span class="mlg-i"><i class="lg-dot">8</i>세대수</span>
-        <span class="mlg-i"><i class="lg-pill">3</i>업소수</span>
+        <span class="mlg-i"><i class="lg-dot"></i>세대수</span>
+        <span class="mlg-i"><i class="lg-pill"></i>업소수</span>
         <span class="mlg-cap">범례<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg></span>
       </button>
       <div id="mapLegend" class="legendpop glass hidden" role="dialog" aria-label="범례 · 지도 레이어">
         <div class="lg-head"><strong>범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
         <div class="lg-swatches">
-          <span class="lg-i"><i class="lg-dot">8</i><span>주거 세대수</span></span>
-          <span class="lg-i"><i class="lg-dot ring">8</i><span>1업종 바이올렛 링</span></span>
-          <span class="lg-i"><i class="lg-st1">1</i><span>단독 1업소</span></span>
-          <span class="lg-i"><i class="lg-pill">3</i><span>N 업소</span></span>
-          <span class="lg-i"><i class="lg-pill ten">10+</i><span>10곳+ 대형</span></span>
+          <span class="lg-i"><i class="lg-dot"></i><span>세대수</span></span>
+          <span class="lg-i"><i class="lg-dot ring"></i><span>세대+상가 (1곳)</span></span>
+          <span class="lg-i"><i class="lg-st1"></i><span>상가 단독 (1곳)</span></span>
+          <span class="lg-i"><i class="lg-pill"></i><span>상가 다수 (2곳+)</span></span>
+          <span class="lg-i"><i class="lg-pill ten">10+</i><span>대형 상가 (10곳+)</span></span>
           <span class="lg-i"><span class="lg-badges"><i class="lg-badge" style="--c:#6B21A8">CU</i><i class="lg-badge" style="--c:#0066CC">GS</i></span><span>경쟁점</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#1E3A8A">기업</i><span>기업 핀</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#1E3A8A">기업</i><span>기업·직장</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#2563EB">학교</i><span>학교·대학</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">버스</i><span>버스</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#B45309">숙박</i><span>숙박</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#0F8A5F">역</i><span>지하철</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">버스</i><span>버스정류장</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#B45309">숙박</i><span>숙박업</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#0F8A5F">역</i><span>지하철역</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">NH</i><span>하나로마트</span></span>
         </div>
         <div class="lg-sep">지도 레이어 ON / OFF</div>
@@ -11432,9 +11437,9 @@
     var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
     return '' +
       tradeCardHtml(res, total) +
-      aiNotesCardHtml(facts) +
-      swotCardHtml(facts) +
       competitorCardHtml() +
+      swotCardHtml(facts) +
+      aiNotesCardHtml(facts) +
       '<div class="tp-card">' +
         '<div class="tp-cap">현재 선택 영역 · ' + esc(scopeShort()) + ' · ' + esc(areaShort()) + (dnames ? ' · ' + esc(dnames) : '') + '</div>' +
         '<div class="tp-big"><b>' + fmt(total) + '</b><span>세대</span><em>건물 ' + fmt(bld) + '개</em></div>' +
@@ -12045,9 +12050,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v19.1';
+  var APP_VERSION = '2026.12.26-v19.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v19.2 — ① 범례 단순화: 접힘 미니 범례의 예시 숫자(8·3) 제거(● 세대수 · ○ 업소수) · 12종 문구에서 어려운 말(바이올렛 링·N 업소)을 걷어내고 「세대+상가 (1곳) · 상가 단독 (1곳) · 상가 다수 (2곳+) · 대형 상가 (10곳+)」로 정리, 아이콘 안 숫자 제거(10+ 유지) · 기업·직장 · 버스정류장 · 숙박업 · 지하철역 ② 모바일 범례 패널 여백·행 높이 슬림화로 9개 레이어 체크박스를 한눈에 ③ 1업종 통합 링의 흰 틈을 1px 헤어라인으로 줄이고 보라 테두리(1.6px)가 파란 세대수 원을 감싸도록 다듬음 ④ AI분석 카드 순서: 경쟁점 현황을 상권 유형 분석 바로 아래로 올리고 특이사항은 SWOT 아래로 내림',
     'v19.1 — ① 지적도 옆 「위성」 버튼: 네이버 지도 HYBRID(위성 영상+도로·장소명) ↔ NORMAL 토글(Leaflet 폴백은 Esri World Imagery+라벨) ② 국민연금 기업 + 초·중·고 학교 좌표를 네이버 지역 검색(/api/naver-local) 실제 건물·캠퍼스 정중앙으로 보정 — 도로명 근사로 뭉쳐 있던 기업 핀 클러스터 해제(최대 30핀까지) · localStorage 30일 캐시·동시 3건 비스트 제한 · 기업 핀도 통합 충돌 회피 루프에 넣어 CU·GS·E24·SE·NH·SSM·아파트 이름표·N 업소 표시를 피해 리더 라인으로 비켜 배치 ③ 메인 화면 [ 전체 | 세대 | 업소 ] 초슬림 3단 세그먼트 — 한 손 닿는 하단 미니바 바로 위(데스크톱은 시트 옆) · 범례 체크박스와 실시간 동기화 ④ 드래그 종료·재분석 시작·반경 변경·세그먼트 전환 햅틱 피드백(Android navigator.vibrate + iOS 18+ switch 폴백 + 미세 링 펄스)',
     'v19 — ① AI분석 실무 리포트: 특이사항 칩(동일 업종 0곳 선점 기회 · 경쟁점 밀집 · 담배거리 50m/100m 주의 · 집합건물 상가 다수 상주인원 점검 · 대형 마트 인접 · 대단지 배후) + 실데이터 기반 SWOT 4칸 자동 분석(강점·약점·기회·위협, 불러온 값만 사용) + 세대수 상위 건물 기본 3곳 + 더보기/접기 + 카드마다 흩어진 출처·기준·면책 문구를 「출처 보기」 버튼 하나로 정리 ② 하단 검은 완료 토스트 제거(로딩 중 밝은 「분석 중…」 미니바만 유지 · 토스트는 밝은 글래스 알약으로) ③ 지도 우측 접이식 「범례」 — 접힘 상태에서도 핵심 2가지(세대수·업소수) 미니 표시, 펼치면 업소수 시각 범례(네이비 세대수 · 1업종 바이올렛 링 · 단독 1 · N 업소 · 10+ · 브랜드 컬러 경쟁점 · 기업 · 학교 · 버스 · 숙박 · 지하철) + 레이어 ON/OFF 체크박스 ④ 기본 ON: 세대수·아파트 이름표·경쟁점·업소수 — 세대와 겹치는 상가는 3규칙(1업종 링 · 2곳+ 원 바깥 설명선/좌우 열), 세대 없는 순수 상가 건물은 제자리 슬림 알약(1곳은 보라 원 1), 「N 업소」 알약 컴팩트(높이 17~18px · 패딩 5.5px · 열 간격 20px) ⑤ 커피 브랜드 시그니처 컬러·배지(스타벅스 #00704A · 메가 #FFD400 · 컴포즈 #18181B · 이디야 #1D357E · Paik\'s #0D2C6C · 투썸 #9B111E · 할리스 #D62828 · 텐퍼 #1F2937 · 기타 #6B4226) ⑥ 검색창 안내 「주소 검색 또는 지도를 탭·드래그하세요」 ⑦ UI 폴리시: 그림자 3단계 토큰(--elev-1/2/3) · tabular-nums 일괄 · 주요 버튼/탭 44px 터치 영역 · 하단 시트 스냅 이징 · 탭 패널 라이즈 트랜지션',
     'v18 — ① 국민연금 기업정보 지도 핀: Worker /api/companies 대신 정적 스냅샷(./data/companies-sample.json · 47동 2,825곳 86,280명 · 2026-11) 로더로 교체 → 반경(+도로명 근사 180m) 필터 · 아파트 이름표처럼 「기업명 / N명」 2단 핀 · 상세 카드(실제 국민연금 가입자수 · 업종명 · 법인/개인 · 주소 · 기준월 2026-11 · 업종 기반 근무형태 참고 배지 — API 원본에 없음 명시) · 상권 인프라 합계 연결 ② 3규칙 마커 + 차분한 팔레트: 세대수 원 네이비 블루 #1E40AF·흰 테두리·슬림 흰 숫자 · 1업종은 같은 건물 세대수 원 바깥 흰 틈+바이올렛 링(#6D28D9)으로 통합(주거 없는 단독 상가만 바이올렛 원 1) · 2곳+ 「N 업소」 알약은 같은 건물 세대수 원 테두리에서 설명선 출발(중복 보라 도트 제거) · 설명선 rgba(109,40,217,0.45) 1.4px · 10곳+ 알약 #4C1D95 ③ 확대 시 거미줄 방지: 반경 원이 화면 안에 온전히 들어올 때만 좌·우 균일 정렬 열, 확대해 원이 화면보다 크면 좌·우 정렬 OFF → 건물 바로 근처 빈 공간에 짧게 비켜 배치 ④ 환경설정 > 앱 정보 「🖥️ PC 화면으로 보기」 테스트 버튼(?view=pc → 뷰포트 1280px 데스크톱 레이아웃 · 📱 모바일로 돌아가기) ⑤ 권역 모드 3단 토글 반경(m)|도보(분)|차량(분): 도보 1~15분(분당 67m·4km/h·프리셋 2·3·5·10분·OSM 도로망 방향 보정 근사 다각형/실패 시 폴백) · 차량 3~15분(도심 30km/h·1분 500m·5분≈2.5km·프리셋 5·7·10분) + 신호대기·경사 제외 추정 / 실시간 정체·신호대기 제외 추정 배지',
