@@ -984,6 +984,7 @@
   .lymk.lystore.st1 { width: 14px; height: 14px; font-size: 8px; border-width: 1.2px; }
   .lymk.lystore.st1w { width: 10px; height: 10px; font-size: 6.5px; border-width: 1px; box-shadow: 0 1px 2px rgba(76, 29, 149, 0.2); }
   .lymk.lystore.st1.dim, .lymk.lystore.st1w.dim { opacity: 0.28; }
+  .lymk.lystore.st1.sc-hide, .lymk.lystore.st1w.sc-hide { display: none !important; }
   .lymk.lystore.leadpill.st3, .lymk.lystore.st3 { background: #5B21B6; border-color: #4C1D95; color: #FFFFFF; font-weight: 900; box-shadow: 0 2px 7px rgba(76, 29, 149, 0.45); }
   .lymk.lystore.leadpill.st3 { height: 22px; padding: 0 8px; font-size: 10.5px; }
   .lymk.lystore.st3 b { color: #FFFFFF; font-size: 11px; }
@@ -2402,11 +2403,24 @@
     }
     var placed = [];
     /* 1) 고정 — 경쟁점 배지 · 숙박/지하철/학교뱃지/기업 · 아파트 이름표 · 세대 점 */
-    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .lymk.lystore.st1, .lymk.lystore.st1w, .cmark, .aname, .bdot';
+    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .cmark, .aname, .bdot';
+    var solidBoxes = [];
     Array.prototype.forEach.call(document.querySelectorAll(fixedSel), function (el) {
       var bx = boxOf(el);
-      if (bx) placed.push(bx);
+      if (bx) { placed.push(bx); if (!el.classList.contains('bdot')) solidBoxes.push(bx); }
     });
+    /* 1-1) v17.4 — 1곳 미니 배지(.st1/.st1w): 다른 라벨·다른 1곳 배지와 크게 겹치면 숨기고(줌 인하면 다시 표시) 겹치지 않는 것만 표시 */
+    var singleEls = Array.prototype.slice.call(document.querySelectorAll('.lymk.lystore.st1, .lymk.lystore.st1w'));
+    for (var s0 = 0; s0 < singleEls.length; s0++) singleEls[s0].classList.remove('sc-hide');
+    for (var s1 = 0; s1 < singleEls.length; s1++) {
+      var se = singleEls[s1];
+      var sb = boxOf(se);
+      if (!sb) continue;
+      var sa = Math.max(1, (sb.x2 - sb.x1) * (sb.y2 - sb.y1)), shit = 0;
+      for (var oi = 0; oi < solidBoxes.length; oi++) shit += ovl(sb, solidBoxes[oi]);
+      if (shit > sa * 0.22) { se.classList.add('sc-hide'); continue; }
+      solidBoxes.push(sb); placed.push(sb);
+    }
     /* 2) 동별 X-ray 칩 (.dchip) — 겹치면 가까운 빈 자리로 밀고 리더 라인 */
     Array.prototype.forEach.call(document.querySelectorAll('.dchip-wrap'), function (wrap) {
       var chip = wrap.querySelector('.dchip'); if (!chip) return;
