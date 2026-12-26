@@ -3049,7 +3049,7 @@
     }
     return null;
   }
-  var SHOP_ANCHOR_LS = 'spoton_shop_anchor_v1';
+  var SHOP_ANCHOR_LS = 'spoton_shop_anchor_v2';
   var SHOP_ANCHOR_TTL = 7 * 24 * 3600 * 1000;
   var shopAnchorMem = null, shopAnchorPending = {}, shopAnchorTried = {};
   function shopAnchorCache() {
@@ -3084,27 +3084,40 @@
       budget--;
       shopAnchorPending[sk] = 1; shopAnchorTried[sk] = Date.now();
       (function (b0, cx0, sk0) {
-        var q = shortComplexName(cx0) + ' 상가';
-        fetch(WORKER_BASE + '/api/naver-local?q=' + encodeURIComponent(q) + '&display=5', { headers: { 'Accept': 'application/json' } })
-          .then(function (r) { return r.json().catch(function () { return null; }); })
-          .then(function (dd) {
-            delete shopAnchorPending[sk0];
-            var pick = null, bestD = 420;
-            var items = (dd && dd.ok && dd.items) || [];
-            for (var j = 0; j < items.length; j++) {
-              var it = items[j];
-              if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
-              var tt = String(it.title || '');
-              var d2 = haversine(cx0.lat, cx0.lng, it.lat, it.lng);
-              if (d2 < 12 || d2 > bestD) continue;
-              var isShop = /상가|상가동|근린생활|상가건물/.test(tt) || /상가/.test(String(it.category || ''));
-              if (!isShop) continue;
-              bestD = d2; pick = { lat: Number(it.lat), lng: Number(it.lng), name: tt };
-            }
-            shopAnchorPut(sk0, pick ? { at: Date.now(), lat: pick.lat, lng: pick.lng, name: pick.name } : { at: Date.now(), lat: 0, lng: 0, name: '' });
-            if (pick) { b0.lat = pick.lat; b0.lng = pick.lng; b0._anchor = pick; if (layers.stores) setTimeout(function () { renderLayerMarkers('stores'); }, 30); }
-          })
-          .catch(function () { delete shopAnchorPending[sk0]; });
+        /* 단지 정식명 → 짧은 이름 순으로 「{단지명} 상가」 조회 (예: "죽동금성백조예미지 상가" → "죽동금성백조예미지아파트상가") */
+        var qs = [], fullN = String(cx0.name || '').trim(), shortN = String(shortComplexName(cx0) || '').trim();
+        if (fullN) qs.push(fullN + ' 상가');
+        if (shortN && shortN !== fullN) qs.push(shortN + ' 상가');
+        var pick = null;
+        function scan(dd) {
+          var bestD = 420, hit = null;
+          var items = (dd && dd.ok && dd.items) || [];
+          for (var j = 0; j < items.length; j++) {
+            var it = items[j];
+            if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
+            var tt = String(it.title || '');
+            var d2 = haversine(cx0.lat, cx0.lng, it.lat, it.lng);
+            if (d2 < 12 || d2 > bestD) continue;
+            var isShop = /상가|상가동|근린생활|상가건물/.test(tt) || /상가/.test(String(it.category || ''));
+            if (!isShop) continue;
+            bestD = d2; hit = { lat: Number(it.lat), lng: Number(it.lng), name: tt };
+          }
+          return hit;
+        }
+        function tryNext() {
+          if (!qs.length) return Promise.resolve(null);
+          var q = qs.shift();
+          return fetch(WORKER_BASE + '/api/naver-local?q=' + encodeURIComponent(q) + '&display=5', { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json().catch(function () { return null; }); })
+            .then(function (dd) { var h = scan(dd); return h ? h : tryNext(); })
+            .catch(function () { return tryNext(); });
+        }
+        tryNext().then(function (h) {
+          delete shopAnchorPending[sk0];
+          pick = h;
+          shopAnchorPut(sk0, pick ? { at: Date.now(), lat: pick.lat, lng: pick.lng, name: pick.name } : { at: Date.now(), lat: 0, lng: 0, name: '' });
+          if (pick) { b0.lat = pick.lat; b0.lng = pick.lng; b0._anchor = pick; if (layers.stores) setTimeout(function () { renderLayerMarkers('stores'); }, 30); }
+        });
       })(sb, cx, sk);
     }
   }
