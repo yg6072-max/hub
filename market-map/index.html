@@ -5602,8 +5602,8 @@
       if (d && d.ok) {
         var rooms = 0, rKnown = 0, rMiss = 0;
         (d.items || []).forEach(function (it) { if ((it.rooms || 0) > 0) { rooms += it.rooms; rKnown++; } else rMiss++; });
-        var roomTxt = rKnown ? ('객실 ' + fmt(rooms) + '실(' + fmt(rKnown) + '곳 기재' + (rMiss ? ' · ' + fmt(rMiss) + '곳 미기재' : '') + ')') : '객실 미기재';
-        html += ' <span>영업 중 ' + fmt(d.count) + '곳 · ' + roomTxt + '</span></div>';
+        var roomTxt = !(d.count > 0) ? '' : (rKnown ? ('객실 ' + fmt(rooms) + '실(' + fmt(rKnown) + '곳 기재' + (rMiss ? ' · ' + fmt(rMiss) + '곳 미기재' : '') + ')') : '객실 미기재');
+        html += ' <span>영업 중 ' + fmt(d.count) + '곳' + (roomTxt ? ' · ' + roomTxt : '') + '</span></div>';
         var topL = (d.items || []).slice(0, 4);
         if (topL.length) html += '<div class="tp-list">' + topL.map(function (it) { return '<div class="tp-li"><span class="nm">' + esc(it.name) + '</span><span class="vl">' + esc(it.kind || '숙박업') + (it.rooms ? ' · 객실 ' + fmt(it.rooms) + '실' : '') + '</span></div>'; }).join('') + '</div>';
       } else html += ' <span>' + esc(layerState.error.lodging || '불러오는 중…') + '</span></div>';
