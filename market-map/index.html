@@ -3923,6 +3923,13 @@
       .replace(/\s*(?:지하\s*)?\d+\s*층.*$/, '')
       .trim().toLowerCase();
   }
+  /* v20 — 도로명주소 기본부(도로명 + 건물번호)까지 비교하기 위한 정규화: "…관평2로 46 지상 1층 103호" → "…관평2로 46" */
+  function compAddrBase(s) {
+    var t = String(s || '').split('(')[0].replace(/\s+/g, ' ').trim().toLowerCase();
+    var m = t.match(/^(.+?(?:로|길|대로)\s*\d+(?:\s*-\s*\d+)?)/);
+    if (m) return m[1].replace(/\s*,\s*/g, ', ').replace(/\s+/g, ' ');
+    return compAddrKey(s);
+  }
   function compNameSimilar(a, b) {
     var ak = compNameKey(a), bk = compNameKey(b);
     if (!ak || !bk) return false;
@@ -4040,7 +4047,7 @@
     var dd = haversine(Number(a.lat), Number(a.lng), Number(b.lat), Number(b.lng));
     if (dd > 35) return false;
     var an = String(a.name || '').replace(/코리아/g, ''), bn = String(b.name || '').replace(/코리아/g, '');
-    var aa = compAddrKey(a.addr), ba = compAddrKey(b.addr);
+    var aa = compAddrBase(a.addr), ba = compAddrBase(b.addr);
     var addrOk = !!aa && aa === ba;
     var nameOk = compNameSimilar(a.name, b.name) || compNameSimilar(an, bn) || compNameKey(an) === compNameKey(bn);
     var ab = a.brand, bb = b.brand;
@@ -4373,15 +4380,17 @@
   function sectorItemIsDup(a, b) {
     if (!a || !b) return false;
     var dd = haversine(Number(a.lat), Number(a.lng), Number(b.lat), Number(b.lng));
-    if (dd > 35) return false;
-    var aa = compAddrKey(a.addr || ''), ba = compAddrKey(b.addr || '');
+    var aa = compAddrBase(a.addr || ''), ba = compAddrBase(b.addr || '');
     var addrOk = !!aa && aa === ba;
     var an0 = String(a.name || '').replace(/코리아/g, '').trim(), bn0 = String(b.name || '').replace(/코리아/g, '').trim();
     var nameOk = compNameSimilar(a.name, b.name) || compNameSimilar(an0, bn0) || (!!compNameKey(an0) && compNameKey(an0) === compNameKey(bn0));
     var am = a.brandMeta || {}, bm = b.brandMeta || {};
     var sameBrand = !!(am.key && bm.key && am.key === bm.key && !am.generic && !bm.generic);
+    /* 같은 브랜드는 동일 주소지이거나 ≤35m면 거리와 무관하게 통합(소상공인 도로명 좌표가 멀리 찍힌 경우 포함) */
     if (sameBrand) return addrOk || nameOk || dd <= 35;
-    return addrOk && nameOk;
+    if (dd <= 35 && addrOk && nameOk) return true;
+    if (dd <= 15 && nameOk) return true;
+    return false;
   }
   function sectorUpdateProgress() {
     var el = $('secLoadProg');
@@ -5269,13 +5278,13 @@
     var s = b1._single || {};
     var sBizes = String(s.bizesNm || s.name || '').trim();
     var sBrch = String(s.brchNm || '').trim();
-    var sAddrK = compAddrKey(b1.addr || s.addr || '');
+    var sAddrK = compAddrBase(b1.addr || s.addr || '');
     for (var i = 0; i < comps.length; i++) {
       var c = comps[i];
       if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
       var dd = haversine(Number(b1.lat), Number(b1.lng), Number(c.gLat || c.lat), Number(c.gLng || c.lng));
       if (dd > 45) continue;
-      var cAddrK = compAddrKey(c.addr || '');
+      var cAddrK = compAddrBase(c.addr || '');
       if (dd <= 25 && sAddrK && cAddrK && sAddrK === cAddrK) return true;
       if (sBizes && (compNameSimilar(sBizes, c.bizesNm || c.name || '') || compNameSimilar(sBizes, c.name || '') || compNameSimilar(sBizes, c.brchNm || ''))) return true;
       if (sBrch && (compNameSimilar(sBrch, c.brchNm || '') || compNameSimilar(sBrch, c.name || ''))) return true;
