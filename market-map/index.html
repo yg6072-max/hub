@@ -10557,7 +10557,7 @@
         return '<button type="button" class="tp-li cp-rowbtn" data-act="secOpen" data-idx="' + items.indexOf(c) + '"><span class="cp-badge" style="--c:' + (bm.color || '#334155') + ';--ink:' + (bm.ink || '#FFFFFF') + '">' + esc(bm.code || def.label) + '</span><span class="nm">' + esc(c.name || '') + '</span><span class="vl">' + esc(compDistTxt(c.dist)) + '</span></button>';
       }).join('') + '</div>';
       if (!sectorFilter && shown.length > 8) html += '<div style="margin-top:4px;font-size:10px;font-weight:600;color:var(--quiet);">외 ' + fmt(shown.length - 8) + '곳 · 지도에 배지로 표시</div>';
-    } else {
+    } else if (sectorFilter) {
       html += '<div class="tp-note" style="padding:4px 2px 0;">선택한 브랜드의 경쟁점이 없습니다.</div>';
     }
     html += '</div>';
@@ -10623,7 +10623,7 @@
         return '<button type="button" class="tp-li cp-rowbtn" data-act="cpOpen" data-idx="' + list.indexOf(c) + '"><span class="cp-badge" style="--c:' + bm.color + '">' + esc(bm.code) + '</span><span class="nm">' + esc(compTitle(c)) + '</span><span class="vl">' + compDistTxt(c.dist) + '</span></button>';
       }).join('') + '</div>';
       if (!filterOn && list.length > 8) html += '<div style="margin-top:4px;font-size:10px;font-weight:600;color:var(--quiet);">외 ' + fmt(list.length - 8) + '곳 · 지도에 배지로 표시</div>';
-    } else {
+    } else if (filterOn) {
       html += '<div class="tp-note" style="padding:4px 2px 0;">선택한 조건의 경쟁점이 없습니다.</div>';
     }
     html += '</div>';
@@ -10722,6 +10722,7 @@
       var marts = comps.filter(function (x) { return x.kind === 'mart'; });
       f.cvCount = cvs.length; f.cvNear = cvs.length ? cvs[0].dist : null; f.cvNearName = cvs.length ? compTitle(cvs[0]) : '';
       f.martCount = marts.length; f.martNear = marts.length ? marts[0].dist : null; f.martNearName = marts.length ? compTitle(marts[0]) : '';
+      f.martNearBrand = marts.length ? marts[0].brand : '';
       f.ssmNh = marts.filter(function (x) { return x.brand === 'SSM' || x.brand === 'NH'; }).length;
     }
     /* 선택 업종(편의점/커피/베이커리/치킨/직접 검색) 경쟁점 */
@@ -10799,10 +10800,18 @@
       else if (f.cvNear <= 100) add('warn', '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + ' (100m 이내)');
     }
     if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) add('info', '집합건물 상가가 다수(건물 ' + fmt(f.multiN) + '곳 · 업소 비중 ' + Math.round(f.multiShare * 100) + '%) — 상주인원은 점검 필요');
-    if (f.martCount > 0 && f.martNear != null && f.martNear <= 300) add('warn', '대형 마트 인접 — ' + f.martNearName + ' ' + compDistTxt(f.martNear) + (f.ssmNh ? ' (SSM·NH ' + fmt(f.ssmNh) + '곳)' : ''));
+    if (f.martCount > 0 && f.martNear != null && f.martNear <= 300) {
+      var bigMart = f.martNearBrand === 'SSM' || f.martNearBrand === 'NH';
+      add('warn', (bigMart ? '대형 마트(SSM·NH) 인접 — ' : '슈퍼·마트 인접 — ') + f.martNearName + ' ' + compDistTxt(f.martNear));
+    }
     if (f.topB && f.topB.hh >= 500 && /apt|mix|urban|officetel/.test(f.topB.type || '')) add('good', '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대 배후');
     if (f.coOk && f.coStaff >= 300) add('good', '국민연금 기업 직원 ' + fmt(f.coStaff) + '명 배후 (' + fmt(f.coCount) + '곳)');
-    if (f.eduOk && (f.schoolStu + f.univQuota) >= 500) add('good', '학생 ' + fmt(f.schoolStu) + '명 · 대학 정원 ' + fmt(f.univQuota) + '명 배후');
+    if (f.eduOk && (f.schoolStu + f.univQuota) >= 500) {
+      var ep = [];
+      if (f.schoolStu > 0) ep.push('학생 ' + fmt(f.schoolStu) + '명');
+      if (f.univQuota > 0) ep.push('대학 정원 ' + fmt(f.univQuota) + '명');
+      if (ep.length) add('good', ep.join(' · ') + ' 배후');
+    }
     if (f.lodgeOk && f.lodgeCount >= 5) add('info', '숙박 ' + fmt(f.lodgeCount) + '곳 밀집' + (f.lodgeRooms ? ' (객실 ' + fmt(f.lodgeRooms) + '실)' : '') + ' — 야간 수요 가능');
     if (f.total > 0 && f.total < 300) add('warn', '배후 세대 적음 (' + fmt(f.total) + '세대) — 수요 검증 필요');
     if (f.storesOk && f.storeCount === 0) add('info', '반경 내 상가 업소 0곳');
@@ -10849,7 +10858,7 @@
     if (f.storesOk) {
       if (f.cvCount > 0) push(T, '편의점 ' + fmt(f.cvCount) + '곳 · 최근접 ' + compDistTxt(f.cvNear) + (f.cvCount >= 4 ? ' — 밀집' : ''));
       if (f.cvNear != null && f.cvNear <= 100) push(T, '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + (f.cvNear <= 50 ? ' (50m 이내)' : ' (100m 이내)'));
-      if (f.martCount > 0) push(T, (f.ssmNh ? 'SSM·하나로마트 ' : '슈퍼·마트 ') + fmt(f.martCount) + '곳 · 최근접 ' + compDistTxt(f.martNear) + (f.martNearName ? ' (' + f.martNearName + ')' : ''));
+      if (f.martCount > 0) push(T, ((f.ssmNh > 0 && (f.martNearBrand === 'SSM' || f.martNearBrand === 'NH')) ? 'SSM·하나로마트 ' : '슈퍼·마트 ') + fmt(f.martCount) + '곳 · 최근접 ' + compDistTxt(f.martNear) + (f.martNearName ? ' (' + f.martNearName + ')' : ''));
     } else push(T, '경쟁점 미확인 — 상가 레이어 꺼짐');
     if (f.sectorId !== 'cv' && f.sectorOk && f.sectorCount > 0) push(T, selLabel + ' 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear));
     return { S: S.slice(0, 4), W: W.slice(0, 4), O: O.slice(0, 3), T: T.slice(0, 3) };
@@ -10877,7 +10886,7 @@
   function aiSourceHtml() {
     var ds = state.dataset || {};
     var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
-    var src = ds.kind === 'live' ? ('실시간 건축물대장 · ' + esc(dnames) + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : ''))
+    var src = ds.kind === 'live' ? ('실시간 조회 · ' + esc(dnames) + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : ''))
       : (ds.kind === 'upload' ? '업로드 파일 · ' + esc(ds.fileName || '') : 'VWorld · data.go.kr 실데이터');
     var items = [];
     items.push('<b>건축물대장</b> ' + src + ' · 건물 ' + fmt((ds.buildings || []).length) + '개');
