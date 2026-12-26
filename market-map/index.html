@@ -598,6 +598,28 @@
   .d-spec .sp .v.na { color: var(--faint); font-weight: 600; font-size: 10px; }
   .d-spec .sp.wide { grid-column: 1 / -1; }
   .d-spec .sp.wide .v { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
+  /* 경쟁점 상세 — 리포트 스타일 (2칸 거리 카드 · 담배 배지 · key–value 표) */
+  .cpr { margin-top: 9px; }
+  .cpr.hidden { display: none !important; }
+  .cpr-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cpr-card { border: 1px solid #E2E8F0; border-radius: 12px; padding: 8px 10px 9px; background: #FFFFFF; min-width: 0; }
+  .cpr-k { font-size: 10px; font-weight: 700; color: #64748B; letter-spacing: -0.01em; }
+  .cpr-v { margin-top: 2px; font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .cpr-v span { font-size: 12px; font-weight: 700; color: #64748B; margin-left: 1px; }
+  .cpr-s { margin-top: 2px; font-size: 10px; font-weight: 600; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cpr-tob { margin-top: 6px; }
+  .cpr-badge { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: 10px; padding: 7px 10px; border: 1px solid transparent; }
+  .cpr-badge .bk { font-size: 10.5px; font-weight: 700; }
+  .cpr-badge b { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .cpr-badge.ok { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+  .cpr-badge.warn { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+  .cpr-table { margin-top: 10px; border-top: 1px solid #EEF1F5; }
+  .cpr-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 7px 1px; border-bottom: 1px solid #EEF1F5; }
+  .cpr-row .k { flex: none; font-size: 11px; font-weight: 600; color: #64748B; white-space: nowrap; }
+  .cpr-row .v { min-width: 0; text-align: right; font-size: 12px; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+  .cpr-row .v em { font-style: normal; font-weight: 700; font-size: 10.5px; color: #64748B; margin-left: 3px; }
+  .cpr-row .v.na { color: #94A3B8; font-weight: 600; }
+  .cpr-foot { margin-top: 8px; font-size: 9.5px; font-weight: 600; color: #94A3B8; line-height: 1.4; }
   .d-specnote { margin-top: 4px; font-size: 9.5px; font-weight: 600; color: var(--quiet); line-height: 1.35; padding: 0 2px; }
   .d-land { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
   .d-land-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
@@ -1043,6 +1065,7 @@
   <div class="d-num" id="dNum"><b id="dHh">0</b><span id="dHhUnit">세대</span><em id="dExtra"></em></div>
   <div class="d-poi hidden" id="dPoi"></div>
   <div class="d-meta" id="dMeta"></div>
+  <div id="cpReport" class="cpr hidden"></div>
   <div class="d-spec" id="dSpec"></div>
   <div class="d-specnote hidden" id="dSpecNote"></div>
   <div class="d-land" id="dLand">
@@ -2203,8 +2226,13 @@
     }
     return best;
   }
+  var cpDetailSeq = 0;
+  function cprRow(k, vHtml, na) {
+    return '<div class="cpr-row"><span class="k">' + esc(k) + '</span><span class="v' + (na ? ' na' : '') + '">' + vHtml + '</span></div>';
+  }
   function showCompetitorDetail(c) {
     if (!detailEl || !c) return;
+    var seq = ++cpDetailSeq;
     var bm = compBrand(c.brand);
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.remove('hidden');
@@ -2213,46 +2241,88 @@
     var dt = $('dType');
     dt.textContent = bm.code; dt.style.background = bm.color; dt.style.color = '#FFFFFF';
     $('dName').textContent = compTitle(c);
+    var kindKo = c.kind === 'cv' ? '편의점' : (c.brand === 'SSM' ? '기업형 슈퍼(SSM)' : '슈퍼·마트');
+    $('dMeta').textContent = [c.addr, kindKo].filter(Boolean).join(' · ');
     dNum.classList.add('hidden');
-    dPoi.classList.remove('hidden');
-    dPoi.textContent = '직선 ' + compDistTxt(dist) + ' · 도보 약 ' + compWalkMin(dist) + '분 (직선×1.25 · 분속 67m)';
-    $('dMeta').textContent = [c.addr, (c.kind === 'cv' ? '편의점' : ('슈퍼·마트' + (c.cat ? ' · ' + c.cat : ''))) + ' · 소상공인 상가(상권)정보'].filter(Boolean).join(' · ');
-    /* ---- 3차: 거리 관계 · 담배소매인 기준 · 건물 면적 · 배후세대 · 경합(중첩) ---- */
-    var spec = [];
-    var nearOther = null;
-    if (c.kind === 'cv') {
-      var pool = (cpListCache && cpListCache.length) ? cpListCache : storeCompetitors(layerState.data.stores, cp.lat, cp.lng);
-      var others = pool.filter(function (x) { return x.kind === 'cv' && !(Number(x.lat) === Number(c.lat) && Number(x.lng) === Number(c.lng)); });
-      if (others.length) nearOther = others[0];
+    dPoi.classList.add('hidden');
+    if (dSpec) dSpec.classList.add('hidden');
+    if (dSpecNote) dSpecNote.classList.add('hidden');
+    if (dLand) dLand.classList.add('hidden');
+    /* --- 3차 리포트 스타일 상세 --- */
+    var pool = (cpListCache && cpListCache.length) ? cpListCache : storeCompetitors(layerState.data.stores, cp.lat, cp.lng);
+    var nearCv = null, nd = Infinity;
+    for (var i = 0; i < pool.length; i++) {
+      var x = pool[i];
+      if (x.kind !== 'cv') continue;
+      if (Number(x.lat) === Number(c.lat) && Number(x.lng) === Number(c.lng)) continue;
+      var dd = haversine(Number(c.lat), Number(c.lng), Number(x.lat), Number(x.lng));
+      if (dd < nd) { nd = dd; nearCv = x; }
     }
-    if (nearOther) spec.push(['인접 다른 편의점', '<span class="v">' + esc(compTitle(nearOther)) + ' · 직선 ' + compDistTxt(nearOther.dist) + '</span>', 'wide']);
-    spec.push(['담배 50m 기준', '<span class="v">' + (dist > 50 ? '50m 초과 — 검토 가능' : '50m 이내 주의') + '</span>']);
-    spec.push(['담배 100m 기준', '<span class="v">' + (dist > 100 ? '100m 초과 — 검토 가능' : '100m 이내 주의') + '</span>']);
+    var nearTxt = nearCv ? (Math.round(nd) >= 1000 ? (nd / 1000).toFixed(1) + 'km' : Math.round(nd) + 'm') : null;
+    var nearSub = nearCv ? compTitle(nearCv) : '없음';
+    var nearVal = nearCv ? nearTxt.replace(/m$/, '<span>m</span>').replace(/km$/, '<span>km</span>') : '–';
+    var distVal = (dist >= 1000 ? (dist / 1000).toFixed(1) : dist) + '<span>' + (dist >= 1000 ? 'km' : 'm') + '</span>';
+    var tob50 = dist > 50, tob100 = dist > 100;
     var bld = nearestBuildingTo(c.lat, c.lng, 25);
+    var bldTxt = '건축물대장 미매칭', bldNa = true;
     if (bld) {
       var areaM2 = Number(bld.totArea) || 0;
-      var pyeong = areaM2 > 0 ? Math.round(areaM2 / 3.3058) : 0;
-      spec.push(['건물 면적', '<span class="v">' + (areaM2 > 0 ? fmt(Math.round(areaM2)) + '㎡ (약 ' + fmt(pyeong) + '평)' : '연면적 미수집') + (bld.use ? ' · ' + esc(bld.use) : '') + '</span>', 'wide']);
-    } else {
-      spec.push(['건물 면적', '<span class="v na">건축물대장 미매칭</span>', 'wide']);
+      if (areaM2 > 0) {
+        bldTxt = fmt(Math.round(areaM2)) + '㎡ (약 ' + fmt(Math.round(areaM2 / 3.3058)) + '평)' + (bld.use ? ' · ' + esc(bld.use) : '');
+        bldNa = false;
+      } else bldTxt = '연면적 미수집';
     }
     var bres = competitorBackdrop(c, 200);
-    spec.push(['배후 세대수 · 200m', '<span class="v">약 ' + fmt(bres.hh) + '세대 · 후보지 대비 ' + (bres.diff >= 0 ? '+' : '−') + fmt(Math.abs(bres.diff)) + '세대</span>', 'wide']);
-    spec.push(['경합(중첩)', '<span class="v">중첩 ' + fmt(bres.overlap) + '세대 (' + bres.overlapPct.toFixed(1) + '%) · 후보지 독점 ' + fmt(bres.only) + '세대</span>', 'wide']);
-    spec.push(['담배소매인 정보', '<span class="v na">연동 예정</span>', 'wide']);
-    if (dSpec) {
-      dSpec.innerHTML = spec.map(function (it) {
-        var wide = it[2] === 'wide';
-        return '<div class="sp' + (wide ? ' wide' : '') + '"><span class="k">' + esc(it[0]) + '</span>' + it[1] + '</div>';
-      }).join('');
-      dSpec.classList.remove('hidden');
+    var html = '<div class="cpr-grid2">' +
+      '<div class="cpr-card"><div class="cpr-k">후보지 거리</div><div class="cpr-v">' + distVal + '</div><div class="cpr-s">도보 약 ' + compWalkMin(dist) + '분</div></div>' +
+      '<div class="cpr-card"><div class="cpr-k">인접 편의점</div><div class="cpr-v">' + nearVal + '</div><div class="cpr-s">' + esc(nearSub) + '</div></div>' +
+      '</div>' +
+      '<div class="cpr-grid2 cpr-tob">' +
+      '<div class="cpr-badge ' + (tob50 ? 'ok' : 'warn') + '"><span class="bk">50m 기준</span><b>' + (tob50 ? '여유' : '주의') + '</b></div>' +
+      '<div class="cpr-badge ' + (tob100 ? 'ok' : 'warn') + '"><span class="bk">100m 기준</span><b>' + (tob100 ? '여유' : '주의') + '</b></div>' +
+      '</div>' +
+      '<div class="cpr-table">' +
+      cprRow('건물 전체 (연면적)', bldTxt, bldNa) +
+      cprRow('1층 면적', '<span id="cprFlr1">조회 중…</span>') +
+      cprRow('배후세대 (200m)', '약 ' + fmt(bres.hh) + '세대<em>후보지 ' + (resDiffSign(bres.diff)) + '</em>') +
+      cprRow('경합 중첩', fmt(bres.overlap) + '세대 (' + bres.overlapPct.toFixed(1) + '%)') +
+      cprRow('후보지 독점', fmt(bres.only) + '세대') +
+      cprRow('담배소매인 정보', '연동 예정', true) +
+      '</div>' +
+      '<div class="cpr-foot">※ 직선·도보(×1.25)·불러온 동 기준 참고용 · 구청 실측 필수</div>';
+    var cpr = $('cpReport');
+    if (cpr) { cpr.innerHTML = html; cpr.classList.remove('hidden'); }
+    /* 1층 면적 — /api/floors(층별개요) 클릭 시 1회 비동기 조회 */
+    function setFlr1(txt, na) {
+      if (seq !== cpDetailSeq) return;
+      var el = $('cprFlr1'); if (!el) return;
+      el.textContent = txt;
+      var host = el.parentNode;
+      if (host && host.className && host.className.indexOf('cpr-row') < 0) host.className = na ? 'v na' : 'v';
     }
-    if (dSpecNote) {
-      dSpecNote.textContent = '※ 출입문 간 보행 실측과 달라질 수 있어 사전 참고용 · 배후세대·경합은 현재 불러온 법정동 데이터 기준(외곽 인접 동 미포함 가능)';
-      dSpecNote.classList.remove('hidden');
-    }
-    if (dLand) dLand.classList.add('hidden');
+    if (bld && typeof fetchFloorsProxy === 'function' && bld.sd) {
+      fetchFloorsProxy(bld.sd, bld.gb, bld.bun, bld.ji).then(function (d) {
+        if (seq !== cpDetailSeq) return;
+        var items = (d && d.items) || [];
+        var areaSum = 0, purps = {}, any = false;
+        for (var j = 0; j < items.length; j++) {
+          var it = items[j];
+          if (String(it.flrNo) !== '1' && String(it.flrNoNm || '') !== '1층') continue;
+          any = true;
+          var a = Number(it.area);
+          if (isFinite(a) && a > 0) areaSum += a;
+          var p = String(it.mainPurpsCdNm || '').trim();
+          if (p) purps[p] = 1;
+        }
+        if (!any || !(areaSum > 0)) { setFlr1('미기재', true); return; }
+        var plist = Object.keys(purps).slice(0, 2).join('·');
+        var el2 = $('cprFlr1'); if (!el2) return;
+        el2.textContent = fmt(Math.round(areaSum)) + '㎡ (약 ' + fmt(Math.round(areaSum / 3.3058)) + '평)' + (plist ? ' · ' + plist : '');
+        if (el2.parentNode && el2.parentNode.className.indexOf('cpr-row') < 0) el2.parentNode.className = 'v';
+      }).catch(function () { setFlr1('미기재', true); });
+    } else setFlr1('미기재', true);
   }
+  function resDiffSign(v) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v)); }
   /* 경쟁점 목록/최인접 배너 탭 → 지도보기 탭 전환 · 해당 점포로 이동 · 상세 카드 */
   function focusCompetitor(c) {
     if (!c || !ENGINE) return;
@@ -2492,6 +2562,7 @@
   }
   function renderDetail(b) {
     var t = typeOf(b.type);
+    var _cpr = $('cpReport'); if (_cpr) _cpr.classList.add('hidden');
     detailEl.classList.remove('hidden');
     dNum.classList.remove('hidden');
     dPoi.classList.add('hidden');
@@ -5562,6 +5633,8 @@
   function openLayerDetail(o) {
     if (!detailEl) return;
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
+    var _cpr0 = $('cpReport'); if (_cpr0) _cpr0.classList.add('hidden');
+    cpDetailSeq += 1;
     detailEl.classList.remove('hidden');
     var dt = $('dType');
     dt.textContent = o.badge || ''; dt.style.background = o.color || '#334155'; dt.style.color = '#FFFFFF';
