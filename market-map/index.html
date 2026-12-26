@@ -794,9 +794,29 @@
   #sheet.reveal .sumval, #sheet.reveal .typerows { animation: mmReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
   #sheet.reveal .typerows { animation-delay: 0.04s; }
 
-  /* ---------- 지적도 버튼 ---------- */
+  /* ---------- 지적도 버튼 · v19.1 위성 버튼 ---------- */
   .cbtn.cad { font-size: 11px; font-weight: 800; letter-spacing: -0.05em; color: #1B1F24; }
   .cbtn.cad.on { background: var(--key2); color: #FFFFFF; }
+  .cbtn.cad.sat.on { background: #0E7490; color: #FFFFFF; }
+
+  /* ---------- v19.1 — [ 전체 | 세대 | 업소 ] 3단 세그먼트 · 햅틱 ---------- */
+  .viewseg { position: fixed; z-index: 610; left: 10px; bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 10px); display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 12px; background: rgba(118, 118, 128, 0.16); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16); transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s; }
+  .viewseg button { min-width: 50px; height: 34px; padding: 0 11px; border: 0; border-radius: 10px; background: transparent; color: #4B5563; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background 0.16s, color 0.16s, box-shadow 0.16s, transform 0.12s; }
+  .viewseg button[aria-pressed="true"] { background: #FFFFFF; color: var(--key); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2), 0 0 0 0.5px rgba(15, 23, 42, 0.05); }
+  .viewseg button:active { transform: scale(0.93); }
+  .viewseg button.bump { animation: mmSegBump 0.2s ease-out; }
+  @keyframes mmSegBump { 0% { transform: scale(1); } 40% { transform: scale(0.92); } 100% { transform: scale(1); } }
+  body.mm-idle .viewseg, body.sheet-open .viewseg, body.poly-drawing .viewseg { display: none !important; }
+  body.heat-on .viewseg { bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 54px); }
+  @media (min-width: 900px) { .viewseg { left: 436px; bottom: calc(16px + var(--tab-h, 0px)); } body.heat-on .viewseg { bottom: calc(16px + var(--tab-h, 0px)); } }
+  .hapticring { position: fixed; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid rgba(100, 116, 139, 0.55); pointer-events: none; z-index: 655; opacity: 0; transform: scale(0.4); }
+  .hapticring.go { animation: mmHapticRing 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes mmHapticRing { 0% { opacity: 0.75; transform: scale(0.45); } 100% { opacity: 0; transform: scale(1.7); } }
+  @media (prefers-reduced-motion: reduce) { .viewseg button.bump, .hapticring.go { animation: none; } }
+  /* v19.1 — 기업 핀 충돌 회피 리더 라인 */
+  .lyco-wrap { overflow: visible; }
+  .colead { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; background: linear-gradient(90deg, rgba(30, 58, 138, 0.2), #1E3A8A); transform-origin: 0 50%; pointer-events: none; opacity: 0; z-index: 3; }
+  .lyco-wrap.moved .lymk.lyco { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.34); }
 
   /* ---------- 하단 3탭 바 (프로스티드 글라스) ---------- */
   .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 720; padding-bottom: env(safe-area-inset-bottom);
@@ -1413,6 +1433,7 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 5.8-3 9.8H7l-3-9.8z"/><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="17" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.7" fill="currentColor" stroke="none"/></svg>
     </button>
     <button type="button" id="btnCadastral" class="cbtn glass cad" aria-pressed="false" aria-label="지적편집도 표시" title="지적편집도 ON/OFF">지적도</button>
+    <button type="button" id="btnSatellite" class="cbtn glass cad sat" aria-pressed="false" aria-label="위성사진 표시" title="위성사진 ON/OFF">위성</button>
   </div>
   <div class="rbtnwrap" id="legendWrap">
       <button type="button" id="btnMapLegend" class="minilegend glass" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="범례 · 지도 레이어" title="눌러서 범례 · 레이어 펼치기">
@@ -1715,6 +1736,13 @@
 
 <div id="zoneBadge" class="zonebadge glass hidden" role="status" aria-live="polite"></div>
 <button type="button" id="pcBackPill" class="pcback" aria-label="모바일 화면으로 돌아가기">📱 모바일로 돌아가기</button>
+<!-- ===== v19.1 — 메인 보기 3단 세그먼트 (전체 · 세대 · 업소) ===== -->
+<div id="viewSeg" class="viewseg" role="group" aria-label="지도 보기 모드: 전체 · 세대 · 업소">
+  <button type="button" class="vsegbtn" data-vs="all" aria-pressed="true">전체</button>
+  <button type="button" class="vsegbtn" data-vs="hh" aria-pressed="false">세대</button>
+  <button type="button" class="vsegbtn" data-vs="shop" aria-pressed="false">업소</button>
+</div>
+<div id="hapticRing" class="hapticring" aria-hidden="true"></div>
 <div id="heatLegend" class="heatlegend" role="status"><span class="hl-bar"></span><span class="hl-txt"><b><span class="hl-title-full">유동 수요 추정치 (자체 모델)</span><span class="hl-title-short">유동 추정치</span></b><small class="hl-note">※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다</small><small id="heatLegendSub" class="hl-note">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 직선</small></span><button type="button" id="heatLegendInfo" class="hl-info" aria-label="유동 수요 추정치 안내" aria-expanded="false">i</button><div id="heatLegendPop" class="hl-pop hidden"><b>유동 수요 추정치 (자체 모델)</b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.<br><span id="heatLegendPopSub">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준</span></div></div>
 <div id="toast" class="toast hidden" role="status"></div>
 
@@ -1759,6 +1787,64 @@
   function timeStamp() {
     var d = new Date();
     return d.getMonth() + 1 + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  /* =========================================================
+     v19.1 — 햅틱 피드백 (지도 드래그 종료 · 재분석 시작 · 반경 변경 · 세그먼트 전환)
+     · Android: navigator.vibrate(ms)
+     · iOS 18+ Safari: <input type="checkbox" switch> 를 같은 제스처 안에서 토글하면 시스템 햅틱이 울리는 폴백
+       (애플 정책상 웹 진동은 OS·기기 버전에 따라 미동작 가능 — 지원 범위 내 최선)
+     · 시각 탄성: 중심점(또는 화면 중앙)에 짧은 링 펄스
+     ========================================================= */
+  var hapticState = { last: 0, sw: null, ring: null, ringT: null };
+  function hapticEnsureSwitch() {
+    if (hapticState.sw) return hapticState.sw;
+    try {
+      var lab = document.createElement('label');
+      lab.setAttribute('aria-hidden', 'true');
+      lab.style.cssText = 'position:fixed;left:2px;bottom:2px;width:2px;height:2px;opacity:0.02;overflow:hidden;pointer-events:none;z-index:0;';
+      var inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.tabIndex = -1;
+      try { inp.setAttribute('switch', ''); } catch (e) {}
+      inp.style.cssText = 'width:2px;height:2px;margin:0;';
+      lab.appendChild(inp);
+      document.body.appendChild(lab);
+      hapticState.sw = { lab: lab, inp: inp };
+    } catch (e) { hapticState.sw = null; }
+    return hapticState.sw;
+  }
+  function hapticVisual(anchorEl) {
+    try {
+      var ring = hapticState.ring || $('hapticRing');
+      if (!ring) return;
+      hapticState.ring = ring;
+      var x = window.innerWidth / 2, y = window.innerHeight / 2;
+      var cm = anchorEl || document.querySelector('.cmark');
+      if (cm && cm.getBoundingClientRect) {
+        var r = cm.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) { x = r.left + r.width / 2; y = r.top + r.height / 2; }
+      }
+      ring.style.left = x.toFixed(0) + 'px';
+      ring.style.top = y.toFixed(0) + 'px';
+      ring.classList.remove('go');
+      void ring.offsetWidth;
+      ring.classList.add('go');
+      clearTimeout(hapticState.ringT);
+      hapticState.ringT = setTimeout(function () { ring.classList.remove('go'); }, 460);
+    } catch (e) {}
+  }
+  function haptic(kind, anchorEl) {
+    var now = Date.now();
+    if (now - hapticState.last < 45) return;
+    hapticState.last = now;
+    var ms = kind === 'refresh' ? 15 : (kind === 'drag' ? 10 : 8);
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    try {
+      var sw = hapticEnsureSwitch();
+      if (sw && sw.inp) { if (sw.lab) sw.lab.click(); else sw.inp.click(); }
+    } catch (e) {}
+    hapticVisual(anchorEl);
   }
 
   /* =========================================================
@@ -1884,6 +1970,7 @@
     markersOn: true,         // 지도 위 건물 마커(이름표+점) ON/OFF
     gps: null,               // 마지막으로 확인한 현재 위치(GPS 빨간 점)
     cadastralOn: false,      // 지적편집도 ON/OFF (네이버 CadastralLayer)
+    satelliteOn: false,      // v19.1 — 위성사진 ON/OFF (네이버 HYBRID · Leaflet Esri 폴백)
     tab: 'map',              // 하단 탭: 'map' | 'ai' | 'cfg'
     lastTextHint: '',        // 마지막 주소검색 텍스트(법정동 판별 힌트)
     areaDongs: [],           // 현재 병합 조회된 법정동 목록 [{code,name,label,...}]
@@ -1949,6 +2036,8 @@
   var guidePill = $('guidePill'), btnLocGuide = $('btnLocGuide'), btnAddrGuide = $('btnAddrGuide'), gcLoc = $('gcLoc'), gcStartLabel = $('gcStartLabel');
   var livePill = $('livePill'), livePillText = $('livePillText');
   var btnCadastral = $('btnCadastral');
+  var btnSatellite = $('btnSatellite');
+  var viewSegEl = $('viewSeg');
   var tabPanel = $('tabPanel'), tpTitle = $('tpTitle'), tpBody = $('tpBody'), tpClose = $('tpClose');
   var btnMarkerToggle = $('btnMarkerToggle'), btnReset = $('btnReset');
   var dSpec = $('dSpec'), dSpecNote = $('dSpecNote'), dLand = $('dLand'), dLandNote = $('dLandNote'), lnkEum = $('lnkEum'), btnIros = $('btnIros');
@@ -2007,6 +2096,11 @@
     naver.maps.Event.addListener(map, 'idle', function () {
       for (var i = 0; i < idleCbs.length; i++) idleCbs[i]();
     });
+    /* v19.1 — 지도 드래그(패닝) 종료 순간 = 햅틱 피드백 시점 */
+    var dragCbs = [];
+    naver.maps.Event.addListener(map, 'dragend', function () {
+      for (var di = 0; di < dragCbs.length; di++) dragCbs[di]();
+    });
     naver.maps.Event.addListener(map, 'click', function (e) {
       var c = e.coord;
       var p = { lat: c.lat(), lng: c.lng() };
@@ -2056,6 +2150,7 @@
       setDoubleClickZoom: function (on) { map.setOptions('disableDoubleClickZoom', !on); },
       onIdle: function (cb) { idleCbs.push(cb); },
       onClick: function (cb) { clickCbs.push(cb); },
+      onDragEnd: function (cb) { dragCbs.push(cb); },
       invalidateSize: function () { try { map.autoResize(); } catch (e) {} },
 
       setCircle: function (lat, lng, r) {
@@ -2082,6 +2177,14 @@
         try {
           if (!cadastralLayer) cadastralLayer = new naver.maps.CadastralLayer();
           cadastralLayer.setMap(on ? map : null);
+          return true;
+        } catch (e) { return false; }
+      },
+      /* v19.1 — 위성사진 (HYBRID = 위성 영상 + 도로·장소명 라벨) */
+      setSatellite: function (on) {
+        try {
+          if (!naver.maps.MapTypeId || !naver.maps.MapTypeId.HYBRID) return false;
+          map.setMapTypeId(on ? naver.maps.MapTypeId.HYBRID : naver.maps.MapTypeId.NORMAL);
           return true;
         } catch (e) { return false; }
       },
@@ -2213,6 +2316,10 @@
 
     var idleCbs = [], clickCbs = [];
     map.on('moveend zoomend', function () { for (var i = 0; i < idleCbs.length; i++) idleCbs[i](); });
+    /* v19.1 — Leaflet 폴백에서도 드래그 종료 햅틱 */
+    var dragCbs = [];
+    map.on('dragend', function () { for (var di = 0; di < dragCbs.length; di++) dragCbs[di](); });
+    var satLayers = [];   // v19.1 — Esri World Imagery(무료) + 경계·장소명 라벨
     map.on('click', function (e) {
       var p = { lat: e.latlng.lat, lng: e.latlng.lng };
       for (var i = 0; i < clickCbs.length; i++) clickCbs[i](p);
@@ -2240,6 +2347,7 @@
       setDoubleClickZoom: function (on) { if (on) map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); },
       onIdle: function (cb) { idleCbs.push(cb); },
       onClick: function (cb) { clickCbs.push(cb); },
+      onDragEnd: function (cb) { dragCbs.push(cb); },
       invalidateSize: function () { map.invalidateSize(); },
 
       setCircle: function (lat, lng, r) { circle.setLatLng([lat, lng]); if (r != null) circle.setRadius(r); },
@@ -2257,6 +2365,23 @@
         if (cel) cel.classList.toggle('loading', !!on);
       },
       setCadastral: function () { return false; },
+      /* v19.1 — Leaflet 폴백 위성사진: Esri World Imagery + 라벨 레이어 (무료 타일) */
+      setSatellite: function (on) {
+        try {
+          if (!satLayers.length) {
+            satLayers.push(L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+              maxZoom: 19, attribution: 'Imagery &copy; Esri'
+            }));
+            satLayers.push(L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+              maxZoom: 19
+            }));
+          }
+          for (var si = 0; si < satLayers.length; si++) {
+            if (on) satLayers[si].addTo(map); else map.removeLayer(satLayers[si]);
+          }
+          return true;
+        } catch (e) { return false; }
+      },
 
       addMarker: function (opts) {
         var icon = L.divIcon({ className: opts.wrapClass || 'bm-wrap', html: opts.html, iconSize: null });
@@ -2556,6 +2681,7 @@
       btnMarkerToggle.innerHTML = '<i></i>마커 ' + (state.markersOn ? 'ON' : 'OFF');
     }
     if (typeof mapLegendBtnSync === 'function') mapLegendBtnSync();
+    if (typeof syncViewSeg === 'function') syncViewSeg();
   }
   if (btnMarkerToggle) btnMarkerToggle.addEventListener('click', function () {
     setMarkersOn(!state.markersOn);
@@ -2606,8 +2732,9 @@
       return (w > 0 && h > 0) ? w * h : 0;
     }
     var placed = [];
-    /* 1) 고정 — 경쟁점 배지 · 숙박/지하철/학교뱃지/기업 · 아파트 이름표 · 세대 점 */
-    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .cmark, .aname, .bdot';
+    /* 1) 고정 — 경쟁점 배지 · 숙박/지하철/학교뱃지/기업 · 아파트 이름표 · 세대 점
+       v19.1 — 기업 핀(.lymk.lyco)은 고정 목록에서 빼고 5)단계에서 기존 배지를 피해 이동 배치 */
+    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark, .aname, .bdot';
     var solidBoxes = [];
     var bdotMap = {};   // v18 — data-bid → 세대수 원(.bdot) DOM (같은 건물 2곳+ 알약 설명선 출발점·중복 도트 제거)
     Array.prototype.forEach.call(document.querySelectorAll(fixedSel), function (el) {
@@ -2777,6 +2904,46 @@
     /* v19 — 세대 없는 순수 상가 건물: 제자리(중심 0px) 우선, 겹치면 가까운 빈 자리로 */
     inplaceItems.sort(function (a, b) { return b.count - a.count || a.idx - b.idx; }).forEach(placeFreePill);
     busItems.sort(function (a, b) { return b.count - a.count || a.idx - b.idx; }).forEach(placeFreePill);
+    /* 5) v19.1 — 기업 핀 (.lyco): 경쟁점·아파트 이름표·동별 칩·학교·「N 업소」 알약을 모두 피해
+          가까운 빈 자리로 비켜 배치하고, 원래 건물 좌표(점)까지 얇은 리더 라인을 긋는다 */
+    var coDirs = [0, 180, 90, 270, 45, 135, 225, 315];
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lyco'), function (pin) {
+      var wrap = pin.parentNode;
+      var lead = wrap ? wrap.querySelector('.colead') : null;
+      pin.style.left = ''; pin.style.top = '';
+      if (wrap) wrap.classList.remove('moved');
+      if (lead) { lead.style.opacity = '0'; lead.style.width = '0px'; }
+      var wr = wrap ? wrap.getBoundingClientRect() : pin.getBoundingClientRect();
+      var ax = wr.left, ay = wr.top;
+      if (ax < vp.x0 - 80 || ax > vp.x1 + 80 || ay < vp.y0 - 80 || ay > vp.y1 + 80) return;
+      var w = pin.offsetWidth || 80, h = pin.offsetHeight || 32;
+      /* 기본(이동 0) 박스: transform translate(-50%, calc(-100% - 8px)) 기준 */
+      var nat = { x1: ax - w / 2, y1: ay - h - 8, x2: ax + w / 2, y2: ay - 8 };
+      var bestCo = null;
+      for (var cdi = 0; cdi < coDirs.length; cdi++) {
+        var cdeg = coDirs[cdi], crad = cdeg * Math.PI / 180, cc = Math.cos(crad), cs = Math.sin(crad);
+        for (var ck = 0; ck <= 8; ck++) {
+          var cd = ck * 9, ox = cc * cd, oy = cs * cd;
+          var cbox = { x1: nat.x1 + ox - 2, y1: nat.y1 + oy - 2, x2: nat.x2 + ox + 2, y2: nat.y2 + oy + 2 };
+          var cscore = ck * 55 + cdi * 2 + (ck ? 24 : 0);
+          if (cbox.x1 < vp.x0 || cbox.x2 > vp.x1 || cbox.y1 < vp.y0 || cbox.y2 > vp.y1) cscore += 3000;
+          for (var coi2 = 0; coi2 < placed.length; coi2++) cscore += ovl(cbox, placed[coi2]);
+          if (!bestCo || cscore < bestCo.score) bestCo = { score: cscore, ox: ox, oy: oy, box: cbox, d: cd };
+        }
+      }
+      if (!bestCo) return;
+      if (bestCo.d > 0.5) {
+        pin.style.left = bestCo.ox.toFixed(1) + 'px';
+        pin.style.top = bestCo.oy.toFixed(1) + 'px';
+        if (wrap) wrap.classList.add('moved');
+        if (lead) {
+          lead.style.width = Math.max(3, bestCo.d - 4).toFixed(1) + 'px';
+          lead.style.transform = 'rotate(' + (Math.atan2(bestCo.oy, bestCo.ox) * 180 / Math.PI).toFixed(1) + 'deg)';
+          lead.style.opacity = '1';
+        }
+      }
+      placed.push(bestCo.box);
+    });
     applyStorePillFocus();
   }
   /* v17.5 — 「N 업소」 알약 반경 원 바깥 좌·우 열 정렬:
@@ -5821,12 +5988,14 @@
   function syncZoneRadius(opts) {
     opts = opts || {};
     var m = zoneMeters();
+    var _prevZM = state.radius;
     state.radius = m;
     if (state.zoneMode === 'radius') state.baseRadius = m;
     if (state.zoneMode !== 'walk') { state.zonePoly = null; state.zonePolyKey = ''; state.zonePolySource = ''; }
     if (ENGINE) ENGINE.setCircleRadius(m);
     if (compCircle) { try { compCircle.setRadius(m); } catch (e) {} }
     var _cr = $('cprCircleRad'); if (_cr) _cr.textContent = m + 'm';
+    if (m !== _prevZM) haptic('tap');
     applyRadiusUI(m);
     renderZoneOverlay();
     updateZoneUI();
@@ -5866,6 +6035,7 @@
   }
   function setRadius(r, fit) {
     r = clampRadius(r);
+    var _prevR = state.radius;
     if (state.zoneMode !== 'radius') {
       state.zoneMode = 'radius';
       state.zonePoly = null; state.zonePolyKey = ''; state.zonePolySource = '';
@@ -5881,6 +6051,7 @@
     updateRadiusGuide();
     if (fit) fitToArea(true);
     refreshAll();
+    if (r !== _prevR) haptic('tap');
     if (state.active) onAreaChanged();
   }
   /* 드래그 슬라이더 제거 → 숫자 직접 입력(적용 버튼 · Enter · 입력칸 밖 클릭 시 반영) */
@@ -8627,6 +8798,7 @@
     setCenterLoading(true);
     setSummaryLoading(true);
     lpBegin();
+    haptic('refresh');
     var textHint = (opts.text != null) ? opts.text : (state.lastTextHint || '');
     return resolveSampleDongs(textHint).then(function (dongs) {
       if (seq !== areaSeq) return null;
@@ -8938,6 +9110,8 @@
     } else if (name === 'edu') {
       /* v12 — 학교·대학 2단 이름표 (아파트 이름표와 동일한 완전 불투명 2단): 학교명 / 학생 N명 · 대학 입학정원 N명 */
       var sch = (d.schools && d.schools.ok && d.schools.items) || [];
+      /* v19.1 — 초·중·고 학교 좌표를 네이버 지역 검색 실제 캠퍼스 정중앙으로 보정 */
+      correctSchoolCoords(sch);
       for (var si = 0; si < sch.length; si++) {
         (function (sc) {
           if (!sc.lat || !sc.lng) return;
@@ -9035,13 +9209,14 @@
     }
     if (sc.cddcNm) spec.push(['관할교육청', '<span class="v">' + esc(sc.cddcNm) + '</span>']);
     if (sc.referenceDate) spec.push(['기준일', '<span class="v">' + esc(sc.referenceDate) + '</span>']);
+    if (sc._nl) spec.push(['좌표 보정', '<span class="v">네이버 지역 검색 실제 캠퍼스 위치 · 표준데이터에서 ' + fmt(Math.round(sc._nl.shift || 0)) + 'm 이동</span>', 'wide']);
     if (sc.addr) spec.push(['주소', '<span class="v">' + esc(sc.addr) + '</span>', 'wide']);
     openLayerDetail({
       badge: sc.schoolSe || '학교', color: SCHOOL_TAG_COLOR, name: sc.schoolNm,
       line: [sc.schoolSe, sc.fondType, sc.bnhhSe, (sc.dist != null ? '직선 ' + fmt(sc.dist) + 'm' : '')].filter(Boolean).join(' · '),
       meta: [sc.addr, '교육부 전국초중등학교위치표준데이터' + (sc.referenceDate ? ' · 기준 ' + sc.referenceDate : '') + (stu ? ' · 학교알리미 공시 ' + stu.pbanYr : '')].filter(Boolean).join(' · '),
       spec: spec,
-      note: stu ? ('학생수·학급수·교원수는 학교알리미 공시(apiType=09, ' + stu.pbanYr + '년) 기준입니다. 교실수는 해당 공시에 없어 표시하지 않습니다.') : '학교알리미 공시 매칭이 없어 학생수는 표시하지 않습니다(가짜 수치 없음).'
+      note: (sc._nl ? '좌표는 네이버 지역 검색의 실제 학교 캠퍼스 위치로 보정했습니다. ' : '') + (stu ? ('학생수·학급수·교원수는 학교알리미 공시(apiType=09, ' + stu.pbanYr + '년) 기준입니다. 교실수는 해당 공시에 없어 표시하지 않습니다.') : '학교알리미 공시 매칭이 없어 학생수는 표시하지 않습니다(가짜 수치 없음).')
     });
   }
   function showUnivDetail(u) {
@@ -9159,7 +9334,7 @@
   /* ---------- 기업·직원수 마커 (v18 — 국민연금 가입 사업장 정적 스냅샷 ./data/companies-sample.json) ---------- */
   var COMPANY_STATIC_URL = './data/companies-sample.json';
   var COMPANY_ROAD_MARGIN = 180;   // 도로명주소 기준 근사 좌표 오차 허용(m)
-  var COMPANY_PIN_MAX = 24;
+  var COMPANY_PIN_MAX = 30;   // v19.1 — 클러스터 해제로 건물별로 갈리면 더 많은 기업이 보이게 24→30
   var companyStatic = { promise: null, data: null, at: 0, err: '' };
   function loadCompanyStatic() {
     if (companyStatic.data && (Date.now() - companyStatic.at) < 30 * 60 * 1000) return Promise.resolve(companyStatic.data);
@@ -9189,6 +9364,207 @@
     if (/제조|컴퓨터|소프트웨어|정보|통신|전자|반도체|연구|개발|엔지니어링|기계|장비|데이터|자문|구축/.test(ind)) return { text: '참고: 주간 위주', kind: 'day' };
     return null;
   }
+  /* =========================================================
+     v19.1 — 네이버 지역 검색(/api/naver-local)으로 기업·초중고 학교 좌표를 실제 건물·캠퍼스 정중앙으로 보정
+     · 국민연금 원본은 건물번호가 없어 도로명 중심 → 진입로·교차로에 몰려 찍힘
+     · 초·중·고 원본(교육부 위치표준데이터)도 실제 캠퍼스와 오차 → 네이버 지역 검색 좌표로 보정
+     · localStorage 장기 캐시(성공 30일 · 실패 3일) · 동시 3건 + 90ms 간격 버스트 제한
+     ========================================================= */
+  var PLACE_GEO_LS = 'spoton_place_geo_v1';
+  var PLACE_GEO_TTL = 30 * 24 * 3600 * 1000;
+  var PLACE_GEO_MISS_TTL = 3 * 24 * 3600 * 1000;
+  var PLACE_GEO_MAX_CONC = 3;
+  var PLACE_GEO_MIN_GAP = 90;
+  var PLACE_GEO_MAX_COMPANY = 60;   // 반경 내 직원수 상위 60곳까지만 보정
+  var PLACE_GEO_QUEUE_PER_CYCLE = 24;
+  var placeGeoMem = null, placeGeoQueue = [], placeGeoActive = 0, placeGeoLastAt = 0, placeGeoQueued = {};
+  var placeGeoRerender = { comp: null, edu: null };
+  function placeGeoLoad() {
+    if (placeGeoMem) return placeGeoMem;
+    placeGeoMem = {};
+    try { var o = JSON.parse(localStorage.getItem(PLACE_GEO_LS) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) placeGeoMem = o; } catch (e) { placeGeoMem = {}; }
+    return placeGeoMem;
+  }
+  function placeGeoSave() {
+    var m = placeGeoLoad(), keys = Object.keys(m);
+    if (keys.length > 900) {
+      keys.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); });
+      for (var i = 0; i < keys.length - 800; i++) delete m[keys[i]];
+    }
+    try { localStorage.setItem(PLACE_GEO_LS, JSON.stringify(m)); } catch (e) { /* 저장공간 부족 무시 */ }
+  }
+  function placeGeoNorm(name) {
+    return String(name || '').replace(/<[^>]*>/g, '')
+      .replace(/\(주\)|㈜|\(유\)|주식회사|유한회사|합자회사|재단법인|사단법인|\(재\)|\(사\)|\(학\)/g, '')
+      .replace(/\s+/g, '').toLowerCase();
+  }
+  function placeGeoKey(kind, name, dong) { return kind + '|' + placeGeoNorm(name) + '|' + String(dong || '').replace(/\s+/g, ''); }
+  function placeGeoCacheGet(key) {
+    var m = placeGeoLoad(), it = m[key];
+    if (!it) return null;
+    var ttl = it.miss ? PLACE_GEO_MISS_TTL : PLACE_GEO_TTL;
+    if (Date.now() - (it.at || 0) > ttl) return null;
+    return it;
+  }
+  function placeGeoCachePut(key, rec) { var m = placeGeoLoad(); m[key] = rec; placeGeoSave(); return rec; }
+  /* 네이버 지역 검색 후보 중 실제 장소 1곳 선택 — 이름 정규화 일치 + 동 이름/거리 제한 */
+  function pickNaverPlace(items, kind, name, dong, oLat, oLng) {
+    if (!items || !items.length) return null;
+    var isSchool = kind === 'school';
+    var schoolKind = '';
+    if (isSchool) {
+      if (/초등학교/.test(name)) schoolKind = '초등학교';
+      else if (/중학교/.test(name)) schoolKind = '중학교';
+      else if (/고등학교/.test(name)) schoolKind = '고등학교';
+    }
+    var nm = placeGeoNorm(name);
+    var nmShort = isSchool ? placeGeoNorm(stripSchoolRegion(name)) : nm;
+    if (!nm) return null;
+    var best = null, bestScore = 0;
+    var maxShift = isSchool ? 600 : 800;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it) continue;
+      var lat = Number(it.lat), lng = Number(it.lng);
+      if (!isFinite(lat) || !isFinite(lng) || (!lat && !lng)) continue;
+      var title = String(it.title || '').replace(/<[^>]*>/g, '').trim();
+      var tn = placeGeoNorm(title);
+      if (!tn) continue;
+      var cat = String(it.category || '');
+      var addr = String(it.roadAddress || '') + ' ' + String(it.address || '');
+      var dist = (isFinite(oLat) && isFinite(oLng)) ? haversine(oLat, oLng, lat, lng) : 0;
+      if (dist > maxShift) continue;
+      var score = 0;
+      if (isSchool) {
+        if (!/(초등학교|중학교|고등학교)/.test(cat)) continue;   // 학교 본체(또는 부속건물)만
+        if (schoolKind && cat.indexOf(schoolKind) < 0) continue;
+        var tShort = placeGeoNorm(stripSchoolRegion(title));
+        if (tn === nm || (tShort && tShort === nmShort)) score = 100;
+        else if (tn.indexOf(nmShort) >= 0 || (tShort && tShort.indexOf(nmShort) >= 0)) score = 55;
+        else continue;
+        if (/부속건물|정문|후문|교장실|급식실|체육관|운동장|대피|주차|충전|병설유치원/.test(title) || /부속건물|유치원|대피/.test(cat)) score -= 30;
+      } else {
+        if (tn === nm) score = 100;
+        else if (tn.indexOf(nm) >= 0 || nm.indexOf(tn) >= 0) score = 45;   // 상호 일부만 일치(지점명·건물명 동반)
+        else continue;
+        if (/atm|현금인출기|충전소|정류장|방면|대피|주차|어린이집|유치원|기숙사|매점|식당|카페|편의점/.test(title + ' ' + cat)) score -= 45;
+        if (dong && addr && addr.indexOf(dong) < 0 && dist > 120) continue;   // 다른 동의 동명이인 방지
+        if (dong && addr && addr.indexOf(dong) >= 0) score += 8;
+      }
+      score -= Math.min(30, dist / 25);
+      if (score > bestScore) { bestScore = score; best = it; }
+    }
+    return bestScore >= 40 ? best : null;
+  }
+  function placeGeoFetch(job) {
+    var q = job.name + (job.dong ? ' ' + job.dong : '');
+    return fetch(WORKER_BASE + '/api/naver-local?q=' + encodeURIComponent(q) + '&display=5', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.items)) return null;   // 실패(네트워크·쿼터)는 캐시하지 않음
+        var pick = pickNaverPlace(d.items, job.kind, job.name, job.dong, job.lat, job.lng);
+        if (!pick) return placeGeoCachePut(job.key, { miss: 1, at: Date.now() });
+        return placeGeoCachePut(job.key, {
+          lat: Number(pick.lat), lng: Number(pick.lng), title: String(pick.title || '').replace(/<[^>]*>/g, ''),
+          addr: pick.roadAddress || pick.address || '', at: Date.now()
+        });
+      }).catch(function () { return null; });
+  }
+  function placeGeoPump() {
+    if (!placeGeoQueue.length) return;
+    if (placeGeoActive >= PLACE_GEO_MAX_CONC) return;
+    var wait = Math.max(0, PLACE_GEO_MIN_GAP - (Date.now() - placeGeoLastAt));
+    if (wait > 0) { setTimeout(placeGeoPump, wait); return; }
+    var job = placeGeoQueue.shift();
+    placeGeoActive++; placeGeoLastAt = Date.now();
+    placeGeoFetch(job).then(function (rec) {
+      placeGeoActive--;
+      delete placeGeoQueued[job.key];
+      try { job.done(rec); } catch (e) {}
+      placeGeoPump();
+    });
+  }
+  function placeGeoRequest(kind, name, dong, oLat, oLng, done) {
+    var key = placeGeoKey(kind, name, dong);
+    if (placeGeoQueued[key]) return false;
+    placeGeoQueued[key] = 1;
+    placeGeoQueue.push({ kind: kind, key: key, name: name, dong: dong || '', lat: oLat, lng: oLng, done: done });
+    placeGeoPump();
+    return true;
+  }
+  function placeGeoScheduleRerender(kind) {
+    clearTimeout(placeGeoRerender[kind]);
+    placeGeoRerender[kind] = setTimeout(function () {
+      placeGeoRerender[kind] = null;
+      if (kind === 'comp') {
+        if (layerState.data.companies && layerState.data.companies.ok) renderCompanyMarkers();
+        if (typeof updateInfra === 'function') updateInfra();
+      } else if (kind === 'edu') {
+        if (layerState.data.edu && layerState.data.edu.ok) renderLayerMarkers('edu');
+      }
+    }, 160);
+  }
+  /* 기업(직원수 상위) 좌표 보정 — 캐시된 결과는 즉시 적용, 없는 곳만 요청 큐에 */
+  function correctCompanyCoords(items) {
+    if (!items || !items.length) return;
+    var dongFallback = (typeof guideDongName === 'function') ? guideDongName() : (state.centerDong || '');
+    var queued = 0;
+    for (var i = 0; i < items.length && i < PLACE_GEO_MAX_COMPANY; i++) {
+      var it = items[i];
+      if (!it || !it.name || it._ncoTried) continue;
+      var dong = it.dongName || dongFallback;
+      var hit = placeGeoCacheGet(placeGeoKey('biz', it.name, dong));
+      if (hit) {
+        it._ncoTried = 1;
+        if (!hit.miss && isFinite(hit.lat) && isFinite(hit.lng)) applyCompanyNaver(it, hit);
+        continue;
+      }
+      if (queued >= PLACE_GEO_QUEUE_PER_CYCLE) break;   // 이번 사이클은 여기까지 — 다음 렌더에서 이어서
+      queued++;
+      it._ncoTried = 1;
+      (function (item, dg) {
+        placeGeoRequest('biz', item.name, dg, item._olat || item.lat, item._olng || item.lng, function (rec) {
+          if (rec && !rec.miss && isFinite(rec.lat) && isFinite(rec.lng)) applyCompanyNaver(item, rec);
+          placeGeoScheduleRerender('comp');
+        });
+      })(it, dong);
+    }
+  }
+  function applyCompanyNaver(item, rec) {
+    item._olat = item._olat || item.lat; item._olng = item._olng || item.lng;
+    item._nl = { lat: rec.lat, lng: rec.lng, title: rec.title || '', addr: rec.addr || '', shift: haversine(item._olat, item._olng, rec.lat, rec.lng) };
+  }
+  /* 초·중·고 학교 좌표 보정 — 학교 본체(초·중·고)만, 대학은 기존 좌표 유지 */
+  function applySchoolNaver(sc, rec) {
+    sc._olat = sc._olat || sc.lat; sc._olng = sc._olng || sc.lng;
+    sc.lat = rec.lat; sc.lng = rec.lng;
+    sc._nl = { lat: rec.lat, lng: rec.lng, title: rec.title || '', addr: rec.addr || '', shift: haversine(sc._olat, sc._olng, rec.lat, rec.lng) };
+  }
+  function correctSchoolCoords(schools) {
+    if (!schools || !schools.length) return;
+    var dong = (typeof guideDongName === 'function') ? guideDongName() : (state.centerDong || '');
+    for (var i = 0; i < schools.length && i < 24; i++) {
+      var sc = schools[i];
+      if (!sc || !sc.schoolNm || sc._ncoTried) continue;
+      if (sc.schoolSe !== '초등학교' && sc.schoolSe !== '중학교' && sc.schoolSe !== '고등학교') { sc._ncoTried = 1; continue; }
+      /* 시도명을 뗀 학교명(예: 「대전배울초등학교」→「배울초등학교」)으로 검색하면 네이버가 학교 본체를 먼저 돌려준다 */
+      var qn = stripSchoolRegion(sc.schoolNm) || sc.schoolNm;
+      var key = placeGeoKey('school', qn, dong);
+      var hit = placeGeoCacheGet(key);
+      if (hit) {
+        sc._ncoTried = 1;
+        if (!hit.miss && isFinite(hit.lat) && isFinite(hit.lng)) applySchoolNaver(sc, hit);
+        continue;
+      }
+      sc._ncoTried = 1;
+      (function (s, dg, nameQ) {
+        placeGeoRequest('school', nameQ, dg, s._olat || s.lat, s._olng || s.lng, function (rec) {
+          if (rec && !rec.miss && isFinite(rec.lat) && isFinite(rec.lng)) applySchoolNaver(s, rec);
+          placeGeoScheduleRerender('edu');
+        });
+      })(sc, dong, qn);
+    }
+  }
   function renderCompanyMarkers() {
     clearLayerMarkers('companies');
     if (!ENGINE || !state.active) return;
@@ -9196,15 +9572,23 @@
     if (!d || !d.ok) return;
     var items = (d.items || []).filter(function (it) { return it && it.staff != null && it.staff > 0 && it.addr; });
     items.sort(function (a, b) { return (b.staff || 0) - (a.staff || 0); });
-    /* 같은 좌표(도로명주소 근사 지점)끼리 묶어 대표 1개 핀으로: 기업명 / N명 (+N) */
+    /* v19.1 — 직원수 상위부터 네이버 지역 검색 실제 건물 정중앙 좌표로 보정(캐시 즉시 · 미캐시는 요청 큐) */
+    correctCompanyCoords(items);
+    /* 같은 좌표(네이버 보정 건물 좌표 또는 도로명주소 근사 지점)끼리 묶어 대표 1개 핀으로: 기업명 / N명 (+N) */
     var groupsByKey = {}, order = [];
     for (var i = 0; i < items.length; i++) {
-      var gk = Math.round(Number(items[i].lat) * 1e5) + ',' + Math.round(Number(items[i].lng) * 1e5);
+      var it0 = items[i];
+      var clat = it0._nl ? Number(it0._nl.lat) : Number(it0.lat);
+      var clng = it0._nl ? Number(it0._nl.lng) : Number(it0.lng);
+      if (!isFinite(clat) || !isFinite(clng)) continue;
+      var gk = (it0._nl ? 'n' + Math.round(clat * 2e4) + ',' + Math.round(clng * 2e4)
+                        : 'r' + Math.round(clat * 1e5) + ',' + Math.round(clng * 1e5));
       if (!groupsByKey[gk]) {
-        groupsByKey[gk] = { key: gk, addr: items[i].addr, lat: Number(items[i].lat), lng: Number(items[i].lng), items: [] };
+        groupsByKey[gk] = { key: gk, addr: it0.addr, lat: clat, lng: clng, items: [], naverCount: 0 };
         order.push(gk);
       }
-      groupsByKey[gk].items.push(items[i]);
+      groupsByKey[gk].items.push(it0);
+      if (it0._nl) groupsByKey[gk].naverCount++;
     }
     var cen = areaCenterPoint();
     var pts = [], arr = [];
@@ -9222,10 +9606,12 @@
       (function (grp) {
         var top = grp.items[0];
         var n = grp.items.length;
-        var html = '<div class="lymk lyco" title="' + esc(grp.items.map(function (x) { return x.name + ' ' + fmt(x.staff) + '명'; }).join(' / ')) + '">' +
+        var ttl = grp.items.map(function (x) { return x.name + ' ' + fmt(x.staff) + '명'; }).join(' / ') + (grp.naverCount ? ' · 네이버 좌표 보정 ' + grp.naverCount + '곳' : '');
+        /* v19.1 — 리더 라인(.colead) 포함: 기존 배지와 겹치면 통합 충돌 회피 루프에서 가까운 빈 자리로 이동 */
+        var html = '<i class="colead" style="--c:#1E3A8A"></i><div class="lymk lyco' + (grp.naverCount ? ' nl' : '') + '" title="' + esc(ttl) + '">' +
           '<span class="l1">' + esc(shortCoName(top.name)) + (n > 1 ? '<em>+' + (n - 1) + '</em>' : '') + '</span>' +
           '<span class="l2"><b>' + fmt(top.staff) + '</b>명</span></div>';
-        arr.push(ENGINE.addMarker({ lat: grp.lat, lng: grp.lng, html: html, wrapClass: 'ly-wrap', zIndex: 462, onClick: function () { showCompanyDetail(grp); } }));
+        arr.push(ENGINE.addMarker({ lat: grp.lat, lng: grp.lng, html: html, wrapClass: 'ly-wrap lyco-wrap', zIndex: 462, onClick: function () { showCompanyDetail(grp); } }));
       })(groups[gi]);
     }
     layerMarkers.companies = arr;
@@ -9241,18 +9627,21 @@
     spec.push(['업종명', '<span class="v">' + esc(top.industry || '-') + '</span>']);
     spec.push(['법인 / 개인', '<span class="v">' + esc(top.style || '-') + '</span>']);
     spec.push(['기준월', '<span class="v">' + esc(monthTxt) + '</span>']);
+    if (top._nl) spec.push(['좌표 보정', '<span class="v">네이버 지역 검색 실제 건물 위치 · 도로명 근사에서 ' + fmt(Math.round(top._nl.shift || 0)) + 'm 이동</span>', 'wide']);
     if (ref) spec.push(['근무형태 참고', '<span class="v">' + esc(ref.text) + '</span>', 'wide']);
     spec.push(['주소', '<span class="v">' + esc(top.addr || '-') + '</span>', 'wide']);
     if (g.items.length > 1) {
       var extra = g.items.slice(1, 8);
       for (var i = 0; i < extra.length; i++) spec.push([shortCoName(extra[i].name), '<span class="v">' + fmt(extra[i].staff) + '명 · ' + esc(extra[i].industry || '') + '</span>', 'wide']);
-      if (g.items.length > 8) spec.push(['같은 위치(도로명)', '<span class="v">외 ' + fmt(g.items.length - 8) + '곳</span>', 'wide']);
+      if (g.items.length > 8) spec.push([g.naverCount ? '같은 건물' : '같은 위치(도로명)', '<span class="v">외 ' + fmt(g.items.length - 8) + '곳</span>', 'wide']);
     }
-    var note = '국민연금 가입 사업장(3인 이상 법인·10인 이상 개인) 가입자수 기준 · 원본에 좌표·건물번호가 없어 도로명주소 기준 근사 위치입니다.';
+    var nv = g.naverCount || 0;
+    var note = '국민연금 가입 사업장(3인 이상 법인·10인 이상 개인) 가입자수 기준 · 위치는 네이버 지역 검색의 실제 건물 좌표로 보정했습니다'
+      + (nv ? ' (이 핀 ' + nv + '/' + g.items.length + '곳)' : '') + '. 보정되지 않은 곳은 도로명주소 기준 근사 위치입니다.';
     if (ref) note += ' 근무형태는 API 원본에 없는 항목이라 업종명만 보고 붙인 참고 배지입니다(실측 아님).';
     openLayerDetail({
       badge: '기업', color: '#1E3A8A', name: top.name,
-      line: '국민연금 가입자수 ' + fmt(top.staff || 0) + '명' + (top.industry ? ' · ' + top.industry : '') + (g.items.length > 1 ? ' · 같은 위치 ' + g.items.length + '곳' : '') + (g.dist != null ? ' · 직선 ' + fmt(g.dist) + 'm' : ''),
+      line: '국민연금 가입자수 ' + fmt(top.staff || 0) + '명' + (top.industry ? ' · ' + top.industry : '') + (g.items.length > 1 ? ' · 같은 위치 ' + g.items.length + '곳' : '') + (g.dist != null ? ' · 직선 ' + fmt(g.dist) + 'm' : '') + (nv ? ' · 네이버 좌표 보정' : ''),
       meta: [top.addr, '국민연금공단 국민연금 가입 사업장 내역 (3046071)'].filter(Boolean).join(' · '),
       spec: spec,
       note: note
@@ -9289,7 +9678,9 @@
       var co = layerState.data.companies;
       if (co && co.ok) {
         var sub2 = co.month ? yyyymmText(co.month) : '';
-        sub2 += (sub2 ? ' · ' : '') + '도로명 근사';
+        var coIts = co.items || [], coNv = 0;
+        for (var coi = 0; coi < coIts.length; coi++) if (coIts[coi] && coIts[coi]._nl) coNv++;
+        sub2 += (sub2 ? ' · ' : '') + (coNv ? ('네이버 좌표 보정 ' + fmt(coNv) + '/' + fmt(coIts.length)) : '도로명 근사');
         return { main: fmt(co.workplaceCount) + '곳 · ' + fmt(co.staffTotal) + '명', sub: sub2, muted: false };
       }
       if (layerState.error.companies) return { main: '불러오기 실패', sub: '', muted: true };
@@ -9391,6 +9782,49 @@
     updateInfra();
     if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
     syncMapLegend();
+    if (typeof syncViewSeg === 'function') syncViewSeg();
+  }
+  /* ---------- v19.1 — 메인 보기 3단 세그먼트 [ 전체 | 세대 | 업소 ] ----------
+     전체 = 세대수·이름표 ON + 업소수 알약 ON · 세대 = 세대만 · 업소 = 업소수 알약만
+     기존 setMarkersOn / setLayerOn 경로를 그대로 써서 범례 체크박스와 실시간 동기화된다. */
+  function syncViewSeg() {
+    if (!viewSegEl) return;
+    var mode = (state.markersOn && layers.storePills) ? 'all'
+      : (state.markersOn && !layers.storePills) ? 'hh'
+      : (!state.markersOn && layers.storePills) ? 'shop' : '';
+    Array.prototype.forEach.call(viewSegEl.querySelectorAll('.vsegbtn'), function (b) {
+      var on = b.getAttribute('data-vs') === mode;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('on', on);
+    });
+  }
+  function setViewMode(mode) {
+    if (mode !== 'all' && mode !== 'hh' && mode !== 'shop') return;
+    if (mode === 'all') {
+      setMarkersOn(true);
+      if (!layers.storePills) setLayerOn('storePills', true);
+    } else if (mode === 'hh') {
+      setMarkersOn(true);
+      if (layers.storePills) setLayerOn('storePills', false);
+    } else {
+      setMarkersOn(false);
+      if (!layers.storePills) setLayerOn('storePills', true);
+    }
+    syncViewSeg();
+    if (viewSegEl) {
+      var act = viewSegEl.querySelector('.vsegbtn[data-vs="' + mode + '"]');
+      if (act) { act.classList.remove('bump'); void act.offsetWidth; act.classList.add('bump'); setTimeout(function () { act.classList.remove('bump'); }, 240); }
+    }
+    haptic('tap', viewSegEl);
+    toast(mode === 'all' ? '전체 보기 — 세대 + 업소를 함께 표시합니다.' : (mode === 'hh' ? '세대만 보기 — 세대수·아파트 이름표만 표시합니다.' : '업소만 보기 — 상가 업소수 알약만 표시합니다.'), 1800);
+  }
+  if (viewSegEl) {
+    viewSegEl.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.vsegbtn') : null;
+      if (!b) return;
+      if (b.classList.contains('on')) { haptic('tap', b); return; }
+      setViewMode(b.getAttribute('data-vs'));
+    });
   }
   (function bindMapLegend() {
     var root = $('mapLegend'), btn = $('btnMapLegend'), close = $('legendClose');
@@ -9415,6 +9849,7 @@
       setMapLegendOpen(false);
     }, true);
     mapLegendBtnSync();
+    syncViewSeg();
   })();
   function refreshTransitLayer(force, q, reg) {
     var mode = (layers.heat || (layers.subway && layers.bus)) ? 'all' : (layers.subway ? 'subway' : (layers.bus ? 'bus' : ''));
@@ -10205,8 +10640,8 @@
     var p = $('heatLegendPop'); if (p) p.classList.add('hidden');
     var b = $('heatLegendInfo'); if (b) b.setAttribute('aria-expanded', 'false');
   }
-  function hideHeatLegend() { var el = $('heatLegend'); if (el) el.classList.remove('on'); heatLegendPopClose(); }
-  function showHeatLegend() { var el = $('heatLegend'); if (el) el.classList.add('on'); }
+  function hideHeatLegend() { var el = $('heatLegend'); if (el) el.classList.remove('on'); document.body.classList.remove('heat-on'); heatLegendPopClose(); }
+  function showHeatLegend() { var el = $('heatLegend'); if (el) el.classList.add('on'); document.body.classList.add('heat-on'); }
   (function () {
     var ib = $('heatLegendInfo'), pop = $('heatLegendPop');
     if (ib && pop) {
@@ -10316,7 +10751,32 @@
   }
   if (btnCadastral) btnCadastral.addEventListener('click', function () {
     var on = setCadastral(!state.cadastralOn);
+    haptic('tap', btnCadastral);
     toast(on ? '지적편집도를 켰습니다.' : '지적편집도를 껐습니다.');
+  });
+
+  /* =========================================================
+     v19.1 — 위성사진 모드 ON/OFF
+     · 네이버 지도: MapTypeId.HYBRID(위성 영상 + 도로·장소명) ↔ NORMAL
+     · Leaflet 폴백: Esri World Imagery + Reference 라벨 레이어(무료 타일)
+     ========================================================= */
+  function setSatellite(on) {
+    on = !!on;
+    var supported = !!(ENGINE && ENGINE.setSatellite);
+    if (on && !supported) { toast('위성사진은 지도를 불러온 뒤 사용할 수 있습니다.'); on = false; }
+    var ok = supported && ENGINE.setSatellite(on);
+    state.satelliteOn = !!(on && ok);
+    if (on && !ok) toast('위성사진을 불러오지 못했습니다.');
+    if (btnSatellite) {
+      btnSatellite.setAttribute('aria-pressed', state.satelliteOn ? 'true' : 'false');
+      btnSatellite.classList.toggle('on', state.satelliteOn);
+    }
+    return state.satelliteOn;
+  }
+  if (btnSatellite) btnSatellite.addEventListener('click', function () {
+    var on = setSatellite(!state.satelliteOn);
+    haptic('tap', btnSatellite);
+    toast(on ? '위성사진을 켰습니다.' : '위성사진을 껐습니다.');
   });
 
   /* =========================================================
@@ -10919,10 +11379,14 @@
     if (ed && ed.ok) {
       var allSch = (ed.schools && ed.schools.items) || [], stuM = 0;
       for (var smi = 0; smi < allSch.length; smi++) { var smr = findSchoolStudent(allSch[smi].schoolNm, allSch[smi].schoolSe); if (smr && smr.students != null) stuM += 1; }
-      items.push('<b>학교·대학</b> 교육부 학교알리미 공시' + (schoolStuState.pbanYr ? ' ' + esc(String(schoolStuState.pbanYr)) : '') + ' 기준(학생수 매칭 ' + fmt(stuM) + '/' + fmt(allSch.length) + '곳' + (schoolStuState.pending ? ' · 불러오는 중' : '') + ') · 학교 ' + esc((ed.schools && ed.schools.referenceDate) || '-') + ' · 대학 ' + esc((ed.univ && ed.univ.referenceDate) || '-') + ' · 입학정원은 신입학 정원(재학생 수 아님)');
+      items.push('<b>학교·대학</b> 교육부 학교알리미 공시' + (schoolStuState.pbanYr ? ' ' + esc(String(schoolStuState.pbanYr)) : '') + ' 기준(학생수 매칭 ' + fmt(stuM) + '/' + fmt(allSch.length) + '곳' + (schoolStuState.pending ? ' · 불러오는 중' : '') + ') · 학교 ' + esc((ed.schools && ed.schools.referenceDate) || '-') + ' · 대학 ' + esc((ed.univ && ed.univ.referenceDate) || '-') + ' · 입학정원은 신입학 정원(재학생 수 아님) · 초·중·고 좌표는 네이버 지역 검색 실제 캠퍼스 위치로 보정');
     }
     var co = layerState.data.companies;
-    if (co && co.ok) items.push('<b>기업·직원수</b> 국민연금 가입 사업장 기준' + (co.month ? ' ' + esc(yyyymmText(co.month)) : '') + (co.detailPending ? ' · 상세 ' + fmt(co.detailCovered) + '/' + fmt(co.workplaceCount) : '') + ' · 원본에 좌표·건물번호가 없어 도로명 기준 근사 위치');
+    if (co && co.ok) {
+      var coIts2 = co.items || [], coNv2 = 0;
+      for (var coi2 = 0; coi2 < coIts2.length; coi2++) if (coIts2[coi2] && coIts2[coi2]._nl) coNv2++;
+      items.push('<b>기업·직원수</b> 국민연금 가입 사업장 기준' + (co.month ? ' ' + esc(yyyymmText(co.month)) : '') + (co.detailPending ? ' · 상세 ' + fmt(co.detailCovered) + '/' + fmt(co.workplaceCount) : '') + ' · 원본에 좌표·건물번호가 없어 ' + (coNv2 ? ('네이버 지역 검색 실제 건물 좌표로 ' + fmt(coNv2) + '/' + fmt(coIts2.length) + '곳 보정 · 나머지는 도로명 기준 근사 위치') : '도로명 기준 근사 위치'));
+    }
     if (layers.heat && heatInfo) {
       items.push('<b>유동 수요 추정</b> ' + esc(heatInfo.basis === 'road' ? '도로·골목(OSM) 축(대로변 인도 2줄·골목 1줄) · 직선 ' + fmt(heatInfo.count) + '줄 · 구간 ' + fmt(heatInfo.segCount) + '개 · 도로망 © OpenStreetMap contributors' : '임시(상가·정류장·건물 연결) — 도로망 수신 전') + ' · ※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다. 세대 ' + esc(heatInfo.dates.hh) + ' · 직원 ' + esc(heatInfo.dates.co) + ' · 교통 ' + esc(heatInfo.dates.tr) + ' · 학교 ' + esc(heatInfo.dates.sch));
     }
@@ -11160,6 +11624,8 @@
      ========================================================= */
   function startWithEngine(E) {
     ENGINE = E;
+    /* v19.1 — 지도 드래그(패닝) 종료 순간 햅틱 */
+    if (ENGINE.onDragEnd) ENGINE.onDragEnd(function () { haptic('drag'); });
     ENGINE.onIdle(function () {
       /* v12 — 줌 단계(≤16 / ≥17)가 바뀌면 레이어 마커를 다시 그려 세부 알약을 단계적으로 보이거나 숨긴다 */
       var zNow = ENGINE.getZoom();
@@ -11209,6 +11675,7 @@
       scheduleRefresh();
     });
     ENGINE.onCenterDragEnd(function (p) {
+      haptic('drag');
       if (p && isFinite(p.lat) && isFinite(p.lng)) {
         state.center = { lat: p.lat, lng: p.lng };
         ENGINE.setCircle(p.lat, p.lng);
@@ -11578,9 +12045,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v19';
+  var APP_VERSION = '2026.12.26-v19.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v19.1 — ① 지적도 옆 「위성」 버튼: 네이버 지도 HYBRID(위성 영상+도로·장소명) ↔ NORMAL 토글(Leaflet 폴백은 Esri World Imagery+라벨) ② 국민연금 기업 + 초·중·고 학교 좌표를 네이버 지역 검색(/api/naver-local) 실제 건물·캠퍼스 정중앙으로 보정 — 도로명 근사로 뭉쳐 있던 기업 핀 클러스터 해제(최대 30핀까지) · localStorage 30일 캐시·동시 3건 비스트 제한 · 기업 핀도 통합 충돌 회피 루프에 넣어 CU·GS·E24·SE·NH·SSM·아파트 이름표·N 업소 알약을 피해 리더 라인으로 비켜 배치 ③ 메인 화면 [ 전체 | 세대 | 업소 ] 초슬림 3단 세그먼트 — 한 손 닿는 하단 미니바 바로 위(데스크톱은 시트 옆) · 범례 체크박스와 실시간 동기화 ④ 드래그 종료·재분석 시작·반경 변경·세그먼트 전환 햅틱 피드백(Android navigator.vibrate + iOS 18+ switch 폴백 + 미세 링 펄스)',
     'v19 — ① AI분석 실무 리포트: 특이사항 칩(동일 업종 0곳 선점 기회 · 경쟁점 밀집 · 담배거리 50m/100m 주의 · 집합건물 상가 다수 상주인원 점검 · 대형 마트 인접 · 대단지 배후) + 실데이터 기반 SWOT 4칸 자동 분석(강점·약점·기회·위협, 불러온 값만 사용) + 세대수 상위 건물 기본 3곳 + 더보기/접기 + 카드마다 흩어진 출처·기준·면책 문구를 「출처 보기」 버튼 하나로 정리 ② 하단 검은 완료 토스트 제거(로딩 중 밝은 「분석 중…」 미니바만 유지 · 토스트는 밝은 글래스 알약으로) ③ 지도 우측 접이식 「범례」 — 접힘 상태에서도 핵심 2가지(세대수·업소수) 미니 표시, 펼치면 업소수 시각 범례(네이비 세대수 · 1업종 바이올렛 링 · 단독 1 · N 업소 · 10+ · 브랜드 컬러 경쟁점 · 기업 · 학교 · 버스 · 숙박 · 지하철) + 레이어 ON/OFF 체크박스 ④ 기본 ON: 세대수·아파트 이름표·경쟁점·업소수 알약 — 세대와 겹치는 상가는 3규칙(1업종 링 · 2곳+ 원 바깥 설명선/좌우 열), 세대 없는 순수 상가 건물은 제자리 슬림 알약(1곳은 보라 원 1), 「N 업소」 알약 컴팩트(높이 17~18px · 패딩 5.5px · 열 간격 20px) ⑤ 커피 브랜드 시그니처 컬러·배지(스타벅스 #00704A · 메가 #FFD400 · 컴포즈 #18181B · 이디야 #1D357E · Paik\'s #0D2C6C · 투썸 #9B111E · 할리스 #D62828 · 텐퍼 #1F2937 · 기타 #6B4226) ⑥ 검색창 안내 「주소 검색 또는 지도를 탭·드래그하세요」 ⑦ UI 폴리시: 그림자 3단계 토큰(--elev-1/2/3) · tabular-nums 일괄 · 주요 버튼/탭 44px 터치 영역 · 하단 시트 스냅 이징 · 탭 패널 라이즈 트랜지션',
     'v18 — ① 국민연금 기업정보 지도 핀: Worker /api/companies 대신 정적 스냅샷(./data/companies-sample.json · 47동 2,825곳 86,280명 · 2026-11) 로더로 교체 → 반경(+도로명 근사 180m) 필터 · 아파트 이름표처럼 「기업명 / N명」 2단 핀 · 상세 카드(실제 국민연금 가입자수 · 업종명 · 법인/개인 · 주소 · 기준월 2026-11 · 업종 기반 근무형태 참고 배지 — API 원본에 없음 명시) · 상권 인프라 합계 연결 ② 3규칙 마커 + 차분한 팔레트: 세대수 원 네이비 블루 #1E40AF·흰 테두리·슬림 흰 숫자 · 1업종은 같은 건물 세대수 원 바깥 흰 틈+바이올렛 링(#6D28D9)으로 통합(주거 없는 단독 상가만 바이올렛 원 1) · 2곳+ 「N 업소」 알약은 같은 건물 세대수 원 테두리에서 설명선 출발(중복 보라 도트 제거) · 설명선 rgba(109,40,217,0.45) 1.4px · 10곳+ 알약 #4C1D95 ③ 확대 시 거미줄 방지: 반경 원이 화면 안에 온전히 들어올 때만 좌·우 균일 정렬 열, 확대해 원이 화면보다 크면 좌·우 정렬 OFF → 건물 바로 근처 빈 공간에 짧게 비켜 배치 ④ 환경설정 > 앱 정보 「🖥️ PC 화면으로 보기」 테스트 버튼(?view=pc → 뷰포트 1280px 데스크톱 레이아웃 · 📱 모바일로 돌아가기) ⑤ 권역 모드 3단 토글 반경(m)|도보(분)|차량(분): 도보 1~15분(분당 67m·4km/h·프리셋 2·3·5·10분·OSM 도로망 방향 보정 근사 다각형/실패 시 폴백) · 차량 3~15분(도심 30km/h·1분 500m·5분≈2.5km·프리셋 5·7·10분) + 신호대기·경사 제외 추정 / 실시간 정체·신호대기 제외 추정 배지',
     'v17.5 — A안 마커: 주거 점을 파랑 원(#2563EB)으로 키우고 그 안에 세대수 숫자를 흰색 슬림 폰트(1자리 9px·2자리 8px·3자리 7px·4자리 6px, 굵기 700)로 표기 · 줌 16 미만과 반경 밖 건물은 숫자를 숨기고 작은 파랑 점으로 · 상가주택은 보라 링(#7C3AED) 유지 · 단일 업소(1곳)는 진보라 채움 원(#7C3AED + 흰 테두리 + 흰색 「1」) · 2곳 이상 「N 업소」 알약(2~9곳 흰 보라 · 10곳+ 진보라 #5B21B6)은 반경 원 바깥 좌·우 열에 anchorY 순 위→아래 균일 간격으로 정렬하고 보라 도트에서 얇은 설명선으로 연결(모바일 390px 좌우 여백 8px 안으로 자동 클램핑)',
@@ -11680,6 +12148,10 @@
     resolveDongFromText: resolveDongFromText,
     findDongByCode: findDongByCode,
     setCadastral: setCadastral,
+    setSatellite: setSatellite,
+    setViewMode: setViewMode,
+    haptic: haptic,
+    placeGeo: placeGeoLoad,
     setTab: setTab,
     liveStatus: function () { return liveStatus; },
     liveCache: liveCache,
