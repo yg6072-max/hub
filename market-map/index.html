@@ -24,16 +24,20 @@
     --key: #0051B3;
     --key2: #1D6FE8;
     --keysoft: #EAF2FF;
-    --apt: #EF4444;
-    --officetel: #F59E0B;
+    --apt: #E53935;
+    --mix: #0F766E;
+    --urban: #DB2777;
+    --officetel: #D97706;
     --villa: #7C3AED;
-    --daga: #3B82F6;
-    --house: #10B981;
-    --apt-soft: #E6EFFD;
-    --officetel-soft: #EFEAFE;
+    --daga: #2563EB;
+    --house: #16A34A;
+    --apt-soft: #FDECEC;
+    --mix-soft: #E3F3F1;
+    --urban-soft: #FCE7F3;
+    --officetel-soft: #FEF3C7;
     --villa-soft: #F1EBFE;
-    --daga-soft: #FBEFDD;
-    --house-soft: #E1F4ED;
+    --daga-soft: #E8F1FE;
+    --house-soft: #E3F8F1;
     --glass: rgba(255, 255, 255, 0.82);
     --glass-strong: rgba(255, 255, 255, 0.92);
     --shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
@@ -269,7 +273,8 @@
   body.sheet-open .detail { opacity: 0; pointer-events: none; }
   .detail .dclose { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 16px; font-weight: 700; cursor: pointer; }
   .detail .d-top { display: flex; align-items: center; gap: 6px; padding-right: 30px; min-width: 0; }
-  .detail .dtag { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
+  .detail .dtag { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
+  .detail .dtag svg { width: 12px; height: 12px; display: block; }
   .detail .d-top strong { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .detail .d-num { margin-top: 3px; display: flex; align-items: baseline; gap: 3px; }
   .detail .d-num b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
@@ -334,6 +339,8 @@
   .tcell .tval em { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--quiet); margin-left: 1px; }
   .tcell.off { opacity: 0.36; }
   .tcell[data-type="apt"] .tdot { background: var(--apt); }
+  .tcell[data-type="mix"] .tdot { background: var(--mix); }
+  .tcell[data-type="urban"] .tdot { background: var(--urban); }
   .tcell[data-type="officetel"] .tdot { background: var(--officetel); }
   .tcell[data-type="villa"] .tdot { background: var(--villa); }
   .tcell[data-type="daga"] .tdot { background: var(--daga); }
@@ -369,11 +376,15 @@
   .flist { border-top: 1px solid var(--line); }
   .frow { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; text-align: left; }
   .frow .fdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-  .frow[data-type="apt"] .fdot { background: var(--apt); }
-  .frow[data-type="officetel"] .fdot { background: var(--officetel); }
-  .frow[data-type="villa"] .fdot { background: var(--villa); }
-  .frow[data-type="daga"] .fdot { background: var(--daga); }
-  .frow[data-type="house"] .fdot { background: var(--house); }
+  .frow .ficon { width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; }
+  .frow .ficon svg { width: 12px; height: 12px; display: block; }
+  .frow[data-type="apt"] .fdot, .frow[data-type="apt"] .ficon { background: var(--apt); }
+  .frow[data-type="mix"] .fdot, .frow[data-type="mix"] .ficon { background: var(--mix); }
+  .frow[data-type="urban"] .fdot, .frow[data-type="urban"] .ficon { background: var(--urban); }
+  .frow[data-type="officetel"] .fdot, .frow[data-type="officetel"] .ficon { background: var(--officetel); }
+  .frow[data-type="villa"] .fdot, .frow[data-type="villa"] .ficon { background: var(--villa); }
+  .frow[data-type="daga"] .fdot, .frow[data-type="daga"] .ficon { background: var(--daga); }
+  .frow[data-type="house"] .fdot, .frow[data-type="house"] .ficon { background: var(--house); }
   .frow .fmeta { font-size: 11.5px; font-weight: 600; color: var(--quiet); margin-left: auto; }
   .frow .sw { flex: none; width: 42px; height: 26px; border-radius: 13px; background: rgba(15, 23, 42, 0.16); position: relative; transition: background 0.18s; }
   .frow .sw i { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28); transition: left 0.18s; }
@@ -480,11 +491,13 @@
   .typerow { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 2px; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; text-align: left; }
   .typerow .ticon { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .typerow .ticon svg { width: 12px; height: 12px; display: block; }
-  .typerow[data-type="apt"] .ticon { background: #EF4444; }
-  .typerow[data-type="officetel"] .ticon { background: #F59E0B; }
-  .typerow[data-type="villa"] .ticon { background: #7C3AED; }
-  .typerow[data-type="daga"] .ticon { background: #3B82F6; }
-  .typerow[data-type="house"] .ticon { background: #10B981; }
+  .typerow[data-type="apt"] .ticon { background: var(--apt); }
+  .typerow[data-type="mix"] .ticon { background: var(--mix); }
+  .typerow[data-type="urban"] .ticon { background: var(--urban); }
+  .typerow[data-type="officetel"] .ticon { background: var(--officetel); }
+  .typerow[data-type="villa"] .ticon { background: var(--villa); }
+  .typerow[data-type="daga"] .ticon { background: var(--daga); }
+  .typerow[data-type="house"] .ticon { background: var(--house); }
   .typerow .tname { font-size: 13px; font-weight: 700; color: var(--text); }
   .typerow .tval { margin-left: auto; display: inline-flex; align-items: baseline; gap: 2px; }
   .typerow .tval b { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
@@ -526,6 +539,8 @@
     font-size: 10px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
   }
   .aname .an-plan { flex: none; padding: 1px 3px; border-radius: 3px; background: #FFFFFF; color: var(--c, #EF4444); font-size: 8px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+  .aname .an-ico { flex: none; display: inline-flex; width: 11px; height: 11px; }
+  .aname .an-ico svg { width: 11px; height: 11px; display: block; }
   .aname .an-bot {
     display: flex; align-items: baseline; justify-content: center; gap: 1px;
     padding: 1px 6px 2px; border-radius: 0 0 5.5px 5.5px;
@@ -785,6 +800,20 @@
   .cfg-btns .tp-btn { flex: 1 1 auto; }
   .pw-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #F8FAFC; border: 1px solid rgba(15, 23, 42, 0.08); }
   .app-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(15, 23, 42, 0.08); text-align: center; font-size: 10.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.6; }
+
+  /* ---------- v6: 업데이트 안내 모달 · 반경 힌트 ---------- */
+  #verModal { align-items: center; justify-content: center; padding: 20px; z-index: 1500; }
+  #verModal .mback { background: rgba(15, 23, 42, 0.46); }
+  .vcard { position: relative; width: min(360px, 92vw); border-radius: 20px; background: #FFFFFF; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32); padding: 18px 16px 14px; }
+  .vhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .vhead .vbadge { flex: none; height: 20px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 999px; background: var(--keysoft); color: var(--key); font-size: 10px; font-weight: 900; letter-spacing: 0.04em; }
+  .vhead strong { font-size: 16px; font-weight: 900; color: var(--text); letter-spacing: -0.02em; }
+  .vhead em { font-style: normal; margin-left: auto; font-size: 11px; font-weight: 700; color: var(--quiet); }
+  .vlist { margin: 12px 0 14px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .vlist li { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; font-weight: 700; color: #252A31; line-height: 1.45; letter-spacing: -0.02em; }
+  .vlist li i { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--keysoft); color: var(--key); font-style: normal; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+  .vok { width: 100%; height: 46px; border: 0; border-radius: 14px; background: var(--key2); color: #FFFFFF; font-size: 14px; font-weight: 800; cursor: pointer; letter-spacing: -0.02em; }
+  .rpop-hint { font-size: 10.5px; font-weight: 700; color: #B45309; letter-spacing: -0.02em; line-height: 1.35; margin-top: -2px; }
 </style>
 </head>
 <body class="mm-idle">
@@ -913,9 +942,10 @@
         </div>
         <div class="rpop-lab">직접입력 (m)</div>
         <div class="rpop-row">
-          <label class="radbox"><input id="radiusPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="200" aria-label="반경 직접 입력 (100m~500m)"></label>
+          <label class="radbox"><input id="radiusPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="200" aria-label="반경 직접 입력 (100m~1000m)"></label>
           <button type="button" id="radiusPopApply" class="rapply">적용</button>
         </div>
+        <div class="rpop-hint hidden" id="radiusPopHint">500m를 넘으면 조회 범위가 넓어 로딩이 길어질 수 있어요.</div>
       </div>
     </div>
     <button type="button" id="modePoly" class="cbtn modebtn glass" aria-pressed="false" aria-label="영역 (다각형) 모드" title="영역 (다각형)">
@@ -979,6 +1009,8 @@
     <div class="hline"></div>
     <div class="typerows" id="typerows">
       <button type="button" class="typerow" data-type="apt" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5.5L12 3l7 2.5V21"/><path d="M9 21v-4h6v4"/><path d="M9 9h1M14 9h1M9 13h1M14 13h1"/></svg></i><span class="tname">아파트</span><span class="tval"><b id="sum-apt">0</b><span>세대</span></span></button>
+      <button type="button" class="typerow" data-type="mix" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21v-4.2h8V21"/><path d="M6.5 16.8V7L12 4.4 17.5 7v9.8"/><path d="M9.5 10h1M13 10h1M9.5 13.4h1M13 13.4h1"/><path d="M17.5 21v-3h3v3"/></svg></i><span class="tname">주상복합</span><span class="tval"><b id="sum-mix">0</b><span>세대</span></span></button>
+      <button type="button" class="typerow" data-type="urban" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20V10.5L7 8l3.5 2.5V20"/><path d="M10.5 20v-9L14 8.5l3.5 2.5v9"/><path d="M17 20v-6l3.5-1.5V20"/><path d="M5.2 12.8h1M8.4 12.8h1M12.2 12.8h1M15.4 12.8h1M12.2 16h1M15.4 16h1"/></svg></i><span class="tname">도시형생활주택</span><span class="tval"><b id="sum-urban">0</b><span>세대</span></span></button>
       <button type="button" class="typerow" data-type="officetel" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="1.6"/><path d="M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15M10 21v-3h4v3"/></svg></i><span class="tname">오피스텔</span><span class="tval"><b id="sum-officetel">0</b><span>세대</span></span></button>
       <button type="button" class="typerow" data-type="villa" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20v-6.5L7 10.8l3.5 2.7V20"/><path d="M10.5 20V9.2L15.5 5l5 4.2V20"/><path d="M14 20v-3.5h3V20"/></svg></i><span class="tname">연립·빌라</span><span class="tval"><b id="sum-villa">0</b><span>세대</span></span></button>
       <button type="button" class="typerow" data-type="daga" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 10v10h11V10"/><path d="M10.5 20v-5h3v5"/></svg></i><span class="tname">다가구</span><span class="tval"><b id="sum-daga">0</b><span>세대</span></span></button>
@@ -992,11 +1024,13 @@
       <div class="f-sec">
         <div class="f-title">유형별 포함 <span>끄면 합계와 지도에서 빠집니다</span></div>
         <div class="flist" id="flist">
-          <button type="button" class="frow" data-type="apt" role="switch" aria-checked="true"><i class="fdot"></i><span class="fname">아파트</span><span class="fmeta" id="fmeta-apt"></span><span class="sw"><i></i></span></button>
-          <button type="button" class="frow" data-type="officetel" role="switch" aria-checked="true"><i class="fdot"></i><span class="fname">오피스텔</span><span class="fmeta" id="fmeta-officetel"></span><span class="sw"><i></i></span></button>
-          <button type="button" class="frow" data-type="villa" role="switch" aria-checked="true"><i class="fdot"></i><span class="fname">연립·빌라</span><span class="fmeta" id="fmeta-villa"></span><span class="sw"><i></i></span></button>
-          <button type="button" class="frow" data-type="daga" role="switch" aria-checked="true"><i class="fdot"></i><span class="fname">다가구</span><span class="fmeta" id="fmeta-daga"></span><span class="sw"><i></i></span></button>
-          <button type="button" class="frow" data-type="house" role="switch" aria-checked="true"><i class="fdot"></i><span class="fname">단독주택</span><span class="fmeta" id="fmeta-house"></span><span class="sw"><i></i></span></button>
+          <button type="button" class="frow" data-type="apt" role="switch" aria-checked="true"><i class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5.5L12 3l7 2.5V21"/><path d="M9 21v-4h6v4"/><path d="M9 9h1M14 9h1M9 13h1M14 13h1"/></svg></i><span class="fname">아파트</span><span class="fmeta" id="fmeta-apt"></span><span class="sw"><i></i></span></button>
+          <button type="button" class="frow" data-type="mix" role="switch" aria-checked="true"><i class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21v-4.2h8V21"/><path d="M6.5 16.8V7L12 4.4 17.5 7v9.8"/><path d="M9.5 10h1M13 10h1M9.5 13.4h1M13 13.4h1"/><path d="M17.5 21v-3h3v3"/></svg></i><span class="fname">주상복합</span><span class="fmeta" id="fmeta-mix"></span><span class="sw"><i></i></span></button>
+          <button type="button" class="frow" data-type="urban" role="switch" aria-checked="true"><i class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20V10.5L7 8l3.5 2.5V20"/><path d="M10.5 20v-9L14 8.5l3.5 2.5v9"/><path d="M17 20v-6l3.5-1.5V20"/><path d="M5.2 12.8h1M8.4 12.8h1M12.2 12.8h1M15.4 12.8h1M12.2 16h1M15.4 16h1"/></svg></i><span class="fname">도시형생활주택</span><span class="fmeta" id="fmeta-urban"></span><span class="sw"><i></i></span></button>
+          <button type="button" class="frow" data-type="officetel" role="switch" aria-checked="true"><i class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="1.6"/><path d="M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15M10 21v-3h4v3"/></svg></i><span class="fname">오피스텔</span><span class="fmeta" id="fmeta-officetel"></span><span class="sw"><i></i></span></button>
+          <button type="button" class="frow" data-type="villa" role="switch" aria-checked="true"><i class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20v-6.5L7 10.8l3.5 2.7V20"/><path d="M10.5 20V9.2L15.5 5l5 4.2V20"/><path d="M14 20v-3.5h3V20"/></svg></i><span class="fname">연립·빌라</span><span class="fmeta" id="fmeta-villa"></span><span class="sw"><i></i></span></button>
+          <button type="button" class="frow" data-type="daga" role="switch" aria-checked="true"><i class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 10v10h11V10"/><path d="M10.5 20v-5h3v5"/></svg></i><span class="fname">다가구</span><span class="fmeta" id="fmeta-daga"></span><span class="sw"><i></i></span></button>
+          <button type="button" class="frow" data-type="house" role="switch" aria-checked="true"><i class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 5l8 6.5"/><path d="M6.5 10.5V20h11v-9.5"/></svg></i><span class="fname">단독주택</span><span class="fmeta" id="fmeta-house"></span><span class="sw"><i></i></span></button>
         </div>
       </div>
 
@@ -1032,6 +1066,16 @@
     <div class="psub" id="pSub"></div>
     <div class="perr hidden" id="pErr"></div>
     <button type="button" id="pClose" class="btn hidden">닫기</button>
+  </div>
+</div>
+
+<!-- ===== 업데이트 안내 모달 ===== -->
+<div id="verModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="SPOT:ON 업데이트 안내">
+  <div class="mback" id="verBack"></div>
+  <div class="vcard">
+    <div class="vhead"><span class="vbadge">UPDATE</span><strong>SPOT:ON 새 버전 안내</strong><em id="verDate"></em></div>
+    <ul class="vlist" id="verList"></ul>
+    <button type="button" class="vok" id="verOk">확인</button>
   </div>
 </div>
 
@@ -1089,7 +1133,7 @@
   {"name":"○○주택","type":"house","households":1,"lat":36.3738,"lng":127.3311}
 ]
 
-· type: apt(아파트) | officetel(오피스텔) | villa(연립·빌라 = 연립·다세대주택) | daga(다가구) | house(단독주택)
+· type: apt(아파트) | mix(주상복합) | urban(도시형생활주택) | officetel(오피스텔) | villa(연립·빌라 = 연립·다세대주택) | daga(다가구) | house(단독주택)
 · households: 세대수   · lat/lng: 위도/경도 (또는 GeoJSON Point·Polygon 좌표)
 · 한글 키(세대수, 위도, 경도, 유형)도 인식합니다.</pre>
         </details>
@@ -1211,13 +1255,17 @@
      상수 · 데이터
      ========================================================= */
   var TYPES = {
-    apt: { label: '아파트', color: '#EF4444', soft: '#FDECEC', deep: '#B91C1C' },
-    officetel: { label: '오피스텔', color: '#F59E0B', soft: '#FEF3E2', deep: '#B45309' },
-    villa: { label: '연립·빌라', color: '#7C3AED', soft: '#F1EBFE', deep: '#5B21B6' },
-    daga: { label: '다가구', color: '#3B82F6', soft: '#E8F1FE', deep: '#1D4ED8' },
-    house: { label: '단독주택', color: '#10B981', soft: '#E3F8F1', deep: '#047857' }
+    apt: { label: '아파트', color: '#E53935', soft: '#FDECEC', deep: '#B91C1C', ico: '<path d="M5 21V5.5L12 3l7 2.5V21"/><path d="M9 21v-4h6v4"/><path d="M9 9h1M14 9h1M9 13h1M14 13h1"/>' },
+    mix: { label: '주상복합', color: '#0F766E', soft: '#E3F3F1', deep: '#115E59', ico: '<path d="M3.5 21v-4.2h8V21"/><path d="M6.5 16.8V7L12 4.4 17.5 7v9.8"/><path d="M9.5 10h1M13 10h1M9.5 13.4h1M13 13.4h1"/><path d="M17.5 21v-3h3v3"/>' },
+    urban: { label: '도시형생활주택', color: '#DB2777', soft: '#FCE7F3', deep: '#9D174D', ico: '<path d="M3.5 20V10.5L7 8l3.5 2.5V20"/><path d="M10.5 20v-9L14 8.5l3.5 2.5v9"/><path d="M17 20v-6l3.5-1.5V20"/><path d="M5.2 12.8h1M8.4 12.8h1M12.2 12.8h1M15.4 12.8h1M12.2 16h1M15.4 16h1"/>' },
+    officetel: { label: '오피스텔', color: '#D97706', soft: '#FEF3C7', deep: '#B45309', ico: '<rect x="5" y="4" width="14" height="17" rx="1.6"/><path d="M9 9h1.5M13.5 9H15M9 13h1.5M13.5 13H15M10 21v-3h4v3"/>' },
+    villa: { label: '연립·빌라', color: '#7C3AED', soft: '#F1EBFE', deep: '#5B21B6', ico: '<path d="M3.5 20v-6.5L7 10.8l3.5 2.7V20"/><path d="M10.5 20V9.2L15.5 5l5 4.2V20"/><path d="M14 20v-3.5h3V20"/>' },
+    daga: { label: '다가구', color: '#2563EB', soft: '#E8F1FE', deep: '#1D4ED8', ico: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 10v10h11V10"/><path d="M10.5 20v-5h3v5"/>' },
+    house: { label: '단독주택', color: '#16A34A', soft: '#E3F8F1', deep: '#047857', ico: '<path d="M4 11.5L12 5l8 6.5"/><path d="M6.5 10.5V20h11v-9.5"/>' }
   };
-  var TYPE_KEYS = ['apt', 'officetel', 'villa', 'daga', 'house'];
+  var TYPE_KEYS = ['apt', 'mix', 'urban', 'officetel', 'villa', 'daga', 'house'];
+  function typeIcon(t) { var ty = TYPES[t] || TYPES.house; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + (ty.ico || '') + '</svg>'; }
+  function typeOf(t) { return TYPES[t] || TYPES.house; }
 
   /* ===== 생활편의시설(POI) 레이어 설정 =====================================
      카테고리·브랜드는 아래 배열에 한 줄만 추가하면 마커·토글·집계가 자동 반영 됩니다.
@@ -1313,7 +1361,7 @@
     dongName: '',
     poly: [],                // [[lat,lng], ...]
     polyClosed: false,
-    enabled: { apt: true, officetel: true, villa: true, daga: true, house: true },
+    enabled: { apt: true, mix: true, urban: true, officetel: true, villa: true, daga: true, house: true },
     selectedId: null,
     selectedPoiId: null,
     selectedClusterId: null,
@@ -1698,7 +1746,7 @@
      데이터셋
      ========================================================= */
   function countTypes(arr) {
-    var c = { apt: 0, officetel: 0, villa: 0, daga: 0, house: 0, hh: 0 };
+    var c = { apt: 0, mix: 0, urban: 0, officetel: 0, villa: 0, daga: 0, house: 0, hh: 0 };
     for (var i = 0; i < arr.length; i++) { c[arr[i].type] = (c[arr[i].type] || 0) + 1; c.hh += (arr[i].households || 0); }
     return c;
   }
@@ -1804,17 +1852,17 @@
   function buildMarkers() {
     markers.forEach(function (x) { x.m.remove(); });
     markers = [];
-    var buildings = state.dataset.buildings;
+    var buildings = activeBuildings();
     for (var i = 0; i < buildings.length; i++) {
       (function (b) {
-        var t = TYPES[b.type];
-        var big = (b.type === 'apt' || b.type === 'officetel');
+        var t = typeOf(b.type);
+        var big = (b.type === 'apt' || b.type === 'mix' || b.type === 'urban' || b.type === 'officetel');
         var html, wrapClass = 'bm-wrap';
         if (big) {
           var planned = isPlanned(b);
           wrapClass = 'bm-wrap aname-wrap';
           html = '<div class="aname' + (planned ? ' planned' : '') + '" style="--c:' + t.color + '" title="' + esc(tipText(b)) + '">' +
-            '<div class="an-top">' + (planned ? '<span class="an-plan">입주예정</span>' : '') + '<b>' + esc(shortComplexName(b)) + '</b></div>' +
+            '<div class="an-top">' + (planned ? '<span class="an-plan">입주예정</span>' : '') + '<i class="an-ico">' + typeIcon(b.type) + '</i><b>' + esc(shortComplexName(b)) + '</b></div>' +
             '<div class="an-bot">' + (b.households > 0 ? fmt(b.households) : '?') + '<span>세대</span></div>' +
             '</div>';
         } else {
@@ -1850,7 +1898,7 @@
     for (var i = 0; i < markers.length; i++) {
       var x = markers[i], b = x.b, el = x.el;
       if (!el) continue;
-      var t = TYPES[b.type];
+      var t = typeOf(b.type);
       el.style.setProperty('--c', t.color);
       var sel = state.selectedId === b.id;
       var en = !!state.enabled[b.type];
@@ -2092,7 +2140,7 @@
   function computeResult() {
     var res = { byType: {}, inside: [], total: 0, bld: 0 };
     TYPE_KEYS.forEach(function (t) { res.byType[t] = { n: 0, sum: 0 }; });
-    var bs = state.dataset.buildings;
+    var bs = activeBuildings();
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
       var inA = inArea(b);
@@ -2189,7 +2237,7 @@
     emptyBox.classList.add('hidden');
     var out = [];
     for (var i = 0; i < rows.length; i++) {
-      var b = rows[i], t = TYPES[b.type];
+      var b = rows[i], t = typeOf(b.type);
       var sub = t.label + (b.dongs ? ' · ' + b.dongs + '개동' : '') + (b.address ? ' · ' + b.address : '');
       out.push('<button type="button" class="li" data-id="' + esc(b.id) + '">' +
         '<i class="ldot" style="background:' + t.color + '"></i>' +
@@ -2242,12 +2290,12 @@
     return '건축물대장 · VWorld/data.go.kr';
   }
   function renderDetail(b) {
-    var t = TYPES[b.type];
+    var t = typeOf(b.type);
     detailEl.classList.remove('hidden');
     dNum.classList.remove('hidden');
     dPoi.classList.add('hidden');
     var dt = $('dType');
-    dt.textContent = t.label; dt.style.background = t.soft; dt.style.color = t.color;
+    dt.innerHTML = typeIcon(b.type) + '<span>' + esc(t.label) + '</span>'; dt.style.background = t.soft; dt.style.color = t.color;
     $('dName').textContent = b.name;
     $('dHh').textContent = b.households > 0 ? fmt(b.households) : '?';
     $('dHhUnit').textContent = b.households > 0 ? '세대' : '세대수 미입력';
@@ -2385,9 +2433,9 @@
     dNum.classList.remove('hidden');
     dPoi.classList.add('hidden');
     if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden');
-    var t = TYPES[c.type];
+    var t = typeOf(c.type);
     var dt = $('dType');
-    dt.textContent = t.label; dt.style.background = t.soft; dt.style.color = t.color;
+    dt.innerHTML = typeIcon(c.type) + '<span>' + esc(t.label) + '</span>'; dt.style.background = t.soft; dt.style.color = t.color;
     $('dName').textContent = t.label + ' 묶음 · ' + c.n + '동';
     $('dHh').textContent = fmt(c.hh);
     $('dHhUnit').textContent = '세대';
@@ -2631,7 +2679,7 @@
     for (var i = 0; i < rows.length; i++) {
       var b = rows[i];
       var src = state.dataset.kind === 'upload' ? '업로드 파일' : (state.dataset.kind === 'live' ? '건축물대장 실시간(' + (state.dataset.label || '프록시') + ')' : '건축물대장(VWorld·data.go.kr)');
-      lines.push([TYPES[b.type].label, b.name, b.households, b.lat, b.lng, b.address || '', src].map(csvCell).join(','));
+      lines.push([typeOf(b.type).label, b.name, b.households, b.lat, b.lng, b.address || '', src].map(csvCell).join(','));
     }
     return '\uFEFF' + lines.join('\r\n');
   }
@@ -2657,7 +2705,7 @@
   var polyPath = null;
   var vertexMarkers = [];
 
-  function clampRadius(r) { return Math.max(100, Math.min(500, Math.round(Number(r) || 200))); }
+  function clampRadius(r) { return Math.max(100, Math.min(1000, Math.round(Number(r) || 200))); }
   function applyRadiusUI(r) {
     if (radiusBadge) radiusBadge.innerHTML = '<i></i>반경 ' + r + 'm · 면적 약 ' + fmt(Math.PI * r * r) + '㎡';
     if (radiusInput && document.activeElement !== radiusInput) radiusInput.value = String(r);
@@ -2665,6 +2713,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
       btn.classList.toggle('on', Number(btn.getAttribute('data-r')) === r);
     });
+    var rh = document.getElementById('radiusPopHint'); if (rh) rh.classList.toggle('hidden', !(r > 500));
   }
   function setRadius(r, fit) {
     r = clampRadius(r);
@@ -2690,7 +2739,7 @@
   if (radiusApply) radiusApply.addEventListener('click', applyRadiusInput);
   if (radiusInput) {
     radiusInput.addEventListener('input', function () {
-      var v = String(radiusInput.value || '').replace(/[^0-9]/g, '').slice(0, 3);
+      var v = String(radiusInput.value || '').replace(/[^0-9]/g, '').slice(0, 4);
       if (v !== radiusInput.value) radiusInput.value = v;
     });
     radiusInput.addEventListener('keydown', function (e) {
@@ -2988,8 +3037,9 @@
   if (radiusPopApply) radiusPopApply.addEventListener('click', applyRadiusPopInput);
   if (radiusPopInput) {
     radiusPopInput.addEventListener('input', function () {
-      var v = String(radiusPopInput.value || '').replace(/[^0-9]/g, '').slice(0, 3);
+      var v = String(radiusPopInput.value || '').replace(/[^0-9]/g, '').slice(0, 4);
       if (v !== radiusPopInput.value) radiusPopInput.value = v;
+      var rh = document.getElementById('radiusPopHint'); if (rh) rh.classList.toggle('hidden', !(Number(v) > 500));
     });
     radiusPopInput.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); applyRadiusPopInput(); try { radiusPopInput.blur(); } catch (err) {} }
@@ -3387,8 +3437,9 @@
     // 주소를 고르면 그 좌표에 가장 가까운 건물의 건축물대장 상세 카드를 함께 띄운다
     var near = null, nd = 90;
     if (state.dataset) {
-      for (var bi = 0; bi < state.dataset.buildings.length; bi++) {
-        var bb = state.dataset.buildings[bi];
+      var nbs = activeBuildings();
+      for (var bi = 0; bi < nbs.length; bi++) {
+        var bb = nbs[bi];
         var dd = haversine(bb.lat, bb.lng, state.center.lat, state.center.lng);
         if (dd < nd) { nd = dd; near = bb; }
       }
@@ -3559,6 +3610,8 @@
     var s = String(v == null ? '' : v).toLowerCase().trim();
     if (!s) return null;
     if (s.indexOf('아파트') >= 0 || s.indexOf('apart') >= 0 || s === 'apt' || s === 'a') return 'apt';
+    if (s.indexOf('도시형') >= 0 || s.indexOf('urban') >= 0) return 'urban';
+    if (s.indexOf('주상복합') >= 0 || s.indexOf('mix') >= 0) return 'mix';
     if (s.indexOf('오피스텔') >= 0 || s.indexOf('officetel') >= 0 || s === 'off' || s === 'o') return 'officetel';
     if (s.indexOf('연립') >= 0 || s.indexOf('다세대') >= 0 || s.indexOf('빌라') >= 0 || s.indexOf('villa') >= 0 || s === 'v') return 'villa';
     if (s.indexOf('다가구') >= 0 || s.indexOf('daga') >= 0 || s === 'd') return 'daga';
@@ -3774,58 +3827,80 @@
   }
 
   /* =========================================================
-     주거 유형 5종 정밀 분류 — apt(아파트) · officetel(오피스텔) · villa(연립·다세대=빌라) · daga(다가구) · house(단독주택)
+     주거 유형 7종 정밀 분류 — apt(아파트) · mix(주상복합) · urban(도시형생활주택) · officetel(오피스텔) · villa(연립·다세대=빌라) · daga(다가구) · house(단독주택)
      건축물대장(표제부·총괄표제부) 한 행을 유형별 세대수 조각으로 분해한다.
-     · 주상복합(표제부 mainPurpsCdNm이 업무시설·판매시설·근린생활시설 등이고 etcPurps·일부 표제부에만 오피스텔이 있는 건물)도 누락 없이 추출
-     · 오피스텔은 대개 '업무시설'로 등재됨 → 주용도 업무시설 + 호수(hoCnt)>0 + 세대·가구 0 이면 오피스텔
-     · 주상복합(업무시설 + 공동주택, 세대 hhldCnt>0 & 호수 hoCnt>0)은 오피스텔(호수)과 공동주택(세대)을 함께 추출
-     · 연립주택·다세대주택은 villa(연립·빌라)로 분리
+     · 지식산업센터·기숙사는 주거가 아니므로 제외
+     · 단독주택(다가구·다중주택) → daga, 단독 → house / 연립·다세대 → villa / 아파트 → apt
+     · 공동주택 계열: 도시형생활주택·원룸형 → urban / 주상복합(또는 공동주택+근생·판매·업무 복합) → mix /
+       아파트 표기 또는 총괄표제부가 있는 단지(mainBldCnt≥2) → apt /
+       그 밖의 단독 1동은 호당 연면적 100㎡ 이상이면 apt, 아니면 소형 원룸형 → urban, 30세대 미만 → villa
+     · 업무시설: '오피스텔' 표기 또는 주거용·주거겸용 업무시설 → officetel
+     · '업무시설 + 호수(hoCnt)>0 + 오피스텔 표기 없음'처럼 표제부만으로 확정할 수 없는 건은 amb=true 로 표시하고,
+       건물별 층별개요(getBrFlrOulnInfo, Worker /api/floors) 지상층 주용도의 '오피스텔' 비중으로 확정한다.
      ========================================================= */
-  function recPartsOf(rec) {
+  function sharedKindOf(etc, nm, h, rec, ctx) {
+    var s = etc + ' ' + nm;
+    if (/도시형생활주택|원룸형/.test(s)) return 'urban';
+    if (/주상복합/.test(s)) return 'mix';
+    if (/연립|다세대|빌라/.test(s)) return 'villa';
+    if (/다가구/.test(s)) return 'daga';
+    if (/아파트/.test(s)) return 'apt';
+    if (ctx && ctx.complex) return 'apt';
+    if (h < 30) return 'villa';
+    if (/근린생활|판매시설|업무시설/.test(etc)) return 'mix';
+    var ta = num(rec && rec.totArea);
+    if (ta > 0 && h > 0 && (ta / h) >= 100) return 'apt';
+    return 'urban';
+  }
+  function recPartsOf(rec, ctx) {
     var mp = String(rec.mainPurpsCdNm || '').trim();
     var etc = String(rec.etcPurps || '').trim();
     var nm = String(rec.bldNm || '').trim();
     var s = mp + ' ' + etc + ' ' + nm;
     var h = num(rec.hhldCnt), f = num(rec.fmlyCnt), ho = num(rec.hoCnt);
     var out = [];
-    function add(t, v) {
+    function add(t, v, amb) {
       if (!t) return;
       v = Math.max(0, Math.round(v || 0));
-      for (var i = 0; i < out.length; i++) { if (out[i].type === t) { out[i].hh += v; return; } }
-      out.push({ type: t, hh: v });
+      for (var i = 0; i < out.length; i++) { if (out[i].type === t) { out[i].hh += v; if (amb) out[i].amb = true; return; } }
+      out.push({ type: t, hh: v, amb: !!amb });
     }
-    function sharedType() {
-      if (/아파트/.test(etc + ' ' + nm)) return 'apt';
-      if (/연립|다세대|빌라/.test(etc + ' ' + nm)) return 'villa';
-      if (/다가구/.test(etc + ' ' + nm)) return 'daga';
-      return h >= 30 ? 'apt' : 'villa';
-    }
-    if (s.indexOf('오피스텔') >= 0) {
-      if (ho > 0 && h > 0 && /공동주택|아파트|도시형생활주택/.test(mp + ' ' + etc)) { add('officetel', ho); add(sharedType(), h); }
-      else add('officetel', ho || h || f);
-      return out;
-    }
-    if (mp.indexOf('아파트') >= 0) { add('apt', h || f || ho); return out; }
-    if (mp.indexOf('공동주택') >= 0) {
-      if (ho > 0 && h > 0 && /업무시설/.test(etc)) { add('officetel', ho); add(sharedType(), h); }
-      else add(sharedType(), h || f || ho);
-      return out;
-    }
+    if (s.indexOf('지식산업센터') >= 0) return out;   // 지식산업센터 — 주거 아님
+    if (s.indexOf('기숙사') >= 0) return out;         // 기숙사 — 주거 아님
     if (mp.indexOf('단독주택') >= 0 || mp.indexOf('다가구') >= 0) {
-      if (/다가구/.test(etc + ' ' + nm) || f >= 2) add('daga', f || h || ho);
+      if (/다가구|다중주택/.test(etc + ' ' + nm) || f >= 2) add('daga', /다중주택/.test(etc + ' ' + nm) ? Math.max(h, f, ho) : (f || h || ho));
       else add('house', h || f || 1);
       return out;
     }
     if (mp.indexOf('다세대') >= 0 || mp.indexOf('연립') >= 0) { add('villa', h || ho || f); return out; }
+    if (mp.indexOf('아파트') >= 0) { add('apt', h || f || ho); return out; }
+    if (mp.indexOf('업무시설') < 0 && s.indexOf('오피스텔') >= 0) {
+      if (ho > 0 && h > 0 && /공동주택|아파트|도시형생활주택/.test(mp + ' ' + etc)) { add('officetel', ho); add(sharedKindOf(etc, nm, h, rec, ctx), h); }
+      else add('officetel', ho || h || f);
+      return out;
+    }
+    if (mp.indexOf('공동주택') >= 0) {
+      var hasOff = /오피스텔/.test(etc + ' ' + nm);
+      if (ho > 0 && h > 0 && (hasOff || /업무시설/.test(etc))) {
+        add('officetel', ho, !hasOff);
+        add(sharedKindOf(etc, nm, h, rec, ctx), h);
+      } else if (hasOff && ho > 0 && h <= 0) {
+        add('officetel', ho);
+      } else add(sharedKindOf(etc, nm, h || f || ho, rec, ctx), h || f || ho);
+      return out;
+    }
     if (mp.indexOf('업무시설') >= 0) {
-      if (ho > 0) {
-        // 주거용·주거겸용 업무시설이거나, 판매·전시시설이 섞이지 않은 순수 업무·근생(+호수) 건물만 오피스텔로 본다
-        // (예: 상가 호수가 297개인 '대덕첨단산업유통(판매시설·전시시설)' 같은 상업 건물을 오피스텔로 세지 않도록)
-        if (/주거용|주거겸용/.test(s) || !/판매시설|전시시설/.test(etc)) {
-          add('officetel', ho);
-          if (h > 0) add(sharedType(), h);
-        } else if (h > 0) add(sharedType(), h);
+      if (/오피스텔|주거용|주거겸용/.test(s)) {
+        if (ho > 0 && h > 0 && /공동주택|아파트|도시형생활주택/.test(mp + ' ' + etc)) { add('officetel', ho); add(sharedKindOf(etc, nm, h, rec, ctx), h); }
+        else add('officetel', ho || h || f);
+        return out;
       }
+      if (ho > 0) {
+        add('officetel', ho, true);   // 층별개요(/api/floors) 지상층 주용도로 오피스텔 여부 확정
+        if (h > 0) add(sharedKindOf(etc, nm, h, rec, ctx), h);
+        return out;
+      }
+      if (h > 0) add(sharedKindOf(etc, nm, h, rec, ctx), h);
       return out;
     }
     if (mp.indexOf('주택') >= 0) { add('house', h || f || 1); return out; }
@@ -3835,31 +3910,47 @@
   function recHouseholds(rec, type) {
     var h = num(rec.hhldCnt), f = num(rec.fmlyCnt), ho = num(rec.hoCnt);
     if (type === 'officetel') return ho || h || f || 0;
-    if (type === 'apt') return h || f || ho || 0;
+    if (type === 'apt' || type === 'mix' || type === 'urban') return h || f || ho || 0;
     if (type === 'villa') return h || ho || f || 0;
     if (type === 'daga') return f || h || ho || 0;
     return h || f || 1;
   }
-  /* 같은 필지의 표제부(tr)·총괄표제부(rr) 묶음 → 유형별 { type, hh, dongs, rec } 배열
+  /* 미말소 구(舊) 대장 추정 건 — 도로명주소 없음 + 1995년 이전 사용승인 + 대지면적 없음(0).
+     (예: 대전 유성구 상대동 349 — 1960년·대지면적 0·도로명 없음. 지도 위 도로·빈터에 찍히는 유령 주택) */
+  function isGhostRecord(rec) {
+    if (!rec) return false;
+    if (String(rec.newPlatPlc || '').trim()) return false;
+    var d = String(rec.useAprDay || '').replace(/\D/g, '');
+    var y = d.length >= 4 ? parseInt(d.slice(0, 4), 10) : 0;
+    if (!(y > 0 && y < 1995)) return false;
+    if (num(rec.platArea) > 0) return false;
+    return true;
+  }
+  /* 같은 필지의 표제부(tr)·총괄표제부(rr) 묶음 → 유형별 { type, hh, dongs, amb, rec } 배열
      (한 필지에 아파트+오피스텔 등 여러 유형이 있으면 유형마다 하나씩 나온다) */
   function parcelTypeTotals(tr, rr) {
+    var complexParcel = false;
+    for (var ci = 0; ci < rr.length; ci++) if (num(rr[ci].mainBldCnt) >= 2) complexParcel = true;
+    var ctx = { complex: complexParcel };
     var agg = {};
-    function slot(t) { return agg[t] || (agg[t] = { tSum: 0, tN: 0, tRec: null, tRecHh: false, rSum: 0, rDongs: 0, rRec: null }); }
+    function slot(t) { return agg[t] || (agg[t] = { tSum: 0, tN: 0, tRec: null, tRecHh: false, tAmb: false, rSum: 0, rDongs: 0, rRec: null, rAmb: false }); }
     var i, k, parts, a;
     for (i = 0; i < tr.length; i++) {
-      parts = recPartsOf(tr[i]);
+      parts = recPartsOf(tr[i], ctx);
       for (k = 0; k < parts.length; k++) {
         a = slot(parts[k].type);
         a.tSum += parts[k].hh;
+        if (parts[k].amb) a.tAmb = true;
         if (parts[k].hh > 0) a.tN += 1;
         if (!a.tRec || (parts[k].hh > 0 && !a.tRecHh)) { a.tRec = tr[i]; if (parts[k].hh > 0) a.tRecHh = true; }
       }
     }
     for (i = 0; i < rr.length; i++) {
-      parts = recPartsOf(rr[i]);
+      parts = recPartsOf(rr[i], ctx);
       for (k = 0; k < parts.length; k++) {
         a = slot(parts[k].type);
         a.rSum += parts[k].hh;
+        if (parts[k].amb) a.rAmb = true;
         if (num(rr[i].mainBldCnt) > 0) a.rDongs += num(rr[i].mainBldCnt);
         if (!a.rRec) a.rRec = rr[i];
       }
@@ -3872,7 +3963,8 @@
         if (t === 'house' && (x.tRec || x.rRec)) sum = 1;
         else return;
       }
-      out.push({ type: t, hh: sum, dongs: x.rDongs > 0 ? x.rDongs : x.tN, rec: (x.rRec && x.rSum > 0 ? x.rRec : null) || x.tRec || x.rRec });
+      out.push({ type: t, hh: sum, dongs: x.rDongs > 0 ? x.rDongs : x.tN, amb: x.rSum > 0 ? x.rAmb : x.tAmb,
+        rec: (x.rRec && x.rSum > 0 ? x.rRec : null) || x.tRec || x.rRec });
     });
     return out;
   }
@@ -4132,29 +4224,52 @@
   var areaSeq = 0;
 
   /* =========================================================
-     동별 IndexedDB 캐시 (spoton_ledger_cache_v1)
-     · 키: 법정동코드 10자리 → { code, savedAt, ds }
+     동별 IndexedDB 캐시 (spoton_ledger_cache_v2)
+     · 키: 법정동코드 10자리 → { code, savedAt, ds }  · v2: 7종 분류·면적·유령 추정 플래그 포함
      · 보관 기간: 24시간 / 7일 / 30일 (기본 7일)
      · '초고속 캐시 우선' ON: 저장된 동은 서버 호출 없이 즉시 표시
                           OFF: 매번 최신 실시간 조회(실패 시 저장분으로 폴백)
      ========================================================= */
-  var IDB_NAME = 'spoton_ledger_cache_v1', IDB_STORE = 'dongs', IDB_VER = 1;
+  /* v2 (2026-12-26): 주거 7종 분류·구 대장 추정 표시 반영 — 구버전 캐시(v1)와 분리해 옛 분류(붉은 아파트 태그 등)가 다시 뜨지 않게 한다 */
+  var IDB_NAME = 'spoton_ledger_cache_v2', IDB_STORE = 'dongs', IDB_VER = 1;
   var LS_CACHE_PREF = 'spoton_cache_pref_v1';
   var LS_LAYERS = 'spoton_layers_v1';
-  var cachePref = { fast: true, ttlDays: 7 };
+  var cachePref = { fast: true, ttlDays: 7, ghost: true };
   try {
     var _cp = JSON.parse(localStorage.getItem(LS_CACHE_PREF) || '{}');
     if (_cp && typeof _cp === 'object') {
       if (_cp.fast === false) cachePref.fast = false;
+      if (_cp.ghost === false) cachePref.ghost = false;
       var _td = Number(_cp.ttlDays);
       if (_td === 1 || _td === 7 || _td === 30) cachePref.ttlDays = _td;
     }
   } catch (e) { /* ignore */ }
   function saveCachePref() { try { localStorage.setItem(LS_CACHE_PREF, JSON.stringify(cachePref)); } catch (e) {} }
+  /* 미말소 구 대장 추정 건(ghost) 필터 — 기본 ON, 전국 공통. 끄면 유령 주택까지 지도에 표시한다 */
+  function ghostHidden() { return cachePref.ghost !== false; }
+  function activeBuildings() {
+    var bs = (state.dataset && state.dataset.buildings) ? state.dataset.buildings : [];
+    if (!ghostHidden()) return bs;
+    var out = [];
+    for (var i = 0; i < bs.length; i++) if (!bs[i].g) out.push(bs[i]);
+    return out;
+  }
+  function ghostCountAll() {
+    var bs = (state.dataset && state.dataset.buildings) ? state.dataset.buildings : [], n = 0;
+    for (var i = 0; i < bs.length; i++) if (bs[i].g) n++;
+    return n;
+  }
+  function ghostStatsText() {
+    if (!state.dataset) return '데이터 없음';
+    var n = ghostCountAll();
+    if (!n) return '해당 없음';
+    return ghostHidden() ? (fmt(n) + '개 숨김') : (fmt(n) + '개 표시 중');
+  }
   function cacheTtlMs() { return cachePref.ttlDays * 86400000; }
   function cacheFresh(ds) { return !!(ds && ds.savedAt && (Date.now() - ds.savedAt) <= cacheTtlMs()); }
 
   var idbPromise = null;
+  try { if (window.indexedDB && indexedDB.deleteDatabase) indexedDB.deleteDatabase('spoton_ledger_cache_v1'); } catch (e) { /* 구버전 캐시 정리 */ }
   function idbOpen() {
     if (idbPromise) return idbPromise;
     if (!window.indexedDB) { idbPromise = Promise.resolve(null); return idbPromise; }
@@ -4361,19 +4476,22 @@
         var pk = String(r0.mgmBldrgstPk || '').trim();
         if (!pk) { for (var c3 = 0; c3 < tr.length; c3++) { if (tr[c3].mgmBldrgstPk && recTypeOf(tr[c3]) === kd.type) { pk = String(tr[c3].mgmBldrgstPk); break; } } }
         if (!pk) pk = String(sigunguCd || '') + String(bjdongCd || '') + order[oi];
+        var ghost = isGhostRecord(r0) ? 1 : 0;
         out.push({
           name: name, type: kd.type, households: Math.round(kd.hh), lat: 0, lng: 0,
           address: liveAddrShort(addrRoad || addrJibun),
           jibun: liveAddrShort(addrJibun || addrRoad),
           pnu: pnu,
           q0: addrRoad || addrJibun, q1: (addrRoad && addrJibun) ? addrJibun : '',
-          use: String(r0.mainPurpsCdNm || '').trim(), grndFlr: num(r0.grndFlrCnt) || 0, useAprDay: String(r0.useAprDay || '').trim(),
-          dongs: kd.dongs > 0 ? kd.dongs : 0,
+          use: String(r0.mainPurpsCdNm || '').trim(), grndFlr: num(r0.grndFlrCnt) || 0, ugrndFlr: num(r0.ugrndFlrCnt) || 0,
+          totArea: num(r0.totArea) || 0, platArea: num(r0.platArea) || 0, archArea: num(r0.archArea) || 0,
+          ho: num(r0.hoCnt) || 0, useAprDay: String(r0.useAprDay || '').trim(),
+          dongs: kd.dongs > 0 ? kd.dongs : 0, amb: kd.amb ? 1 : 0, g: ghost,
           pk: pk + '#' + kd.type, sd: String((sigunguCd || '') + (bjdongCd || '')), gb: san, bun: bun, ji: ji
         });
       }
     }
-    function rank(b) { return (b.type === 'apt' || b.type === 'officetel') ? 3 : (b.type === 'villa' ? 2 : (b.type === 'daga' ? 1 : 0)); }
+    function rank(b) { return (b.type === 'apt' || b.type === 'mix' || b.type === 'urban' || b.type === 'officetel') ? 3 : (b.type === 'villa' ? 2 : (b.type === 'daga' ? 1 : 0)); }
     out.sort(function (x, y) { return rank(y) - rank(x) || y.households - x.households; });
     return out;
   }
@@ -4446,9 +4564,22 @@
   var LP_TXT_1 = '상권조사 중입니다.';
   var LP_TXT_2 = '상권조사 결과 작성 중입니다.';
   var LP_TXT_DONE = '완료';
+  var LP_TICK_MS = 200;           // 180~220ms 주기로 잔여 폭에 비례해 계속 움직인다
   var livePillPct = $('livePillPct'), livePillBar = $('livePillBar');
-  var lp = { on: false, pct: 0, label: '', jobs: {}, timer: null, labelTimer: null, outTimer: null, hideTimer: null };
+  var lp = { on: false, pct: 0, label: '', names: [], jobs: {}, timer: null, labelTimer: null, outTimer: null, hideTimer: null };
 
+  /* 0~70% 라벨: '해당(둔산동) 상권조사 중입니다.' / 여러 동이면 '해당(갈마동,월평동) …' (최대 3개, 4개 이상은 외 N곳) */
+  function lpSetDongs(names) {
+    lp.names = (names || []).filter(function (n) { return !!n; });
+    if (lp.on) lpPaint(lp.pct);
+  }
+  function lpDongLabel() {
+    var names = lp.names || [];
+    if (!names.length) return LP_TXT_1;
+    var shown = names.slice(0, 3).join(',');
+    var rest = names.length > 3 ? (' 외 ' + (names.length - 3) + '곳') : '';
+    return '해당(' + shown + rest + ') 상권조사 중입니다.';
+  }
   function lpLabel(lbl) {
     if (!livePillText || lp.label === lbl) return;
     lp.label = lbl;
@@ -4472,12 +4603,12 @@
       } else livePillBar.style.width = pct.toFixed(1) + '%';
     }
     if (livePillPct) livePillPct.textContent = Math.round(pct) + '%';
-    lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? LP_TXT_2 : LP_TXT_1));
+    lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? LP_TXT_2 : lpDongLabel()));
   }
   function lpBegin() {
     if (!livePill) return;
     clearInterval(lp.timer); clearTimeout(lp.outTimer); clearTimeout(lp.hideTimer); clearTimeout(lp.labelTimer);
-    lp.on = true; lp.jobs = {}; lp.pct = 0; lp.label = '';
+    lp.on = true; lp.jobs = {}; lp.pct = 0; lp.label = ''; lp.names = [];
     livePill.classList.remove('hidden', 'out', 'done');
     if (livePillText) { livePillText.textContent = LP_TXT_1; livePillText.classList.remove('fade'); }
     lp.label = LP_TXT_1;
@@ -4504,21 +4635,30 @@
   }
   function lpKick() {
     if (!lp.on) return;
-    if (!lp.timer) lp.timer = setInterval(lpTick, 240);
+    if (!lp.timer) lp.timer = setInterval(lpTick, LP_TICK_MS);
     lpTick();
   }
   function lpTick() {
     if (!lp.on) return;
-    var keys = Object.keys(lp.jobs), sum = 0;
-    if (!keys.length) { lpPaint(6); return; }
-    for (var i = 0; i < keys.length; i++) {
+    var keys = Object.keys(lp.jobs), sum = 0, i;
+    if (!keys.length) { lpPaint(Math.min(96, lp.pct + Math.max(0.06, (40 - lp.pct) * 0.04))); return; }
+    for (i = 0; i < keys.length; i++) {
       var j = lp.jobs[keys[i]];
-      // 아직 안 온 단계는 현재 상한까지 천천히 감속해 접근 (단조 증가)
-      if (j.f < j.cap) j.f = Math.min(j.cap, j.f + (j.cap - j.f) * 0.085 + 0.002);
+      // 아직 안 온 단계는 현재 상한까지 잔여 폭에 비례해 감속하며 꾸준히 접근 (응답이 없어도 멈추지 않음)
+      if (j.f < j.cap) j.f = Math.min(j.cap, j.f + Math.max((j.cap - j.f) * 0.055, 0.0038));
       sum += j.f;
     }
     var avg = sum / keys.length;
-    lpPaint(Math.min(96, avg * 96));   // 모든 동이 끝나기 전까지 최대 96%
+    var target = Math.min(96, avg * 96);   // 모든 동이 끝나기 전까지 96% 미만
+    if (target > lp.pct) {
+      // 목표를 향해 감속(Ease-out): 남은 폭의 10%씩, 최소 0.05%p — 70→99 구간이 번쩍 지나가지 않는다
+      var room = target - lp.pct;
+      lpPaint(lp.pct + Math.max(room * 0.10, Math.min(room, 0.05)));
+    } else if (lp.pct < 95.5) {
+      // 목표가 뒤처져 있어도(다음 단계 대기) 잔여 폭에 비례해 아주 천천히 계속 이동
+      var room96 = 96 - lp.pct;
+      lpPaint(lp.pct + Math.min(room96 * 0.014, 0.12));
+    }
   }
   function lpFinish() {
     if (!livePill || !lp.on) return;
@@ -4582,7 +4722,71 @@
     }
   }
 
-  /* 네트워크에서 한 법정동의 건축물대장을 받아 주거용 후보 → 좌표 지오코딩 → 데이터셋 생성 */
+  /* ---------- 업무시설(호수>0) 오피스텔 판별 — Worker /api/floors (층별개요) ----------
+     표제부 etcPurps 에 '오피스텔' 표기가 없고 '업무시설 + 호수(hoCnt)>0' 만으로 오피스텔이 된 건은
+     일반 사무용 빌딩(기타일반업무시설·사무소)과 구분할 수 없다 → 지상층 주용도에 '오피스텔'이 25% 이상일 때만 오피스텔로 확정한다.
+     (호출 예산 보호: 호수 20 이상 · 동당 최대 40건. 20 미만은 호당 연면적 150㎡ 이상이면 사무용으로 제외) */
+  var AMB_VERIFY_MIN_HH = 20;
+  var AMB_VERIFY_MAX = 40;
+  var AMB_OFF_RATE = 0.25;
+  function fetchFloorsProxy(sd, gb, bun, ji) {
+    var sg = String(sd || '').slice(0, 5), bd = String(sd || '').slice(5, 10);
+    if (!/^[0-9]{5}$/.test(sg) || !/^[0-9]{5}$/.test(bd)) return Promise.resolve(null);
+    var url = WORKER_BASE + '/api/floors?sigunguCd=' + sg + '&bjdongCd=' + bd + '&platGbCd=' + encodeURIComponent(gb || '0') + '&bun=' + pad4(bun) + '&ji=' + pad4(ji);
+    return fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok || !d.items || !d.items.length) return null;
+      return d;
+    }).catch(function () { return null; });
+  }
+  function floorOfficetelRate(items) {
+    var z = [], i, r;
+    for (i = 0; i < items.length; i++) { r = items[i]; if (String(r.flrGbCdNm || '').trim() === '지상') z.push(r); }
+    if (!z.length) z = items;
+    if (!z.length) return null;
+    var off = 0;
+    for (i = 0; i < z.length; i++) {
+      if (String(z[i].mainPurpsCdNm || '').indexOf('오피스텔') >= 0 || String(z[i].etcPurps || '').indexOf('오피스텔') >= 0) off++;
+    }
+    return off / z.length;
+  }
+  function verifyAmbiguousOfficetels(cands, onProgress) {
+    var list = [], i, drop = {};
+    for (i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      if (!c.amb || c.type !== 'officetel') continue;
+      if (c.households < AMB_VERIFY_MIN_HH) {
+        if (c.totArea > 0 && c.households > 0 && (c.totArea / c.households) >= 150) c._drop = 1;   // 호당 150㎡ 이상 = 사무용
+        continue;
+      }
+      list.push(c);
+    }
+    list.sort(function (x, y) { return y.households - x.households; });
+    if (list.length > AMB_VERIFY_MAX) list = list.slice(0, AMB_VERIFY_MAX);
+    if (!list.length) return Promise.resolve(cands);
+    var qi = 0, done = 0;
+    function worker() {
+      if (qi >= list.length) return Promise.resolve();
+      var b = list[qi++];
+      return fetchFloorsProxy(b.sd, b.gb, b.bun, b.ji).then(function (d) {
+        done++;
+        if (onProgress) onProgress(done, list.length);
+        if (d && d.items && d.items.length) {
+          var rate = floorOfficetelRate(d.items);
+          if (rate != null && rate < AMB_OFF_RATE) b._drop = 1;   // 지상층이 사무소·일반업무·연구소 등 → 오피스텔 아님
+        }
+        return worker();
+      });
+    }
+    var ws = [];
+    for (var w = 0; w < Math.min(3, list.length); w++) ws.push(worker());
+    return Promise.all(ws).then(function () {
+      var out = [];
+      for (var k = 0; k < cands.length; k++) { if (cands[k]._drop) continue; out.push(cands[k]); }
+      return out;
+    });
+  }
+
+  /* 네트워크에서 한 법정동의 건축물대장을 받아 주거용 후보 → (필요 시) 층별개요로 오피스텔 판별 → 좌표 지오코딩 → 데이터셋 생성 */
   function fetchDongFromNetwork(meta, opts) {
     var code10 = meta.code;
     var sigunguCd = code10.slice(0, 5), bjdongCd = code10.slice(5, 10);
@@ -4595,8 +4799,19 @@
       setDongJob(code10, dongName, '건축물대장 ' + fmt(have) + '/' + fmt(total));
       if (total > 0) lpJobSet(code10, 0.03 + 0.30 * Math.min(1, have / total), 0.33);
     }).then(function (res) {
-      var cands = buildLiveCandidates(res.titles, res.recaps, dongName, sigunguCd, bjdongCd);
-      if (!cands.length) throw new Error(dongName + ': 건축물대장에서 주거용 건물을 찾지 못했습니다. (표제부 ' + fmt(res.titleTotal) + '건)');
+      var cands0 = buildLiveCandidates(res.titles, res.recaps, dongName, sigunguCd, bjdongCd);
+      if (!cands0.length) throw new Error(dongName + ': 건축물대장에서 주거용 건물을 찾지 못했습니다. (표제부 ' + fmt(res.titleTotal) + '건)');
+      var hasAmb = false;
+      for (var ac = 0; ac < cands0.length; ac++) if (cands0[ac].amb) { hasAmb = true; break; }
+      if (!hasAmb) return cands0;
+      setDongJob(code10, dongName, '오피스텔 여부 확인 중…');
+      lpJobSet(code10, 0.34, 0.40);
+      return verifyAmbiguousOfficetels(cands0, function (done, total) {
+        setDongJob(code10, dongName, '층별개요 확인 ' + fmt(done) + '/' + fmt(total));
+        lpJobSet(code10, 0.34 + 0.04 * Math.min(1, done / total), 0.40);
+      });
+    }).then(function (cands) {
+      if (!cands || !cands.length) throw new Error(dongName + ': 건축물대장에서 주거용 건물을 찾지 못했습니다.');
       var uq = {};
       for (var i = 0; i < cands.length; i++) uq[cands[i].q0] = 1;
       var totalQ = Object.keys(uq).length;
@@ -4616,7 +4831,12 @@
           if (b.dongs) o.dongs = b.dongs;
           if (b.use) o.use = b.use;
           if (b.grndFlr) o.grndFlr = b.grndFlr;
+          if (b.ugrndFlr) o.ugrndFlr = b.ugrndFlr;
+          if (b.totArea) o.totArea = b.totArea;
+          if (b.platArea) o.platArea = b.platArea;
+          if (b.archArea) o.archArea = b.archArea;
           if (b.useAprDay) o.useAprDay = b.useAprDay;
+          if (b.g) o.g = 1;
           bs.push(o);
         }
         if (!bs.length) throw new Error(dongName + ': 건물 주소의 좌표를 확인하지 못했습니다.');
@@ -4631,7 +4851,7 @@
           stats: { titleTotal: res.titleTotal, recapTotal: res.recapTotal, candidates: cands.length, geocoded: bs.length, dropped: cands.length - bs.length, uniqueAddr: totalQ, ms: Date.now() - t0 }
         };
         liveCache[code10] = ds;
-        idbPut(code10, ds);   // IndexedDB 캐시(spoton_ledger_cache_v1)에 저장 → 다음 방문은 즉시
+        idbPut(code10, ds);   // IndexedDB 캐시(spoton_ledger_cache_v2)에 저장 → 다음 방문은 즉시
         return ds;
       });
     });
@@ -4834,6 +5054,7 @@
         return null;
       }
       var center = state.mode === 'polygon' ? (polyCenterPoint() || state.center) : state.center;
+      lpSetDongs(dongs.map(function (d) { return d.name; }));
       dongs.forEach(function (d) { lpJobStart(d.code); });
       var jobs = dongs.map(function (d) {
         return getDongData(d, { force: !!opts.force }).then(function (ds) { lpJobDone(d.code); return { meta: d, ds: ds }; }, function (err) { lpJobDone(d.code); return { meta: d, ds: null, err: err }; });
@@ -4879,6 +5100,7 @@
     if (opts.full) meta.full = opts.full;
     meta.code = code10;
     lpBegin();
+    lpSetDongs([meta.dong || (opts && opts.name) || '']);
     lpJobStart(code10);
     return getDongData(meta, { force: opts.force !== false }).then(function (ds) {
       lpJobDone(code10);
@@ -5239,7 +5461,7 @@
     }).join('');
     var top = res.inside.slice().sort(function (a, b) { return (b.households || 0) - (a.households || 0); }).slice(0, 5);
     var topHtml = top.map(function (b, i) {
-      return '<div class="tp-li"><span class="rk">' + (i + 1) + '</span><i class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + TYPES[b.type].color + '"></i><span class="nm">' + esc(shortComplexName(b)) + '</span><span class="vl">' + fmt(b.households) + '세대</span></div>';
+      return '<div class="tp-li"><span class="rk">' + (i + 1) + '</span><i class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + typeOf(b.type).color + '"></i><span class="nm">' + esc(shortComplexName(b)) + '</span><span class="vl">' + fmt(b.households) + '세대</span></div>';
     }).join('');
     var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
     var src = ds.kind === 'live' ? ('실시간 건축물대장 · ' + esc(dnames) + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : ''))
@@ -5318,6 +5540,8 @@
         '<div class="tp-info"><span class="k">입주예정 표시</span><span class="v">' + (planned > 0 ? '현재 ' + planned + '개 건물 표시 중' : '현재 데이터 해당 없음 (스키마 준비됨)') + '</span></div>' +
         '<div class="acct-sec">조회 속도 · 캐시</div>' +
         layerTog('fastcache', '초고속 캐시 우선', '켜면 저장된 동은 서버 호출 없이 즉시 표시 · 끄면 매번 최신 실시간 조회', cachePref.fast) +
+        layerTog('ghostf', '미말소 구 대장 추정 건 제외', '도로명주소·대지면적 없이 1995년 이전 사용승인된 옛 대장(유령 주택 추정)을 전국 공통으로 숨김', cachePref.ghost !== false) +
+        '<div class="tp-info"><span class="k">숨긴 추정 건</span><span class="v" id="ghostStats">' + esc(ghostStatsText()) + '</span></div>' +
         '<div class="cfg-row"><span class="k">캐시 보관 기간</span><select id="cacheTtl" class="cfg-sel" aria-label="캐시 보관 기간">' + ttlOpts + '</select></div>' +
         '<div class="tp-info"><span class="k">저장된 동 캐시</span><span class="v" id="cacheStats">확인 중…</span></div>' +
         '<div class="cfg-btns">' +
@@ -5346,6 +5570,7 @@
         '<div class="tp-info"><span class="k">서비스</span><span class="v">SPOT:ON — 한눈에 보는 상권 데이터</span></div>' +
         '<div class="tp-info"><span class="k">데이터 출처</span><span class="v">국토교통부 건축HUB 건축물대장 · 소상공인시장진흥공단 상가(상권)정보 · 국토교통부 TAGO 버스 · 행정안전부 문화_숙박업</span></div>' +
         '<div class="tp-note">반경·다각형이 걸치는 인접 법정동을 자동으로 함께 조회해 경계 지역 누락을 막습니다. 추정 점수·가짜 데이터 없이 실데이터만 표시합니다. · <button type="button" class="tp-btn" data-act="reset" style="height:26px;padding:0 10px;font-size:11px;">죽동 일대로 이동</button></div>' +
+        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="verInfo" style="min-height:34px;font-size:11.5px;">업데이트 내역 보기 · ' + esc(APP_VERSION) + '</button></div>' +
         '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기</div>' +
       '</div>';
   }
@@ -5359,6 +5584,7 @@
         else if (act === 'layerBus') { layers.bus = !layers.bus; saveLayers(); renderTabPanel(); refreshLayers(); toast(layers.bus ? '버스정류장 레이어를 켰습니다.' : '버스정류장 레이어를 껐습니다.'); }
         else if (act === 'layerLodging') { layers.lodging = !layers.lodging; saveLayers(); renderTabPanel(); refreshLayers(); toast(layers.lodging ? '숙박업 레이어를 켰습니다.' : '숙박업 레이어를 껐습니다.'); }
         else if (act === 'fastcache') { cachePref.fast = !cachePref.fast; saveCachePref(); renderTabPanel(); toast(cachePref.fast ? '초고속 캐시 우선 모드를 켰습니다.' : '매번 최신 조회 모드로 바꿨습니다.'); }
+        else if (act === 'ghostf') { cachePref.ghost = !(cachePref.ghost !== false); saveCachePref(); renderTabPanel(); if (state.dataset) { buildMarkers(); refreshAll(); } toast(cachePref.ghost ? '미말소 구 대장 추정 건을 숨겼습니다.' : '미말소 구 대장 추정 건을 표시합니다.'); }
         else if (act === 'cacheClear') { clearLedgerCache(); }
         else if (act === 'cacheRefresh') { refreshAreaNow(); }
         else if (act === 'pwOpen') { state.pwOpen = true; renderTabPanel(); try { var pc = $('pwCur'); if (pc) pc.focus(); } catch (e) {} }
@@ -5370,6 +5596,7 @@
         else if (act === 'changePw') { doChangePassword(); }
         else if (act === 'logout') { doSpotLogout(); }
         else if (act === 'upload') { var fi = $('cfgFile'); if (fi) fi.click(); }
+        else if (act === 'verInfo') { openVersionModal(); }
       });
     });
     Array.prototype.forEach.call(tpBody.querySelectorAll('.acct-in'), function (inp) {
@@ -5523,6 +5750,7 @@
       if (loginEl && !loginEl.classList.contains('hidden')) {
         setTimeout(function () { try { (slId.value ? slPass : slId).focus(); } catch (e) {} }, 520);
       }
+      setTimeout(function () { maybeShowUpdateNotice(); }, 560);
     }, wait);
   }
   function onSplashTap(ev) {
@@ -5639,6 +5867,7 @@
     document.body.classList.remove('auth-locked');
     if (slPass) slPass.value = '';
     if (slErr) slErr.textContent = '';
+    setTimeout(function () { maybeShowUpdateNotice(); }, 80);
   }
 
   function doSpotLogin(ev) {
@@ -5736,6 +5965,45 @@
     });
   }
 
+  /* =========================================================
+     SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
+     localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
+     ========================================================= */
+  var APP_VERSION = '2026.12.26-v6';
+  var APP_VERSION_KEY = 'spoton_last_seen_ver';
+  var APP_CHANGELOG = [
+    '주거 유형을 7종(아파트 · 주상복합 · 도시형생활주택 · 오피스텔 · 연립·빌라 · 다가구 · 단독주택)으로 세분화하고 유형별 미니 아이콘을 넣었습니다.',
+    '전국 8개 상권 실제 건축물대장 감사 — 일반 오피스 빌딩이 오피스텔로 잡히던 오분류와 누락을 바로잡았습니다.',
+    '도로명주소·대지면적 없이 남아 있던 「미말소 구 대장 추정 건(유령 주택)」을 전국 공통으로 제외합니다. (환경설정 > 데이터 · 캐시 · 기본 ON)',
+    '진행 바에 동 이름이 표시되고(해당(둔산동) 상권조사 중입니다.) 멈춤 없이 부드럽게 차오릅니다.',
+    '캐시를 v2로 갱신해 기기에 저장돼 있던 예전 분류가 다시 뜨지 않습니다.'
+  ];
+  var verModalEl = document.getElementById('verModal');
+  function appVerSeen() { try { return localStorage.getItem(APP_VERSION_KEY) || ''; } catch (e) { return ''; } }
+  function openVersionModal() {
+    if (!verModalEl) return;
+    var list = document.getElementById('verList'), dt = document.getElementById('verDate');
+    if (dt) dt.textContent = APP_VERSION.split('-')[0];
+    if (list) list.innerHTML = APP_CHANGELOG.map(function (t, i) { return '<li><i>' + (i + 1) + '</i><span>' + esc(t) + '</span></li>'; }).join('');
+    verModalEl.classList.remove('hidden');
+  }
+  function closeVersionModal(markSeen) {
+    if (!verModalEl) return;
+    verModalEl.classList.add('hidden');
+    if (markSeen) { try { localStorage.setItem(APP_VERSION_KEY, APP_VERSION); } catch (e) {} }
+  }
+  function maybeShowUpdateNotice() {
+    if (!verModalEl) return;
+    if (typeof splashDone !== 'undefined' && splashDone === false) return;   // 스플래시가 끝난 뒤에만
+    if (!spotAuth || !spotAuth.authed) return;                               // 로그인 이후
+    if (document.body.classList.contains('auth-locked')) return;
+    if (appVerSeen() === APP_VERSION) return;
+    openVersionModal();
+  }
+  var verOkBtn = document.getElementById('verOk'), verBackEl = document.getElementById('verBack');
+  if (verOkBtn) verOkBtn.addEventListener('click', function () { closeVersionModal(true); });
+  if (verBackEl) verBackEl.addEventListener('click', function () { closeVersionModal(true); });
+
   if (slForm) slForm.addEventListener('submit', doSpotLogin);
   bootAuth();
 
@@ -5796,7 +6064,11 @@
     IDB_NAME: IDB_NAME,
     cacheTtlMs: cacheTtlMs,
     buildDongIndex: buildDongIndex,
-    refreshAreaNow: refreshAreaNow
+    refreshAreaNow: refreshAreaNow,
+    activeBuildings: activeBuildings,
+    ghostCountAll: ghostCountAll,
+    openVersionModal: openVersionModal,
+    APP_VERSION: APP_VERSION
   };
 })();
 
