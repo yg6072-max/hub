@@ -2689,8 +2689,42 @@
       var o = out[o2];
       o.dist = Math.round(haversine(cenLat, cenLng, Number(o.gLat || o.lat), Number(o.gLng || o.lng)));
     }
+    /* 같은 프랜차이즈 임직원 표기 중복(예: 「○○점」 + 「○○점 코리아」, 네이버·소상공인 동일 매장) 정리 —
+       같은 브랜드(CU·GS·E24·SE) + 직선 ≤35m 이며 지점명 유사·동일 도로명주소(또는 15m 이내 같은 건물)면 1곳만 남긴다.
+       남기는 우선순위: 네이버 실제 상가 좌표(source:'naver') → 짧은 공식 지점명 → 가까운 순 */
+    var order = out.slice().sort(function (a, b) {
+      var sa = (a.source === 'naver' ? 0 : 1) - (b.source === 'naver' ? 0 : 1);
+      if (sa) return sa;
+      var la = String(a.name || '').replace(/코리아/g, '').replace(/\s+/g, '').length;
+      var lb = String(b.name || '').replace(/코리아/g, '').replace(/\s+/g, '').length;
+      var ka = /코리아/.test(String(a.name || '')) ? 1 : 0, kb = /코리아/.test(String(b.name || '')) ? 1 : 0;
+      return la - lb || ka - kb || String(a.name || '').length - String(b.name || '').length || (a.dist || 0) - (b.dist || 0);
+    });
+    var kept = [];
+    for (var d1 = 0; d1 < order.length; d1++) {
+      var cand = order[d1], isDup = false;
+      for (var d2 = 0; d2 < kept.length; d2++) {
+        if (compIsDupCompetitor(cand, kept[d2])) { isDup = true; break; }
+      }
+      if (!isDup) kept.push(cand);
+    }
+    out = kept;
     out.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
     return out;
+  }
+  /* 동일 프랜차이즈 · 직선 ≤35m 중복 판정 — 지점명 유사/동일 도로명주소(「코리아」 법인 표기 포함) 우선, 15m 이내는 같은 건물로 봄 */
+  function compIsDupCompetitor(a, b) {
+    if (!a || !b) return false;
+    if (a.kind !== b.kind) return false;
+    if (!a.brand || a.brand !== b.brand) return false;
+    if (['CU', 'GS', 'E24', 'SE'].indexOf(a.brand) < 0) return false;
+    var dd = haversine(Number(a.lat), Number(a.lng), Number(b.lat), Number(b.lng));
+    if (dd > 35) return false;
+    var an = String(a.name || '').replace(/코리아/g, ''), bn = String(b.name || '').replace(/코리아/g, '');
+    var nameOk = compNameSimilar(a.name, b.name) || compNameSimilar(an, bn) || compNameKey(an) === compNameKey(bn);
+    var aa = compAddrKey(a.addr), ba = compAddrKey(b.addr);
+    var addrOk = !!aa && aa === ba;
+    return nameOk || addrOk || dd <= 15;
   }
   function rebuildStoresCompetitors() {
     var d = layerState.data.stores;
@@ -2724,24 +2758,30 @@
     if (!q || !key) return;
     if (naverCompState.key !== key) naverCompState = { key: key, byDong: {}, items: [], pending: 0, failed: 0, total: 0 };
     var dlist = (state.dataset && state.dataset.dongs) || [];
-    var names = [];
+    var entries = [], seenNames = {};
     for (var i = 0; i < dlist.length; i++) {
-      var nm = String((dlist[i] && (dlist[i].name || dlist[i].dong)) || '').replace(/\s+/g, ' ').trim();
-      if (nm && names.indexOf(nm) < 0) names.push(nm);
+      var dn = dlist[i] || {};
+      var nm = String(dn.name || dn.dong || '').replace(/\s+/g, ' ').trim();
+      if (!nm || seenNames[nm]) continue;
+      seenNames[nm] = 1;
+      /* 동명이인 법정동(예: 천안·대전 봉명동) 오검색 방지 — 시·도·시군구를 붙여 질의 */
+      var qn = [dn.sido || '', dn.sgg || '', nm].join(' ').replace(/\s+/g, ' ').trim();
+      entries.push({ key: nm, query: qn || nm });
     }
-    if (!names.length) return;
+    if (!entries.length) return;
     var lat = q.lat, lng = q.lng, radius = Math.max(50, Math.min(2000, Math.round(q.radius)));
     var waiting = 0;
-    for (var j = 0; j < names.length; j++) {
-      (function (dong) {
+    for (var j = 0; j < entries.length; j++) {
+      (function (en) {
+        var dong = en.key;
         if (naverCompState.byDong[dong] !== undefined) return;
-        var ck = dong + '|' + lat.toFixed(3) + ',' + lng.toFixed(3) + '|' + radius;
+        var ck = en.query + '|' + lat.toFixed(3) + ',' + lng.toFixed(3) + '|' + radius;
         var hit = naverCompCacheGet(ck);
         if (hit) { naverCompState.byDong[dong] = hit.items || []; return; }
         naverCompState.byDong[dong] = null;
         naverCompState.pending++; naverCompState.total++;
         waiting++;
-        var u = WORKER_BASE + '/api/naver-comps?dong=' + encodeURIComponent(dong) + '&lat=' + lat.toFixed(6) + '&lng=' + lng.toFixed(6) + '&radius=' + radius;
+        var u = WORKER_BASE + '/api/naver-comps?dong=' + encodeURIComponent(en.query) + '&lat=' + lat.toFixed(6) + '&lng=' + lng.toFixed(6) + '&radius=' + radius;
         fetch(u, { headers: { 'Accept': 'application/json' } }).then(function (r) {
           return r.json().catch(function () { return null; });
         }).then(function (d) {
@@ -2762,7 +2802,7 @@
           naverCompState.byDong[dong] = [];
           applyNaverCompetitors();
         });
-      })(names[j]);
+      })(entries[j]);
     }
     if (!waiting) applyNaverCompetitors();
   }
