@@ -7265,7 +7265,8 @@
     if (/(로|길|대로)\s*\d/.test(t)) return true;
     if (/\d+\s*-\s*\d+/.test(t)) return true;
     if (/(번지|호|층)$/.test(t)) return true;
-    if (/(특별시|광역시|도|시|군|구)\s+/.test(t) && /(동|읍|면|리|가)\s*\d+/.test(t)) return true;
+    /* "유성구 자운동"·"대전 유성구 죽동 123" 같은 주소는 참, "죽동 이마트24"·"유성구 죽동 이마트24" 같은 상호 검색은 거짓 */
+    if (/(특별시|광역시|도|시|군|구)\s+[^\s]+?(동|읍|면|리|가)\s*(?:\d|$)/.test(t)) return true;
     return false;
   }
   /* v20 — 상호·브랜드 검색: 현재 구/동(법정동) 접두어 + q 와 q 를 병렬 조회 후 state.center 기준 가까운 순 정렬 */
@@ -7305,6 +7306,10 @@
         for (var k = 0; k < out.length; k++) out[k].dist = haversine(c.lat, c.lng, out[k].lat, out[k].lng);
       }
       out.sort(function (x, y) { return (x.dist == null ? 1e9 : x.dist) - (y.dist == null ? 1e9 : y.dist); });
+      /* 가까운 결과가 있으면(≤30km) 너무 먼 전국 결과(>50km)는 제외해 목록을 깔끔하게 */
+      if (out.length && out[0].dist != null && out[0].dist <= 30000) {
+        out = out.filter(function (x) { return x.dist == null || x.dist <= 50000; });
+      }
       return out;
     }).catch(function () { return []; });
   }
