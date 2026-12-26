@@ -3917,9 +3917,12 @@
   }
   /* 미말소 구(舊) 대장 추정 건 — 도로명주소 없음 + 1995년 이전 사용승인 + 대지면적 없음(0).
      (예: 대전 유성구 상대동 349 — 1960년·대지면적 0·도로명 없음. 지도 위 도로·빈터에 찍히는 유령 주택) */
+  var GHOST_ROAD_RE = /[가-힣A-Za-z0-9]+(?:로|길)\s*(?:지하\s*)?\d/;   // 도로명 + 번호(지하 포함)
   function isGhostRecord(rec) {
     if (!rec) return false;
-    if (String(rec.newPlatPlc || '').trim()) return false;
+    var road = String(rec.newPlatPlc || '').trim();
+    // 도로명주소가 '대전광역시 유성구 73 (죽동)'처럼 도로명 없이 번호만 남은 옛 표기도 '도로명주소 없음'으로 본다
+    if (road && GHOST_ROAD_RE.test(road)) return false;
     var d = String(rec.useAprDay || '').replace(/\D/g, '');
     var y = d.length >= 4 ? parseInt(d.slice(0, 4), 10) : 0;
     if (!(y > 0 && y < 1995)) return false;
