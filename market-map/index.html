@@ -5215,10 +5215,126 @@
       poly: rec.poly || null, bldIn: (rec.bldIn == null ? null : rec.bldIn), r: rec.r || 0, vw: rec.vworld || 0 };
     b._xrTried = true;
   }
+  /* =========================================================
+     v20.6.1 — /api/apt-dongs(Worker) 실패 시 브라우저가 OSM Overpass 를 직접 조회하는 폴백
+     · Worker(Cloudflare) 발신 IP 는 Overpass 미러에서 429(동시 요청 제한)로 막히는 일이 잦아
+       사용자 브라우저 IP 로 우회하고, 응답을 Worker 와 같은 모양({buildings:[…], landuse:[…]})으로 정규화해
+       기존 매칭 로직(xrayApplyResp)을 그대로 재사용한다(전국 공통)
+     ========================================================= */
+  var XRAY_OVERPASS_TIMEOUT = 9000;
+  function xrayShapeOverpass(data, lat, lng) {
+    var els = (data && data.elements) || [], blds = [], land = [];
+    function r6(v) { return Math.round(Number(v) * 1e6) / 1e6; }
+    for (var ei = 0; ei < els.length; ei++) {
+      var el = els[ei];
+      if (!el || el.type !== 'way') continue;
+      var t = el.tags || {};
+      if (t.landuse === 'residential') {
+        if (!el.geometry || el.geometry.length < 3) continue;
+        var pts = [], sl = 0, sn = 0;
+        for (var gi = 0; gi < el.geometry.length; gi++) {
+          var g = el.geometry[gi];
+          if (g && isFinite(g.lat) && isFinite(g.lon)) { pts.push([r6(g.lat), r6(g.lon)]); sl += g.lat; sn += g.lon; }
+        }
+        if (pts.length < 3) continue;
+        land.push({ id: el.id, name: String(t.name || '').trim(), lat: r6(sl / pts.length), lng: r6(sn / pts.length), poly: pts });
+      } else if (t.building) {
+        var ce = el.center;
+        if (!ce || !isFinite(ce.lat) || !isFinite(ce.lon)) continue;
+        blds.push({ id: el.id, lat: r6(ce.lat), lng: r6(ce.lon),
+          u: String(t['addr:unit'] || '').trim(), n: String(t.name || '').trim(), r: String(t.ref || '').trim(), lv: String(t['building:levels'] || '').trim() });
+      }
+    }
+    function md(x) { return haversine(lat, lng, x.lat, x.lng); }
+    blds.sort(function (a, b) { return md(a) - md(b); });
+    if (blds.length > 400) blds.length = 400;
+    land.sort(function (a, b) { return md(a) - md(b); });
+    if (land.length > 12) land.length = 12;
+    return { ok: true, buildings: blds, landuse: land };
+  }
+  function xrayOverpassDirect(b, rq) {
+    var lat = Number(b.lat), lng = Number(b.lng), r = Math.max(260, Math.min(900, Math.round(rq || 260)));
+    var q = '[out:json][timeout:25];' +
+      'way["building"~"apartments|residential|dormitory"](around:' + r + ',' + lat + ',' + lng + ')->.b;' +
+      'way["landuse"="residential"](around:' + r + ',' + lat + ',' + lng + ')->.l;' +
+      '.b out tags center;' +
+      '.l out tags geom;';
+    var urls = (typeof HEAT_ROAD_URLS !== 'undefined' && HEAT_ROAD_URLS.length) ? HEAT_ROAD_URLS
+      : ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+    var idx = 0;
+    function attempt() {
+      if (idx >= urls.length) return Promise.resolve(null);
+      var url = urls[idx++];
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var tmo = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, XRAY_OVERPASS_TIMEOUT);
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(q),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        clearTimeout(tmo);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (d) {
+        if (!d || !Array.isArray(d.elements)) throw new Error('bad_response');
+        if (d.remark && /error|timed out|timeout/i.test(String(d.remark))) throw new Error('overpass_remark');
+        return xrayShapeOverpass(d, lat, lng);
+      }).catch(function () { clearTimeout(tmo); return attempt(); });
+    }
+    return attempt();
+  }
   var xrayQueue = [], xrayActive = 0, xrayRefreshTimer = null;
+  /* v20.6.1 — apt-dongs 일시 조회 실패(Overpass 미러 장애·타임아웃 → Worker 502) 자동 재시도
+     · 실패한 단지를 단지 대표점 기준 '반경 밖(ALL-OUT)' 회색으로 방치하지 않고 2.5s → 6s → 14s 간격으로 스스로 다시 조회
+     · (세종 소담동 새샘마을 1·5단지처럼 대표점이 원 밖에 있어 동별 좌표가 있어야만 포함 여부를 알 수 있는 단지의 미분리 방지)
+     · 3회 모두 실패하면 기존처럼 1분간 재시도 안 함(지도 이동·탭 등 수동 조작 시 재시도) */
+  var XRAY_RETRY_DELAYS = [2500, 6000, 14000];
+  var xrayFailN = {}, xrayRetryAt = {}, xrayRetryTimer = null;
+  function xrayRetryArm() {
+    var next = 0;
+    for (var kk in xrayRetryAt) {
+      if (!Object.prototype.hasOwnProperty.call(xrayRetryAt, kk)) continue;
+      var d = xrayRetryAt[kk] - Date.now();
+      if (d < 0) d = 0;
+      if (!next || d < next) next = d;
+    }
+    if (!next) return;
+    if (xrayRetryTimer) clearTimeout(xrayRetryTimer);
+    xrayRetryTimer = setTimeout(function () { xrayRetryTimer = null; if (state.dataset) refreshAll(); }, next + 30);
+  }
+  function xrayJobOk(k) {
+    delete xrayFailN[k]; delete xrayRetryAt[k];
+  }
+  function xrayFailJob(k, b) {
+    var n = (xrayFailN[k] || 0) + 1;
+    xrayFailN[k] = n;
+    b.dxMeta = { matched: 0, total: (b.dongRows || []).length, unmatched: [], ok: false, failed: true, at: Date.now() };
+    if (n <= XRAY_RETRY_DELAYS.length) {
+      xrayRetryAt[k] = Date.now() + XRAY_RETRY_DELAYS[n - 1];
+      xrayRetryArm();
+    } else {
+      delete xrayRetryAt[k];
+      xrayTriedAt[k] = Date.now();   // 3회 모두 실패 → 1분간 재시도 안 함
+    }
+    xrayScheduleRefresh();
+  }
   function xrayScheduleRefresh() {
     if (xrayRefreshTimer) return;
     xrayRefreshTimer = setTimeout(function () { xrayRefreshTimer = null; if (state.dataset) refreshAll(); }, 60);
+  }
+  function xrayUseResp(b, k, rq, d) {
+    var rec = xrayApplyResp(b, d);
+    if (!rec) return false;
+    rec.at = Date.now(); rec.r = rq;
+    if (rec.matched < rec.total) {
+      /* v17.1 — OSM 매칭 부족·0 → VWorld LT_C_SPBD(도로명 건물) 동별 좌표로 보완 */
+      return xrayVworldEnrich(b, rec, rq).then(function (r2) {
+        rec = r2;
+        xrayJobOk(k); xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
+      });
+    }
+    xrayJobOk(k); xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
   }
   function xrayPump() {
     while (xrayActive < 2 && xrayQueue.length) {
@@ -5227,32 +5343,21 @@
         var b = job.b, k = job.k, rq = job.r || XRAY_MIN_R;
         /* v17 — 고정 260m → 단지 중심·영역 반경에 맞춰 동적으로 올린 r(최대 900m) */
         var url = WORKER_BASE + '/api/apt-dongs?lat=' + Number(b.lat).toFixed(6) + '&lng=' + Number(b.lng).toFixed(6) + '&r=' + rq + '&name=' + encodeURIComponent(String(b.name || '').slice(0, 40));
-        fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (d) {
-          if (d && d.ok) {
-            var rec = xrayApplyResp(b, d);
-            if (rec) {
-              rec.at = Date.now(); rec.r = rq;
-              if (rec.matched < rec.total) {
-                /* v17.1 — OSM 매칭 부족·0 → VWorld LT_C_SPBD(도로명 건물) 동별 좌표로 보완 */
-                return xrayVworldEnrich(b, rec, rq).then(function (r2) {
-                  rec = r2;
-                  xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
-                });
-              }
-              xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
-            }
-          } else {
-            xrayTriedAt[k] = Date.now();
-            b.dxMeta = { matched: 0, total: (b.dongRows || []).length, unmatched: [], ok: false, failed: true, at: Date.now() };
-            xrayScheduleRefresh();
-          }
-        }).catch(function () {
-          xrayTriedAt[k] = Date.now();
-          b.dxMeta = { matched: 0, total: (b.dongRows || []).length, unmatched: [], ok: false, failed: true, at: Date.now() };
-          xrayScheduleRefresh();
-        }).then(function () {
-          delete xrayPending[k]; xrayActive--; xrayPump();
-        });
+        fetch(url, { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.json().catch(function () { return null; }); })
+          .catch(function () { return null; })
+          .then(function (d) {
+            if (d && d.ok) return xrayUseResp(b, k, rq, d);
+            /* v20.6.1 — Worker 실패(502 등) → 브라우저가 OSM Overpass 직접 조회로 우회 */
+            return xrayOverpassDirect(b, rq).then(function (dd) {
+              if (dd && dd.ok) return xrayUseResp(b, k, rq, dd);
+              xrayFailJob(k, b);   // 직접 조회도 실패 → 자동 재시도(2.5s → 6s → 14s)
+            });
+          })
+          .catch(function () { xrayFailJob(k, b); })
+          .then(function () {
+            delete xrayPending[k]; xrayActive--; xrayPump();
+          });
       })(xrayQueue.shift());
     }
   }
@@ -5277,6 +5382,10 @@
         continue;
       }
       if (b._xrR && b._xrR >= needR) continue;      // 이번 조회에서 이미 이 반경 이상으로 해봤다
+      if (xrayRetryAt[k]) {                         // v20.6.1 — 실패 후 자동 재시도 대기 중
+        if (Date.now() < xrayRetryAt[k]) continue;
+        delete xrayRetryAt[k];
+      }
       if (xrayTriedAt[k] && (Date.now() - xrayTriedAt[k] < 60000)) continue;   // 실패 직후 1분간 재시도 안 함
       xrayPending[k] = 1;
       xrayQueue.push({ b: b, k: k, r: needR });
@@ -13822,9 +13931,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.6';
+  var APP_VERSION = '2026.12.27-v20.6.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.6.1 — 아파트 동별 X-ray 조회 실패 자동 회복(세종 소담동 새샘마을 1·5단지 미분리 수정): /api/apt-dongs 일시 장애(OSM Overpass 미러 장애·타임아웃)로 동별 좌표를 못 받은 단지가 대표점 기준 「반경 밖(ALL-OUT)」 회색으로 남던 문제 — ① Worker 실패 시 브라우저가 OSM Overpass 를 직접 조회해 우회(같은 응답 모양으로 정규화해 기존 매칭 로직 재사용) ② 그래도 실패하면 2.5초 → 6초 → 14초 간격으로 자동 재시도해 스스로 회복(3회 실패 시에만 1분 대기) ③ Worker /api/apt-dongs Overpass 조회를 3개 미러 순차 폴백(openstreetmap.fr 429 혼잡 시 1.3초 후 1회 재시도 → maps.mail.ru → overpass-api.de)으로 보강하고, Overpass 가 런타임 오류·타임아웃(remark)이 붙은 불완전 응답을 돌려주면 실패로 보고 다음 미러로 넘어가 엣지 캐시에 잘린 결과가 저장되지 않게 수정',
     'v20.6 — 유동 수요 히트맵을 권역 모드별로 분리 연동: ① 반경(m)은 기존 종합 유동 수요 추정치(도로·골목·대로변 인도 2줄) 유지 ② 도보(분)는 「도보 유동 추정치 (자체 모델)」 — 보행로·인도·골목·횡단보도(footway·sidewalk·pedestrian·crossing·living_street·residential·path·steps, 횡단보도 가중↑) 중심, 대로(primary·secondary·tertiary)는 차도 중앙 직선을 빼고 양쪽 인도 2줄에 보행 유동 가중↑, 보행 불가(access=no/private·foot=no·motorway) 제외 · 안내 「보행로·골목·횡단보도·인도 2줄 기준」 ③ 차량(분)은 「차량 유동 추정치 (자체 모델)」 — 주행 가능한 간선·보조간선·이면도로(trunk·primary·secondary·tertiary·unclassified·residential·living_street·service)만, 보행자 전용·계단·자전거길·비포장(footway·pedestrian·steps·cycleway·path)과 access=no/private·motor_vehicle=no 제외, 도로 등급별 통행량 가중 + 일방통행(oneway) 0.86·차로(lanes) 보정, 인도 오프셋 없이 도로 중심선 축 · 안내 「주행 도로·간선·이면도로 축 기준 (보행자 전용·계단 제외)」 ④ 도보·차량 자율형 다각형(zonePoly) 안쪽으로 히트맵 선을 교차 클리핑해 밖으로 삐져나가지 않게 연동(heatClipRuns) ⑤ 모드별 OSM 도로망 질의·캐시 분리(spoton_heat_roads_v5 · 반경/도보/차량 키) · 범례·AI분석 카드·기여 토스트 제목도 모드별로 표기 · 무료 OSM 기반 자체 추정(통신사 실측 아님) 고지 유지',
     'v20.5 — ① 도보(분) 권역을 횡단보도·보행로 기준 OSM 보행 그래프(Dijkstra)로 고도화: 보행 가능 길(footway·sidewalk·path·pedestrian·steps·living_street·residential·service·unclassified·tertiary·cycleway) + 횡단보도 노드(highway=crossing·crossing·footway=crossing)를 OSM 노드 ID로 연결 — 대로(primary·secondary·trunk·motorway)는 도로 간선으로 넣지 않고 차단선으로만 써서 횡단보도가 없는 지점에서 직선으로 반대편으로 건너뛰지 못하게 함(시작점에서 같은 쪽 보행로까지 직선 1.15배 도보 후 출발 · 대로 반대편은 횡단보도 웨이·횡단보도 노드 30m 연결로만 횡단) · 분당 67m(시속 4km) · 계단 0.7배 · 자전거길 0.85배 · 비포장 path 0.9배 · 7일 캐시(spoton_walk_road_v2) · 배지 「횡단보도·보행로 반영 (실시간 신호대기 제외)」 ② 차량(분) 권역을 차량 진입불가·일방통행 동선 전부 반영하도록 고도화: 제외(pedestrian·footway·steps·cycleway·path·track · access/motor_vehicle/motorcar=no|private|customers 등 · barrier=bollard·block·gate·fence·wall·lift_gate 등 차단 노드, access=yes 예외) · 일방통행(oneway=yes|1|true 정방향 · -1 역방향 · roundabout) 방향 간선만 추가 · 중앙분리 도로(양방향 별도 way)는 OSM 노드 ID 그래프로 분리해 임의 좌회전·횡단 불가 · maxspeed 태그 우선 + 등급별 속도표(living_street 추가 · service=parking_aisle 8km/h) + 교차로/분기 통과 감속(+0.1분) · 7일 캐시(spoton_drive_road_v3) · 2km 데이터 조회 한도 유지 · 배지 「일방통행·진입불가 반영 (실시간 정체 제외)」 ③ Overpass 미수신 폴백 최소화: 미러 5곳(openstreetmap.fr·overpass-api.de·overpass.kumi.systems·maps.mail.ru·private.coffee) 병렬 race(출발 시차 0/0/0.6/1.4/2.4초 · 총 8.5~9.5초) + 성공 7일 캐시 ④ 모바일(≤899px) 상단 안내 배지가 오른쪽 컨트롤 버튼 줄(.rctrl .modes)에 가려져 잘리던 문제 수정: 모바일에서만 배지 max-width를 버튼 줄 왼쪽 안전폭으로 제한(390px 기준 168px) + 짧은 한 줄 문구(횡단보도·보행로 기준 / 일방통행·진입불가 반영) · PC 배치·문구는 전체 문구 그대로',
     'v20.4.2 — (#62338) AI분석 업종별 맞춤 어드바이스: 선택 업종마다 SWOT 4칸 · 특이사항 · 상권 유형 해석을 해당 업종 관점으로 완전 분리 — 비(非)편의점 업종의 편의점·SSM·담배·하나로마트 문구 제거 · 커피(저가 메가·컴포즈·Paik\'s vs 스페셜티·감성카페 포지셔닝 / 직장인 모닝·런치 · 주거 테이크아웃·주말 · 학생 오후 시간대 / 디저트·객단가·회전율·좌석·주차·테라스 / 동일 업종 경쟁 수·거리) · 베이커리(주거·학교·학부모 간식 / 오전 굽는 시간·퇴근길 / 시그니처·선물 / 주차·가시성) · 치킨(세대·야간·주말 배달 / 1인가구·원룸 비중 / 포장·홀 유동 / 배달 경쟁 밀도·프랜차이즈 중복 회피) · 직접 검색(입력 키워드를 제목·SWOT·조언에 그대로 반영 + 음식·외식 / 의료·약국 / 뷰티·생활서비스 / 운동·학원 / 생활·소매 / 기타 카테고리 맞춤 조언) · SWOT·특이사항 제목에 업종 표기 · PC 검색 시작 시 AI분석·환경설정 탭 패널 슬라이드 모션을 시트와 동일하게 통일(내려갈 때 transform 0.95s · opacity 0.7s, 올라올 때 0.65s · 0.45s)',
