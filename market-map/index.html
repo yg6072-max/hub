@@ -661,6 +661,12 @@
   .cpr-circbtn[aria-pressed="false"] { border-color: #E2E8F0; background: #F8FAFC; color: #64748B; }
   .cpr-circbtn[aria-pressed="false"] .dot { border-color: #94A3B8; background: transparent; }
   .cpr-circbtn[aria-pressed="false"] small { color: #94A3B8; }
+  /* v16.7 — 네이버플레이스 바로가기 버튼 + 리뷰·평점 안내 한 줄 */
+  .cpr-nvbtn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; margin-top: 10px; padding: 0 10px; border-radius: 11px; background: #03C75A; color: #FFFFFF; font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+  .cpr-nvbtn .cpr-nvn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: #FFFFFF; color: #03C75A; font-size: 11px; font-weight: 900; letter-spacing: 0; line-height: 1; }
+  .cpr-nvbtn small { font-size: 10px; font-weight: 700; opacity: 0.9; }
+  .cpr-nvbtn:active { background: #02B351; }
+  .cpr-nvnote { margin: 5px 2px 0; font-size: 9.5px; font-weight: 600; color: #94A3B8; line-height: 1.45; letter-spacing: -0.01em; text-align: center; }
   /* 상가 업소 리스트 상세 카드 (지도 「N 업소」 알약 탭) */
   .st-rep-head { display: flex; align-items: baseline; gap: 6px; padding: 8px 1px 7px; border-bottom: 1px solid #EEF1F5; }
   .st-rep-head .k { flex: 1; font-size: 11px; font-weight: 700; color: #64748B; }
@@ -2655,6 +2661,19 @@
   function cprRow(k, vHtml, na) {
     return '<div class="cpr-row"><span class="k">' + esc(k) + '</span><span class="v' + (na ? ' na' : '') + '">' + vHtml + '</span></div>';
   }
+  /* v16.7 — 상호명 + 주소로 여는 네이버 지도·플레이스 검색 링크 (가짜 평점·크롤링 없이 실제 리뷰·평점은 버튼으로 확인) */
+  function naverPlaceUrl(name, addr) {
+    var q = [String(name || '').replace(/\s+/g, ' ').trim(), String(addr || '').replace(/\s+/g, ' ').trim()].filter(Boolean).join(' ');
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(q || String(name || '').trim());
+  }
+  function naverPlaceBtnHtml(name, addr) {
+    return '<a class="cpr-nvbtn" href="' + esc(naverPlaceUrl(name, addr)) + '" target="_blank" rel="noopener"><span class="cpr-nvn">N</span>네이버플레이스 바로가기<small>실제 리뷰·평점 ›</small></a>' +
+      '<div class="cpr-nvnote">리뷰·평점은 네이버 무료 API 미지원 — 버튼으로 실제 리뷰·평점을 바로 확인하세요.</div>';
+  }
+  /* v16.7 — 최초 오픈일: 지방행정 인허가데이터(localdata) API는 현재 키로 미등록(활용신청 필요) → 가짜 값 없이 미연동 안내 */
+  function openedAtRowHtml() {
+    return cprRow('최초 오픈일', '인허가 미연동<em>API 활용신청 후 표시</em>', true);
+  }
   function showCompetitorDetail(c) {
     if (!detailEl || !c) return;
     var seq = ++cpDetailSeq;
@@ -2700,12 +2719,10 @@
     if (bld && typeof fetchFloorsProxy === 'function' && bld.sd) {
       rowsHtml += '<div class="cpr-row" id="cprFlrRow"><span class="k">1층 면적</span><span class="v"><span id="cprFlr1">조회 중…</span></span></div>';
     }
-    var bres = competitorBackdrop(c, 200);
     var srcIsNaver = c.source === 'naver';
     var srcLine = '<div class="cpr-src' + (srcIsNaver ? ' naver' : '') + '"><i></i>위치·상호 출처: <b>' + (srcIsNaver ? '네이버 지도 기준' : '공공데이터 기준') + '</b></div>';
-    rowsHtml += cprRow('배후세대 (200m)', '약 ' + fmt(bres.hh) + '세대<em>후보지 ' + (resDiffSign(bres.diff)) + '</em>') +
-      cprRow('경합 중첩', fmt(bres.overlap) + '세대 (' + bres.overlapPct.toFixed(1) + '%)') +
-      cprRow('후보지 독점', fmt(bres.only) + '세대');
+    /* v16.7 — 배후세대 (200m) · 경합 중첩 · 후보지 독점 3줄 제거 · 최초 오픈일(인허가) 줄 추가 */
+    rowsHtml += openedAtRowHtml();
     var html = srcLine + '<div class="cpr-grid2">' +
       '<div class="cpr-card"><div class="cpr-k">후보지 거리</div><div class="cpr-v">' + distVal + '</div><div class="cpr-s">도보 약 ' + compWalkMin(dist) + '분</div></div>' +
       '<div class="cpr-card"><div class="cpr-k">인접 편의점</div><div class="cpr-v">' + nearVal + '</div><div class="cpr-s">' + esc(nearSub) + '</div></div>' +
@@ -2717,6 +2734,7 @@
       '<div class="cpr-table">' + rowsHtml +
       '</div>' +
       '<div class="cpr-foot">※ 직선·도보(×1.25)·불러온 동 기준 참고용 · 구청 실측 필수</div>' +
+      naverPlaceBtnHtml(compTitle(c), c.addr) +
       '<button type="button" class="cpr-circbtn" id="cprCircleBtn" aria-pressed="true"><span class="dot"></span>반경 교집합 원 <small>후보지와 동일 반경 <span id="cprCircleRad">' + state.radius + 'm</span></small></button>' +
       '<button type="button" class="cpr-hidebtn" id="cprHideBtn">폐업 · 오류 제외 <small>환경설정에서 복원</small></button>';
     var cpr = $('cpReport');
@@ -3490,11 +3508,9 @@
       var x = sectorState.items[i];
       if (x && pointInArea(x.lat, x.lng) && !isCompHidden(x)) same++;
     }
-    var bres = competitorBackdrop(it, 200);
     var distVal = (dist >= 1000 ? (dist / 1000).toFixed(1) : dist) + '<span>' + (dist >= 1000 ? 'km' : 'm') + '</span>';
-    var rowsHtml = cprRow('배후세대 (200m)', '약 ' + fmt(bres.hh) + '세대<em>후보지 ' + resDiffSign(bres.diff) + '</em>') +
-      cprRow('경합 중첩', fmt(bres.overlap) + '세대 (' + bres.overlapPct.toFixed(1) + '%)') +
-      cprRow('후보지 독점', fmt(bres.only) + '세대') +
+    /* v16.7 — 배후세대 (200m) · 경합 중첩 · 후보지 독점 3줄 제거 · 최초 오픈일(인허가) 줄 추가 */
+    var rowsHtml = openedAtRowHtml() +
       (it.cat ? cprRow('분류', esc(it.cat)) : '') +
       (it.addr ? cprRow('주소', esc(it.addr)) : '');
     var html = '<div class="cpr-src naver"><i></i>위치·상호 출처: <b>네이버 지도 기준</b></div>' +
@@ -3504,6 +3520,7 @@
       '</div>' +
       '<div class="cpr-table">' + rowsHtml + '</div>' +
       '<div class="cpr-foot">※ 직선·도보(×1.25)·불러온 동 기준 참고용 · 네이버 지역 검색 결과(검색어당 최대 5건)</div>' +
+      naverPlaceBtnHtml(it.name, it.addr) +
       '<button type="button" class="cpr-circbtn" id="cprCircleBtn" aria-pressed="true"><span class="dot"></span>반경 교집합 원 <small>후보지와 동일 반경 <span id="cprCircleRad">' + state.radius + 'm</span></small></button>' +
       '<button type="button" class="cpr-hidebtn" id="cprHideBtn">폐업 · 오류 제외 <small>환경설정에서 복원</small></button>';
     var cpr = $('cpReport');
@@ -9615,9 +9632,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v16.6';
+  var APP_VERSION = '2026.12.26-v16.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v16.7 — 경쟁점·업종 상세 카드에서 「배후세대 (200m) · 경합 중첩 · 후보지 독점」 3줄을 제거하고, 상호명+주소로 바로 여는 「네이버플레이스 바로가기」 버튼(실제 리뷰·평점 확인 안내 포함)과 「최초 오픈일」 줄을 추가했습니다. 최초 오픈일은 지방행정 인허가데이터 API를 현재 키로 조회할 수 없어(활용신청 필요) 가짜 값 없이 「인허가 미연동」으로 표시합니다.',
     'v16.6 — 다각형(영역 그리기) 꼭짓점을 찍는 중(영역 미완성)에는 기존 반경·영역의 데이터 오버레이(히트맵 선·「N 업소」·「버스 N」 알약·경쟁점/업종/학교/대학/숙박/지하철/기업 마커·건물 점·아파트 이름표·동별 칩·경쟁점 교집합 원·중심점)를 지도에서 모두 숨기고 그리는 꼭짓점 점·선만 표시합니다. 꼭짓점 3개 이상 찍고 [영역 완성](첫 점 탭)으로 영역을 닫으면 해당 영역 안의 정보가 즉시 다시 표시되고, 반경 모드로 돌아가면 기존처럼 반경 원 정보가 바로 표시됩니다.',
     'v16.5 — 모바일 유동 수요 추정치 알약을 검색창 아래 좌측 → 화면 좌측 하단(접힘 하단 시트 바 바로 위) 고정으로 이동해 반경 선택 팝오버(150m·200m·250m·직접입력)를 가리지 않게 했습니다. 시트·상세 카드·반경 선택 팝오버가 위로 올라와도 알약은 같은 자리에 낮은 z-index로 뒤에 깔리고, ⓘ 안내 팝오버는 알약 위쪽으로 열립니다.',
     'v16 — 아파트 동별 X-ray: 표제부 동별 세대수(dongNm·hhldCnt)와 OSM 건물 외곽 좌표를 매칭해 반경 원·다각형 안에 실제로 들어온 개별 동만 합산(일부 동만 걸친 단지는 지도에 「105동 · 64세대」 동별 칩 + 상세 카드 「포함 동 X / 전체 Y동 · N세대 / 전체 M세대」, 전체가 들어온 단지는 기존 단지 이름표 유지) · 세종 소담동 새샘마을5단지 +2세대 원인(소담동 9-40번지 총괄표제부 단독 단독주택 2가구 · 사용승인일·도로명주소·대지면적·층수 없음)을 미말소 구 대장 필터로 제외 · AI분석 「경쟁점 현황」 카드를 선택 업종(커피·베이커리·치킨·직접 검색) 실시간 연동(제목·총 N곳·브랜드 칩·최인접 매장·목록) · 올리브영·다이소·롭스·랄라블라를 편의점 오분류에서 제외.',
