@@ -11996,18 +11996,21 @@
     }).join('');
     var topMore = topAll.length > 3 ? ('<button type="button" class="tp-topmore" data-act="aiTop" aria-expanded="' + (aiTopOpen ? 'true' : 'false') + '"><span>' + (aiTopOpen ? '접기' : '더보기 (' + fmt(topAll.length - 3) + '곳)') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>') : '';
     var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
-    return '' +
-      tradeCardHtml(res, total) +
-      competitorCardHtml() +
-      swotCardHtml(facts) +
-      aiNotesCardHtml(facts) +
-      '<div class="tp-card">' +
+    /* v20.3.2 (#62196) — AI분석 카드 순서: 세대 정보(현재 선택 영역) → 상권 유형 → 경쟁점 현황 → SWOT → 특이사항 → 상위 건물 */
+    var areaCardHtml =
+      '<div class="tp-card ai-area-card">' +
         '<div class="tp-cap">현재 선택 영역 · ' + esc(scopeShort()) + ' · ' + esc(areaShort()) + (dnames ? ' · ' + esc(dnames) : '') + '</div>' +
         '<div class="tp-big"><b>' + fmt(total) + '</b><span>세대</span><em>건물 ' + fmt(bld) + '개</em></div>' +
         '<div class="tp-bar">' + bar + '</div>' +
         '<div class="tp-share">' + share + '</div>' +
         (posRows.length ? '<div class="tp-sub">' + posRows.map(function (r) { return esc(r.label) + ' ' + pctTxt(r.sum, total); }).join(' · ') + ' (세대수 비중)</div>' : '') +
-      '</div>' +
+      '</div>';
+    return '' +
+      areaCardHtml +
+      tradeCardHtml(res, total) +
+      competitorCardHtml() +
+      swotCardHtml(facts) +
+      aiNotesCardHtml(facts) +
       (topAll.length ? '<div class="tp-card"><div class="tp-cap">세대수 상위 건물</div><div class="tp-list">' + topHtml + '</div>' + topMore + '</div>' : '') +
       layerAiCardHtml() +
       '<button type="button" class="tp-srcbtn" data-act="aiSource" aria-expanded="' + (aiSourceOpen ? 'true' : 'false') + '"><span>출처 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
@@ -12619,9 +12622,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.26-v20.3.1';
+  var APP_VERSION = '2026.12.26-v20.3.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.3.2 — (#62196) AI분석 탭 카드 순서를 「세대 정보(현재 선택 영역: 총 세대수 · 건물 수 · 면적 · 유형별 세대 구성) → 상권 유형 분석 → 경쟁점 현황 → SWOT 자동 분석 → 특이사항 → 세대수 상위 건물」로 정리해 세대 정보를 최상단으로 올렸습니다(PC · 모바일 공통)',
     'v20.3.1 — PC(≥900px) 좌측 요약 시트 · AI분석/환경설정 탭 패널의 슬라이드 모션을 묵직하고 우아하게 다듬었습니다: 0.34s 휙 내려가던 궤도를 Apple ease-out(cubic-bezier(0.22, 1, 0.36, 1)) 0.55s 슬라이드 + 0.42s 페이드(가라앉을 때 opacity 0 → 복귀 시 1)로 바꿔 스르륵 가라앉고 부드럽게 떠오르며, 탭 전환 라이즈(tpRisePc)도 같은 곡선 0.42s로 통일(모션 줄이기 설정 존중)',
     'v20.3 — ① PC(≥900px) 로그인 직후 좌측 하단 요약 시트 기본 펼침: 전체 세대·유형별 세대·건물 수·면적 요약 수치가 한눈에 보이는 펼침 상태로 시작(모바일 ≤899px은 기존 기본 접힘 유지 · 초기화 후에도 PC는 펼침) ② PC 주소 검색: 펼쳐진 상태에서 검색창에 포커스·입력하면 시트가 부드럽게 내려가고 검색 선택 완료(추천 클릭·Enter)·지우기(×)·Esc·포커스 아웃 시 즉시 다시 리프트업(펼침 복귀) ③ PC AI분석·환경설정 탭을 화면 중앙 모달 대신 좌측 하단 요약 시트와 같은 단일 카드 공간(left 16px · 404px)에서 전환 — 지도 영역을 가리지 않고 탭 선택에 따라 같은 자리의 내용만 교체되며 검색 중에는 시트와 함께 내려갔다 올라옴',
     'v20.2 — ① PC(≥900px) 검색 연동 시트: 검색창 포커스·입력 시 좌측 하단 요약 시트가 부드럽게 내려가고, 검색 취소(Esc)·지우기(×/빈칸)·포커스 아웃 시 원래 상태(펼침/기본) 그대로 자연스럽게 복귀 ② [ 전체 | 세대 | 업소 ] 연타 가드: 실제 state 기준 활성 판정·복구 + 레이어 응답 경쟁 조건 방지로 5~10회 연속 클릭에도 막힘·콘솔 에러 없음 ③ PC 우측 메뉴 재배치: 반경·영역·지적도·위성 모드와 미니 범례는 우상단(유동 추정치 배너 아래)으로, 우하단은 확대/축소(+ −)·현위치(GPS)만 유지 · 범례 팝오버는 우상단 버튼 아래·왼쪽으로 열림(모바일 레이아웃 동일)',
