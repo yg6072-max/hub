@@ -700,6 +700,14 @@
   .tp-li .rk { width: 14px; color: var(--quiet); font-weight: 800; }
   .tp-li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tp-li .vl { font-variant-numeric: tabular-nums; font-weight: 800; }
+  .tp-cats { display: flex; flex-direction: column; gap: 7px; margin-top: 3px; }
+  .tp-cat { display: flex; flex-direction: column; gap: 4px; }
+  .tp-cat-k { font-size: 10.5px; font-weight: 800; color: var(--quiet); letter-spacing: 0.01em; line-height: 1.3; }
+  .tp-chips { display: flex; flex-wrap: wrap; gap: 5px 6px; }
+  .tp-chip { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.86); font-size: 11.5px; font-weight: 700; color: var(--text); line-height: 1.3; letter-spacing: -0.02em; }
+  .tp-chip span { min-width: 0; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  .tp-chip b { flex: none; font-weight: 800; color: var(--key); font-variant-numeric: tabular-nums; }
+  .tp-list.tp-list-gap { margin-top: 7px; }
   .tp-tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 7px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; }
   .tp-tog:last-child { border-bottom: 0; }
   .tp-tog .tg-m { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -5441,13 +5449,15 @@
       html += '<div class="tp-role"><b>상가 업소수</b>';
       if (d && d.ok) {
         html += ' <span>반경 내 ' + fmt(d.totalCount) + '곳' + (d.stdrYm ? ' · 기준 ' + esc(d.stdrYm.slice(0, 4) + '.' + d.stdrYm.slice(4, 6)) : '') + (d.truncated ? ' (일부만 집계)' : '') + '</span></div>';
-        var lg = (d.byLarge || []).slice(0, 4).map(function (x) { return esc(x.name) + ' ' + fmt(x.count); }).join(' · ');
-        var md = (d.byMiddle || []).slice(0, 5).map(function (x) { return esc(x.name) + ' ' + fmt(x.count); }).join(' · ');
-        html += '<div class="tp-list">' +
-          (lg ? '<div class="tp-li"><span class="nm">대분류</span><span class="vl">' + lg + '</span></div>' : '') +
-          (md ? '<div class="tp-li"><span class="nm">상위 중분류</span><span class="vl">' + md + '</span></div>' : '') +
-          (d.buildings || []).slice(0, 3).map(function (b) { return '<div class="tp-li"><span class="nm">' + esc(shortLayerBldName(b)) + '</span><span class="vl">' + fmt(b.count) + '곳</span></div>'; }).join('') +
-          '</div>';
+        var catChips = function (label, arr, n) {
+          var list = (arr || []).slice(0, n);
+          if (!list.length) return '';
+          return '<div class="tp-cat"><div class="tp-cat-k">' + label + '</div><div class="tp-chips">' + list.map(function (x) { return '<span class="tp-chip"><span>' + esc(x.name) + '</span><b>' + fmt(x.count) + '</b></span>'; }).join('') + '</div></div>';
+        };
+        var cats = catChips('대분류', d.byLarge, 4) + catChips('상위 중분류', d.byMiddle, 5);
+        var blds = (d.buildings || []).slice(0, 3).map(function (b) { return '<div class="tp-li"><span class="nm">' + esc(shortLayerBldName(b)) + '</span><span class="vl">' + fmt(b.count) + '곳</span></div>'; }).join('');
+        if (cats) html += '<div class="tp-cats">' + cats + '</div>';
+        if (blds) html += '<div class="tp-list' + (cats ? ' tp-list-gap' : '') + '">' + blds + '</div>';
         if ((d.cvs || []).length) html += '<div class="tp-note" style="margin-top:4px;">편의점 ' + fmt(d.cvs.length) + '곳: ' + esc(d.cvs.slice(0, 5).map(function (c) { return c.name; }).join(', ')) + '</div>';
       } else html += ' <span>' + esc(layerState.error.stores || '불러오는 중…') + '</span></div>';
     }
