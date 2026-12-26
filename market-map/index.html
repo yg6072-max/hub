@@ -6349,7 +6349,7 @@
       e2.textContent = st.count ? (fmt(st.count) + '개 동 · ' + fmtBytes(st.bytes) + ' (IndexedDB · ' + (cachePref.ttlDays === 1 ? '24시간' : cachePref.ttlDays + '일') + ' 보관)') : '저장된 동 없음';
     });
   }
-  function pctTxt(v, total) { return total > 0 ? Math.round(v / total * 100) + '%' : '0%'; }
+  function pctTxt(v, total) { if (!(total > 0)) return '0%'; if (v > 0 && Math.round(v / total * 100) === 0) return '<1%'; return Math.round(v / total * 100) + '%'; }
 
   /* AI 분석 탭 — 선택형 레이어(상가·버스·숙박) 요약 카드 */
   function shortLayerBldName(b) { var n = String((b && b.name) || ''); return n.length > 16 ? n.slice(0, 16) + '…' : n; }
@@ -6618,9 +6618,12 @@
     });
     var bar = rows.filter(function (r) { return r.sum > 0; }).map(function (r) { return '<i style="width:' + r.pct.toFixed(1) + '%;background:' + r.color + '"></i>'; }).join('');
     if (!bar) bar = '<i style="width:100%;background:#E2E8F0"></i>';
-    var share = rows.map(function (r) {
-      return '<div class="srow"><i class="dot" style="background:' + r.color + '"></i><span class="nm">' + esc(r.label) + '</span><span class="vl">' + fmt(r.sum) + '세대 · ' + fmt(r.n) + '개</span><span class="pc">' + Math.round(r.pct) + '%</span></div>';
-    }).join('');
+    /* 0 항목은 표시하지 않음(자리만 차지) · 0보다 크면 반올림 0%여도 <1%로 표기 */
+    var posRows = rows.filter(function (r) { return r.sum > 0; });
+    var share = posRows.length ? posRows.map(function (r) {
+      var pc = (r.pct > 0 && Math.round(r.pct) === 0) ? '&lt;1%' : (Math.round(r.pct) + '%');
+      return '<div class="srow"><i class="dot" style="background:' + r.color + '"></i><span class="nm">' + esc(r.label) + '</span><span class="vl">' + fmt(r.sum) + '세대 · ' + fmt(r.n) + '개</span><span class="pc">' + pc + '</span></div>';
+    }).join('') : '<div class="tp-sub" style="margin-top:0;">현재 영역에 켜진 주거 유형의 세대수가 없습니다 (반경 내 건물 ' + fmt(bld) + '개, 유형별 세대수 0).</div>';
     var top = res.inside.slice().sort(function (a, b) { return (b.households || 0) - (a.households || 0); }).slice(0, 5);
     var topHtml = top.map(function (b, i) {
       return '<div class="tp-li"><span class="rk">' + (i + 1) + '</span><i class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + typeOf(b.type).color + '"></i><span class="nm">' + esc(shortComplexName(b)) + '</span><span class="vl">' + fmt(b.households) + '세대</span></div>';
@@ -6636,7 +6639,7 @@
         '<div class="tp-big"><b>' + fmt(total) + '</b><span>세대</span><em>건물 ' + fmt(bld) + '개</em></div>' +
         '<div class="tp-bar">' + bar + '</div>' +
         '<div class="tp-share">' + share + '</div>' +
-        '<div class="tp-sub">' + rows.map(function (r) { return esc(r.label) + ' ' + pctTxt(r.sum, total); }).join(' · ') + ' (세대수 비중)</div>' +
+        (posRows.length ? '<div class="tp-sub">' + posRows.map(function (r) { return esc(r.label) + ' ' + pctTxt(r.sum, total); }).join(' · ') + ' (세대수 비중)</div>' : '') +
       '</div>' +
       (top.length ? '<div class="tp-card"><div class="tp-cap">세대수 상위 건물</div><div class="tp-list">' + topHtml + '</div></div>' : '') +
       layerAiCardHtml() +
