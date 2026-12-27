@@ -5318,7 +5318,10 @@
      (기존에는 첫 숫자 '1'·'2'를 동 번호로 읽어, 강남 삼성동 힐스테이트 1·2단지처럼 '1단지 101동' 형식 동명 단지의 매칭이 전부 실패 → '? 세대 일부') */
   function xrayDongNum(s) {
     var t = String(s || '');
-    var m = t.match(/(\d{1,4})\s*동/) || t.match(/(\d{1,4})/);
+    var m = t.match(/(\d{1,4})\s*동/);
+    if (m) return String(parseInt(m[1], 10));
+    if (/동/.test(t)) return '';   // '1단지 상가동'·'관리동'처럼 번호 없는 이름은 동 번호가 아니다
+    m = t.match(/(\d{1,4})/);
     if (!m) return '';
     return String(parseInt(m[1], 10));
   }
