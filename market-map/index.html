@@ -1393,6 +1393,17 @@
       .rctrl .modes > *, .rctrl > #legendWrap, .rctrl > .cgroup, .rctrl > #btnCenter, .viewseg, .heatlegend { transition: none; }
     }
   }
+
+  /* =========================================================
+     v20.10.1 (#63543) — 뜨던 창 자동 닫힘: 권역 팝오버 · 다각형 제어 창은 아래로 내려가며 사라진다(지도 공간 확보)
+     · 모바일(≤899px)·PC(≥900px) 위치·배치 규칙은 각 @media에서만 지정하는 원칙 유지 — 여기서는 공통 모션만 정의
+     · prefers-reduced-motion 시 애니메이션 없이 즉시 닫힘
+     ========================================================= */
+  @keyframes rpopDropOut { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(12px); } }
+  @keyframes polyPanelDropOut { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(16px); } }
+  .rpop.rpop-out { animation: rpopDropOut 0.17s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+  #panelPoly.pp-out { animation: polyPanelDropOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .rpop.rpop-out, #panelPoly.pp-out { animation: none; } }
 </style>
 </head>
 <body class="mm-idle">
@@ -2206,6 +2217,7 @@
     poly: [],                // [[lat,lng], ...]
     polyClosed: false,
     polyCenter: null,        // v20.10 — 다각형 모드 1단계에서 찍은 후보 물건 위치(빨간 중심 핀) [lat,lng] · 경쟁점 거리 기준점
+    polyPanelHidden: false,  // v20.10.1 (#63543) — 완료 후 다각형 제어 창 자동 숨김 상태(다각형 모드 버튼으로 다시 열기)
     enabled: { apt: true, mix: true, urban: true, officetel: true, villa: true, daga: true, house: true },
     selectedId: null,
     selectedPoiId: null,
@@ -7546,9 +7558,9 @@
     var v = clampZoneMin(zm, Number(raw));
     if (inp) inp.value = String(v);
     if (zm === 'walk') state.walkMin = v; else state.driveMin = v;
+    radiusPopOpen(false);   /* v20.10.1 (#63543) — 적용 즉시 팝오버 닫힘(주변 버튼 복귀) + 상권조사로 마무리 */
     syncZoneRadius({ fit: true });
     toast((zm === 'walk' ? '도보 ' + v + '분 권역(약 ' + fmt(zoneMeters()) + 'm) · 횡단보도·보행로 기준' : '차량 ' + v + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · 일방통행·진입불가 반영') + ' · ' + (zm === 'walk' ? '실시간 신호대기 제외 추정' : '실시간 정체·신호대기 제외 추정'));
-    radiusPopOpen(false);
   }
 
   /* =========================================================
@@ -7637,18 +7649,74 @@
     }
   }
 
+  /* v20.10.1 (#63543) — 모션 최소화 설정 여부(팝오버·제어 창 닫힘 애니메이션 생략용) */
+  function prefersReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  /* v20.10.1 (#63543) — 다각형 제어 창: 완료·재적용 후 아래로 내려가며 자동 숨김 · 다각형 모드 버튼으로 다시 열기 */
+  var polyPanelOutTimer = null;
+  function polyPanelShown() { return !!(panelPoly && !panelPoly.classList.contains('hidden') && !panelPoly.classList.contains('pp-out')); }
+  function syncPolyModeHint() {
+    if (!modePolyBtn) return;
+    var closed = !!(state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3);
+    if (closed) {
+      var shown = polyPanelShown();
+      modePolyBtn.setAttribute('aria-label', shown ? '다각형 영역 수정 닫기' : '다각형 영역 수정 열기');
+      modePolyBtn.setAttribute('title', shown ? '다각형 — 수정 창 닫기' : '다각형 — 눌러서 영역 수정');
+    } else {
+      modePolyBtn.setAttribute('aria-label', '영역 (다각형) 모드');
+      modePolyBtn.setAttribute('title', '영역 (다각형) — 후보 물건 먼저 찍기');
+    }
+  }
+  function setPolyPanelVisible(on, opts) {
+    if (!panelPoly) return;
+    opts = opts || {};
+    clearTimeout(polyPanelOutTimer);
+    panelPoly.classList.remove('pp-out');
+    if (on) {
+      panelPoly.classList.remove('hidden');
+      state.polyPanelHidden = false;
+    } else {
+      state.polyPanelHidden = true;
+      if (!panelPoly.classList.contains('hidden')) {
+        if (opts.instant || prefersReducedMotion()) {
+          panelPoly.classList.add('hidden');
+        } else {
+          panelPoly.classList.add('pp-out');
+          polyPanelOutTimer = setTimeout(function () {
+            panelPoly.classList.add('hidden');
+            panelPoly.classList.remove('pp-out');
+            try { updateTopVar(); } catch (e) {}
+          }, 210);
+        }
+      }
+    }
+    try { updateTopVar(); } catch (e) {}
+    syncPolyModeHint();
+  }
+
   function setMode(m) {
     if (m !== 'radius' && m !== 'polygon') return;
+    var prevMode = state.mode;
     state.mode = m;
     var isR = m === 'radius';
     document.body.classList.toggle('mode-poly', !isR);
     if (panelRadius) panelRadius.classList.toggle('hidden', !isR);
-    panelPoly.classList.toggle('hidden', isR);
     modeRadiusBtn.classList.toggle('active', isR);
     modePolyBtn.classList.toggle('active', !isR);
     modeRadiusBtn.setAttribute('aria-pressed', isR ? 'true' : 'false');
     modePolyBtn.setAttribute('aria-pressed', !isR ? 'true' : 'false');
     if (!isR) radiusPopOpen(false);
+    /* v20.10.1 (#63543) — 다각형 제어 창은 그리는 중(1·2단계)에만 표시 · 완료·기존 완성 다각형 재적용 시 즉시 숨김 */
+    var reapplyPoly = false;
+    if (isR) {
+      setPolyPanelVisible(false, { instant: true });
+    } else if (state.polyClosed && state.poly && state.poly.length >= 3) {
+      setPolyPanelVisible(false, { instant: prevMode !== 'polygon' });
+      reapplyPoly = true;
+    } else {
+      setPolyPanelVisible(true, { instant: true });
+    }
     if (ENGINE) {
       ENGINE.showCircle(isR && state.active);
       ENGINE.showCenterMarker(isR && state.active);
@@ -7662,6 +7730,10 @@
     updateTopVar();
     refreshAll();
     refreshLayers(false);
+    if (reapplyPoly) {
+      /* 기존 완성 다각형을 다시 적용 → 상권조사 액션으로 마무리 */
+      if (!state.active) activate(); else onAreaChanged();
+    }
   }
 
   /* v20.10 (#63141) — 다각형 모드 탭 공통 처리: 1단계(후보 물건 핀 없음) = 빨간 중심 핀 고정 · 2단계 = 꼭짓점 추가 */
@@ -7685,17 +7757,24 @@
     state.polyCenter = null;
     state.poly = [];
     state.polyClosed = false;
+    setPolyPanelVisible(true, { instant: true });   // v20.10.1 — 다시 그리는 동안은 제어 창 표시 유지
     renderPolygon();
     updatePolyPanel();
     syncPolyOverlayState();
     refreshAll();
     refreshLayers(false);
   }
-  /* v20.10 — 「취소」: 그리는 다각형을 버리고 반경 모드로 복귀 */
+  /* v20.10 — 「취소」: 그리는 다각형을 버리고 반경 모드로 복귀
+     v20.10.1 (#63543) — 완성 다각형 수정 창에서의 「닫기」는 다각형을 유지한 채 제어 창만 아래로 내려 닫는다 */
   function cancelPoly() {
+    if (state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3) {
+      setPolyPanelVisible(false);
+      return;
+    }
     state.polyCenter = null;
     state.poly = [];
     state.polyClosed = false;
+    state.polyPanelHidden = false;
     if (state.mode === 'polygon') setMode('radius');
     else { renderPolygon(); updatePolyPanel(); syncPolyOverlayState(); refreshAll(); }
   }
@@ -7716,6 +7795,8 @@
     else refreshAll();
     refreshLayers(false);
     state.lastTextHint = '';
+    /* v20.10.1 (#63543) — 완료 즉시 다각형 제어 창을 아래로 내려 닫고 상권조사로 마무리(지도 공간 100% 확보 · 다각형 버튼으로 다시 열기) */
+    setPolyPanelVisible(false);
     onAreaChanged();
   }
   function undoPoly() {
@@ -7731,6 +7812,7 @@
     state.polyCenter = null;
     state.poly = [];
     state.polyClosed = false;
+    state.polyPanelHidden = false;
     renderPolygon();
     updatePolyPanel();
     syncPolyOverlayState();
@@ -7790,6 +7872,8 @@
     state.poly = [];
     state.polyClosed = false;
     state.polyCenter = null;   // v20.10
+    state.polyPanelHidden = false;   // v20.10.1
+    if (state.mode === 'polygon') setPolyPanelVisible(true, { instant: true });   // 초기화 후 다시 그리기: 제어 창 표시
     if (ENGINE) { ENGINE.showCircle(false); ENGINE.showCenterMarker(false); }
     if (zoneOverlay) { try { zoneOverlay.remove(); } catch (e) {} zoneOverlay = null; zoneOverlayKey = ''; }
     updateZoneBadge();
@@ -8013,7 +8097,8 @@
     });
   }
 
-  /* v20.10 (#63141) — 다각형 2단계 패널: 1단계(후보 물건 핀) → 2단계(꼭짓점) → 완료(면적·수정) */
+  /* v20.10 (#63141) — 다각형 2단계 패널: 1단계(후보 물건 핀) → 2단계(꼭짓점) → 완료(면적·수정)
+     v20.10.1 (#63543) — 완료 상태의 「취소」는 다각형을 유지한 채 제어 창만 내려 닫는 「닫기」로 표기 */
   function updatePolyPanel() {
     if (state.mode !== 'polygon') return;
     var n = state.poly.length;
@@ -8022,9 +8107,11 @@
     function showBtn(el, on) { if (el) el.classList.toggle('hidden', !on); }
     showBtn(polyCenterReset, hasPin);
     showBtn(polyCancel, true);
+    if (polyCancel) polyCancel.textContent = closed ? '닫기' : '취소';
     showBtn(polyUndo, false); showBtn(polyClose, false); showBtn(polyAdd, false);
     if (polyUndo) polyUndo.disabled = true;
     if (polyClose) polyClose.disabled = true;
+    syncPolyModeHint();
     if (!hasPin) {
       /* 1단계 — 첫 탭으로 후보 물건 위치 고정 */
       polyInfo.innerHTML = '<span class="pp-step">1단계</span> 후보 물건 위치(빨간 중심)를 탭하세요<small>그 주변에 상권 꼭짓점을 이어 다각형을 그립니다 · 빨간 핀이 경쟁점 거리 기준점</small>';
@@ -8050,11 +8137,29 @@
   polyAdd.addEventListener('click', reopenPoly);
   if (polyCenterReset) polyCenterReset.addEventListener('click', resetPolyCenter);
   if (polyCancel) polyCancel.addEventListener('click', cancelPoly);
+  /* v20.10.1 (#63543) — 권역 팝오버: 기준을 적용/재적용하면 즉시 닫힘(아래로 살짝 내려가며 사라짐) · 주변 버튼 원상 복귀 */
+  var radiusPopOutTimer = null;
   function radiusPopOpen(on) {
     if (!radiusPop) return;
     on = !!on;
-    radiusPop.classList.toggle('hidden', !on);
-    if (document.body) document.body.classList.toggle('radius-pop-open', on);   /* v20.4.2 — 모바일: 열린 동안 겹치는 컨트롤 좌·우 슬라이드 퇴장 */
+    clearTimeout(radiusPopOutTimer);
+    radiusPop.classList.remove('rpop-out');
+    if (on) {
+      radiusPop.classList.remove('hidden');
+    } else if (!radiusPop.classList.contains('hidden')) {
+      if (prefersReducedMotion()) {
+        radiusPop.classList.add('hidden');
+      } else {
+        radiusPop.classList.add('rpop-out');
+        radiusPopOutTimer = setTimeout(function () {
+          radiusPop.classList.add('hidden');
+          radiusPop.classList.remove('rpop-out');
+        }, 180);
+      }
+    } else {
+      radiusPop.classList.add('hidden');
+    }
+    if (document.body) document.body.classList.toggle('radius-pop-open', on);   /* v20.4.2 — 모바일: 열린 동안 겹치는 컨트롤 좌·우 슬라이드 퇴장(닫힘 즉시 복귀) */
     if (modeRadiusBtn) modeRadiusBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on && radiusPopInput) radiusPopInput.value = String(state.radius);
     if (on) {
@@ -8064,13 +8169,23 @@
       });
     }
   }
-  function radiusPopIsOpen() { return !!(radiusPop && !radiusPop.classList.contains('hidden')); }
+  function radiusPopIsOpen() { return !!(radiusPop && !radiusPop.classList.contains('hidden') && !radiusPop.classList.contains('rpop-out')); }
   modeRadiusBtn.addEventListener('click', function () {
     var willOpen = !radiusPopIsOpen();
     if (state.mode !== 'radius') setMode('radius');
     radiusPopOpen(willOpen);
   });
-  modePolyBtn.addEventListener('click', function () { radiusPopOpen(false); setMode('polygon'); });
+  /* v20.10.1 (#63543) — 완성 다각형에서 다각형 버튼은 제어 창(영역 수정) 열기/닫기 토글 · 새로 그릴 때는 다각형 모드 진입 */
+  modePolyBtn.addEventListener('click', function () {
+    radiusPopOpen(false);
+    if (state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3) {
+      var openNow = !polyPanelShown();
+      setPolyPanelVisible(openNow);
+      if (openNow) updatePolyPanel();
+      return;
+    }
+    setMode('polygon');
+  });
   document.addEventListener('pointerdown', function (e) {
     if (!radiusPopIsOpen()) return;
     var t = e.target;
@@ -8101,19 +8216,29 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
     btn.addEventListener('click', function () {
+      var inPop = !!(btn.closest && btn.closest('#radiusPop'));
+      if (inPop) radiusPopOpen(false);   // v20.10.1 (#63543) — 선택 즉시 팝오버 닫힘
       setRadius(Number(btn.getAttribute('data-r')), true);
-      if (btn.closest && btn.closest('#radiusPop')) radiusPopOpen(false);
     });
   });
-  /* v18 — 권역 모드 3단 토글(반경 m | 도보 분 | 차량 분) + 도보·차량 분 프리셋/직접입력 */
+  /* v18 — 권역 모드 3단 토글(반경 m | 도보 분 | 차량 분) + 도보·차량 분 프리셋/직접입력
+     v20.10.1 (#63543) — 기준을 선택/재적용하면 팝오버를 즉시 닫고(주변 버튼 복귀) 상권조사로 마무리 */
   Array.prototype.forEach.call(document.querySelectorAll('.zsegbtn'), function (b) {
     b.addEventListener('click', function (e) {
       if (e && e.stopPropagation) e.stopPropagation();
       var zm = b.getAttribute('data-zm');
-      if (zm === state.zoneMode) return;
-      applyZoneMode(zm, { fit: true });
+      var same = (zm === state.zoneMode);
+      radiusPopOpen(false);
+      if (same) {
+        /* 이미 켜진 기준을 다시 누름 = 재적용 → 조사 재실행 */
+        if (state.mode !== 'radius') setMode('radius');
+        syncZoneRadius({ fit: true });
+      } else {
+        applyZoneMode(zm, { fit: true });
+      }
       var ko = zm === 'radius' ? '반경(m)' : (zm === 'walk' ? '도보(분)' : '차량(분)');
-      toast('권역 모드를 ' + ko + '로 바꿨습니다 · ' + zoneScopeLabel() + (zm === 'walk' ? ' · 횡단보도·보행로 기준 · 실시간 신호대기 제외 추정' : (zm === 'drive' ? ' · 일방통행·진입불가 반영 · 실시간 정체·신호대기 제외 추정' : '')));
+      var tail = zm === 'walk' ? ' · 횡단보도·보행로 기준 · 실시간 신호대기 제외 추정' : (zm === 'drive' ? ' · 일방통행·진입불가 반영 · 실시간 정체·신호대기 제외 추정' : '');
+      toast((same ? '권역 기준을 다시 적용했습니다 · ' + ko : '권역 모드를 ' + ko + '로 바꿨습니다') + ' · ' + zoneScopeLabel() + tail);
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.zpreset'), function (b) {
@@ -8121,6 +8246,7 @@
       var pn = b.closest ? b.closest('.zpanel') : null;
       var zm = pn ? pn.getAttribute('data-zm') : state.zoneMode;
       var min = Number(b.getAttribute('data-min'));
+      radiusPopOpen(false);   // v20.10.1 (#63543) — 분 프리셋 적용 즉시 팝오버 닫힘 + 상권조사로 마무리
       if (zm === 'walk') { state.walkMin = clampZoneMin('walk', min); syncZoneRadius({ fit: true }); toast('도보 ' + state.walkMin + '분 권역(약 ' + fmt(zoneMeters()) + 'm) · 횡단보도·보행로 기준 · 실시간 신호대기 제외 추정'); }
       else if (zm === 'drive') { state.driveMin = clampZoneMin('drive', min); syncZoneRadius({ fit: true }); toast('차량 ' + state.driveMin + '분 권역(최대 ' + fmtZoneKm(zoneMeters()) + ') · 일방통행·진입불가 반영 · 실시간 정체 제외 추정'); }
     });
@@ -8898,7 +9024,7 @@
   $('btnDemo').addEventListener('click', function () {
     try { localStorage.removeItem(LS_DATASET); } catch (e) {}
     state.dataset = null;
-    state.poly = []; state.polyClosed = false; state.polyCenter = null;
+    state.poly = []; state.polyClosed = false; state.polyCenter = null; state.polyPanelHidden = false;
     state.selectedId = null;
     renderPolygon();
     updatePolyPanel();
@@ -10101,6 +10227,8 @@
     if (!livePill) return;
     clearInterval(lp.timer); clearTimeout(lp.outTimer); clearTimeout(lp.hideTimer); clearTimeout(lp.labelTimer);
     lp.on = true; lp.jobs = {}; lp.pct = 0; lp.label = ''; lp.names = []; lp.done = 0;
+    /* v20.10.1 (#63543) — 상권조사 시작 시 권역 팝오버는 반드시 닫혀 있어야 한다(조사 카드·지도를 가리지 않게 · 주변 버튼 복귀) */
+    if (typeof radiusPopOpen === 'function' && typeof radiusPopIsOpen === 'function' && radiusPopIsOpen()) radiusPopOpen(false);
     livePill.classList.remove('hidden', 'out', 'done');
     if (livePillText) { livePillText.textContent = LP_TXT_1; livePillText.classList.remove('fade'); }
     lp.label = LP_TXT_1;
@@ -15024,9 +15152,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.10';
+  var APP_VERSION = '2026.12.27-v20.10.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.10.1 — (#63543) 뜨던 창 자동 닫힘 · 상권조사로 마무리: ① 권역 선택 팝오버(반경 m·도보 분·차량 분)에서 기준을 선택하거나 다시 적용하면(분 프리셋 · 직접입력 적용 · 반경 m 프리셋 · 모드 세그먼트 · 이미 켜진 기준 다시 누름) 팝오버가 아래로 내려가며 즉시 닫히고, 열려 있던 동안 슬라이드 퇴장했던 주변 컨트롤 버튼이 곧바로 제자리로 돌아오며, 바로 상권조사(진행 카드·결과 시트)로 이어집니다 ② 다각형 영역 그리기에서 [완료]를 누르거나 완성된 다각형을 다시 적용하면 상단에 떠 있던 다각형 제어 창(중심 재지정·꼭짓점 추가 등)이 아래로 내려가며 자동으로 사라지고 상권조사·결과 시트로 마무리됩니다(지도 공간 100% 확보) — 1단계(후보 물건 핀)·2단계(꼭짓점 추가 중)에는 종전처럼 제어 창이 표시됩니다 ③ 완성 다각형을 고치고 싶을 때는 상단 다각형 버튼을 누르면 제어 창이 다시 열리며(한 번 더 누르면 닫힘 · 버튼 툴팁 「눌러서 영역 수정」), 제어 창의 「닫기」는 다각형을 유지한 채 창만 내려 닫습니다(그리는 중의 「취소」는 종전처럼 그리던 다각형을 버리고 반경 모드 복귀) ④ 반경·도보·차량 팝오버·다각형 제어 창 닫힘은 translateY·opacity 모션만 사용하고 prefers-reduced-motion 시 즉시 닫힘 · 모바일(≤899px)/PC(≥900px) 배치 규칙은 종전처럼 각 @media에서만 분리 유지',
     'v20.10 — (#63141) 다각형 상권조사 시 후보 물건(빨간 중심 핀) 선(先) 지정: ① 다각형(영역 그리기) 모드를 켜면 「1단계: 후보 물건 위치(빨간 중심)를 탭하세요」 — 첫 탭으로 후보 물건 위치에 반경 모드와 같은 빨간 중심 핀(.cmark + 옅은 붉은 링)을 고정하고, 이어 「2단계: 상권 꼭짓점을 탭하세요 (최소 3개 · 완료 버튼)」로 주변 꼭짓점을 찍어 다각형 완성(완료 후에도 빨간 핀 유지 · 꼭짓점 드래그 수정은 기존 그대로) ② 다각형 패널 버튼 정리 — 「중심 재지정」(1단계로 리셋) · 「되돌리기」(마지막 꼭짓점 제거) · 「완료」(꼭짓점 3개 이상일 때 활성) · 「취소」(그리던 다각형 버리고 반경 모드 복귀) · 완료 후 「꼭짓점 추가」, 모바일 390px·PC 1920px 잘림·겹침 없음 ③ 세대수·건물수·면적 집계는 기존처럼 다각형 안쪽만, 경쟁점 추출 범위는 기존처럼 다각형 경계 +350m(COMP_POLY_OUT_M) 유지 ④ 경쟁점 거리(AI분석 > 경쟁점 현황 · 경쟁점 상세 카드 · 지도 배지 툴팁 · SWOT·특이사항)는 다각형 중심이 아니라 후보 물건 빨간 중심 핀 좌표 기준으로 계산하고 안내 문구에 「거리 기준: 후보 물건(빨간 중심 핀)」 명시 ⑤ v20.9 상권조사 4단계 SVG 애니메이션(SURVEY_ANIM)에는 직접 그린 다각형 윤곽을 그대로 전달(호환 유지)',
     'v20.9 — 상단 상권조사 진행 상태 4단계 SVG 애니메이션 카드(#63165 · #63250 · #63255): 단순 진행 필(#livePill) 대신 독립 컴포넌트 SPOTON_SURVEY_ANIM을 같은 자리(.top-inner)에 추가 — ① 실제 상권 모양 그대로 렌더: 반경(m)=원형 그리드 · 도보/차량(분)=실제 계산된 OSM 자율형 이소크론 다각형 윤곽 · 직접 그린 다각형=사용자 좌표 그대로 SVG 미니 뷰박스에 정규화(조사원 이동 경로·도달 지점·14개 데이터 포인트 모두 실제 도형 내부에 동적 배치, 도보/차량 OSM 다각형이 도착하면 원형에서 실제 다각형으로 자동 전환) ② 캐시된 지역(1.2초 내 완료·네트워크 조회 신호 없음)은 큰 카드를 생략하고 기존 가벼운 진행 필·즉시 완료 표시만 사용, 실제 API 조회(건축물대장·OSM 도로망)가 시작되는 신규·재계산 조사에서만 카드 표시 ③ 실제 진행률 lp.pct·단계와 1:1 연동(임의 진행률 조작·조기 완료 없음 · 완료 100% 체크를 잠깐 보여 준 뒤 부드럽게 닫힘) ④ transform·opacity·stroke-dashoffset 만 사용(blur/filter 0), 모바일(≤899px)·PC(≥900px) @media 분리, prefers-reduced-motion 존중, 완료·중단 후 rAF·타이머 즉시 정리 · 기존 #livePill·상권조사 로직·API·지도·시트·PC 패널 무변경',
     'v20.8 — 매일 낮 12시 전국 자동 점검에서 잡은 버그 3건 수정: ① 광주·전남통합특별시 학교 레이어 0건 — 교육청 이름을 학교 API 실제 명칭 「전남광주통합특별시교육청」으로 조회(금남로1가 20개교·나주 공산면 2개교) ② 구(區)가 있는 13개 시(수원·성남·안양·부천·안산·고양·용인·화성·청주·천안·포항·창원·전주)의 법정동 코드를 행안부 2026-06-30 기준 구별 시군구 코드로 교체(775개 동 + 941개 리) — 주소 검색 시 건축물대장 0건 나던 문제 수정(예: 수원시 팔달구·청주시 서원구·화성시 효행구) ③ 상가 경쟁점 분류에서 「매머드커피익스프레스」 같은 카페가 이름의 「익스프레스」 때문에 기업형 슈퍼(SSM)로 오분류되던 문제 수정(홈플러스익스프레스·GS더프레시·노브랜드·하나로마트·이마트에브리데이·롯데슈퍼는 그대로 SSM)',
