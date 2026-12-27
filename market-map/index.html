@@ -814,6 +814,51 @@
   .livepill .lp-fill::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 55%; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0) 100%); transform: translateX(-120%); animation: lpShimmer 1.7s ease-in-out infinite; will-change: transform; }
   .livepill.done .lp-fill::after { display: none; }
   @keyframes lpShimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(200%); } }
+  /* ================= v20.9 (#63165 · #63250 · #63255) 상권조사 4단계 SVG 애니메이션 카드 — 독립 컴포넌트 SPOTON_SURVEY_ANIM =================
+     · 실제 신규 조사(API 조회·재계산)일 때만 #livePill 대신 같은 자리(.top-inner)에 표시 · 캐시 즉시 완료는 표시 안 함
+     · transform · opacity · stroke-dashoffset 만 사용 (blur/filter 0 · 외부 라이브러리 0)
+     · 모바일(≤899px) / PC(≥900px) @media 분리 · prefers-reduced-motion 존중 */
+  .sva { align-self: stretch; width: 100%; max-width: 100%; border-radius: 18px; padding: 11px 13px 12px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.06); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05); color: #1B1F24; letter-spacing: -0.02em; pointer-events: none; opacity: 1; transform: translateY(0); transition: opacity 0.24s ease, transform 0.24s ease; will-change: opacity, transform; }
+  .sva.out { opacity: 0; transform: translateY(-4px); }
+  .sva .sva-head { display: flex; align-items: center; gap: 6px; height: 18px; }
+  .sva .sva-dot { position: relative; flex: none; width: 15px; height: 15px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: transparent; transition: background 0.2s ease; }
+  .sva .sva-dot i { width: 7px; height: 7px; border-radius: 50%; background: #1D6FE8; box-shadow: 0 0 0 3px rgba(0, 100, 255, 0.14); transition: opacity 0.15s ease; }
+  .sva .sva-dot svg { position: absolute; left: 2.5px; top: 2.5px; width: 10px; height: 10px; opacity: 0; }
+  .sva .sva-dot.done { background: #1D6FE8; }
+  .sva .sva-dot.done i { opacity: 0; }
+  .sva .sva-dot.done svg { opacity: 1; }
+  .sva .sva-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 800; letter-spacing: -0.03em; color: #1B1F24; }
+  .sva .sva-pct { flex: none; font-size: 13px; font-weight: 800; color: #0064FF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .sva .sva-track { position: relative; height: 4px; margin-top: 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+  .sva .sva-fill { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(90deg, #1D6FE8 0%, #2563EB 100%); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+  .sva .sva-scene { display: block; width: 100%; height: auto; margin-top: 9px; border-radius: 12px; border: 1px solid #E6ECF5; background: #F7F9FC; overflow: hidden; }
+  .sva .sva-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; height: 22px; }
+  .sva .sva-step { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 999px; background: #EFF6FF; border: 1px solid #DCEAFE; color: #1E40AF; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .sva .sva-step.done { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+  .sva .sva-counts { display: flex; align-items: center; gap: 7px; font-size: 10px; min-width: 0; }
+  .sva .sva-cnt { display: inline-flex; align-items: center; gap: 3px; color: #5B6472; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .sva .sva-cnt i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .sva .sva-cnt b { color: #1B1F24; font-weight: 800; font-size: 10.5px; font-variant-numeric: tabular-nums; min-width: 6px; }
+  .sva .mv { will-change: transform, opacity; }
+  /* 모바일 소형(≤384px · 360px 등) 푸터 컴팩트 */
+  @media (max-width: 384px) {
+    .sva { padding: 10px 11px 11px; border-radius: 16px; }
+    .sva .sva-label { font-size: 12px; }
+    .sva .sva-step { font-size: 9.4px; padding: 0 7px; }
+    .sva .sva-counts { gap: 5px; font-size: 9.4px; }
+    .sva .sva-cnt { gap: 2px; }
+    .sva .sva-cnt b { font-size: 10px; }
+  }
+  /* PC(≥900px) — 좌측 404px 단일 패널 폭에 맞춘 여유 있는 카드 */
+  @media (min-width: 900px) {
+    .sva { border-radius: 20px; padding: 12px 15px 13px; }
+    .sva .sva-head { height: 20px; }
+    .sva .sva-label { font-size: 13px; }
+    .sva .sva-pct { font-size: 14px; }
+    .sva .sva-counts { font-size: 10.5px; gap: 8px; }
+    .sva .sva-cnt b { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sva { transition: none; } }
   /* 하단 요약 숫자 리빌 (로딩 완료 직후 200~300ms, opacity·transform만) */
   @keyframes mmReveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   #sheet.reveal .sumval, #sheet.reveal .typerows { animation: mmReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -1472,6 +1517,156 @@
       <div class="lp-top"><span id="livePillText" class="lp-label">상권조사 중입니다.</span><b id="livePillPct" class="lp-pct">0%</b></div>
       <div class="lp-track"><i id="livePillBar" class="lp-fill"></i></div>
     </div>
+    <!-- v20.9 (#63165 · #63250 · #63255) 상권조사 4단계 SVG 애니메이션 카드 — 독립 컴포넌트 SPOTON_SURVEY_ANIM
+         실제 신규 조사(API·재계산)일 때만 #livePill 대신 표시 · 실제 상권 도형(원형·자율형 다각형·직접 그린 다각형) 그대로 렌더 -->
+    <section id="surveyAnim" class="sva hidden" role="status" aria-live="polite" aria-label="상권조사 진행 상태">
+      <div class="sva-head">
+        <span class="sva-dot" id="svaDot" aria-hidden="true">
+          <i></i>
+          <svg viewBox="0 0 10 10"><path id="svaDotCheck" d="M2 5.2 L4.1 7.3 L8.1 2.6" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+        </span>
+        <span class="sva-label" id="svaLabel">상권조사 중입니다.</span>
+        <b class="sva-pct" id="svaPct">0%</b>
+      </div>
+      <div class="sva-track"><i class="sva-fill" id="svaFill"></i></div>
+
+      <svg class="sva-scene" id="svaScene" viewBox="0 0 344 118" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <pattern id="svaGpat" width="11" height="11" patternUnits="userSpaceOnUse">
+            <path d="M11 0H0V11" fill="none" stroke="#E3E9F2" stroke-width="0.6"/>
+          </pattern>
+          <clipPath id="svaRegClip"><path id="svaRegClipPath" d=""/></clipPath>
+          <linearGradient id="svaRegGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F1F7FF"/><stop offset="1" stop-color="#E2EDFF"/>
+          </linearGradient>
+          <mask id="svaTrailMask" maskUnits="userSpaceOnUse" x="0" y="0" width="344" height="118">
+            <path id="svaTrailReveal" d="" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round"/>
+          </mask>
+          <mask id="svaDoneMask" maskUnits="userSpaceOnUse" x="0" y="0" width="344" height="118">
+            <path id="svaDoneBand" d="" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle id="svaDoneCircle" cx="114" cy="59" r="70" fill="#FFFFFF"/>
+          </mask>
+        </defs>
+
+        <!-- 배경: 옅은 지도 블록/도로 (장식 · 실제 조사 범위는 아래 svaRegG) -->
+        <rect x="0" y="0" width="344" height="118" fill="#F7F9FC"/>
+        <g opacity="0.9">
+          <rect x="2" y="5" width="34" height="26" rx="3" fill="#ECF0F6"/>
+          <rect x="4" y="84" width="32" height="30" rx="3" fill="#ECF0F6"/>
+          <rect x="182" y="6" width="42" height="40" rx="3" fill="#ECF0F6"/>
+          <rect x="182" y="70" width="36" height="44" rx="3" fill="#ECF0F6"/>
+          <rect x="192" y="78" width="18" height="24" rx="2" fill="#E2EFE2"/>
+          <rect x="256" y="6" width="14" height="96" rx="3" fill="#ECF0F6"/>
+        </g>
+        <g fill="none" stroke-linecap="round">
+          <path d="M172 0 V118" stroke="#E2E8F0" stroke-width="8"/>
+          <path d="M172 0 V118" stroke="#FFFFFF" stroke-width="5.6"/>
+          <path d="M172 58 H344" stroke="#E2E8F0" stroke-width="7.5"/>
+          <path d="M172 58 H344" stroke="#FFFFFF" stroke-width="5.2"/>
+          <path d="M0 113 H344" stroke="#E2E8F0" stroke-width="6.5"/>
+          <path d="M0 113 H344" stroke="#FFFFFF" stroke-width="4.4"/>
+          <path d="M250 0 V118" stroke="#FFFFFF" stroke-width="3.6"/>
+          <path d="M0 12 H40" stroke="#FFFFFF" stroke-width="3.4"/>
+          <path d="M20 0 V118" stroke="#FFFFFF" stroke-width="3.4"/>
+        </g>
+        <g font-family="-apple-system,'Noto Sans CJK KR',sans-serif" font-weight="700" fill="#A2AEBC">
+          <text id="svaLblA" x="12" y="22" font-size="7">조사 영역</text>
+          <text id="svaLblB" x="196" y="112" font-size="6.4">SPOT:ON</text>
+        </g>
+
+        <!-- 실제 상권 도형(원형 / OSM 자율형 다각형 / 직접 그린 다각형)을 그대로 정규화해 렌더 -->
+        <g id="svaRegG">
+          <path id="svaRegFill" d="" fill="url(#svaRegGrad)" opacity="0"/>
+          <g clip-path="url(#svaRegClip)">
+            <rect id="svaGrid" x="0" y="0" width="344" height="118" fill="url(#svaGpat)" opacity="0"/>
+            <rect id="svaRegDone" class="mv" x="0" y="0" width="344" height="118" fill="#C2D9FA" opacity="0" mask="url(#svaDoneMask)"/>
+          </g>
+          <path id="svaRegStroke" d="" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0"/>
+          <path id="svaRegPulse1" class="mv" d="" fill="none" stroke="#3B82F6" stroke-width="1.4" stroke-linejoin="round" opacity="0"/>
+          <path id="svaRegPulse2" class="mv" d="" fill="none" stroke="#3B82F6" stroke-width="1.4" stroke-linejoin="round" opacity="0"/>
+          <path id="svaRegScan" class="mv" d="" fill="none" stroke="#60A5FA" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+        </g>
+
+        <!-- 조사원 이동 궤적 (점선, mask로 드러냄) -->
+        <path id="svaTrail" class="mv" d="" fill="none" stroke="#60A5FA" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3.2 3.4" mask="url(#svaTrailMask)" opacity="0"/>
+
+        <!-- 도달 지점 / 데이터 포인트 (JS가 실제 도형 내부에 생성) -->
+        <g id="svaWps"></g>
+        <g id="svaDps"></g>
+
+        <!-- 조사원 캐릭터 -->
+        <g id="svaSv" class="mv" opacity="0">
+          <g id="svaSvPulseA" opacity="0"><circle r="11" fill="none" stroke="#3B82F6" stroke-width="1.4"/></g>
+          <g id="svaSvPulseB" opacity="0"><circle r="11" fill="none" stroke="#3B82F6" stroke-width="1.4"/></g>
+          <g id="svaSvBody">
+            <ellipse cx="0" cy="12.6" rx="7.5" ry="2.4" fill="#1E40AF" opacity="0.14"/>
+            <circle r="9.6" fill="#FFFFFF" stroke="#1D6FE8" stroke-width="1.7"/>
+            <circle cy="-2.5" r="2.5" fill="#1D6FE8"/>
+            <path d="M-4.7 5.4 C-4.7 1.7 -2.4 0.5 0 0.5 C2.4 0.5 4.7 1.7 4.7 5.4 Z" fill="#1D6FE8"/>
+          </g>
+        </g>
+
+        <!-- 분석 리포트 문서 -->
+        <g id="svaDocG" opacity="0.42">
+          <rect x="276" y="17" width="56" height="76" rx="9" fill="#0F172A" opacity="0.06"/>
+          <rect x="275" y="14" width="56" height="76" rx="9" fill="#FFFFFF" stroke="#C7D6F3" stroke-width="1.2"/>
+          <rect id="svaDocActive" x="275" y="14" width="56" height="76" rx="9" fill="none" stroke="#2563EB" stroke-width="1.4" opacity="0"/>
+          <rect x="284" y="23" width="22" height="4.6" rx="2.3" fill="#2563EB"/>
+          <rect x="310" y="23" width="12" height="4.6" rx="2.3" fill="#CDDCF5"/>
+          <g class="sva-rp" transform="translate(284,39)">
+            <rect x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#FFFFFF" stroke="#B6C8E8" stroke-width="1.2"/>
+            <rect class="sva-rpBox" x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#2563EB" opacity="0"/>
+            <path class="sva-rpCheck" d="M2.1 0.1 L4.2 2.3 L8 -2.4" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            <rect x="15" y="-2.2" width="31" height="4.4" rx="2.2" fill="#D9E3F3"/>
+            <rect class="sva-rpLine" x="15" y="-2.2" width="31" height="4.4" rx="2.2" fill="#2563EB" opacity="0"/>
+          </g>
+          <g class="sva-rp" transform="translate(284,51)">
+            <rect x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#FFFFFF" stroke="#B6C8E8" stroke-width="1.2"/>
+            <rect class="sva-rpBox" x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#2563EB" opacity="0"/>
+            <path class="sva-rpCheck" d="M2.1 0.1 L4.2 2.3 L8 -2.4" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            <rect x="15" y="-2.2" width="26" height="4.4" rx="2.2" fill="#D9E3F3"/>
+            <rect class="sva-rpLine" x="15" y="-2.2" width="26" height="4.4" rx="2.2" fill="#2563EB" opacity="0"/>
+          </g>
+          <g class="sva-rp" transform="translate(284,63)">
+            <rect x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#FFFFFF" stroke="#B6C8E8" stroke-width="1.2"/>
+            <rect class="sva-rpBox" x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#2563EB" opacity="0"/>
+            <path class="sva-rpCheck" d="M2.1 0.1 L4.2 2.3 L8 -2.4" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            <rect x="15" y="-2.2" width="29" height="4.4" rx="2.2" fill="#D9E3F3"/>
+            <rect class="sva-rpLine" x="15" y="-2.2" width="29" height="4.4" rx="2.2" fill="#2563EB" opacity="0"/>
+          </g>
+          <g class="sva-rp" transform="translate(284,75)">
+            <rect x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#FFFFFF" stroke="#B6C8E8" stroke-width="1.2"/>
+            <rect class="sva-rpBox" x="-0.5" y="-5" width="10" height="10" rx="2.8" fill="#2563EB" opacity="0"/>
+            <path class="sva-rpCheck" d="M2.1 0.1 L4.2 2.3 L8 -2.4" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            <rect x="15" y="-2.2" width="21" height="4.4" rx="2.2" fill="#D9E3F3"/>
+            <rect class="sva-rpLine" x="15" y="-2.2" width="21" height="4.4" rx="2.2" fill="#2563EB" opacity="0"/>
+          </g>
+        </g>
+        <g id="svaDocRing" class="mv" opacity="0"><rect x="275" y="14" width="56" height="76" rx="9" fill="none" stroke="#2563EB" stroke-width="1.4"/></g>
+        <text id="svaDocLabel" x="303" y="105" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748B" font-family="-apple-system,'Noto Sans CJK KR',sans-serif">분석 리포트 0/4</text>
+
+        <!-- 완료 배지 -->
+        <g id="svaDoneG" opacity="0">
+          <circle id="svaDoneRing" class="mv" cx="114" cy="59" r="30" fill="none" stroke="#2563EB" stroke-width="1.6"/>
+          <g id="svaDoneBadge" class="mv">
+            <circle id="svaDoneB1" cx="114" cy="59" r="22.5" fill="#FFFFFF"/>
+            <circle id="svaDoneB2" cx="114" cy="59" r="18.5" fill="#2563EB"/>
+            <path id="svaDoneCheck" d="" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+          </g>
+          <text id="svaDoneTxt" x="114" y="95" text-anchor="middle" font-size="8.8" font-weight="800" fill="#1E40AF" letter-spacing="-0.02em" font-family="-apple-system,'Noto Sans CJK KR',sans-serif">조사 완료</text>
+        </g>
+      </svg>
+
+      <div class="sva-foot">
+        <span class="sva-step" id="svaStep">STEP 1 · 조사 범위 설정</span>
+        <span class="sva-counts" id="svaCounts">
+          <span class="sva-cnt"><i style="background:#2563EB"></i>점포 <b id="svaCntStore">0</b></span>
+          <span class="sva-cnt"><i style="background:#0891B2"></i>유동 <b id="svaCntFlow">0</b></span>
+          <span class="sva-cnt"><i style="background:#DC2626"></i>경쟁 <b id="svaCntComp">0</b></span>
+          <span class="sva-cnt"><i style="background:#7C3AED"></i>세대 <b id="svaCntHouse">0</b></span>
+        </span>
+      </div>
+    </section>
 
   </div>
 </div>
@@ -6955,6 +7150,7 @@
   function zonePolyKeyNow() { var zm = zonePolyMode() || 'walk'; return state.center.lat.toFixed(5) + ',' + state.center.lng.toFixed(5) + ':' + zm + ':' + (zm === 'drive' ? state.driveMin : state.walkMin); }
   function afterZonePolyChanged() {
     walkResolveWaiters(zonePolyKeyNow());
+    if (SURVEY_ANIM) SURVEY_ANIM.onShapeChanged();
     renderZoneOverlay();
     updateZoneUI();
     refreshAll();
@@ -6985,6 +7181,7 @@
     var fa = zoneWalkFailAt[key];
     if (fa && (Date.now() - fa) < 30000) { applyApproxWalkPoly(key, R); return; }
     zoneWalkPending[key] = true;
+    if (SURVEY_ANIM) SURVEY_ANIM.netSignal('zone');
     updateZoneBadge();
     var cen = { lat: state.center.lat, lng: state.center.lng };
     var around = Math.round(Math.min(2000, R * 1.15 + 120));
@@ -7205,6 +7402,7 @@
     return n;
   }
   function afterDriveZoneChanged() {
+    if (SURVEY_ANIM) SURVEY_ANIM.onShapeChanged();
     renderZoneOverlay();
     updateZoneUI();
     refreshAll();
@@ -7232,6 +7430,7 @@
     var fa = zoneDriveFailAt[key];
     if (fa && (Date.now() - fa) < 30000) { driveZoneFallback(key); return; }
     zoneDrivePending[key] = true;
+    if (SURVEY_ANIM) SURVEY_ANIM.netSignal('zone');
     updateZoneBadge();
     var cen = { lat: state.center.lat, lng: state.center.lng };
     var around = Math.min(3200, Math.round(R * 1.12 + 150));
@@ -7267,6 +7466,7 @@
       ensureWalkZone();
       if (zonePolyActive()) return Promise.resolve();
       if (!zoneWalkPending[key]) return Promise.resolve();
+      if (SURVEY_ANIM) SURVEY_ANIM.netSignal('zone');   // v20.9 — OSM 보행 도로망(자율형 다각형) 실조회 중 → 조사 애니메이션 카드 표시
       return new Promise(function (resolve) {
         var w = zoneWalkWaiters[key] || (zoneWalkWaiters[key] = []);
         var fin = false;
@@ -7279,6 +7479,7 @@
     ensureDriveZone();
     if (zonePolyActive()) return Promise.resolve();
     if (!zoneDrivePending[key]) return Promise.resolve();
+    if (SURVEY_ANIM) SURVEY_ANIM.netSignal('zone');   // v20.9 — OSM 차량 도로망(자율형 다각형) 실조회 중 → 조사 애니메이션 카드 표시
     return new Promise(function (resolve) {
       var w = zoneDriveWaiters[key] || (zoneDriveWaiters[key] = []);
       var fin = false;
@@ -9818,6 +10019,7 @@
     }
     if (livePillPct) livePillPct.textContent = Math.round(pct) + '%';
     lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? lpResultLabel() : lpDongLabel()));
+    if (SURVEY_ANIM) SURVEY_ANIM.onPaint(pct);
   }
   function lpBegin() {
     if (!livePill) return;
@@ -9826,6 +10028,7 @@
     livePill.classList.remove('hidden', 'out', 'done');
     if (livePillText) { livePillText.textContent = LP_TXT_1; livePillText.classList.remove('fade'); }
     lp.label = LP_TXT_1;
+    if (SURVEY_ANIM) SURVEY_ANIM.onBegin();
     lpPaint(2, true);
     if (typeof updateTopVar === 'function') updateTopVar();
   }
@@ -9881,6 +10084,7 @@
     lp.on = false;
     clearInterval(lp.timer); lp.timer = null;
     lpPaint(100);
+    if (SURVEY_ANIM) SURVEY_ANIM.onFinish();
     livePill.classList.add('done');
     lp.outTimer = setTimeout(function () {
       livePill.classList.add('out');
@@ -9891,6 +10095,7 @@
     }, 350);
   }
   function lpAbort() {
+    if (SURVEY_ANIM) SURVEY_ANIM.onAbort();
     if (!livePill) return;
     lp.on = false;
     clearInterval(lp.timer); lp.timer = null;
@@ -9907,6 +10112,716 @@
     sh.classList.add('reveal');
   }
   function setCenterLoading(on) { if (ENGINE && ENGINE.setCenterLoading) ENGINE.setCenterLoading(!!on); }
+
+  /* =========================================================
+     v20.9 (#63165 · #63250 · #63255) — 상권조사 4단계 SVG 애니메이션 카드 (독립 컴포넌트 SPOTON_SURVEY_ANIM)
+     · 실제 진행률 lp.pct 와 1:1 연동 (임의 진행률·조기 완료 표시 없음 · shown ≤ 실제 pct)
+     · 실제 상권 모양 그대로: 반경(m)=원형 그리드 · 도보/차량=OSM 자율형 다각형 · 직접 그린 다각형
+     · 캐시로 즉시(<1.2초) 끝나는 곳은 큰 카드를 생략하고 기존 #livePill 가벼운 표시만 사용
+     · 실제 API 조회(건축물대장·OSM 도로망)가 시작되면 즉시 카드 표시
+     · transform · opacity · stroke-dashoffset 만 사용 (blur/filter 0) · 완료 후 rAF/타이머 즉시 정리
+     ========================================================= */
+  var SURVEY_ANIM = (function () {
+    'use strict';
+    var NS = 'http://www.w3.org/2000/svg';
+    var BOX_CX = 114, BOX_CY = 59, BOX_HW = 100, BOX_HH = 50;   // 실제 도형이 들어가는 미니 지도 영역(문서 아이콘 왼쪽 · 여백 포함 정규화)
+    var SLOW_MS = 1200;      // 캐시 즉시 완료 기준 — 이 안에(네트워크 조회 신호 없이) 끝나면 큰 카드 생략
+    var HOLD_DONE_MS = 900;  // 100% 완료 체크를 보여 주는 시간
+    var OUT_MS = 240;
+    var DOC_CX = 303, DOC_CY = 52;   // 분석 리포트 문서 중심 (고정)
+    var CATS = {
+      store: { label: '점포', color: '#2563EB' },
+      flow:  { label: '유동', color: '#0891B2' },
+      comp:  { label: '경쟁', color: '#DC2626' },
+      house: { label: '세대', color: '#7C3AED' }
+    };
+    // thr: STEP 3(45~75%) 구간에서 켜지는 시점(0~1) — 미리보기 승인본과 동일한 14개 포인트(점포 6 · 유동 3 · 경쟁 2 · 세대 3)
+    var POINTS = [
+      { cat: 'house', thr: 0.04 }, { cat: 'store', thr: 0.06 }, { cat: 'store', thr: 0.14 },
+      { cat: 'flow',  thr: 0.18 }, { cat: 'store', thr: 0.24 }, { cat: 'house', thr: 0.32 },
+      { cat: 'store', thr: 0.40 }, { cat: 'comp',  thr: 0.46 }, { cat: 'store', thr: 0.56 },
+      { cat: 'flow',  thr: 0.60 }, { cat: 'store', thr: 0.68 }, { cat: 'comp',  thr: 0.74 },
+      { cat: 'flow',  thr: 0.82 }, { cat: 'house', thr: 0.88 }
+    ];
+    var FLY = {
+      store: { s0: 0.00, ds: 0.026, dur: 0.16 },
+      flow:  { s0: 0.13, ds: 0.030, dur: 0.20 },
+      comp:  { s0: 0.30, ds: 0.040, dur: 0.20 },
+      house: { s0: 0.46, ds: 0.060, dur: 0.22 }
+    };
+    var ROW_T = [0.30, 0.44, 0.60, 0.85];
+    var STEPS = [
+      { name: 'STEP 1 · 조사 범위 설정' },
+      { name: 'STEP 2 · 조사원 탐색' },
+      { name: 'STEP 3 · 데이터 수집·분석' },
+      { name: 'STEP 4 · 분석 리포트 작성' },
+      { name: '완료 · 분석 리포트 4/4' }
+    ];
+    var CTRL_ANG = [125, 160, 200, 245, 292, 338, 55];    // 조사원 경로 제어점 각도(도, SVG y-down)
+    var CTRL_F = [0.60, 0.54, 0.58, 0.62, 0.54, 0.62, 0.56];   // 중심에서 경계까지 거리 대비 내측 비율
+
+    function $(id) { return document.getElementById(id); }
+    function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+    function cl(x, a, b) { return clamp((x - a) / (b - a), 0, 1); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function frac(x) { return x - Math.floor(x); }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+    function nowMs() { try { return performance.now(); } catch (e) { return Date.now(); } }
+    function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    function svgEl(tag, attrs) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    /* ---------------- DOM 참조 ---------------- */
+    var el = $('surveyAnim');
+    var ref = {};
+    var ready = false;
+    function init() {
+      if (ready) return true;
+      if (!el) return false;
+      ref.dot = $('svaDot'); ref.dotCheck = $('svaDotCheck');
+      ref.label = $('svaLabel'); ref.pct = $('svaPct'); ref.fill = $('svaFill');
+      ref.step = $('svaStep'); ref.counts = $('svaCounts');
+      ref.cnt = { store: $('svaCntStore'), flow: $('svaCntFlow'), comp: $('svaCntComp'), house: $('svaCntHouse') };
+      ref.clipPath = $('svaRegClipPath');
+      ref.regFill = $('svaRegFill'); ref.regDone = $('svaRegDone'); ref.regStroke = $('svaRegStroke');
+      ref.regScan = $('svaRegScan'); ref.regPulse1 = $('svaRegPulse1'); ref.regPulse2 = $('svaRegPulse2');
+      ref.grid = $('svaGrid');
+      ref.doneBand = $('svaDoneBand'); ref.doneCircle = $('svaDoneCircle');
+      ref.trail = $('svaTrail'); ref.trailReveal = $('svaTrailReveal');
+      ref.wpsG = $('svaWps'); ref.dpsG = $('svaDps');
+      ref.sv = $('svaSv'); ref.svBody = $('svaSvBody'); ref.svPulseA = $('svaSvPulseA'); ref.svPulseB = $('svaSvPulseB');
+      ref.docG = $('svaDocG'); ref.docActive = $('svaDocActive'); ref.docRing = $('svaDocRing'); ref.docLabel = $('svaDocLabel');
+      ref.doneG = $('svaDoneG'); ref.doneRing = $('svaDoneRing'); ref.doneBadge = $('svaDoneBadge');
+      ref.doneB1 = $('svaDoneB1'); ref.doneB2 = $('svaDoneB2'); ref.doneCheck = $('svaDoneCheck'); ref.doneTxt = $('svaDoneTxt');
+      ref.lblA = $('svaLblA'); ref.lblB = $('svaLblB');
+      ref.rows = [];
+      if (ref.docG) {
+        var gs = ref.docG.querySelectorAll('.sva-rp');
+        for (var i = 0; i < gs.length; i++) {
+          ref.rows.push({ box: gs[i].querySelector('.sva-rpBox'), check: gs[i].querySelector('.sva-rpCheck'), line: gs[i].querySelector('.sva-rpLine') });
+        }
+      }
+      if (!ref.regStroke || !ref.trail || !ref.regFill || !ref.doneBadge) return false;
+      ready = true;
+      return true;
+    }
+
+    /* ---------------- 기하 헬퍼 ---------------- */
+    function pointInPts(x, y, pts) {
+      var inside = false, n = pts.length, j = n - 1;
+      for (var i = 0; i < n; i++) {
+        var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+        if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+        j = i;
+      }
+      return inside;
+    }
+    /* 중심에서 (dx,dy) 방향으로 처음 만나는 도형 경계까지 거리 */
+    function rayBoundary(pts, cx, cy, dx, dy) {
+      var best = Infinity, n = pts.length;
+      for (var i = 0; i < n; i++) {
+        var a = pts[i], b = pts[(i + 1) % n];
+        var ex = b[0] - a[0], ey = b[1] - a[1];
+        var den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        var t = ((a[0] - cx) * ey - (a[1] - cy) * ex) / den;
+        var u = ((a[0] - cx) * dy - (a[1] - cy) * dx) / den;
+        if (t > 0.001 && u >= -1e-5 && u <= 1 + 1e-5 && t < best) best = t;
+      }
+      return isFinite(best) ? best : 0;
+    }
+    function polyCentroid(pts) {
+      var n = pts.length, a = 0, cx = 0, cy = 0;
+      for (var i = 0; i < n; i++) {
+        var p = pts[i], q = pts[(i + 1) % n];
+        var cr = p[0] * q[1] - q[0] * p[1];
+        a += cr; cx += (p[0] + q[0]) * cr; cy += (p[1] + q[1]) * cr;
+      }
+      a *= 0.5;
+      if (Math.abs(a) < 1e-5) return [BOX_CX, BOX_CY];
+      return [cx / (6 * a), cy / (6 * a)];
+    }
+    function catmullClosed(pts) {
+      var n = pts.length, d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
+      for (var i = 0; i < n; i++) {
+        var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+        var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += ' C' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ' ' + c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ' ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
+      }
+      return d + ' Z';
+    }
+    function makeRng(seed) {
+      var s = (seed >>> 0) || 1;
+      return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    }
+
+    /* ---------------- 현재 실제 상권 도형 ---------------- */
+    function currentShape() {
+      if (!state || !state.center) return null;
+      if (state.mode === 'polygon') {
+        if (state.polyClosed && state.poly && state.poly.length >= 3) {
+          var sum = 0; for (var i = 0; i < state.poly.length; i++) sum += state.poly[i][0] + state.poly[i][1];
+          return { kind: 'poly', latlng: state.poly, key: 'poly:' + state.poly.length + ':' + sum.toFixed(5) };
+        }
+        return null;
+      }
+      if (state.mode === 'radius') {
+        if ((state.zoneMode === 'walk' || state.zoneMode === 'drive') && zonePolyActive()) {
+          return { kind: 'poly', latlng: state.zonePoly, key: 'zone:' + state.zonePolyKey + ':' + state.zonePoly.length };
+        }
+        return {
+          kind: 'circle',
+          key: 'circle:' + state.center.lat.toFixed(5) + ',' + state.center.lng.toFixed(5) + ':' + Math.round(state.radius),
+          radiusM: Math.max(1, state.radius)
+        };
+      }
+      return null;
+    }
+    function areaName() {
+      var nm = (lp.names && lp.names[0]) || state.dongName || state.centerDong || '';
+      return nm ? String(nm) : '조사 영역';
+    }
+    function areaCaption() {
+      if (state.mode === 'polygon') return '직접 그린 영역';
+      if (state.zoneMode === 'walk') return '도보 ' + state.walkMin + '분 권역';
+      if (state.zoneMode === 'drive') return '차량 ' + state.driveMin + '분 권역';
+      return '반경 ' + state.radius + 'm';
+    }
+    function doneLabel() {
+      var names = (lp.names || []).slice(0, 2).join(', ');
+      return names ? (names + ' 상권조사 완료') : '상권조사 완료';
+    }
+
+    /* ---------------- 도형 → SVG 좌표 정규화 + 내부 경로·포인트 생성 ---------------- */
+    function buildCtrl(geo, shrink) {
+      var out = [];
+      for (var i = 0; i < CTRL_ANG.length; i++) {
+        var a = CTRL_ANG[i] * Math.PI / 180;
+        var dx = Math.cos(a), dy = Math.sin(a);
+        var bt = rayBoundary(geo.pts, geo.cx, geo.cy, dx, dy);
+        var fr = CTRL_F[i] * (shrink || 1);
+        var x = geo.cx + dx * bt * fr, y = geo.cy + dy * bt * fr;
+        var guard = 0;
+        while (!pointInPts(x, y, geo.pts) && guard < 6) {
+          fr *= 0.82; guard++;
+          x = geo.cx + dx * bt * fr; y = geo.cy + dy * bt * fr;
+        }
+        out.push([x, y]);
+      }
+      return out;
+    }
+    function scatterPoints(geo) {
+      var rng = makeRng(20963165);
+      var res = [], tries = 0, i;
+      while (res.length < POINTS.length && tries < 5000) {
+        tries++;
+        var a = rng() * Math.PI * 2;
+        var dx = Math.cos(a), dy = Math.sin(a);
+        var bt = rayBoundary(geo.pts, geo.cx, geo.cy, dx, dy);
+        if (!(bt > 5)) continue;
+        var rr = bt * (0.18 + 0.62 * Math.sqrt(rng()));
+        var x = geo.cx + dx * rr, y = geo.cy + dy * rr;
+        if (!pointInPts(x, y, geo.pts)) continue;
+        if (x < 8 || x > 236 || y < 7 || y > 111) continue;   // 씬 밖·문서 겹침 방지
+        var ok = true;
+        for (i = 0; i < res.length; i++) {
+          var ddx = res[i].x - x, ddy = res[i].y - y;
+          if (ddx * ddx + ddy * ddy < 81) { ok = false; break; }   // 최소 9px 간격
+        }
+        if (!ok) continue;
+        res.push({ cat: POINTS[res.length].cat, thr: POINTS[res.length].thr, x: x, y: y, k: 0 });
+      }
+      // 초소형 도형 등으로 자리가 부족하면 경로 위 지점으로 보충
+      while (res.length < POINTS.length) {
+        var idx = res.length;
+        var wp = geo.wps[idx % Math.max(1, geo.wps.length)] || { x: geo.cx, y: geo.cy };
+        res.push({ cat: POINTS[idx].cat, thr: POINTS[idx].thr, x: wp.x, y: wp.y, k: 0 });
+      }
+      var per = { store: 0, flow: 0, comp: 0, house: 0 };
+      for (i = 0; i < res.length; i++) res[i].k = per[res[i].cat]++;
+      return res;
+    }
+    function makeGeo(shape) {
+      if (!shape) return null;
+      var sPts = [], kind = shape.kind, i;
+      if (kind === 'circle') {
+        var rSvg = Math.min(BOX_HW, BOX_HH);
+        for (i = 0; i < 72; i++) {
+          var ca = (i / 72) * Math.PI * 2;
+          sPts.push([BOX_CX + Math.cos(ca) * rSvg, BOX_CY + Math.sin(ca) * rSvg]);
+        }
+      } else {
+        var ll = shape.latlng;
+        if (!ll || ll.length < 3) return null;
+        var n = ll.length, la0 = 0, ln0 = 0;
+        for (i = 0; i < n; i++) { la0 += ll[i][0]; ln0 += ll[i][1]; }
+        la0 /= n; ln0 /= n;
+        var kx = 111320 * Math.cos(la0 * Math.PI / 180), ky = 110540;
+        var mx = [], my = [], minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+        for (i = 0; i < n; i++) {
+          var px = (ll[i][1] - ln0) * kx, py = (ll[i][0] - la0) * ky;
+          mx.push(px); my.push(py);
+          if (px < minx) minx = px; if (px > maxx) maxx = px;
+          if (py < miny) miny = py; if (py > maxy) maxy = py;
+        }
+        var bw = Math.max(maxx - minx, 1e-6), bh = Math.max(maxy - miny, 1e-6);
+        if (bw < 0.5 && bh < 0.5) return null;   // 퇴화 도형
+        var sc = Math.min((2 * BOX_HW) / bw, (2 * BOX_HH) / bh);
+        var bcx = (minx + maxx) / 2, bcy = (miny + maxy) / 2;
+        for (i = 0; i < n; i++) sPts.push([BOX_CX + (mx[i] - bcx) * sc, BOX_CY - (my[i] - bcy) * sc]);
+      }
+      // 중심 기준점: 면적 무게중심 → 밖이면 꼭짓점 평균 → 그래도 밖이면 내부 보장점
+      var cen = polyCentroid(sPts);
+      var cx = cen[0], cy = cen[1];
+      if (!pointInPts(cx, cy, sPts)) {
+        var ax = 0, ay = 0;
+        for (i = 0; i < sPts.length; i++) { ax += sPts[i][0]; ay += sPts[i][1]; }
+        ax /= sPts.length; ay /= sPts.length;
+        cx = ax; cy = ay;
+        if (!pointInPts(cx, cy, sPts)) {
+          var found = false;
+          for (var vi = 0; vi < sPts.length && !found; vi++) {
+            var tx = (sPts[vi][0] + sPts[(vi + 1) % sPts.length][0] + cen[0]) / 3;
+            var ty = (sPts[vi][1] + sPts[(vi + 1) % sPts.length][1] + cen[1]) / 3;
+            if (pointInPts(tx, ty, sPts)) { cx = tx; cy = ty; found = true; }
+          }
+        }
+      }
+      var maxR = 0;
+      for (i = 0; i < sPts.length; i++) {
+        var dd = Math.sqrt(Math.pow(sPts[i][0] - cx, 2) + Math.pow(sPts[i][1] - cy, 2));
+        if (dd > maxR) maxR = dd;
+      }
+      var parts = [];
+      for (i = 0; i < sPts.length; i++) parts.push(sPts[i][0].toFixed(2) + ' ' + sPts[i][1].toFixed(2));
+      var geo = { kind: kind, key: shape.key, pts: sPts, cx: cx, cy: cy, maxR: maxR, pathD: 'M' + parts.join(' L') + ' Z' };
+
+      // 조사원 이동 경로(실제 도형 내부 폐곡선) — 샘플이 도형 밖으로 나가면 안쪽으로 줄여 재시도
+      var ctrl = buildCtrl(geo, 1), d = catmullClosed(ctrl), tl = 0, tries = 0;
+      ref.trail.setAttribute('d', d);
+      try { tl = ref.trail.getTotalLength(); } catch (e) { tl = 0; }
+      while (tries < 4) {
+        var okIn = true;
+        if (tl > 20) {
+          var outCnt = 0, sampN = 160;
+          for (var si = 0; si < sampN; si++) {
+            var pt = ref.trail.getPointAtLength(tl * si / sampN);
+            if (!pointInPts(pt.x, pt.y, sPts)) outCnt++;
+          }
+          if (outCnt > 0) okIn = false;   // 샘플이 단 하나라도 도형 밖이면 안쪽으로 줄여 재시도
+        }
+        if (okIn) break;
+        tries++;
+        ctrl = buildCtrl(geo, Math.pow(0.86, tries));
+        d = catmullClosed(ctrl);
+        ref.trail.setAttribute('d', d);
+        try { tl = ref.trail.getTotalLength(); } catch (e) { tl = 0; }
+      }
+      geo.trailD = d;
+      geo.trailLen = tl || 1;
+
+      // 도달 지점: 경로 제어점(시작점 제외)에 가장 가까운 경로 위치
+      var samples = [], SN = 240;
+      for (var k = 0; k <= SN; k++) {
+        var sp = ref.trail.getPointAtLength(geo.trailLen * k / SN);
+        samples.push([sp.x, sp.y]);
+      }
+      var wu = [];
+      for (var ci = 1; ci < ctrl.length; ci++) {
+        var best = 1e18, bi = 0;
+        for (var kk = 0; kk < SN; kk++) {
+          var ddx = samples[kk][0] - ctrl[ci][0], ddy = samples[kk][1] - ctrl[ci][1];
+          var dq = ddx * ddx + ddy * ddy;
+          if (dq < best) { best = dq; bi = kk; }
+        }
+        wu.push(bi / SN);
+      }
+      wu.sort(function (a, b) { return a - b; });
+      geo.wps = wu.map(function (u) {
+        var p = ref.trail.getPointAtLength(geo.trailLen * u);
+        return { u: u, x: p.x, y: p.y };
+      });
+      geo.points = scatterPoints(geo);
+      return geo;
+    }
+
+    /* ---------------- 도형을 SVG 씬에 반영 ---------------- */
+    function applyGeo(geo) {
+      G = geo;
+      if (!geo) return;
+      var d = geo.pathD;
+      ref.clipPath.setAttribute('d', d);
+      ref.regFill.setAttribute('d', d);
+      ref.regStroke.setAttribute('d', d);
+      ref.regPulse1.setAttribute('d', d);
+      ref.regPulse2.setAttribute('d', d);
+      ref.regScan.setAttribute('d', d);
+      // 완료 마스크(원형 확장) 중심·반지름
+      ref.doneCircle.setAttribute('cx', geo.cx.toFixed(2));
+      ref.doneCircle.setAttribute('cy', geo.cy.toFixed(2));
+      ref.doneCircle.setAttribute('r', (geo.maxR + 14).toFixed(2));
+      // 완료 배지 중심
+      var cx = geo.cx, cy = geo.cy;
+      ref.doneRing.setAttribute('cx', cx.toFixed(2)); ref.doneRing.setAttribute('cy', cy.toFixed(2));
+      ref.doneB1.setAttribute('cx', cx.toFixed(2)); ref.doneB1.setAttribute('cy', cy.toFixed(2));
+      ref.doneB2.setAttribute('cx', cx.toFixed(2)); ref.doneB2.setAttribute('cy', cy.toFixed(2));
+      ref.doneCheck.setAttribute('d', 'M' + (cx - 8.2).toFixed(2) + ' ' + (cy + 0.6).toFixed(2) + ' L' + (cx - 2.6).toFixed(2) + ' ' + (cy + 6.2).toFixed(2) + ' L' + (cx + 8.6).toFixed(2) + ' ' + (cy - 5.8).toFixed(2));
+      ref.doneTxt.setAttribute('x', cx.toFixed(2));
+      ref.doneTxt.setAttribute('y', (cy + 36).toFixed(2));
+      // 궤적 mask 밴드·점선
+      ref.trailReveal.setAttribute('d', geo.trailD);
+      ref.doneBand.setAttribute('d', geo.trailD);
+      var tl = geo.trailLen;
+      ref.trailReveal.style.strokeDasharray = tl.toFixed(1) + ' ' + tl.toFixed(1);
+      ref.trailReveal.style.strokeDashoffset = tl.toFixed(1);
+      ref.doneBand.style.strokeDasharray = tl.toFixed(1) + ' ' + tl.toFixed(1);
+      ref.doneBand.style.strokeDashoffset = tl.toFixed(1);
+      // 범위 외곽선 길이 기반 dash
+      var pl = 1;
+      try { pl = ref.regStroke.getTotalLength() || 1; } catch (e) { pl = 1; }
+      geo.polyLen = pl;
+      ref.regScan.style.strokeDasharray = '26 ' + pl.toFixed(1);
+      ref.regStroke.style.strokeDasharray = pl.toFixed(1) + ' ' + pl.toFixed(1);
+      ref.regStroke.style.strokeDashoffset = pl.toFixed(1);
+      // 라벨(실제 지역·권역 표기)
+      if (ref.lblA) ref.lblA.textContent = areaName();
+      if (ref.lblB) ref.lblB.textContent = areaCaption();
+      // 도달 지점 노드
+      ref.wpsG.innerHTML = '';
+      geo.wpEls = geo.wps.map(function (w) {
+        var g = svgEl('g', { 'class': 'mv' });
+        var pulse = svgEl('circle', { r: 4, fill: 'none', stroke: '#3B82F6', 'stroke-width': 1.3, opacity: 0 });
+        var ring = svgEl('circle', { r: 7.5, fill: 'none', stroke: '#2563EB', 'stroke-width': 1.2, opacity: 0 });
+        var dot = svgEl('circle', { r: 2.3, fill: '#2563EB', opacity: 0 });
+        g.appendChild(pulse); g.appendChild(ring); g.appendChild(dot);
+        ref.wpsG.appendChild(g);
+        return { u: w.u, x: w.x, y: w.y, g: g, pulse: pulse, ring: ring, dot: dot };
+      });
+      // 데이터 포인트 노드
+      ref.dpsG.innerHTML = '';
+      geo.dpEls = geo.points.map(function (p, i) {
+        var cat = CATS[p.cat], fly = FLY[p.cat], k = p.k;
+        var g = svgEl('g', { 'class': 'mv' });
+        var pulse = svgEl('circle', { r: 4, fill: 'none', stroke: cat.color, 'stroke-width': 1.3, opacity: 0 });
+        var dot = svgEl('circle', { r: 3, fill: cat.color, stroke: '#FFFFFF', 'stroke-width': 1.1 });
+        var spark = svgEl('path', { d: 'M0 -5.4 L1.2 -1.2 L5.4 0 L1.2 1.2 L0 5.4 L-1.2 1.2 L-5.4 0 L-1.2 -1.2 Z', fill: cat.color, opacity: 0 });
+        g.appendChild(pulse); g.appendChild(dot); g.appendChild(spark);
+        ref.dpsG.appendChild(g);
+        var tx = DOC_CX + ((k % 3) - 1) * 5;
+        var ty = DOC_CY + (((k * 3) % 5) - 2) * 2.4;
+        return { cat: p.cat, x: p.x, y: p.y, thr: p.thr, i: i, k: k, color: cat.color, s: fly.s0 + fly.ds * k, dur: fly.dur, tx: tx, ty: ty, g: g, pulse: pulse, dot: dot, spark: spark };
+      });
+    }
+
+    /* ---------------- 렌더 (진행률 p → 결정적 상태) ---------------- */
+    function draw(p) {
+      if (!G || !ready) return;
+      p = clamp(p, 0, 100);
+      var done = p >= 99.999;
+      var u1 = cl(p, 0, 15), u2 = cl(p, 15, 45), u3 = cl(p, 45, 75), u4 = cl(p, 75, 95), u5 = cl(p, 95, 100);
+      var CX = G.cx, CY = G.cy, PL = G.polyLen || 1, TL = G.trailLen || 1;
+      var cxT = 'translate(' + CX.toFixed(2) + 'px,' + CY.toFixed(2) + 'px)';
+      var cxTi = 'translate(' + (-CX).toFixed(2) + 'px,' + (-CY).toFixed(2) + 'px)';
+
+      /* ---- 헤더 · 진행률 바 ---- */
+      ref.pct.textContent = (done ? 100 : Math.min(99, Math.round(p))) + '%';
+      ref.fill.style.transform = 'scaleX(' + (p / 100).toFixed(4) + ')';
+      var lbl = done ? doneLabel() : (p >= 70 ? lpResultLabel() : lpDongLabel());
+      if (ref.label.textContent !== lbl) ref.label.textContent = lbl;
+      var stepIdx = done ? 4 : p >= 75 ? 3 : p >= 45 ? 2 : p >= 15 ? 1 : 0;
+      if (ref.step.textContent !== STEPS[stepIdx].name) ref.step.textContent = STEPS[stepIdx].name;
+      ref.step.classList.toggle('done', done);
+      ref.dot.classList.toggle('done', done);
+      ref.dotCheck.style.strokeDashoffset = done ? (1 - easeOutCubic(cl(u5, 0.2, 0.75))).toFixed(3) : '1';
+
+      /* ---- STEP 1 (0~15%) 조사 범위 활성화 — 실제 도형(원형·다각형) 그대로 ---- */
+      if (p <= 0) {
+        ref.regStroke.style.opacity = '0'; ref.regFill.style.opacity = '0'; ref.regScan.style.opacity = '0';
+        ref.regPulse1.style.opacity = '0'; ref.regPulse2.style.opacity = '0'; ref.grid.style.opacity = '0';
+      } else {
+        ref.regStroke.style.opacity = '1';
+        ref.regStroke.style.strokeDashoffset = (PL * (1 - easeOutCubic(cl(u1, 0, 0.62)))).toFixed(1);
+        var fillO = easeOutCubic(cl(u1, 0.06, 0.62));
+        ref.regFill.style.opacity = (0.95 * fillO).toFixed(3);
+        ref.grid.style.opacity = (0.9 * fillO).toFixed(3);
+        var fs = lerp(0.93, 1, fillO);
+        ref.regFill.style.transform = cxT + ' scale(' + fs.toFixed(4) + ') ' + cxTi;
+        var scanVis = cl(u1, 0.08, 0.22) * (1 - cl(u2, 0, 0.12));
+        ref.regScan.style.opacity = (0.95 * scanVis).toFixed(3);
+        ref.regScan.style.strokeDashoffset = (-(PL + 26) * easeInOutCubic(cl(u1, 0.10, 0.99))).toFixed(1);
+        var pu = cl(u1, 0.5, 1);
+        var gateP = cl(u1, 0.5, 0.56) * (1 - cl(u2, 0, 0.1));
+        [ref.regPulse1, ref.regPulse2].forEach(function (pel, ix) {
+          if (gateP <= 0) { pel.style.opacity = '0'; return; }
+          var q = frac(pu * 1.5 + ix * 0.5);
+          pel.style.opacity = (gateP * (1 - q) * 0.55).toFixed(3);
+          pel.style.transform = cxT + ' scale(' + (1 + 0.085 * q).toFixed(4) + ') ' + cxTi;
+        });
+      }
+
+      /* ---- 조사 완료 구역(진해지는 파랑): STEP 2 지나온 경로 주변 → STEP 3 나머지까지 ---- */
+      if (p < 15) {
+        ref.regDone.style.opacity = '0';
+      } else {
+        ref.regDone.style.opacity = (0.95 * cl(u2, 0, 0.03)).toFixed(3);
+        ref.doneBand.style.strokeDashoffset = (TL * (1 - u2)).toFixed(1);
+        var sC = p < 45 ? lerp(0.10, 0.30, u2) : lerp(0.30, 1.05, u3);
+        ref.doneCircle.style.transform = cxT + ' scale(' + sC.toFixed(4) + ') ' + cxTi;
+      }
+
+      /* ---- STEP 2 (15~45%) 조사원 이동 · 점선 궤적 · 도달 지점 ---- */
+      var pos = ref.trail.getPointAtLength(TL * u2);
+      var svVis = cl(u2, 0, 0.045) * (1 - cl(u3, 0, 0.10));
+      ref.sv.style.opacity = svVis.toFixed(3);
+      if (p >= 15) {
+        ref.sv.style.transform = 'translate(' + pos.x.toFixed(2) + 'px,' + pos.y.toFixed(2) + 'px)';
+        var popS = lerp(0.45, 1, easeOutBack(cl(u2, 0, 0.07)));
+        var bob = Math.sin(u2 * TL / 13) * 0.9;
+        ref.svBody.style.transform = 'translate(0px,' + bob.toFixed(2) + 'px) scale(' + popS.toFixed(3) + ')';
+        var ph = u2 * TL / 24;
+        [[ref.svPulseA, 0], [ref.svPulseB, 0.5]].forEach(function (pair) {
+          var q = frac(ph + pair[1]);
+          var ring = pair[0];
+          ring.style.opacity = (svVis * (1 - q) * 0.5).toFixed(3);
+          ring.style.transform = 'scale(' + (0.6 + 1.1 * q).toFixed(4) + ')';
+        });
+      } else {
+        ref.svPulseA.style.opacity = '0'; ref.svPulseB.style.opacity = '0';
+      }
+      ref.trailReveal.style.strokeDashoffset = (TL * (1 - u2)).toFixed(1);
+      ref.trail.style.opacity = (0.95 * cl(u2, 0, 0.03) * (1 - cl(u4, 0, 0.3))).toFixed(3);
+
+      for (var wi = 0; wi < G.wpEls.length; wi++) {
+        var w = G.wpEls[wi];
+        var reach = cl(u2, w.u, w.u + 0.045);
+        var dim = (1 - 0.25 * cl(u4, 0, 0.4)) * (1 - cl(u5, 0, 0.35));
+        if (reach <= 0 || p < 15) {
+          w.g.style.opacity = '0'; w.g.style.transform = 'translate(' + w.x.toFixed(2) + 'px,' + w.y.toFixed(2) + 'px)';
+          continue;
+        }
+        w.g.style.opacity = '1';
+        w.g.style.transform = 'translate(' + w.x.toFixed(2) + 'px,' + w.y.toFixed(2) + 'px)';
+        var rs = lerp(0.4, 1, easeOutBack(cl(u2, w.u, w.u + 0.085)));
+        w.ring.style.opacity = (Math.min(1, reach * 2.5) * dim).toFixed(3);
+        w.ring.style.transform = 'scale(' + rs.toFixed(4) + ')';
+        w.dot.style.opacity = (Math.min(1, reach * 3) * dim).toFixed(3);
+        var pw = (u2 - w.u) / 0.2;
+        if (pw > 0 && pw < 1) {
+          w.pulse.style.opacity = ((1 - pw) * 0.6).toFixed(3);
+          w.pulse.style.transform = 'scale(' + (0.6 + 2.1 * pw).toFixed(4) + ')';
+        } else w.pulse.style.opacity = '0';
+      }
+
+      /* ---- STEP 3 (45~75%) 데이터 포인트 수집 → STEP 4 (75~95%) 리포트로 수렴 ---- */
+      var counts = { store: 0, flow: 0, comp: 0, house: 0 };
+      for (var di = 0; di < G.dpEls.length; di++) {
+        var d = G.dpEls[di];
+        var tau = u3 - d.thr;
+        if (tau <= 0) { d.g.style.opacity = '0'; d.pulse.style.opacity = '0'; d.spark.style.opacity = '0'; continue; }
+        var aPop = cl(tau, 0, 0.055);
+        var ps = lerp(0.2, 1, easeOutBack(aPop));
+        var po = cl(aPop, 0, 0.5);
+        var fx = 1 - cl(u4, 0, 0.2);
+        var ar = tau / 0.18;
+        if (ar < 1 && fx > 0) { d.pulse.style.opacity = ((1 - ar) * 0.6 * po * fx).toFixed(3); d.pulse.style.transform = 'scale(' + (1 + 2.2 * ar).toFixed(4) + ')'; }
+        else d.pulse.style.opacity = '0';
+        var as = tau / 0.13;
+        if (as < 1 && fx > 0) { var sp = Math.sin(Math.PI * as); d.spark.style.opacity = (sp * 0.95 * fx).toFixed(3); d.spark.style.transform = 'rotate(' + (as * 90).toFixed(1) + 'deg) scale(' + (0.45 + 0.75 * sp).toFixed(3) + ')'; }
+        else d.spark.style.opacity = '0';
+        if (tau >= 0.05) counts[d.cat]++;
+
+        var v = easeInOutCubic(cl(u4, d.s, d.s + d.dur));
+        if (v <= 0) {
+          d.g.style.transform = 'translate(' + d.x.toFixed(2) + 'px,' + d.y.toFixed(2) + 'px) scale(' + ps.toFixed(3) + ')';
+          d.g.style.opacity = po.toFixed(3);
+        } else {
+          var mx = (d.x + d.tx) / 2, my = Math.min(d.y, d.ty) - (14 + Math.abs(d.tx - d.x) * 0.07);
+          var bx = (1 - v) * (1 - v) * d.x + 2 * (1 - v) * v * mx + v * v * d.tx;
+          var by = (1 - v) * (1 - v) * d.y + 2 * (1 - v) * v * my + v * v * d.ty;
+          d.g.style.transform = 'translate(' + bx.toFixed(2) + 'px,' + by.toFixed(2) + 'px) scale(' + (1 - 0.45 * v).toFixed(3) + ')';
+          d.g.style.opacity = (1 - cl(v, 0.8, 1)).toFixed(3);
+        }
+      }
+      ref.counts.style.opacity = lerp(0.35, 1, cl(u3, 0, 0.08)).toFixed(3);
+      for (var ck in counts) if (ref.cnt[ck] && ref.cnt[ck].textContent !== String(counts[ck])) ref.cnt[ck].textContent = String(counts[ck]);
+
+      /* ---- 리포트 문서 활성화 + 체크 순차 표시 ---- */
+      ref.docG.style.opacity = lerp(0.42, 1, cl(u4, 0, 0.10)).toFixed(3);
+      ref.docActive.style.opacity = (cl(u4, 0, 0.10) * (1 - cl(u5, 0.2, 0.6))).toFixed(3);
+      var checks = 0;
+      for (var ri = 0; ri < ref.rows.length; ri++) {
+        var ra = cl(u4, ROW_T[ri], ROW_T[ri] + 0.06);
+        if (ra >= 1) checks++;
+        ref.rows[ri].box.style.opacity = ra.toFixed(3);
+        ref.rows[ri].line.style.opacity = ra.toFixed(3);
+        ref.rows[ri].check.style.strokeDashoffset = (1 - easeOutCubic(ra)).toFixed(3);
+      }
+      var dl = '분석 리포트 ' + checks + '/4';
+      if (ref.docLabel.textContent !== dl) ref.docLabel.textContent = dl;
+      var dq = cl(u4, 0.86, 1.0);
+      if (dq > 0 && dq < 1) {
+        ref.docRing.style.opacity = ((1 - dq) * 0.55).toFixed(3);
+        ref.docRing.style.transform = 'translate(' + DOC_CX + 'px,' + DOC_CY + 'px) scale(' + (1 + 0.055 * easeOutCubic(dq)).toFixed(4) + ') translate(' + (-DOC_CX) + 'px,' + (-DOC_CY) + 'px)';
+      } else ref.docRing.style.opacity = '0';
+
+      /* ---- 완료 (95~100%) ---- */
+      if (u5 <= 0) {
+        ref.doneG.style.opacity = '0';
+      } else {
+        ref.doneG.style.opacity = cl(u5, 0, 0.10).toFixed(3);
+        var bs = lerp(0.35, 1, easeOutBack(cl(u5, 0, 0.62)));
+        ref.doneBadge.style.transform = cxT + ' scale(' + bs.toFixed(4) + ') ' + cxTi;
+        ref.doneCheck.style.strokeDashoffset = (1 - easeOutCubic(cl(u5, 0.22, 0.72))).toFixed(3);
+        var q5 = cl(u5, 0.12, 1);
+        ref.doneRing.style.transform = cxT + ' scale(' + (1 + 0.55 * easeOutCubic(q5)).toFixed(4) + ') ' + cxTi;
+        ref.doneRing.style.opacity = ((1 - q5) * 0.6).toFixed(3);
+        var ta = easeOutCubic(cl(u5, 0.42, 0.85));
+        ref.doneTxt.style.opacity = ta.toFixed(3);
+        ref.doneTxt.style.transform = 'translate(0px,' + lerp(4, 0, ta).toFixed(2) + 'px)';
+      }
+    }
+
+    /* ---------------- 수명주기 (lp* 훅에서 호출) ---------------- */
+    var visible = false, armed = false, net = false, finished = false;
+    var target = 0, shown = 0, G = null, shapeKey = '';
+    var decideTimer = null, holdTimer = null, outTimer = null, raf = 0;
+
+    function rebuild(force) {
+      var sh = currentShape();
+      var key = sh ? sh.key : '';
+      if (!sh) { sh = { kind: 'circle', key: 'fallback', radiusM: Math.max(1, state.radius || 200) }; key = 'fallback'; }
+      if (!force && key === shapeKey && G) return;
+      var geo = makeGeo(sh);
+      if (!geo) return;
+      shapeKey = key;
+      applyGeo(geo);
+    }
+    function ensureLoop() {
+      if (raf || !visible) return;
+      raf = requestAnimationFrame(tick);
+    }
+    function stopLoop() { if (raf) { try { cancelAnimationFrame(raf); } catch (e) {} raf = 0; } }
+
+    function tick() {
+      raf = 0;
+      if (!visible || !armed) return;
+      if (reducedMotion()) shown = target;
+      else {
+        var diff = target - shown;
+        if (diff > 0) shown = Math.min(target, shown + Math.max(diff * 0.22, 0.12));
+        else shown = target;
+      }
+      draw(shown);
+      if (shown < target - 0.005) { raf = requestAnimationFrame(tick); return; }
+      if (finished && target >= 100 && shown >= 99.999) {
+        stopLoop();
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(function () { holdTimer = null; close(); }, HOLD_DONE_MS);
+      }
+    }
+
+    function activate() {
+      if (visible || !armed) return;
+      if (!init()) return;
+      clearTimeout(decideTimer); decideTimer = null;
+      visible = true;
+      if (livePill) { livePill.classList.add('hidden'); livePill.classList.remove('out', 'done'); }
+      el.classList.remove('hidden', 'out');
+      rebuild(true);
+      if (typeof updateTopVar === 'function') updateTopVar();
+      target = clamp(lp.pct || 0, 0, 100);
+      shown = target;
+      draw(shown);
+    }
+
+    function close() {
+      if (!visible) return;
+      visible = false;
+      stopLoop();
+      clearTimeout(decideTimer); decideTimer = null;
+      el.classList.add('out');
+      clearTimeout(outTimer);
+      outTimer = setTimeout(function () {
+        outTimer = null;
+        if (!visible) {
+          el.classList.add('hidden'); el.classList.remove('out');
+          armed = false;
+          if (typeof updateTopVar === 'function') updateTopVar();
+        }
+      }, OUT_MS);
+    }
+
+    function onBegin() {
+      clearTimeout(decideTimer); clearTimeout(holdTimer); clearTimeout(outTimer);
+      decideTimer = holdTimer = outTimer = null;
+      stopLoop();
+      visible = false;
+      if (el) { el.classList.add('hidden'); el.classList.remove('out'); }
+      armed = true; net = false; finished = false;
+      target = 0; shown = 0;
+      // 1.2초 넘게 조사가 진행 중이면(캐시 즉시 완료가 아님) 카드 표시
+      decideTimer = setTimeout(function () {
+        decideTimer = null;
+        if (armed && !finished && !visible) activate();
+      }, SLOW_MS);
+    }
+    function onPaint(pct) {
+      if (!armed) return;
+      var np = clamp(pct, 0, 100);
+      if (np > target) target = np;
+      if (!visible) return;
+      if (target > shown + 0.0001) ensureLoop();
+      else draw(shown);   // 진행률은 그대로여도 동 이름·단계 문구 갱신은 즉시
+    }
+    function onFinish() {
+      if (!armed) return;
+      finished = true;
+      clearTimeout(decideTimer); decideTimer = null;
+      if (!visible) { armed = false; return; }   // 캐시 즉시 완료 → 큰 카드 생략(기존 #livePill 가벼운 완료 표시만)
+      target = 100;
+      ensureLoop();
+    }
+    function onAbort() {
+      armed = false; finished = false;
+      clearTimeout(decideTimer); decideTimer = null;
+      clearTimeout(holdTimer); holdTimer = null;
+      stopLoop();
+      if (visible) close();
+    }
+    function netSignal() {
+      if (!armed || finished) return;
+      net = true;
+      if (!visible) activate();   // 실제 API 조회(건축물대장·OSM 도로망) 시작 → 즉시 카드 표시
+    }
+    function onShapeChanged() {
+      if (!armed || !visible || !G) return;
+      try { rebuild(false); draw(shown); } catch (e) {}
+    }
+
+    return {
+      onBegin: onBegin, onPaint: onPaint, onFinish: onFinish, onAbort: onAbort,
+      onShapeChanged: onShapeChanged, netSignal: netSignal,
+      forceActivate: function () { activate(); },
+      _draw: draw,
+      debug: function () {
+        return {
+          visible: visible, armed: armed, finished: finished, net: net,
+          target: target, shown: shown, shapeKey: shapeKey, hidden: el ? el.classList.contains('hidden') : true,
+          kind: G ? G.kind : '', cx: G ? G.cx : 0, cy: G ? G.cy : 0, maxR: G ? G.maxR : 0,
+          polyLen: G ? G.polyLen : 0, trailLen: G ? G.trailLen : 0,
+          wps: G && G.wpEls ? G.wpEls.length : 0, points: G && G.dpEls ? G.dpEls.length : 0
+        };
+      },
+      geo: function () { return G; }
+    };
+  })();
+  try { window.SPOTON_SURVEY_ANIM = SURVEY_ANIM; } catch (e) {}
 
   /* ---------- 영역(반경·다각형) 인접 법정동 자동 병합 ----------
      반경: 중심 + 테두리 8방향(r·0.98) + 보조 8방향(0.6r)
@@ -10010,6 +10925,7 @@
     var dongName = meta.dong || '법정동';
     var fullName = meta.full || [SIDO_SHORT[meta.sido] || meta.sido || '', meta.sgg || '', dongName].join(' ').replace(/\s+/g, ' ').trim();
     var t0 = Date.now();
+    if (SURVEY_ANIM) SURVEY_ANIM.netSignal('ledger');
     setDongJob(code10, dongName, '건축물대장 조회 중…');
     lpJobStart(code10);
     var ledgerRes = null;
@@ -14032,9 +14948,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.8';
+  var APP_VERSION = '2026.12.27-v20.9';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.9 — 상단 상권조사 진행 상태 4단계 SVG 애니메이션 카드(#63165 · #63250 · #63255): 단순 진행 필(#livePill) 대신 독립 컴포넌트 SPOTON_SURVEY_ANIM을 같은 자리(.top-inner)에 추가 — ① 실제 상권 모양 그대로 렌더: 반경(m)=원형 그리드 · 도보/차량(분)=실제 계산된 OSM 자율형 이소크론 다각형 윤곽 · 직접 그린 다각형=사용자 좌표 그대로 SVG 미니 뷰박스에 정규화(조사원 이동 경로·도달 지점·14개 데이터 포인트 모두 실제 도형 내부에 동적 배치, 도보/차량 OSM 다각형이 도착하면 원형에서 실제 다각형으로 자동 전환) ② 캐시된 지역(1.2초 내 완료·네트워크 조회 신호 없음)은 큰 카드를 생략하고 기존 가벼운 진행 필·즉시 완료 표시만 사용, 실제 API 조회(건축물대장·OSM 도로망)가 시작되는 신규·재계산 조사에서만 카드 표시 ③ 실제 진행률 lp.pct·단계와 1:1 연동(임의 진행률 조작·조기 완료 없음 · 완료 100% 체크를 잠깐 보여 준 뒤 부드럽게 닫힘) ④ transform·opacity·stroke-dashoffset 만 사용(blur/filter 0), 모바일(≤899px)·PC(≥900px) @media 분리, prefers-reduced-motion 존중, 완료·중단 후 rAF·타이머 즉시 정리 · 기존 #livePill·상권조사 로직·API·지도·시트·PC 패널 무변경',
     'v20.8 — 매일 낮 12시 전국 자동 점검에서 잡은 버그 3건 수정: ① 광주·전남통합특별시 학교 레이어 0건 — 교육청 이름을 학교 API 실제 명칭 「전남광주통합특별시교육청」으로 조회(금남로1가 20개교·나주 공산면 2개교) ② 구(區)가 있는 13개 시(수원·성남·안양·부천·안산·고양·용인·화성·청주·천안·포항·창원·전주)의 법정동 코드를 행안부 2026-06-30 기준 구별 시군구 코드로 교체(775개 동 + 941개 리) — 주소 검색 시 건축물대장 0건 나던 문제 수정(예: 수원시 팔달구·청주시 서원구·화성시 효행구) ③ 상가 경쟁점 분류에서 「매머드커피익스프레스」 같은 카페가 이름의 「익스프레스」 때문에 기업형 슈퍼(SSM)로 오분류되던 문제 수정(홈플러스익스프레스·GS더프레시·노브랜드·하나로마트·이마트에브리데이·롯데슈퍼는 그대로 SSM)',
     'v20.7.1 — 다각형(영역 그리기) 모드 경쟁점 확장 반경을 다각형 경계 +250m → +350m로 넓혀 근거리 경쟁점이 누락되지 않게 했습니다(경쟁점 조회 원·네이버 지역 검색·소상공인 상가정보 확장 반경과 AI분석 안내 문구 모두 +350m 일치 · 세대·건물·면적 집계는 종전대로 다각형 안쪽만)',
     'v20.7 — ① 다각형(영역 그리기) 모드에서 경쟁점을 「다각형 경계 +350m 이내」까지 전부 조회·표시: distToPolyM(내부 0m · 외부는 모든 변까지 최단거리) 기준 — 편의점(CU·GS·E24·SE·NH·마트·SSM)은 소상공인 상가정보를 다각형 외접 반경 +350m로 별도 조회하고 네이버 지역 검색도 같은 확장 반경으로 조회해 병합, 커피·베이커리·치킨·직접 검색은 네이버 지역 검색 결과 + 소상공인 업종 업소를 경계 +350m로 확장 필터 ② 세대수·건물수·면적 집계는 종전과 동일하게 그린 다각형 안쪽만 엄격 유지(상가 업소수·건물별 업소수 통계도 기존 조회 그대로) ③ AI분석 > 경쟁점 현황에 다각형 모드 기준 안내 한 줄 추가(「기준: 다각형 경계 +350m 이내 · 세대·건물·면적 집계는 다각형 안쪽만」)',
@@ -14112,6 +15029,7 @@
   /* 테스트·디버그용 핸들 */
   window.MM = {
     state: state,
+    surveyAnim: SURVEY_ANIM,
     get engine() { return ENGINE; },
     get dataset() { return state.dataset; },
     get result() { return lastRes; },
