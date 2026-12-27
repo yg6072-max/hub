@@ -155,6 +155,10 @@
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.4px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.4px)); }
   .cmark.loading::after { opacity: 1; animation: spin 0.85s linear infinite; }
+  /* v20.10 — 다각형 모드 후보 물건 빨간 중심 핀: 반경 모드 .cmark와 같은 빨간 점 + 옅은 붉은 링(고정 핀 · 드래그 없음) */
+  .cmark.cpin { width: 18px; height: 18px; cursor: default; box-shadow: 0 1px 6px rgba(239, 68, 68, 0.5), 0 1px 3px rgba(15, 23, 42, 0.3); }
+  .cmark.cpin::before { display: none; }
+  .cmark .cpin-halo { position: absolute; inset: -7px; border-radius: 50%; border: 2px solid rgba(239, 68, 68, 0.34); background: rgba(239, 68, 68, 0.08); pointer-events: none; }
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
     width: 18px; height: 18px; border-radius: 50%;
@@ -259,6 +263,11 @@
   .pbtn { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.82); font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; }
   .pbtn.primary { background: var(--key2); border-color: var(--key2); color: #FFFFFF; }
   .pbtn:disabled { opacity: 0.4; }
+  /* v20.10 — 다각형 2단계 안내 배지 · 4버튼(390px) 잘림 방지 */
+  .pp-step { display: inline-block; margin-right: 4px; padding: 1px 6px 2px; border-radius: 6px; background: var(--key2); color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: 0; vertical-align: 1px; }
+  .pp-btns { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .pp-btns .pbtn { min-width: 0; padding: 0 6px; white-space: nowrap; letter-spacing: -0.03em; }
+  @media (max-width: 384px) { .pp-btns .pbtn { font-size: 11.5px; padding: 0 4px; } }
 
   /* ---------- right controls ---------- */
   /* v20.4.2 — 모바일·PC 위치는 각 미디어 쿼리에서만 지정 (PC용 우상단 배치 규칙이 모바일로 새지 않도록 분리) */
@@ -1486,12 +1495,13 @@
 
 
     <div id="panelPoly" class="panel glass hidden">
-      <div class="pp-row" id="polyInfo">지도를 탭해 꼭짓점을 추가하세요</div>
+      <div class="pp-row" id="polyInfo">1단계: 후보 물건 위치(빨간 중심)를 탭하세요</div>
       <div class="pp-btns">
-        <button type="button" id="polyUndo" class="pbtn">되돌리기</button>
-        <button type="button" id="polyClose" class="pbtn primary">영역 완성</button>
+        <button type="button" id="polyCenterReset" class="pbtn hidden">중심 재지정</button>
+        <button type="button" id="polyUndo" class="pbtn hidden">되돌리기</button>
+        <button type="button" id="polyClose" class="pbtn primary hidden">완료</button>
         <button type="button" id="polyAdd" class="pbtn primary hidden">꼭짓점 추가</button>
-        <button type="button" id="polyClear" class="pbtn">지우기</button>
+        <button type="button" id="polyCancel" class="pbtn">취소</button>
       </div>
     </div>
 
@@ -1727,7 +1737,7 @@
         </div>
       </div>
     </div>
-    <button type="button" id="modePoly" class="cbtn modebtn glass" aria-pressed="false" aria-label="영역 (다각형) 모드" title="영역 (다각형)">
+    <button type="button" id="modePoly" class="cbtn modebtn glass" aria-pressed="false" aria-label="영역 (다각형) 모드" title="영역 (다각형) — 후보 물건 먼저 찍기">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 5.8-3 9.8H7l-3-9.8z"/><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="17" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.7" fill="currentColor" stroke="none"/></svg>
     </button>
     <button type="button" id="btnCadastral" class="cbtn glass cad" aria-pressed="false" aria-label="지적편집도 표시" title="지적편집도 ON/OFF">지적도</button>
@@ -2195,6 +2205,7 @@
     dongName: '',
     poly: [],                // [[lat,lng], ...]
     polyClosed: false,
+    polyCenter: null,        // v20.10 — 다각형 모드 1단계에서 찍은 후보 물건 위치(빨간 중심 핀) [lat,lng] · 경쟁점 거리 기준점
     enabled: { apt: true, mix: true, urban: true, officetel: true, villa: true, daga: true, house: true },
     selectedId: null,
     selectedPoiId: null,
@@ -2257,7 +2268,7 @@
   var panelRadius = $('panelRadius');
   var panelPoly = $('panelPoly');
   var polyInfo = $('polyInfo');
-  var polyUndo = $('polyUndo'), polyClose = $('polyClose'), polyAdd = $('polyAdd'), polyClear = $('polyClear');
+  var polyUndo = $('polyUndo'), polyClose = $('polyClose'), polyAdd = $('polyAdd'), polyCenterReset = $('polyCenterReset'), polyCancel = $('polyCancel');
   var modeRadiusBtn = $('modeRadius'), modePolyBtn = $('modePoly');
   var srcNote = $('srcNote'), srcPill = $('srcPill'), pillTextEl = $('pillText');   /* v17.3 — srcPill 은 DOM에서 제거됨(참조는 null-safe) */
   var radiusBadge = $('radiusBadge');
@@ -2894,7 +2905,7 @@
   }
   function onMarkerClick(b) {
     lastOverlayClick = Date.now();
-    if (state.mode === 'polygon' && !state.polyClosed) { addPolyVertex({ lat: b.lat, lng: b.lng }); return; }
+    if (state.mode === 'polygon' && !state.polyClosed) { polyTap({ lat: b.lat, lng: b.lng }); return; }   // v20.10 — 1단계 핀 · 2단계 꼭짓점
     selectBuilding(b, false);
   }
 
@@ -3548,7 +3559,7 @@
 
   function onPoiClick(p) {
     lastOverlayClick = Date.now();
-    if (state.mode === 'polygon' && !state.polyClosed) { addPolyVertex({ lat: p.lat, lng: p.lng }); return; }
+    if (state.mode === 'polygon' && !state.polyClosed) { polyTap({ lat: p.lat, lng: p.lng }); return; }   // v20.10 — 1단계 핀 · 2단계 꼭짓점
     selectPoi(p);
   }
 
@@ -3787,7 +3798,7 @@
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.remove('hidden');
     var _str0 = $('stReport'); if (_str0) _str0.classList.add('hidden');
-    var cp = areaCenterPoint();
+    var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건(빨간 중심 핀) 기준
     var dist = Math.round(haversine(cp.lat, cp.lng, Number(c.lat), Number(c.lng)));
     var dt = $('dType');
     dt.textContent = bm.code; dt.style.background = bm.color; dt.style.color = '#FFFFFF';
@@ -3838,7 +3849,7 @@
       '</div>' +
       '<div class="cpr-table">' + rowsHtml +
       '</div>' +
-      '<div class="cpr-foot">※ 직선·도보(×1.25)·불러온 동 기준 참고용 · 구청 실측 필수</div>' +
+      '<div class="cpr-foot">※ 직선·도보(×1.25)·불러온 동 기준 참고용 · 구청 실측 필수' + esc(compBasisFootText()) + '</div>' +
       naverPlaceBtnHtml(compTitle(c), c.addr) +
       '<button type="button" class="cpr-circbtn" id="cprCircleBtn" aria-pressed="true"><span class="dot"></span>반경 교집합 원 <small>후보지와 동일 반경 <span id="cprCircleRad">' + state.radius + 'm</span></small></button>' +
       '<button type="button" class="cpr-hidebtn" id="cprHideBtn">폐업 · 오류 제외 <small>환경설정에서 복원</small></button>';
@@ -4462,7 +4473,7 @@
     var d = layerState.data.stores;
     if (!d || !d.ok) return;
     if (!d._pubCompetitors) d._pubCompetitors = (d.competitors || []).slice();
-    var ccp = areaCenterPoint();
+    var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
     /* v20.7 — 다각형 모드: 경계 +350m까지 받아 둔 확장 조회 결과(polyCompState)를 소상공인 경쟁점 원본으로 쓴다 */
     var poly = polyAreaClosed();
     var base = (poly && polyCompState.ok) ? polyCompState.competitors : d._pubCompetitors;
@@ -4947,7 +4958,7 @@
         for (var d2 = 0; d2 < all.length; d2++) { if (sectorItemIsDup(order[d1], all[d2])) { dup = true; break; } }
         if (!dup) all.push(order[d1]);
       }
-      var ccp = areaCenterPoint();
+      var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
       for (var k = 0; k < all.length; k++) all[k].dist = Math.round(haversine(ccp.lat, ccp.lng, all[k].lat, all[k].lng));
       all.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
       sectorState.items = all;
@@ -4966,7 +4977,7 @@
     var def = sectorDef();
     if (def.id === 'cv') return;
     var arr = [];
-    var ccp = areaCenterPoint();
+    var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
     var items = sectorState.items || [];
     /* v20 — 최인접 1순위 경쟁점 배지만 은은한 펄스 애니메이션(.near1) */
     var nearIdx = -1;
@@ -5001,7 +5012,7 @@
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.remove('hidden');
     var _str0 = $('stReport'); if (_str0) _str0.classList.add('hidden');
-    var cp = areaCenterPoint();
+    var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
     var dist = Math.round(haversine(cp.lat, cp.lng, Number(it.lat), Number(it.lng)));
     var dt = $('dType');
     dt.textContent = bm.code || def.label; dt.style.background = bm.color || def.color; dt.style.color = bm.ink || '#FFFFFF';
@@ -5028,7 +5039,7 @@
       '<div class="cpr-card"><div class="cpr-k">반경 ' + state.radius + 'm 내 ' + esc(def.label) + '</div><div class="cpr-v">' + fmt(same) + '<span>곳</span></div><div class="cpr-s">' + esc(bm.label || def.label) + ' 기준</div></div>' +
       '</div>' +
       '<div class="cpr-table">' + rowsHtml + '</div>' +
-      '<div class="cpr-foot">※ 직선·도보(×1.25)·불러온 동 기준 참고용 · 네이버 지역 검색 결과(검색어당 최대 5건)</div>' +
+      '<div class="cpr-foot">※ 직선·도보(×1.25)·불러온 동 기준 참고용 · 네이버 지역 검색 결과(검색어당 최대 5건)' + esc(compBasisFootText()) + '</div>' +
       naverPlaceBtnHtml(it.name, it.addr) +
       '<button type="button" class="cpr-circbtn" id="cprCircleBtn" aria-pressed="true"><span class="dot"></span>반경 교집합 원 <small>후보지와 동일 반경 <span id="cprCircleRad">' + state.radius + 'm</span></small></button>' +
       '<button type="button" class="cpr-hidebtn" id="cprHideBtn">폐업 · 오류 제외 <small>환경설정에서 복원</small></button>';
@@ -5796,6 +5807,17 @@
     }
     return { lat: state.center.lat, lng: state.center.lng };
   }
+  /* v20.10 (#63141) — 경쟁점 거리 기준점: 다각형 모드에서 1단계 빨간 중심 핀(후보 물건)이 있으면 그 좌표, 없으면 기존 영역 중심 */
+  function polyRefPoint() {
+    if (state.mode === 'polygon' && state.polyCenter && state.polyCenter.length === 2) return { lat: state.polyCenter[0], lng: state.polyCenter[1] };
+    return areaCenterPoint();
+  }
+  function compBasisNoteHtml() {
+    return '<div class="tp-note" style="padding:0 2px 6px;">기준: 다각형 경계 +350m 이내(다각형 안 + 경계 밖 350m) · 세대·건물·면적 집계는 다각형 안쪽만 · 거리 기준: 후보 물건(빨간 중심 핀)</div>';
+  }
+  function compBasisFootText() {
+    return (state.mode === 'polygon' && state.polyClosed && state.polyCenter && state.polyCenter.length === 2) ? ' · 거리 기준: 후보 물건(빨간 중심 핀)' : '';
+  }
   /* v17.5 — 반경 원의 화면 좌표(중심 cx·cy, 반지름 r px). 반경 원 바깥 좌·우 설명선 열 배치에 사용 */
   function areaCircleScreen() {
     if (!ENGINE || state.mode !== 'radius') return null;
@@ -5879,7 +5901,7 @@
       bldList.innerHTML = '';
       emptyBox.classList.remove('hidden');
       var html = '선택한 ' + (state.mode === 'radius' ? '반경' : '영역') + ' 안에 포함된 건물이 없습니다.';
-      if (state.mode === 'polygon' && !state.polyClosed) html = '지도를 탭해 꼭짓점을 찍고 [영역 완성]을 누르면 집계합니다.';
+      if (state.mode === 'polygon' && !state.polyClosed) html = '1단계 후보 물건(빨간 중심)을 먼저 찍고, 2단계 꼭짓점을 3개 이상 이어 [완료]를 누르면 집계합니다.';
       emptyBox.innerHTML = html;
       return;
     }
@@ -7534,6 +7556,7 @@
      ========================================================= */
   var polyPath = null;
   var vertexMarkers = [];
+  var polyCenterMarker = null;   // v20.10 — 다각형 후보 물건 빨간 중심 핀 마커
 
   function clampRadius(r) { return Math.max(100, Math.min(1000, Math.round(Number(r) || 200))); }
   function applyRadiusUI(r) {
@@ -7641,6 +7664,41 @@
     refreshLayers(false);
   }
 
+  /* v20.10 (#63141) — 다각형 모드 탭 공통 처리: 1단계(후보 물건 핀 없음) = 빨간 중심 핀 고정 · 2단계 = 꼭짓점 추가 */
+  function polyTap(p) {
+    if (state.mode !== 'polygon' || state.polyClosed) return false;
+    if (!p || !isFinite(p.lat) || !isFinite(p.lng)) return false;
+    if (!state.polyCenter) { setPolyCenter(p); return true; }
+    addPolyVertex(p);
+    return true;
+  }
+  /* v20.10 — 1단계: 후보 물건 위치(빨간 중심 핀) 고정 */
+  function setPolyCenter(p) {
+    if (state.mode !== 'polygon' || !p) return;
+    state.polyCenter = [p.lat, p.lng];
+    renderPolygon();
+    updatePolyPanel();
+    updateTopVar();
+  }
+  /* v20.10 — 「중심 재지정」: 1단계로 리셋 (후보 물건 핀·꼭짓점 모두 지우고 핀부터 다시 찍기) */
+  function resetPolyCenter() {
+    state.polyCenter = null;
+    state.poly = [];
+    state.polyClosed = false;
+    renderPolygon();
+    updatePolyPanel();
+    syncPolyOverlayState();
+    refreshAll();
+    refreshLayers(false);
+  }
+  /* v20.10 — 「취소」: 그리는 다각형을 버리고 반경 모드로 복귀 */
+  function cancelPoly() {
+    state.polyCenter = null;
+    state.poly = [];
+    state.polyClosed = false;
+    if (state.mode === 'polygon') setMode('radius');
+    else { renderPolygon(); updatePolyPanel(); syncPolyOverlayState(); refreshAll(); }
+  }
   function addPolyVertex(latlng) {
     state.poly.push([latlng.lat, latlng.lng]);
     renderPolygon();
@@ -7649,6 +7707,7 @@
   }
   function closePolygon() {
     if (state.poly.length < 3) { toast('꼭짓점을 3개 이상 찍어 주세요.'); return; }
+    if (!state.polyCenter) { var pc0 = polyCenterPoint(); if (pc0) state.polyCenter = [pc0.lat, pc0.lng]; }   // v20.10 — 핀 없이 닫힌 경우에도 거리 기준점 유지
     state.polyClosed = true;
     renderPolygon();
     updatePolyPanel();
@@ -7669,6 +7728,7 @@
     refreshAll();
   }
   function clearPoly() {
+    state.polyCenter = null;
     state.poly = [];
     state.polyClosed = false;
     renderPolygon();
@@ -7729,6 +7789,7 @@
     state.sheetCollapsed = !(pcSearchDesktop() || pcPreviewOn());   // v17.2 — 초기화 후 새 영역을 골라도 시트는 접힘(미니바)에서 시작 · v20.3 PC(≥900px)는 펼침 유지
     state.poly = [];
     state.polyClosed = false;
+    state.polyCenter = null;   // v20.10
     if (ENGINE) { ENGINE.showCircle(false); ENGINE.showCenterMarker(false); }
     if (zoneOverlay) { try { zoneOverlay.remove(); } catch (e) {} zoneOverlay = null; zoneOverlayKey = ''; }
     updateZoneBadge();
@@ -7918,7 +7979,18 @@
     if (polyPath) { polyPath.remove(); polyPath = null; }
     vertexMarkers.forEach(function (v) { v.remove(); });
     vertexMarkers = [];
-    if (!ENGINE || state.mode !== 'polygon' || !state.poly.length) return;
+    if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (e) {} polyCenterMarker = null; }
+    if (!ENGINE || state.mode !== 'polygon') return;
+    /* v20.10 (#63141) — 후보 물건 빨간 중심 핀: 1단계에서 찍은 위치에 고정 표시, 다각형 완성 후에도 유지(드래그 없음 · 반경 모드 .cmark와 같은 스타일 + 옅은 붉은 링) */
+    if (state.polyCenter && state.polyCenter.length === 2) {
+      var pinClosed = !!(state.polyClosed && state.poly.length >= 3);
+      polyCenterMarker = ENGINE.addMarker({
+        lat: state.polyCenter[0], lng: state.polyCenter[1], wrapClass: 'cm-wrap cpin-wrap',
+        html: '<div class="cmark cpin" title="후보 물건 (빨간 중심 · 경쟁점 거리 기준점)" aria-label="후보 물건"><i></i><span class="cpin-halo"></span></div>',
+        zIndex: pinClosed ? 250 : 1150, clickable: false
+      });
+    }
+    if (!state.poly.length) return;
     polyPath = ENGINE.addPath(state.poly, state.polyClosed);
 
     state.poly.forEach(function (p, i) {
@@ -7941,31 +8013,34 @@
     });
   }
 
+  /* v20.10 (#63141) — 다각형 2단계 패널: 1단계(후보 물건 핀) → 2단계(꼭짓점) → 완료(면적·수정) */
   function updatePolyPanel() {
     if (state.mode !== 'polygon') return;
     var n = state.poly.length;
-    if (!n) {
-      polyInfo.innerHTML = '지도를 탭해 꼭짓점을 추가하세요<small>3개 이상 찍으면 영역이 됩니다</small>';
-      polyUndo.classList.add('hidden'); polyClose.classList.add('hidden'); polyAdd.classList.add('hidden'); polyClear.classList.add('hidden');
+    var hasPin = !!(state.polyCenter && state.polyCenter.length === 2);
+    var closed = !!(state.polyClosed && n >= 3 && hasPin);
+    function showBtn(el, on) { if (el) el.classList.toggle('hidden', !on); }
+    showBtn(polyCenterReset, hasPin);
+    showBtn(polyCancel, true);
+    showBtn(polyUndo, false); showBtn(polyClose, false); showBtn(polyAdd, false);
+    if (polyUndo) polyUndo.disabled = true;
+    if (polyClose) polyClose.disabled = true;
+    if (!hasPin) {
+      /* 1단계 — 첫 탭으로 후보 물건 위치 고정 */
+      polyInfo.innerHTML = '<span class="pp-step">1단계</span> 후보 물건 위치(빨간 중심)를 탭하세요<small>그 주변에 상권 꼭짓점을 이어 다각형을 그립니다 · 빨간 핀이 경쟁점 거리 기준점</small>';
       updateTopVar();
       return;
     }
-    polyUndo.classList.remove('hidden'); polyClear.classList.remove('hidden');
-    if (!state.polyClosed) {
-      polyAdd.classList.add('hidden');
-      if (n < 3) {
-        polyInfo.innerHTML = '꼭짓점 ' + n + '개<small>3개 이상이면 영역을 닫을 수 있어요</small>';
-        polyClose.classList.add('hidden');
-      } else {
-        polyInfo.innerHTML = '꼭짓점 ' + n + '개 · 면적 ' + fmt(polyAreaM2(state.poly)) + '㎡<small>[영역 완성]을 누르거나 첫 점을 탭하세요</small>';
-        polyClose.classList.remove('hidden');
-      }
+    if (!closed) {
+      /* 2단계 — 꼭짓점 3개 이상 + 완료 */
+      showBtn(polyUndo, true); showBtn(polyClose, true);
+      if (polyUndo) polyUndo.disabled = (n < 1);
+      if (polyClose) polyClose.disabled = (n < 3);
+      polyInfo.innerHTML = '<span class="pp-step">2단계</span> 상권 꼭짓점을 탭하세요 (최소 3개 · 완료 버튼)<small>꼭짓점 ' + n + '개' + (n >= 3 ? ' · 면적 ' + fmt(polyAreaM2(state.poly)) + '㎡' : '') + ' · 거리 기준: 후보 물건(빨간 핀)</small>';
     } else {
-      polyClose.classList.add('hidden');
-      polyUndo.classList.add('hidden');
-      polyAdd.classList.remove('hidden');
+      showBtn(polyAdd, true);
       var a = polyAreaM2(state.poly);
-      polyInfo.innerHTML = '면적 ' + fmt(a) + '㎡ (' + fmt(a / PY) + '평) · 꼭짓점 ' + n + '개<small>점을 끌어 모양을 수정할 수 있어요</small>';
+      polyInfo.innerHTML = '면적 ' + fmt(a) + '㎡ (' + fmt(a / PY) + '평) · 꼭짓점 ' + n + '개<small>점을 끌어 모양을 수정할 수 있어요 · 거리 기준: 후보 물건(빨간 핀)</small>';
     }
     updateTopVar();
   }
@@ -7973,7 +8048,8 @@
   polyUndo.addEventListener('click', undoPoly);
   polyClose.addEventListener('click', closePolygon);
   polyAdd.addEventListener('click', reopenPoly);
-  polyClear.addEventListener('click', clearPoly);
+  if (polyCenterReset) polyCenterReset.addEventListener('click', resetPolyCenter);
+  if (polyCancel) polyCancel.addEventListener('click', cancelPoly);
   function radiusPopOpen(on) {
     if (!radiusPop) return;
     on = !!on;
@@ -8822,7 +8898,7 @@
   $('btnDemo').addEventListener('click', function () {
     try { localStorage.removeItem(LS_DATASET); } catch (e) {}
     state.dataset = null;
-    state.poly = []; state.polyClosed = false;
+    state.poly = []; state.polyClosed = false; state.polyCenter = null;
     state.selectedId = null;
     renderPolygon();
     updatePolyPanel();
@@ -9695,7 +9771,7 @@
     if (layers.stores || layers.storePills) renderLayerMarkers('stores');
     if (typeof renderSectorMarkers === 'function' && sectorState.active !== 'cv') renderSectorMarkers();
     var d = layerState.data.stores;
-    var ccp = areaCenterPoint();
+    var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
     cpListCache = (d && d.ok) ? storeCompetitors(d, ccp.lat, ccp.lng) : [];
     if (state.tab === 'ai' || state.tab === 'cfg') {
       if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
@@ -11407,7 +11483,7 @@
       clearShopHosts();
       /* v20.1 hotfix — storeComps 는 layers.storePills 와 무관하게 항상 계산(undefined 방지):
          아래 경쟁점 배지 분기(layers.stores)에서도 참조하므로 if (layers.storePills) 밖으로 이동 */
-      var storeComps = layers.stores ? (function () { var cc0 = areaCenterPoint(); return storeCompetitors(d, cc0.lat, cc0.lng); })() : [];
+      var storeComps = layers.stores ? (function () { var cc0 = polyRefPoint(); return storeCompetitors(d, cc0.lat, cc0.lng); })() : [];
       if (layers.storePills) {
       var tierData = storeBuildingTiers(d);
       var allStoreB = tierData.multi;
@@ -11474,7 +11550,7 @@
       if (layers.stores) {
       /* 편의점(CU/GS/E24/SE/개편/NH 하나로마트) · 슈퍼·마트(마트/SSM) 핀 배지 마커 — 탭 시 상세 카드
          주소를 네이버 지오코딩으로 보정한 좌표(gLat/gLng)가 있으면 그 좌표를 사용한다 */
-      var ccp = areaCenterPoint();
+      var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
       var comps = (storeComps && storeComps.length) ? storeComps : storeCompetitors(d, ccp.lat, ccp.lng);
       if (wideZone()) {   // v20.4 — 광역 모드: 차량 도로망 자율형 권역 안의 경쟁점만, 가까운 순 상한까지 표시
         comps = comps.filter(function (c) { return c && c.lat && c.lng && zoneInside(Number(c.gLat || c.lat), Number(c.gLng || c.lng)); });
@@ -13486,7 +13562,7 @@
     var selLabel = def.id === 'custom' ? ('"' + String(sectorState.custom || '').trim() + '"') : def.label;
     var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황 <span class="cp-cat">' + esc(selLabel) + '</span></div>';
     if (!state.active) return html + '<div class="tp-note" style="padding:0;">먼저 지도에서 영역(반경)을 선택해 주세요.</div></div>';
-    if (polyAreaClosed()) html += '<div class="tp-note" style="padding:0 2px 6px;">기준: 다각형 경계 +350m 이내(다각형 안 + 경계 밖 350m) · 세대·건물·면적 집계는 다각형 안쪽만</div>';   // v20.7
+    if (polyAreaClosed()) html += compBasisNoteHtml();   // v20.7 + v20.10 — 경쟁점 거리 기준(후보 물건 빨간 중심 핀) 명시
     var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +350m 확장 원
     var terms = sectorTerms(def);
     if (!q || !terms.length) return html + '<div class="tp-note" style="padding:0;">' + (def.id === 'custom' ? '검색어를 입력해 주세요.' : '업종을 선택해 주세요.') + '</div></div>';
@@ -13555,7 +13631,7 @@
   function competitorCardHtml() {
     if (sectorState.active && sectorState.active !== 'cv') return sectorCompetitorCardHtml(sectorDef());
     var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황</div>';
-    if (polyAreaClosed()) html += '<div class="tp-note" style="padding:0 2px 6px;">기준: 다각형 경계 +350m 이내(다각형 안 + 경계 밖 350m) · 세대·건물·면적 집계는 다각형 안쪽만</div>';   // v20.7
+    if (polyAreaClosed()) html += compBasisNoteHtml();   // v20.7 + v20.10 — 경쟁점 거리 기준(후보 물건 빨간 중심 핀) 명시
     if (!layers.stores) {
       return html + '<div class="tp-note" style="padding:0;">경쟁점·상가 레이어를 켜면 반경 내 편의점·슈퍼·마트 경쟁점을 자동으로 집계합니다.</div></div>';
     }
@@ -13563,7 +13639,7 @@
     if (!d || !d.ok) {
       return html + '<div class="tp-note" style="padding:0;">' + esc(layerState.error.stores || '편의점·슈퍼마트 정보를 불러오는 중…') + '</div></div>';
     }
-    var cp = areaCenterPoint();
+    var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
     var list = storeCompetitors(d, cp.lat, cp.lng);
     cpListCache = list;
     var cvs = list.filter(function (c) { return c.kind === 'cv'; });
@@ -13701,7 +13777,7 @@
       for (var j = 0; j < blds.length; j++) { var c = Number(blds[j].count) || 0; if (c >= 2) { multiN++; multiSum += c; } }
       f.multiN = multiN;
       f.multiShare = f.storeCount > 0 ? multiSum / f.storeCount : 0;
-      var cp = areaCenterPoint();
+      var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
       var comps = storeCompetitors(sd, cp.lat, cp.lng);
       var cvs = comps.filter(function (x) { return x.kind === 'cv'; });
       var marts = comps.filter(function (x) { return x.kind === 'mart'; });
@@ -14557,7 +14633,7 @@
       if (Date.now() - lastOverlayClick < 120) return;
       if (legendOpen) setMapLegendOpen(false);
       if (state.mode === 'polygon') {
-        if (!state.polyClosed) addPolyVertex(p);
+        polyTap(p);   // v20.10 — 1단계: 후보 물건 핀 · 2단계: 꼭짓점
         return;
       }
       // v17.1 (#59775) — 지도 빈 곳/새 기준점을 탭하면 펼쳐진 하단 시트·탭 패널을 항상 접힘 상태로 내려 지도를 넓게 본다
@@ -14948,9 +15024,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.9';
+  var APP_VERSION = '2026.12.27-v20.10';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.10 — (#63141) 다각형 상권조사 시 후보 물건(빨간 중심 핀) 선(先) 지정: ① 다각형(영역 그리기) 모드를 켜면 「1단계: 후보 물건 위치(빨간 중심)를 탭하세요」 — 첫 탭으로 후보 물건 위치에 반경 모드와 같은 빨간 중심 핀(.cmark + 옅은 붉은 링)을 고정하고, 이어 「2단계: 상권 꼭짓점을 탭하세요 (최소 3개 · 완료 버튼)」로 주변 꼭짓점을 찍어 다각형 완성(완료 후에도 빨간 핀 유지 · 꼭짓점 드래그 수정은 기존 그대로) ② 다각형 패널 버튼 정리 — 「중심 재지정」(1단계로 리셋) · 「되돌리기」(마지막 꼭짓점 제거) · 「완료」(꼭짓점 3개 이상일 때 활성) · 「취소」(그리던 다각형 버리고 반경 모드 복귀) · 완료 후 「꼭짓점 추가」, 모바일 390px·PC 1920px 잘림·겹침 없음 ③ 세대수·건물수·면적 집계는 기존처럼 다각형 안쪽만, 경쟁점 추출 범위는 기존처럼 다각형 경계 +350m(COMP_POLY_OUT_M) 유지 ④ 경쟁점 거리(AI분석 > 경쟁점 현황 · 경쟁점 상세 카드 · 지도 배지 툴팁 · SWOT·특이사항)는 다각형 중심이 아니라 후보 물건 빨간 중심 핀 좌표 기준으로 계산하고 안내 문구에 「거리 기준: 후보 물건(빨간 중심 핀)」 명시 ⑤ v20.9 상권조사 4단계 SVG 애니메이션(SURVEY_ANIM)에는 직접 그린 다각형 윤곽을 그대로 전달(호환 유지)',
     'v20.9 — 상단 상권조사 진행 상태 4단계 SVG 애니메이션 카드(#63165 · #63250 · #63255): 단순 진행 필(#livePill) 대신 독립 컴포넌트 SPOTON_SURVEY_ANIM을 같은 자리(.top-inner)에 추가 — ① 실제 상권 모양 그대로 렌더: 반경(m)=원형 그리드 · 도보/차량(분)=실제 계산된 OSM 자율형 이소크론 다각형 윤곽 · 직접 그린 다각형=사용자 좌표 그대로 SVG 미니 뷰박스에 정규화(조사원 이동 경로·도달 지점·14개 데이터 포인트 모두 실제 도형 내부에 동적 배치, 도보/차량 OSM 다각형이 도착하면 원형에서 실제 다각형으로 자동 전환) ② 캐시된 지역(1.2초 내 완료·네트워크 조회 신호 없음)은 큰 카드를 생략하고 기존 가벼운 진행 필·즉시 완료 표시만 사용, 실제 API 조회(건축물대장·OSM 도로망)가 시작되는 신규·재계산 조사에서만 카드 표시 ③ 실제 진행률 lp.pct·단계와 1:1 연동(임의 진행률 조작·조기 완료 없음 · 완료 100% 체크를 잠깐 보여 준 뒤 부드럽게 닫힘) ④ transform·opacity·stroke-dashoffset 만 사용(blur/filter 0), 모바일(≤899px)·PC(≥900px) @media 분리, prefers-reduced-motion 존중, 완료·중단 후 rAF·타이머 즉시 정리 · 기존 #livePill·상권조사 로직·API·지도·시트·PC 패널 무변경',
     'v20.8 — 매일 낮 12시 전국 자동 점검에서 잡은 버그 3건 수정: ① 광주·전남통합특별시 학교 레이어 0건 — 교육청 이름을 학교 API 실제 명칭 「전남광주통합특별시교육청」으로 조회(금남로1가 20개교·나주 공산면 2개교) ② 구(區)가 있는 13개 시(수원·성남·안양·부천·안산·고양·용인·화성·청주·천안·포항·창원·전주)의 법정동 코드를 행안부 2026-06-30 기준 구별 시군구 코드로 교체(775개 동 + 941개 리) — 주소 검색 시 건축물대장 0건 나던 문제 수정(예: 수원시 팔달구·청주시 서원구·화성시 효행구) ③ 상가 경쟁점 분류에서 「매머드커피익스프레스」 같은 카페가 이름의 「익스프레스」 때문에 기업형 슈퍼(SSM)로 오분류되던 문제 수정(홈플러스익스프레스·GS더프레시·노브랜드·하나로마트·이마트에브리데이·롯데슈퍼는 그대로 SSM)',
     'v20.7.1 — 다각형(영역 그리기) 모드 경쟁점 확장 반경을 다각형 경계 +250m → +350m로 넓혀 근거리 경쟁점이 누락되지 않게 했습니다(경쟁점 조회 원·네이버 지역 검색·소상공인 상가정보 확장 반경과 AI분석 안내 문구 모두 +350m 일치 · 세대·건물·면적 집계는 종전대로 다각형 안쪽만)',
@@ -15046,6 +15123,12 @@
     setRadius: setRadius,
     selectPlace: selectPlace,
     addPolyVertex: addPolyVertex,
+    setPolyCenter: setPolyCenter,
+    resetPolyCenter: resetPolyCenter,
+    cancelPoly: cancelPoly,
+    polyTap: polyTap,
+    polyRefPoint: polyRefPoint,
+    polyCenterPoint: polyCenterPoint,
     closePolygon: closePolygon,
     clearPoly: clearPoly,
     setSheet: setSheet,
