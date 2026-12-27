@@ -2822,6 +2822,7 @@
     }
     state.dataset = ds;
     try { var _bsig = 0; for (var _bi = 0; _bi < ds.buildings.length; _bi++) { var _b = ds.buildings[_bi]; if (_b && (Number(_b.households) > 0 || _b.type === 'apt' || _b.type === 'mix' || _b.type === 'urban' || _b.type === 'officetel' || _b.type === 'villa' || _b.type === 'daga' || _b.type === 'house')) _bsig++; } state._bldgSig = _bsig; } catch (e) { state._bldgSig = 0; }
+    state._dxSig = 0;   /* v20.11.3 — 새 데이터셋의 동별 좌표 누적 신호 초기화 */
     state.selectedId = null;
     clearCompCircle(); setStorePillFocus('');
     detailEl.classList.add('hidden');
@@ -5687,7 +5688,9 @@
     return false;
   }
   function xrayAttach(b, rec) {
+    var _prevDx = (b.dx ? Object.keys(b.dx).length : 0);
     b.dx = rec.dx;
+    if (rec && rec.dx) state._dxSig = Math.max(0, (state._dxSig || 0) - _prevDx + Object.keys(rec.dx).length);   /* v20.11.3 — 도보 권역 동별 좌표 재계산 신호 */
     b.dxMeta = { matched: rec.matched, total: rec.total, unmatched: rec.unmatched || [], land: rec.land || '', at: rec.at || Date.now(), ok: rec.matched > 0,
       poly: rec.poly || null, bldIn: (rec.bldIn == null ? null : rec.bldIn), r: rec.r || 0, vw: rec.vworld || 0 };
     b._xrTried = true;
@@ -5803,7 +5806,13 @@
   }
   function xrayScheduleRefresh() {
     if (xrayRefreshTimer) return;
-    xrayRefreshTimer = setTimeout(function () { xrayRefreshTimer = null; if (state.dataset) refreshAll(); }, 60);
+    xrayRefreshTimer = setTimeout(function () {
+      xrayRefreshTimer = null;
+      if (!state.dataset) return;
+      refreshAll();
+      /* v20.11.3 — 동별 좌표(dx)가 새로 붙으면 도보 권역 다각형도 개별 동 좌표를 포함해 다시 계산 */
+      if (state.active && state.mode === 'radius' && state.zoneMode === 'walk' && zonePolyActive()) ensureWalkZone();
+    }, 60);
   }
   function xrayUseResp(b, k, rq, d) {
     var rec = xrayApplyResp(b, d);
@@ -7054,7 +7063,7 @@
      v20.5 (#62408) — 도보(분) 횡단보도·보행로 기준 & 차량(분) 진입불가·일방통행 동선 반영
      · 공통: OSM Overpass(무료 미러 5곳)를 병렬 race(출발 시차 · 총 8.5~9.5초)로 조회 → 가장 먼저 성공한 응답 채택
              · 성공 결과는 7일 캐시 → (OSM 미수신) 폴백 최소화 · 실패 시에만 근사 폴백을 배지에 정직하게 표기
-             · 캐시 키: 차량 spoton_drive_road_v3 / 도보 spoton_walk_road_v3 (구버전 캐시와 섞이지 않음)
+             · 캐시 키: 차량 spoton_drive_road_v3 / 도보 spoton_walk_road_v4 (구버전 캐시와 섞이지 않음)
      ========================================================= */
   var ZONE_OV_URLS = [
     'https://overpass.openstreetmap.fr/api/interpreter',
@@ -7144,7 +7153,7 @@
   }
 
   /* ---------- v20.5 도보(분): 횡단보도·보행로 그래프 ---------- */
-  var WALK_ROAD_LS = 'spoton_walk_road_v3';
+  var WALK_ROAD_LS = 'spoton_walk_road_v4';   /* v20.11.3 — 동별 좌표(개별 동) 노드 포함으로 v3 → v4 */
   var WALK_ROAD_TTL = 7 * 24 * 3600 * 1000;
   var WALK_HW_OK = { footway: 1, sidewalk: 1, path: 1, pedestrian: 1, steps: 1, living_street: 1, residential: 1, service: 1, unclassified: 1, tertiary: 1, cycleway: 1, road: 1 };
   var WALK_MAJOR_HW = { primary: 1, primary_link: 1, secondary: 1, secondary_link: 1, trunk: 1, trunk_link: 1, motorway: 1, motorway_link: 1 };
@@ -7153,8 +7162,9 @@
   var WALK_GAP_BRIDGE_M = 22;        /* v20.11.2 — 노드 ID 를 공유하지 못해 10~20m 끊긴 보행로(단지 출입구·이음매) 연결 */
   var WALK_BLDG_SNAP_M = 70;         /* v20.11.2 — 단지 내부 보행로가 없는 아파트 건물을 보행로·횡단보도에서 실제 거리로 연결 */
   var WALK_BLDG_LINK_M = 45;         /* v20.11.2 — 같은 단지 건물끼리(45m 이내) 내부 동선 연결 */
+  var WALK_DONG_LINK_M = 120;        /* v20.11.3 — 같은 단지 개별 동(X-ray dx)끼리 실제 도보 거리 그대로 연결(최대 120m) */
   var WALK_SEED_DETOUR = 1.15;
-  var walkRoadMem = {}, zoneWalkPending = {}, zoneWalkFailAt = {}, zoneWalkWaiters = {};
+  var walkRoadMem = {}, walkRoadDx = {}, walkElemMem = {}, zoneWalkPending = {}, zoneWalkFailAt = {}, zoneWalkWaiters = {};
   function walkRoadLoad() {
     try { var o = JSON.parse(localStorage.getItem(WALK_ROAD_LS) || '{}'); if (o && typeof o === 'object') return o; } catch (e) {}
     return {};
@@ -7162,17 +7172,29 @@
   function walkRoadGet(key) {
     if (walkRoadMem[key]) return walkRoadMem[key];
     var o = walkRoadLoad(), it = o[key];
-    if (it && it.poly && it.poly.length >= 12 && (Date.now() - (it.at || 0) < WALK_ROAD_TTL)) { walkRoadMem[key] = it.poly; return it.poly; }
+    if (it && it.poly && it.poly.length >= 12 && (Date.now() - (it.at || 0) < WALK_ROAD_TTL)) { walkRoadMem[key] = it.poly; walkRoadDx[key] = it.dx || 0; return it.poly; }
     return null;
   }
-  function walkRoadStore(key, poly) {
-    walkRoadMem[key] = poly;
+  function walkRoadStore(key, poly, dxSig) {
+    walkRoadMem[key] = poly; walkRoadDx[key] = dxSig || 0;
     try {
-      var o = walkRoadLoad(); o[key] = { at: Date.now(), poly: poly };
+      var o = walkRoadLoad(); o[key] = { at: Date.now(), poly: poly, dx: dxSig || 0 };
       var keys = Object.keys(o);
       if (keys.length > 8) { keys.sort(function (a, b) { return (o[a].at || 0) - (o[b].at || 0); }); for (var i = 0; i < keys.length - 8; i++) delete o[keys[i]]; }
       localStorage.setItem(WALK_ROAD_LS, JSON.stringify(o));
     } catch (e) { /* 용량 초과 등은 무시 — 메모리 캐시 유지 */ }
+  }
+  /* v20.11.3 — 최근 조회한 OSM 보행망을 메모리에 보관: 동별 좌표(dx)가 뒤늦게 도착하면 재조회 없이 바로 다시 계산 */
+  function walkElemKey(cen, around) { return cen.lat.toFixed(5) + ',' + cen.lng.toFixed(5) + ':' + around; }
+  function walkElemGet(cen, around) {
+    var it = walkElemMem[walkElemKey(cen, around)];
+    if (it && (Date.now() - it.at) < 10 * 60 * 1000) return it.els;
+    return null;
+  }
+  function walkElemStore(cen, around, els) {
+    walkElemMem[walkElemKey(cen, around)] = { at: Date.now(), els: els };
+    var ks = Object.keys(walkElemMem);
+    if (ks.length > 3) { ks.sort(function (a, b) { return (walkElemMem[a].at || 0) - (walkElemMem[b].at || 0); }); for (var i = 0; i < ks.length - 3; i++) delete walkElemMem[ks[i]]; }
   }
   function walkResolveWaiters(key) {
     var w = zoneWalkWaiters[key]; if (!w || !w.length) return 0;
@@ -7314,7 +7336,7 @@
         if (Math.sqrt(bdx * bdx + bdy * bdy) > R + WALK_BLDG_SNAP_M) continue;
         var bkey = 'b' + bpts.length;
         ll[bkey] = [bla, blo]; rel[bkey] = [bdx, bdy]; if (!g[bkey]) g[bkey] = [];
-        bpts.push({ k: bkey, la: bla, lo: blo });
+        bpts.push({ k: bkey, la: bla, lo: blo, c: bp[2] || '' });   /* v20.11.3 — bp[2]=단지 id(같은 단지 동끼리 연결용) */
         var bcA = Math.floor(bla / BCELL), bcO = Math.floor(blo / BCELL);
         for (var bdA = -1; bdA <= 1; bdA++) {
           for (var bdO = -1; bdO <= 1; bdO++) {
@@ -7329,7 +7351,9 @@
       for (i = 0; i < bpts.length; i++) {
         for (j = i + 1; j < bpts.length; j++) {
           var bbD = haversine(bpts[i].la, bpts[i].lo, bpts[j].la, bpts[j].lo);
-          if (bbD <= 0.5 || bbD > WALK_BLDG_LINK_M) continue;
+          /* v20.11.3 — 같은 단지 개별 동끼리는 단지 내부 도보로 보고 120m 까지, 다른 건물끼리는 45m */
+          var bbLim = (bpts[i].c && bpts[i].c === bpts[j].c) ? WALK_DONG_LINK_M : WALK_BLDG_LINK_M;
+          if (bbD <= 0.5 || bbD > bbLim) continue;
           if (segMajorBlocked(rel[bpts[i].k][0], rel[bpts[i].k][1], rel[bpts[j].k][0], rel[bpts[j].k][1])) continue;
           addEdge(bpts[i].k, bpts[j].k, bbD / ZONE_WALK_M_PER_MIN);
         }
@@ -7386,8 +7410,11 @@
       var r = Math.sqrt(dx * dx + dy * dy);
       if (!(r > 1) || r > R) return;
       var az = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
-      var bi = Math.round(az / (360 / bins)) % bins;
-      if (r > B[bi]) B[bi] = r;
+      /* v20.11.3 — 점의 양옆 두 방위 꼭짓점을 모두 r×1.004 이상으로 올려, 스무딩·현(chord) 보간이 도달 지점을 뾰족하게 잘라내지 않게 */
+      var af = az / (360 / bins), b0 = Math.floor(af) % bins, b1 = (b0 + 1) % bins;
+      var rq = Math.min(R, r * 1.004);
+      if (rq > B[b0]) B[b0] = rq;
+      if (rq > B[b1]) B[b1] = rq;
     }
     var reach = Object.keys(dist);
     for (i = 0; i < reach.length; i++) {
@@ -7411,7 +7438,20 @@
     var anyB = false;
     for (i = 0; i < bins; i++) if (B[i] > 0) anyB = true;
     if (!anyB) return null;
-    return zoneStarPoly(B, cen, R, 0.3, 0.18, 0.3);
+    var poly = zoneStarPoly(B, cen, R, 0.3, 0.18, 0.3);
+    /* v20.11.3 — 스무딩·빈 방위 감쇠로 방위별 최대 도달 반지름(B)보다 안쪽으로 파이지 않게 꼭짓점 하한 보정 (R=도보 한도는 그대로) */
+    if (poly && poly.length === bins) {
+      for (i = 0; i < bins; i++) {
+        if (!(B[i] > 0)) continue;
+        var pdx = (poly[i][1] - cen.lng) * kx, pdy = (poly[i][0] - cen.lat) * ky;
+        var prr = Math.sqrt(pdx * pdx + pdy * pdy);
+        if (prr < B[i]) {
+          var paz = i * (360 / bins) * Math.PI / 180, nrr = Math.min(R, B[i]);
+          poly[i] = [cen.lat + (Math.cos(paz) * nrr) / ky, cen.lng + (Math.sin(paz) * nrr) / kx];
+        }
+      }
+    }
+    return poly;
   }
   /* Overpass 실패/미수신 폴백: 주변 건물·상가 데이터가 있는 방향으로 근사(데이터도 없으면 원형 근사 유지) */
   function buildApproxWalkPoly(cen, R) {
@@ -7443,15 +7483,24 @@
     return poly;
   }
   function zonePolyKeyNow() { var zm = zonePolyMode() || 'walk'; return state.center.lat.toFixed(5) + ',' + state.center.lng.toFixed(5) + ':' + zm + ':' + (zm === 'drive' ? state.driveMin : state.walkMin) + (zm === 'walk' ? ':b' + (state._bldgSig || 0) : ''); }
-  /* v20.11.2 — 도보 권역 건물 스냅용 주거 건물 목록(세대 있음 · 주거 유형) — 반경 + 120m 이내만 */
+  /* v20.11.3 — 도보 권역 건물 스냅용 주거 건물 목록(세대 있음 · 주거 유형) — 반경 + 120m 이내.
+     단지 대표점 [lat,lng,cid] + X-ray 동별 좌표(b.dx)의 개별 동 [[lat,lng,cid],...] — 같은 cid(같은 단지)면 동끼리 실제 거리로 연결 */
   function walkBldgPts(cen, R) {
-    var out = [], bs = (state.dataset && state.dataset.buildings) || [];
+    var out = [], bs = (state.dataset && state.dataset.buildings) || [], lim = R + 120;
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i]; if (!b || !isFinite(b.lat) || !isFinite(b.lng)) continue;
       var t = b.type;
       if (!(Number(b.households) > 0 || t === 'apt' || t === 'mix' || t === 'urban' || t === 'officetel' || t === 'villa' || t === 'daga' || t === 'house')) continue;
-      if (haversine(b.lat, b.lng, cen.lat, cen.lng) > R + 120) continue;
-      out.push([b.lat, b.lng]);
+      var cid = 'c' + i;
+      if (haversine(b.lat, b.lng, cen.lat, cen.lng) <= lim) out.push([b.lat, b.lng, cid]);
+      if (b.dx) {
+        for (var num in b.dx) {
+          if (!Object.prototype.hasOwnProperty.call(b.dx, num)) continue;
+          var c = b.dx[num]; if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
+          if (haversine(c.lat, c.lng, cen.lat, cen.lng) > lim) continue;
+          out.push([c.lat, c.lng, cid]);
+        }
+      }
     }
     return out;
   }
@@ -7476,30 +7525,49 @@
     if (state.mode !== 'radius' || state.zoneMode !== 'walk' || !state.center) return;
     var R = zoneMeters('walk'), T = clampZoneMin('walk', state.walkMin);
     var key = zonePolyKeyNow();
-    if (zonePolyActive() && state.zonePolyKey === key) return;
+    var dxNow = state._dxSig || 0;
+    var active = zonePolyActive() && state.zonePolyKey === key;
+    /* v20.11.3 — 현재 다각형이 동별 좌표(dx)까지 반영했으면 그대로 유지. dx 가 새로 붙으면 활성 다각형은 유지한 채 다시 계산해 교체 */
+    if (active && (walkRoadDx[key] || 0) === dxNow) return;
     if (zoneWalkPending[key]) return;
+    var cen = { lat: state.center.lat, lng: state.center.lng };
+    var around = Math.round(Math.min(2000, R * 1.15 + 120));
     var hit = walkRoadGet(key);
-    if (hit) {
+    if (hit && (walkRoadDx[key] || 0) === dxNow) {
       state.zonePoly = hit; state.zonePolyKey = key; state.zonePolySource = 'osm';
       walkResolveWaiters(key);
       afterZonePolyChanged();
       return;
     }
+    /* v20.11.3 — 방금 조회한 OSM 보행망이 메모리에 있으면 Overpass 재조회 없이 동별 좌표를 넣어 즉시 재계산 */
+    var memEls = walkElemGet(cen, around);
+    if (memEls) {
+      var poly0 = buildWalkIsoPoly(memEls, cen, T, walkBldgPts(cen, R));
+      if (poly0 && poly0.length >= 12) {
+        walkRoadStore(key, poly0, state._dxSig || 0);
+        state.zonePoly = poly0; state.zonePolyKey = key; state.zonePolySource = 'osm';
+        zoneWalkFailAt[key] = 0;
+        var waited0 = walkResolveWaiters(key);
+        afterZonePolyChanged();
+        if (!waited0 && state.active) syncArea({});
+        return;
+      }
+    }
     var fa = zoneWalkFailAt[key];
-    if (fa && (Date.now() - fa) < 30000) { applyApproxWalkPoly(key, R); return; }
+    if (fa && (Date.now() - fa) < 30000) { if (!active) applyApproxWalkPoly(key, R); return; }
     zoneWalkPending[key] = true;
     if (SURVEY_ANIM) SURVEY_ANIM.netSignal('zone');
     updateZoneBadge();
-    var cen = { lat: state.center.lat, lng: state.center.lng };
-    var around = Math.round(Math.min(2000, R * 1.15 + 120));
     var query = '[out:json][timeout:10];(way["highway"~"^(footway|sidewalk|path|pedestrian|steps|living_street|residential|service|unclassified|tertiary|cycleway|road|primary|secondary|trunk|motorway)(_link)?$"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + ');node["highway"="crossing"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + ');node["crossing"](around:' + around + ',' + cen.lat.toFixed(6) + ',' + cen.lng.toFixed(6) + '););out geom;';
-    var bldgPts = walkBldgPts(cen, R);
     zoneOverpassFetch(query, 9000).then(function (d) {
       delete zoneWalkPending[key];
-      var poly = buildWalkIsoPoly((d && d.elements) || [], cen, T, bldgPts);
+      var els = (d && d.elements) || [];
+      walkElemStore(cen, around, els);
+      var dxAt = state._dxSig || 0;
+      var poly = buildWalkIsoPoly(els, cen, T, walkBldgPts(cen, R));
       if (!poly || poly.length < 12) throw new Error('no_walk_roads');
       zoneWalkFailAt[key] = 0;
-      walkRoadStore(key, poly);
+      walkRoadStore(key, poly, dxAt);
       if (zonePolyKeyNow() !== key) { walkResolveWaiters(key); return; }
       state.zonePoly = poly; state.zonePolyKey = key; state.zonePolySource = 'osm';
       var waited = walkResolveWaiters(key);
@@ -7508,6 +7576,7 @@
     }).catch(function () {
       delete zoneWalkPending[key];
       zoneWalkFailAt[key] = Date.now();
+      if (active) return;   /* v20.11.3 — 동별 좌표 보강 재조회 실패 시 이미 떠 있는 다각형은 유지 */
       if (zonePolyKeyNow() !== key) { walkResolveWaiters(key); return; }
       updateZoneBadge();
       applyApproxWalkPoly(key, R);
@@ -15819,9 +15888,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.11.2';
+  var APP_VERSION = '2026.12.27-v20.11.3';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.11.3 — 도보(분) 권역이 횡단보도 건너 아파트 단지의 개별 동까지 뻗지 못하던 문제 수정(차량(분) 권역은 변경 없음): ① 동별 X-ray 좌표(b.dx)의 개별 동을 모두 보행 그래프 노드로 추가 — 각 동은 70m 안의 보행로·횡단보도 노드에 실제 거리로 연결, 같은 단지 개별 동끼리는 120m 안이면 실제 도보 거리로 연결(대로 직선 횡단 차단 유지 · 무단횡단 불가) ② 36방위 다각형: 도달 지점의 양옆 방위 꼭짓점을 보정하고 스무딩 후에도 방위별 최대 도달 반지름 밑으로 안쪽이 파이지 않게 보정 — 남은 거리 보간까지 반영해 단지 안쪽 방위가 뾰족하게 잘리지 않음(분 한도 3분=201m 그대로) ③ 동별 좌표가 뒤늦게 도착하면 Overpass 재조회 없이 즉시 다시 계산해 교체 ④ 7일 캐시 키 spoton_walk_road_v3 → v4',
     'v20.11.2 — 도보(분) 권역이 횡단보도 바로 건너/아파트 단지 출입구에서 단지 내부로 이어지지 않던 문제 수정(차량(분) 권역은 변경 없음): ① OSM 보행로가 노드 ID 를 공유하지 못해 10~20m 끊긴 구간(단지 출입구·보행로 이음매)을 실제 거리로 연결(이음매 22m 이내) ② 단지 내부에 OSM 보행로가 없거나 끊긴 아파트·주택 건물(세대 있는 주거 건물)을 70m 안의 보행로·횡단보도 노드에, 건물끼리는 45m 안이면 서로 실제 거리로 연결 → 횡단보도가 가까우면 건너서 단지 동까지 도보 시간에 포함 ③ 횡단보도 노드 연결 반경 30→40m(페널티 없음, 실제 거리만) · 보행로 질의에 sidewalk·road 추가 · 7일 캐시 키 spoton_walk_road_v3 ④ 대로(primary·secondary·trunk·motorway)를 직선으로 가로지르는 연결은 모든 단계에서 차단 유지(무단횡단 금지 · 멀리 돌아가는 횡단보도는 실제 우회 거리로 시간 초과)',
     'v20.11.1 — [ 전체 | 세대 | 업소 ] 세그먼트를 바꿀 때마다 하단에 뜨던 안내 토스트(「전체 보기 — 세대 + 업소를 함께 표시합니다.」·「세대만 보기 — …」·「업소만 보기 — 업소수만 표시합니다.」)를 제거했습니다(전환 동작·강조 모션은 그대로).',
     'v20.11 — ① AI분석 화면 재구성(위→아래 엄격): 상권 정보 요약표 → 상권 유형 → 경쟁점 현황 → 하단 더보기 토글 ② 상권 정보 요약표: 지금 불러온 실측만(0·빈 줄 없음) · 세로 병합(rowspan: 세대/학교/업소수/교통) · tabular-nums · 주거 세대수(0 초과 유형 각 1행 + 합계 굵은 행) · 학교(학생수 없으면 거리) · 업소수(거리 구간별 상위 업종·개수) · 버스정류장·지하철역·기업·숙박 핵심 행 · 우상단 「표 복사」 버튼(HTML 병합 표 + TSV 평문 동시 클립보드 복사 → PPT·엑셀에 표 모양 그대로 · 「복사됨」 토스트) ③ 상권 유형: 실측 지표(아파트/다가구 비중 · 상가 밀도 · 유흥/외식 업종 비중 · 국민연금 직원수/제조업 비중 · 대학교 · 지하철/버스 · 숙박 · 간선도로)를 점수화·우선순위 판정 → 1순위 주 유형 배지(역세권·대학교·공단/산업단지·오피스가·유흥가·상업지역·관광/숙박·주택가(아파트·아파트+다가구·다가구/원룸)·로드사이드) + 필요 시 2순위 보조 태그 + 기반 정보 1줄 요약(긴 서술 제거) ④ 하단 「더보기 ∨」 토글(기본 접힘 · 부드러운 펼침/접힘 · 「접기 ∧」): SWOT · 특이사항 · 상위 건물 · 상권 레이어 요약 · 출처 보기 ⑤ 환경설정: 「경쟁점 · 상가 업소」 설명을 선택 업종(편의점/커피/베이커리/치킨/직접 검색)에 맞춰 실시간 교체, 「지하철역」의 대전 1호선 하드코딩 제거(전국 도시철도 · 지하철역 상세는 조회 지역 기준), 「업소수」 내부 용어(3규칙) 정리 ⑥ 권역 팝오버 명시적 적용: 반경↔도보↔차량 탭 전환 · 프리셋 클릭 · 직접입력 수정은 팝오버 안 선택/입력만 바꾸고(닫힘·상권조사 실행 없음), 하단 파란 「적용」 버튼(또는 입력칸 Enter)을 눌렀을 때만 팝오버가 아래로 닫힘(rpop-out · 주변 버튼 복귀) + 선택 권역으로 상권조사 실행 ⑦ 아파트 동별 X-ray 수정(서울 강남구청 200m 한솔·삼성동 힐스테이트): 「1단지 101동」 형식 표제부 동명에서 동 번호를 101로 읽도록 수정(기존 첫 숫자 1을 읽어 매칭 전멸) · VWorld 부명칭이 빈 건물은 건물명의 NNN동에서 추출 · VWorld 조회는 ±300m 좁게 먼저 받고 미매칭 시 확대 · 동별 위치를 못 찾아도 「? 세대」 대신 「동 미확인 · 전체 N세대」/「세대 미확인」으로 안전 표시(지도 이름표·상세 카드·목록·상위 건물)',
