@@ -6070,16 +6070,19 @@
     var rec = xrayApplyResp(b, d);
     if (!rec) return false;
     rec.at = Date.now(); rec.r = rq;
-    if (!xrayRecGood(rec)) { xrayFailJob(k, b); return false; }   // v20.6.1 — 빈 응답은 캐시하지 않고 재시도
+    /* v20.12.2 — OSM 에 이 단지의 동별 건물·경계가 전혀 없어(매핑 누락 지역 · 예: 목포 용해2단지) matched 0 · poly 없음이어도
+       응답을 버리지 않고 VWorld LT_C_SPBD(도로명 건물) 동별 좌표로 먼저 보완한다.
+       보완 후에도 쓸 수 있는 응답(동별 좌표 1개+ 또는 단지 경계)이 없을 때만 실패 처리해 자동 재시도한다 */
+    function finish(r) {
+      rec = xrayGuardRec(b, r);   // v20.10.2 — 최종 dx 교차 오염 가드
+      if (!xrayRecGood(rec)) { xrayFailJob(k, b); return; }   // v20.6.1 — 빈 응답은 캐시하지 않고 재시도
+      xrayJobOk(k); xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
+    }
     if (rec.matched < rec.total) {
       /* v17.1 — OSM 매칭 부족·0 → VWorld LT_C_SPBD(도로명 건물) 동별 좌표로 보완 */
-      return xrayVworldEnrich(b, rec, rq).then(function (r2) {
-        rec = xrayGuardRec(b, r2);   // v20.10.2 — 최종 dx 교차 오염 가드
-        xrayJobOk(k); xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
-      });
+      return xrayVworldEnrich(b, rec, rq).then(finish);
     }
-    rec = xrayGuardRec(b, rec);   // v20.10.2 — 최종 dx 교차 오염 가드
-    xrayJobOk(k); xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
+    finish(rec);
   }
   function xrayPump() {
     while (xrayActive < 2 && xrayQueue.length) {
@@ -10808,7 +10811,10 @@
   function xrayNonResRow(rec) {
     if (!rec) return false;
     if (num(rec.hhldCnt) > 0) return false;
-    var mp = String(rec.mainPurpsCdNm || ''), etc = String(rec.etcPurps || '');
+    var mp = String(rec.mainPurpsCdNm || ''), etc = String(rec.etcPurps || ''), dn = String(rec.dongNm || '');
+    /* v20.12.2 — 용도가 '공동주택'으로 적혀 있어도 동 이름이 상가동·관리동·경비실·주민복지관 등 부속시설이고 세대수(hhldCnt)가 0이면 세대 동이 아니다
+       (예: 목포 용해2단지아파트 상가동 hoCnt 6 이 '상가동 6세대' 동으로 잡혀 9/10동·위치 미매칭 1동으로 남던 문제) */
+    if (/상가|관리동|관리소|경비|노인정|경로당|주민복지|복지관|어린이집|문고|보육|유치원|주차장|기계실|전기실|발전기|펌프실|변소|화장실|근린생활/.test(dn)) return true;
     if (!/공동주택|아파트/.test(mp)) return false;
     return /복리시설|생활편익|부대시설|근린생활|판매시설|업무시설|경비|관리실|주차장|기계실|전기실|화장실|노인정|문고|보육|유치원|교육연구/.test(etc);
   }
@@ -16797,9 +16803,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v20.12.1';
+  var APP_VERSION = '2026.12.28-v20.12.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.12.2 — 아파트 동별 X-ray OSM 매핑 누락 지역 수정(목포 용해동 용해2단지 201~209동 회색 ALL-OUT 제외): OSM(Overpass) 응답에 이 단지 동별 건물(동 번호 태그)도 단지 경계(landuse)도 전혀 없어 matched 0 · poly 없음이면 xrayRecGood 실패로 버리고 재시도만 하다가 — VWorld LT_C_SPBD(도로명 건물 · buld_nm_dc=동 번호)에 동별 건물이 있어도 보완 경로에 도달하지 못해 대표점 기준 「반경 밖(ALL-OUT)」 회색으로 남던 문제를, OSM 응답이 비어도 VWorld 동별 좌표 보완을 먼저 시도하고 보완 후에도 쓸 수 있는 응답이 없을 때만 실패 처리·재시도하도록 전국 공통 수정(v20.10.2 교차 오염 가드·도로명주소 대조는 그대로 적용).',
     'v20.12.1 — 간편비밀번호 6자리 복원 + 잠금 해제 화면 「입력완료」 버튼 숨김: 점 6개 · 안내 「6자리 간편비밀번호」 · 해시 키 spoton_pin_hash_v1 복귀(기존 6자리 등록본 그대로 사용) · 최초 설정/비밀번호 재설정 단계에서만 「입력완료」 버튼 표시(그동안 지우기 ⌫가 하단 한 줄 전체 폭) · 일반 잠금 해제 화면에서는 「입력완료」 없이 6번째 숫자를 누르면 120ms 뒤 자동으로 잠금 해제(설정 단계도 6자리 자동 진행 유지 · 키보드 Enter 동작 유지)',
     'v20.12 — 상권조사 초고속화(그리드 우선) + 간편비밀번호 4자리: ① 건축물대장 nextPage 블록(30페이지=3,000건 단위 31·61·91·121…)을 순차 await 대신 동시 2~3블록 병렬 수신→페이지 순서대로 병합(누락 0% · 실패 블록 재시도 후 불완전 캐시 금지) ② VWorld 연속지적도(LP_PA_CBND_BUBUN)로 현재 조사 영역(반경·도보·차량 다각형·직접 그린 다각형 bbox + 여유 70m) 안 필지 PNU 집합을 먼저 확보→그 PNU에 속한 건물(보통 150~400건)만 우선 지오코딩(동시 20)해 상단 4단계 카드를 100% 닫고 그리드 안 세대·마커·AI분석을 바로 표시 ③ 나머지 동 전체 주소는 카드·스피너·「분석 중…」·토스트 없이 조용히 낮은 동시성(5)으로 배경 채우기→끝나면 동 전체 100%로 재조립해 캐시 저장(탭 숨김·새 조사 중에는 양보/중지) · 겹친 법정동 2~3개 이상도 모든 동에 동일 적용 · VWorld 실패/키 없음/PNU 불일치 시 기존 전수 지오코딩으로 자동 폴백 · 지도를 옮겨 새 영역을 볼 때 남은 주소 중 그 영역 분을 즉시 우선 승격 ④ 진행률: 자동 크리프 제거 · 실제 우선 집합 진도(lpJobSet)만 반영하고 rAF + 지수 감쇠 보간(lerp)·transform: scaleX 로 0→100%를 매끄럽게(장식용 대기 없음 · 신규 조회 자연 15~30초 · 캐시 재방문은 0.3~0.4초에 큰 카드 없이 즉시) ⑤ 간편비밀번호 6자리→4자리(점 4개·해시 키 spoton_pin_hash_v2 분리) · 4번째 숫자를 누르면 120ms 뒤 입력완료 없이도 자동으로 다음 단계/잠금 해제(입력완료 버튼도 그대로 동작)',
     'v20.11.6 — 첫 진입에 은행 앱 스타일 6자리 간편비밀번호(PIN) 잠금 화면을 추가했습니다: 스플래시가 1초 표시된 뒤 부드럽게 간편비밀번호 화면으로 전환 · 최초 1회 「간편비밀번호 설정」에서 6자리를 두 번 입력해 등록(이 기기 localStorage에 SHA-256 해시로 저장 · 평문 보관 없음) · 이후에는 6자리 입력으로 잠금 해제 · 「비밀번호 재설정」(확인 후 기기 저장 PIN 삭제 → 새 6자리 재설정) · 「다른 방법으로 로그인」(기존 아이디·비밀번호 로그인 화면) · 숫자 키패드(터치·클릭·키보드 숫자·Backspace 지원) · 회원가입 링크 없음 · 기존 Worker 로그인 세션·지도·상권조사 기능은 그대로입니다. iOS 홈 화면 앱의 이전 버전 캐시 잔존을 막기 위해 no-cache 메타태그 3줄을 head에 추가했고, 환경설정 > 앱 정보와 설정 맨 아래 푸터에 현재 버전을 표시합니다.',
