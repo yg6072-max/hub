@@ -819,7 +819,8 @@
   .livepill .lp-label.fade { opacity: 0; }
   .livepill .lp-pct { flex: none; font-size: 12px; font-weight: 800; color: #0064FF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
   .livepill .lp-track { position: relative; height: 4px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
-  .livepill .lp-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 0%; border-radius: 999px; background: #0064FF; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; }
+  /* v20.12 — 진행 바는 rAF 보간값을 transform: scaleX 로 매 프레임 반영(폭 transition 없음 · GPU 합성) */
+  .livepill .lp-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 100%; border-radius: 999px; background: #0064FF; transform-origin: left center; transform: scaleX(0); transition: none; will-change: transform; overflow: hidden; }
   .livepill .lp-fill::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 55%; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0) 100%); transform: translateX(-120%); animation: lpShimmer 1.7s ease-in-out infinite; will-change: transform; }
   .livepill.done .lp-fill::after { display: none; }
   @keyframes lpShimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(200%); } }
@@ -1560,7 +1561,7 @@
   <div class="pin-body">
     <div class="pin-title">간편비밀번호</div>
     <div class="pin-dots" id="pinDots" aria-hidden="true">
-      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
     </div>
     <div class="pin-msg" id="pinMsg" role="alert" aria-live="polite"></div>
     <button type="button" id="pinReset" class="pin-reset">비밀번호 재설정</button>
@@ -1593,7 +1594,7 @@
   <div id="pinConfirm" class="pin-confirm hidden" role="dialog" aria-modal="true" aria-label="간편비밀번호 재설정 확인">
     <div class="pc-card">
       <div class="pc-title">간편비밀번호 재설정</div>
-      <div class="pc-text">기기에 저장된 간편비밀번호를 삭제하고<br>새 6자리 간편비밀번호를 설정합니다.</div>
+      <div class="pc-text">기기에 저장된 간편비밀번호를 삭제하고<br>새 4자리 간편비밀번호를 설정합니다.</div>
       <div class="pc-btns">
         <button type="button" id="pinConfirmCancel" class="pc-btn">취소</button>
         <button type="button" id="pinConfirmOk" class="pc-btn primary">재설정</button>
@@ -5547,6 +5548,141 @@
       return next().catch(function () { return all; });
     });
   }
+  /* =========================================================
+     v20.12 — 그리드(조사 영역) 우선 지오코딩용 VWorld 연속지적도(LP_PA_CBND_BUBUN) 필지 PNU 집합
+     · 현재 조사 영역(반경·도보·차량 다각형·직접 그린 다각형)의 bbox + 여유 70m 안 필지 pnu 를 먼저 확보
+     · VWorld 2D 데이터 API BOX 조회는 면적 ≤ 2km² 제한 → 1300m 타일로 쪼개서 병렬(동시 3타일) 조회
+     · 키 없음·실패·빈 응답 → null 반환(호출부가 기존 전수 지오코딩으로 자동 폴백 · 절대 누락 없음)
+     ========================================================= */
+  var VW_PRIORITY_MARGIN_M = 70;
+  function surveyAreaBBox(marginM) {
+    var m = marginM == null ? VW_PRIORITY_MARGIN_M : marginM;
+    var minLat, maxLat, minLng, maxLng;
+    function addPt(lat, lng) {
+      if (!isFinite(lat) || !isFinite(lng)) return;
+      if (minLat == null || lat < minLat) minLat = lat;
+      if (maxLat == null || lat > maxLat) maxLat = lat;
+      if (minLng == null || lng < minLng) minLng = lng;
+      if (maxLng == null || lng > maxLng) maxLng = lng;
+    }
+    if (state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3) {
+      for (var i = 0; i < state.poly.length; i++) addPt(state.poly[i][0], state.poly[i][1]);
+    } else if (state.mode === 'radius') {
+      if (zonePolyActive()) {
+        for (var j = 0; j < state.zonePoly.length; j++) addPt(state.zonePoly[j][0], state.zonePoly[j][1]);
+      } else if (state.center) {
+        var r = Math.min(Number(state.radius) || 0, ZONE_MAX_QUERY_M);
+        var dLat0 = r / 111320, dLng0 = r / (111320 * Math.cos(state.center.lat * Math.PI / 180));
+        addPt(state.center.lat - dLat0, state.center.lng - dLng0);
+        addPt(state.center.lat + dLat0, state.center.lng + dLng0);
+      }
+    } else {
+      var c = state.center;
+      if (c) { addPt(c.lat, c.lng); }
+    }
+    if (minLat == null) return null;
+    var midLat = (minLat + maxLat) / 2;
+    var dLat = m / 111320, dLng = m / (111320 * Math.cos(midLat * Math.PI / 180));
+    return { minLat: minLat - dLat, maxLat: maxLat + dLat, minLng: minLng - dLng, maxLng: maxLng + dLng };
+  }
+  function vwDataJsonp(key, params) {
+    return jsonp('https://api.vworld.kr/req/data', params, 15000);
+  }
+  function vworldParcelTile(key, bb) {
+    var box = 'BOX(' + bb.minLng.toFixed(6) + ',' + bb.minLat.toFixed(6) + ',' + bb.maxLng.toFixed(6) + ',' + bb.maxLat.toFixed(6) + ')';
+    var pnus = [], page = 1, pages = 0;
+    function next() {
+      if (page > 12) return Promise.resolve(pnus);
+      var attempt = 0;
+      function call() {
+        attempt++;
+        return vwDataJsonp(key, {
+          key: key, domain: location.hostname, service: 'data', version: '2.0',
+          request: 'GetFeature', format: 'json', errorformat: 'json', size: 1000, page: page,
+          geometry: 'false', attribute: 'true', crs: 'EPSG:4326', geomfilter: box, data: 'LP_PA_CBND_BUBUN'
+        }).catch(function (err) {
+          if (attempt < 2) return new Promise(function (res) { setTimeout(res, 350); }).then(call);
+          throw err;
+        });
+      }
+      return call().then(function (d) {
+        var resp = d && d.response;
+        if (!resp) throw new Error('VWorld 응답 없음');
+        if (resp.status === 'NOT_FOUND') return pnus;
+        if (resp.status !== 'OK') {
+          var e = resp.error ? (resp.error.code || resp.error.text || '') : '';
+          throw new Error('VWorld 응답 오류' + (e ? ': ' + e : ''));
+        }
+        var r = resp.result || {}, fc = r.featureCollection || {}, fs = fc.features || [];
+        for (var i = 0; i < fs.length; i++) {
+          var p = (fs[i] && fs[i].properties) || {};
+          var raw = String(p.pnu != null ? p.pnu : (p.PNU != null ? p.PNU : '')).replace(/\D/g, '');
+          if (raw.length === 19) pnus.push(raw);
+        }
+        pages++;
+        var tot = Number((resp.record && resp.record.total) || r.total || fc.total || 0) || 0;
+        if ((tot && pages * 1000 < tot) || (fs.length >= 1000 && (!tot || pages * 1000 < tot))) { page += 1; return next(); }
+        return pnus;
+      });
+    }
+    return next();
+  }
+  function vworldParcelPnus(bbox) {
+    if (!bbox) return Promise.resolve(null);
+    return vworldKeyGet().then(function (key) {
+      if (!key) return null;
+      var midLat = (bbox.minLat + bbox.maxLat) / 2;
+      var mPerLat = 111320, mPerLng = 111320 * Math.cos(midLat * Math.PI / 180);
+      var wM = (bbox.maxLng - bbox.minLng) * mPerLng, hM = (bbox.maxLat - bbox.minLat) * mPerLat;
+      var TILE_M = 1300;
+      var nx = Math.max(1, Math.ceil(wM / TILE_M)), ny = Math.max(1, Math.ceil(hM / TILE_M));
+      if (nx * ny > 16) { nx = Math.min(nx, 4); ny = Math.min(ny, 4); }
+      var tiles = [], i, j;
+      for (i = 0; i < nx; i++) {
+        for (j = 0; j < ny; j++) {
+          tiles.push({
+            minLng: bbox.minLng + (bbox.maxLng - bbox.minLng) * (i / nx), maxLng: bbox.minLng + (bbox.maxLng - bbox.minLng) * ((i + 1) / nx),
+            minLat: bbox.minLat + (bbox.maxLat - bbox.minLat) * (j / ny), maxLat: bbox.minLat + (bbox.maxLat - bbox.minLat) * ((j + 1) / ny)
+          });
+        }
+      }
+      var out = {}, okTiles = 0, failTiles = 0, ti = 0;
+      function tileWorker() {
+        if (ti >= tiles.length) return Promise.resolve();
+        var t = tiles[ti++];
+        return vworldParcelTile(key, t).then(function (arr) {
+          okTiles++;
+          for (var k = 0; k < arr.length; k++) out[arr[k]] = 1;
+          return tileWorker();
+        }, function () { failTiles++; return tileWorker(); });
+      }
+      var ws = [];
+      for (var w = 0; w < Math.min(3, tiles.length); w++) ws.push(tileWorker());
+      return Promise.all(ws).then(function () {
+        var n = 0; for (var kk in out) { n++; break; }
+        if (failTiles > 0 || !n) return null;   /* 한 타일이라도 실패하거나 빈 결과 → 안전 폴백(전수 지오코딩) */
+        return out;
+      });
+    }).catch(function () { return null; });
+  }
+  function pnuSetHasPrefix(set, code10) {
+    if (!set || !code10) return false;
+    for (var k in set) { if (k.slice(0, 10) === code10) return true; }
+    return false;
+  }
+  function pnuSetMatchesAnyDong(set, dongs) {
+    if (!set || !dongs || !dongs.length) return false;
+    var pref = {}, ks = Object.keys(set);
+    for (var i = 0; i < ks.length; i++) pref[ks[i].slice(0, 10)] = 1;
+    for (var j = 0; j < dongs.length; j++) if (dongs[j] && pref[dongs[j].code]) return true;
+    return false;
+  }
+  function surveyPriorityPnuSet() {
+    var bb = surveyAreaBBox(VW_PRIORITY_MARGIN_M);
+    if (!bb) return Promise.resolve(null);
+    return vworldParcelPnus(bb);
+  }
+
   /* =========================================================
      v20.10.2 — 동별 X-ray 교차 오염 가드 (전국 공통 · 실시간)
      · 인접 단지가 같은 동 번호(201~208 · 101~108 …)를 쓰면 동 번호만으로는 두 단지를 구분할 수 없다.
@@ -10159,7 +10295,12 @@
   var GEO_CONCURRENCY = 8;   // 동별 지오코딩 동시성
   var GEO_GLOBAL_CONCURRENCY = 8;  // 여러 동을 동시에 불러와도 전체 지오코딩 동시 호출은 8개로 제한(네이버 지오코딩 초당 한도 보호)
   /* v20.4 — 광역 모드(차량(분)·r>1,000m)는 여러 동을 한꺼번에 받으므로 전역 동시 호출을 16개로 올려 병렬 처리 */
-  function geoGlobalLimit() { return wideZone() ? 32 : GEO_GLOBAL_CONCURRENCY; }
+  /* v20.12 — 그리드(반경) 우선 지오코딩 동안에만 전역 동시 호출을 16~24로 올린다(배경 채우기는 자체 워커 4~6개) */
+  var PRIORITY_GEO_CONCURRENCY = 20;
+  var geoPriorityActive = 0, geoPriorityLimit = 0;
+  function geoPriorityBegin(n) { geoPriorityActive++; geoPriorityLimit = Math.max(geoPriorityLimit, n || PRIORITY_GEO_CONCURRENCY); }
+  function geoPriorityEnd() { geoPriorityActive = Math.max(0, geoPriorityActive - 1); if (!geoPriorityActive) geoPriorityLimit = 0; }
+  function geoGlobalLimit() { return Math.max(wideZone() ? 32 : GEO_GLOBAL_CONCURRENCY, geoPriorityLimit || 0); }
   var liveCache = {};          // 법정동코드(10) → 건축물대장 데이터셋 (메모리 캐시)
   var livePending = {};        // 법정동코드(10) → 진행 중 Promise
   var liveStatus = { ok: false, msg: '아직 실시간 조회 없음', code: '', at: 0 };
@@ -10476,30 +10617,105 @@
     }
     return p;
   }
-  /* 표제부+총괄표제부 조회. 표제부가 1,000건을 넘으면(truncated) nextPage 로 끝까지 이어 받는다. */
+  /* 표제부+총괄표제부 조회. 표제부가 1,000건을 넘으면(truncated) nextPage 로 끝까지 이어 받는다.
+     v20.12 — nextPage 블록(기본 30페이지=3,000건 단위: 31·61·91·121…)을 순차 await 대신 안전한 병렬(동시 3블록)로 받아
+     페이지 번호 순서대로 병합한다. 하나라도 실패하면 그 블록을 재시도하고, 끝내 못 받으면 불완전 데이터를 캐시하지 않도록 오류로 올린다(누락 0% 계약). */
   function fetchLedgerDong(sigunguCd, bjdongCd, onStage) {
     return fetchLedgerProxy('all', sigunguCd, bjdongCd, 1).then(function (first) {
       var tr = (first.results && first.results.title) || { items: [], totalCount: 0, truncated: false, nextPage: null };
       var rr = (first.results && first.results.recap) || { items: [], totalCount: 0, truncated: false, nextPage: null };
       var titles = (tr.items || []).slice(), recaps = (rr.items || []).slice();
       var total = tr.totalCount || titles.length;
-      var nextPage = tr.truncated ? tr.nextPage : null;
-      var extra = 0, MAX_EXTRA = 24;
-      function more() {
-        if (!nextPage || titles.length >= total || extra >= MAX_EXTRA) return Promise.resolve();
-        extra++;
-        if (onStage) onStage('more', titles.length, total);
-        return fetchLedgerProxy('title', sigunguCd, bjdongCd, nextPage).then(function (d) {
+      var firstNext = tr.truncated ? tr.nextPage : null;
+      var MAX_EXTRA = 24;
+      var firstCount = titles.length;
+      if (!firstNext || firstCount >= total) {
+        return { titles: titles, recaps: recaps, titleTotal: total, recapTotal: rr.totalCount || recaps.length };
+      }
+      var PAGE_SIZE = 100, MAX_PAGE_NO = 500;
+      var stride = Number(tr.pagesFetched) > 0 ? Number(tr.pagesFetched) : 0;
+      var blockCap = Math.max(1, stride) * PAGE_SIZE;
+      var starts = [];
+      if (stride > 0) {
+        var remain = Math.max(0, total - firstCount);
+        var blocks = Math.min(MAX_EXTRA, Math.ceil(remain / blockCap));
+        for (var bi = 0; bi < blocks; bi++) {
+          var pg = firstNext + bi * stride;
+          if (pg <= MAX_PAGE_NO) starts.push(pg);
+        }
+      } else {
+        starts.push(firstNext);   /* stride 정보가 없으면 우선 첫 nextPage 만 병렬로 받고 뒤는 순차 체인으로 보정 */
+      }
+      var blockMap = {};   /* 시작 페이지 → 응답 */
+      var collected = 0;
+      var failedOnce = {};
+      function stage() { if (onStage) onStage('more', Math.min(total, firstCount + collected), total); }
+      function getBlock(pg) {
+        return fetchLedgerProxy('title', sigunguCd, bjdongCd, pg).then(function (d) {
           var t = d.results && d.results.title;
-          if (!t || !t.items || !t.items.length) return;
-          titles = titles.concat(t.items);
-          nextPage = titles.length < total ? t.nextPage : null;
-          if (onStage) onStage('more', titles.length, total);
-          return more();
+          if (!t || !t.items || !t.items.length) return { _err: new Error('empty block ' + pg) };
+          blockMap[pg] = t;
+          collected += t.count || t.items.length;
+          stage();
+          return t;
+        }, function (err) { return { _err: err }; });
+      }
+      var PAR = 3;   /* 동시 2~3블록 — 실측 31·61·91 페이지 각 ~5.5s 순차 18.9s → 병렬 ~5.7s */
+      var qi = 0;
+      function worker() {
+        if (qi >= starts.length) return Promise.resolve();
+        var pg = starts[qi++];
+        if (blockMap[pg]) return worker();
+        return getBlock(pg).then(function (r) {
+          if (r && r._err) failedOnce[pg] = 1;
+          return worker();
         });
       }
-      return more().then(function () {
-        return { titles: titles, recaps: recaps, titleTotal: total, recapTotal: rr.totalCount || recaps.length };
+      var ws = [];
+      for (var w = 0; w < Math.min(PAR, starts.length); w++) ws.push(worker());
+      return Promise.all(ws).then(function () {
+        /* 실패한 블록은 순서대로 한 번 더 시도 — 그래도 못 받으면 누락 데이터를 만들지 않도록 오류 */
+        var missing = starts.filter(function (pg) { return !blockMap[pg]; });
+        var chain = Promise.resolve();
+        missing.forEach(function (pg) {
+          chain = chain.then(function () {
+            if (blockMap[pg]) return;
+            return fetchLedgerProxy('title', sigunguCd, bjdongCd, pg).then(function (d) {
+              var t = d.results && d.results.title;
+              if (!t || !t.items || !t.items.length) throw new Error('건축물대장 페이지 ' + pg + ' 응답이 비어 있습니다.');
+              blockMap[pg] = t;
+              collected += t.count || t.items.length;
+              stage();
+            });
+          });
+        });
+        return chain;
+      }).then(function () {
+        /* 페이지 번호 순서대로 병합 */
+        for (var i = 0; i < starts.length; i++) {
+          var b = blockMap[starts[i]];
+          if (b && b.items) titles = titles.concat(b.items);
+        }
+        /* 안전 보정 — 예상보다 적게 모였으면 마지막 nextPage 부터 기존 방식으로 끝까지 이어 받는다 */
+        var lastPage = starts.length ? starts[starts.length - 1] : 0;
+        var lastBlock = lastPage ? blockMap[lastPage] : tr;
+        var nextPage = (titles.length < total && lastBlock && lastBlock.truncated) ? lastBlock.nextPage : null;
+        var extra = 0;
+        function tail() {
+          if (!nextPage || titles.length >= total || extra >= MAX_EXTRA) return Promise.resolve();
+          extra++;
+          return fetchLedgerProxy('title', sigunguCd, bjdongCd, nextPage).then(function (d) {
+            var t = d.results && d.results.title;
+            if (!t || !t.items || !t.items.length) return;
+            titles = titles.concat(t.items);
+            nextPage = titles.length < total ? t.nextPage : null;
+            stage();
+            return tail();
+          });
+        }
+        return tail().then(function () {
+          return { titles: titles, recaps: recaps, titleTotal: total, recapTotal: rr.totalCount || recaps.length };
+        });
       });
     });
   }
@@ -10637,8 +10853,11 @@
       })(geoQueue.shift());
     }
   }
+  var geoAddrMemo = {};   /* v20.12 — 주소(q0) 지오코딩 결과 메모(페이지 세션 내) : 우선 집합·배경 채우기 중복 호출 방지 */
   function liveGeocodeOne(b) {
     if (!naverReady()) return Promise.resolve(null);
+    var memoQ = String(b.q0 || '').replace(/\s+/g, ' ').trim();
+    if (memoQ && geoAddrMemo[memoQ]) return Promise.resolve(geoAddrMemo[memoQ]);
     var qs = [];
     function push(q) { q = String(q || '').replace(/\s+/g, ' ').trim(); if (q && qs.indexOf(q) < 0) qs.push(q); }
     push(b.q0);
@@ -10657,19 +10876,22 @@
     }
     // 못 찾았을 때 500ms 뒤 한 번만 다시 시도(일시적 초당 한도·네트워크 오류 대비)
     return tryAll().then(function (pt) {
-      if (pt) return pt;
-      return new Promise(function (res) { setTimeout(res, 500); }).then(tryAll);
+      if (pt) { if (memoQ) geoAddrMemo[memoQ] = pt; return pt; }
+      return new Promise(function (res) { setTimeout(res, 500); }).then(tryAll).then(function (pt2) {
+        if (pt2 && memoQ) geoAddrMemo[memoQ] = pt2;
+        return pt2;
+      });
     });
   }
-  /* 주소 중복 제거 + 공유 동시성 제한(6)으로 네이버 지오코딩 */
-  function liveGeocodeAll(cands, onProgress) {
+  /* 주소 중복 제거 + 공유 동시성 제한(기본 8 · 그리드 우선 집합은 16~24)으로 네이버 지오코딩 */
+  function liveGeocodeAll(cands, onProgress, concurrency) {
     var groups = {}, queries = [];
     for (var i = 0; i < cands.length; i++) {
       var q = String(cands[i].q0 || '').replace(/\s+/g, ' ').trim();
       if (!groups[q]) { groups[q] = []; queries.push(q); }
       groups[q].push(i);
     }
-    var qi = 0, done = 0;
+    var qi = 0, done = 0, conc = Math.max(1, Number(concurrency) || GEO_CONCURRENCY);
     function worker() {
       if (qi >= queries.length) return Promise.resolve();
       var q = queries[qi++];
@@ -10682,7 +10904,7 @@
       });
     }
     var ws = [];
-    for (var w = 0; w < Math.min(GEO_CONCURRENCY, queries.length); w++) ws.push(worker());
+    for (var w = 0; w < Math.min(conc, queries.length); w++) ws.push(worker());
     return Promise.all(ws);
   }
 
@@ -10690,9 +10912,10 @@
   var LP_TXT_1 = '상권조사 중입니다.';
   var LP_TXT_2 = '상권조사 결과 작성 중입니다.';
   var LP_TXT_DONE = '완료';
-  var LP_TICK_MS = 200;           // 180~220ms 주기로 잔여 폭에 비례해 계속 움직인다
   var livePillPct = $('livePillPct'), livePillBar = $('livePillBar');
-  var lp = { on: false, pct: 0, label: '', names: [], jobs: {}, done: 0, timer: null, labelTimer: null, outTimer: null, hideTimer: null };
+  /* v20.12 — 진행률 표시는 rAF + 지수 감쇠(lerp)로 매 프레임 부드럽게 따라간다.
+     lp.target = 실제 우선 집합(그리드 안) 처리 비율에서 나온 목표, lp.pct = 화면 표시값 · CSS transition 없이 transform: scaleX 로 GPU 합성 */
+  var lp = { on: false, pct: 0, target: 0, label: '', names: [], jobs: {}, done: 0, timer: null, raf: 0, finishing: false, finishScheduled: false, startedAt: 0, labelTimer: null, outTimer: null, hideTimer: null, lastPctText: -1 };
 
   /* 0~70% 라벨: '해당(둔산동) 상권조사 중입니다.' / 여러 동이면 '해당(갈마동,월평동) …' (최대 3개, 4개 이상은 외 N곳)
      v20.4 — 완료한 동 수를 ' (n/total동)' 로 함께 표시 */
@@ -10725,25 +10948,44 @@
       livePillText.classList.remove('fade');
     }, 140);
   }
+  function lpBarApply(pct) {
+    if (livePillBar) livePillBar.style.transform = 'scaleX(' + (Math.max(0, Math.min(100, pct)) / 100).toFixed(4) + ')';
+    var r = Math.round(pct);
+    if (livePillPct && r !== lp.lastPctText) { lp.lastPctText = r; livePillPct.textContent = r + '%'; }
+  }
+  function lpReducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function lpFrame() {
+    lp.raf = 0;
+    if (!lp.on) return;
+    var diff = lp.target - lp.pct;
+    if (lpReducedMotion() || Math.abs(diff) < 0.04) lp.pct = lp.target;
+    else { lp.pct += Math.max(diff * 0.12, 0.05); if (lp.pct > lp.target) lp.pct = lp.target; }   /* 프레임마다 목표를 향해 지수 감쇠 — 200ms 계단 없이 매끄럽게 */
+    lpBarApply(lp.pct);
+    if (SURVEY_ANIM) SURVEY_ANIM.onPaint(lp.pct);
+    lpLabel(lp.pct >= 100 ? LP_TXT_DONE : (lp.pct >= 70 ? lpResultLabel() : lpDongLabel()));
+    if (lp.finishing && lp.pct >= 99.995) { lp.pct = 100; lp.target = 100; lpBarApply(100); lpAfterFinish(); return; }
+    if (Math.abs(lp.target - lp.pct) > 0.01) lp.raf = requestAnimationFrame(lpFrame);
+  }
+  function lpEnsureFrame() { if (lp.on && !lp.raf) lp.raf = requestAnimationFrame(lpFrame); }
   function lpPaint(pct, instant) {
-    pct = Math.max(lp.pct, Math.min(100, pct));   // 절대 뒤로 가지 않음
-    lp.pct = pct;
-    if (livePillBar) {
-      if (instant) {
-        livePillBar.style.transition = 'none';
-        livePillBar.style.width = pct.toFixed(1) + '%';
-        void livePillBar.offsetWidth;
-        livePillBar.style.transition = '';
-      } else livePillBar.style.width = pct.toFixed(1) + '%';
+    pct = Math.max(lp.target, Math.min(100, pct));   // 절대 뒤로 가지 않음
+    lp.target = pct;
+    if (instant) {
+      lp.pct = pct;
+      lpBarApply(pct);
+      if (SURVEY_ANIM) SURVEY_ANIM.onPaint(pct);
+      lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? lpResultLabel() : lpDongLabel()));
+      return;
     }
-    if (livePillPct) livePillPct.textContent = Math.round(pct) + '%';
-    lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? lpResultLabel() : lpDongLabel()));
-    if (SURVEY_ANIM) SURVEY_ANIM.onPaint(pct);
+    lpEnsureFrame();
+    if (Math.abs(lp.target - lp.pct) <= 0.01) lpLabel(pct >= 100 ? LP_TXT_DONE : (pct >= 70 ? lpResultLabel() : lpDongLabel()));
   }
   function lpBegin() {
     if (!livePill) return;
+    if (lp.raf) { try { cancelAnimationFrame(lp.raf); } catch (e) {} lp.raf = 0; }
     clearInterval(lp.timer); clearTimeout(lp.outTimer); clearTimeout(lp.hideTimer); clearTimeout(lp.labelTimer);
-    lp.on = true; lp.jobs = {}; lp.pct = 0; lp.label = ''; lp.names = []; lp.done = 0;
+    lp.on = true; lp.jobs = {}; lp.pct = 0; lp.target = 0; lp.label = ''; lp.names = []; lp.done = 0;
+    lp.finishing = false; lp.finishScheduled = false; lp.startedAt = Date.now(); lp.lastPctText = -1;
     /* v20.10.1 (#63543) — 상권조사 시작 시 권역 팝오버는 반드시 닫혀 있어야 한다(조사 카드·지도를 가리지 않게 · 주변 버튼 복귀) */
     if (typeof radiusPopOpen === 'function' && typeof radiusPopIsOpen === 'function' && radiusPopIsOpen()) radiusPopOpen(false);
     livePill.classList.remove('hidden', 'out', 'done');
@@ -10755,7 +10997,7 @@
   }
   function lpJobStart(code) {
     if (!lp.on) return;
-    if (!lp.jobs[code]) lp.jobs[code] = { f: 0.03, cap: 0.33 };
+    if (!lp.jobs[code]) lp.jobs[code] = { f: 0.03, cap: 0.03 };
     lpKick();
   }
   function lpJobSet(code, f, cap) {
@@ -10771,54 +11013,48 @@
     if (!j.d) { j.d = 1; lp.done = (lp.done || 0) + 1; }
     j.f = 1; j.cap = 1;
     lpKick();
-    lpPaint(lp.pct);   // v20.4 — (n/total동) 진행 문구 즉시 갱신
+    lpLabel(lp.pct >= 100 ? LP_TXT_DONE : (lp.pct >= 70 ? lpResultLabel() : lpDongLabel()));   // (n/total동) 문구 즉시 갱신
   }
-  function lpKick() {
-    if (!lp.on) return;
-    if (!lp.timer) lp.timer = setInterval(lpTick, LP_TICK_MS);
-    lpTick();
-  }
+  function lpKick() { if (!lp.on) return; lpTick(); }
   function lpTick() {
     if (!lp.on) return;
     var keys = Object.keys(lp.jobs), sum = 0, i;
-    if (!keys.length) { lpPaint(Math.min(96, lp.pct + Math.max(0.06, (40 - lp.pct) * 0.04))); return; }
-    for (i = 0; i < keys.length; i++) {
-      var j = lp.jobs[keys[i]];
-      // 아직 안 온 단계는 현재 상한까지 잔여 폭에 비례해 감속하며 꾸준히 접근 (응답이 없어도 멈추지 않음)
-      if (j.f < j.cap) j.f = Math.min(j.cap, j.f + Math.max((j.cap - j.f) * 0.055, 0.0038));
-      sum += j.f;
-    }
+    if (!keys.length) return;   /* 자동 크리프 없음 — 실제 단계 값(lpJobSet)만 반영 */
+    for (i = 0; i < keys.length; i++) sum += lp.jobs[keys[i]].f;
     var avg = sum / keys.length;
     var target = Math.min(96, avg * 96);   // 모든 동이 끝나기 전까지 96% 미만
-    if (target > lp.pct) {
-      // 목표를 향해 감속(Ease-out): 남은 폭의 10%씩, 최소 0.05%p — 70→99 구간이 번쩍 지나가지 않는다
-      var room = target - lp.pct;
-      lpPaint(lp.pct + Math.max(room * 0.10, Math.min(room, 0.05)));
-    } else if (lp.pct < 95.5) {
-      // 목표가 뒤처져 있어도(응답 대기·다음 단계 대기) 잔여 폭(96%까지)에 비례해 아주 천천히 계속 이동 — 초당 약 0.1%p
-      var room96 = 96 - lp.pct;
-      lpPaint(lp.pct + Math.min(room96 * 0.005, 0.02));
-    }
+    if (target > lp.target) lpPaint(target);
+  }
+  function lpAfterFinish() {
+    if (!lp.on || lp.finishScheduled) return;
+    lp.finishScheduled = true;
+    lp.on = false;
+    if (lp.raf) { try { cancelAnimationFrame(lp.raf); } catch (e) {} lp.raf = 0; }
+    lpBarApply(100);
+    lpLabel(LP_TXT_DONE);
+    if (SURVEY_ANIM) SURVEY_ANIM.onPaint(100);
+    if (livePill) livePill.classList.add('done');
+    lp.outTimer = setTimeout(function () {
+      if (livePill) livePill.classList.add('out');
+      lpRevealSheet();
+      lp.hideTimer = setTimeout(function () {
+        if (!lp.on && livePill) { livePill.classList.add('hidden'); livePill.classList.remove('out', 'done'); if (typeof updateTopVar === 'function') updateTopVar(); }
+      }, 260);
+    }, 350);
   }
   function lpFinish() {
     if (!livePill || !lp.on) return;
-    lp.on = false;
-    clearInterval(lp.timer); lp.timer = null;
-    lpPaint(100);
+    lp.finishing = true;
+    var quick = (Date.now() - lp.startedAt) < 600;   /* 캐시된 재방문(즉시 완료)은 카드 없이 바로 100%로 마무리 */
+    if (quick) lpPaint(100, true); else lpPaint(100);
     if (SURVEY_ANIM) SURVEY_ANIM.onFinish();
-    livePill.classList.add('done');
-    lp.outTimer = setTimeout(function () {
-      livePill.classList.add('out');
-      lpRevealSheet();
-      lp.hideTimer = setTimeout(function () {
-        if (!lp.on) { livePill.classList.add('hidden'); livePill.classList.remove('out', 'done'); if (typeof updateTopVar === 'function') updateTopVar(); }
-      }, 260);
-    }, 350);
+    if (quick || Math.abs(lp.target - lp.pct) <= 0.01) lpAfterFinish(); else lpEnsureFrame();
   }
   function lpAbort() {
     if (SURVEY_ANIM) SURVEY_ANIM.onAbort();
     if (!livePill) return;
     lp.on = false;
+    if (lp.raf) { try { cancelAnimationFrame(lp.raf); } catch (e) {} lp.raf = 0; }
     clearInterval(lp.timer); lp.timer = null;
     clearTimeout(lp.outTimer);
     livePill.classList.add('out');
@@ -11639,12 +11875,183 @@
     });
   }
 
-  /* 네트워크에서 한 법정동의 건축물대장을 받아 주거용 후보 → (필요 시) 층별개요로 오피스텔 판별 → 좌표 지오코딩 → 데이터셋 생성 */
+  /* 후보(cand) → 지도 건물 객체 (기존 fetchDongFromNetwork 내부 매핑을 그대로 분리 — 우선 집합·배경 채우기 공용) */
+  function candToBuilding(b) {
+    if (!b || !b.lat || !b.lng) return null;
+    var o = { name: b.name, type: b.type, households: b.households, lat: b.lat, lng: b.lng, address: b.address, jibun: b.jibun || '', pnu: b.pnu || '', source: 'live', pk: b.pk || '', sd: b.sd || '', gb: b.gb || '0', bun: b.bun || 0, ji: b.ji || 0 };
+    if (b.dongs) o.dongs = b.dongs;
+    if (b.dongRows && b.dongRows.length >= 2) o.dongRows = b.dongRows;
+    if (b.use) o.use = b.use;
+    if (b.grndFlr) o.grndFlr = b.grndFlr;
+    if (b.ugrndFlr) o.ugrndFlr = b.ugrndFlr;
+    if (b.totArea) o.totArea = b.totArea;
+    if (b.platArea) o.platArea = b.platArea;
+    if (b.archArea) o.archArea = b.archArea;
+    if (b.useAprDay) o.useAprDay = b.useAprDay;
+    if (b.g) o.g = 1;
+    return o;
+  }
+  /* v20.11 — 총괄표제부 필지와 표제부 필지가 갈린 같은 단지가 두 건물로 중복 집계되던 문제(예: 강남 삼성동 힐스테이트 1단지) */
+  function dedupeRecapParcelList(list) {
+    var drop = {};
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (a.dongRows && a.dongRows.length >= 2) continue;
+      for (var j = 0; j < list.length; j++) {
+        var c = list[j];
+        if (c === a || !(c.dongRows && c.dongRows.length >= 2)) continue;
+        if (xrayNormName(a.name) !== xrayNormName(c.name)) continue;
+        if (String(a.address || '').replace(/\s+/g, '') !== String(c.address || '').replace(/\s+/g, '')) continue;
+        if ((Number(c.households) || 0) >= (Number(a.households) || 0)) { drop[i] = 1; break; }
+      }
+    }
+    for (var k = list.length - 1; k >= 0; k--) if (drop[k]) list.splice(k, 1);
+  }
+  function buildBuildingsFromCands(cands) {
+    var bs = [];
+    for (var k = 0; k < cands.length; k++) { var o = candToBuilding(cands[k]); if (o) bs.push(o); }
+    dedupeRecapParcelList(bs);
+    spreadCoincident(bs);
+    return bs;
+  }
+
+  /* =========================================================
+     v20.12 — 몰래(무소음) 백그라운드 채우기
+     · 그리드 밖 나머지 주소는 상단 카드·스피너·「분석 중…」·토스트 없이 낮은 동시성(5)으로 조용히 지오코딩
+     · 새 조사(syncArea) 중에는 bgHold 로 멈춰 우선 집합 지오코딩에 양보, 탭이 숨겨지면(document.hidden) 정지, 다시 보이면 재개
+     · 끝나면 동 전체 데이터 100% 로 재조립(ds.partial=false)해 liveCache + IndexedDB 에 저장(누락 0%)
+     ========================================================= */
+  var BG_CONCURRENCY = 5;
+  var bgHold = 0, bgRunning = 0, bgPumpTimer = null, bgJobs = {}, bgIdSeq = 0;
+  function datasetHasDong(code) {
+    var d = state.dataset && state.dataset.dongs;
+    if (!d || !d.length) return false;
+    for (var i = 0; i < d.length; i++) if (d[i] && d[i].code === code) return true;
+    return false;
+  }
+  function bgAttach(code, meta, ds, allCands) {
+    if (!ds || !ds.partial || !ds.pending || !ds.pending.length) return null;
+    var job = bgJobs[code];
+    if (!job || job.ds !== ds || job.dead) {
+      job = { code: code, meta: meta || null, ds: ds, allCands: allCands || null, done: 0, dropped: 0, writing: false, startedAt: Date.now(), dead: false };
+      bgJobs[code] = job;
+    } else if (allCands && !job.allCands) job.allCands = allCands;
+    bgPump();
+    return job;
+  }
+  function bgPump() {
+    if (bgHold > 0 || bgRunning >= BG_CONCURRENCY) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (geoPriorityActive > 0) { if (!bgPumpTimer) bgPumpTimer = setTimeout(function () { bgPumpTimer = null; bgPump(); }, 400); return; }
+    while (bgRunning < BG_CONCURRENCY) {
+      var job = null;
+      for (var k in bgJobs) { var j = bgJobs[k]; if (j && !j.dead && j.ds && j.ds.pending && j.ds.pending.length) { job = j; break; } }
+      if (!job) return;
+      var cand = job.ds.pending.pop();
+      if (!cand) continue;
+      bgRunning++;
+      (function (jb, c) {
+        liveGeocodeOne(c).then(function (pt) {
+          bgRunning--;
+          if (pt) { c.lat = pt.lat; c.lng = pt.lng; bgAddBuilding(jb, c); } else jb.dropped++;
+          jb.done++;
+          bgMaybePersist(jb);
+          if (jb.ds && jb.ds.pending && !jb.ds.pending.length) bgComplete(jb);
+          bgPump();
+        }, function () {
+          bgRunning--;
+          if (jb.ds && jb.ds.pending) jb.ds.pending.push(c);
+          bgPump();
+        });
+      })(job, cand);
+    }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) bgPump(); });
+  }
+  function bgAddBuilding(job, cand) {
+    var b = candToBuilding(cand);
+    if (!b) return;
+    job.ds.buildings.push(b);
+    job.ds.stats = job.ds.stats || {};
+    job.ds.stats.geocoded = job.ds.buildings.length;
+    /* 현재 보이는 영역 안이고 지금 데이터셋의 동이면 조용히 반영(우선 집합이 놓친 경계 건물 보정) */
+    try {
+      if (state.dataset && state.dataset.kind === 'live' && state.active && datasetHasDong(job.code) && inArea(b)) {
+        var bs = state.dataset.buildings || [], key = bldKeyOf(b), exists = false;
+        for (var i = 0; i < bs.length; i++) if (bldKeyOf(bs[i]) === key) { exists = true; break; }
+        if (!exists) {
+          b.id = 'livebg_' + (++bgIdSeq);
+          b.source = b.source || 'live';
+          bs.push(b);
+          state.dataset.buildings = bs;
+          scheduleRefresh();
+        }
+      }
+    } catch (e) {}
+  }
+  function bgMaybePersist(job) {
+    if (job.writing) return;
+    if (job.done % 250 !== 0) return;
+    job.writing = true;
+    try { idbPut(job.code, job.ds).then(function () { job.writing = false; }, function () { job.writing = false; }); }
+    catch (e) { job.writing = false; }
+  }
+  function bgComplete(job) {
+    if (!job || job.dead) return;
+    var ds = job.ds;
+    var full = (job.allCands && job.allCands.length) ? buildBuildingsFromCands(job.allCands) : null;
+    if (full && full.length) ds.buildings = full;
+    else {
+      var keep = [];
+      for (var i = 0; i < (ds.buildings || []).length; i++) { var b = ds.buildings[i]; if (b && b.lat && b.lng) keep.push(b); }
+      dedupeRecapParcelList(keep);
+      spreadCoincident(keep);
+      ds.buildings = keep;
+    }
+    ds.pending = [];
+    ds.partial = false;
+    ds.bgComplete = true;
+    ds.savedAt = Date.now();
+    var sl = 0, sn = 0;
+    for (var m = 0; m < ds.buildings.length; m++) { sl += ds.buildings[m].lat; sn += ds.buildings[m].lng; }
+    if (ds.buildings.length) ds.center = { lat: sl / ds.buildings.length, lng: sn / ds.buildings.length };
+    ds.stats = ds.stats || {};
+    ds.stats.geocoded = ds.buildings.length;
+    if (job.allCands && job.allCands.length) ds.stats.dropped = job.allCands.length - ds.buildings.length;
+    ds.stats.bgMs = Date.now() - job.startedAt;
+    ds.stats.bgDone = job.done;
+    liveCache[job.code] = ds;
+    try { idbPut(job.code, ds); } catch (e) {}
+    job.dead = true;
+    delete bgJobs[job.code];
+  }
+  function dsUsable(ds) {
+    if (!ds) return false;
+    if (ds.buildings && ds.buildings.length) return true;
+    return !!(ds.partial && ds.pending && ds.pending.length);
+  }
+
+  /* v20.12 — 후보를 그리드(조사 영역+70m) 안 필지(PNU) 우선 집합과 나머지로 분리 (순수 함수 · 단위 검증용) */
+  function splitPriorityCands(cands, pnuSet, code10) {
+    if (!pnuSet) return { pri: cands.slice(), rest: [], mode: 'vworld_unavailable' };
+    if (!pnuSetHasPrefix(pnuSet, code10)) return { pri: [], rest: cands.slice(), mode: 'no_parcel' };
+    var pri = [], rest = [];
+    for (var i = 0; i < cands.length; i++) { if (pnuSet[cands[i].pnu]) pri.push(cands[i]); else rest.push(cands[i]); }
+    if (!pri.length) return { pri: cands.slice(), rest: [], mode: 'pnu_mismatch' };   /* 필지 코드는 있으나 후보와 0건 일치 → 안전 폴백(전수) */
+    return { pri: pri, rest: rest, mode: 'pnu' };
+  }
+
+  /* 네트워크에서 한 법정동의 건축물대장을 받아 주거용 후보 → (필요 시) 층별개요로 오피스텔 판별 →
+     v20.12: 그리드(반경+여유 70m) 안 필지 PNU 우선 집합만 먼저 지오코딩(동시 20)해 즉시 완료·표시,
+     나머지 주소는 조용히 백그라운드에서 채운다. VWorld 실패/키없음/불일치 시 기존 전수 지오코딩으로 자동 폴백(누락 0%). */
   function fetchDongFromNetwork(meta, opts) {
+    opts = opts || {};
     var code10 = meta.code;
     var sigunguCd = code10.slice(0, 5), bjdongCd = code10.slice(5, 10);
     var dongName = meta.dong || '법정동';
     var fullName = meta.full || [SIDO_SHORT[meta.sido] || meta.sido || '', meta.sgg || '', dongName].join(' ').replace(/\s+/g, ' ').trim();
+    var pnuSet = opts.priorityPnu || null;
     var t0 = Date.now();
     if (SURVEY_ANIM) SURVEY_ANIM.netSignal('ledger');
     setDongJob(code10, dongName, '건축물대장 조회 중…');
@@ -11652,7 +12059,7 @@
     var ledgerRes = null;
     return fetchLedgerDong(sigunguCd, bjdongCd, function (st, have, total) {
       setDongJob(code10, dongName, '건축물대장 ' + fmt(have) + '/' + fmt(total));
-      if (total > 0) lpJobSet(code10, 0.03 + 0.30 * Math.min(1, have / total), 0.33);
+      if (total > 0) lpJobSet(code10, 0.03 + 0.35 * Math.min(1, have / total), 0.38);
     }).then(function (res) {
       ledgerRes = res;
       var cands0 = buildLiveCandidates(res.titles, res.recaps, dongName, sigunguCd, bjdongCd);
@@ -11661,75 +12068,115 @@
       for (var ac = 0; ac < cands0.length; ac++) if (cands0[ac].amb) { hasAmb = true; break; }
       if (!hasAmb) return cands0;
       setDongJob(code10, dongName, '오피스텔 여부 확인 중…');
-      lpJobSet(code10, 0.34, 0.40);
+      lpJobSet(code10, 0.38, 0.44);
       return verifyAmbiguousOfficetels(cands0, function (done, total) {
         setDongJob(code10, dongName, '층별개요 확인 ' + fmt(done) + '/' + fmt(total));
-        lpJobSet(code10, 0.34 + 0.04 * Math.min(1, done / total), 0.40);
+        lpJobSet(code10, 0.38 + 0.06 * Math.min(1, done / total), 0.44);
       });
     }).then(function (cands) {
       if (!cands || !cands.length) throw new Error(dongName + ': 건축물대장에서 주거용 건물을 찾지 못했습니다.');
       var uq = {};
       for (var i = 0; i < cands.length; i++) uq[cands[i].q0] = 1;
       var totalQ = Object.keys(uq).length;
-      lpJobSet(code10, 0.35, 0.85);
-      setDongJob(code10, dongName, '주소 좌표 확인 0/' + fmt(totalQ));
-      return liveGeocodeAll(cands, function (done, total) {
-        if (done % 3 === 0 || done === total) {
-          setDongJob(code10, dongName, '주소 좌표 확인 ' + fmt(done) + '/' + fmt(total));
-          if (total > 0) lpJobSet(code10, 0.35 + 0.50 * Math.min(1, done / total), 0.85);
-        }
-      }).then(function () {
-        var bs = [];
-        for (var k = 0; k < cands.length; k++) {
-          var b = cands[k];
-          if (!b.lat || !b.lng) continue;
-          var o = { name: b.name, type: b.type, households: b.households, lat: b.lat, lng: b.lng, address: b.address, jibun: b.jibun || '', pnu: b.pnu || '', source: 'live', pk: b.pk || '', sd: b.sd || '', gb: b.gb || '0', bun: b.bun || 0, ji: b.ji || 0 };
-          if (b.dongs) o.dongs = b.dongs;
-          if (b.dongRows && b.dongRows.length >= 2) o.dongRows = b.dongRows;
-          if (b.use) o.use = b.use;
-          if (b.grndFlr) o.grndFlr = b.grndFlr;
-          if (b.ugrndFlr) o.ugrndFlr = b.ugrndFlr;
-          if (b.totArea) o.totArea = b.totArea;
-          if (b.platArea) o.platArea = b.platArea;
-          if (b.archArea) o.archArea = b.archArea;
-          if (b.useAprDay) o.useAprDay = b.useAprDay;
-          if (b.g) o.g = 1;
-          bs.push(o);
-        }
-        if (!bs.length) throw new Error(dongName + ': 건물 주소의 좌표를 확인하지 못했습니다.');
-        /* v20.11 — 총괄표제부 필지와 표제부 필지가 갈린 같은 단지가 두 건물로 중복 집계되던 문제(예: 강남 삼성동 힐스테이트 1단지 —
-           총괄표제부 16-0(세대 1,144) + 동별 표제부 16-2(1단지 101~117동 · 세대 1,144)가 같은 주소·같은 이름으로 둘 다 잡힘).
-           같은 이름·같은 도로명주소에 동별 상세(dongRows)가 있는 건물이 세대수를 다 설명(>=)하면 동별 상세가 없는 총괄 후보를 제거한다 */
-        (function dedupeRecapParcel(list) {
-          var drop = {};
-          for (var i = 0; i < list.length; i++) {
-            var a = list[i];
-            if (a.dongRows && a.dongRows.length >= 2) continue;
-            for (var j = 0; j < list.length; j++) {
-              var c = list[j];
-              if (c === a || !(c.dongRows && c.dongRows.length >= 2)) continue;
-              if (xrayNormName(a.name) !== xrayNormName(c.name)) continue;
-              if (String(a.address || '').replace(/\s+/g, '') !== String(c.address || '').replace(/\s+/g, '')) continue;
-              if ((Number(c.households) || 0) >= (Number(a.households) || 0)) { drop[i] = 1; break; }
-            }
-          }
-          for (var k = list.length - 1; k >= 0; k--) if (drop[k]) list.splice(k, 1);
-        })(bs);
-        spreadCoincident(bs);
-        lpJobSet(code10, 0.97, 0.98);
+      /* --- 그리드 우선 집합 분리 (단일·다중 법정동 모두 동별로 동일 적용) --- */
+      var sp = splitPriorityCands(cands, pnuSet, code10);
+      var pri = sp.pri, rest = sp.rest, priMode = sp.mode;
+      var partial = rest.length > 0;
+      var priQ = {};
+      for (var q2 = 0; q2 < pri.length; q2++) priQ[pri[q2].q0] = 1;
+      var priQN = Object.keys(priQ).length;
+      lpJobSet(code10, 0.44, 0.90);
+      setDongJob(code10, dongName, '주소 좌표 확인 0/' + fmt(priQN));
+      function finishDong() {
+        var bs = buildBuildingsFromCands(pri);
+        if (!bs.length && !partial) throw new Error(dongName + ': 건물 주소의 좌표를 확인하지 못했습니다.');
+        lpJobSet(code10, 0.93, 0.97);
         var sl = 0, sn = 0;
         for (var m = 0; m < bs.length; m++) { sl += bs[m].lat; sn += bs[m].lng; }
+        var center = bs.length ? { lat: sl / bs.length, lng: sn / bs.length } : { lat: state.center.lat, lng: state.center.lng };
         var ds = {
           kind: 'live', dongCode: code10, dongName: dongName, label: fullName, sido: meta.sido || '', sgg: meta.sgg || '',
-          savedAt: Date.now(), buildings: bs,
-          center: { lat: sl / bs.length, lng: sn / bs.length }, centerName: fullName,
-          stats: { titleTotal: ledgerRes ? ledgerRes.titleTotal : 0, recapTotal: ledgerRes ? ledgerRes.recapTotal : 0, candidates: cands.length, geocoded: bs.length, dropped: cands.length - bs.length, uniqueAddr: totalQ, ms: Date.now() - t0 }
+          savedAt: Date.now(), buildings: bs, partial: partial,
+          center: center, centerName: fullName,
+          stats: { titleTotal: ledgerRes ? ledgerRes.titleTotal : 0, recapTotal: ledgerRes ? ledgerRes.recapTotal : 0, candidates: cands.length, geocoded: bs.length, dropped: pri.length - bs.length, uniqueAddr: totalQ, ms: Date.now() - t0,
+            priority: { mode: priMode, pri: pri.length, rest: rest.length, priQ: priQN } }
         };
+        if (partial) ds.pending = rest;
         liveCache[code10] = ds;
-        idbPut(code10, ds);   // IndexedDB 캐시(spoton_ledger_cache_v2)에 저장 → 다음 방문은 즉시
+        if (partial) bgAttach(code10, meta, ds, cands);   /* 나머지는 조용히 백그라운드에서 채운다 */
+        idbPut(code10, ds);   /* 우선 집합 결과도 캐시(partial 표시) → 재방문 즉시 + 남은 주소는 이어서 채움 */
         return ds;
-      });
+      }
+      if (!pri.length) return finishDong();
+      geoPriorityBegin(PRIORITY_GEO_CONCURRENCY);
+      return liveGeocodeAll(pri, function (done, total) {
+        if (done % 2 === 0 || done === total) {
+          setDongJob(code10, dongName, '주소 좌표 확인 ' + fmt(done) + '/' + fmt(total));
+          if (total > 0) lpJobSet(code10, 0.44 + 0.46 * Math.min(1, done / total), 0.90);
+        }
+      }, PRIORITY_GEO_CONCURRENCY).then(function () {
+        geoPriorityEnd();
+        return finishDong();
+      }, function (err) { geoPriorityEnd(); throw err; });
     });
+  }
+
+  /* v20.12 — 캐시(부분 캐시 포함) ds 가 현재 조사 영역의 우선 집합을 아직 안 덮었으면 그 부분만 지금 우선 지오코딩해 채운다.
+     이미 다 덮었으면 즉시 반환(캐시 재방문 0.3~0.4초 유지), 나머지는 배경 큐가 이어서 채운다. */
+  function ensureDongAreaReady(meta, ds, pnuSet) {
+    if (!ds) return Promise.resolve(ds);
+    if (ds.partial && ds.pending && ds.pending.length) bgAttach(meta.code, meta, ds, null);
+    if (!ds.partial || !ds.pending || !ds.pending.length) return Promise.resolve(ds);
+    var need = [], keep = [];
+    for (var i = 0; i < ds.pending.length; i++) {
+      var c = ds.pending[i];
+      if (!pnuSet || pnuSet[c.pnu]) need.push(c); else keep.push(c);
+    }
+    if (!need.length) return Promise.resolve(ds);
+    ds.pending = keep;
+    var code = meta.code, dongName = meta.dong || '법정동';
+    var nq = {};
+    for (var j = 0; j < need.length; j++) nq[need[j].q0] = 1;
+    var nqN = Object.keys(nq).length;
+    lpJobSet(code, 0.44, 0.90);
+    setDongJob(code, dongName, '주소 좌표 확인 0/' + fmt(nqN));
+    geoPriorityBegin(PRIORITY_GEO_CONCURRENCY);
+    return liveGeocodeAll(need, function (done, total) {
+      if (done % 2 === 0 || done === total) {
+        setDongJob(code, dongName, '주소 좌표 확인 ' + fmt(done) + '/' + fmt(total));
+        if (total > 0) lpJobSet(code, 0.44 + 0.46 * Math.min(1, done / total), 0.90);
+      }
+    }, PRIORITY_GEO_CONCURRENCY).then(function () {
+      geoPriorityEnd();
+      var bs = ds.buildings || [], seen = {}, added = 0;
+      for (var k = 0; k < bs.length; k++) seen[bldKeyOf(bs[k])] = 1;
+      for (var m = 0; m < need.length; m++) {
+        var b = candToBuilding(need[m]);
+        if (!b) continue;
+        var key = bldKeyOf(b);
+        if (seen[key]) continue;
+        seen[key] = 1;
+        bs.push(b); added++;
+      }
+      if (added) { try { spreadCoincident(bs.slice(-added)); } catch (e) {} }
+      ds.buildings = bs;
+      ds.stats = ds.stats || {};
+      ds.stats.geocoded = bs.length;
+      liveCache[code] = ds;
+      lpJobSet(code, 0.93, 0.97);
+      var job = bgJobs[code];
+      if (!ds.pending.length) {
+        if (job && job.ds === ds) bgComplete(job);
+        else {
+          ds.partial = false; ds.bgComplete = true; ds.savedAt = Date.now();
+          try { idbPut(code, ds); } catch (e) {}
+        }
+      } else {
+        bgAttach(code, meta, ds, null);
+        try { idbPut(code, ds); } catch (e) {}
+      }
+      return ds;
+    }, function (err) { geoPriorityEnd(); throw err; });
   }
 
   /* 한 법정동 데이터: 메모리 → IndexedDB(캐시 우선 모드) → 네트워크 */
@@ -11738,20 +12185,20 @@
     var code = meta.code;
     if (!opts.force) {
       var mem = liveCache[code];
-      if (mem && cacheFresh(mem)) return Promise.resolve(mem);
+      if (mem && cacheFresh(mem)) { if (mem.partial && mem.pending && mem.pending.length) bgAttach(code, meta, mem, null); return Promise.resolve(mem); }
       if (livePending[code]) return livePending[code];
     }
     var p;
     if (!opts.force && cachePref.fast) {
       p = idbGet(code).then(function (rec) {
-        if (rec && rec.ds && cacheFresh(rec.ds) && rec.ds.buildings && rec.ds.buildings.length) { liveCache[code] = rec.ds; return rec.ds; }
+        if (rec && rec.ds && cacheFresh(rec.ds) && dsUsable(rec.ds)) { liveCache[code] = rec.ds; if (rec.ds.partial) bgAttach(code, meta, rec.ds, null); return rec.ds; }
         return fetchDongFromNetwork(meta, opts);
       });
     } else {
       p = fetchDongFromNetwork(meta, opts).catch(function (err) {
         // 서버 실패 시 보관 기간이 지난 캐시라도 있으면 그걸로 보여 준다
         return idbGet(code).then(function (rec) {
-          if (rec && rec.ds && rec.ds.buildings && rec.ds.buildings.length) { liveCache[code] = rec.ds; return rec.ds; }
+          if (rec && rec.ds && dsUsable(rec.ds)) { liveCache[code] = rec.ds; if (rec.ds.partial) bgAttach(code, meta, rec.ds, null); return rec.ds; }
           throw err;
         });
       });
@@ -11932,12 +12379,22 @@
     setCenterLoading(true);
     setSummaryLoading(true);
     lpBegin();
+    bgHold++;   /* v20.12 — 새 조사(우선 집합 지오코딩)가 끝날 때까지 배경 채우기는 양보 */
+    var bgHoldReleased = false;
+    function releaseBgHold() {
+      if (bgHoldReleased) return;
+      bgHoldReleased = true;
+      bgHold = Math.max(0, bgHold - 1);
+      if (bgHold === 0) bgPump();
+    }
     var textHint = (opts.text != null) ? opts.text : (state.lastTextHint || '');
     /* v20.4 — 차량(분): OSM 차량 도로망 자율형 다각형이 준비될 때까지 잠시 기다린 뒤 그 다각형 기준으로 법정동을 샘플링 (v20.5 — 도보(분)도 동일) */
-    return zonePolyGate().then(function () {
+    var chain = zonePolyGate().then(function () {
       if (seq !== areaSeq) return null;
       var pts = sampleAreaPoints();
       if (!pts.length) { setCenterLoading(false); setSummaryLoading(false); lpAbort(); return null; }
+      /* v20.12 — VWorld 연속지적도 PNU 집합을 법정동 샘플링과 병렬로 먼저 확보(반경·도보·차량·다각형 bbox + 여유 70m) */
+      var pnuP = surveyPriorityPnuSet().catch(function () { return null; });
       return resolveSampleDongs(textHint).then(function (dongs) {
       if (seq !== areaSeq) return null;
       if (!dongs || !dongs.length) {
@@ -11951,33 +12408,42 @@
       var center = state.mode === 'polygon' ? (polyCenterPoint() || state.center) : state.center;
       lpSetDongs(dongs.map(function (d) { return d.name || d.dong || ''; }));   // v20.4 — 역지오코딩 법정동 객체는 dong 필드를 쓴다(진행 필에 동 이름·n/total동 표시)
       dongs.forEach(function (d) { lpJobStart(d.code); });
-      var jobs = dongs.map(function (d) {
-        return getDongData(d, { force: !!opts.force }).then(function (ds) { lpJobDone(d.code); return { meta: d, ds: ds }; }, function (err) { lpJobDone(d.code); return { meta: d, ds: null, err: err }; });
-      });
-      return Promise.all(jobs).then(function (list) {
+      return pnuP.then(function (pnuSet) {
         if (seq !== areaSeq) return null;
-        setCenterLoading(false);
-        var comp = composeMergedDataset(list, center);
-        if (!comp.ds) {
-          lpAbort();
-          setSummaryLoading(false); if (state.dataset) refreshAll();
-          var emsg = '';
-          for (var i = 0; i < list.length; i++) if (list[i].err) { emsg = list[i].err.message || String(list[i].err); break; }
-          liveStatus = { ok: false, msg: emsg || '건축물대장 데이터를 불러오지 못했습니다.', code: dongs[0].code, at: Date.now() };
-          toast('실시간 건축물대장을 불러오지 못했습니다: ' + (emsg || '알 수 없는 오류'), 4400);
+        /* PNU 접두(법정동 코드)가 샘플링된 어떤 동과도 맞지 않으면 코드 체계 불일치/전역 실패로 보고 전수 지오코딩 폴백 */
+        if (pnuSet && !pnuSetMatchesAnyDong(pnuSet, dongs)) pnuSet = null;
+        lp.priInfo = { pnu: pnuSet ? Object.keys(pnuSet).length : 0, dongs: dongs.map(function (d) { return d.code; }), at: Date.now() };
+        var jobs = dongs.map(function (d) {
+          return getDongData(d, { force: !!opts.force, priorityPnu: pnuSet }).then(function (ds) {
+            return ensureDongAreaReady(d, ds, pnuSet).then(function (ds2) { lpJobDone(d.code); return { meta: d, ds: ds2 }; });
+          }, function (err) { lpJobDone(d.code); return { meta: d, ds: null, err: err }; });
+        });
+        return Promise.all(jobs).then(function (list) {
+          if (seq !== areaSeq) return null;
+          setCenterLoading(false);
+          var comp = composeMergedDataset(list, center);
+          if (!comp.ds) {
+            lpAbort();
+            setSummaryLoading(false); if (state.dataset) refreshAll();
+            var emsg = '';
+            for (var i = 0; i < list.length; i++) if (list[i].err) { emsg = list[i].err.message || String(list[i].err); break; }
+            liveStatus = { ok: false, msg: emsg || '건축물대장 데이터를 불러오지 못했습니다.', code: dongs[0].code, at: Date.now() };
+            toast('실시간 건축물대장을 불러오지 못했습니다: ' + (emsg || '알 수 없는 오류'), 4400);
+            if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
+            return null;
+          }
+          applyLiveDataset(comp.ds, { center: center });
+          lpFinish();
+          var names = comp.ds.dongs.map(function (d) { return d.name; }).join(' · ');
+          liveStatus = { ok: true, msg: '실시간 조회 성공 · ' + comp.ds.dongs.length + '개 동 · ' + fmt(comp.ds.buildings.length) + '개 건물', code: comp.ds.dongCode, at: Date.now() };
           if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
-          return null;
-        }
-        applyLiveDataset(comp.ds, { center: center });
-        lpFinish();
-        var names = comp.ds.dongs.map(function (d) { return d.name; }).join(' · ');
-        liveStatus = { ok: true, msg: '실시간 조회 성공 · ' + comp.ds.dongs.length + '개 동 · ' + fmt(comp.ds.buildings.length) + '개 건물', code: comp.ds.dongCode, at: Date.now() };
-        if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
-        refreshLayers();
-        return comp.ds;
+          refreshLayers();
+          return comp.ds;
+        });
       });
       });
     });
+    return chain.then(function (r) { releaseBgHold(); return r; }, function (e) { releaseBgHold(); throw e; });
   }
 
   var centerDongTimer = null;
@@ -15323,7 +15789,7 @@
     var ds = state.dataset;
     if (!state.active || !ds || !ds.buildings || !ds.buildings.length) {
       return '<div class="tp-empty">아직 선택한 영역이 없습니다.<br>지도를 탭하거나 주소를 검색해 영역을 선택하면<br>지금 불러온 건축물대장 실데이터로 요약을 계산합니다.</div>' +
-        '<div class="tp-actions"><button type="button" class="tp-btn primary" data-act="locate">현 위치 바로 보기</button></div>';
+        '<div class="tp-actions"><button type="button" class="tp-btn primary" data-act="locate">현 위치 분석 시작</button></div>';
     }
     var res = computeResult();
     var total = res.total, bld = res.bld;
@@ -16003,8 +16469,13 @@
      · 등록 후에는 6자리 입력으로 잠금 해제 · 비밀번호 재설정 · 다른 방법(기존 ID/PW 로그인)
      · 서버 로그인 세션은 기존 bootAuth() 흐름 그대로 유지 (PIN 해제/다른 방법 로그인 뒤 호출)
      ========================================================= */
-  var PIN_HASH_KEY = 'spoton_pin_hash_v1';
-  var PIN_SALT = 'spoton:pin:v1:';
+  /* v20.12 — 4자리 간편비밀번호 + 4번째 숫자 자동 확인(입력완료 없이도 다음 단계/잠금 해제) · 해시 키 v2 */
+  var PIN_LEN = 4;
+  var PIN_AUTO_MS = 120;
+  var PIN_HASH_KEY = 'spoton_pin_hash_v2';
+  var PIN_SALT = 'spoton:pin:v2:';
+  var pinAutoTimer = null;
+  function pinClearAuto() { if (pinAutoTimer) { clearTimeout(pinAutoTimer); pinAutoTimer = null; } }
   var pinEl = $('spotPin'), pinDots = $('pinDots'), pinMsg = $('pinMsg'), pinTopTitle = $('pinTopTitle'),
       pinReset = $('pinReset'), pinAlt = $('pinAlt'), pinBack = $('pinBack'), pinMenuBtn = $('pinMenuBtn'),
       pinMenu = $('pinMenu'), pinMenuAlt = $('pinMenuAlt'), pinMenuReset = $('pinMenuReset'),
@@ -16095,29 +16566,39 @@
     if (pinReset) pinReset.classList.toggle('hidden', !(pinState.mode === 'unlock' && pinRegistered()));
     if (pinMenuReset) pinMenuReset.classList.toggle('hidden', !(pinState.mode === 'unlock' && pinRegistered()));
     if (pinOk) {
-      var off = pinState.buf.length !== 6;
+      var off = pinState.buf.length !== PIN_LEN;
       pinOk.classList.toggle('off', off);
       pinOk.setAttribute('aria-disabled', off ? 'true' : 'false');
     }
   }
   function pinGuidance() {
-    if (pinState.mode === 'setup1') pinSetMsg('사용할 6자리 간편비밀번호를 입력해 주세요.', false);
+    if (pinState.mode === 'setup1') pinSetMsg('사용할 4자리 간편비밀번호를 입력해 주세요.', false);
     else if (pinState.mode === 'setup2') pinSetMsg('한 번 더 입력해 주세요.', false);
     else pinSetMsg('');
   }
   function pinDigit(d) {
-    if (pinState.busy || pinState.done || pinState.buf.length >= 6) return;
+    if (pinState.busy || pinState.done || pinState.buf.length >= PIN_LEN) return;
     pinState.buf += d;
     if (pinMsg && pinMsg.classList.contains('err')) pinSetMsg('');
     pinRender();
+    /* v20.12 — 4번째 숫자를 누르면 120ms 뒤 입력완료 없이도 자동 확인 */
+    if (pinState.buf.length === PIN_LEN) {
+      pinClearAuto();
+      pinAutoTimer = setTimeout(function () {
+        pinAutoTimer = null;
+        if (pinEl && pinEl.classList.contains('show') && !pinState.done && !pinState.busy && pinState.buf.length === PIN_LEN) pinSubmit();
+      }, PIN_AUTO_MS);
+    }
   }
   function pinDel() {
+    pinClearAuto();
     if (pinState.busy || pinState.done || !pinState.buf.length) return;
     pinState.buf = pinState.buf.slice(0, -1);
     if (pinMsg && pinMsg.classList.contains('err')) pinSetMsg('');
     pinRender();
   }
   function pinStartSetup(msgErr) {
+    pinClearAuto();
     pinState.mode = 'setup1';
     pinState.first = '';
     pinState.buf = '';
@@ -16128,6 +16609,7 @@
   }
   function pinOpen() {
     if (!pinEl || pinState.done) return;
+    pinClearAuto();
     pinState.mode = pinRegistered() ? 'unlock' : 'setup1';
     pinState.first = '';
     pinState.buf = '';
@@ -16140,6 +16622,7 @@
     pinEl.classList.add('show');
   }
   function pinClose() {
+    pinClearAuto();
     pinState.done = true;
     if (pinMenu) pinMenu.classList.add('hidden');
     if (pinConfirm) pinConfirm.classList.add('hidden');
@@ -16162,9 +16645,10 @@
     showLogin();
   }
   function pinSubmit() {
+    pinClearAuto();
     if (!pinEl || pinState.busy || pinState.done) return;
-    if (pinState.buf.length < 6) {
-      pinSetMsg('6자리 간편비밀번호를 입력해 주세요.', true);
+    if (pinState.buf.length < PIN_LEN) {
+      pinSetMsg('4자리 간편비밀번호를 입력해 주세요.', true);
       pinShake();
       return;
     }
@@ -16224,8 +16708,10 @@
   }
   function pinCancelReset() { if (pinConfirm) pinConfirm.classList.add('hidden'); }
   function pinDoReset() {
+    pinClearAuto();
     if (pinConfirm) pinConfirm.classList.add('hidden');
     lsSet(PIN_HASH_KEY, '');
+    lsSet('spoton_pin_hash_v1', '');   /* v20.12 — 구 6자리 등록본 정리 */
     pinStartSetup();
   }
   function pinToggleMenu(ev) {
@@ -16242,11 +16728,12 @@
     if (pinConfirm && !pinConfirm.classList.contains('hidden')) { pinCancelReset(); return; }
     if (pinMenu && !pinMenu.classList.contains('hidden')) { pinCloseMenu(); return; }
     if (pinState.mode === 'setup2') {
+      pinClearAuto();
       pinState.mode = 'setup1';
       pinState.first = '';
       pinState.buf = '';
       pinRender();
-      pinSetMsg('사용할 6자리 간편비밀번호를 입력해 주세요.', false);
+      pinSetMsg('사용할 4자리 간편비밀번호를 입력해 주세요.', false);
       return;
     }
     pinUseLegacyLogin();
@@ -16303,9 +16790,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.11.6';
+  var APP_VERSION = '2026.12.28-v20.12';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.12 — 상권조사 초고속화(그리드 우선) + 간편비밀번호 4자리: ① 건축물대장 nextPage 블록(30페이지=3,000건 단위 31·61·91·121…)을 순차 await 대신 동시 2~3블록 병렬 수신→페이지 순서대로 병합(누락 0% · 실패 블록 재시도 후 불완전 캐시 금지) ② VWorld 연속지적도(LP_PA_CBND_BUBUN)로 현재 조사 영역(반경·도보·차량 다각형·직접 그린 다각형 bbox + 여유 70m) 안 필지 PNU 집합을 먼저 확보→그 PNU에 속한 건물(보통 150~400건)만 우선 지오코딩(동시 20)해 상단 4단계 카드를 100% 닫고 그리드 안 세대·마커·AI분석을 바로 표시 ③ 나머지 동 전체 주소는 카드·스피너·「분석 중…」·토스트 없이 조용히 낮은 동시성(5)으로 배경 채우기→끝나면 동 전체 100%로 재조립해 캐시 저장(탭 숨김·새 조사 중에는 양보/중지) · 겹친 법정동 2~3개 이상도 모든 동에 동일 적용 · VWorld 실패/키 없음/PNU 불일치 시 기존 전수 지오코딩으로 자동 폴백 · 지도를 옮겨 새 영역을 볼 때 남은 주소 중 그 영역 분을 즉시 우선 승격 ④ 진행률: 자동 크리프 제거 · 실제 우선 집합 진도(lpJobSet)만 반영하고 rAF + 지수 감쇠 보간(lerp)·transform: scaleX 로 0→100%를 매끄럽게(장식용 대기 없음 · 신규 조회 자연 15~30초 · 캐시 재방문은 0.3~0.4초에 큰 카드 없이 즉시) ⑤ 간편비밀번호 6자리→4자리(점 4개·해시 키 spoton_pin_hash_v2 분리) · 4번째 숫자를 누르면 120ms 뒤 입력완료 없이도 자동으로 다음 단계/잠금 해제(입력완료 버튼도 그대로 동작)',
     'v20.11.6 — 첫 진입에 은행 앱 스타일 6자리 간편비밀번호(PIN) 잠금 화면을 추가했습니다: 스플래시가 1초 표시된 뒤 부드럽게 간편비밀번호 화면으로 전환 · 최초 1회 「간편비밀번호 설정」에서 6자리를 두 번 입력해 등록(이 기기 localStorage에 SHA-256 해시로 저장 · 평문 보관 없음) · 이후에는 6자리 입력으로 잠금 해제 · 「비밀번호 재설정」(확인 후 기기 저장 PIN 삭제 → 새 6자리 재설정) · 「다른 방법으로 로그인」(기존 아이디·비밀번호 로그인 화면) · 숫자 키패드(터치·클릭·키보드 숫자·Backspace 지원) · 회원가입 링크 없음 · 기존 Worker 로그인 세션·지도·상권조사 기능은 그대로입니다. iOS 홈 화면 앱의 이전 버전 캐시 잔존을 막기 위해 no-cache 메타태그 3줄을 head에 추가했고, 환경설정 > 앱 정보와 설정 맨 아래 푸터에 현재 버전을 표시합니다.',
     'v20.11.5 — 첫 진입 시작 카드 문구를 전국 공통으로 정리했습니다: 헤더 라벨 「현 위치 · 죽동」 → 「현 위치 상권 분석」 · 우측 보조 문구 「위치 기반 행정동 분석」 → 「내 위치 · 주변 동 기준」 · 시작 버튼 「죽동 분석 시작」 → 「현 위치 분석 시작」(위치 권한 허용 전·후 모두 동일 문구 · 특정 동 이름 하드코딩 제거 · 내부 동 이름 조회·분석 로직은 그대로).',
     'v20.11.4 — 하단 요약 바의 「분석 중…」 옆 회전 스피너 아이콘을 제거했습니다(문구·로딩 동작·상단 4단계 카드·데이터 로직은 그대로).',
@@ -16493,6 +16981,17 @@
     hiddenComps: hiddenCompLoad,
     restoreAllHiddenComps: restoreAllCompetitors,
     vworldBox: vworldSpbdBox,
+    vworldParcelPnus: vworldParcelPnus,
+    surveyPriorityPnuSet: surveyPriorityPnuSet,
+    surveyAreaBBox: surveyAreaBBox,
+    pnuSetMatchesAnyDong: pnuSetMatchesAnyDong,
+    ensureDongAreaReady: ensureDongAreaReady,
+    splitPriorityCands: splitPriorityCands,
+    fetchLedgerDong: fetchLedgerDong,
+    lpDebug: function () { return { on: lp.on, pct: lp.pct, target: lp.target, jobs: Object.keys(lp.jobs).length, priInfo: lp.priInfo || null }; },
+    bgDebug: function () { var o = { hold: bgHold, running: bgRunning, concurrency: BG_CONCURRENCY, jobs: {} }; for (var k in bgJobs) { var j = bgJobs[k]; o.jobs[k] = { pending: j.ds && j.ds.pending ? j.ds.pending.length : 0, done: j.done, dropped: j.dropped, partial: !!(j.ds && j.ds.partial) }; } return o; },
+    PIN_LEN: PIN_LEN,
+    PIN_HASH_KEY: PIN_HASH_KEY,
     xrayGuardRec: xrayGuardRec,
     xrayPeerComplexes: xrayPeerComplexes,
     xrayMatchVworldFeats: xrayMatchVworldFeats,
