@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2103">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2103">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2103">
+<link rel="manifest" href="./manifest.json?v=2104">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2104">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2104">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -153,12 +153,7 @@
   /* 드래그 터치 히트영역 44px (투명, 장식 없음) */
   .cmark::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; background: transparent; }
   .cmark i { display: none; }
-  /* 실시간 건축물대장 조회·지오코딩 중에만 도는 얇은 로딩 링 (완료 시 즉시 정지·숨김) */
-  .cmark::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.15s;
-    background: conic-gradient(from 0deg, rgba(37, 99, 235, 0) 0 35%, #2563EB 100%);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.4px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.4px)); }
-  .cmark.loading::after { opacity: 1; animation: spin 0.85s linear infinite; }
+  /* v21.0.4 (#65465) — 빨간 중심 핀 위에 겹쳐 돌던 파란색 회전 로딩 링(.cmark::after · .cmark.loading::after) 완전 제거 — 빨간 중심 핀 + 동심원 빨간 펄스 타깃 링(.cpulse)만 유지 */
   /* v20.10 — 다각형 모드 후보 물건 빨간 중심 핀: 반경 모드 .cmark와 같은 빨간 점 + 옅은 붉은 링(고정 핀 · 드래그 없음) */
   .cmark.cpin { width: 18px; height: 18px; cursor: default; box-shadow: 0 1px 6px rgba(239, 68, 68, 0.5), 0 1px 3px rgba(15, 23, 42, 0.3); }
   .cmark.cpin::before { display: none; }
@@ -15912,9 +15907,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.0.3';
+  var APP_VERSION = '2026.12.28-v21.0.4';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.0.4 — (#65465) 가운데 빨간 중심 핀(.cmark) 위에 겹쳐 돌던 파란색 회전 로딩 링(.cmark::after · .cmark.loading::after) 완전 제거 — 빨간 중심 핀과 동심원 빨간 펄스 타깃 링(.cpulse 2겹)만 그대로 유지 · ?v=2104 캐시 갱신',
     'v21.0.3 — (#65308·#65344·#65364·#65400·#65409·#65424) 완성도 폭발 UI·브랜딩 개편: ① 가운데 빨간 중심 핀(.cmark · 다각형 후보 물건 핀 포함) 뒤에 동심원 펄스 타깃 링 2겹 추가 — 은은하게 퍼지며 사라지는 빨간 반투명 링(순수 CSS @keyframes · transform·opacity만 사용 · pointer-events none · 줌·드래그에도 그대로 따라다님 · prefers-reduced-motion 존중) ② 우측·중앙에 흔어져 지도 시야를 가리던 반경·다각형·지적도·위성·범례 플로팅 바를 「우측 단일 슬림 수직 유리 레일」(폭 44px · 내위치 → 권역 → 다각형 → 레이어 → 지적도/위성 → + / − · 구분선) 하나로 통합 — 왼쪽 + 가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전체 조작 · 권역 팝오버의 명시적 「적용」 버튼·다각형 그리기/수정 창 동작 그대로 · 레이어 타일은 「세부 레이어 · 범례」 팝오버(세대수·이름표·경쟁점·업소수·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵 체크박스 + 배지 색상 범례 통합) · 지적도/위성은 탭 시 일반 → 지적도 → 위성 순환 전환 ③ 왼쪽 아래 시그니처 「지도 레이어」 부채꼴(전체·세대·업소·경쟁점)은 그대로 유지(PC는 왼쪽 아래로 옮기고 상세 카드가 열리면 오른쪽으로 비켜 겹침 0px) ④ 홈 화면 추가 아이콘·제목 SPOT:ON 통일 — apple-touch-icon 180×180 · icon-192 · icon-512 를 파란 그라데이션(#1D4ED8 → #2563EB) + 흰색 동심원 타깃 마크로 새로 생성 · <title>SPOT:ON</title> · manifest name/short_name SPOT:ON · ?v=2103 캐시 갱신',
     'v21.0.2 — (#65262·#65267·#65275) 정리 패치: 간편비밀번호(PIN) 잠금 화면을 완전히 제거해 스플래시 뒤 바로 기존 로그인 세션으로 진입합니다(이전 기기에 남은 PIN 해시는 조용히 정리 · 다른 인증 흐름은 그대로). 국민연금 사업장(기업·직원수) 데이터도 완전히 제거했습니다 — 지도 레이어·범례 체크박스·환경설정 토글·상권 인프라 행·지도 기업 핀·상세 카드·유동인구 히트맵 기여·상권 유형 점수·AI분석 요약표의 기업 행·출처 표의 기업 행을 모두 삭제하고 정적 스냅샷 파일(data/companies-sample.json 등)도 지웠습니다. 출처 표는 실제 사용 중인 6행만 표시합니다.',
     'v21.0.1 — (#65244) 상권조사 로딩 애니메이션 정리: 실제 권역 도형 안의 동그라미 확산 파동(2겹)을 제거하고, 도형 클리핑 안에서 왼쪽→오른쪽으로 부드럽게 훑고 지나가는 그라데이션 스캔 빔 1개만 깔끔하게 루프하도록 다듬었습니다(3.4초 고정 호흡 · 진행률 %·3단계 라벨·완료 배지·캐시 배지는 그대로).',
