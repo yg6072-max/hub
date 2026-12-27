@@ -337,11 +337,8 @@
   .sm-total { flex: 1; min-width: 0; display: inline-flex; align-items: baseline; gap: 3px; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; }
   .sm-total b { font-size: 21px; font-weight: 800; color: var(--key); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; line-height: 1; }
   .sm-total small { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
-  /* v17.4 — 영역 조회 완료 전에는 「전체 0세대」 대신 스피너 + 「분석 중…」 */
-  .sm-loading { display: none; flex: 1; min-width: 0; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; white-space: nowrap; }
-  .sm-spin { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(0, 100, 255, 0.18); border-top-color: var(--key2); animation: smSpin 0.8s linear infinite; }
-  @keyframes smSpin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .sm-spin { animation: none; } }
+  /* v17.4 — 영역 조회 완료 전에는 「전체 0세대」 대신 「분석 중…」 (v20.11.4 회전 스피너 아이콘 제거) */
+  .sm-loading { display: none; flex: 1; min-width: 0; align-items: center; font-size: 12.5px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; white-space: nowrap; }
   body.summary-loading .s-mini .sm-total { display: none; }
   body.summary-loading .s-mini .sm-loading { display: inline-flex; }
   body.summary-loading .sumval > span, body.summary-loading .typerow .tval span { display: none; }
@@ -1861,7 +1858,7 @@
   <button type="button" class="s-mini" id="sMini" aria-label="요약 펼치기">
     <span class="sm-scope" id="miniScope">반경 200m</span>
     <span class="sm-total">전체 <b id="miniTotal">–</b><small>세대</small></span>
-    <span class="sm-loading" aria-hidden="true"><i class="sm-spin"></i>분석 중…</span>
+    <span class="sm-loading" aria-hidden="true">분석 중…</span>
     <span class="sm-up" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg></span>
   </button>
   <div class="s-head" id="sHead">
@@ -15888,9 +15885,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.11.3';
+  var APP_VERSION = '2026.12.27-v20.11.4';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.11.4 — 하단 요약 바의 「분석 중…」 옆 회전 스피너 아이콘을 제거했습니다(문구·로딩 동작·상단 4단계 카드·데이터 로직은 그대로).',
     'v20.11.3 — 도보(분) 권역이 횡단보도 건너 아파트 단지의 개별 동까지 뻗지 못하던 문제 수정(차량(분) 권역은 변경 없음): ① 동별 X-ray 좌표(b.dx)의 개별 동을 모두 보행 그래프 노드로 추가 — 각 동은 70m 안의 보행로·횡단보도 노드에 실제 거리로 연결, 같은 단지 개별 동끼리는 120m 안이면 실제 도보 거리로 연결(대로 직선 횡단 차단 유지 · 무단횡단 불가) ② 36방위 다각형: 도달 지점의 양옆 방위 꼭짓점을 보정하고 스무딩 후에도 방위별 최대 도달 반지름 밑으로 안쪽이 파이지 않게 보정 — 남은 거리 보간까지 반영해 단지 안쪽 방위가 뾰족하게 잘리지 않음(분 한도 3분=201m 그대로) ③ 동별 좌표가 뒤늦게 도착하면 Overpass 재조회 없이 즉시 다시 계산해 교체 ④ 7일 캐시 키 spoton_walk_road_v3 → v4',
     'v20.11.2 — 도보(분) 권역이 횡단보도 바로 건너/아파트 단지 출입구에서 단지 내부로 이어지지 않던 문제 수정(차량(분) 권역은 변경 없음): ① OSM 보행로가 노드 ID 를 공유하지 못해 10~20m 끊긴 구간(단지 출입구·보행로 이음매)을 실제 거리로 연결(이음매 22m 이내) ② 단지 내부에 OSM 보행로가 없거나 끊긴 아파트·주택 건물(세대 있는 주거 건물)을 70m 안의 보행로·횡단보도 노드에, 건물끼리는 45m 안이면 서로 실제 거리로 연결 → 횡단보도가 가까우면 건너서 단지 동까지 도보 시간에 포함 ③ 횡단보도 노드 연결 반경 30→40m(페널티 없음, 실제 거리만) · 보행로 질의에 sidewalk·road 추가 · 7일 캐시 키 spoton_walk_road_v3 ④ 대로(primary·secondary·trunk·motorway)를 직선으로 가로지르는 연결은 모든 단계에서 차단 유지(무단횡단 금지 · 멀리 돌아가는 횡단보도는 실제 우회 거리로 시간 초과)',
     'v20.11.1 — [ 전체 | 세대 | 업소 ] 세그먼트를 바꿀 때마다 하단에 뜨던 안내 토스트(「전체 보기 — 세대 + 업소를 함께 표시합니다.」·「세대만 보기 — …」·「업소만 보기 — 업소수만 표시합니다.」)를 제거했습니다(전환 동작·강조 모션은 그대로).',
