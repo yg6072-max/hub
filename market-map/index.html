@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2110">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2110">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2110">
+<link rel="manifest" href="./manifest.json?v=2111">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2111">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2111">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -653,7 +653,7 @@
     cursor: pointer; white-space: nowrap; overflow: visible;
     transition: box-shadow 0.15s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  /* v21.1 (#66192 · IMG_9900) — 겹침으로 비켜선 이름표: 꼬리 점(.aname::after)은 숨기고, 원래 건물 자리 점(●) ↔ 이름표를 잇는 얇은 설명선(.nlead-line)을 표시 */
+  /* v21.1.1 (#66192·#66739·#66748) — 겹침으로 비켜선 이름표: 꼬리 점(.aname::after)은 숨기고, 원래 건물 자리 ↔ 이름표를 잇는 얇은 설명선(.nlead-line)만 표시(중심 점 없음 · 「N 업소」 알약 설명선과 같은 스타일) */
   .aname.nld-moved::after { display: none; }
   /* v15 — 세모 꼬리 제거 · 타입 컬러 테두리 + 흰 내부의 원형 점 (IMG_9766) */
   .aname::after {
@@ -1219,8 +1219,7 @@
   .lylead { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
   .lylead-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: #6D28D9; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.42); pointer-events: none; }
   .lylead-line { position: absolute; left: 0; top: 0; width: 31px; height: 1.4px; border-radius: 2px; background: rgba(109, 40, 217, 0.45); transform-origin: 0 50%; transform: rotate(45deg); pointer-events: none; }
-  /* v21.1 (#66192 · IMG_9900) — 숫자 배지 겹침 점-설명선: 큰 숫자는 원래 자리 고정, 작은 숫자 배지만 비켜서서 원래 건물 위치 점(●)과 얇은 설명선으로 연결 (확대 시 충돌이 사라지면 자동 해제 · pointer-events none) */
-  .nlead-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.42); pointer-events: none; opacity: 0; transition: opacity 0.16s ease; z-index: 3; }
+  /* v21.1.1 (#66719·#66739·#66748) — 이름표(.aname) 겹침 설명선: 큰 이름표는 원래 자리 고정, 겹치는 작은 이름표만 비켜서서 원래 건물 자리와 얇은 설명선으로 연결 — 기존 「N 업소」 알약 설명선과 같은 스타일(중심 점 없음 · 1.4px 얇은 선 · 확대 시 자동 해제 · pointer-events none) */
   .nlead-line { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; transform-origin: 0 50%; pointer-events: none; opacity: 0; transition: opacity 0.16s ease; z-index: 3; }
   /* v19 — 「N 업소」 알약 컴팩트: 높이 17px·패딩 5.5px·폰트 9.5px (겹침 완화) */
   .lymk.lystore.leadpill { opacity: 1; height: 17px; padding: 0 5.5px; font-size: 9.5px; gap: 2px; box-shadow: var(--elev-1); transition: opacity 0.16s; }
@@ -3166,23 +3165,23 @@
     applyStorePillFocus();
   }
   /* =========================================================
-     v21.1 (#66192 · IMG_9900) — 숫자 배지 겹침 규칙: 「큰 숫자 고정 · 작은 숫자는 점-설명선으로 비켜섬」
-     · 대상: 아파트·건물 이름표(.aname — 세대수) · 세대수 원(.bdot.has-num) — 밀집 화면에서 서로 겹치는 숫자 배지
-     · 화면 픽셀 박스로 충돌을 판정해 숫자가 큰 배지는 원래 건물 자리에 그대로 두고,
-       겹치는 작은 숫자 배지만 8방향(좌우·상하·대각선)의 빈 자리로 부드럽게 이동 →
-       원래 건물 위치 점(●) ↔ 이동한 배지를 잇는 얇은 설명선을 자동 표시(pointer-events: none)
-     · 지도 확대 등으로 픽셀 충돌이 사라지면 이동량(--ndx/--ndy)과 점·설명선을 자동 해제
-     · 충돌이 없는 배지는 탐색 자체를 생략(비용 최소) · 지도 UI(레일 등)와 화면 밖은 피해서 배치
+     v21.1.1 (#66698·#66719·#66739·#66748) — 이름표(.aname) 겹침 규칙: 「큰 이름표 고정 · 겹치는 작은 이름표만 비켜섬」
+     · 대상은 아파트·건물 이름표(.aname — 세대수)만! 세대수 원(.bdot.has-num · 다가구 파란 원)은 v21.0.9 처럼
+       제자리에 그대로 둔다(이동·점·설명선 없음 — 2026-12-28 #66719 회귀 복구).
+     · 화면 픽셀 박스로 충돌을 판정해 숫자가 큰 이름표는 원래 건물 자리에 그대로 두고,
+       겹치는 작은 이름표만 8방향(좌우·상하·대각선)의 빈 자리로 부드럽게 이동 →
+       원래 건물 자리 ↔ 이동한 이름표를 잇는 얇은 설명선(.nlead-line)만 표시(중심 점 없음 · 「N 업소」 알약 설명선과 같은 스타일 · pointer-events: none)
+     · 지도 확대 등으로 픽셀 충돌이 사라지면 이동량(--ndx/--ndy)과 설명선을 자동 해제
+     · 충돌이 없는 이름표는 탐색 자체를 생략(비용 최소) · 지도 UI(레일 등)와 화면 밖은 피해서 배치
      ========================================================= */
   var NL_DIRS = [180, 0, 270, 90, 225, 315, 45, 135];   // 좌·우 → 상·하 → 대각선 순(같은 거리면 이 순서)
   var NL_RING_STEP = 8, NL_RING_MAX = 12;
   function nleadPair(wrap) {
     var p = wrap.__nlead;
     if (p) return p;
-    var dot = document.createElement('i'); dot.className = 'nlead-dot';
     var line = document.createElement('i'); line.className = 'nlead-line';
-    wrap.appendChild(dot); wrap.appendChild(line);
-    p = wrap.__nlead = { dot: dot, line: line };
+    wrap.appendChild(line);
+    p = wrap.__nlead = { line: line };
     return p;
   }
   function nleadColor(el) {
@@ -3196,11 +3195,11 @@
     if (el.style.getPropertyValue('--ndx')) el.style.removeProperty('--ndx');
     if (el.style.getPropertyValue('--ndy')) el.style.removeProperty('--ndy');
     var p = wrap && wrap.__nlead;
-    if (p) { p.dot.style.opacity = '0'; p.line.style.opacity = '0'; }
+    if (p && p.line) p.line.style.opacity = '0';
   }
   function layoutNumberBadges(vp, uiBoxes, placed, solidBoxes, bdotMap, bdotGeom) {
     var nodes = document.querySelectorAll('.aname, .bdot');
-    var items = [], i, el, numOff = document.body.classList.contains('bdot-num-off');
+    var items = [], i, el;
     for (i = 0; i < nodes.length; i++) {
       el = nodes[i];
       if (el.offsetParent === null || el.classList.contains('off')) continue;
@@ -3209,30 +3208,30 @@
       if (bid0) bdotMap[bid0] = el;
       var wrap = el.parentNode;
       if (!wrap) continue;
+      /* v21.1.1 (#66719) — 세대수 원(.bdot)은 이동 대상에서 제외: v21.0.9 처럼 제자리 고정(장애물 박스·기하만 등록) */
+      if (!isAn) {
+        nleadClear(el, wrap);
+        var br = el.getBoundingClientRect();
+        if (br.width < 1 || br.height < 1) continue;
+        if (br.right < vp.x0 - 80 || br.left > vp.x1 + 80 || br.bottom < vp.y0 - 80 || br.top > vp.y1 + 80) continue;
+        placed.push({ x1: br.left, y1: br.top, x2: br.right, y2: br.bottom });
+        if (bid0) bdotGeom[bid0] = { cx: br.left + br.width / 2, cy: br.top + br.height / 2, r: br.width / 2 };
+        continue;
+      }
       var wr = wrap.getBoundingClientRect();
       var ax = wr.left, ay = wr.top;   // 마커 앵커 = 실제 건물 좌표(래퍼는 이동하지 않음)
       if (ax < vp.x0 - 80 || ax > vp.x1 + 80 || ay < vp.y0 - 80 || ay > vp.y1 + 80) { nleadClear(el, wrap); continue; }
       var w = el.offsetWidth, h = el.offsetHeight;
       if (w < 1 || h < 1) continue;
-      /* 세대수 숫자가 화면에 보이는 세대수 원만 이동 대상(줌 16 미만 · 관심 영역 밖 회색 점 · 선택된 점은 제자리 고정) */
-      var numbered = isAn || (el.classList.contains('has-num') && !el.classList.contains('out') && !numOff && !el.classList.contains('sel'));
-      if (!numbered) {
-        nleadClear(el, wrap);
-        var bx0 = { x1: ax - w / 2, y1: ay - h / 2, x2: ax + w / 2, y2: ay + h / 2 };
-        placed.push(bx0);
-        if (bid0) bdotGeom[bid0] = { cx: ax, cy: ay, r: 0 };
-        continue;
-      }
-      var up = (isAn && el.classList.contains('avoid-cmark')) ? 30 : 0;
-      var nat = isAn ? { x1: ax - w / 2, y1: ay - 8 - up - h, x2: ax + w / 2, y2: ay - 8 - up }
-                     : { x1: ax - w / 2, y1: ay - h / 2, x2: ax + w / 2, y2: ay + h / 2 };
+      var up = el.classList.contains('avoid-cmark') ? 30 : 0;
+      var nat = { x1: ax - w / 2, y1: ay - 8 - up - h, x2: ax + w / 2, y2: ay - 8 - up };
       var val = 0;
-      var srcEl = isAn ? el.querySelector('.an-bot') : el;
+      var srcEl = el.querySelector('.an-bot');
       var mm = String(srcEl ? srcEl.textContent : '').replace(/,/g, '').match(/\d+/);
       if (mm) val = Number(mm[0]) || 0;
-      items.push({ el: el, wrap: wrap, isAn: isAn, ax: ax, ay: ay, w: w, h: h, nat: nat, val: val, bid: bid0, ord: i });
+      items.push({ el: el, wrap: wrap, isAn: true, ax: ax, ay: ay, w: w, h: h, nat: nat, val: val, bid: '', ord: i });
     }
-    /* 큰 숫자 먼저 자리를 잡는다(= 큰 숫자는 원래 건물 자리에 고정) */
+    /* 큰 숫자 먼저 자리를 잡는다(= 큰 이름표는 원래 건물 자리에 고정) */
     items.sort(function (a, b) { return (b.val - a.val) || ((b.isAn ? 1 : 0) - (a.isAn ? 1 : 0)) || (a.ord - b.ord); });
     function ovl(a, b) {
       var ow = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
@@ -3280,32 +3279,30 @@
         it.el.style.setProperty('--ndy', pick.dy + 'px');
         it.el.classList.add('nld-moved');
         var p = nleadPair(it.wrap), col = nleadColor(it.el);
-        p.dot.style.background = col; p.line.style.background = col;
-        /* 원래 건물 위치(앵커)에서 이동한 배지 박스의 가장 가까운 점까지 얇은 설명선 */
+        p.line.style.background = col;
+        /* 원래 건물 자리(앵커)에서 이동한 이름표 박스의 가장 가까운 점까지 얇은 설명선만(중심 점 없음 · #66739·#66748) */
         var bx = Math.max(pick.box.x1, Math.min(pick.box.x2, it.ax));
         var by = Math.max(pick.box.y1, Math.min(pick.box.y2, it.ay));
         var vx = bx - it.ax, vy = by - it.ay, len = Math.sqrt(vx * vx + vy * vy);
         if (len > 2.5) {
-          p.dot.style.opacity = '1';
           p.line.style.left = '0px'; p.line.style.top = '0px';
           p.line.style.width = Math.max(2, len - 4).toFixed(1) + 'px';
           p.line.style.transform = 'rotate(' + (Math.atan2(vy, vx) * 180 / Math.PI).toFixed(1) + 'deg)';
-          p.line.style.opacity = '0.55';
-        } else { p.dot.style.opacity = '0'; p.line.style.opacity = '0'; }
+          p.line.style.opacity = '0.45';
+        } else { p.line.style.opacity = '0'; }
       } else {
         nleadClear(it.el, it.wrap);
       }
       claimed.push(pick.box);
       placed.push(pick.box);
       if (it.isAn) solidBoxes.push(pick.box);
-      if (!it.isAn && it.bid) bdotGeom[it.bid] = { cx: it.ax + pick.dx, cy: it.ay + pick.dy, r: it.w / 2 };
     });
   }
   /* =========================================================
      v17.1 (#60027) — 라벨 통합 충돌 회피 (화면 px 좌표 하나의 루프)
      우선순위: 경쟁점 배지(고정) > 동별 X-ray 칩 > 버스·학교 > 「N 업소」 알약
      · 앞 순위가 뒤 순위를 밀어내고, 밀려난 라벨은 얇은 리더 라인으로 원래 좌표와 연결한다.
-     · v21.1 — 아파트 이름표·세대수 원은 숫자 배지 규칙(큰 숫자 고정 · 작은 숫자 점-설명선 이동)으로 먼저 자리를 잡는다.
+     · v21.1.1 — 아파트 이름표(.aname)만 숫자 배지 규칙(큰 이름표 고정 · 겹치는 작은 이름표만 설명선 이동)으로 먼저 자리를 잡고, 세대수 원(.bdot)은 제자리 고정.
      ========================================================= */
   function layoutOverlayLabels() {
     if (!ENGINE) return;
@@ -3361,12 +3358,12 @@
     var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
     var solidBoxes = [];
     var bdotMap = {};   // v18 — data-bid → 세대수 원(.bdot) DOM (같은 건물 2곳+ 알약 설명선 출발점·중복 도트 제거)
-    var bdotGeom = {};  // v21.1 — data-bid → { cx, cy, r } 세대수 원의 최종 화면 중심·반지름(비켜선 원도 설명선이 정확히 따라가게)
+    var bdotGeom = {};  // v21.1 — data-bid → { cx, cy, r } 세대수 원의 화면 중심·반지름(v21.1.1부터 원은 제자리 고정 · 실제 DOM 박스 기준)
     Array.prototype.forEach.call(document.querySelectorAll(fixedSel), function (el) {
       var bx = boxOf(el);
       if (bx) { placed.push(bx); solidBoxes.push(bx); }
     });
-    /* 1-0) v21.1 (#66192 · IMG_9900) — 아파트 이름표(.aname)·세대수 원(.bdot) 겹침: 큰 숫자는 원래 자리 고정, 작은 숫자만 점-설명선으로 비켜섬(확대 시 자동 해제) */
+    /* 1-0) v21.1.1 (#66698·#66719) — 아파트 이름표(.aname) 겹침: 큰 이름표는 원래 자리 고정, 겹치는 작은 이름표만 설명선(점 없음)으로 비켜섬(확대 시 자동 해제) · 세대수 원(.bdot)은 v21.0.9 처럼 제자리 고정 */
     layoutNumberBadges(vp, uiBoxes, placed, solidBoxes, bdotMap, bdotGeom);
     /* 1-1) v17.4 — 1곳 미니 배지(.st1/.st1w): 다른 라벨·다른 1곳 배지와 크게 겹치면 숨기고(줌 인하면 다시 표시) 겹치지 않는 것만 표시 */
     var singleEls = Array.prototype.slice.call(document.querySelectorAll('.lymk.lystore.st1, .lymk.lystore.st1w'));
@@ -3464,7 +3461,7 @@
         hostBdot: hostBdot, hx: 0, hy: 0, hr: 0 };
       if (hostBdot) {
         /* v18 — 같은 건물 세대수 원의 실제 화면 중심·반지름: 중복 보라 도트를 숨기고 원 테두리에서 설명선 출발
-           v21.1 — 원이 겹침으로 비켜섰을 수 있으므로 최종 위치(bdotGeom)를 우선 사용하고, 없을 때만 현재 DOM 박스로 계산 */
+           v21.1.1 — 세대수 원은 제자리 고정: bdotGeom(실제 DOM 박스 기준)을 우선 사용하고, 없을 때만 현재 DOM 박스로 계산 */
         var hbid0 = root.getAttribute('data-hbid') || '';
         var hg = bdotGeom[hbid0];
         if (hg && hg.r > 0.5) { it0.hx = hg.cx - ax; it0.hy = hg.cy - ay; it0.hr = hg.r; }
@@ -16476,9 +16473,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.1';
+  var APP_VERSION = '2026.12.28-v21.1.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.1.1 — (#66698·#66719·#66739·#66748) 긴급 버그 수정: ① 이름표 겹침 규칙(layoutNumberBadges) 대상에서 세대수 원(.bdot.has-num · 다가구 파란 원) 제외 — v21.1에서 작은 숫자 원까지 점-설명선으로 밀려나 다가구 밀집 구역이 지저분해지던 회귀를 v21.0.9 원래대로 복구(파란 원은 제자리에 깔끔히 표시) ② 겹침 시 비켜서는 대상은 아파트·건물 이름표(.aname)만: 큰 이름표 고정 · 겹치는 작은 이름표만 빈 자리로 이동 ③ 이름표 설명선은 중심 점(●) 없이 얇은 선(.nlead-line)만 — 기존 「N 업소」 알약 설명선과 같은 스타일(1.4px · 테두리 색 45% · 확대 시 자동 해제) · ?v=2111 캐시 갱신',
     'v21.1 — (#66192·IMG_9900·#66247·#66300·IMG_9903·IMG_9904) ① 정적 좌표·대장 샤드 우선 로더: 서울 봉천동·대치동·대전 죽동처럼 미리 만들어 배포한 샤드(data/shards/manifest.json → <법정동코드>.json · 건축물대장 표제부·총괄표제부 + 필지별 좌표)가 있으면 건축물대장 조회·주소 지오코딩을 건너뛰고 즉시 표시(봉천동 약 5분 → 1초 안팎 · 좌표 없는 0.03~0.72% 필지만 기존 실시간 지오코딩으로 자동 폴백 → 누락 0% · 샤드가 없는 동은 기존 실시간 경로 100% 그대로) · 출처 표 배후세대 기준일에 샤드 기준일 표시 ② 배지 겹침 규칙 「큰 숫자 고정 · 작은 숫자는 점-설명선으로 비켜섬」: 아파트·건물 이름표와 세대수 원이 서로 겹치면 세대수가 큰 배지는 원래 건물 자리에 그대로 두고, 겹치는 작은 숫자 배지만 빈 방향(좌우·상하·대각선)으로 부드럽게 이동해 원래 건물 위치 점(●)과 얇은 설명선으로 연결 — 지도 확대 등으로 픽셀 충돌이 사라지면 이동량·점·설명선 자동 해제 · 세대 없는 상가의 「N 업소」 알약도 제자리일 땐 점·선 없이, 밀려서 비켜설 때만 원래 자리 점(●)·설명선 표시 ③ 경쟁점·상가 업소 API 수신 중·502 자동 재시도 중에는 0곳 대신 「자료 정리 중…」 표시(하단 시트 상권 인프라 행 · AI분석 요약표·경쟁점 현황 · 상권 레이어 요약 모두) — 실제 200 OK 정상 응답이 0건일 때만 0곳 · 새 위치 조회 시작 시 이전 지역 숫자가 남지 않게 즉시 다시 그림 ④ 초기 중앙 알약 문구 「현 위치 분석 시작」→「현 위치 상권분석 시작」 통일(AI분석 빈 화면 버튼·안내 문구 포함) · 하단 시트·AI분석/환경설정 패널이 열려 있으면 중앙 알약을 깔끔하게 숨김 · ?v=2110 캐시 갱신',
     'v21.0.9 — (#66090·#66108·#66116) 하단 시트 정리: ① 상권 인프라 행(상가 업소·숙박업·버스정류장·지하철역·학교·대학)을 누르면 레이어가 꺼져 있으면 자동으로 켜면서 바로 아래에 거리순(가까운 순) 상세 목록이 아코디언으로 부드럽게 펼쳐짐(이름·요약·거리 · 더 보기 · 레이어 설정은 범례/환경설정 그대로) ② 목록 항목을 누르면 하단 시트가 미니바로 축소되며 지도가 해당 좌표로 부드럽게 이동하고, 그 마커에 파란 숨쉬기(펄스) 강조 링이 5초간 표시(transform·opacity만 · prefers-reduced-motion 존중) ③ AI분석 탭의 중복 긴 목록(버스·숙박·학교·대학·지하철)을 정리하고 요약 한 줄(노선 최다 · 가장 가까운 항목 · 일 승하차)만 남겨 역할 분리 — 거리순 목록·지도 위치 확인은 지도 탭 › 상권 인프라 ④ 하단 시트의 「건물 N개 면적 약 N㎡ | ● 마커 ON | × 초기화」 줄 삭제 ⑤ 「더보기(상세) ›」 → 「추가 상권 정보 ›」 문구·aria-label 변경 ⑥ 편의점 경쟁점 배지 문구 GS → GS25 로 통일(지도 배지·범례/칩·요약 라벨 모두 · #66171) · ?v=2109 캐시 갱신',
     'v21.0.8 — (#65789·#65810·#65816·#65866·#65875·#65883·#66026·#66051·#66065·#66076·#65975) 깔끔 마감: ① 지도 레이어 [전체·세대·업소·경쟁점] — 전체=세대+업소+경쟁점 · 세대=세대+경쟁점(업소만 숨김) · 업소=업소+경쟁점(세대만 숨김) · 경쟁점=경쟁점만(세대·업소 숨김) · 경쟁점은 세부 레이어·범례 체크박스를 직접 끈 경우에만 숨김(모드 전환은 체크박스 저장값 보존·복원) ② 바텀시트·AI분석/환경설정 패널·상세 카드가 열리면 우측 레일이 제자리에서 빠르게 페이드아웃(0.14s · 슬라이드 없음) · 닫히면 오른쪽→왼쪽으로 우아하게 슬라이드 인(translateX 28px→0 · opacity 0→1 · 0.28s cubic-bezier(0.22,1,0.36,1) · prefers-reduced-motion 존중) ③ 좌하단 지도 레이어 부채꼴 반경 약 18% 축소(120px→98px) + 겹침 없는 각도로 펼침, 중심 버튼↔4개 칩을 잇는 반투명 SVG 연결 아크·스포크 선 추가(열릴 때 페이드인 · pointer-events none) ④ 초기 큰 흰색 시작 카드 삭제 → 화면 중앙 빨간 중심 핀 바로 아래(50%+26px) 1줄 초슬림 유리 알약 「현 위치 분석 시작」(36px · 은은한 펄스/호흡 2.4s) — 분석 시작·지도 드래그 시 자동 숨김 · AI분석 빈 화면 문구도 「현 위치 분석 시작」으로 통일 ⑤ 우측 레일 맨 위 업종 타일 상시 파란 활성 스타일(현재 업종이 한눈에) ⑥ 유동 추정치 범례를 좌상단 고정(top: var(--top-h)+8px · left 10px) 1줄 슬림 알약으로 이동 — 부채꼴 개폐 시 겹침·움직임 0 ⑦ 경쟁점 배지 보강 — 법정동 단위 NAVER 검색(상위 5건)이 놓친 반경 안 점포를 영역 도로명(예: 불당23로)+브랜드로 추가 조회해 실제 좌표로 병합(천안 불당동 GS25 불당이안점·CU 호반오점) · 레이어 조회 5xx 간헐 502 자동 재시도 2회 · ?v=2108 캐시 갱신',
