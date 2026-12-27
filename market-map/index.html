@@ -5223,7 +5223,7 @@
      · 일부 동만 걸친 단지: 영역 안에 실제로 들어온 동의 표제부 세대수만 합산 + 지도 동별 칩
      · OSM(Overpass)에 동 번호 태그(addr:unit · name · ref)가 없으면 위치 미매칭으로 투명하게 표시(가짜 숫자 금지)
      ========================================================= */
-  var XRAY_LS = 'spoton_dongxray_v4';        // v20.6.1 — 빈 응답(동별 0·경계 없음)이 캐시에 남아 회색 ALL-OUT 으로 고정되던 문제로 캐시 형식 갱신
+  var XRAY_LS = 'spoton_dongxray_v5';        // v20.10.2 — 동 번호 충돌 단지 교차 오염(남의 단지 동으로 붙기·평균) dx 가 캐시에 남지 않게 형식 갱신
   var XRAY_TTL = 7 * 24 * 3600 * 1000;
   /* v17 — 전국 동별 X-ray 조회 반경 동적 확장(최소 260m ~ 최대 900m) · 경계 기반 부분 포함 판정 */
   var XRAY_MIN_R = 260, XRAY_MAX_R = 900;
@@ -5378,6 +5378,105 @@
       return next().catch(function () { return all; });
     });
   }
+  /* =========================================================
+     v20.10.2 — 동별 X-ray 교차 오염 가드 (전국 공통 · 실시간)
+     · 인접 단지가 같은 동 번호(201~208 · 101~108 …)를 쓰면 동 번호만으로는 두 단지를 구분할 수 없다.
+     · ① VWorld 도로명주소는 그 동이 속한 표제부 도로명주소(예: 증안로 77)와 맞춘다.
+          단지 대표 주소(b.address)는 총괄표제부 주소라 상가동 주소(증안로 75)인 경우가 있어 동별 도로명주소를 따로 모은다.
+     · ② 그래도 섞일 수 있으므로 후보마다 '이 단지 동인지' 소유 판정: 단지 경계(OSM landuse) 안·경계 30m 이내면 인정,
+          경계 밖이거나 경계가 없으면 「다른 단지 대표점이 15m 이상 더 가까운 후보」·「경계 밖 60m 초과 후보」는 버린다.
+     · ③ 최종 dx 에서도 한 번 더 검증해 남의 단지 동 좌표는 미매칭 처리(가짜 숫자·다른 단지 동으로 붙지 않음)하고
+          버린 수를 dxMeta.guard 에 남긴다.
+     ========================================================= */
+  var XRAY_POLY_TOL = 30;      // 단지 경계 밖 허용 여유(m)
+  var XRAY_POLY_OUT_MAX = 60;  // 경계 밖이어도(다른 단지에 더 가깝지 않을 때만) 인정하는 최대 거리(m)
+  var XRAY_PEER_MARGIN = 15;   // 다른 단지 대표점이 이만큼(m) 더 가까우면 그 단지 동으로 본다
+  function xrayPolyDist(la, ln, poly) {
+    var dmin = Infinity;
+    for (var i = 0; i < poly.length; i++) {
+      var A = poly[i], B = poly[(i + 1) % poly.length];
+      var ds = xraySegDist(la, ln, A[0], A[1], B[0], B[1]);
+      if (ds < dmin) dmin = ds;
+    }
+    return dmin;
+  }
+  /* 같은 조회 권역(900m)의 다른 주거 단지 대표점 — 동 번호 충돌 시 소유 판정 기준 */
+  function xrayPeerComplexes(b) {
+    var out = [];
+    if (!b || !state.dataset || !state.dataset.buildings) return out;
+    var bn = xrayNormName(b.name), bs = state.dataset.buildings;
+    for (var i = 0; i < bs.length; i++) {
+      var o = bs[i];
+      if (!o || o === b || (b.pk && o.pk === b.pk)) continue;
+      if (!(o.lat && o.lng)) continue;
+      if (o.type !== 'apt' && o.type !== 'mix' && o.type !== 'urban') continue;
+      if (xrayNormName(o.name) === bn) continue;
+      if (haversine(b.lat, b.lng, o.lat, o.lng) > 900) continue;
+      out.push(o);
+    }
+    return out;
+  }
+  /* 후보 좌표 c 가 이 단지의 동인지 판정 (경계 우선 → 다른 단지 거리 비교 → 경계 밖 거리 상한) */
+  function xrayCandOwned(b, c, poly, peers) {
+    if (!c || !isFinite(c.lat) || !isFinite(c.lng)) return false;
+    var hasPoly = !!(poly && poly.length >= 3);
+    if (hasPoly) {
+      if (pointInPoly(c.lat, c.lng, poly)) return true;
+      if (xrayPolyDist(c.lat, c.lng, poly) <= XRAY_POLY_TOL) return true;
+    }
+    var dOwn = haversine(b.lat, b.lng, c.lat, c.lng);
+    if (peers && peers.length) {
+      for (var i = 0; i < peers.length; i++) {
+        if (haversine(peers[i].lat, peers[i].lng, c.lat, c.lng) + XRAY_PEER_MARGIN < dOwn) return false;
+      }
+    }
+    if (hasPoly) return xrayPolyDist(c.lat, c.lng, poly) <= XRAY_POLY_OUT_MAX;
+    return dOwn <= XRAY_MATCH_MAX;
+  }
+  function xrayRoadNorm(s) { return String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ''); }
+  /* 이 단지 동별 표제부들의 도로명주소(+ 단지 대표 주소) 목록 */
+  function xrayOwnRoadKeys(b) {
+    var keys = [];
+    function add(s) { var k = xrayRoadNorm(s); if (k && keys.indexOf(k) < 0) keys.push(k); }
+    if (b) {
+      add(b.address);
+      var rs = b.dongRows || [];
+      for (var i = 0; i < rs.length; i++) add(rs[i].addr);
+    }
+    return keys;
+  }
+  /* VWorld 건물의 도로명주소(rd_nm+buld_no, 예 '증안로77')가 이 단지 도로명주소의 끝부분과 정확히 같을 때만 일치 */
+  function xrayRoadMatches(keys, rdTxt) {
+    rdTxt = xrayRoadNorm(rdTxt);
+    if (!rdTxt || !keys || !keys.length) return false;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k.length >= rdTxt.length && k.slice(k.length - rdTxt.length) === rdTxt) return true;
+    }
+    return false;
+  }
+  /* 최종 dx 검증 — 다른 단지 대표점에 더 가깝거나 이 단지 경계 밖으로 멀리 떨어진 동 좌표는 제거하고 미매칭으로 돌린다 */
+  function xrayGuardRec(b, rec) {
+    if (!b || !rec || !rec.dx || !b.dongRows) return rec;
+    var poly = (rec.poly && rec.poly.length >= 3) ? rec.poly : null;
+    var peers = xrayPeerComplexes(b);
+    var dx = {}, dropped = 0, k;
+    for (k in rec.dx) {
+      if (!Object.prototype.hasOwnProperty.call(rec.dx, k)) continue;
+      if (xrayCandOwned(b, rec.dx[k], poly, peers)) dx[k] = rec.dx[k]; else dropped++;
+    }
+    rec.dx = dx;
+    var unmatched = [], matched = 0;
+    for (var i = 0; i < b.dongRows.length; i++) {
+      var d = b.dongRows[i], num = xrayDongNum(d.n);
+      if (num && dx[num]) matched++; else unmatched.push(d.n);
+    }
+    rec.unmatched = unmatched;
+    rec.matched = matched;
+    rec.total = b.dongRows.length;
+    if (dropped) rec.guard = dropped;
+    return rec;
+  }
   /* OSM 매칭이 부족한(또는 0인) 단지: VWorld LT_C_SPBD 의 동 번호(buld_nm_dc) 건물 좌표로 dx 를 보완 */
   function xrayVworldEnrich(b, rec, rq) {
     if (!rec || rec.matched >= rec.total) return Promise.resolve(rec);
@@ -5386,7 +5485,9 @@
     var half = Math.max(260, Math.min(600, rq || XRAY_MIN_R));
     return vworldSpbdBox(b.lat, b.lng, half).then(function (feats) {
       if (!feats || !feats.length) return rec;
-      var addrNorm = String(b.address || '').replace(/\s+/g, '').replace(/^대한민국/, '').replace(/^대전광역시/, '대전');
+      var roadKeys = xrayOwnRoadKeys(b);
+      var peers = xrayPeerComplexes(b);
+      var polyRec = (rec.poly && rec.poly.length >= 3) ? rec.poly : null;
       var cands = [];
       for (var fi = 0; fi < feats.length; fi++) {
         var f = feats[fi] || {}, p = f.properties || {};
@@ -5397,13 +5498,15 @@
         if (!c || !isFinite(c[0]) || !isFinite(c[1])) continue;
         var dd = haversine(b.lat, b.lng, c[1], c[0]);
         if (dd > XRAY_MATCH_MAX) continue;
-        var rdTxt = (String(p.rd_nm || '') + String(p.buld_no || '')).replace(/\s+/g, '');
-        var roadHit = !!(rdTxt && addrNorm && addrNorm.indexOf(rdTxt) >= 0);
-        cands.push({ num: num, lat: c[1], lng: c[0], dist: dd, road: roadHit });
+        var rdTxt = String(p.rd_nm || '') + String(p.buld_no || '');
+        var roadHit = xrayRoadMatches(roadKeys, rdTxt);
+        cands.push({ num: num, lat: c[1], lng: c[0], dist: dd, road: roadHit, nm: String(p.buld_nm || '') });
       }
       if (!cands.length) return rec;
       var pool = cands.filter(function (x) { return x.road; });
       if (!pool.length) pool = cands;                 // 도로명주소 일치 건물이 있으면 그것만, 없으면 동 번호+거리 기준
+      /* v20.10.2 — 교차 오염 가드: 다른 단지 대표점에 더 가깝거나 이 단지 경계 밖으로 먼 후보는 버린다 */
+      pool = pool.filter(function (x) { return xrayCandOwned(b, x, polyRec, peers); });
       var byNum = {};
       for (var pi = 0; pi < pool.length; pi++) (byNum[pool[pi].num] = byNum[pool[pi].num] || []).push(pool[pi]);
       var dx = rec.dx || {}, matched = 0, unmatched = [];
@@ -5413,8 +5516,11 @@
         if (dx[num2]) { matched++; continue; }
         var arr = byNum[num2];
         if (!arr || !arr.length) { unmatched.push(drow.n); continue; }
+        /* 같은 동 번호 중 대표점에서 가장 가까운 건물 기준 ±25m 조각만 합산(남의 단지 동과 평균하지 않음) */
+        var near = arr[0];
+        for (var an = 1; an < arr.length; an++) if (arr[an].dist < near.dist) near = arr[an];
         var sLa = 0, sLn = 0, cnt = 0;
-        for (var ai = 0; ai < arr.length; ai++) { sLa += arr[ai].lat; sLn += arr[ai].lng; cnt++; }
+        for (var aj = 0; aj < arr.length; aj++) if (haversine(near.lat, near.lng, arr[aj].lat, arr[aj].lng) <= 25) { sLa += arr[aj].lat; sLn += arr[aj].lng; cnt++; }
         dx[num2] = { lat: sLa / cnt, lng: sLn / cnt };
         matched++;
       }
@@ -5467,6 +5573,11 @@
     }
     var pool = allB, polyUse = null;
     if (best && bestScore >= 3) { pool = bestIn; polyUse = best.poly; }
+    else {
+      /* v20.10.2 — 단지 경계를 못 정한 경우: 다른 단지 대표점에 더 가까운 건물은 인접 단지 동으로 보고 제외(교차 오염 가드) */
+      var peers0 = xrayPeerComplexes(b);
+      if (peers0.length) pool = pool.filter(function (f) { return xrayCandOwned(b, f, null, peers0); });
+    }
     var byNum = {};
     for (var fi = 0; fi < pool.length; fi++) {
       var f = pool[fi], nums = xrayFootNums(f);
@@ -5629,10 +5740,11 @@
     if (rec.matched < rec.total) {
       /* v17.1 — OSM 매칭 부족·0 → VWorld LT_C_SPBD(도로명 건물) 동별 좌표로 보완 */
       return xrayVworldEnrich(b, rec, rq).then(function (r2) {
-        rec = r2;
+        rec = xrayGuardRec(b, r2);   // v20.10.2 — 최종 dx 교차 오염 가드
         xrayJobOk(k); xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
       });
     }
+    rec = xrayGuardRec(b, rec);   // v20.10.2 — 최종 dx 교차 오염 가드
     xrayJobOk(k); xrayCachePut(k, rec); xrayAttach(b, rec); b._xrR = rq; xrayScheduleRefresh();
   }
   function xrayPump() {
@@ -10079,6 +10191,15 @@
   }
   /* v16 — 같은 필지 표제부(동별 레코드)에서 해당 유형의 동별 세대수 목록 추출
      [{ n:'101동', hh:60, arch:474.2, fl:15, tot:6764, pk:'...' }, ...] — 표제부 hhldCnt 원본을 그대로 쓴다(분할·임의 균등분할 금지) */
+  /* v20.10.2 — '아파트' 이름표만 달은 비주거 행(상가동·관리동 등: 세대수 hhldCnt 0 · 부속시설 용도)은 동별 세대수 동으로 세지 않는다
+     (예: 청주 복대동 현대2차아파트 상가동 fmlyCnt 17 이 '상가동 17세대' 동으로 잡혀 4/15동·위치 미매칭 1동으로 남개 되던 문제) */
+  function xrayNonResRow(rec) {
+    if (!rec) return false;
+    if (num(rec.hhldCnt) > 0) return false;
+    var mp = String(rec.mainPurpsCdNm || ''), etc = String(rec.etcPurps || '');
+    if (!/공동주택|아파트/.test(mp)) return false;
+    return /복리시설|생활편익|부대시설|근린생활|판매시설|업무시설|경비|관리실|주차장|기계실|전기실|화장실|노인정|문고|보육|유치원|교육연구/.test(etc);
+  }
   function parcelDongRows(tr, rr, type) {
     var complexParcel = false;
     for (var ci = 0; ci < rr.length; ci++) if (num(rr[ci].mainBldCnt) >= 2) complexParcel = true;
@@ -10088,16 +10209,19 @@
       var rec = tr[i];
       var nm = String(rec.dongNm || '').trim();
       if (!nm) continue;
+      if (xrayNonResRow(rec)) continue;
       var parts = recPartsOf(rec, ctx), hh = 0;
       for (var k = 0; k < parts.length; k++) if (parts[k].type === type) hh += parts[k].hh;
       if (!(hh > 0)) continue;
       var key = nm.replace(/\s+/g, '');
-      if (!by[key]) { by[key] = { n: nm, hh: 0, arch: 0, fl: 0, tot: 0, pk: '' }; order.push(key); }
+      if (!by[key]) { by[key] = { n: nm, hh: 0, arch: 0, fl: 0, tot: 0, pk: '', addr: '' }; order.push(key); }
       by[key].hh += hh;
       by[key].arch += num(rec.archArea) || 0;
       by[key].tot += num(rec.totArea) || 0;
       if ((num(rec.grndFlrCnt) || 0) > by[key].fl) by[key].fl = num(rec.grndFlrCnt) || 0;
       if (!by[key].pk && rec.mgmBldrgstPk) by[key].pk = String(rec.mgmBldrgstPk);
+      /* v20.10.2 — 동별 도로명주소(예: 증안로 77) — VWorld 동별 매칭에서 단지 대표 주소(상가동 주소)와 따로 쓴다 */
+      if (!by[key].addr) by[key].addr = String(rec.newPlatPlc || rec.platPlc || '').trim();
     }
     var out = order.map(function (k) { return by[k]; });
     out.sort(function (a, b) { var na = parseInt(xrayDongNum(a.n) || '0', 10), nb = parseInt(xrayDongNum(b.n) || '0', 10); return na - nb || String(a.n).localeCompare(String(b.n), 'ko'); });
@@ -15152,9 +15276,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.10.1';
+  var APP_VERSION = '2026.12.27-v20.10.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.10.2 — 아파트 동별 X-ray 교차 오염 수정(전국 공통 · 실시간 가드): 인접 단지가 같은 동 번호(201~208 · 101~108 등)를 쓰면 VWorld 동별 좌표가 두 단지 건물을 평균하거나 남의 단지 동으로 붙던 문제(청주 복대동 현대2차·아름다운나날2차 201~208동 배지가 복대1동 행정복지센터 부근에 몰리던 오매칭) — ① VWorld 도로명주소를 단지 대표 주소가 아니라 동별 표제부 도로명주소(증안로 77)와 끝부분 일치로 대조 ② 후보마다 소유 판정: 단지 경계 안·30m 이내 인정, 경계 밖·경계 없음이면 다른 단지 대표점이 15m 이상 더 가까운 후보와 경계 밖 60m 초과 후보는 제외 ③ 동 번호별로 평균하지 않고 대표점에서 가장 가까운 건물 ±25m 조각만 사용 ④ 최종 dx 재검증(xrayGuardRec)으로 남의 단지 동 좌표는 미매칭 처리 ⑤ 상가동·관리동 같은 비주거 행(현대2차 상가동 17)이 동별 세대로 잡히던 것 제외(4/15동 → 4/14동) ⑥ 캐시 스키마 v5',
     'v20.10.1 — (#63543) 뜨던 창 자동 닫힘 · 상권조사로 마무리: ① 권역 선택 팝오버(반경 m·도보 분·차량 분)에서 기준을 선택하거나 다시 적용하면(분 프리셋 · 직접입력 적용 · 반경 m 프리셋 · 모드 세그먼트 · 이미 켜진 기준 다시 누름) 팝오버가 아래로 내려가며 즉시 닫히고, 열려 있던 동안 슬라이드 퇴장했던 주변 컨트롤 버튼이 곧바로 제자리로 돌아오며, 바로 상권조사(진행 카드·결과 시트)로 이어집니다 ② 다각형 영역 그리기에서 [완료]를 누르거나 완성된 다각형을 다시 적용하면 상단에 떠 있던 다각형 제어 창(중심 재지정·꼭짓점 추가 등)이 아래로 내려가며 자동으로 사라지고 상권조사·결과 시트로 마무리됩니다(지도 공간 100% 확보) — 1단계(후보 물건 핀)·2단계(꼭짓점 추가 중)에는 종전처럼 제어 창이 표시됩니다 ③ 완성 다각형을 고치고 싶을 때는 상단 다각형 버튼을 누르면 제어 창이 다시 열리며(한 번 더 누르면 닫힘 · 버튼 툴팁 「눌러서 영역 수정」), 제어 창의 「닫기」는 다각형을 유지한 채 창만 내려 닫습니다(그리는 중의 「취소」는 종전처럼 그리던 다각형을 버리고 반경 모드 복귀) ④ 반경·도보·차량 팝오버·다각형 제어 창 닫힘은 translateY·opacity 모션만 사용하고 prefers-reduced-motion 시 즉시 닫힘 · 모바일(≤899px)/PC(≥900px) 배치 규칙은 종전처럼 각 @media에서만 분리 유지',
     'v20.10 — (#63141) 다각형 상권조사 시 후보 물건(빨간 중심 핀) 선(先) 지정: ① 다각형(영역 그리기) 모드를 켜면 「1단계: 후보 물건 위치(빨간 중심)를 탭하세요」 — 첫 탭으로 후보 물건 위치에 반경 모드와 같은 빨간 중심 핀(.cmark + 옅은 붉은 링)을 고정하고, 이어 「2단계: 상권 꼭짓점을 탭하세요 (최소 3개 · 완료 버튼)」로 주변 꼭짓점을 찍어 다각형 완성(완료 후에도 빨간 핀 유지 · 꼭짓점 드래그 수정은 기존 그대로) ② 다각형 패널 버튼 정리 — 「중심 재지정」(1단계로 리셋) · 「되돌리기」(마지막 꼭짓점 제거) · 「완료」(꼭짓점 3개 이상일 때 활성) · 「취소」(그리던 다각형 버리고 반경 모드 복귀) · 완료 후 「꼭짓점 추가」, 모바일 390px·PC 1920px 잘림·겹침 없음 ③ 세대수·건물수·면적 집계는 기존처럼 다각형 안쪽만, 경쟁점 추출 범위는 기존처럼 다각형 경계 +350m(COMP_POLY_OUT_M) 유지 ④ 경쟁점 거리(AI분석 > 경쟁점 현황 · 경쟁점 상세 카드 · 지도 배지 툴팁 · SWOT·특이사항)는 다각형 중심이 아니라 후보 물건 빨간 중심 핀 좌표 기준으로 계산하고 안내 문구에 「거리 기준: 후보 물건(빨간 중심 핀)」 명시 ⑤ v20.9 상권조사 4단계 SVG 애니메이션(SURVEY_ANIM)에는 직접 그린 다각형 윤곽을 그대로 전달(호환 유지)',
     'v20.9 — 상단 상권조사 진행 상태 4단계 SVG 애니메이션 카드(#63165 · #63250 · #63255): 단순 진행 필(#livePill) 대신 독립 컴포넌트 SPOTON_SURVEY_ANIM을 같은 자리(.top-inner)에 추가 — ① 실제 상권 모양 그대로 렌더: 반경(m)=원형 그리드 · 도보/차량(분)=실제 계산된 OSM 자율형 이소크론 다각형 윤곽 · 직접 그린 다각형=사용자 좌표 그대로 SVG 미니 뷰박스에 정규화(조사원 이동 경로·도달 지점·14개 데이터 포인트 모두 실제 도형 내부에 동적 배치, 도보/차량 OSM 다각형이 도착하면 원형에서 실제 다각형으로 자동 전환) ② 캐시된 지역(1.2초 내 완료·네트워크 조회 신호 없음)은 큰 카드를 생략하고 기존 가벼운 진행 필·즉시 완료 표시만 사용, 실제 API 조회(건축물대장·OSM 도로망)가 시작되는 신규·재계산 조사에서만 카드 표시 ③ 실제 진행률 lp.pct·단계와 1:1 연동(임의 진행률 조작·조기 완료 없음 · 완료 100% 체크를 잠깐 보여 준 뒤 부드럽게 닫힘) ④ transform·opacity·stroke-dashoffset 만 사용(blur/filter 0), 모바일(≤899px)·PC(≥900px) @media 분리, prefers-reduced-motion 존중, 완료·중단 후 rAF·타이머 즉시 정리 · 기존 #livePill·상권조사 로직·API·지도·시트·PC 패널 무변경',
@@ -15332,6 +15457,9 @@
     SECTOR_DEFS: SECTOR_DEFS,
     hiddenComps: hiddenCompLoad,
     restoreAllHiddenComps: restoreAllCompetitors,
+    vworldBox: vworldSpbdBox,
+    xrayGuardRec: xrayGuardRec,
+    xrayPeerComplexes: xrayPeerComplexes,
     APP_VERSION: APP_VERSION
   };
 })();
