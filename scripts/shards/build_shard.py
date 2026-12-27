@@ -553,9 +553,15 @@ def geocode_from_osm(titles, recaps, cache_dir, bjd, sgg, name, boundary_bb=None
     t0 = time.time()
     # 1) 동 경계 (Nominatim). 경계가 없으면 경계상자(또는 받은 bb)만 사용
     bnd = None
-    for q in ("%s, %s" % (name, sgg), name):
+    cands = []
+    if sgg:
+        cands.append("%s, %s, %s" % (name, sgg, sido) if sido else "%s, %s" % (name, sgg))
+    if sido:
+        cands.append("%s, %s" % (name, sido))
+    cands.append(name)
+    for q in cands:
         bnd = nominatim_boundary(q, cache_dir)
-        if bnd and bnd.get("geojson"):
+        if bnd and (bnd.get("geojson") or bnd.get("boundingbox")):
             break
     rings = _poly_rings(bnd.get("geojson") if bnd else None)
     bb = None
@@ -852,20 +858,27 @@ def build_one(bjd, args):
     else:
         titles, recaps, fmeta = fetch_ledger_direct(sg, bd, args.cache_dir, workers=args.workers)
 
-    # 동 이름: 레코드 platPlc 3번째 토큰(예: '대전광역시 유성구 죽동 2-2번지' → '죽동')
+    # 동 이름·시도·시군구: platPlc 예) '서울특별시 관악구 봉천동 1-2번지' / '충청북도 청주시 흥덕구 복대동 1337번지' / '세종특별자치시 소담동 521번지'
+    # → 마지막 숫자(번지) 토큰(및 선택적 '산')을 떼고, 그 앞 토큰이 동·리 이름, 그 앞이 시도·시군구.
     name, sgg, sido = "", "", ""
-    for rec in titles[:50]:
-        toks = (rec.get("platPlc") or "").split()
-        if len(toks) >= 3:
-            sido, sgg = toks[0], toks[1]
-            # '서울특별시 관악구 봉천동 123-4번지' / '대전광역시 유성구 죽동 2-2번지' / '경기도 ...'
-            name = toks[2]
-            if _NUM_RE.match(name) and len(toks) >= 4:
-                name = toks[2]
-            break
+    for rec in titles[:80]:
+        toks = [t for t in (rec.get("platPlc") or "").split() if t]
+        if len(toks) < 2:
+            continue
+        i = len(toks) - 1
+        if i >= 1 and re.search(r"\d", toks[i]) and ("번지" in toks[i] or _NUM_RE.match(re.sub(r"번지$", "", toks[i]))):
+            i -= 1
+        if i >= 1 and toks[i] == "산":
+            i -= 1
+        if i < 1 or i == 0:
+            continue
+        name = toks[i]
+        sido = toks[0]
+        sgg = " ".join(toks[1:i])
+        break
     if not name:
         # newPlatPlc 의 '(동)' 표기에서
-        for rec in titles[:50]:
+        for rec in titles[:80]:
             m = re.search(r"\(([^)]+)\)\s*$", rec.get("newPlatPlc") or "")
             if m:
                 name = m.group(1)
