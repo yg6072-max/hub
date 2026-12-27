@@ -5480,11 +5480,18 @@
   /* OSM 매칭이 부족한(또는 0인) 단지: VWorld LT_C_SPBD 의 동 번호(buld_nm_dc) 건물 좌표로 dx 를 보완 */
   function xrayVworldEnrich(b, rec, rq) {
     if (!rec || rec.matched >= rec.total) return Promise.resolve(rec);
-    var ledgerNums = {};
-    for (var i = 0; i < b.dongRows.length; i++) { var ln = xrayDongNum(b.dongRows[i].n); if (ln) ledgerNums[ln] = 1; }
     var half = Math.max(260, Math.min(600, rq || XRAY_MIN_R));
     return vworldSpbdBox(b.lat, b.lng, half).then(function (feats) {
-      if (!feats || !feats.length) return rec;
+      return xrayMatchVworldFeats(b, rec, feats);
+    }).catch(function () { return rec; });
+  }
+  /* VWorld LT_C_SPBD feature 목록 → 이 단지 dx 보완 (순수 함수 · 단위 검증용으로 분리해 둔다) */
+  function xrayMatchVworldFeats(b, rec, feats) {
+    if (!rec || !b || !b.dongRows) return rec;
+    if (!feats || !feats.length) return rec;
+    var ledgerNums = {};
+    for (var i = 0; i < b.dongRows.length; i++) { var ln = xrayDongNum(b.dongRows[i].n); if (ln) ledgerNums[ln] = 1; }
+    {
       var roadKeys = xrayOwnRoadKeys(b);
       var peers = xrayPeerComplexes(b);
       var polyRec = (rec.poly && rec.poly.length >= 3) ? rec.poly : null;
@@ -5529,7 +5536,7 @@
       out.dx = dx; out.matched = matched; out.unmatched = unmatched;
       out.vworld = (rec.vworld || 0) + Math.max(0, matched - (rec.matched || 0));
       return out;
-    }).catch(function () { return rec; });
+    }
   }
   /* Overpass 응답(건물 중심 + 단지 landuse 경계)을 이 단지의 동별 좌표 dx{동번호:{lat,lng}} 로 매칭
      v17 — ① landuse.name 이 비어 있거나 표제부 단지명과 달라도: 대표점의 폴리곤 내포 + 그 안 건물의 동 번호가
@@ -15461,6 +15468,10 @@
     vworldBox: vworldSpbdBox,
     xrayGuardRec: xrayGuardRec,
     xrayPeerComplexes: xrayPeerComplexes,
+    xrayMatchVworldFeats: xrayMatchVworldFeats,
+    xrayApplyResp: xrayApplyResp,
+    xrayEvalBuilding: xrayEvalBuilding,
+    xrayCandOwned: xrayCandOwned,
     APP_VERSION: APP_VERSION
   };
 })();
