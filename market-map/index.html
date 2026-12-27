@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2108">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2108">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2108">
+<link rel="manifest" href="./manifest.json?v=2109">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2109">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2109">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -169,6 +169,21 @@
   @media (prefers-reduced-motion: reduce) {
     .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
     .cmark .cpulse.cpulse-b { display: none; }
+  }
+  /* v21.0.9 (#66090) — 상권 인프라 목록 항목 클릭 시 지도 마커 「숨쉬기(펄스) 강조 링」 (5초 후 자동 해제 · prefers-reduced-motion 존중) */
+  .fp-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
+  .fpulse { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .fpulse .fpr { position: absolute; left: -27px; top: -27px; width: 54px; height: 54px; border-radius: 50%; border: 3px solid #2563EB; background: rgba(37, 99, 235, 0.12); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 0 14px rgba(37, 99, 235, 0.5); opacity: 0; transform: scale(0.45); animation: fpBreath 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite; will-change: transform, opacity; }
+  .fpulse .fpr.fpr-b { animation-delay: 0.85s; }
+  .fpulse .fpdot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #2563EB; border: 2.5px solid #FFFFFF; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28), 0 2px 6px rgba(15, 23, 42, 0.4); }
+  @keyframes fpBreath {
+    0% { transform: scale(0.45); opacity: 0.95; }
+    65% { opacity: 0.28; }
+    100% { transform: scale(1.85); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fpulse .fpr { animation: none; opacity: 0.6; transform: scale(1); }
+    .fpulse .fpr.fpr-b { display: none; }
   }
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
@@ -456,6 +471,21 @@
   .infrarow.planned .iicon { background: #EEF2F7; }
   .infrarow.planned .iname { color: #94A3B8; }
   .infrarow.planned .ival { font-size: 11px; font-weight: 700; color: #A3AFBF; }
+  /* v21.0.9 (#66090) — 상권 인프라 거리순 상세 목록 아코디언 */
+  .infradetail { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
+  .infradetail.open { grid-template-rows: 1fr; opacity: 1; }
+  .infradetail > .idd-in { overflow: hidden; min-height: 0; }
+  .infradetail .idd-box { margin: 1px 0 6px 28px; padding: 2px 0 2px 2px; border-left: 2px solid #E2E8F0; }
+  .idrow { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 5px 4px 5px 9px; border: 0; border-radius: 8px; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .idrow:active { background: #F1F5F9; }
+  .idrow .idname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .idrow .idsub { flex: 0 1 auto; min-width: 0; max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+  .idrow .iddist { flex: none; min-width: 38px; text-align: right; font-size: 11.5px; font-weight: 800; color: var(--key); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .idrow .idgo { flex: none; width: 11px; height: 11px; color: #94A3B8; }
+  .idd-note { padding: 6px 4px 6px 9px; font-size: 11px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .idd-more { display: inline-flex; align-items: center; gap: 3px; margin: 3px 0 3px 9px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; font: inherit; font-size: 11px; font-weight: 800; color: var(--key); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .idd-more:active { background: var(--fill, #F1F5F9); }
+  @media (prefers-reduced-motion: reduce) { .infradetail { transition: none; } }
 
   .f-actions { display: flex; gap: 8px; margin-top: 12px; }
   .abtn { flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #FFFFFF; font-size: 12.5px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
@@ -1717,22 +1747,26 @@
       <button type="button" class="typerow" data-type="house" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20.5h19"/><path d="M3.5 20.5V10.5h12v10"/><path d="M2.5 10.5h14"/><path d="M13 10.5V7h2.5v3.5"/><circle cx="18.8" cy="14.6" r="2.1"/><path d="M18.8 16.7v3.8"/><path d="M7 20.5v-3.2h3v3.2"/></svg></i><span class="tname">단독주택</span><span class="tval"><b id="sum-house">–</b><span>세대</span></span></button>
     </div>
     <div class="summore summore-bottom">
-      <button type="button" id="btnSheetMore" class="morebtn" aria-label="상세 보기 열기">더보기(상세) ›</button>
+      <button type="button" id="btnSheetMore" class="morebtn" aria-label="추가 상권 정보 열기">추가 상권 정보 ›</button>
     </div>
-    <div class="sumfoot"><span id="totalBld">건물 –개</span><span id="areaInfo">면적 –</span><span class="sumspacer"></span><button type="button" id="btnMarkerToggle" class="mktoggle" aria-pressed="true" title="지도 위 마커 표시/숨김"><i></i>마커 ON</button><button type="button" id="btnReset" class="resetbtn" aria-label="영역 초기화 (빈 지도로 되돌리기)" title="빈 지도로 초기화">× 초기화</button></div>
 
     <div class="full-only">
       <div class="f-sec">
         <div class="f-title">상권 인프라</div>
         <div class="infrarows" id="infraRows">
           <div class="infracap">상권 · 숙박</div>
-          <button type="button" class="infrarow" data-layer="stores" aria-pressed="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="ival" id="infra-stores">켜서 조회</span></button>
-          <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="stores" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="ival" id="infra-stores">켜서 조회</span></button>
+          <div class="infradetail" id="infraDetail-stores" data-detail="stores" aria-hidden="true"><div class="idd-in"></div></div>
+          <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span></button>
+          <div class="infradetail" id="infraDetail-lodging" data-detail="lodging" aria-hidden="true"><div class="idd-in"></div></div>
           <div class="infracap">교통</div>
-          <button type="button" class="infrarow" data-layer="bus" aria-pressed="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="13.5" rx="3"/><path d="M5 11h14"/><path d="M8.5 17.5L7 20.5M15.5 17.5L17 20.5"/><circle cx="8.6" cy="14.3" r="0.9" fill="#fff" stroke="none"/><circle cx="15.4" cy="14.3" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">버스정류장</span><span class="ival" id="infra-bus">켜서 조회</span></button>
-          <button type="button" class="infrarow" data-layer="subway" aria-pressed="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="13" rx="3"/><path d="M5.5 11.5h13"/><path d="M9.5 17l-1.5 3.5M14.5 17l1.5 3.5"/><circle cx="8.8" cy="14.2" r="0.9" fill="#fff" stroke="none"/><circle cx="15.2" cy="14.2" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">지하철역</span><span class="ival" id="infra-subway">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="bus" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="13.5" rx="3"/><path d="M5 11h14"/><path d="M8.5 17.5L7 20.5M15.5 17.5L17 20.5"/><circle cx="8.6" cy="14.3" r="0.9" fill="#fff" stroke="none"/><circle cx="15.4" cy="14.3" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">버스정류장</span><span class="ival" id="infra-bus">켜서 조회</span></button>
+          <div class="infradetail" id="infraDetail-bus" data-detail="bus" aria-hidden="true"><div class="idd-in"></div></div>
+          <button type="button" class="infrarow" data-layer="subway" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="13" rx="3"/><path d="M5.5 11.5h13"/><path d="M9.5 17l-1.5 3.5M14.5 17l1.5 3.5"/><circle cx="8.8" cy="14.2" r="0.9" fill="#fff" stroke="none"/><circle cx="15.2" cy="14.2" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">지하철역</span><span class="ival" id="infra-subway">켜서 조회</span></button>
+          <div class="infradetail" id="infraDetail-subway" data-detail="subway" aria-hidden="true"><div class="idd-in"></div></div>
           <div class="infracap">교육</div>
-          <button type="button" class="infrarow" data-layer="edu" aria-pressed="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.2"/><path d="M21 9.5V15"/></svg></i><span class="iname">학교 · 대학</span><span class="ival" id="infra-edu">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="edu" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.2"/><path d="M21 9.5V15"/></svg></i><span class="iname">학교 · 대학</span><span class="ival" id="infra-edu">켜서 조회</span></button>
+          <div class="infradetail" id="infraDetail-edu" data-detail="edu" aria-hidden="true"><div class="idd-in"></div></div>
         </div>
       </div>
 
@@ -6216,8 +6250,8 @@
   function renderSummary(res) {
     if (state.summaryLoading) { applySummaryLoadingPlaceholder(); return; }
     totalNum.textContent = fmt(res.total);
-    totalBld.textContent = '건물 ' + fmt(res.bld) + '개' + (res.unk ? ' · 일부 포함 ' + res.unk + '곳 세대 미산입' : '');
-    areaInfo.textContent = areaShort();
+    if (totalBld) totalBld.textContent = '건물 ' + fmt(res.bld) + '개' + (res.unk ? ' · 일부 포함 ' + res.unk + '곳 세대 미산입' : '');
+    if (areaInfo) areaInfo.textContent = areaShort();
     sheetScope.textContent = scopeShort();
     if (miniTotal) miniTotal.textContent = fmt(res.total);
     if (miniScope) miniScope.textContent = scopeShort();
@@ -6841,7 +6875,7 @@
   if (sMini) sMini.addEventListener('click', function () {
     if (state.sheetCollapsed) setCollapsed(false);
   });
-  /* v12 — 하단 요약 「더보기(상세) ›」: 시트를 펼쳐 상권 인프라·건물 목록으로 이동 · 「AI분석 ›」: AI분석 탭 상세 */
+  /* v12 — 하단 요약 「추가 상권 정보 ›」: 시트를 펼쳐 상권 인프라·건물 목록으로 이동 · 「AI분석 ›」: AI분석 탭 상세 */
   function sheetMoreToDetail() {
     if (state.sheetCollapsed) setCollapsed(false);
     if (!state.sheetOpen) setSheet(true);
@@ -6908,17 +6942,17 @@
   /* =========================================================
      필터 · CSV
      ========================================================= */
-  /* 상권 인프라 — 탭해서 상가·숙박·버스 레이어 켜기/끄기 */
+  /* 상권 인프라 — 행 클릭: 레이어 자동 ON + 거리순 상세 목록 아코디언 (#66090) */
   Array.prototype.forEach.call(document.querySelectorAll('.infrarow[data-layer]'), function (row) {
     row.addEventListener('click', function () {
       var n = row.getAttribute('data-layer');
-      layers[n] = !layers[n];
-      saveLayers();
-      refreshLayers();
-      updateInfra();
-      if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
-      var ko = ({ stores: '상가 업소수', bus: '버스정류장', lodging: '숙박업', subway: '지하철역', edu: '학교·대학' })[n] || n;
-      toast(ko + ' 레이어를 ' + (layers[n] ? '켰습니다.' : '껐습니다.'));
+      if (infraOpen[n]) { closeInfraDetail(n); return; }
+      if (!layers[n]) {
+        var ko = ({ stores: '상가 업소', bus: '버스정류장', lodging: '숙박업', subway: '지하철역', edu: '학교·대학' })[n] || n;
+        setLayerOn(n, true);
+        toast(ko + ' 레이어를 켰습니다.');
+      }
+      openInfraDetail(n);
     });
   });
 
@@ -8239,6 +8273,8 @@
     updateRadiusGuide();
     applySheetH(0);
     updateTopVar();
+    closeAllInfraDetails();
+    clearFocusPulse();
     if (typeof refreshLayers === 'function') refreshLayers();
     updateInfra();
     updateDongLine();
@@ -10327,7 +10363,7 @@
   /* 경쟁점(편의점·슈퍼마트) 브랜드 메타 — 확정된 브랜드 색상 기준 (흰 글씨 불투명 배지) */
   var COMP_BRAND = {
     CU: { code: 'CU', label: 'CU', color: '#6B21A8' },
-    GS: { code: 'GS', label: 'GS25', color: '#0066CC' },
+    GS: { code: 'GS25', label: 'GS25', color: '#0066CC' },
     E24: { code: 'E24', label: '이마트24', color: '#EA580C' },
     SE: { code: 'SE', label: '세븐일레븐', color: '#007A53' },
     ETC: { code: '개편', label: '개인 편의점', color: '#475569' },
@@ -12580,6 +12616,7 @@
       placeGeoRerender[kind] = null;
       if (kind === 'edu') {
         if (layerState.data.edu && layerState.data.edu.ok) renderLayerMarkers('edu');
+        if (infraOpen.edu) syncInfraDetail('edu');
       }
     }, 160);
   }
@@ -12661,6 +12698,200 @@
     if (!state.active || !state.dataset || !state.dataset.buildings || !state.dataset.buildings.length || !q) return { main: '영역 선택 후 조회', sub: '', muted: true };
     return { main: '불러오는 중…', sub: '', muted: true };
   }
+  /* =========================================================
+     v21.0.9 (#66090) — 상권 인프라 아코디언 드릴다운
+     · 행 클릭: 레이어 OFF면 자동 ON + 바로 아래 거리순(가까운 순) 목록 펼침
+     · 항목 클릭: 시트 미니바 축소 → 지도 이동(panTo) → 숨쉬기(펄스) 강조 링
+     ========================================================= */
+  var infraOpen = {};                 // layer → true (한 번에 하나만 펼침)
+  var infraLimit = {};                // layer → 현재 표시 개수
+  var INFRA_DETAIL_STEP = 10;
+  var infraDetailData = {};           // layer → 현재 렌더된 항목 배열(클릭 인덱스용)
+  var INFRA_LAYER_NAMES = ['stores', 'lodging', 'bus', 'subway', 'edu'];
+  function infraRefPoint() {
+    if (state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3) {
+      var rp = polyRefPoint();
+      if (rp && isFinite(rp.lat) && isFinite(rp.lng)) return rp;
+    }
+    return { lat: state.center.lat, lng: state.center.lng };
+  }
+  /* 각 레이어 실데이터를 기준점(반경 중심 · 다각형 후보 물건)에서 가까운 순으로 정리 */
+  function infraDetailItems(n) {
+    var ref = infraRefPoint(), out = [];
+    function push(name, sub, lat, lng) {
+      var la = Number(lat), ln = Number(lng);
+      if (!isFinite(la) || !isFinite(ln) || !la || !ln) return;
+      var d = haversine(ref.lat, ref.lng, la, ln);
+      if (!isFinite(d)) return;
+      out.push({ name: String(name || '이름 없음'), sub: sub || '', lat: la, lng: ln, dist: d });
+    }
+    if (n === 'lodging') {
+      var ld = layerState.data.lodging;
+      if (!ld || !ld.ok) return null;
+      (ld.items || []).forEach(function (it) {
+        var sub = (it.kind || '숙박업') + ((it.rooms || 0) > 0 ? ' · ' + fmt(it.rooms) + '실' : '');
+        push(it.name, sub, it.lat, it.lng);
+      });
+    } else if (n === 'bus') {
+      var bd = layerState.data.bus;
+      if (!bd || !bd.ok) return null;
+      (bd.stops || []).forEach(function (s) {
+        var sub = (s.routeCount !== null && s.routeCount !== undefined) ? ('노선 ' + fmt(s.routeCount) + '개') : '';
+        push(s.name, sub, s.lat, s.lng);
+      });
+    } else if (n === 'subway') {
+      var tr = layerState.data.transit;
+      if (!tr || !tr.ok) return null;
+      (tr.stops || []).forEach(function (s) {
+        if (s.kind !== 'subway') return;
+        var sub = s.daily ? ('일 승하차 ' + fmtMan(s.daily.total) + '명') : '이용량 미수집';
+        push(s.name + '역', sub, s.lat, s.lng);
+      });
+    } else if (n === 'edu') {
+      var ed = layerState.data.edu;
+      if (!ed || !ed.ok) return null;
+      ((ed.schools && ed.schools.ok && ed.schools.items) || []).forEach(function (sc) {
+        if (!sc || !sc.schoolNm) return;
+        var stu = findSchoolStudent(sc.schoolNm, sc.schoolSe);
+        var sub = (sc.schoolSe || '학교') + (stu && stu.students != null ? ' · 학생 ' + fmt(stu.students) + '명' : '');
+        push(sc.schoolNm, sub, sc.lat, sc.lng);
+      });
+      ((ed.univ && ed.univ.ok && ed.univ.items) || []).forEach(function (u) {
+        if (!u || !u.schoolNm) return;
+        var sub = (u.univSeNm || '대학') + (u.quota != null && Number(u.quota) > 0 ? ' · 정원 ' + fmt(u.quota) + '명' : '');
+        push(String(u.schoolNm).replace(/^국립/, ''), sub, u.lat, u.lng);
+      });
+    } else if (n === 'stores') {
+      var sd = layerState.data.stores;
+      if (!sd || !sd.ok) return null;
+      (sd.stores || []).forEach(function (st) {
+        if (!st || !st.lat || !st.lng) return;
+        var nm = st.name || ((st.bizesNm || '') + ' ' + (st.brchNm || '')).replace(/\s+/g, ' ').trim();
+        var cat = st.scls || st.mcls || st.lcls || '';
+        var sub = cat + (st.flrNo ? ' · ' + st.flrNo + '층' : '');
+        push(nm, sub, st.lat, st.lng);
+      });
+      if (!out.length) {   /* 좌표 있는 개별 업소가 없을 때만 집합상가 건물로 폴백 */
+        (sd.buildings || []).forEach(function (b) {
+          push(b.name || b.addr || '상가 건물', '업소 ' + fmt(b.count) + '곳', b.lat, b.lng);
+        });
+      }
+    } else return null;
+    out.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
+    return out;
+  }
+  var INFRA_EMPTY_TXT = {
+    stores: '반경 내 상가 업소가 없습니다.', lodging: '반경 내 숙박업소가 없습니다.',
+    bus: '반경 내 버스정류장이 없습니다.', subway: '반경 내 지하철역이 없습니다.', edu: '반경 내 학교·대학이 없습니다.'
+  };
+  function infraDetailHtml(n) {
+    var items = infraDetailItems(n);
+    if (items === null) {
+      var err = (n === 'subway') ? (layerState.error.subway || layerState.error.transit) : layerState.error[n];
+      if (err) return '<div class="idd-note">' + esc(err) + '</div>';
+      var q0 = areaCircleQuery();
+      if (!state.active || !state.dataset || !state.dataset.buildings || !state.dataset.buildings.length || !q0) return '<div class="idd-note">영역 선택 후 조회</div>';
+      return '<div class="idd-note">불러오는 중…</div>';
+    }
+    if (!items.length) { infraDetailData[n] = []; return '<div class="idd-note">' + (INFRA_EMPTY_TXT[n] || '표시할 항목이 없습니다.') + '</div>'; }
+    infraDetailData[n] = items;
+    var lim = Math.min(items.length, infraLimit[n] || INFRA_DETAIL_STEP);
+    var rows = '';
+    for (var i = 0; i < lim; i++) {
+      var it = items[i];
+      rows += '<button type="button" class="idrow" data-i="' + i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist)) + ' · 지도에서 보기') + '">' +
+        '<span class="idname">' + esc(it.name) + '</span>' +
+        (it.sub ? '<span class="idsub">' + esc(it.sub) + '</span>' : '') +
+        '<span class="iddist">' + compDistTxt(Math.round(it.dist)) + '</span>' +
+        '<svg class="idgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' +
+        '</button>';
+    }
+    var html = '<div class="idd-box">' + rows;
+    if (items.length > lim) html += '<button type="button" class="idd-more" data-more="' + n + '">더 보기 (+' + fmt(Math.min(INFRA_DETAIL_STEP, items.length - lim)) + '곳)</button>';
+    html += '</div>';
+    return html;
+  }
+  function renderInfraDetail(n) {
+    var panel = document.getElementById('infraDetail-' + n);
+    if (!panel) return;
+    var inner = panel.querySelector('.idd-in');
+    if (inner) inner.innerHTML = infraDetailHtml(n);
+  }
+  function syncInfraDetail(n) {
+    if (!infraOpen[n]) return;
+    if (!layers[n]) { closeInfraDetail(n); return; }
+    renderInfraDetail(n);
+  }
+  function openInfraDetail(n) {
+    for (var i = 0; i < INFRA_LAYER_NAMES.length; i++) {
+      if (INFRA_LAYER_NAMES[i] !== n && infraOpen[INFRA_LAYER_NAMES[i]]) closeInfraDetail(INFRA_LAYER_NAMES[i]);
+    }
+    infraOpen[n] = true;
+    var panel = document.getElementById('infraDetail-' + n);
+    var row = document.querySelector('.infrarow[data-layer="' + n + '"]');
+    if (row) row.setAttribute('aria-expanded', 'true');
+    if (panel) { renderInfraDetail(n); panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); }
+    setTimeout(function () {
+      if (!panel || !infraOpen[n]) return;
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }, 240);
+  }
+  function closeInfraDetail(n) {
+    infraOpen[n] = false;
+    var panel = document.getElementById('infraDetail-' + n);
+    var row = document.querySelector('.infrarow[data-layer="' + n + '"]');
+    if (row) row.setAttribute('aria-expanded', 'false');
+    if (panel) { panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); }
+  }
+  function closeAllInfraDetails() {
+    for (var i = 0; i < INFRA_LAYER_NAMES.length; i++) closeInfraDetail(INFRA_LAYER_NAMES[i]);
+  }
+  /* 지도 숨쉬기(펄스) 강조 링 — 목록 항목 클릭 시 그 좌표에 5초간 표시 */
+  var focusPulseMk = null, focusPulseTimer = 0;
+  var FOCUS_PULSE_MS = 5000;
+  function clearFocusPulse() {
+    if (focusPulseTimer) { clearTimeout(focusPulseTimer); focusPulseTimer = 0; }
+    if (focusPulseMk) { try { focusPulseMk.remove(); } catch (e) {} focusPulseMk = null; }
+  }
+  function showFocusPulse(lat, lng) {
+    if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
+    clearFocusPulse();
+    var html = '<div class="fpulse" aria-hidden="true"><span class="fpr fpr-a"></span><span class="fpr fpr-b"></span><span class="fpdot"></span></div>';
+    focusPulseMk = ENGINE.addMarker({ lat: Number(lat), lng: Number(lng), html: html, wrapClass: 'fp-wrap', zIndex: 990, clickable: false });
+    focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
+    return true;
+  }
+  /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 숨쉬기 펄스 강조 */
+  function focusInfraItem(n, item) {
+    if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
+    clearFocusPulse();
+    if (state.sheetOpen) setSheet(false);
+    if (!state.sheetCollapsed) setCollapsed(true);
+    var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
+    if (!isFinite(z)) z = 16;
+    if (z < 16) z = 16;
+    ENGINE.setView(Number(item.lat), Number(item.lng), z, true);   /* Naver map.morph(350ms) 부드러운 panTo */
+    showFocusPulse(item.lat, item.lng);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.infradetail'), function (panel) {
+    panel.addEventListener('click', function (e) {
+      var t = e.target;
+      var more = t && t.closest ? t.closest('.idd-more') : null;
+      if (more) {
+        var mn = more.getAttribute('data-more');
+        infraLimit[mn] = (infraLimit[mn] || INFRA_DETAIL_STEP) + INFRA_DETAIL_STEP;
+        renderInfraDetail(mn);
+        return;
+      }
+      var rowBtn = t && t.closest ? t.closest('.idrow') : null;
+      if (!rowBtn) return;
+      var n = panel.getAttribute('data-detail');
+      var idx = Number(rowBtn.getAttribute('data-i'));
+      var arr = infraDetailData[n] || [];
+      var it = arr[idx];
+      if (it) focusInfraItem(n, it);
+    });
+  });
   function updateInfra() {
     var names = ['stores', 'lodging', 'bus', 'subway', 'edu'];
     for (var i = 0; i < names.length; i++) {
@@ -12673,6 +12904,7 @@
         row.classList.toggle('muted', !!v.muted);
         row.classList.toggle('has-sub', !!v.sub);
         row.setAttribute('aria-pressed', on ? 'true' : 'false');
+        row.setAttribute('aria-expanded', infraOpen[n] ? 'true' : 'false');
         var val = $('infra-' + n);
         if (val) {
           val.classList.toggle('two', !!v.sub);
@@ -12682,8 +12914,12 @@
         }
         var d = layerState.data[n];
         var errTxt = (n === 'subway') ? layerState.error.subway : layerState.error[n];
-        row.setAttribute('title', !on ? '눌러서 켜기'
-          : (errTxt ? errTxt : (d && d.ok ? '지도에 표시 중 · 눌러서 끄기' : (n === 'subway' && layerState.data.transit && layerState.data.transit.ok ? '지도에 표시 중 · 눌러서 끄기' : '눌러서 끄기'))));
+        row.setAttribute('title', !on ? '눌러서 켜고 거리순 목록 보기'
+          : (errTxt ? errTxt : '지도에 표시 중 · 눌러서 거리순 목록 보기'));
+        if (infraOpen[n]) {
+          if (!on) closeInfraDetail(n);
+          else syncInfraDetail(n);
+        }
       })(names[i]);
     }
     updateConvLine();
@@ -13985,14 +14221,16 @@
         }
       } else html += ' <span>' + esc(layerState.error.stores || '불러오는 중…') + '</span></div>';
     }
+    /* v21.0.9 (#66090) — AI분석은 요약만: 거리순 상세 목록·지도 이동은 지도 탭 › 상권 인프라 아코디언으로 역할 분리 */
+    var distDupOn = layers.bus || layers.lodging || layers.edu || layers.subway;
     d = layerState.data.bus;
     if (layers.bus) {
       html += '<div class="tp-role" style="margin-top:6px;"><b>버스정류장</b>';
       if (d && d.ok) {
         var rt = (d.stops || []).filter(function (s) { return s.routeCount !== null && s.routeCount !== undefined; });
-        var topS = rt.slice().sort(function (a, b) { return (b.routeCount || 0) - (a.routeCount || 0); }).slice(0, 3);
-        html += ' <span>정류장 ' + fmt(d.stopCount) + '곳 · 노선 조회 ' + fmt(d.routeEnriched) + '곳</span></div>';
-        if (topS.length) html += '<div class="tp-list">' + topS.map(function (s) { return '<div class="tp-li"><span class="nm">' + esc(s.name) + '</span><span class="vl">노선 ' + fmt(s.routeCount) + '개</span></div>'; }).join('') + '</div>';
+        var topS = rt.slice().sort(function (a, b) { return (b.routeCount || 0) - (a.routeCount || 0) || (a.dist || 0) - (b.dist || 0); })[0];
+        html += ' <span>정류장 ' + fmt(d.stopCount) + '곳' + (rt.length ? ' · 노선 조회 ' + fmt(d.routeEnriched) + '곳' : '') + '</span></div>';
+        html += '<div class="tp-note">' + (topS ? ('노선 최다 <b>' + esc(topS.name) + '</b> · 노선 ' + fmt(topS.routeCount) + '개') : '노선 정보 없음') + '</div>';
       } else html += ' <span>' + esc(layerState.error.bus || '불러오는 중…') + '</span></div>';
     }
     d = layerState.data.lodging;
@@ -14003,8 +14241,8 @@
         (d.items || []).forEach(function (it) { if ((it.rooms || 0) > 0) { rooms += it.rooms; rKnown++; } else rMiss++; });
         var roomTxt = !(d.count > 0) ? '' : (rKnown ? ('객실 ' + fmt(rooms) + '실(' + fmt(rKnown) + '곳 기재' + (rMiss ? ' · ' + fmt(rMiss) + '곳 미기재' : '') + ')') : '객실 미기재');
         html += ' <span>영업 중 ' + fmt(d.count) + '곳' + (roomTxt ? ' · ' + roomTxt : '') + '</span></div>';
-        var topL = (d.items || []).slice(0, 4);
-        if (topL.length) html += '<div class="tp-list">' + topL.map(function (it) { return '<div class="tp-li"><span class="nm">' + esc(it.name) + '</span><span class="vl">' + esc(it.kind || '숙박업') + (it.rooms ? ' · 객실 ' + fmt(it.rooms) + '실' : '') + '</span></div>'; }).join('') + '</div>';
+        var nearL = (infraDetailItems('lodging') || [])[0];
+        if (nearL) html += '<div class="tp-note">가장 가까운 숙박 <b>' + esc(nearL.name) + '</b> · ' + compDistTxt(Math.round(nearL.dist)) + '</div>';
       } else html += ' <span>' + esc(layerState.error.lodging || '불러오는 중…') + '</span></div>';
     }
     var ed = layerState.data.edu;
@@ -14016,14 +14254,8 @@
         var qsum = 0;
         ((ed.univ && ed.univ.items) || []).forEach(function (u) { if (u.quota) qsum += u.quota; });
         html += ' <span>초·중·고 ' + fmt(scN) + '곳 · 대학 ' + fmt(unN) + '곳' + (qsum ? ' · 대학 정원 ' + fmt(qsum) + '명' : '') + '</span></div>';
-        var sl = ((ed.schools && ed.schools.items) || []).slice(0, 4);
-        if (sl.length) html += '<div class="tp-list">' + sl.map(function (s) {
-          var stu = findSchoolStudent(s.schoolNm, s.schoolSe);
-          var vl = esc(s.schoolSe) + ' · ' + fmt(s.dist) + 'm' + (stu && stu.students != null ? ' · 학생 ' + fmt(stu.students) + '명' : '');
-          return '<div class="tp-li"><span class="nm">' + esc(s.schoolNm) + '</span><span class="vl">' + vl + '</span></div>';
-        }).join('') + '</div>';
-        var ul = ((ed.univ && ed.univ.items) || []).slice(0, 3);
-        if (ul.length) html += '<div class="tp-list">' + ul.map(function (u) { return '<div class="tp-li"><span class="nm">' + esc(u.schoolNm) + '</span><span class="vl">' + (u.quota != null ? '정원 ' + fmt(u.quota) + '명' : '정원 미조회') + '</span></div>'; }).join('') + '</div>';
+        var nearE = (infraDetailItems('edu') || [])[0];
+        if (nearE) html += '<div class="tp-note">가장 가까운 <b>' + esc(nearE.name) + '</b> · ' + compDistTxt(Math.round(nearE.dist)) + '</div>';
       } else html += ' <span>' + esc(layerState.error.edu || '불러오는 중…') + '</span></div>';
     }
     if (layers.subway) {
@@ -14031,11 +14263,13 @@
       html += '<div class="tp-role" style="margin-top:6px;"><b>지하철역</b>';
       if (tr && tr.ok) {
         var subs = (tr.stops || []).filter(function (s) { return s.kind === 'subway'; });
+        var subTot = 0; subs.forEach(function (s) { if (s.daily && s.daily.total) subTot += s.daily.total; });
         html += ' <span>' + fmt(subs.length) + '역' + (tr.dailyDate ? ' · 기준 ' + esc(tr.dailyDate) : '') + '</span></div>';
-        if (subs.length) html += '<div class="tp-list">' + subs.map(function (s) { return '<div class="tp-li"><span class="nm">' + esc(s.name) + '역</span><span class="vl">' + (s.daily ? '승 ' + fmt(s.daily.ride) + ' · 하차 ' + fmt(s.daily.goff) : '이용량 없음') + '</span></div>'; }).join('') + '</div>';
-        else html += '<div class="tp-note" style="padding:4px 2px 0;">반경 내 지하철역이 없습니다.</div>';
+        if (subs.length) html += '<div class="tp-note">가장 가까운 역 <b>' + esc(subs[0].name) + '역</b> · ' + compDistTxt(Math.round(subs[0].dist || 0)) + (subTot ? ' · 일 승하차 ' + fmtMan(subTot) + '명' : '') + '</div>';
+        else html += '<div class="tp-note">반경 내 지하철역이 없습니다.</div>';
       } else html += ' <span>' + esc(layerState.error.subway || '불러오는 중…') + '</span></div>';
     }
+    if (distDupOn) html += '<div class="tp-note" style="padding:6px 2px 0;">거리순 목록과 지도 위치 확인은 지도 탭 › 상권 인프라에서 항목을 펼쳐 보세요.</div>';
     if (layers.heat) html += heatCardHtml();
     html += '</div>';
     return html;
@@ -15876,9 +16110,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.0.8';
+  var APP_VERSION = '2026.12.28-v21.0.9';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.0.9 — (#66090·#66108·#66116) 하단 시트 정리: ① 상권 인프라 행(상가 업소·숙박업·버스정류장·지하철역·학교·대학)을 누르면 레이어가 꺼져 있으면 자동으로 켜면서 바로 아래에 거리순(가까운 순) 상세 목록이 아코디언으로 부드럽게 펼쳐짐(이름·요약·거리 · 더 보기 · 레이어 설정은 범례/환경설정 그대로) ② 목록 항목을 누르면 하단 시트가 미니바로 축소되며 지도가 해당 좌표로 부드럽게 이동하고, 그 마커에 파란 숨쉬기(펄스) 강조 링이 5초간 표시(transform·opacity만 · prefers-reduced-motion 존중) ③ AI분석 탭의 중복 긴 목록(버스·숙박·학교·대학·지하철)을 정리하고 요약 한 줄(노선 최다 · 가장 가까운 항목 · 일 승하차)만 남겨 역할 분리 — 거리순 목록·지도 위치 확인은 지도 탭 › 상권 인프라 ④ 하단 시트의 「건물 N개 면적 약 N㎡ | ● 마커 ON | × 초기화」 줄 삭제 ⑤ 「더보기(상세) ›」 → 「추가 상권 정보 ›」 문구·aria-label 변경 ⑥ 편의점 경쟁점 배지 문구 GS → GS25 로 통일(지도 배지·범례/칩·요약 라벨 모두 · #66171) · ?v=2109 캐시 갱신',
     'v21.0.8 — (#65789·#65810·#65816·#65866·#65875·#65883·#66026·#66051·#66065·#66076·#65975) 깔끔 마감: ① 지도 레이어 [전체·세대·업소·경쟁점] — 전체=세대+업소+경쟁점 · 세대=세대+경쟁점(업소만 숨김) · 업소=업소+경쟁점(세대만 숨김) · 경쟁점=경쟁점만(세대·업소 숨김) · 경쟁점은 세부 레이어·범례 체크박스를 직접 끈 경우에만 숨김(모드 전환은 체크박스 저장값 보존·복원) ② 바텀시트·AI분석/환경설정 패널·상세 카드가 열리면 우측 레일이 제자리에서 빠르게 페이드아웃(0.14s · 슬라이드 없음) · 닫히면 오른쪽→왼쪽으로 우아하게 슬라이드 인(translateX 28px→0 · opacity 0→1 · 0.28s cubic-bezier(0.22,1,0.36,1) · prefers-reduced-motion 존중) ③ 좌하단 지도 레이어 부채꼴 반경 약 18% 축소(120px→98px) + 겹침 없는 각도로 펼침, 중심 버튼↔4개 칩을 잇는 반투명 SVG 연결 아크·스포크 선 추가(열릴 때 페이드인 · pointer-events none) ④ 초기 큰 흰색 시작 카드 삭제 → 화면 중앙 빨간 중심 핀 바로 아래(50%+26px) 1줄 초슬림 유리 알약 「현 위치 분석 시작」(36px · 은은한 펄스/호흡 2.4s) — 분석 시작·지도 드래그 시 자동 숨김 · AI분석 빈 화면 문구도 「현 위치 분석 시작」으로 통일 ⑤ 우측 레일 맨 위 업종 타일 상시 파란 활성 스타일(현재 업종이 한눈에) ⑥ 유동 추정치 범례를 좌상단 고정(top: var(--top-h)+8px · left 10px) 1줄 슬림 알약으로 이동 — 부채꼴 개폐 시 겹침·움직임 0 ⑦ 경쟁점 배지 보강 — 법정동 단위 NAVER 검색(상위 5건)이 놓친 반경 안 점포를 영역 도로명(예: 불당23로)+브랜드로 추가 조회해 실제 좌표로 병합(천안 불당동 GS25 불당이안점·CU 호반오점) · 레이어 조회 5xx 간헐 502 자동 재시도 2회 · ?v=2108 캐시 갱신',
     'v21.0.7 — (#65588·#65594·#65614·#65664·#65687) 깔끔 마감: ① 상단 큰 흰색 미니 SVG 조사 카드를 초슬림 한 줄 진행 막대([상태 점] [단계 칩 범위 확인·자료 수집·분석 정리·조사 완료] [동 이름] … [%] + 3px 진행 막대)로 축소 — 위쪽 지도 시야 ~165px 추가 확보 · 캐시 즉시 완료는 「저장된 최신 자료 · 즉시 반영」 미니 배지 그대로 ② 실제 지도 위 권역 도형(반경 원·도보/차량 자율형 다각형·직접 그린 다각형) 내부를 SVG clipPath 로 정확히 잘라 좌→우로 훑는 반투명 파란 레이더 스캔 빔 추가(pointer-events none · GPU transform · 지도 이동/줌 실시간 동기화 · 완료 즉시 0.3s 페이드 아웃 · prefers-reduced-motion 존중) ③ 아파트 정문·후문·쪽문(⋈) 마커·Overpass 표시 로직 완전 제거 ④ 「세부 레이어 · 범례」 배지 스와치 5개 안 글자를 모두 N 으로 통일(1·10+ → N) ⑤ 우측 레일 맨 위 업종 타일·업종 선택 팝오버의 컬러 점 제거 → 다른 레일 버튼과 같은 단색 슬림 라인 SVG 아이콘(편의점=스토어 · 커피=커피컵 · 베이커리=크루아상 · 치킨=드럼스틱 · 직접검색=돋보기) + 44px 폭 여유 정렬 · ?v=2107 캐시 갱신',
     'v21.0.6 — (#65505·#65510·#65525·#65530·#65538·#65543·#65561·#65567) 지도 화면 시야 극대화: ① 지도 드래그·줌 중 우측 슬림 레일이 부드럽게 자동 숨김(opacity 0 · 오른쪽으로 16px · 0.22s) → 조작을 멈추면 0.4초 뒤 스르륵 복귀 — 권역·레이어·업종 팝오버가 열려 있는 동안, 레일 자체 버튼(＋·−·내위치·업종) 탭, 다각형 완료/취소 창, prefers-reduced-motion 에서는 숨기지 않음 ② 상단 가로 업종 칩 줄(편의점·커피·베이커리·치킨·직접검색)을 거두어 상단 여백 48~52px 절약 → 우측 슬림 레일 맨 위에 컴팩트 「업종」 타일(작은 라벨 「업종」 + 현재 업종 색 점 + 이름) 추가 · 탭 시 레일 왼쪽에 「업종 선택」 팝오버(5개 항목 + 직접 검색 입력창) · 선택 즉시 업종 전환 + 팝오버 자동 닫힘 · sector 상태 전환·body.sector-noncv·경쟁점 배지 연동 그대로 · ?v=2105 캐시 갱신',
@@ -16106,6 +16341,13 @@
     srcMeta: function () { return srcMeta; },
     setViewSegOpen: setViewSegOpen,
     viewSegOpen: function () { return viewSegOpen; },
+    infraDetailItems: infraDetailItems,
+    infraOpenState: function () { return infraOpen; },
+    openInfraDetail: openInfraDetail,
+    closeInfraDetail: closeInfraDetail,
+    syncInfraDetail: syncInfraDetail,
+    focusInfraItem: focusInfraItem,
+    clearFocusPulse: clearFocusPulse,
     APP_VERSION: APP_VERSION
   };
 })();
