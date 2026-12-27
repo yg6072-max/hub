@@ -11427,6 +11427,24 @@
           bs.push(o);
         }
         if (!bs.length) throw new Error(dongName + ': 건물 주소의 좌표를 확인하지 못했습니다.');
+        /* v20.11 — 총괄표제부 필지와 표제부 필지가 갈린 같은 단지가 두 건물로 중복 집계되던 문제(예: 강남 삼성동 힐스테이트 1단지 —
+           총괄표제부 16-0(세대 1,144) + 동별 표제부 16-2(1단지 101~117동 · 세대 1,144)가 같은 주소·같은 이름으로 둘 다 잡힘).
+           같은 이름·같은 도로명주소에 동별 상세(dongRows)가 있는 건물이 세대수를 다 설명(>=)하면 동별 상세가 없는 총괄 후보를 제거한다 */
+        (function dedupeRecapParcel(list) {
+          var drop = {};
+          for (var i = 0; i < list.length; i++) {
+            var a = list[i];
+            if (a.dongRows && a.dongRows.length >= 2) continue;
+            for (var j = 0; j < list.length; j++) {
+              var c = list[j];
+              if (c === a || !(c.dongRows && c.dongRows.length >= 2)) continue;
+              if (xrayNormName(a.name) !== xrayNormName(c.name)) continue;
+              if (String(a.address || '').replace(/\s+/g, '') !== String(c.address || '').replace(/\s+/g, '')) continue;
+              if ((Number(c.households) || 0) >= (Number(a.households) || 0)) { drop[i] = 1; break; }
+            }
+          }
+          for (var k = list.length - 1; k >= 0; k--) if (drop[k]) list.splice(k, 1);
+        })(bs);
         spreadCoincident(bs);
         lpJobSet(code10, 0.97, 0.98);
         var sl = 0, sn = 0;
