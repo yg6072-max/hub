@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1063,6 +1066,61 @@
   .sl-btn:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
   .sl-foot { flex: none; padding: 18px 0 6px; text-align: center; font-size: 10.5px; font-weight: 600; color: #B0B8C4; letter-spacing: 0.01em; white-space: nowrap; }
 
+  /* ---------- v20.11.6 — 간편비밀번호(PIN) 잠금 화면 (은행 앱 스타일 · 화이트) ---------- */
+  @keyframes pinShake { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-9px); } 35% { transform: translateX(8px); } 55% { transform: translateX(-6px); } 75% { transform: translateX(4px); } }
+  .spotpin { position: fixed; inset: 0; z-index: 1950; background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 0.34s ease; }
+  .spotpin.show { opacity: 1; pointer-events: auto; }
+  .pin-top { flex: none; padding-top: env(safe-area-inset-top, 0px); }
+  .pin-topbar { position: relative; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+  .pin-top-title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: #1B1F24; white-space: nowrap; pointer-events: none; }
+  .pin-circle { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #E4E6EA; background: #F7F7F9; color: #1B1F24; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background 0.15s, transform 0.1s; }
+  .pin-circle:active { background: #ECEEF2; transform: scale(0.96); }
+  .pin-circle svg { display: block; }
+  .pin-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(34px, 13vh, 112px) 24px 0; }
+  .pin-title { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; color: #4E5156; }
+  .pin-dots { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: clamp(34px, 8vh, 64px); }
+  .pin-dot { width: 22px; height: 22px; border-radius: 50%; background: #E0E0E0; transition: background 0.14s ease, transform 0.14s ease; }
+  .pin-dot.on { background: #1B1F24; transform: scale(1.04); }
+  .pin-dots.shake { animation: pinShake 0.42s ease; }
+  .pin-msg { min-height: 20px; margin-top: 18px; font-size: 13.5px; font-weight: 600; color: #6B7078; line-height: 1.4; letter-spacing: -0.01em; }
+  .pin-msg.err { color: #D92D20; font-weight: 700; }
+  .pin-reset { margin-top: 46px; padding: 6px 10px; border: 0; background: none; font-size: 14.5px; font-weight: 500; color: #55585D; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pin-reset.hidden { display: none !important; }
+  .pin-alt { margin-top: 52px; padding: 6px 10px; border: 0; background: none; font-size: 14.5px; font-weight: 500; color: #7A7D82; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pin-keys-wrap { flex: none; background: #AAAAAA; padding: 8px 6px calc(env(safe-area-inset-bottom, 0px) + 8px); }
+  .pin-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 440px; margin: 0 auto; }
+  .pk-gap { pointer-events: none; }
+  .pk-key { height: clamp(48px, 12.8vw, 58px); border: 1px solid #9E9E9E; border-radius: 7px; background: #FFFFFF; color: #1B1F24; font-size: clamp(23px, 6.6vw, 28px); font-weight: 400; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: background 0.08s; }
+  .pk-key:active { background: #ECECEC; }
+  .pk-key.pk-back { grid-column: span 2; background: #AAAAAA; border-color: #C6C6C6; color: #FFFFFF; }
+  .pk-key.pk-back:active { background: #9C9C9C; }
+  .pk-key.pk-ok { grid-column: span 2; background: #4F7DDF; border-color: #4F7DDF; color: #FFFFFF; font-size: clamp(16px, 4.8vw, 19px); font-weight: 700; letter-spacing: -0.01em; transition: background 0.1s, opacity 0.15s; }
+  .pk-key.pk-ok:active { background: #3F6CD0; }
+  .pk-key.pk-ok.off { opacity: 0.5; }
+  .pin-menu { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 64px); right: 12px; min-width: 188px; padding: 6px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E8EC; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16); display: flex; flex-direction: column; }
+  .pin-menu.hidden { display: none !important; }
+  .pin-menu button { border: 0; background: none; text-align: left; padding: 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: #22262B; cursor: pointer; }
+  .pin-menu button:active { background: #F1F3F6; }
+  .pin-menu button.hidden { display: none !important; }
+  .pin-confirm { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15, 23, 42, 0.42); }
+  .pin-confirm.hidden { display: none !important; }
+  .pc-card { width: 100%; max-width: 318px; border-radius: 18px; background: #FFFFFF; padding: 22px 20px 16px; text-align: center; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28); }
+  .pc-title { font-size: 16.5px; font-weight: 800; color: #111827; letter-spacing: -0.02em; }
+  .pc-text { margin-top: 8px; font-size: 13px; font-weight: 500; color: #5B616A; line-height: 1.5; word-break: keep-all; }
+  .pc-btns { display: flex; gap: 8px; margin-top: 18px; }
+  .pc-btn { flex: 1; height: 46px; border-radius: 12px; border: 1px solid #E1E4E9; background: #F5F6F8; font-size: 14.5px; font-weight: 700; color: #3A3F46; cursor: pointer; }
+  .pc-btn.primary { border-color: #0064FF; background: #0064FF; color: #FFFFFF; }
+  @media (max-height: 700px) {
+    .pin-body { padding-top: 26px; }
+    .pin-dots { margin-top: 26px; }
+    .pin-reset { margin-top: 22px; }
+    .pin-alt { margin-top: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spotpin { transition: none; }
+    .pin-dots.shake { animation: none; }
+  }
+
   /* ---------- 환경설정 · 계정/보안 카드 ---------- */
   .acct-sec { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 800; color: var(--quiet); }
   .acct-form { display: flex; flex-direction: column; gap: 7px; margin-top: 7px; }
@@ -1484,6 +1542,64 @@
     <button type="submit" id="slBtn" class="sl-btn">로그인</button>
   </form>
   <div class="sl-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
+</div>
+
+<!-- ===== v20.11.6 — 간편비밀번호(PIN) 잠금 화면 (기기 localStorage · SHA-256 해시) ===== -->
+<div id="spotPin" class="spotpin" role="dialog" aria-modal="true" aria-label="간편비밀번호">
+  <div class="pin-top">
+    <div class="pin-topbar">
+      <button type="button" id="pinBack" class="pin-circle" aria-label="뒤로가기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="pin-top-title" id="pinTopTitle">로그인</div>
+      <button type="button" id="pinMenuBtn" class="pin-circle" aria-label="메뉴" aria-haspopup="true" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="pin-body">
+    <div class="pin-title">간편비밀번호</div>
+    <div class="pin-dots" id="pinDots" aria-hidden="true">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-msg" id="pinMsg" role="alert" aria-live="polite"></div>
+    <button type="button" id="pinReset" class="pin-reset">비밀번호 재설정</button>
+    <button type="button" id="pinAlt" class="pin-alt">다른 방법으로 로그인</button>
+  </div>
+  <div class="pin-keys-wrap">
+    <div class="pin-keys" id="pinKeys" role="group" aria-label="간편비밀번호 숫자 키패드">
+      <span class="pk-gap" aria-hidden="true"></span>
+      <button type="button" class="pk-key" data-d="1">1</button>
+      <button type="button" class="pk-key" data-d="2">2</button>
+      <button type="button" class="pk-key" data-d="3">3</button>
+      <button type="button" class="pk-key" data-d="4">4</button>
+      <button type="button" class="pk-key" data-d="5">5</button>
+      <button type="button" class="pk-key" data-d="6">6</button>
+      <span class="pk-gap" aria-hidden="true"></span>
+      <button type="button" class="pk-key" data-d="7">7</button>
+      <button type="button" class="pk-key" data-d="8">8</button>
+      <button type="button" class="pk-key" data-d="9">9</button>
+      <button type="button" class="pk-key" data-d="0">0</button>
+      <button type="button" class="pk-key pk-back" id="pinBackspace" aria-label="지우기">
+        <svg width="30" height="22" viewBox="0 0 30 22" fill="none" aria-hidden="true"><path d="M9.5 1.5h17A2.5 2.5 0 0 1 29 4v14a2.5 2.5 0 0 1-2.5 2.5h-17L1.5 11z" fill="#FFFFFF"/><path d="M12.5 6.5l7 9M19.5 6.5l-7 9" stroke="#AAAAAA" stroke-width="2.3" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="pk-key pk-ok off" id="pinOk" aria-disabled="true">입력완료</button>
+    </div>
+  </div>
+  <div id="pinMenu" class="pin-menu hidden" role="menu">
+    <button type="button" id="pinMenuAlt" role="menuitem">다른 방법으로 로그인</button>
+    <button type="button" id="pinMenuReset" role="menuitem">비밀번호 재설정</button>
+  </div>
+  <div id="pinConfirm" class="pin-confirm hidden" role="dialog" aria-modal="true" aria-label="간편비밀번호 재설정 확인">
+    <div class="pc-card">
+      <div class="pc-title">간편비밀번호 재설정</div>
+      <div class="pc-text">기기에 저장된 간편비밀번호를 삭제하고<br>새 6자리 간편비밀번호를 설정합니다.</div>
+      <div class="pc-btns">
+        <button type="button" id="pinConfirmCancel" class="pc-btn">취소</button>
+        <button type="button" id="pinConfirmOk" class="pc-btn primary">재설정</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="mapWrap"><div id="map" aria-label="지도"></div></div>
@@ -15357,7 +15473,7 @@
           : '<button type="button" class="tp-btn" data-act="pcView" style="min-height:34px;font-size:11.5px;">🖥️ PC 화면으로 보기</button>') + '</div>' +
         '<div class="tp-note" style="padding:6px 0 0;">PC 화면으로 보기: 휴대폰에서도 데스크톱(1280px) 레이아웃을 미리 봅니다 · 메인 지도는 그대로예요.</div>' +
         '<div class="tp-note" style="padding:6px 0 0;">출처: 국토교통부 건축물대장 · 소상공인시장진흥공단 상가(상권)정보 · TAGO 버스 · 행정안전부 숙박업</div>' +
-        '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기</div>' +
+        '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기 · SPOT:ON ' + esc(APP_VERSION) + '</div>' +
       '</div>';
   }
   function bindTabPanel() {
@@ -15610,8 +15726,8 @@
     });
   }
 
-  /* ---------- SPOT:ON 스플래시 (퓨어 화이트 · 2.8초 최소 표시 · 탭하면 즉시 닫기) ---------- */
-  var SPLASH_MIN_MS = 2800;
+  /* ---------- SPOT:ON 스플래시 (퓨어 화이트 · 1초 최소 표시 · 탭하면 즉시 닫기 · v20.11.6: 1초 뒤 간편비밀번호 화면으로 전환) ---------- */
+  var SPLASH_MIN_MS = 1000;
   var SPLASH_BOOT_TIMEOUT_MS = 5500;
   var splashEl = document.getElementById('spotSplash');
   var splashStart = Date.now();
@@ -15629,6 +15745,7 @@
           if (splashEl.parentNode) splashEl.parentNode.removeChild(splashEl);
         }, 480);
       }
+      pinAfterSplash();   /* v20.11.6 — 스플래시가 걷히는 순간 간편비밀번호(PIN) 화면으로 부드럽게 전환 */
       if (loginEl && !loginEl.classList.contains('hidden')) {
         setTimeout(function () { try { (slId.value ? slPass : slId).focus(); } catch (e) {} }, 520);
       }
@@ -15880,12 +15997,316 @@
   }
 
   /* =========================================================
+     v20.11.6 — 간편비밀번호(PIN) 잠금 화면
+     · 스플래시 1초 뒤 전환 · 기기 localStorage 에 SHA-256 해시로 저장(평문 보관 없음)
+     · 최초 1회 6자리 설정(두 번 입력 확인) → 저장 → 앱 진입
+     · 등록 후에는 6자리 입력으로 잠금 해제 · 비밀번호 재설정 · 다른 방법(기존 ID/PW 로그인)
+     · 서버 로그인 세션은 기존 bootAuth() 흐름 그대로 유지 (PIN 해제/다른 방법 로그인 뒤 호출)
+     ========================================================= */
+  var PIN_HASH_KEY = 'spoton_pin_hash_v1';
+  var PIN_SALT = 'spoton:pin:v1:';
+  var pinEl = $('spotPin'), pinDots = $('pinDots'), pinMsg = $('pinMsg'), pinTopTitle = $('pinTopTitle'),
+      pinReset = $('pinReset'), pinAlt = $('pinAlt'), pinBack = $('pinBack'), pinMenuBtn = $('pinMenuBtn'),
+      pinMenu = $('pinMenu'), pinMenuAlt = $('pinMenuAlt'), pinMenuReset = $('pinMenuReset'),
+      pinConfirm = $('pinConfirm'), pinConfirmCancel = $('pinConfirmCancel'), pinConfirmOk = $('pinConfirmOk'),
+      pinKeys = $('pinKeys'), pinOk = $('pinOk'), pinBackspace = $('pinBackspace');
+  var pinState = { mode: 'unlock', buf: '', first: '', busy: false, done: false, booted: false };
+
+  /* 동기 SHA-256 폴백 (crypto.subtle 사용 불가 환경 대비) */
+  function pinSha256Raw(str) {
+    function utf8Bytes(s) {
+      var out = [];
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) { out.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+        else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+          var c2 = s.charCodeAt(++i);
+          var cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+          out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+        } else { out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+      }
+      return out;
+    }
+    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var bytes = utf8Bytes(str);
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    var hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+    bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    var W = new Array(64), t;
+    for (var off = 0; off < bytes.length; off += 64) {
+      for (t = 0; t < 16; t++) W[t] = (bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) | (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3];
+      for (t = 16; t < 64; t++) {
+        var s0 = rotr(W[t - 15], 7) ^ rotr(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+        var s1 = rotr(W[t - 2], 17) ^ rotr(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[t] + W[t]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var outHex = '';
+    for (var hi2 = 0; hi2 < 8; hi2++) outHex += ('00000000' + (H[hi2] >>> 0).toString(16)).slice(-8);
+    return outHex;
+  }
+  function pinSha256Hex(str) {
+    if (window.crypto && crypto.subtle && crypto.subtle.digest && typeof TextEncoder !== 'undefined') {
+      try {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+          var arr = new Uint8Array(buf), hex = '';
+          for (var i = 0; i < arr.length; i++) hex += (arr[i] < 16 ? '0' : '') + arr[i].toString(16);
+          return hex;
+        }).catch(function () { return pinSha256Raw(str); });
+      } catch (e) { /* 동기 구현으로 폴백 */ }
+    }
+    return Promise.resolve(pinSha256Raw(str));
+  }
+  function pinRegistered() { return !!lsGet(PIN_HASH_KEY); }
+
+  function pinSetMsg(t, isErr) {
+    if (!pinMsg) return;
+    pinMsg.textContent = t || '';
+    pinMsg.className = 'pin-msg' + (t && isErr ? ' err' : '');
+  }
+  function pinShake() {
+    if (!pinDots) return;
+    pinDots.classList.remove('shake');
+    void pinDots.offsetWidth;
+    pinDots.classList.add('shake');
+  }
+  function pinRender() {
+    var dots = pinDots ? pinDots.querySelectorAll('.pin-dot') : [];
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i < pinState.buf.length);
+    if (pinTopTitle) pinTopTitle.textContent = pinState.mode === 'unlock' ? '로그인' : '간편비밀번호 설정';
+    if (pinReset) pinReset.classList.toggle('hidden', !(pinState.mode === 'unlock' && pinRegistered()));
+    if (pinMenuReset) pinMenuReset.classList.toggle('hidden', !(pinState.mode === 'unlock' && pinRegistered()));
+    if (pinOk) {
+      var off = pinState.buf.length !== 6;
+      pinOk.classList.toggle('off', off);
+      pinOk.setAttribute('aria-disabled', off ? 'true' : 'false');
+    }
+  }
+  function pinGuidance() {
+    if (pinState.mode === 'setup1') pinSetMsg('사용할 6자리 간편비밀번호를 입력해 주세요.', false);
+    else if (pinState.mode === 'setup2') pinSetMsg('한 번 더 입력해 주세요.', false);
+    else pinSetMsg('');
+  }
+  function pinDigit(d) {
+    if (pinState.busy || pinState.done || pinState.buf.length >= 6) return;
+    pinState.buf += d;
+    if (pinMsg && pinMsg.classList.contains('err')) pinSetMsg('');
+    pinRender();
+  }
+  function pinDel() {
+    if (pinState.busy || pinState.done || !pinState.buf.length) return;
+    pinState.buf = pinState.buf.slice(0, -1);
+    if (pinMsg && pinMsg.classList.contains('err')) pinSetMsg('');
+    pinRender();
+  }
+  function pinStartSetup(msgErr) {
+    pinState.mode = 'setup1';
+    pinState.first = '';
+    pinState.buf = '';
+    pinState.busy = false;
+    pinRender();
+    pinGuidance();
+    if (msgErr) pinSetMsg(msgErr, true);
+  }
+  function pinOpen() {
+    if (!pinEl || pinState.done) return;
+    pinState.mode = pinRegistered() ? 'unlock' : 'setup1';
+    pinState.first = '';
+    pinState.buf = '';
+    pinState.busy = false;
+    if (pinMenu) pinMenu.classList.add('hidden');
+    if (pinConfirm) pinConfirm.classList.add('hidden');
+    if (pinMenuBtn) pinMenuBtn.setAttribute('aria-expanded', 'false');
+    pinRender();
+    pinGuidance();
+    pinEl.classList.add('show');
+  }
+  function pinClose() {
+    pinState.done = true;
+    if (pinMenu) pinMenu.classList.add('hidden');
+    if (pinConfirm) pinConfirm.classList.add('hidden');
+    if (pinMenuBtn) pinMenuBtn.setAttribute('aria-expanded', 'false');
+    if (pinEl) pinEl.classList.remove('show');
+  }
+  function pinAfterSplash() {
+    if (pinState.done) return;
+    pinOpen();
+  }
+  function pinEnterApp() {
+    pinClose();
+    if (pinState.booted) return;
+    pinState.booted = true;
+    bootAuth();
+  }
+  function pinUseLegacyLogin() {
+    pinClose();
+    pinState.booted = true;   /* 자동 로그인 토큰 검증을 건너뛰고 기존 아이디·비밀번호 로그인 화면을 표시 */
+    showLogin();
+  }
+  function pinSubmit() {
+    if (!pinEl || pinState.busy || pinState.done) return;
+    if (pinState.buf.length < 6) {
+      pinSetMsg('6자리 간편비밀번호를 입력해 주세요.', true);
+      pinShake();
+      return;
+    }
+    var entered = pinState.buf;
+    if (pinState.mode === 'setup1') {
+      pinState.first = entered;
+      pinState.mode = 'setup2';
+      pinState.buf = '';
+      pinRender();
+      pinSetMsg('한 번 더 입력해 주세요.', false);
+      return;
+    }
+    if (pinState.mode === 'setup2') {
+      if (entered !== pinState.first) {
+        pinState.first = '';
+        pinState.mode = 'setup1';
+        pinState.buf = '';
+        pinRender();
+        pinSetMsg('간편비밀번호가 일치하지 않습니다. 처음부터 다시 입력해 주세요.', true);
+        pinShake();
+        return;
+      }
+      pinState.busy = true;
+      pinSha256Hex(PIN_SALT + entered).then(function (hex) {
+        pinState.busy = false;
+        if (!hex) { pinSetMsg('간편비밀번호를 저장하지 못했습니다. 다시 시도해 주세요.', true); return; }
+        lsSet(PIN_HASH_KEY, hex);
+        pinState.buf = '';
+        pinRender();
+        pinEnterApp();
+        toast('간편비밀번호가 설정되었습니다.');
+      });
+      return;
+    }
+    /* unlock */
+    pinState.busy = true;
+    pinSha256Hex(PIN_SALT + entered).then(function (hex) {
+      pinState.busy = false;
+      if (hex && hex === lsGet(PIN_HASH_KEY)) {
+        pinState.buf = '';
+        pinRender();
+        pinEnterApp();
+        toast('잠금이 해제되었습니다.');
+      } else {
+        pinState.buf = '';
+        pinRender();
+        pinSetMsg('간편비밀번호가 일치하지 않습니다. 다시 입력해 주세요.', true);
+        pinShake();
+      }
+    });
+  }
+  function pinAskReset() {
+    if (!pinRegistered()) return;
+    if (pinMenu) pinMenu.classList.add('hidden');
+    if (pinMenuBtn) pinMenuBtn.setAttribute('aria-expanded', 'false');
+    if (pinConfirm) pinConfirm.classList.remove('hidden');
+  }
+  function pinCancelReset() { if (pinConfirm) pinConfirm.classList.add('hidden'); }
+  function pinDoReset() {
+    if (pinConfirm) pinConfirm.classList.add('hidden');
+    lsSet(PIN_HASH_KEY, '');
+    pinStartSetup();
+  }
+  function pinToggleMenu(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (!pinMenu) return;
+    var open = pinMenu.classList.toggle('hidden') === false;
+    if (pinMenuBtn) pinMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function pinCloseMenu() {
+    if (pinMenu) pinMenu.classList.add('hidden');
+    if (pinMenuBtn) pinMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+  function pinBackAction() {
+    if (pinConfirm && !pinConfirm.classList.contains('hidden')) { pinCancelReset(); return; }
+    if (pinMenu && !pinMenu.classList.contains('hidden')) { pinCloseMenu(); return; }
+    if (pinState.mode === 'setup2') {
+      pinState.mode = 'setup1';
+      pinState.first = '';
+      pinState.buf = '';
+      pinRender();
+      pinSetMsg('사용할 6자리 간편비밀번호를 입력해 주세요.', false);
+      return;
+    }
+    pinUseLegacyLogin();
+  }
+  function pinKeyHandler(e) {
+    if (!pinEl || !pinEl.classList.contains('show') || pinState.done) return;
+    var k = e.key;
+    if (pinConfirm && !pinConfirm.classList.contains('hidden')) {
+      if (k === 'Escape') { e.preventDefault(); pinCancelReset(); }
+      return;
+    }
+    if (k === 'Escape') {
+      if (pinMenu && !pinMenu.classList.contains('hidden')) { e.preventDefault(); pinCloseMenu(); }
+      return;
+    }
+    if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); pinDel(); return; }
+    if (k === 'Enter') {
+      var tg = e.target;
+      /* 메뉴/일반 버튼(지우기 포함)에 포커스가 있을 때는 그 버튼의 기본 클릭 동작에 맡긴다 */
+      if (tg && tg.tagName === 'BUTTON') {
+        if (tg === pinBackspace) return;
+        if (tg !== pinOk && tg !== pinMenuBtn && !(pinKeys && pinKeys.contains(tg))) return;
+      }
+      if (pinMenu && pinMenu.contains(tg)) return;
+      e.preventDefault(); pinCloseMenu(); pinSubmit(); return;
+    }
+    if (k >= '0' && k <= '9' && k.length === 1) { e.preventDefault(); pinCloseMenu(); pinDigit(k); }
+  }
+  if (pinEl) {
+    if (pinKeys) pinKeys.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.pk-key') : null;
+      if (!btn) return;
+      if (btn === pinOk) { pinSubmit(); return; }
+      if (btn === pinBackspace) { pinDel(); return; }
+      var d = btn.getAttribute('data-d');
+      if (d) pinDigit(d);
+    });
+    if (pinBack) pinBack.addEventListener('click', pinBackAction);
+    if (pinMenuBtn) pinMenuBtn.addEventListener('click', pinToggleMenu);
+    if (pinMenuAlt) pinMenuAlt.addEventListener('click', function () { pinCloseMenu(); pinUseLegacyLogin(); });
+    if (pinMenuReset) pinMenuReset.addEventListener('click', pinAskReset);
+    if (pinReset) pinReset.addEventListener('click', pinAskReset);
+    if (pinAlt) pinAlt.addEventListener('click', pinUseLegacyLogin);
+    if (pinConfirmCancel) pinConfirmCancel.addEventListener('click', pinCancelReset);
+    if (pinConfirmOk) pinConfirmOk.addEventListener('click', pinDoReset);
+    if (pinConfirm) pinConfirm.addEventListener('click', function (e) { if (e.target === pinConfirm) pinCancelReset(); });
+    pinEl.addEventListener('click', function (e) {
+      if (pinMenu && !pinMenu.classList.contains('hidden') && !pinMenu.contains(e.target) && e.target !== pinMenuBtn && !(pinMenuBtn && pinMenuBtn.contains(e.target))) pinCloseMenu();
+    });
+    document.addEventListener('keydown', pinKeyHandler);
+  }
+
+  /* =========================================================
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.11.5';
+  var APP_VERSION = '2026.12.27-v20.11.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.11.6 — 첫 진입에 은행 앱 스타일 6자리 간편비밀번호(PIN) 잠금 화면을 추가했습니다: 스플래시가 1초 표시된 뒤 부드럽게 간편비밀번호 화면으로 전환 · 최초 1회 「간편비밀번호 설정」에서 6자리를 두 번 입력해 등록(이 기기 localStorage에 SHA-256 해시로 저장 · 평문 보관 없음) · 이후에는 6자리 입력으로 잠금 해제 · 「비밀번호 재설정」(확인 후 기기 저장 PIN 삭제 → 새 6자리 재설정) · 「다른 방법으로 로그인」(기존 아이디·비밀번호 로그인 화면) · 숫자 키패드(터치·클릭·키보드 숫자·Backspace 지원) · 회원가입 링크 없음 · 기존 Worker 로그인 세션·지도·상권조사 기능은 그대로입니다. iOS 홈 화면 앱의 이전 버전 캐시 잔존을 막기 위해 no-cache 메타태그 3줄을 head에 추가했고, 환경설정 > 앱 정보와 설정 맨 아래 푸터에 현재 버전을 표시합니다.',
     'v20.11.5 — 첫 진입 시작 카드 문구를 전국 공통으로 정리했습니다: 헤더 라벨 「현 위치 · 죽동」 → 「현 위치 상권 분석」 · 우측 보조 문구 「위치 기반 행정동 분석」 → 「내 위치 · 주변 동 기준」 · 시작 버튼 「죽동 분석 시작」 → 「현 위치 분석 시작」(위치 권한 허용 전·후 모두 동일 문구 · 특정 동 이름 하드코딩 제거 · 내부 동 이름 조회·분석 로직은 그대로).',
     'v20.11.4 — 하단 요약 바의 「분석 중…」 옆 회전 스피너 아이콘을 제거했습니다(문구·로딩 동작·상단 4단계 카드·데이터 로직은 그대로).',
     'v20.11.3 — 도보(분) 권역이 횡단보도 건너 아파트 단지의 개별 동까지 뻗지 못하던 문제 수정(차량(분) 권역은 변경 없음): ① 동별 X-ray 좌표(b.dx)의 개별 동을 모두 보행 그래프 노드로 추가 — 각 동은 70m 안의 보행로·횡단보도 노드에 실제 거리로 연결, 같은 단지 개별 동끼리는 120m 안이면 실제 도보 거리로 연결(대로 직선 횡단 차단 유지 · 무단횡단 불가) ② 36방위 다각형: 도달 지점의 양옆 방위 꼭짓점을 보정하고 스무딩 후에도 방위별 최대 도달 반지름 밑으로 안쪽이 파이지 않게 보정 — 남은 거리 보간까지 반영해 단지 안쪽 방위가 뾰족하게 잘리지 않음(분 한도 3분=201m 그대로) ③ 동별 좌표가 뒤늦게 도착하면 Overpass 재조회 없이 즉시 다시 계산해 교체 ④ 7일 캐시 키 spoton_walk_road_v3 → v4',
@@ -15967,7 +16388,8 @@
   if (verBackEl) verBackEl.addEventListener('click', function () { closeVersionModal(true); });
 
   if (slForm) slForm.addEventListener('submit', doSpotLogin);
-  bootAuth();
+  /* v20.11.6 — bootAuth() 는 스플래시 1초 뒤 간편비밀번호(PIN) 화면에서 잠금 해제 또는 다른 방법 로그인을 거친 뒤 호출된다 */
+  if (!pinEl) bootAuth();
 
 
   /* 테스트·디버그용 핸들 */
