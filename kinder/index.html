@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0D2B52">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="전환레이더">
+<title>🏫 어린이집·유치원 전환 레이더</title>
+<style>
+  :root {
+    color-scheme: light only;
+    --ground: #F5F5F7;
+    --card: #FFFFFF;
+    --fill: #F2F2F7;
+    --line: rgba(15, 23, 42, 0.08);
+    --line-strong: rgba(15, 23, 42, 0.14);
+    --text: #1D1D1F;
+    --quiet: #6E6E73;
+    --faint: #86868B;
+    --brand: #0051B3;
+    --brand-soft: #EEF5FF;
+    --navy: #0D2B52;
+    --navy-2: #0A2242;
+    --red: #D92D20;
+    --red-soft: #FEF3F2;
+    --amber: #B54708;
+    --amber-soft: #FFFAEB;
+    --green: #067647;
+    --green-soft: #ECFDF3;
+    --purple: #6D28D9;
+    --purple-soft: #F5F3FF;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 18px rgba(15,23,42,.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: clip; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.011em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    line-height: 1.48;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  .glyph { width: 18px; height: 18px; display: inline-block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- header ---------- */
+  .app-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 16px;
+    box-shadow: 0 2px 10px rgba(13, 43, 82, 0.16);
+  }
+  .app-header-inner { max-width: 1080px; margin: 0 auto; }
+  .hdr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hdr-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.08em; font-weight: 700; color: rgba(255,255,255,.82); }
+  .hdr-badge i { width: 7px; height: 7px; border-radius: 50%; background: #6EE7B7; display: inline-block; box-shadow: 0 0 0 3px rgba(110,231,183,.22); }
+  .hdr-basis { font-size: 11px; color: rgba(255,255,255,.66); }
+  .hdr-title { margin: 10px 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+  .hdr-sub { margin: 0; font-size: 12.5px; color: rgba(255,255,255,.76); line-height: 1.45; }
+  .hdr-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .hdr-pill { font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.9); border: 1px solid rgba(255,255,255,.14); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 14px 14px 0; }
+
+  /* ---------- summary tiles ---------- */
+  .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 13px;
+    box-shadow: var(--shadow); text-align: left; cursor: pointer; transition: transform .12s ease, border-color .12s ease;
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  }
+  .tile:active { transform: scale(.985); }
+  .tile .t-label { font-size: 11.5px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; gap: 4px; }
+  .tile .t-value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .tile .t-value small { font-size: 12px; font-weight: 600; color: var(--faint); margin-left: 2px; }
+  .tile .t-sub { font-size: 11px; color: var(--faint); }
+  .tile.on { border-color: var(--brand); background: var(--brand-soft); }
+  .tile.on .t-label { color: var(--brand); }
+  .tile.red .t-value { color: var(--red); }
+  .tile.amber .t-value { color: var(--amber); }
+  .tile.purple .t-value { color: var(--purple); }
+
+  /* ---------- tabs ---------- */
+  .seg-wrap { position: sticky; top: 0; z-index: 30; background: linear-gradient(var(--ground) 78%, rgba(245,245,247,0)); padding: 10px 0 6px; margin: 6px -14px 0; padding-left: 14px; padding-right: 14px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #E9E9EE; border-radius: 12px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 8px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--quiet); cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; min-height: 40px; }
+  .seg button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+
+  /* ---------- controls ---------- */
+  .controls { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; box-shadow: var(--shadow); margin-top: 8px; }
+  .ctl-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .field { position: relative; flex: 1 1 140px; min-width: 0; }
+  .field select, .field input {
+    width: 100%; height: 42px; border-radius: 11px; border: 1px solid var(--line-strong); background: var(--fill);
+    padding: 0 12px; font-size: 14px; font-weight: 600; outline: none; -webkit-appearance: none; appearance: none;
+  }
+  .field input { padding-left: 34px; font-weight: 500; }
+  .field.sel::after { content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px; border-right: 2px solid var(--quiet); border-bottom: 2px solid var(--quiet); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  .field .f-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--faint); width: 17px; height: 17px; pointer-events: none; }
+  .field select:focus, .field input:focus { border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px rgba(0,81,179,.12); }
+  .field select[disabled] { opacity: .55; }
+  .chips { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; color: var(--quiet); font-size: 12.5px; font-weight: 700; padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 34px; white-space: nowrap; transition: all .12s; }
+  .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip.red.on { background: var(--red); border-color: var(--red); }
+  .chip.amber.on { background: var(--amber); border-color: var(--amber); }
+  .chip.purple.on { background: var(--purple); border-color: var(--purple); }
+  .chip .cnt { opacity: .72; font-weight: 600; margin-left: 2px; }
+  .chip[disabled] { opacity: .42; cursor: not-allowed; }
+
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 2px 8px; }
+  .list-head .lh-count { font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .list-head .lh-count b { color: var(--navy); font-weight: 800; }
+  .list-head select { border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; height: 32px; padding: 0 8px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+
+  /* ---------- cards ---------- */
+  .cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 9px; min-width: 0;
+  }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-name { font-size: 16px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .card-name button { all: unset; cursor: pointer; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .bd { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--fill); color: var(--quiet); white-space: nowrap; }
+  .bd.blue { background: var(--brand-soft); color: var(--brand); }
+  .bd.red { background: var(--red-soft); color: var(--red); }
+  .bd.amber { background: var(--amber-soft); color: var(--amber); }
+  .bd.green { background: var(--green-soft); color: var(--green); }
+  .bd.purple { background: var(--purple-soft); color: var(--purple); }
+  .rate-badge { flex: 0 0 auto; text-align: center; border-radius: 12px; padding: 6px 10px; min-width: 62px; background: var(--fill); }
+  .rate-badge .rb-num { font-size: 18px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  .rate-badge .rb-lab { font-size: 10px; font-weight: 700; color: var(--quiet); }
+  .rate-badge.red { background: var(--red-soft); } .rate-badge.red .rb-num { color: var(--red); }
+  .rate-badge.amber { background: var(--amber-soft); } .rate-badge.amber .rb-num { color: var(--amber); }
+  .rate-badge.green { background: var(--green-soft); } .rate-badge.green .rb-num { color: var(--green); }
+
+  .bar-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .bar-meta b { color: var(--text); font-weight: 800; }
+  .bar { height: 7px; border-radius: 99px; background: #E9E9EE; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+  .bar.red > i { background: var(--red); }
+  .bar.amber > i { background: #E08A1E; }
+  .bar.green > i { background: var(--green); }
+
+  .card-addr { font-size: 12.5px; color: var(--quiet); line-height: 1.45; display: flex; gap: 5px; align-items: flex-start; }
+  .card-addr .glyph { width: 14px; height: 14px; margin-top: 2px; color: var(--faint); }
+  .info-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .kv { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--quiet); background: var(--fill); border-radius: 8px; padding: 4px 8px; font-weight: 600; }
+  .kv b { color: var(--text); font-weight: 800; }
+  .kv.apt { background: #F0F7FF; color: #175CD3; }
+  .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 12px; border-radius: 11px;
+    font-size: 13px; font-weight: 700; border: 1px solid var(--line-strong); background: #fff; color: var(--text); cursor: pointer;
+  }
+  .btn .glyph { width: 15px; height: 15px; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn.tel { background: var(--green-soft); border-color: transparent; color: var(--green); }
+  .btn.ghost { background: var(--fill); border-color: transparent; color: var(--quiet); }
+  .btn:active { transform: scale(.98); }
+  .btn[disabled] { opacity: .45; }
+  .note-inline { font-size: 12px; color: var(--faint); }
+
+  .more-wrap { display: flex; justify-content: center; padding: 14px 0 4px; }
+  .more-btn { min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; font-weight: 700; font-size: 13.5px; color: var(--navy); cursor: pointer; box-shadow: var(--shadow); }
+  .empty { text-align: center; padding: 36px 16px; color: var(--quiet); font-size: 13.5px; }
+  .empty b { display: block; font-size: 15px; color: var(--text); margin-bottom: 4px; }
+
+  /* ---------- trend tab ---------- */
+  .panel-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); margin-top: 10px; }
+  .panel-card h3 { margin: 0 0 2px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .panel-card .pc-sub { font-size: 11.5px; color: var(--faint); margin: 0 0 10px; }
+  .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .stat-strip div { background: var(--fill); border-radius: 11px; padding: 8px 9px; }
+  .stat-strip span { display: block; font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+  .stat-strip b { font-size: 15px; font-weight: 800; }
+  .chart { width: 100%; height: auto; display: block; }
+  .chart text { font-family: inherit; }
+  .legend { display: flex; gap: 12px; font-size: 11px; color: var(--quiet); font-weight: 600; margin-top: 6px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .tbl-wrap { overflow-x: auto; }
+  table.k { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.k th { text-align: right; font-size: 11px; font-weight: 700; color: var(--quiet); padding: 6px 5px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.k th:first-child, table.k td:first-child { text-align: left; }
+  table.k td { text-align: right; padding: 8px 5px; border-bottom: 1px solid var(--line); font-weight: 600; white-space: nowrap; }
+  table.k tr:last-child td { border-bottom: 0; }
+  table.k td:first-child { font-weight: 800; }
+  table.k tr.sel td { background: var(--brand-soft); }
+  .closed-list { display: flex; flex-direction: column; gap: 6px; }
+  .closed-item { display: flex; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 12px; background: var(--fill); align-items: center; }
+  .closed-item .ci-name { font-size: 13px; font-weight: 800; }
+  .closed-item .ci-meta { font-size: 11.5px; color: var(--quiet); }
+  .closed-item .ci-val { text-align: right; font-size: 12px; white-space: nowrap; color: var(--quiet); }
+  .closed-item .ci-val b { color: var(--red); font-weight: 800; }
+  .src-note { font-size: 11px; color: var(--faint); line-height: 1.55; margin-top: 8px; }
+
+  /* ---------- modal ---------- */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.46); z-index: 100; display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(2px); }
+  .modal-backdrop.hidden { display: none; }
+  .modal-sheet {
+    background: var(--card); width: 100%; max-width: 640px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; border-radius: 22px 22px 0 0;
+    padding: 0 16px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(15,23,42,.25); -webkit-overflow-scrolling: touch;
+  }
+  .modal-grip { width: 38px; height: 4px; border-radius: 99px; background: #D1D1D6; margin: 8px auto 4px; }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 4px 0 8px; position: sticky; top: 0; background: var(--card); z-index: 2; }
+  .modal-head h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .modal-close { border: 0; background: var(--fill); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: 0 0 auto; color: var(--quiet); }
+  .m-section { margin-top: 14px; }
+  .m-section h4 { margin: 0 0 8px; font-size: 12px; font-weight: 800; color: var(--quiet); letter-spacing: 0.02em; display: flex; align-items: center; gap: 5px; }
+  .m-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .m-stat { background: var(--fill); border-radius: 12px; padding: 9px 8px; text-align: center; }
+  .m-stat span { display: block; font-size: 10.5px; color: var(--quiet); font-weight: 600; }
+  .m-stat b { font-size: 16px; font-weight: 800; }
+  .m-stat b small { font-size: 10.5px; font-weight: 600; color: var(--faint); }
+  .m-list { display: flex; flex-direction: column; gap: 6px; }
+  .m-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 11px; background: var(--fill); border-radius: 12px; font-size: 13px; }
+  .m-row .ml { color: var(--quiet); font-weight: 600; flex: 0 0 auto; }
+  .m-row .mv { font-weight: 700; text-align: right; }
+  .m-row .mv.small { font-size: 12px; }
+  .age-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; align-items: end; height: 88px; padding: 8px; background: var(--fill); border-radius: 12px; }
+  .age-bars.d8 { grid-template-columns: repeat(8, 1fr); }
+  .age-bars .ab { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; height: 100%; }
+  .age-bars .ab i { display: block; width: 100%; max-width: 26px; border-radius: 5px 5px 2px 2px; background: var(--brand); min-height: 2px; }
+  .age-bars .ab b { font-size: 10.5px; font-weight: 800; }
+  .age-bars .ab span { font-size: 9.5px; color: var(--quiet); font-weight: 600; }
+  .m-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .m-note { font-size: 11px; color: var(--faint); line-height: 1.5; margin-top: 6px; }
+
+  /* ---------- footer ---------- */
+  .app-footer { max-width: 1080px; margin: 26px auto 0; padding: 0 16px; text-align: center; font-size: 11px; color: var(--faint); line-height: 1.6; }
+  .app-footer .ver { font-weight: 700; color: var(--quiet); }
+  .disclaimer { max-width: 1080px; margin: 14px auto 0; padding: 12px 14px; background: #fff; border: 1px dashed var(--line-strong); border-radius: 14px; font-size: 11.5px; color: var(--quiet); line-height: 1.6; }
+
+  /* ---------- desktop ---------- */
+  @media (min-width: 780px) {
+    .summary-grid { grid-template-columns: repeat(4, 1fr); }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    main { padding: 18px 20px 0; }
+    .app-header { padding: 20px 20px 18px; }
+    .hdr-title { font-size: 25px; }
+    .seg-wrap { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
+    .modal-backdrop { align-items: center; padding: 20px; }
+    .modal-sheet { border-radius: 22px; max-height: 86vh; }
+    .trend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .trend-grid .panel-card { margin-top: 0; }
+    .trend-grid .span2 { grid-column: 1 / -1; }
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-header-inner">
+    <div class="hdr-top">
+      <span class="hdr-badge"><i></i>SITE RADAR · 전환 후보 포착</span>
+      <span class="hdr-basis" id="hdr-basis">데이터 준비 중…</span>
+    </div>
+    <h1 class="hdr-title">🏫 어린이집·유치원 전환 레이더</h1>
+    <p class="hdr-sub">원아수 감소 · 충원율 하락 · 휴원·폐원 신호를 모아 편의점·카페 임대·매매 전환 후보를 먼저 포착합니다.</p>
+    <div class="hdr-pills" id="hdr-pills"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ① 상단 요약 -->
+  <section class="summary-grid" id="summary" aria-label="요약"></section>
+
+  <!-- ② 탭 + 필터 -->
+  <div class="seg-wrap">
+    <nav class="seg" role="tablist" aria-label="보기">
+      <button type="button" role="tab" data-tab="k" class="on">유치원</button>
+      <button type="button" role="tab" data-tab="d">어린이집</button>
+      <button type="button" role="tab" data-tab="trend">추이·폐원</button>
+    </nav>
+  </div>
+
+  <section id="controls" class="controls">
+    <div class="ctl-row">
+      <div class="field sel">
+        <select id="sido-sel" aria-label="시도 선택"></select>
+      </div>
+      <div class="field" id="q-wrap">
+        <svg class="glyph f-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="시설명·주소 검색" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="field sel" id="sort-wrap" style="flex:0 1 150px">
+        <select id="sort-sel" aria-label="정렬">
+          <option value="rate">충원율 낮은순</option>
+          <option value="delta">최근 감소폭 큰순</option>
+          <option value="enr">원아수 적은순</option>
+          <option value="name">이름순</option>
+        </select>
+      </div>
+    </div>
+    <div class="chips" id="status-chips" role="group" aria-label="상태 필터"></div>
+    <div class="chips hidden" id="gu-chips" role="group" aria-label="구·시군 필터"></div>
+  </section>
+
+  <div id="panel-list">
+    <div class="list-head">
+      <span class="lh-count" id="lh-count"></span>
+      <span class="note-inline" id="lh-note"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="empty hidden" id="empty"><b>조건에 맞는 시설이 없습니다</b>필터를 바꾸거나 검색어를 지워 보세요.</div>
+    <div class="more-wrap"><button type="button" class="more-btn hidden" id="more-btn">더 보기</button></div>
+  </div>
+
+  <div id="panel-trend" class="hidden"></div>
+
+  <div class="disclaimer" id="disclaimer">
+    <b>안내</b> · 이 화면은 공개 공시자료(유치원알리미 공시자료 다운로드, 대전광역시 어린이집 일람표, 한국사회보장정보원 정현원 현황, 한국부동산원 공동주택 단지 식별정보)를 정리한 것으로, 임대·매매 가능 여부나 폐원 확정을 뜻하지 않습니다. 휴·폐원 후보는 공시 명단 변동을 기준으로 한 <b>추정</b>입니다.
+  </div>
+</main>
+
+<footer class="app-footer">
+  <div>© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
+  <div><span class="ver" id="app-ver">APP_VERSION</span> · 공시 기준 <span id="foot-basis"></span></div>
+</footer>
+
+<!-- 상세 모달 -->
+<div class="modal-backdrop hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this) closeModal()">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-grip"></div>
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button type="button" class="modal-close" onclick="closeModal()" aria-label="닫기">
+        <svg class="glyph" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var APP_VERSION = 'v1.0.0-20261228-1';
+  var DATA_V = APP_VERSION;
+  var BASE = 'data/';
+
+  var K_LABELS = ['24.2차', '25.1차', '25.2차', '26.1차', '26.2차'];
+  var SIDO_NAME = {
+    '대전광역시': '대전', '세종특별자치시': '세종', '충청북도': '충북', '충청남도': '충남',
+    '서울특별시': '서울', '부산광역시': '부산', '대구광역시': '대구', '인천광역시': '인천',
+    '전남광주통합특별시': '광주·전남', '울산광역시': '울산', '경기도': '경기', '강원특별자치도': '강원',
+    '전북특별자치도': '전북', '경상북도': '경북', '경상남도': '경남', '제주특별자치도': '제주'
+  };
+  // trend.json(시도별 어린이집 정현원) 키 매핑 — 광주·전남은 합산
+  var DC_KEYS = {
+    'seoul': ['서울'], 'busan': ['부산'], 'daegu': ['대구'], 'incheon': ['인천'], 'daejeon': ['대전'],
+    'gwangju-jeonnam': ['광주', '전남'], 'ulsan': ['울산'], 'sejong': ['세종'], 'gyeonggi': ['경기'],
+    'gangwon': ['강원'], 'chungbuk': ['충북'], 'chungnam': ['충남'], 'jeonbuk': ['전북'],
+    'gyeongbuk': ['경북'], 'gyeongnam': ['경남'], 'jeju': ['제주']
+  };
+
+  var state = {
+    tab: 'k',
+    sido: 'daejeon',
+    status: 'all',
+    gu: 'all',
+    q: '',
+    sort: 'rate',
+    limit: 30
+  };
+
+  var meta = null, trend = null;
+  var kCache = {};       // code -> list
+  var dList = null;      // 대전 어린이집
+  var closedList = null, newList = null;
+  var loadingSido = {};
+
+  // ------------------------------------------------------------ utils
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(n) { return (n == null || isNaN(n)) ? '–' : Number(n).toLocaleString('ko-KR'); }
+  function pct(enr, cap) { if (!cap) return null; return Math.round(enr / cap * 1000) / 10; }
+  function rateClass(rate) { if (rate == null) return ''; if (rate < 30) return 'red'; if (rate < 50) return 'amber'; return 'green'; }
+  function rateText(rate) { return rate == null ? '–' : (rate % 1 === 0 ? rate.toFixed(0) : rate.toFixed(1)) + '%'; }
+  function telHref(tel) { return 'tel:' + String(tel || '').replace(/[^0-9+]/g, ''); }
+  function naverMapUrl(q) { return 'https://map.naver.com/p/search/' + encodeURIComponent(q); }
+  function fetchJson(name) {
+    return fetch(BASE + name + '?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(name + ' ' + r.status);
+      return r.json();
+    });
+  }
+  function copyText(text, btn) {
+    function done() {
+      if (!btn) return;
+      var old = btn.getAttribute('data-old') || btn.textContent;
+      btn.setAttribute('data-old', old);
+      btn.textContent = '복사됨';
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  // ------------------------------------------------------------ data load
+  function loadSido(code) {
+    if (kCache[code]) return Promise.resolve(kCache[code]);
+    if (loadingSido[code]) return loadingSido[code];
+    loadingSido[code] = fetchJson('k_' + code + '.json').then(function (o) {
+      kCache[code] = o.list || [];
+      return kCache[code];
+    });
+    return loadingSido[code];
+  }
+
+  function ensureAux() {
+    var p = [];
+    if (!closedList) p.push(fetchJson('k_closed.json').then(function (o) { closedList = o.list || []; }));
+    if (!newList) p.push(fetchJson('k_new.json').then(function (o) { newList = o.list || []; }));
+    if (!dList) p.push(fetchJson('d_daejeon.json').then(function (o) { dList = o.list || []; }));
+    return Promise.all(p);
+  }
+
+  // ------------------------------------------------------------ header
+  function renderHeader() {
+    var k = meta.kinder, d = meta.daycare;
+    $('hdr-basis').textContent = '유치원 2026년 2차 공시 · 어린이집 ' + d.basis + ' · ' + meta.builtAt;
+    $('hdr-pills').innerHTML =
+      '<span class="hdr-pill">전국 유치원 ' + fmt(k.count) + '곳</span>' +
+      '<span class="hdr-pill">대전 어린이집 ' + fmt(d.count) + '곳</span>' +
+      '<span class="hdr-pill">폐원·명단제외 추정 ' + fmt(k.closed) + '곳(최근 1년)</span>';
+    $('app-ver').textContent = APP_VERSION;
+    $('foot-basis').textContent = meta.builtAt;
+  }
+
+  // ------------------------------------------------------------ summary tiles
+  function kStats(list) {
+    var n = list.length, low50 = 0, low30 = 0, cap = 0, enr = 0, zero = 0;
+    for (var i = 0; i < n; i++) {
+      var r = list[i]; cap += r[11]; enr += r[12];
+      var rt = pct(r[12], r[11]);
+      if (rt != null && rt < 50) low50++;
+      if (rt != null && rt < 30) low30++;
+      if (r[12] === 0) zero++;
+    }
+    return { n: n, low50: low50, low30: low30, cap: cap, enr: enr, rate: pct(enr, cap), zero: zero };
+  }
+  function dStats(list) {
+    var n = list.length, low50 = 0, low30 = 0, cap = 0, enr = 0;
+    for (var i = 0; i < n; i++) {
+      var r = list[i]; cap += r[5]; enr += r[6];
+      if (r[7] < 50) low50++;
+      if (r[7] < 30) low30++;
+    }
+    return { n: n, low50: low50, low30: low30, cap: cap, enr: enr, rate: pct(enr, cap) };
+  }
+
+  function renderSummary() {
+    var el = $('summary');
+    if (state.tab === 'k' && kCache[state.sido]) {
+      var list = kCache[state.sido], s = kStats(list);
+      var closedCnt = closedList ? closedList.filter(function (c) { return c[7] === sidoFull(state.sido); }).length : 0;
+      el.innerHTML = tiles([
+        { key: 'all', cls: '', label: '전체 유치원', val: fmt(s.n), unit: '곳', sub: sidoShort(state.sido) + ' · 원아 ' + fmt(s.enr) + '명' },
+        { key: 'low50', cls: 'amber', label: '충원율 50% 미만', val: fmt(s.low50), unit: '곳', sub: '정원 대비 원아 ' + (s.n ? Math.round(s.low50 / s.n * 100) : 0) + '%' },
+        { key: 'low30', cls: 'red', label: '충원율 30% 미만', val: fmt(s.low30), unit: '곳', sub: '원아 0명 ' + fmt(s.zero) + '곳 포함' },
+        { key: 'closed', cls: 'purple', label: '폐원·명단제외(추정)', val: fmt(closedCnt), unit: '곳', sub: '25.2차 → 26.2차 공시 비교' }
+      ]);
+    } else if (state.tab === 'd' && dList) {
+      var s2 = dStats(dList);
+      el.innerHTML = tiles([
+        { key: 'all', cls: '', label: '전체 어린이집(대전)', val: fmt(s2.n), unit: '곳', sub: '정원 ' + fmt(s2.cap) + ' · 현원 ' + fmt(s2.enr) },
+        { key: 'low50', cls: 'amber', label: '충족률 50% 미만', val: fmt(s2.low50), unit: '곳', sub: '충족률=현원÷정원' },
+        { key: 'low30', cls: 'red', label: '충족률 30% 미만', val: fmt(s2.low30), unit: '곳', sub: '가정·민간 어린이집 다수' },
+        { key: 'all', cls: 'purple', label: '휴·폐원 현황', val: '—', unit: '', sub: '일람표는 운영 중만 수록' }
+      ]);
+    } else if (state.tab === 'trend') {
+      var kt = trend.kinder.total, d2025 = daycareTotal(2025);
+      el.innerHTML = tiles([
+        { key: 'trend', cls: '', label: '전국 유치원 원아(26.2차)', val: fmt(kt['20262'].enr), unit: '명', sub: '24.2차 ' + fmt(kt['20242'].enr) + '명' },
+        { key: 'trend', cls: 'amber', label: '전국 유치원 충원율', val: rateText(pct(kt['20262'].enr, kt['20262'].cap)), unit: '', sub: '24.2차 ' + rateText(pct(kt['20242'].enr, kt['20242'].cap)) },
+        { key: 'trend', cls: 'red', label: '유치원 수 변화', val: fmt(kt['20262'].n - kt['20242'].n), unit: '곳', sub: '24.2차 ' + fmt(kt['20242'].n) + ' → 26.2차 ' + fmt(kt['20262'].n) },
+        { key: 'trend', cls: 'purple', label: '전국 어린이집 현원(25)', val: fmt(d2025.enr), unit: '명', sub: '정원 ' + fmt(d2025.cap) + ' · 충원율 ' + rateText(pct(d2025.enr, d2025.cap)) }
+      ]);
+    } else {
+      el.innerHTML = '';
+    }
+    Array.prototype.forEach.call(el.querySelectorAll('.tile'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-key');
+        if (k === 'trend') return;
+        if (state.tab === 'd' && k === 'closed') return;
+        state.status = (state.status === k && k !== 'all') ? 'all' : k;
+        state.limit = 30;
+        renderAll();
+      });
+    });
+  }
+  function tiles(arr) {
+    return arr.map(function (t) {
+      return '<button type="button" class="tile ' + t.cls + (state.status === t.key && t.key !== 'all' ? ' on' : '') + '" data-key="' + t.key + '">' +
+        '<span class="t-label">' + esc(t.label) + '</span>' +
+        '<span class="t-value">' + t.val + (t.unit ? '<small>' + esc(t.unit) + '</small>' : '') + '</span>' +
+        '<span class="t-sub">' + esc(t.sub) + '</span></button>';
+    }).join('');
+  }
+  function sidoFull(code) {
+    for (var i = 0; i < meta.kinder.sido.length; i++) if (meta.kinder.sido[i].code === code) return meta.kinder.sido[i].sido;
+    return '';
+  }
+  function sidoShort(code) {
+    for (var i = 0; i < meta.kinder.sido.length; i++) if (meta.kinder.sido[i].code === code) return meta.kinder.sido[i].short;
+    return code;
+  }
+  function daycareTotals() {
+    var dc = trend.daycare; var out = {};
+    dc.years.forEach(function (y, i) {
+      var cap = 0, enr = 0;
+      Object.keys(dc.sido).forEach(function (reg) { cap += dc.sido[reg].cap[i] || 0; enr += dc.sido[reg].enr[i] || 0; });
+      out[y] = { cap: cap, enr: enr };
+    });
+    return out;
+  }
+  var _dTotals = null;
+  function daycareTotal(year) {
+    if (!_dTotals) _dTotals = daycareTotals();
+    return _dTotals[String(year)] || { cap: 0, enr: 0 };
+  }
+
+  // ------------------------------------------------------------ filters
+  function renderControls() {
+    var sel = $('sido-sel');
+    if (!sel.options.length) {
+      var opts = meta.kinder.sido.slice().sort(function (a, b) { return b.count - a.count; });
+      var order = ['daejeon', 'sejong', 'chungbuk', 'chungnam'];
+      opts.sort(function (a, b) {
+        var ia = order.indexOf(a.code), ib = order.indexOf(b.code);
+        ia = ia < 0 ? 99 : ia; ib = ib < 0 ? 99 : ib;
+        if (ia !== ib) return ia - ib;
+        return b.count - a.count;
+      });
+      sel.innerHTML = opts.map(function (s) {
+        return '<option value="' + s.code + '">' + esc(s.sido) + ' (' + fmt(s.count) + '곳)</option>';
+      }).join('');
+      sel.value = state.sido;
+    }
+    var isTrend = state.tab === 'trend';
+    var isD = state.tab === 'd';
+    $('controls').classList.remove('hidden');
+    sel.value = isD ? 'daejeon' : state.sido;
+    sel.disabled = isD;
+    sel.title = isD ? '어린이집 개별 명부는 현재 대전광역시만 제공합니다' : '';
+    $('q-wrap').classList.toggle('hidden', isTrend);
+    $('sort-wrap').classList.toggle('hidden', isTrend);
+    $('status-chips').classList.toggle('hidden', isTrend);
+    $('gu-chips').classList.toggle('hidden', isTrend);
+    if (isTrend) return;
+
+    // 상태 칩
+    var chips = $('status-chips');
+    if (state.tab === 'k') {
+      var list = kCache[state.sido] || [];
+      var s = kStats(list);
+      var closedCnt = closedList ? closedList.filter(function (c) { return c[7] === sidoFull(state.sido); }).length : 0;
+      var newCnt = newList ? newList.filter(function (c) { return c[5] === sidoFull(state.sido); }).length : 0;
+      var items = [
+        ['all', '', '전체', s.n], ['low50', 'amber', '충원율 50% 미만', s.low50], ['low30', 'red', '30% 미만', s.low30],
+        ['zero', 'red', '원아 0명', s.zero], ['closed', 'purple', '폐원·명단제외(추정)', closedCnt], ['new', 'green', '신규 등장', newCnt]
+      ];
+      chips.innerHTML = items.map(function (it) {
+        return '<button type="button" class="chip ' + it[1] + (state.status === it[0] ? ' on' : '') + '" data-st="' + it[0] + '">' + esc(it[2]) + '<span class="cnt">' + fmt(it[3]) + '</span></button>';
+      }).join('');
+    } else {
+      if (!dList) { chips.innerHTML = '<button type="button" class="chip on">불러오는 중…</button>'; }
+      else {
+        var s2 = dStats(dList);
+        var items2 = [
+          ['all', '', '전체', s2.n], ['low50', 'amber', '충족률 50% 미만', s2.low50], ['low30', 'red', '30% 미만', s2.low30],
+          ['zero', 'red', '현원 0명', dList.filter(function (r) { return r[6] === 0; }).length]
+        ];
+        chips.innerHTML = items2.map(function (it) {
+          return '<button type="button" class="chip ' + it[1] + (state.status === it[0] ? ' on' : '') + '" data-st="' + it[0] + '">' + esc(it[2]) + '<span class="cnt">' + fmt(it[3]) + '</span></button>';
+        }).join('') + '<button type="button" class="chip purple" disabled title="대전 일람표에는 운영 중인 어린이집만 있습니다">휴·폐원 정보 없음</button>';
+      }
+    }
+    Array.prototype.forEach.call(chips.querySelectorAll('.chip[data-st]'), function (c) {
+      c.addEventListener('click', function () { state.status = c.getAttribute('data-st'); state.limit = 30; renderAll(); });
+    });
+
+    // 구/시군 칩
+    var guc = $('gu-chips');
+    var isClosed = state.tab === 'k' && state.status === 'closed';
+    var src = state.tab === 'k' ? (isClosed ? (closedList || []).filter(function (c) { return c[7] === sidoFull(state.sido); }) : (kCache[state.sido] || [])) : (dList || []);
+    var guIdx = state.tab === 'k' ? (isClosed ? 8 : 21) : 2;
+    var counts = {};
+    src.forEach(function (r) { var g = r[guIdx] || '기타'; counts[g] = (counts[g] || 0) + 1; });
+    var gus = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    if (gus.length > 1) {
+      guc.classList.remove('hidden');
+      guc.innerHTML = '<button type="button" class="chip' + (state.gu === 'all' ? ' on' : '') + '" data-gu="all">전체 지역</button>' +
+        gus.map(function (g) {
+          return '<button type="button" class="chip' + (state.gu === g ? ' on' : '') + '" data-gu="' + esc(g) + '">' + esc(g) + '<span class="cnt">' + fmt(counts[g]) + '</span></button>';
+        }).join('');
+      Array.prototype.forEach.call(guc.querySelectorAll('.chip'), function (c) {
+        c.addEventListener('click', function () { state.gu = c.getAttribute('data-gu'); state.limit = 30; renderAll(); });
+      });
+    } else {
+      guc.classList.add('hidden');
+      state.gu = 'all';
+    }
+  }
+
+  function filteredK() {
+    var list = kCache[state.sido] || [];
+    var newKeys = null;
+    if (state.status === 'new') {
+      newKeys = {};
+      (newList || []).forEach(function (c) { if (c[5] === sidoFull(state.sido)) newKeys[c[0] + '|' + normAddr(c[2])] = 1; });
+    }
+    var q = state.q.trim().toLowerCase();
+    var out = list.filter(function (r) {
+      if (state.gu !== 'all' && (r[21] || '기타') !== state.gu) return false;
+      var rt = pct(r[12], r[11]);
+      if (state.status === 'low50' && !(rt != null && rt < 50)) return false;
+      if (state.status === 'low30' && !(rt != null && rt < 30)) return false;
+      if (state.status === 'zero' && r[12] !== 0) return false;
+      if (state.status === 'new' && newKeys && !newKeys[r[0] + '|' + normAddr(r[3])]) return false;
+      if (q && (r[0] + ' ' + r[3] + ' ' + r[21] + ' ' + r[22]).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    return sortK(out);
+  }
+  function normAddr(a) { return String(a || '').replace(/\s+/g, '').toLowerCase(); }
+
+  function filteredClosed() {
+    var q = state.q.trim().toLowerCase();
+    var out = (closedList || []).filter(function (c) {
+      if (c[7] !== sidoFull(state.sido)) return false;
+      if (state.gu !== 'all' && (c[8] || '기타') !== state.gu) return false;
+      if (q && (c[0] + ' ' + c[2] + ' ' + c[8]).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var s = state.sort;
+    out.sort(function (a, b) {
+      if (s === 'name') return a[0].localeCompare(b[0], 'ko');
+      if (s === 'enr') return a[6] - b[6];
+      if (s === 'delta') return a[5] - b[5];
+      var ra = a[5] ? a[6] / a[5] : 9, rb = b[5] ? b[6] / b[5] : 9;
+      if (ra !== rb) return ra - rb;
+      return b[5] - a[5];
+    });
+    return out;
+  }
+
+  function closedCard(c, idx) {
+    var rate = pct(c[6], c[5]);
+    var cls = rateClass(rate);
+    return '<article class="card" data-idx="' + idx + '">' +
+      '<div class="card-top"><div><h3 class="card-name"><button type="button" data-open="' + idx + '">' + esc(c[0]) + '</button></h3>' +
+      '<div class="badges"><span class="bd purple">26.2차 공시 명단 제외 · 폐원·휴원 추정</span><span class="bd">' + esc(c[1]) + '</span><span class="bd">' + esc(c[8] || '') + '</span></div></div>' +
+      '<div class="rate-badge ' + cls + '"><div class="rb-num">' + rateText(rate) + '</div><div class="rb-lab">25.2차 기준</div></div></div>' +
+      '<div class="bar-wrap"><div class="bar-meta"><span>' + esc(c[12]) + ' 정원 <b>' + fmt(c[5]) + '</b>명</span><span>' + esc(c[12]) + ' 원아 <b>' + fmt(c[6]) + '</b>명</span></div>' +
+      '<div class="bar ' + cls + '"><i style="width:' + Math.max(2, Math.min(100, rate || 0)) + '%"></i></div></div>' +
+      '<div class="card-addr"><svg class="glyph" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(c[2]) + '</span></div>' +
+      '<div class="card-actions">' +
+      (c[3] ? '<a class="btn tel" href="' + esc(telHref(c[3])) + '"><svg class="glyph" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' + esc(c[3]) + '</a>' : '') +
+      '<button type="button" class="btn primary" data-open="' + idx + '">상세 보기</button>' +
+      '</div></article>';
+  }
+
+  function sortK(list) {
+    var s = state.sort;
+    return list.slice().sort(function (a, b) {
+      if (s === 'name') return a[0].localeCompare(b[0], 'ko');
+      if (s === 'enr') return a[12] - b[12];
+      if (s === 'delta') {
+        var da = (a[19][0] ? a[19][0][0] : a[12]) - a[12];
+        var db = (b[19][0] ? b[19][0][0] : b[12]) - b[12];
+        if (db !== da) return db - da;
+      }
+      var ra = a[11] ? a[12] / a[11] : 9, rb = b[11] ? b[12] / b[11] : 9;
+      if (ra !== rb) return ra - rb;
+      return b[11] - a[11];
+    });
+  }
+
+  function filteredD() {
+    var list = dList || [];
+    var q = state.q.trim().toLowerCase();
+    var out = list.filter(function (r) {
+      if (state.gu !== 'all' && (r[2] || '기타') !== state.gu) return false;
+      if (state.status === 'low50' && !(r[7] < 50)) return false;
+      if (state.status === 'low30' && !(r[7] < 30)) return false;
+      if (state.status === 'zero' && r[6] !== 0) return false;
+      if (q && (r[0] + ' ' + r[4] + ' ' + r[2] + ' ' + r[3]).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var s = state.sort;
+    out.sort(function (a, b) {
+      if (s === 'name') return a[0].localeCompare(b[0], 'ko');
+      if (s === 'enr') return a[6] - b[6];
+      if (s === 'delta') return a[7] - b[7];
+      if (a[7] !== b[7]) return a[7] - b[7];
+      return b[5] - a[5];
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------ card render
+  function kCard(r, idx) {
+    var rate = pct(r[12], r[11]);
+    var cls = rateClass(rate);
+    var bld = r[17], apt = r[20];
+    var hist = r[19];
+    var d0 = hist && hist[0] ? hist[0][0] : null;
+    var delta = d0 != null ? r[12] - d0 : null;
+    var badges = '<span class="bd ' + (r[1].indexOf('공립') === 0 ? 'blue' : r[1].indexOf('국립') === 0 ? 'purple' : '') + '">' + esc(r[1]) + '</span>';
+    if (rate != null && rate < 30) badges += '<span class="bd red">충원율 30% 미만</span>';
+    else if (rate != null && rate < 50) badges += '<span class="bd amber">충원율 50% 미만</span>';
+    if (r[12] === 0) badges += '<span class="bd red">원아 0명</span>';
+    if (delta != null && delta <= -20) badges += '<span class="bd purple">원아 ' + fmt(Math.abs(delta)) + '명 감소</span>';
+    var info = '';
+    if (bld) {
+      var parts = [];
+      if (bld[1]) parts.push(esc(bld[1].replace(/\s+/g, ' ').replace('/ ', '/')));
+      if (bld[0]) parts.push(esc(bld[0]) + '년');
+      if (bld[2]) parts.push('전용 ' + fmt(bld[2]) + '㎡');
+      if (bld[3]) parts.push('대지 ' + fmt(bld[3]) + '㎡');
+      info += '<span class="kv">🏢 <b>건물</b> ' + parts.join(' · ') + '</span>';
+    }
+    if (apt) {
+      info += '<span class="kv apt">🏘 <b>' + esc(apt[0]) + '</b> ' + fmt(apt[1]) + '세대 · ' + apt[2] + '동</span>';
+    }
+    return '<article class="card" data-idx="' + idx + '">' +
+      '<div class="card-top"><div><h3 class="card-name"><button type="button" data-open="' + idx + '">' + esc(r[0]) + '</button></h3>' +
+      '<div class="badges">' + badges + '</div></div>' +
+      '<div class="rate-badge ' + cls + '"><div class="rb-num">' + rateText(rate) + '</div><div class="rb-lab">충원율</div></div></div>' +
+      '<div class="bar-wrap"><div class="bar-meta"><span>정원 <b>' + fmt(r[11]) + '</b>명</span><span>원아 <b>' + fmt(r[12]) + '</b>명' + (delta ? ' <span class="' + (delta < 0 ? 'bd purple' : 'bd green') + '">' + (delta > 0 ? '▲' : '▼') + fmt(Math.abs(delta)) + '</span>' : '') + '</span></div>' +
+      '<div class="bar ' + cls + '"><i style="width:' + Math.max(2, Math.min(100, rate || 0)) + '%"></i></div></div>' +
+      '<div class="card-addr"><svg class="glyph" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(r[3]) + '</span></div>' +
+      (info ? '<div class="info-row">' + info + '</div>' : '') +
+      '<div class="card-actions">' +
+      (r[4] ? '<a class="btn tel" href="' + esc(telHref(r[4])) + '"><svg class="glyph" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' + esc(r[4]) + '</a>' : '<span class="note-inline">전화번호 미제공</span>') +
+      '<button type="button" class="btn primary" data-open="' + idx + '">상세·추이 보기</button>' +
+      '</div></article>';
+  }
+
+  function dCard(r, idx) {
+    var rate = r[7];
+    var cls = rateClass(rate);
+    var apt = r[13];
+    var badges = '<span class="bd ' + (r[1] === '국공립' ? 'blue' : r[1] === '가정' ? '' : 'purple') + '">' + esc(r[1]) + '</span>';
+    if (rate < 30) badges += '<span class="bd red">충족률 30% 미만</span>';
+    else if (rate < 50) badges += '<span class="bd amber">충족률 50% 미만</span>';
+    if (r[10] === 'Y') badges += '<span class="bd green">평가인증</span>';
+    if (r[15] === 'Y') badges += '<span class="bd blue">공공형</span>';
+    var info = '';
+    if (apt) info += '<span class="kv apt">🏘 <b>' + esc(apt[0]) + '</b> ' + fmt(apt[1]) + '세대 · ' + apt[2] + '동</span>';
+    info += '<span class="kv">👩‍🏫 <b>교직원</b> ' + fmt(r[9][0]) + '명 · <b>반</b> ' + fmt(r[12]) + '개</span>';
+    return '<article class="card" data-idx="' + idx + '">' +
+      '<div class="card-top"><div><h3 class="card-name"><button type="button" data-open="' + idx + '">' + esc(r[0]) + '</button></h3>' +
+      '<div class="badges">' + badges + '</div></div>' +
+      '<div class="rate-badge ' + cls + '"><div class="rb-num">' + rateText(rate) + '</div><div class="rb-lab">충족률</div></div></div>' +
+      '<div class="bar-wrap"><div class="bar-meta"><span>정원 <b>' + fmt(r[5]) + '</b>명</span><span>현원 <b>' + fmt(r[6]) + '</b>명</span></div>' +
+      '<div class="bar ' + cls + '"><i style="width:' + Math.max(2, Math.min(100, rate || 0)) + '%"></i></div></div>' +
+      '<div class="card-addr"><svg class="glyph" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(r[4]) + '</span></div>' +
+      '<div class="info-row">' + info + '</div>' +
+      '<div class="card-actions">' +
+      '<button type="button" class="btn primary" data-open="' + idx + '">상세 보기</button>' +
+      '<span class="note-inline">전화번호·좌표는 이 공개파일에 없음</span>' +
+      '</div></article>';
+  }
+
+  var currentFiltered = [];
+  function renderList() {
+    var cards = $('cards'), empty = $('empty'), more = $('more-btn');
+    if (state.tab === 'k' && !kCache[state.sido]) {
+      cards.innerHTML = '<div class="empty">불러오는 중…</div>';
+      return;
+    }
+    if (state.tab === 'd' && !dList) {
+      cards.innerHTML = '<div class="empty">불러오는 중…</div>';
+      return;
+    }
+    var isClosed = state.tab === 'k' && state.status === 'closed';
+    currentFiltered = state.tab === 'k' ? (isClosed ? filteredClosed() : filteredK()) : filteredD();
+    var total = currentFiltered.length;
+    var shown = currentFiltered.slice(0, state.limit);
+    $('lh-count').innerHTML = '조건에 맞는 <b>' + fmt(total) + '</b>곳';
+    $('lh-note').textContent = state.tab === 'k'
+      ? (isClosed ? (sidoShort(state.sido) + ' · 2025년 2차 → 2026년 2차 공시 명단 비교 · 폐원 추정') : (sidoShort(state.sido) + ' 유치원 · 2026년 2차 공시'))
+      : '대전광역시 · 2026-11-30 기준 · 개별 명부는 대전만 제공';
+
+    if (!total) {
+      cards.innerHTML = '';
+      empty.classList.remove('hidden');
+      more.classList.add('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    cards.innerHTML = shown.map(function (r, i) {
+      if (isClosed) return closedCard(r, i);
+      return state.tab === 'k' ? kCard(r, i) : dCard(r, i);
+    }).join('');
+    Array.prototype.forEach.call(cards.querySelectorAll('[data-open]'), function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        openModal(parseInt(b.getAttribute('data-open'), 10));
+      });
+    });
+    if (total > state.limit) {
+      more.classList.remove('hidden');
+      more.textContent = '더 보기 (' + fmt(total - state.limit) + '곳 남음)';
+    } else more.classList.add('hidden');
+  }
+  $('more-btn').addEventListener('click', function () { state.limit += 30; renderList(); });
+
+  // ------------------------------------------------------------ modal
+  function barSvg(vals, caps, labels) {
+    // 5개 시점 추이 — 원아 막대 + 정원 점선(상단)
+    var w = 320, h = 150, padL = 34, padR = 10, padT = 18, padB = 26;
+    var maxV = 0;
+    for (var i = 0; i < vals.length; i++) { if (vals[i] != null) maxV = Math.max(maxV, vals[i]); if (caps[i] != null) maxV = Math.max(maxV, caps[i]); }
+    if (!maxV) maxV = 1;
+    var cw = w - padL - padR, ch = h - padT - padB;
+    var n = vals.length, slot = cw / n, bw = Math.min(26, slot * 0.5);
+    var s = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="원아수 추이">';
+    for (var g = 0; g <= 2; g++) {
+      var gy = padT + ch * g / 2, gv = Math.round(maxV * (1 - g / 2));
+      s += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="#E5E7EB" stroke-width="1"/>';
+      s += '<text x="' + (padL - 4) + '" y="' + (gy + 3) + '" text-anchor="end" font-size="9" fill="#86868B">' + fmt(gv) + '</text>';
+    }
+    var pts = [];
+    for (var i2 = 0; i2 < n; i2++) {
+      var cx = padL + slot * i2 + slot / 2;
+      if (vals[i2] != null) {
+        var bh = Math.max(2, ch * vals[i2] / maxV);
+        var y = padT + ch - bh;
+        s += '<rect x="' + (cx - bw / 2) + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + (i2 === n - 1 ? '#0051B3' : '#9EC0EF') + '"/>';
+        s += '<text x="' + cx + '" y="' + (y - 4) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1D1D1F">' + fmt(vals[i2]) + '</text>';
+      }
+      if (caps && caps[i2] != null) {
+        var cy = padT + ch - ch * caps[i2] / maxV;
+        pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
+      }
+      s += '<text x="' + cx + '" y="' + (h - 8) + '" text-anchor="middle" font-size="9.5" fill="#6E6E73" font-weight="600">' + esc(labels[i2]) + '</text>';
+    }
+    if (pts.length > 1) s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#D92D20" stroke-width="1.6" stroke-dasharray="4 3"/>';
+    s += '</svg>';
+    return s;
+  }
+  function agesChart(vals, labels, caps) {
+    var maxV = 1;
+    vals.forEach(function (v, i) { maxV = Math.max(maxV, v || 0, caps ? (caps[i] || 0) : 0); });
+    return '<div class="age-bars">' + vals.map(function (v, i) {
+      var h = Math.max(3, Math.round((v || 0) / maxV * 58));
+      return '<div class="ab"><b>' + fmt(v) + '</b><i style="height:' + h + 'px"></i><span>' + esc(labels[i]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function openModal(idx) {
+    var r = currentFiltered[idx];
+    if (!r) return;
+    var body = $('modal-body'), title = $('modal-title');
+    if (state.tab === 'k' && state.status === 'closed') {
+      title.textContent = r[0];
+      var crate = pct(r[6], r[5]);
+      var ch = '<div class="badges" style="margin-bottom:10px"><span class="bd purple">26.2차 공시 명단 제외 · 폐원·휴원 추정</span><span class="bd blue">' + esc(r[1]) + '</span><span class="bd">' + esc(r[8] || '') + (r[9] ? ' ' + esc(r[9]) : '') + '</span></div>';
+      ch += '<div class="m-stat-grid"><div class="m-stat"><span>' + esc(r[12]) + ' 정원</span><b>' + fmt(r[5]) + '<small>명</small></b></div>' +
+        '<div class="m-stat"><span>' + esc(r[12]) + ' 원아</span><b>' + fmt(r[6]) + '<small>명</small></b></div>' +
+        '<div class="m-stat"><span>충원율</span><b>' + rateText(crate) + '</b></div>' +
+        '<div class="m-stat"><span>최근 공시</span><b>' + esc(r[12]) + '</b></div></div>';
+      ch += '<div class="m-section"><h4>📍 위치 · 연락처 (마지막 공시 기준)</h4><div class="m-list">' +
+        '<div class="m-row"><span class="ml">주소</span><span class="mv small">' + esc(r[2]) + '</span></div>' +
+        '<div class="m-row"><span class="ml">기관 대표전화</span><span class="mv">' + (r[3] ? '<a href="' + esc(telHref(r[3])) + '" style="color:var(--brand)">' + esc(r[3]) + '</a>' : '–') + '</span></div>' +
+        '<div class="m-row"><span class="ml">원장명 (공시)</span><span class="mv">' + (r[4] ? esc(r[4]) : '–') + '</span></div>' +
+        '</div><div class="m-actions">' +
+        '<button type="button" class="btn ghost" onclick="window.__copy(' + JSON.stringify(r[2]).replace(/"/g, '&quot;') + ', this)">주소 복사</button>' +
+        '<a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(r[0] + ' ' + r[2])) + '">네이버지도에서 보기</a></div>' +
+        '<div class="m-note">2025년 2차 공시 명단에는 있었으나 2026년 2차 명단에 없는 곳입니다(주소가 같은 명칭변경은 제외). 폐원·휴원 여부는 확정이 아니므로 원문 공시와 교육청을 확인하세요.</div></div>';
+      body.innerHTML = ch;
+      $('modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      $('modal-sheet').scrollTop = 0;
+      return;
+    }
+    if (state.tab === 'k') {
+      title.textContent = r[0];
+      var rate = pct(r[12], r[11]);
+      var hist = r[19] || [];
+      var vals = hist.map(function (h) { return h ? h[0] : null; });
+      var caps = hist.map(function (h) { return h ? h[1] : null; });
+      var bld = r[17], room = r[18], apt = r[20];
+      var html = '';
+      html += '<div class="badges" style="margin-bottom:10px"><span class="bd blue">' + esc(r[1]) + '</span>' +
+        (r[1].indexOf('공립') === 0 ? '<span class="bd">병설·단설</span>' : '') +
+        (r[9] ? '<span class="bd">개원 ' + esc(r[9]) + '</span>' : '') +
+        '<span class="bd">' + esc(sidoShort(state.sido)) + ' ' + esc(r[21]) + (r[22] ? ' ' + esc(r[22]) : '') + '</span></div>';
+      html += '<div class="m-stat-grid"><div class="m-stat"><span>정원</span><b>' + fmt(r[11]) + '<small>명</small></b></div>' +
+        '<div class="m-stat"><span>원아</span><b>' + fmt(r[12]) + '<small>명</small></b></div>' +
+        '<div class="m-stat"><span>충원율</span><b style="color:' + (rate < 30 ? 'var(--red)' : rate < 50 ? 'var(--amber)' : 'var(--green)') + '">' + rateText(rate) + '</b></div>' +
+        '<div class="m-stat"><span>학급</span><b>' + fmt(r[10]) + '<small>개</small></b></div></div>';
+      html += '<div class="bar-wrap" style="margin-top:8px"><div class="bar ' + rateClass(rate) + '"><i style="width:' + Math.max(2, Math.min(100, rate || 0)) + '%"></i></div></div>';
+
+      // 반기 추이
+      html += '<div class="m-section"><h4>📉 공시 반기 추이 · 원아수(막대) / 정원(점선)</h4>' + barSvg(vals, caps, K_LABELS) + '</div>';
+
+      // 연령별
+      var ages = r[13], acaps = r[14];
+      html += '<div class="m-section"><h4>👶 연령별 원아 · 정원 (만3·4·5·혼합·특수)</h4>' + agesChart(ages, ['만3', '만4', '만5', '혼합', '특수'], acaps) +
+        '<div class="m-note">정원: ' + acaps.map(function (v, i) { return ['만3', '만4', '만5', '혼합', '특수'][i] + ' ' + fmt(v); }).join(' · ') + '</div></div>';
+
+      // 건물 규모
+      if (bld || room) {
+        html += '<div class="m-section"><h4>🏢 건물 규모 <span style="font-weight:600;color:var(--faint)">(2026년 1차 공시)</span></h4><div class="m-list">';
+        if (bld) {
+          html += '<div class="m-row"><span class="ml">건축년도</span><span class="mv">' + (bld[0] ? esc(bld[0]) + '년' : '–') + '</span></div>' +
+            '<div class="m-row"><span class="ml">건물 층수</span><span class="mv">' + (bld[1] ? esc(bld[1]) : '–') + '</span></div>' +
+            '<div class="m-row"><span class="ml">건물 전용면적</span><span class="mv">' + (bld[2] ? fmt(bld[2]) + '㎡' : '–') + '</span></div>' +
+            '<div class="m-row"><span class="ml">대지 총면적</span><span class="mv">' + (bld[3] ? fmt(bld[3]) + '㎡' : '–') + '</span></div>';
+        }
+        if (room) {
+          html += '<div class="m-row"><span class="ml">교실 / 교실면적</span><span class="mv">' + fmt(room[0]) + '실 · ' + fmt(room[1]) + '㎡</span></div>' +
+            '<div class="m-row"><span class="ml">실내체육장 / 조리·급식</span><span class="mv">' + fmt(room[2]) + '㎡ · ' + fmt(room[4]) + '㎡</span></div>';
+        }
+        html += '</div><div class="m-note">건물대장이 아니라 유치원알리미 공시의 건물현황·교실면적현황 값입니다. 실제 현장·건축물대장과 다를 수 있습니다.</div></div>';
+      } else {
+        html += '<div class="m-section"><h4>🏢 건물 규모</h4><div class="m-note">이 시설은 2026년 1차 건물현황 공시에 자료가 없습니다.</div></div>';
+      }
+
+      // 아파트 단지
+      html += '<div class="m-section"><h4>🏘 배후 아파트 단지 (주소 매칭)</h4>';
+      if (apt) {
+        html += '<div class="m-list">' +
+          '<div class="m-row"><span class="ml">단지명</span><span class="mv">' + esc(apt[0]) + '</span></div>' +
+          '<div class="m-row"><span class="ml">세대수 / 동수</span><span class="mv">' + fmt(apt[1]) + '세대 · ' + fmt(apt[2]) + '동</span></div>' +
+          '<div class="m-row"><span class="ml">사용승인일</span><span class="mv">' + esc(apt[3] || '–') + '</span></div>' +
+          '<div class="m-row"><span class="ml">매칭 방식</span><span class="mv small">' + (apt[4] === 'name' ? '주소에 단지명 포함' : '같은 도로명주소') + '</span></div>' +
+          '</div>' +
+          '<div class="m-actions"><a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(apt[0] + ' ' + r[21])) + '">네이버지도에서 단지 보기</a></div>';
+      } else {
+        html += '<div class="m-note">' + esc(r[3]) + ' — 주소로 매칭되는 공동주택(아파트) 단지가 없습니다. 단독·근린생활시설 건물이거나 병설유치원(초등학교 부지)일 수 있습니다.</div>';
+      }
+      html += '</div>';
+
+      // 연락처
+      html += '<div class="m-section"><h4>📞 공시된 연락처 · 원장</h4><div class="m-list">' +
+        '<div class="m-row"><span class="ml">기관 대표전화</span><span class="mv">' + (r[4] ? '<a href="' + esc(telHref(r[4])) + '" style="color:var(--brand)">' + esc(r[4]) + '</a>' : '–') + '</span></div>' +
+        (r[5] ? '<div class="m-row"><span class="ml">팩스</span><span class="mv">' + esc(r[5]) + '</span></div>' : '') +
+        '<div class="m-row"><span class="ml">원장명 (공시)</span><span class="mv">' + (r[7] ? esc(r[7]) : '–') + '</span></div>' +
+        '<div class="m-row"><span class="ml">대표자명 (공시)</span><span class="mv">' + (r[8] ? esc(r[8]) : '–') + '</span></div>' +
+        (r[6] ? '<div class="m-row"><span class="ml">홈페이지</span><span class="mv small"><a href="' + esc(r[6]) + '" target="_blank" rel="noopener" style="color:var(--brand)">' + esc(r[6].replace(/^https?:\/\//, '').slice(0, 42)) + '</a></span></div>' : '') +
+        '</div><div class="m-note">유치원알리미 공시에 공개된 기관 대표번호와 원장·대표자 성명입니다. 개인 휴대폰·이메일은 제공되지 않습니다.</div></div>';
+
+      // 주소/지도
+      html += '<div class="m-section"><h4>📍 위치</h4><div class="m-list"><div class="m-row"><span class="ml">주소</span><span class="mv small">' + esc(r[3]) + '</span></div>' +
+        (r[15] ? '<div class="m-row"><span class="ml">좌표</span><span class="mv small">' + r[15] + ', ' + r[16] + '</span></div>' : '') +
+        '</div><div class="m-actions">' +
+        '<button type="button" class="btn ghost" onclick="window.__copy(' + JSON.stringify(r[3]).replace(/"/g, '&quot;') + ', this)">주소 복사</button>' +
+        '<a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(r[0] + ' ' + r[3])) + '">네이버지도에서 보기</a>' +
+        '</div></div>';
+
+      body.innerHTML = html;
+    } else {
+      title.textContent = r[0];
+      var rate2 = r[7];
+      var html2 = '';
+      html2 += '<div class="badges" style="margin-bottom:10px"><span class="bd blue">' + esc(r[1]) + '</span>' +
+        '<span class="bd">' + esc(r[2]) + ' ' + esc(r[3]) + '</span>' +
+        (r[14] === 'Y' ? '<span class="bd green">정부지원</span>' : '') +
+        (r[10] === 'Y' ? '<span class="bd green">평가인증</span>' : '') +
+        (r[15] === 'Y' ? '<span class="bd blue">공공형</span>' : '') + '</div>';
+      html2 += '<div class="m-stat-grid"><div class="m-stat"><span>정원</span><b>' + fmt(r[5]) + '<small>명</small></b></div>' +
+        '<div class="m-stat"><span>현원</span><b>' + fmt(r[6]) + '<small>명</small></b></div>' +
+        '<div class="m-stat"><span>충족률</span><b style="color:' + (rate2 < 30 ? 'var(--red)' : rate2 < 50 ? 'var(--amber)' : 'var(--green)') + '">' + rateText(rate2) + '</b></div>' +
+        '<div class="m-stat"><span>반</span><b>' + fmt(r[12]) + '<small>개</small></b></div></div>';
+      html2 += '<div class="bar-wrap" style="margin-top:8px"><div class="bar ' + rateClass(rate2) + '"><i style="width:' + Math.max(2, Math.min(100, rate2 || 0)) + '%"></i></div></div>';
+
+      html2 += '<div class="m-section"><h4>👶 연령별 현원 (0세~7세 이상)</h4>' + agesChart(r[8], ['0세', '1세', '2세', '3세', '4세', '5세', '6세', '7세+']) + '</div>';
+
+      html2 += '<div class="m-section"><h4>🧑‍🏫 보육교직원 · 특성</h4><div class="m-list">' +
+        '<div class="m-row"><span class="ml">교직원 총계</span><span class="mv">' + fmt(r[9][0]) + '명 (원장 ' + fmt(r[9][1]) + ' · 보육교사 ' + fmt(r[9][2]) + ' · 조리원 ' + fmt(r[9][3]) + ')</span></div>' +
+        '<div class="m-row"><span class="ml">어린이집 특성</span><span class="mv small">' + (r[11].length ? esc(r[11].join(' · ')) : '일반') + '</span></div>' +
+        '</div></div>';
+
+      html2 += '<div class="m-section"><h4>🏘 배후 아파트 단지 (주소 매칭)</h4>';
+      if (r[13]) {
+        var dapt = r[13];
+        html2 += '<div class="m-list"><div class="m-row"><span class="ml">단지명</span><span class="mv">' + esc(dapt[0]) + '</span></div>' +
+          '<div class="m-row"><span class="ml">세대수 / 동수</span><span class="mv">' + fmt(dapt[1]) + '세대 · ' + fmt(dapt[2]) + '동</span></div>' +
+          '<div class="m-row"><span class="ml">사용승인일</span><span class="mv">' + esc(dapt[3] || '–') + '</span></div>' +
+          '<div class="m-row"><span class="ml">매칭 방식</span><span class="mv small">' + (dapt[4] === 'name' ? '주소에 단지명 포함' : '같은 도로명주소') + '</span></div></div>' +
+          '<div class="m-actions"><a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(dapt[0] + ' ' + r[2])) + '">네이버지도에서 단지 보기</a></div>';
+      } else {
+        html2 += '<div class="m-note">주소로 매칭되는 아파트 단지가 없습니다(단독 건물·상가·주택가 건물일 수 있음).</div>';
+      }
+      html2 += '</div>';
+
+      html2 += '<div class="m-section"><h4>📍 위치 · 연락처</h4><div class="m-list">' +
+        '<div class="m-row"><span class="ml">주소</span><span class="mv small">' + esc(r[4]) + '</span></div>' +
+        '</div><div class="m-actions"><button type="button" class="btn ghost" onclick="window.__copy(' + JSON.stringify(r[4]).replace(/"/g, '&quot;') + ', this)">주소 복사</button>' +
+        '<a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(r[0] + ' ' + r[4])) + '">네이버지도에서 보기</a></div>' +
+        '<div class="m-note">대전광역시 어린이집 일람표(공개 파일)에는 전화번호·좌표·원장명·운영상태가 들어 있지 않습니다. 전화번호와 좌표·운영상태(정상/휴지/폐지)는 어린이집 정보공개포털 OpenAPI(키 필요)를 연동해야 확보됩니다.</div></div>';
+      body.innerHTML = html2;
+    }
+    $('modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    $('modal-sheet').scrollTop = 0;
+  }
+  window.closeModal = function () {
+    $('modal').classList.add('hidden');
+    document.body.style.overflow = '';
+  };
+  window.__copy = copyText;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  // ------------------------------------------------------------ trend tab
+  function lineChart(points, opts) {
+    // points: [{label, cap, enr}]
+    var w = 330, h = 170, padL = 40, padR = 12, padT = 16, padB = 26;
+    var maxV = 0, minV = 1e15;
+    points.forEach(function (p) { maxV = Math.max(maxV, p.cap || 0, p.enr || 0); if (p.enr) minV = Math.min(minV, p.enr); });
+    if (minV === 1e15) minV = 0;
+    var cw = w - padL - padR, ch = h - padT - padB;
+    var n = points.length, slot = cw / n, bw = Math.min(14, slot * 0.32);
+    var s = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="추이">';
+    for (var g = 0; g <= 3; g++) {
+      var gy = padT + ch * g / 3, gv = Math.round(maxV * (1 - g / 3));
+      s += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="#ECEFF3" stroke-width="1"/>';
+      s += '<text x="' + (padL - 4) + '" y="' + (gy + 3) + '" text-anchor="end" font-size="8.5" fill="#86868B">' + fmt(gv) + '</text>';
+    }
+    var rpts = [];
+    for (var i = 0; i < n; i++) {
+      var p = points[i], cx = padL + slot * i + slot / 2, base = padT + ch;
+      if (p.cap != null) {
+        var bc = Math.max(1, ch * p.cap / maxV);
+        s += '<rect x="' + (cx - bw - 1) + '" y="' + (base - bc) + '" width="' + bw + '" height="' + bc + '" rx="2.5" fill="#DCE7F8"/>';
+      }
+      if (p.enr != null) {
+        var be = Math.max(1, ch * p.enr / maxV);
+        s += '<rect x="' + (cx + 1) + '" y="' + (base - be) + '" width="' + bw + '" height="' + be + '" rx="2.5" fill="#0051B3"/>';
+        if (p.rate != null) {
+          var ry = padT + (1 - (p.rate - (opts.rMin || 0)) / ((opts.rMax || 100) - (opts.rMin || 0))) * ch;
+          rpts.push([cx, ry, p.rate]);
+        }
+      }
+      if (n <= 8 || i % 2 === 0 || i === n - 1) s += '<text x="' + cx + '" y="' + (h - 8) + '" text-anchor="middle" font-size="8.5" fill="#6E6E73" font-weight="600">' + esc(p.label) + '</text>';
+    }
+    if (rpts.length > 1) {
+      s += '<polyline points="' + rpts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="#D92D20" stroke-width="1.8"/>';
+      rpts.forEach(function (p) {
+        s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" fill="#D92D20"/>';
+        s += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] - 5).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="#D92D20">' + p[2].toFixed(0) + '%</text>';
+      });
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function renderTrend() {
+    var box = $('panel-trend');
+    var code = state.sido, sname = sidoShort(code), sidName = SIDO_NAME[sidoFull(code)] || sname;
+    var kt = trend.kinder.sido[code];
+    var labels = trend.kinder.labels;
+    var tk = trend.kinder.total;
+    var kpts = labels.map(function (lab, i) {
+      var key = ['20242', '20251', '20252', '20261', '20262'][i];
+      var v = kt ? kt.series[key] : tk[key];
+      return { label: lab, cap: v.cap, enr: v.enr, rate: pct(v.enr, v.cap), n: v.n };
+    });
+    var tp = labels.map(function (lab, i) {
+      var key = ['20242', '20251', '20252', '20261', '20262'][i];
+      return { label: lab, cap: tk[key].cap, enr: tk[key].enr, rate: pct(tk[key].enr, tk[key].cap), n: tk[key].n };
+    });
+
+    var dc = trend.daycare;
+    function dcSeries(keys, field) {
+      return dc.years.map(function (y, i) {
+        var s = 0; keys.forEach(function (k) { if (dc.sido[k]) s += dc.sido[k][field][i] || 0; });
+        return s;
+      });
+    }
+    var dkeys = DC_KEYS[code] || ['대전'];
+    var dcap = dcSeries(dkeys, 'cap'), denr = dcSeries(dkeys, 'enr');
+    var dpts = dc.years.map(function (y, i) { return { label: y.slice(2), cap: dcap[i], enr: denr[i], rate: pct(denr[i], dcap[i]) }; });
+    var dLast = dc.years.length - 1;
+    var dPrev = dLast - 1;
+
+    var closedSido = (closedList || []).filter(function (c) { return c[7] === sidoFull(code); });
+    var newSido = (newList || []).filter(function (c) { return c[5] === sidoFull(code); });
+
+    // 시도별 요약표
+    var rows = meta.kinder.sido.slice().sort(function (a, b) { return b.count - a.count; });
+    var tblRows = rows.map(function (sd) {
+      var s = trend.kinder.sido[sd.code].series;
+      var cur = s['20262'], prev = s['20242'];
+      var dk = DC_KEYS[sd.code] || [];
+      var centers = 0; dk.forEach(function (k) { if (dc.centers[k]) centers += dc.centers[k][dc.centers[k].length - 1] || 0; });
+      var dcapY = 0, denrY = 0; dk.forEach(function (k) { if (dc.sido[k]) { dcapY += dc.sido[k].cap[dLast] || 0; denrY += dc.sido[k].enr[dLast] || 0; } });
+      return '<tr class="' + (sd.code === code ? 'sel' : '') + '" data-sido="' + sd.code + '">' +
+        '<td>' + esc(sd.short) + '</td>' +
+        '<td>' + fmt(cur.n) + '</td>' +
+        '<td>' + fmt(cur.enr) + '</td>' +
+        '<td>' + rateText(pct(cur.enr, cur.cap)) + '</td>' +
+        '<td>' + (prev.enr ? ((cur.enr - prev.enr >= 0 ? '+' : '') + Math.round((cur.enr - prev.enr) / prev.enr * 1000) / 10 + '%') : '–') + '</td>' +
+        '<td>' + fmt(centers) + '</td>' +
+        '<td>' + rateText(pct(denrY, dcapY)) + '</td>' +
+        '</tr>';
+    }).join('');
+
+    var closedHtml = closedSido.slice(0, 12).map(function (c) {
+      return '<div class="closed-item"><div><div class="ci-name">' + esc(c[0]) + '</div><div class="ci-meta">' + esc(c[1]) + ' · ' + esc(c[8]) + ' ' + esc(c[9]) + '</div></div>' +
+        '<div class="ci-val">26.2차 명단 제외<br><b>원아 ' + fmt(c[6]) + '명</b> · 정원 ' + fmt(c[5]) + '명</div></div>';
+    }).join('') || '<div class="m-note">이 시도에서 최근 1년 사이 명단에서 빠진 유치원이 없습니다.</div>';
+
+    box.innerHTML =
+      '<div class="trend-grid">' +
+      '<div class="panel-card"><h3>📉 유치원 반기 추이 · ' + esc(sname) + '</h3><p class="pc-sub">유치원알리미 공시차수(연 2회) · 막대=정원(연)·원아(진), 선=충원율</p>' +
+      '<div class="stat-strip"><div><span>26.2차 원아</span><b>' + fmt(kpts[4].enr) + '명</b></div><div><span>충원율</span><b>' + rateText(kpts[4].rate) + '</b></div><div><span>24.2차 대비</span><b>' + (kpts[0].enr ? ((kpts[4].enr - kpts[0].enr >= 0 ? '+' : '') + Math.round((kpts[4].enr - kpts[0].enr) / kpts[0].enr * 1000) / 10 + '%') : '–') + '</b></div></div>' +
+      lineChart(kpts, { rMin: 40, rMax: 90 }) +
+      '<div class="legend"><span><i style="background:#DCE7F8"></i>정원</span><span><i style="background:#0051B3"></i>원아</span><span><i style="background:#D92D20"></i>충원율</span></div>' +
+      '<div class="m-note">기관 수: ' + kpts.map(function (p) { return p.label + ' ' + fmt(p.n); }).join(' · ') + '</div></div>' +
+
+      '<div class="panel-card"><h3>📉 전국 유치원 반기 추이</h3><p class="pc-sub">전국 합산 · 24.2차 → 26.2차</p>' +
+      '<div class="stat-strip"><div><span>원아 변화</span><b>' + fmt(tp[4].enr - tp[0].enr) + '명</b></div><div><span>기관 변화</span><b>' + fmt(tp[4].n - tp[0].n) + '곳</b></div><div><span>충원율</span><b>' + rateText(tp[0].rate) + ' → ' + rateText(tp[4].rate) + '</b></div></div>' +
+      lineChart(tp, { rMin: 50, rMax: 80 }) +
+      '<div class="legend"><span><i style="background:#DCE7F8"></i>정원</span><span><i style="background:#0051B3"></i>원아</span><span><i style="background:#D92D20"></i>충원율</span></div></div>' +
+
+      '<div class="panel-card"><h3>🧸 어린이집 연도별 정원·현원 · ' + esc(SIDO_NAME[sidoFull(code)] || sname) + '</h3><p class="pc-sub">한국사회보장정보원 시도별 정현원(2010~2025) · 2025년 정원/현원 열 뒤바뀜 보정</p>' +
+      '<div class="stat-strip"><div><span>' + dc.years[dLast] + ' 정원</span><b>' + fmt(dcap[dLast]) + '명</b></div><div><span>' + dc.years[dLast] + ' 현원</span><b>' + fmt(denr[dLast]) + '명</b></div><div><span>충원율</span><b>' + rateText(pct(denr[dLast], dcap[dLast])) + '</b></div></div>' +
+      lineChart(dpts, { rMin: 50, rMax: 90 }) +
+      '<div class="legend"><span><i style="background:#DCE7F8"></i>정원</span><span><i style="background:#0051B3"></i>현원</span><span><i style="background:#D92D20"></i>충원율</span></div>' +
+      '<div class="m-note">2010년 대비 현원 ' + (denr[0] ? ((denr[dLast] - denr[0] >= 0 ? '+' : '') + Math.round((denr[dLast] - denr[0]) / denr[0] * 1000) / 10 + '%') : '–') + ' · ' + dc.years[dPrev] + '→' + dc.years[dLast] + ' ' + (denr[dPrev] ? ((denr[dLast] - denr[dPrev] >= 0 ? '+' : '') + Math.round((denr[dLast] - denr[dPrev]) / denr[dPrev] * 1000) / 10 + '%') : '–') + '</div></div>' +
+
+      '<div class="panel-card"><h3>🚪 최근 1년 사이 공시 명단에서 빠진 유치원 · ' + esc(sname) + ' (' + fmt(closedSido.length) + '곳)</h3>' +
+      '<p class="pc-sub">2025년 2차 공시에는 있었으나 2026년 2차 명단에 없는 곳(주소가 같은 명칭변경은 제외) — 폐원·휴원 추정</p>' +
+      '<div class="closed-list">' + closedHtml + '</div>' +
+      (closedSido.length > 12 ? '<div class="m-note">+ ' + fmt(closedSido.length - 12) + '곳 더 (목록은 상위 원아수 순)</div>' : '') +
+      '<div class="m-note">신규 등장(신설·개원 등): ' + fmt(newSido.length) + '곳 · 전국 ' + fmt((newList || []).length) + '곳</div></div>' +
+
+      '<div class="panel-card span2"><h3>📊 시도별 한눈에 비교</h3><p class="pc-sub">유치원은 2026년 2차 공시, 어린이집은 2025년 시도별 정현원 · 행을 누르면 해당 시도로 전환됩니다</p>' +
+      '<div class="tbl-wrap"><table class="k"><thead><tr><th>시도</th><th>유치원</th><th>원아</th><th>충원율</th><th>원아 변화(24.2차→26.2차)</th><th>어린이집(2025)</th><th>어린이집 충원율(2025)</th></tr></thead><tbody>' + tblRows + '</tbody></table></div></div>' +
+      '</div>';
+
+    Array.prototype.forEach.call(box.querySelectorAll('tr[data-sido]'), function (tr) {
+      tr.style.cursor = 'pointer';
+      tr.addEventListener('click', function () {
+        var c = tr.getAttribute('data-sido');
+        state.sido = c; $('sido-sel').value = c; state.gu = 'all'; state.limit = 30;
+        loadSido(c).then(ensureAux).then(function () { renderAll(); });
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ render orchestration
+  function renderAll() {
+    renderSummary();
+    renderControls();
+    var isTrend = state.tab === 'trend';
+    $('panel-list').classList.toggle('hidden', isTrend);
+    $('panel-trend').classList.toggle('hidden', !isTrend);
+    if (isTrend) { renderTrend(); return; }
+    renderList();
+  }
+
+  var lastKCode = 'daejeon';
+  function setTab(tab) {
+    if (state.tab === 'k' && state.sido) lastKCode = state.sido;
+    state.tab = tab;
+    state.status = 'all'; state.gu = 'all'; state.limit = 30;
+    if (tab === 'd') state.sido = 'daejeon';
+    else if (tab === 'k') state.sido = lastKCode || 'daejeon';
+    Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === tab);
+    });
+    Promise.all([loadSido(state.sido), ensureAux(), tab === 'd' ? loadSido('daejeon') : Promise.resolve()]).then(renderAll).catch(function (e) { console.error(e); });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+  });
+  $('sido-sel').addEventListener('change', function () {
+    if (this.disabled) return;
+    state.sido = this.value; state.gu = 'all'; state.limit = 30;
+    if (state.tab === 'k') lastKCode = this.value;
+    loadSido(state.sido).then(ensureAux).then(renderAll);
+  });
+  $('sort-sel').addEventListener('change', function () { state.sort = this.value; renderAll(); });
+  var qTimer = null;
+  $('q').addEventListener('input', function () {
+    var v = this.value;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () { state.q = v; state.limit = 30; renderList(); }, 160);
+  });
+
+  // ------------------------------------------------------------ init
+  window.__APP_VERSION__ = APP_VERSION;
+  Promise.all([fetchJson('meta.json'), fetchJson('trend.json'), ensureAux()]).then(function (res) {
+    meta = res[0]; trend = res[1];
+    renderHeader();
+    return loadSido(state.sido);
+  }).then(function () {
+    renderAll();
+    // URL ?tab=d 등 간단 지원
+    var qs = new URLSearchParams(location.search);
+    if (qs.get('tab') === 'd') setTab('d');
+    else if (qs.get('tab') === 'trend') setTab('trend');
+  }).catch(function (e) {
+    console.error(e);
+    $('cards').innerHTML = '<div class="empty"><b>데이터를 불러오지 못했습니다</b>' + esc(e.message || e) + '</div>';
+  });
+})();
+</script>
+</body>
+</html>
