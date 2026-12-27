@@ -11071,26 +11071,31 @@
       return true;
     }
 
-    /* 위경도 → 지도 컨테이너 기준 화면 픽셀 (지도는 화면 전체를 채운다: #mapWrap fixed inset 0) */
+    /* 위경도 → 지도 컨테이너 기준 화면 픽셀 (지도는 화면 전체를 채운다: #mapWrap fixed inset 0)
+       · Naver Maps 의 fromCoordToOffset 은 지도 드래그 · 같은 줌 updateBy · panTo 직후 이전 시점 좌표를 그대로 돌려주는 일이 있어(실측),
+         지도 중심(map.getCenter) 과 줌(map.getZoom) 에서 웹 메르카토르 픽셀을 직접 계산 → 어느 순간에도 현재 화면과 정확히 일치
+       · Leaflet 폴백은 latLngToContainerPoint 사용 */
+    function mercPx(lat, lng, z) {
+      var s = 256 * Math.pow(2, z);
+      var x = (lng + 180) / 360 * s;
+      var sy = Math.sin(lat * Math.PI / 180);
+      sy = Math.max(-0.9999, Math.min(0.9999, sy));
+      var y = (0.5 - Math.log((1 + sy) / (1 - sy)) / (4 * Math.PI)) * s;
+      return [x, y];
+    }
     function project(lat, lng) {
       try {
         if (typeof ENGINE === 'undefined' || !ENGINE) return null;
         if (ENGINE.kind === 'naver') {
           var map = ENGINE.map;
-          var proj = map.getProjection ? map.getProjection() : null;
-          if (!proj) return null;
-          var ll = new naver.maps.LatLng(lat, lng);
-          if (typeof proj.fromCoordToOffset === 'function') {
-            var p0 = proj.fromCoordToOffset(ll);
-            if (p0 && isFinite(p0.x) && isFinite(p0.y)) return [p0.x, p0.y];
-          }
-          if (typeof proj.fromCoordToPoint === 'function') {
-            var pc = proj.fromCoordToPoint(map.getCenter());
-            var p = proj.fromCoordToPoint(ll);
-            if (pc && p && isFinite(p.x) && isFinite(p.y)) {
-              return [window.innerWidth / 2 + (p.x - pc.x), window.innerHeight / 2 + (p.y - pc.y)];
-            }
-          }
+          var c = map.getCenter ? map.getCenter() : null;
+          var z = map.getZoom ? map.getZoom() : null;
+          if (!c || z == null) return null;
+          var sz = map.getSize ? map.getSize() : null;
+          var W = (sz && sz.width) ? sz.width : window.innerWidth;
+          var H = (sz && sz.height) ? sz.height : window.innerHeight;
+          var p = mercPx(lat, lng, z), pc = mercPx(c.lat(), c.lng(), z);
+          return [W / 2 + (p[0] - pc[0]), H / 2 + (p[1] - pc[1])];
         } else if (ENGINE.kind === 'leaflet') {
           var q = ENGINE.map.latLngToContainerPoint([lat, lng]);
           if (q && isFinite(q.x) && isFinite(q.y)) return [q.x, q.y];
