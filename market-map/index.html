@@ -9,12 +9,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="SPOT:ON">
+<meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<title>SPOT:ON · 한눈에 보는 상권 데이터</title>
+<link rel="manifest" href="./manifest.json?v=2103">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2103">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2103">
+<title>SPOT:ON</title>
 <style>
   :root {
     --ground: #F5F5F7;
@@ -162,6 +163,18 @@
   .cmark.cpin { width: 18px; height: 18px; cursor: default; box-shadow: 0 1px 6px rgba(239, 68, 68, 0.5), 0 1px 3px rgba(15, 23, 42, 0.3); }
   .cmark.cpin::before { display: none; }
   .cmark .cpin-halo { position: absolute; inset: -7px; border-radius: 50%; border: 2px solid rgba(239, 68, 68, 0.34); background: rgba(239, 68, 68, 0.08); pointer-events: none; }
+  /* v21.0.3 (#65308) — 빨간 중심 핀 동심원 펄스 타깃 링 2겹 (부동산지인 느낌): transform·opacity만 사용 · pointer-events none · prefers-reduced-motion 존중 */
+  .cmark .cpulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; border: 1.5px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.07); opacity: 0; transform: scale(1); will-change: transform, opacity; animation: cmPulse 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+  .cmark .cpulse.cpulse-b { animation-delay: 1.4s; }
+  @keyframes cmPulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    55% { opacity: 0.26; }
+    100% { transform: scale(4.6); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
+    .cmark .cpulse.cpulse-b { display: none; }
+  }
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
     width: 18px; height: 18px; border-radius: 50%;
@@ -272,21 +285,35 @@
   .pp-btns .pbtn { min-width: 0; padding: 0 6px; white-space: nowrap; letter-spacing: -0.03em; }
   @media (max-width: 384px) { .pp-btns .pbtn { font-size: 11.5px; padding: 0 4px; } }
 
-  /* ---------- right controls ---------- */
-  /* v20.4.2 — 모바일·PC 위치는 각 미디어 쿼리에서만 지정 (PC용 우상단 배치 규칙이 모바일로 새지 않도록 분리) */
-  .rctrl { position: fixed; z-index: 560; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; transition: top 0.2s, opacity 0.18s; pointer-events: none; }
-  .rctrl > * { pointer-events: auto; }
-  body.sheet-open .rctrl { opacity: 0; pointer-events: none; }
-  .cgroup { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; }
-  .cgroup button { width: 44px; height: 44px; border: 0; background: transparent; font-size: 24px; font-weight: 500; line-height: 1; color: #1B1F24; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .cgroup button + button { border-top: 1px solid var(--line); }
-  .cbtn { width: 44px; height: 44px; border-radius: 14px; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--key); padding: 0; }
-  .cbtn.busy svg { animation: spin 1s linear infinite; }
-  .modes { display: flex; gap: 6px; align-items: center; }
-  .modebtn { color: #1B1F24; }
-  .modebtn.active { background: var(--key2); color: #FFFFFF; }
-  .rbtnwrap { position: relative; }
-  .rpop { position: absolute; width: 218px; padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 40; }
+  /* ---------- v21.0.3 (#65400·#65409·#65424) — 우측 단일 슬림 수직 유리 레일 (내위치 · 권역 · 다각형 · 레이어 · 지적도/위성 · +/−) ----------
+     · 왼쪽·가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전부 조작 · 균일 44px 폭 타일 + 구분선(.rdiv)
+     · 위치 규칙은 각 @media에서만 지정 (모바일 = 시트·탭바 바로 위 오른쪽 가장자리 · PC = 오른쪽 아래 모서리) */
+  .rrail { position: fixed; z-index: 615; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease; }
+  .rrail-col { pointer-events: auto; display: flex; flex-direction: column; align-items: center; width: 44px; padding: 4px 0; border-radius: 16px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08); -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); }
+  .rbtnwrap { position: relative; display: flex; }
+  .railitem { width: 44px; height: 46px; padding: 0; border: 0; border-radius: 11px; background: transparent; color: #1B1F24; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease; }
+  .railitem svg { width: 20px; height: 20px; display: block; flex: none; }
+  .railitem .rlab { font-size: 8.5px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; color: inherit; opacity: 0.86; }
+  .railitem:active { transform: scale(0.94); }
+  .railitem.active, .railitem[aria-expanded="true"], .railitem[aria-pressed="true"] { background: var(--key2); color: #FFFFFF; box-shadow: 0 4px 12px rgba(29, 111, 232, 0.32); }
+  .railitem.active .rlab, .railitem[aria-expanded="true"] .rlab, .railitem[aria-pressed="true"] .rlab { opacity: 0.95; }
+  .rrail .rdiv { display: block; width: 26px; height: 1px; margin: 3px 0; background: rgba(15, 23, 42, 0.10); flex: none; }
+  .rzoom { display: flex; flex-direction: column; }
+  .rzoom button { width: 44px; height: 38px; border: 0; background: transparent; font-size: 22px; font-weight: 500; line-height: 1; color: #1B1F24; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .rzoom button + button { border-top: 1px solid var(--line); }
+  .rzoom button:active { background: rgba(15, 23, 42, 0.05); }
+  /* 지도 종류(일반 → 지적도 → 위성 순환) 타일: 현재 모드 아이콘·색만 표시 */
+  .mapkind .mk-ico { position: relative; width: 20px; height: 20px; display: block; }
+  .mapkind .mk-ico svg { position: absolute; inset: 0; width: 20px; height: 20px; opacity: 0; transition: opacity 0.14s ease; }
+  .mapkind[data-kind="normal"] .mk-normal, .mapkind[data-kind="cad"] .mk-cad, .mapkind[data-kind="sat"] .mk-sat { opacity: 1; }
+  .mapkind[data-kind="cad"] { background: var(--key2); color: #FFFFFF; box-shadow: 0 4px 12px rgba(29, 111, 232, 0.32); }
+  .mapkind[data-kind="sat"] { background: #0E7490; color: #FFFFFF; box-shadow: 0 4px 12px rgba(14, 116, 144, 0.34); }
+  .mapkind[data-kind="cad"] .rlab, .mapkind[data-kind="sat"] .rlab { opacity: 0.95; }
+  /* 팝오버(권역 · 세부 레이어/범례): 레일 왼쪽 위에 떠서 레일·지도와 겹치지 않음 */
+  .rrail .rpop, .rrail .legendpop { position: fixed; pointer-events: auto; right: calc(8px + 44px + 8px + env(safe-area-inset-right, 0px)); left: auto; top: calc(var(--top-h, 190px) + 10px); width: min(320px, calc(100vw - 72px)); max-width: none; transform: none; z-index: 700; max-height: calc(100dvh - var(--top-h, 190px) - 10px - var(--tab-h, 56px) - var(--sheet-h, 54px) - 22px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  #radiusPop { min-width: 0; }
+  .rpop { padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 40; width: 218px; }
+  body.sheet-open .rrail, #detail:not(.hidden) ~ .rrail { opacity: 0; pointer-events: none; }
   .rpop-title { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
   .rpop-lab { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; margin: -3px 0 -4px; }
   .rpop .preset { flex: 1; width: auto; min-width: 0; height: 32px; border-radius: 10px; font-size: 12px; font-weight: 800; }
@@ -781,13 +808,10 @@
     .s-head { padding-top: 2px; }
     .detail { left: 436px; right: auto; transform: none; width: 320px; bottom: calc(16px + var(--tab-h, 0px)); }
     /* v20.2 — PC 우측 메뉴 재배치: 우상단(유동 추정치 배너 아래) = 모드(반경·영역·지적도·위성)+미니 범례, 우하단 = 확대/축소(+ −)+현위치(GPS)만 유지 */
-    .rctrl { right: 16px; top: 14px; bottom: auto; }
-    body.heat-on .rctrl { top: 60px; }
-    .rctrl > .cgroup, .rctrl > #btnCenter { position: fixed; right: 16px; }
-    .rctrl > .cgroup { bottom: calc(16px + var(--tab-h, 0px) + 52px); }
-    .rctrl > #btnCenter { bottom: calc(16px + var(--tab-h, 0px)); }
-    .rctrl .rpop { top: 0; transform: none; right: calc(100% + 8px); }
-    body.sheet-open .rctrl { opacity: 1; pointer-events: auto; }
+    /* v21.0.3 — PC: 우측 단일 슬림 레일을 오른쪽 아래 모서리(tabbar 바로 위)에 고정 · 팝오버는 레일 왼쪽(상단 열기 배너 아래) */
+    .rrail { right: 16px; top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
+    .rrail .rpop, .rrail .legendpop { right: calc(16px + 44px + 10px); top: 72px; width: 300px; max-width: 300px; max-height: calc(100dvh - 72px - var(--tab-h, 0px) - 24px); }
+    body.sheet-open .rrail, #detail:not(.hidden) ~ .rrail { opacity: 1; pointer-events: auto; }
     /* v20.2 — PC 검색 시작 시 좌측 하단 시트가 부드럽게 내려가고(검색 종료 시 원래 상태로 복귀)
        v20.3.1 (#62182) — 0.34s 휙 내려가던 궤도를 묵직하고 우아하게: Apple ease-out(cubic-bezier(0.22, 1, 0.36, 1)) 0.55s 슬라이드 + opacity 0.42s 페이드 */
     .sheet { transition: height 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
@@ -883,14 +907,12 @@
   #sheet.reveal .typerows { animation-delay: 0.04s; }
 
   /* ---------- 지적도 버튼 · v19.1 위성 버튼 ---------- */
-  .cbtn.cad { font-size: 11px; font-weight: 800; letter-spacing: -0.05em; color: #1B1F24; }
-  .cbtn.cad.on { background: var(--key2); color: #FFFFFF; }
-  .cbtn.cad.sat.on { background: #0E7490; color: #FFFFFF; }
+  /* v21.0.3 — 모바일: PC용 우하단 고정 규칙과 분리 (팝오버가 열리면 상단 바 위로, 기존 슬라이드 퇴장 규칙은 @media(≤899px)에서) */
 
   /* ---------- v21.0 (#65120 · IMG_9880) — 지도 레이어 부채꼴(래디얼) 플로팅 버튼 · 기존 v19.1 [ 전체 | 세대 | 업소 ] / v20.12.3 [ 경쟁점 ] 세그먼트를 통합 ----------
      · 평소: 원형 유리 버튼 1개(지도 레이어) + 현재 선택 모드 소형 배지 · 1회 탭 시 엄지 반경 부채꼴 아크(위·좌상단 → 오른쪽)로 4개 모드 펼침
      · 바깥(스크림) 탭 시 닫힘 · 항목 선택 시 즉시 전환 + 부드럽게 접힘 · 토스트 없음 · transform·opacity 만 사용 · prefers-reduced-motion 존중 */
-  .viewseg { position: fixed; z-index: 610; left: 12px; bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); width: 48px; height: 48px; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+  .viewseg { position: fixed; z-index: 610; left: 12px; bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); width: 48px; height: 48px; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), left 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
   .viewseg .vfan-scrim { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.05); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
   .viewseg.open .vfan-scrim { opacity: 1; pointer-events: auto; }
   .viewseg .vfan-fab { position: relative; z-index: 2; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.72); background: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); color: var(--key2); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.08); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }
@@ -911,13 +933,10 @@
   body.mm-idle .viewseg, body.sheet-open .viewseg, body.poly-drawing .viewseg { display: none !important; }
   body.heat-on .viewseg { bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 54px); }
   @media (min-width: 900px) {
-    .viewseg { left: 436px; top: 52px; bottom: auto; }
-    body.heat-on .viewseg { top: 52px; bottom: auto; }
-    /* PC: 부채꼴을 오른쪽 아래로 펼침(위쪽은 화면 밖) */
-    .viewseg .vsegbtn[data-vs="all"] { --tx: -4px; --ty: 120px; }
-    .viewseg .vsegbtn[data-vs="hh"] { --tx: 53px; --ty: 108px; }
-    .viewseg .vsegbtn[data-vs="shop"] { --tx: 97px; --ty: 71px; }
-    .viewseg .vsegbtn[data-vs="comp"] { --tx: 119px; --ty: 17px; }
+    /* v21.0.3 — PC: 왼쪽 아래(좌측 패널 오른쪽 아래 모서리) 고정 · 부채꼴은 기본값(위·오른쪽 아크)으로 펼침 */
+    .viewseg { left: 436px; top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
+    body.heat-on .viewseg { top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
+    @media (min-width: 1025px) { #detail:not(.hidden) ~ #viewSeg { left: 772px; } }
   }
   @media (prefers-reduced-motion: reduce) {
     .viewseg, .viewseg .vfan-scrim, .viewseg .vfan-badge, .viewseg .vsegbtn, .viewseg .vfan-fab { transition: none; }
@@ -1292,7 +1311,7 @@
   .schlead .sname::after { display: none; }
 
   /* ---------- v18: 권역 모드 3단 토글 (반경 m | 도보 분 | 차량 분) · 추정 배지 · PC 미리보기 ---------- */
-  #radiusPop { min-width: 236px; }
+  #radiusPop { min-width: 0; }
   .zseg { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--fill); margin-bottom: 8px; }
   .zseg button { flex: 1; height: 30px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 11.5px; font-weight: 800; color: var(--quiet); cursor: pointer; letter-spacing: -0.02em; white-space: nowrap; padding: 0 4px; }
   .zseg button.on { background: #FFFFFF; color: var(--key); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.16); }
@@ -1304,7 +1323,7 @@
   .zhint b { font-weight: 800; color: #1E1B4B; }
   .zhint.warn { background: #FEF3C7; color: #92400E; }
   .zhint.warn b { color: #78350F; }
-  .zonebadge { position: fixed; left: 10px; top: calc(var(--top-h, 190px) + 6px); z-index: 545; display: inline-flex; align-items: center; gap: 5px; max-width: calc(100vw - 80px); padding: 5px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #1E3A8A; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .zonebadge { position: fixed; left: 10px; top: calc(var(--top-h, 190px) + 10px); z-index: 545; display: inline-flex; align-items: center; gap: 5px; max-width: calc(100vw - 10px - 52px - 10px - env(safe-area-inset-right, 0px)); padding: 5px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #1E3A8A; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
   .zonebadge.hidden { display: none !important; }
   .zonebadge i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #2563EB; }
   .zonebadge small { font-size: 9.5px; font-weight: 700; color: #475569; }
@@ -1442,46 +1461,25 @@
   .lylead.inplace .lylead-dot, .lylead.inplace .lylead-line { display: none !important; }
 
   /* =========================================================
-     v20.4.2 (#62368) — 모바일 전용 (≤899px) 우측 컨트롤 · 반경 팝오버 · 범례 배치
-     · PC(≥900px) 배치 규칙과 완전 분리: 모바일 컨트롤은 업종 칩(.top) 아래에만 두고,
-       반경/도보/차량 팝오버는 화면 좌·우 안전 여백(12px) 안에 100% 들어오게 fixed로 올린다.
-     · 팝오버·범례가 열리면 겹치는 주변 버튼은 오른쪽/왼쪽으로 슬라이드 퇴장, 닫히면 제자리 복귀.
+     v21.0.3 (#65400·#65409·#65424) — 모바일 전용 (≤899px) 우측 단일 슬림 레일 · 팝오버 배치
+     · 레일은 시트·탭바 바로 위 오른쪽 가장자리 (기본값) · 팝오버(권역 · 세부 레이어/범례)는 레일 왼쪽 위에 뜬다
+     · 팝오버가 열린 동안 레일을 .top(630) 위로 올려 팝오버가 업종 칩보다 위에 보이게 하고,
+       겹칠 수 있는 왼쪽 아래 부채꼴·유동 범례만 잠시 왼쪽으로 비켜 준다.
      ========================================================= */
   @media (max-width: 899px) {
-    .rctrl { right: calc(10px + env(safe-area-inset-right, 0px)); left: auto; top: calc(var(--top-h, 218px) + 12px); bottom: auto; }
-    /* v20.5 (#62483·#62486) — 모바일 상단 안내 배지: 오른쪽 컨트롤 버튼 줄(.rctrl .modes · 44×4+6×3=194px)과 0px도 겹치지 않게 왼쪽 안전폭만 사용
-       (390px 기준 168px · 360px 기준 138px) · PC는 기존 left:436px 배치 그대로 */
-    .zonebadge { font-size: 10px; max-width: calc(100vw - 10px - 194px - 10px - 8px - env(safe-area-inset-right, 0px)); }
+    .rrail { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--tab-h, 56px) + var(--sheet-h, 54px) + 12px); }
+    .zonebadge { font-size: 10px; }
     .zonebadge small { display: none; }
-    /* 팝오버·범례가 열린 동안에만 rctrl을 .top(630) 위로 올려 팝오버가 업종 칩·다른 컨트롤보다 최상단에 보이게 */
-    body.radius-pop-open .rctrl, body.legend-open .rctrl { z-index: 680; }
-    /* 팝오버 본체: 컨트롤 버튼 줄(44px) + 10px 아래, 좌우 12px 안전 여백 안에 꽉 차게 — 업종 칩·버튼과 절대 겹치지 않음 */
-    .rctrl .rpop {
-      position: fixed; left: 12px; right: 12px; top: calc(var(--top-h, 218px) + 12px + 44px + 10px); bottom: auto;
-      width: auto; min-width: 0; max-width: calc(100vw - 24px); transform: none; z-index: 700;
-      max-height: calc(100dvh - var(--top-h, 218px) - 12px - 44px - 10px - var(--tab-h, 56px) - 20px);
-      overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-    }
-    #radiusPop { min-width: 0; }
-    .rctrl .rpop .zseg button { min-height: 34px; }
-    .rctrl .rpop .preset, .rctrl .rpop .zpreset { min-height: 34px; }
-    /* 열림 상태에서 겹치는 컨트롤의 좌·우 슬라이드 퇴장/복귀 트랜지션 */
-    .rctrl .modes > *, .rctrl > #legendWrap, .rctrl > .cgroup, .rctrl > #btnCenter,
+    body.radius-pop-open .rrail, body.legend-open .rrail { z-index: 680; }
+    .rrail .rpop .zseg button { min-height: 34px; }
+    .rrail .rpop .preset, .rrail .rpop .zpreset { min-height: 34px; }
     .viewseg, .heatlegend { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
-    body.radius-pop-open .rctrl .modes > *:not(:first-child),
-    body.radius-pop-open .rctrl > #legendWrap,
-    body.radius-pop-open .rctrl > .cgroup,
-    body.radius-pop-open .rctrl > #btnCenter,
-    body.legend-open .rctrl > .cgroup,
-    body.legend-open .rctrl > #btnCenter {
-      transform: translateX(calc(100vw + 40px)); opacity: 0; pointer-events: none;
-    }
     body.radius-pop-open .viewseg, body.radius-pop-open .heatlegend,
     body.legend-open .viewseg, body.legend-open .heatlegend {
       transform: translateX(calc(-100vw - 40px)); opacity: 0; pointer-events: none;
     }
     @media (prefers-reduced-motion: reduce) {
-      .rctrl .modes > *, .rctrl > #legendWrap, .rctrl > .cgroup, .rctrl > #btnCenter, .viewseg, .heatlegend { transition: none; }
+      .viewseg, .heatlegend { transition: none; }
     }
   }
 
@@ -1732,107 +1730,7 @@
   </div>
 </div>
 
-<!-- ===== 지도 우측 컨트롤 ===== -->
-<div class="rctrl">
-  <div class="modes">
-    <div class="rbtnwrap">
-      <button type="button" id="modeRadius" class="cbtn modebtn glass active" aria-pressed="true" aria-expanded="false" aria-label="반경 원 모드 · 반경 선택" title="반경 원">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
-      </button>
-      <div id="radiusPop" class="rpop glass hidden" role="dialog" aria-label="권역 선택">
-        <div class="rpop-title">권역 선택</div>
-        <div class="zseg" role="tablist" aria-label="권역 모드 (반경 m·도보 분·차량 분)">
-          <button type="button" class="zsegbtn on" data-zm="radius" role="tab" aria-selected="true">반경(m)</button>
-          <button type="button" class="zsegbtn" data-zm="walk" role="tab" aria-selected="false">도보(분)</button>
-          <button type="button" class="zsegbtn" data-zm="drive" role="tab" aria-selected="false">차량(분)</button>
-        </div>
-        <div class="zpanel" data-zm="radius">
-          <div class="presets">
-            <button type="button" class="preset" data-r="150">150m</button>
-            <button type="button" class="preset" data-r="200">200m</button>
-            <button type="button" class="preset" data-r="250">250m</button>
-          </div>
-          <div class="rpop-lab">직접입력 (m)</div>
-          <div class="rpop-row">
-            <label class="radbox"><input id="radiusPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="200" aria-label="반경 직접 입력 (100m~1000m)"></label>
-          </div>
-          <div class="rpop-hint hidden" id="radiusPopHint">500m를 넘으면 조회 범위가 넓어 로딩이 길어질 수 있어요.</div>
-        </div>
-        <div class="zpanel hidden" data-zm="walk">
-          <div class="presets">
-            <button type="button" class="zpreset" data-min="2">2분</button>
-            <button type="button" class="zpreset" data-min="3">3분</button>
-            <button type="button" class="zpreset" data-min="5">5분</button>
-            <button type="button" class="zpreset" data-min="10">10분</button>
-          </div>
-          <div class="rpop-lab">직접입력 (분 · 1~15)</div>
-          <div class="rpop-row">
-            <label class="radbox"><input id="walkPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="2" aria-label="도보 분 직접 입력 (1분~15분)"></label>
-          </div>
-          <div class="zhint"><b>추정</b> · 분당 67m(시속 4km) · OSM 보행로·횡단보도 그래프(대로는 횡단보도로만 횡단 · 계단 감속) · <b>실시간 신호대기·경사 제외</b></div>
-        </div>
-        <div class="zpanel hidden" data-zm="drive">
-          <div class="presets">
-            <button type="button" class="zpreset" data-min="5">5분</button>
-            <button type="button" class="zpreset" data-min="7">7분</button>
-            <button type="button" class="zpreset" data-min="10">10분</button>
-          </div>
-          <div class="rpop-lab">직접입력 (분 · 3~15)</div>
-          <div class="rpop-row">
-            <label class="radbox"><input id="drivePopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="5" aria-label="차량 분 직접 입력 (3분~15분)"></label>
-          </div>
-          <div class="zhint"><b>추정</b> · OSM 차량 도로망(일방통행·진입불가·차단 노드 반영) · maxspeed 우선 등급별 속도 + 교차로 감속 · 5분 ≈ 최대 2km(데이터 조회 한도) · <b>실시간 정체·신호대기 제외</b></div>
-        </div>
-        <!-- v20.11 — 명시적 적용: 탭 전환·프리셋·입력은 값만 고르고, 이 버튼을 눌렀을 때만 팝오버가 닫히며 상권조사 실행 -->
-        <div class="zapply-wrap"><button type="button" id="zonePopApply" class="zapply" aria-label="선택한 권역 적용">적용</button></div>
-      </div>
-    </div>
-    <button type="button" id="modePoly" class="cbtn modebtn glass" aria-pressed="false" aria-label="영역 (다각형) 모드" title="영역 (다각형) — 후보 물건 먼저 찍기">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 5.8-3 9.8H7l-3-9.8z"/><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="17" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.7" fill="currentColor" stroke="none"/></svg>
-    </button>
-    <button type="button" id="btnCadastral" class="cbtn glass cad" aria-pressed="false" aria-label="지적편집도 표시" title="지적편집도 ON/OFF">지적도</button>
-    <button type="button" id="btnSatellite" class="cbtn glass cad sat" aria-pressed="false" aria-label="위성사진 표시" title="위성사진 ON/OFF">위성</button>
-  </div>
-  <div class="rbtnwrap" id="legendWrap">
-      <button type="button" id="btnMapLegend" class="minilegend glass" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="범례 · 지도 레이어" title="눌러서 범례 · 레이어 펼치기">
-        <span class="mlg-i"><i class="lg-dot">N</i>세대수</span>
-        <span class="mlg-i"><i class="lg-pill">N</i>업소수</span>
-        <span class="mlg-cap">범례<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg></span>
-      </button>
-      <div id="mapLegend" class="legendpop glass hidden" role="dialog" aria-label="범례 · 지도 레이어">
-        <div class="lg-head"><strong>범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
-        <div class="lg-swatches">
-          <span class="lg-i"><i class="lg-dot">N</i><span>세대수</span></span>
-          <span class="lg-i"><i class="lg-dot ring">N</i><span>세대+업종(1개)</span></span>
-          <span class="lg-i"><i class="lg-st1">1</i><span>업종(1개)</span></span>
-          <span class="lg-i"><i class="lg-pill">N</i><span>N(업소수 2~9개 이내)</span></span>
-          <span class="lg-i"><i class="lg-pill ten">10+</i><span>(업소수 10개 이상)</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#2563EB">학교</i><span>학교·대학</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">버스</i><span>버스정류장</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#B45309">숙박</i><span>숙박업</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#0F8A5F">역</i><span>지하철역</span></span>
-        </div>
-        <div class="lg-sep">지도 레이어 ON / OFF</div>
-        <div class="lg-togs">
-          <label class="lg-tog"><input type="checkbox" data-lg="markers" checked><span>세대수·이름표</span></label>
-          <label class="lg-tog"><input type="checkbox" data-lg="competitors" checked><span>경쟁점</span></label>
-          <label class="lg-tog"><input type="checkbox" data-lg="storePills"><span>업소수</span></label>
-          <label class="lg-tog"><input type="checkbox" data-lg="bus"><span>버스정류장</span></label>
-          <label class="lg-tog"><input type="checkbox" data-lg="subway"><span>지하철역</span></label>
-          <label class="lg-tog"><input type="checkbox" data-lg="edu"><span>학교·대학</span></label>
-          <label class="lg-tog"><input type="checkbox" data-lg="lodging"><span>숙박업</span></label>
-          <label class="lg-tog"><input type="checkbox" data-lg="heat"><span>유동 히트맵</span></label>
-        </div>
-      </div>
-  </div>
-  <div class="cgroup glass">
-    <button type="button" id="zIn" aria-label="확대">+</button>
-    <button type="button" id="zOut" aria-label="축소">−</button>
-  </div>
-  <button type="button" id="btnCenter" class="cbtn glass" aria-label="내 현 위치로 이동 (GPS)" title="현 위치 (GPS)">
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
-  </button>
-</div>
+<!-- v21.0.3 — 지도 컨트롤은 우측 단일 슬림 레일(#mapRail, heatLegend 아래)로 통합 배치 -->
 
 <!-- ===== 건물 상세 카드 ===== -->
 <div id="detail" class="detail glass hidden" role="dialog" aria-label="건물 상세">
@@ -2104,6 +2002,120 @@
   <span class="vfan-badge" id="viewSegCur" aria-hidden="true">전체</span>
 </div>
 <div id="heatLegend" class="heatlegend" role="status"><span class="hl-bar"></span><span class="hl-txt"><b><span id="heatLegendTitleFull" class="hl-title-full">유동 수요 추정치 (자체 모델)</span><span id="heatLegendTitleShort" class="hl-title-short">유동 추정치</span></b><small class="hl-note">※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다</small><small id="heatLegendSub" class="hl-note">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준 · 직선</small></span><button type="button" id="heatLegendInfo" class="hl-info" aria-label="유동 수요 추정치 안내" aria-expanded="false">i</button><div id="heatLegendPop" class="hl-pop hidden"><b id="heatLegendPopTitle">유동 수요 추정치 (자체 모델)</b>※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치입니다.<br><span id="heatLegendPopSub">도로·골목·대로변 인도 2줄(OSM © OpenStreetMap) 축 기준</span></div></div>
+<!-- ===== v21.0.3 (#65400·#65409·#65424) — 우측 단일 슬림 수직 유리 레일: 내위치 · 권역 · 다각형 · 레이어 · 지적도/위성 · + / − ===== -->
+<div class="rrail" id="mapRail" role="toolbar" aria-label="지도 컨트롤">
+  <div class="rrail-col glass">
+    <button type="button" id="btnCenter" class="railitem" aria-label="내 현 위치로 이동 (GPS)" title="내 위치 (GPS)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+      <span class="rlab">내위치</span>
+    </button>
+    <i class="rdiv" aria-hidden="true"></i>
+    <div class="rbtnwrap">
+      <button type="button" id="modeRadius" class="railitem active" aria-pressed="true" aria-expanded="false" aria-label="권역 선택 · 반경 원" title="권역 — 반경·도보·차량">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+        <span class="rlab">권역</span>
+      </button>
+      
+    </div>
+    <button type="button" id="modePoly" class="railitem" aria-pressed="false" aria-label="영역 (다각형) 모드" title="다각형 — 후보 물건 먼저 찍기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 5.8-3 9.8H7l-3-9.8z"/><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="17" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.7" fill="currentColor" stroke="none"/></svg>
+      <span class="rlab">다각형</span>
+    </button>
+    <div class="rbtnwrap" id="legendWrap">
+      <button type="button" id="btnMapLegend" class="railitem" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="세부 레이어 · 범례" title="세부 레이어 · 범례">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="5" height="5" rx="1.4"/><path d="M12 7h8.5"/><rect x="3.5" y="14.5" width="5" height="5" rx="1.4"/><path d="M12 17h8.5"/></svg>
+        <span class="rlab">레이어</span>
+      </button>
+      
+    </div>
+    <i class="rdiv" aria-hidden="true"></i>
+    <button type="button" id="btnBaseMap" class="railitem mapkind" data-kind="normal" aria-pressed="false" aria-label="지도 종류: 일반 (누르면 일반 · 지적도 · 위성 순환)" title="지도 종류 — 일반 · 지적도 · 위성">
+      <span class="mk-ico" aria-hidden="true">
+        <svg class="mk-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5l6-2 6 2 6-2v13l-6 2-6-2-6 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>
+        <svg class="mk-cad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>
+        <svg class="mk-sat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M3.7 12h16.6"/><path d="M12 3.7c2.5 2.3 3.9 5.1 3.9 8.3s-1.4 6-3.9 8.3c-2.5-2.3-3.9-5.1-3.9-8.3s1.4-6 3.9-8.3z"/></svg>
+      </span>
+      <span class="rlab" id="btnBaseMapLab">일반</span>
+    </button>
+    <i class="rdiv" aria-hidden="true"></i>
+    <div class="rzoom">
+      <button type="button" id="zIn" aria-label="확대">+</button>
+      <button type="button" id="zOut" aria-label="축소">−</button>
+    </div>
+  </div>
+<div id="radiusPop" class="rpop glass hidden" role="dialog" aria-label="권역 선택">
+        <div class="rpop-title">권역 선택</div>
+        <div class="zseg" role="tablist" aria-label="권역 모드 (반경 m·도보 분·차량 분)">
+          <button type="button" class="zsegbtn on" data-zm="radius" role="tab" aria-selected="true">반경(m)</button>
+          <button type="button" class="zsegbtn" data-zm="walk" role="tab" aria-selected="false">도보(분)</button>
+          <button type="button" class="zsegbtn" data-zm="drive" role="tab" aria-selected="false">차량(분)</button>
+        </div>
+        <div class="zpanel" data-zm="radius">
+          <div class="presets">
+            <button type="button" class="preset" data-r="150">150m</button>
+            <button type="button" class="preset" data-r="200">200m</button>
+            <button type="button" class="preset" data-r="250">250m</button>
+          </div>
+          <div class="rpop-lab">직접입력 (m)</div>
+          <div class="rpop-row">
+            <label class="radbox"><input id="radiusPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="200" aria-label="반경 직접 입력 (100m~1000m)"></label>
+          </div>
+          <div class="rpop-hint hidden" id="radiusPopHint">500m를 넘으면 조회 범위가 넓어 로딩이 길어질 수 있어요.</div>
+        </div>
+        <div class="zpanel hidden" data-zm="walk">
+          <div class="presets">
+            <button type="button" class="zpreset" data-min="2">2분</button>
+            <button type="button" class="zpreset" data-min="3">3분</button>
+            <button type="button" class="zpreset" data-min="5">5분</button>
+            <button type="button" class="zpreset" data-min="10">10분</button>
+          </div>
+          <div class="rpop-lab">직접입력 (분 · 1~15)</div>
+          <div class="rpop-row">
+            <label class="radbox"><input id="walkPopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="2" aria-label="도보 분 직접 입력 (1분~15분)"></label>
+          </div>
+          <div class="zhint"><b>추정</b> · 분당 67m(시속 4km) · OSM 보행로·횡단보도 그래프(대로는 횡단보도로만 횡단 · 계단 감속) · <b>실시간 신호대기·경사 제외</b></div>
+        </div>
+        <div class="zpanel hidden" data-zm="drive">
+          <div class="presets">
+            <button type="button" class="zpreset" data-min="5">5분</button>
+            <button type="button" class="zpreset" data-min="7">7분</button>
+            <button type="button" class="zpreset" data-min="10">10분</button>
+          </div>
+          <div class="rpop-lab">직접입력 (분 · 3~15)</div>
+          <div class="rpop-row">
+            <label class="radbox"><input id="drivePopInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="5" aria-label="차량 분 직접 입력 (3분~15분)"></label>
+          </div>
+          <div class="zhint"><b>추정</b> · OSM 차량 도로망(일방통행·진입불가·차단 노드 반영) · maxspeed 우선 등급별 속도 + 교차로 감속 · 5분 ≈ 최대 2km(데이터 조회 한도) · <b>실시간 정체·신호대기 제외</b></div>
+        </div>
+        <!-- v20.11 — 명시적 적용: 탭 전환·프리셋·입력은 값만 고르고, 이 버튼을 눌렀을 때만 팝오버가 닫히며 상권조사 실행 -->
+        <div class="zapply-wrap"><button type="button" id="zonePopApply" class="zapply" aria-label="선택한 권역 적용">적용</button></div>
+      </div>
+<div id="mapLegend" class="legendpop glass hidden" role="dialog" aria-label="세부 레이어 · 범례">
+        <div class="lg-head"><strong>세부 레이어 · 범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
+        <div class="lg-swatches">
+          <span class="lg-i"><i class="lg-dot">N</i><span>세대수</span></span>
+          <span class="lg-i"><i class="lg-dot ring">N</i><span>세대+업종(1개)</span></span>
+          <span class="lg-i"><i class="lg-st1">1</i><span>업종(1개)</span></span>
+          <span class="lg-i"><i class="lg-pill">N</i><span>N(업소수 2~9개 이내)</span></span>
+          <span class="lg-i"><i class="lg-pill ten">10+</i><span>(업소수 10개 이상)</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#2563EB">학교</i><span>학교·대학</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">버스</i><span>버스정류장</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#B45309">숙박</i><span>숙박업</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#0F8A5F">역</i><span>지하철역</span></span>
+        </div>
+        <div class="lg-sep">지도 레이어 ON / OFF</div>
+        <div class="lg-togs">
+          <label class="lg-tog"><input type="checkbox" data-lg="markers" checked><span>세대수·이름표</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="competitors" checked><span>경쟁점</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="storePills"><span>업소수</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="bus"><span>버스정류장</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="subway"><span>지하철역</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="edu"><span>학교·대학</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="lodging"><span>숙박업</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="heat"><span>유동 히트맵</span></label>
+        </div>
+      </div>
+</div>
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
@@ -2342,8 +2354,18 @@
   var mapNoticeEl = $('mapNotice'), mapNoticeText = $('mapNoticeText'), mapNoticeBtn = $('mapNoticeBtn');
   var guidePill = $('guidePill'), btnLocGuide = $('btnLocGuide'), btnAddrGuide = $('btnAddrGuide'), gcLoc = $('gcLoc'), gcStartLabel = $('gcStartLabel');
   var livePill = $('livePill'), livePillText = $('livePillText');
-  var btnCadastral = $('btnCadastral');
-  var btnSatellite = $('btnSatellite');
+  var btnBaseMap = $('btnBaseMap'), btnBaseMapLab = $('btnBaseMapLab');
+  /* v21.0.3 — 지도 종류 타일(일반 → 지적도 → 위성 순환): 현재 상태에 맞춰 아이콘·라벨·색 동기화 */
+  function baseMapKind() { return state.satelliteOn ? 'sat' : (state.cadastralOn ? 'cad' : 'normal'); }
+  function baseMapBtnSync() {
+    if (!btnBaseMap) return;
+    var k = baseMapKind();
+    var lab = k === 'sat' ? '위성' : (k === 'cad' ? '지적도' : '일반');
+    btnBaseMap.setAttribute('data-kind', k);
+    btnBaseMap.setAttribute('aria-pressed', k !== 'normal' ? 'true' : 'false');
+    btnBaseMap.setAttribute('aria-label', '지도 종류: ' + lab + ' (누르면 일반 · 지적도 · 위성 순환)');
+    if (btnBaseMapLab) btnBaseMapLab.textContent = lab;
+  }
   var viewSegEl = $('viewSeg');
   var tabPanel = $('tabPanel'), tpTitle = $('tpTitle'), tpBody = $('tpBody'), tpClose = $('tpClose');
   var btnMarkerToggle = $('btnMarkerToggle'), btnReset = $('btnReset');
@@ -2429,7 +2451,9 @@
       var wrap = document.createElement('div');
       wrap.className = 'cm-wrap';
       cmWrap = wrap;
-      wrap.innerHTML = '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i></div>';
+      var PULSE_HTML = '<span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span>';
+      var CM_INNER_HTML = '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i>' + PULSE_HTML + '</div>';
+      wrap.innerHTML = CM_INNER_HTML;
       cmMk = new naver.maps.Marker({
         position: new naver.maps.LatLng(state.center.lat, state.center.lng),
         map: null, draggable: true, clickable: true, zIndex: 200,   /* v17.2 — 글자 라벨(.aname 600·.dchip 720·알약 300~800) 아래에 그려 이름표 글자를 가리지 않게 */
@@ -2640,7 +2664,7 @@
     var cmMarker = null, cmDrag = null, cmDragEnd = null;
     function ensureCenterMarker() {
       if (cmMarker) return;
-      var icon = L.divIcon({ className: 'cm-wrap', html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i></div>', iconSize: null });
+      var icon = L.divIcon({ className: 'cm-wrap', html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span></div>', iconSize: null });
       cmMarker = L.marker([state.center.lat, state.center.lng], { icon: icon, draggable: true, keyboard: false, zIndexOffset: 200 });   /* v17.2 — 라벨(300+) 아래 */
       cmMarker.on('drag', function (e) { var p = e.target.getLatLng(); if (cmDrag) cmDrag({ lat: p.lat, lng: p.lng }); });
       cmMarker.on('dragend', function (e) { var p = e.target.getLatLng(); if (cmDragEnd) cmDragEnd({ lat: p.lat, lng: p.lng }); });
@@ -3067,7 +3091,7 @@
       if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return;
       placed.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, .rctrl button, .rctrl .modes, .rctrl .cgroup, #viewSeg, #heatLegend'), addBox);
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, #mapRail .railitem, #mapRail .rzoom, #mapRail .rdiv, #viewSeg, #heatLegend'), addBox);
     function ovl(a, b) {
       var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       var h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
@@ -3161,9 +3185,9 @@
       return (w > 0 && h > 0) ? w * h : 0;
     }
     var placed = [];
-    /* v20 — 우상단 미니 「범례」 버튼(.rctrl) 등 지도 UI 컨트롤을 마커 충돌 회피 장애물로 등록 */
+    /* v21.0.3 — 우측 단일 슬림 레일(#mapRail) 등 지도 UI 컨트롤을 마커 충돌 회피 장애물로 등록 */
     (function () {
-      var uiEls = document.querySelectorAll('.rctrl button, .rctrl .modes, .rctrl .cgroup, #viewSeg, #heatLegend');
+      var uiEls = document.querySelectorAll('#mapRail .railitem, #mapRail .rzoom, #viewSeg, #heatLegend');
       for (var ui = 0; ui < uiEls.length; ui++) {
         var ur = uiEls[ui].getBoundingClientRect();
         if (ur.width < 1 || ur.height < 1) continue;
@@ -8564,7 +8588,7 @@
       var pinClosed = !!(state.polyClosed && state.poly.length >= 3);
       polyCenterMarker = ENGINE.addMarker({
         lat: state.polyCenter[0], lng: state.polyCenter[1], wrapClass: 'cm-wrap cpin-wrap',
-        html: '<div class="cmark cpin" title="후보 물건 (빨간 중심 · 경쟁점 거리 기준점)" aria-label="후보 물건"><i></i><span class="cpin-halo"></span></div>',
+        html: '<div class="cmark cpin" title="후보 물건 (빨간 중심 · 경쟁점 거리 기준점)" aria-label="후보 물건"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span><span class="cpin-halo"></span></div>',
         zIndex: pinClosed ? 250 : 1150, clickable: false
       });
     }
@@ -13011,7 +13035,9 @@
     document.addEventListener('pointerdown', function (e) {
       if (!legendOpen) return;
       var wrap = $('legendWrap');
+      /* v21.0.3 — 팝오버(#mapLegend)는 글래스 레일 컬럼 밖(고정 팝오버)에 있어 wrap.contains만으로는 내부 클릭을 구분 못 함 */
       if (wrap && e.target && wrap.contains(e.target)) return;
+      if (root && e.target && root.contains(e.target)) return;
       setMapLegendOpen(false);
     }, true);
     mapLegendBtnSync();
@@ -13970,17 +13996,19 @@
     var ok = supported && ENGINE.setCadastral(on);
     state.cadastralOn = !!(on && ok);
     if (on && !ok) toast('지적편집도를 불러오지 못했습니다.');
-    if (btnCadastral) {
-      btnCadastral.setAttribute('aria-pressed', state.cadastralOn ? 'true' : 'false');
-      btnCadastral.classList.toggle('on', state.cadastralOn);
-    }
+    baseMapBtnSync();
     if (state.tab === 'cfg' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
     return state.cadastralOn;
   }
-  if (btnCadastral) btnCadastral.addEventListener('click', function () {
-    var on = setCadastral(!state.cadastralOn);
-    toast(on ? '지적편집도를 켰습니다.' : '지적편집도를 껐습니다.');
-  });
+  function cycleBaseMap() {
+    /* v21.0.3 — 일반 → 지적도 → 위성 → 일반 순환 (한 타일에서 깔끔 전환) */
+    var k = baseMapKind();
+    if (k === 'normal') { var r1 = setCadastral(true); toast(r1 ? '지적편집도를 켰습니다.' : '지적편집도를 불러오지 못했습니다.'); }
+    else if (k === 'cad') { setCadastral(false); var r2 = setSatellite(true); toast(r2 ? '위성사진을 켰습니다.' : '위성사진을 불러오지 못했습니다.'); }
+    else { setSatellite(false); toast('기본 지도(일반)로 돌아왔습니다.'); }
+    baseMapBtnSync();
+  }
+  if (btnBaseMap) btnBaseMap.addEventListener('click', cycleBaseMap);
 
   /* =========================================================
      v19.1 — 위성사진 모드 ON/OFF
@@ -13994,16 +14022,10 @@
     var ok = supported && ENGINE.setSatellite(on);
     state.satelliteOn = !!(on && ok);
     if (on && !ok) toast('위성사진을 불러오지 못했습니다.');
-    if (btnSatellite) {
-      btnSatellite.setAttribute('aria-pressed', state.satelliteOn ? 'true' : 'false');
-      btnSatellite.classList.toggle('on', state.satelliteOn);
-    }
+    baseMapBtnSync();
     return state.satelliteOn;
   }
-  if (btnSatellite) btnSatellite.addEventListener('click', function () {
-    var on = setSatellite(!state.satelliteOn);
-    toast(on ? '위성사진을 켰습니다.' : '위성사진을 껐습니다.');
-  });
+  baseMapBtnSync();
 
   /* =========================================================
      하단 3탭 바 — 지도보기 · AI분석 · 환경설정
@@ -15890,9 +15912,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.0.2';
+  var APP_VERSION = '2026.12.28-v21.0.3';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.0.3 — (#65308·#65344·#65364·#65400·#65409·#65424) 완성도 폭발 UI·브랜딩 개편: ① 가운데 빨간 중심 핀(.cmark · 다각형 후보 물건 핀 포함) 뒤에 동심원 펄스 타깃 링 2겹 추가 — 은은하게 퍼지며 사라지는 빨간 반투명 링(순수 CSS @keyframes · transform·opacity만 사용 · pointer-events none · 줌·드래그에도 그대로 따라다님 · prefers-reduced-motion 존중) ② 우측·중앙에 흔어져 지도 시야를 가리던 반경·다각형·지적도·위성·범례 플로팅 바를 「우측 단일 슬림 수직 유리 레일」(폭 44px · 내위치 → 권역 → 다각형 → 레이어 → 지적도/위성 → + / − · 구분선) 하나로 통합 — 왼쪽 + 가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전체 조작 · 권역 팝오버의 명시적 「적용」 버튼·다각형 그리기/수정 창 동작 그대로 · 레이어 타일은 「세부 레이어 · 범례」 팝오버(세대수·이름표·경쟁점·업소수·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵 체크박스 + 배지 색상 범례 통합) · 지적도/위성은 탭 시 일반 → 지적도 → 위성 순환 전환 ③ 왼쪽 아래 시그니처 「지도 레이어」 부채꼴(전체·세대·업소·경쟁점)은 그대로 유지(PC는 왼쪽 아래로 옮기고 상세 카드가 열리면 오른쪽으로 비켜 겹침 0px) ④ 홈 화면 추가 아이콘·제목 SPOT:ON 통일 — apple-touch-icon 180×180 · icon-192 · icon-512 를 파란 그라데이션(#1D4ED8 → #2563EB) + 흰색 동심원 타깃 마크로 새로 생성 · <title>SPOT:ON</title> · manifest name/short_name SPOT:ON · ?v=2103 캐시 갱신',
     'v21.0.2 — (#65262·#65267·#65275) 정리 패치: 간편비밀번호(PIN) 잠금 화면을 완전히 제거해 스플래시 뒤 바로 기존 로그인 세션으로 진입합니다(이전 기기에 남은 PIN 해시는 조용히 정리 · 다른 인증 흐름은 그대로). 국민연금 사업장(기업·직원수) 데이터도 완전히 제거했습니다 — 지도 레이어·범례 체크박스·환경설정 토글·상권 인프라 행·지도 기업 핀·상세 카드·유동인구 히트맵 기여·상권 유형 점수·AI분석 요약표의 기업 행·출처 표의 기업 행을 모두 삭제하고 정적 스냅샷 파일(data/companies-sample.json 등)도 지웠습니다. 출처 표는 실제 사용 중인 6행만 표시합니다.',
     'v21.0.1 — (#65244) 상권조사 로딩 애니메이션 정리: 실제 권역 도형 안의 동그라미 확산 파동(2겹)을 제거하고, 도형 클리핑 안에서 왼쪽→오른쪽으로 부드럽게 훑고 지나가는 그라데이션 스캔 빔 1개만 깔끔하게 루프하도록 다듬었습니다(3.4초 고정 호흡 · 진행률 %·3단계 라벨·완료 배지·캐시 배지는 그대로).',
     'v21.0 — ① 상권조사 애니메이션을 C안 하이브리드(미니멀 스캔/리포트)로 개편: 실제 선택 권역 도형(원형 · 도보/차량 자율형 다각형 · 직접 그린 다각형) 내부를 시간 기준 고정 호흡(스캔 3.4초 · 파동 3.2초)으로 진행률 %와 무관하게 끊김 없이 스캔(빠른 캐시·느린 대형 동 어디서도 멈춰 서지 않음) · 하단 3단계 라벨 「범위 확인 → 자료 수집 → 분석 정리」 · 헤더 %·진행 바는 실제 진행률(lp.pct · rAF 보간)만 정직 표시 · 캐시 즉시 완료(≤1.2초 · 네트워크 조회 없음)는 큰 카드 없이 「저장된 최신 자료 · 즉시 반영」 배지 + 1초 스캔 펄스로 마무리 · transform·opacity·stroke-dashoffset만 사용 · prefers-reduced-motion 존중 · 완료/중단 후 rAF·타이머 즉시 정리 ② 환경설정 > 출처 카드 신설 — 「데이터 | 출처」 2열 출처 표(마이프차 레퍼런스 IMG_9845·IMG_9846 스타일): 실제 앱이 사용하는 7종 데이터만 수록(건축물대장 · VWorld/OSM/NAVER · 소상공인/NAVER · TAGO · 학교알리미/대학알리미 · 국민연금 스냅샷 · 행정안전부 숙박업) · 기준월은 응답·스냅샷에서 받은 실제 값만 기록(하드코딩 없음 · 미수신 시 「실시간 조회」) · 하단 오차 안내 박스 · AI분석 「출처 보기」도 같은 2열 표로 연결 ③ 하단 [ 전체 | 세대 | 업소 | 경쟁점 ] 가로 세그먼트를 「지도 레이어」 원형 유리 플로팅 버튼 1개 + 현재 모드 소형 배지로 접고, 탭하면 엄지 반경 부채꼴 아크로 4개 모드가 매끄럽게 펼쳐짐(바깥 스크림 탭 시 닫힘 · 항목 선택 시 즉시 전환+접힘 · 토스트 없음 · state.compOnly/compPrev 복원·setMarkersOn·setLayerOn 로직 그대로) ④ AI분석 상권 정보 요약표 정돈: 표 외곽 라운드 컨테이너(border-radius+overflow hidden) + 왼쪽 카테고리 칸 마감 통일(병합 행만 둥근 모서리·경계선 있던 불일치 제거) + 긴 값 줄바꿈 정돈',
