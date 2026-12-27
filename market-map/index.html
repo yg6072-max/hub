@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2105">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2105">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2105">
+<link rel="manifest" href="./manifest.json?v=2107">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2107">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2107">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -843,34 +843,35 @@
   .livepill .lp-fill::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 55%; background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0) 100%); transform: translateX(-120%); animation: lpShimmer 1.7s ease-in-out infinite; will-change: transform; }
   .livepill.done .lp-fill::after { display: none; }
   @keyframes lpShimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(200%); } }
-  /* ================= v21.0 — C안 하이브리드 상권조사 애니메이션 카드 (독립 컴포넌트 SPOTON_SURVEY_ANIM) =================
-     · 실제 신규 조사(API 조회·재계산)일 때만 #livePill 대신 같은 자리(.top-inner)에 표시 · 캐시 즉시 완료는 #svaCache 배지로 마무리
-     · 1개 미니멀 스캔/리포트 씬 — 실제 권역 도형 내부를 시간 기준 고정 호흡(스캔 3.4초)의 좌→우 그라데이션 스캔 빔 1개로 끊김 없이 훑는다(v21.0.1: 동그라미 확산 파동 2겹 제거 · 진행률 %와 무관하게 멈추지 않음)
-     · 3단계 라벨(범위 확인 → 자료 수집 → 분석 정리) · %·진행 바는 실제 진행률만 표시
-     · transform · opacity · stroke-dashoffset 만 사용 (blur/filter 0 · 외부 라이브러리 0)
-     · 모바일(≤899px) / PC(≥900px) @media 분리 · prefers-reduced-motion 존중 */
-  .sva { align-self: stretch; width: 100%; max-width: 100%; border-radius: 18px; padding: 11px 13px 12px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.06); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05); color: #1B1F24; letter-spacing: -0.02em; pointer-events: none; opacity: 1; transform: translateY(0); transition: opacity 0.24s ease, transform 0.24s ease; will-change: opacity, transform; }
+  /* ================= v21.0.7 — 초슬림 상단 상권조사 진행 막대 (독립 컴포넌트 SPOTON_SURVEY_ANIM) =================
+     · v21.0 큰 흰색 미니 SVG 카드(씬·3단계 칩 줄)를 한 줄 초슬림 막대로 축소 → 위쪽 지도 시야 ~165px 추가 확보
+     · 한 줄 구성: [상태 점] [단계 칩 — 범위 확인 / 자료 수집 / 분석 정리] [동 이름] … [%] + 하단 3px 진행 막대
+     · %·진행 바는 실제 진행률만 표시(rAF 보간) · 캐시 즉시 완료(≤1.2초)는 #svaCache 배지로 마무리
+     · 실제 지도 위 스캔 빔(#zoneScan)은 지도 레이어로 이동 · transform · opacity 만 사용 · prefers-reduced-motion 존중 */
+  .sva { align-self: stretch; width: 100%; max-width: 100%; border-radius: 14px; padding: 6px 12px 7px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.06); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.13), 0 1px 2px rgba(15, 23, 42, 0.05); color: #1B1F24; letter-spacing: -0.02em; pointer-events: none; opacity: 1; transform: translateY(0); transition: opacity 0.24s ease, transform 0.24s ease; will-change: opacity, transform; }
   .sva.out { opacity: 0; transform: translateY(-4px); }
-  .sva .sva-head { display: flex; align-items: center; gap: 6px; height: 18px; }
-  .sva .sva-dot { position: relative; flex: none; width: 15px; height: 15px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: transparent; transition: background 0.2s ease; }
-  .sva .sva-dot i { width: 7px; height: 7px; border-radius: 50%; background: #1D6FE8; box-shadow: 0 0 0 3px rgba(0, 100, 255, 0.14); transition: opacity 0.15s ease; }
-  .sva .sva-dot svg { position: absolute; left: 2.5px; top: 2.5px; width: 10px; height: 10px; opacity: 0; }
+  .sva .sva-row { display: flex; align-items: center; gap: 6px; height: 17px; }
+  .sva .sva-dot { position: relative; flex: none; width: 13px; height: 13px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: transparent; transition: background 0.2s ease; }
+  .sva .sva-dot i { width: 6px; height: 6px; border-radius: 50%; background: #1D6FE8; box-shadow: 0 0 0 2.5px rgba(0, 100, 255, 0.14); transition: opacity 0.15s ease; }
+  .sva .sva-dot svg { position: absolute; left: 2px; top: 2px; width: 9px; height: 9px; opacity: 0; }
   .sva .sva-dot.done { background: #1D6FE8; }
   .sva .sva-dot.done i { opacity: 0; }
   .sva .sva-dot.done svg { opacity: 1; }
-  .sva .sva-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 800; letter-spacing: -0.03em; color: #1B1F24; }
-  .sva .sva-pct { flex: none; font-size: 13px; font-weight: 800; color: #0064FF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
-  .sva .sva-track { position: relative; height: 4px; margin-top: 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+  .sva .sva-step { flex: none; display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 999px; background: #EFF6FF; color: #1E40AF; box-shadow: inset 0 0 0 1px #DCEAFE; font-size: 9.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; transition: background 0.18s ease, color 0.18s ease; }
+  .sva .sva-step.done { background: #2563EB; color: #FFFFFF; box-shadow: none; }
+  .sva .sva-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em; color: #64748B; }
+  .sva .sva-pct { flex: none; font-size: 12px; font-weight: 800; color: #0064FF; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .sva .sva-track { position: relative; height: 3px; margin-top: 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
   .sva .sva-fill { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(90deg, #1D6FE8 0%, #2563EB 100%); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
-  .sva .sva-scene { display: block; width: 100%; height: auto; margin-top: 9px; border-radius: 12px; border: 1px solid #E6ECF5; background: #F7F9FC; overflow: hidden; }
-  .sva .sva-foot { display: flex; align-items: center; margin-top: 9px; height: 24px; }
-  .sva .sva-steps { display: inline-flex; align-items: center; gap: 3px; min-width: 0; white-space: nowrap; }
-  .sva .sva-st { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 8px; border-radius: 999px; background: rgba(15, 23, 42, 0.045); color: #8794A5; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; transition: background 0.18s ease, color 0.18s ease; }
-  .sva .sva-st.on { background: #EFF6FF; color: #1E40AF; box-shadow: inset 0 0 0 1px #DCEAFE; }
-  .sva .sva-st.done { background: #2563EB; color: #FFFFFF; }
-  .sva .sva-sep { flex: none; width: 9px; height: 9px; color: #C3CEDC; }
-  .sva .mv { will-change: transform, opacity; }
-  /* v21.0 — 캐시 즉시 완료(≤1.2초 · 네트워크 조회 없음) 배지: 큰 카드 없이 「저장된 최신 자료 · 즉시 반영」 + 1초 스캔 펄스 */
+  /* v21.0.7 (#65588) — 실제 지도 위 권역 도형(반경 원 · 도보/차량 자율형 다각형 · 직접 그린 다각형) 내부 좌→우 레이더 스캔 빔 오버레이
+     · #mapWrap 안 SVG clipPath(권역 도형의 화면 좌표)로 정확히 잘린 반투명 파란 그라데이션 빔이 왼쪽→오른쪽으로 훑고 지나간다
+     · pointer-events: none · GPU transform(translate3d) · 지도 이동/줌 시 매 프레임 좌표 동기화 · 완료 즉시 0.3s 페이드 아웃 · prefers-reduced-motion 에서는 표시하지 않음 */
+  #zoneScan { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; will-change: opacity; }
+  #zoneScan.on { opacity: 1; }
+  #zoneScan.out { opacity: 0; }
+  #zoneScan svg { display: block; width: 100%; height: 100%; }
+  #zoneScan .zscan-beam { will-change: transform; }
+  /* v21.0 — 캐시 즉시 완료(≤1.2초 · 네트워크 조회 없음) 배지: 막대 없이 「저장된 최신 자료 · 즉시 반영」 + 1초 스캔 펄스 */
   .svc { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 7px 13px 7px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.06); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05); color: #1B1F24; opacity: 1; transform: translateY(0); transition: opacity 0.22s ease, transform 0.22s ease; will-change: opacity, transform; pointer-events: none; }
   .svc.out { opacity: 0; transform: translateY(-4px); }
   .svc .svc-ico { position: relative; flex: none; width: 22px; height: 22px; display: inline-flex; }
@@ -881,21 +882,21 @@
   .svc .svc-txt { font-size: 12px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 모바일 소형(≤384px · 360px 등) 컴팩트 */
   @media (max-width: 384px) {
-    .sva { padding: 10px 11px 11px; border-radius: 16px; }
-    .sva .sva-label { font-size: 12px; }
-    .sva .sva-st { font-size: 9.4px; padding: 0 7px; }
+    .sva { padding: 6px 10px 7px; border-radius: 13px; }
+    .sva .sva-step { font-size: 9px; padding: 0 5px; }
+    .sva .sva-label { font-size: 10px; }
     .svc .svc-txt { font-size: 11.4px; }
   }
-  /* PC(≥900px) — 좌측 404px 단일 패널 폭에 맞춘 여유 있는 카드 */
+  /* PC(≥900px) — 좌측 404px 단일 패널 폭에 맞춘 여유 있는 슬림 막대 */
   @media (min-width: 900px) {
-    .sva { border-radius: 20px; padding: 12px 15px 13px; }
-    .sva .sva-head { height: 20px; }
-    .sva .sva-label { font-size: 13px; }
-    .sva .sva-pct { font-size: 14px; }
-    .sva .sva-st { font-size: 10.5px; padding: 0 9px; }
+    .sva { border-radius: 15px; padding: 7px 14px 8px; }
+    .sva .sva-row { height: 19px; }
+    .sva .sva-step { font-size: 10px; height: 18px; padding: 0 7px; }
+    .sva .sva-label { font-size: 11.5px; }
+    .sva .sva-pct { font-size: 13px; }
     .svc .svc-txt { font-size: 12.5px; }
   }
-  @media (prefers-reduced-motion: reduce) { .sva, .svc { transition: none; } .svc.in .svc-ring { animation: none; opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .sva, .svc { transition: none; } #zoneScan { transition: none; display: none; } .svc.in .svc-ring { animation: none; opacity: 0.35; } }
   /* 하단 요약 숫자 리빌 (로딩 완료 직후 200~300ms, opacity·transform만) */
   @keyframes mmReveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   #sheet.reveal .sumval, #sheet.reveal .typerows { animation: mmReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -1143,13 +1144,6 @@
   .lymk.lycv.near1::before, .lymk.lysec.near1::before { content: ''; position: absolute; inset: -2px; border-radius: 999px; border: 2px solid rgba(239, 68, 68, 0.5); pointer-events: none; animation: mmNearPulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
   @keyframes mmNearPulse { 0% { transform: scale(1); opacity: 0.65; } 70% { transform: scale(1.55); opacity: 0; } 100% { transform: scale(1.55); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .lymk.lycv.near1::before, .lymk.lysec.near1::before { animation: none; opacity: 0.5; transform: none; } }
-  /* v20 — 아파트 정문·후문·쪽문 미니 나비넥타이(⋈) 기호: 은은한 슬레이트 톤, 정문은 약간 크고 후문·쪽문은 작고 연하게 */
-  .gt-wrap { background: transparent; border: 0; overflow: visible; pointer-events: none; }
-  .gtmk { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; color: #64748B; opacity: 0.86; pointer-events: none; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 1.6px rgba(255, 255, 255, 0.9)); }
-  .gtmk svg { display: block; width: 16px; height: 11px; }
-  .gtmk.gt-back, .gtmk.gt-side { color: #94A3B8; opacity: 0.72; }
-  .gtmk.gt-back svg, .gtmk.gt-side svg { width: 12px; height: 8px; }
-  body.markers-off .gt-wrap { display: none !important; }
   /* v17 — 경쟁점·업종 배지 길게 누르기(2초) 제스처용: 텍스트 선택·길게 누르기 메뉴 차단 */
   .lymk.lycv, .lymk.lysec { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .lydot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; background: #0E7490; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3); }
@@ -1276,17 +1270,18 @@
   .rlabel-wrap { background: transparent; border: 0; overflow: visible; pointer-events: none; }
   .rlabel { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 4px)); display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1.5px solid #2563EB; background: #FFFFFF; color: #1D4ED8; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); pointer-events: none; }
   /* ---------- v21.0.6 (#65525·#65530·#65538·#65543) — 상단 가로 업종 칩 줄 제거 → 우측 슬림 레일 맨 위 「업종」 타일 + 업종 선택 팝오버 ---------- */
-  .sectoritem .secnow { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 20px; max-width: 44px; overflow: hidden; }
-  .sectoritem .secnow i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc, #6B21A8); flex: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.92); }
-  .sectoritem .secnow b { font-size: 8px; font-weight: 900; letter-spacing: -0.06em; line-height: 1; white-space: nowrap; color: inherit; }
-  .sectoritem[data-sector="cv"], .secopt[data-sector="cv"] { --sc: #6B21A8; }
-  .sectoritem[data-sector="coffee"], .secopt[data-sector="coffee"] { --sc: #B45309; }
-  .sectoritem[data-sector="bakery"], .secopt[data-sector="bakery"] { --sc: #C2410C; }
-  .sectoritem[data-sector="chicken"], .secopt[data-sector="chicken"] { --sc: #DC2626; }
-  .sectoritem[data-sector="custom"], .secopt[data-sector="custom"] { --sc: #334155; }
+  /* v21.0.7 (#65687) — 업종 타일·업종 선택 팝오버: 컬러 점(●) 제거 → 다른 레일 버튼(내위치·권역·다각형·레이어·일반)과 같은 단색(currentColor) 슬림 라인 SVG 아이콘
+     · 편의점=스토어프론트 · 커피=커피컵 · 베이커리=크루아상 · 치킨=드럼스틱 · 직접검색=돋보기 · #btnSector 는 현재 업종에 맞는 아이콘 1개만 표시 + 현재 업종 이름 라벨 */
+  .sectoritem .sec-ico { display: none; flex: none; }
+  .sectoritem[data-sector="cv"] .sec-ico.sic-cv,
+  .sectoritem[data-sector="coffee"] .sec-ico.sic-coffee,
+  .sectoritem[data-sector="bakery"] .sec-ico.sic-bakery,
+  .sectoritem[data-sector="chicken"] .sec-ico.sic-chicken,
+  .sectoritem[data-sector="custom"] .sec-ico.sic-custom { display: block; }
   .secopts { display: flex; flex-direction: column; gap: 3px; }
   .secopt { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding: 0 11px; border: 0; border-radius: 11px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 800; color: #1F2937; letter-spacing: -0.02em; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.14s ease, color 0.14s ease; }
-  .secopt i { width: 10px; height: 10px; border-radius: 50%; background: var(--sc, #64748B); flex: none; }
+  .secopt .sec-ico { width: 19px; height: 19px; flex: none; display: block; color: #64748B; }
+  .secopt.on .sec-ico { color: var(--key); }
   .secopt span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .secopt.on { background: var(--keysoft); color: var(--key); }
   .secopt.on::after { content: '✓'; flex: none; font-size: 12.5px; font-weight: 900; color: var(--key); }
@@ -1555,7 +1550,7 @@
   <div class="sl-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
 </div>
 
-<div id="mapWrap"><div id="map" aria-label="지도"></div></div>
+<div id="mapWrap"><div id="map" aria-label="지도"></div><!-- v21.0.7 (#65588) — 실제 지도 위 권역 도형 내부 좌→우 레이더 스캔 빔 오버레이 (SVG clipPath · pointer-events none · JS ZONE_SCAN 이 매 프레임 동기화) --><div id="zoneScan" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="zscanGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563EB" stop-opacity="0"/><stop offset="0.55" stop-color="#3B82F6" stop-opacity="0.07"/><stop offset="0.9" stop-color="#2563EB" stop-opacity="0.17"/><stop offset="1" stop-color="#2563EB" stop-opacity="0.26"/></linearGradient><clipPath id="zscanClip"><path id="zscanPath" d=""/></clipPath></defs><g clip-path="url(#zscanClip)"><g id="zscanBeam" class="zscan-beam"><rect id="zscanRect" x="0" y="0" width="120" height="100%" fill="url(#zscanGrad)"/><rect id="zscanLine" x="118" y="0" width="2" height="100%" fill="#2563EB" opacity="0.5"/></g></g></svg></div></div>
 
 
 <!-- ===== 지도 인증 실패 안내 / OSM 임시 지도 폴백 ===== -->
@@ -1627,92 +1622,20 @@
       <div class="lp-top"><span id="livePillText" class="lp-label">상권조사 중입니다.</span><b id="livePillPct" class="lp-pct">0%</b></div>
       <div class="lp-track"><i id="livePillBar" class="lp-fill"></i></div>
     </div>
-    <!-- v21.0 — C안 하이브리드 상권조사 애니메이션 카드 (독립 컴포넌트 SPOTON_SURVEY_ANIM)
-         실제 신규 조사(API·재계산)일 때만 #livePill 대신 표시 · 실제 권역 도형(원형·자율형 다각형·직접 그린 다각형) 내부를
-         시간 기준 고정 호흡(3.4초)의 좌→우 그라데이션 스캔 빔 1개로 스캔(v21.0.1 파동 2겹 제거) · 3단계 라벨(범위 확인→자료 수집→분석 정리) · %·진행 바는 실제 진행률만 -->
+    <!-- v21.0.7 (#65594) — 초슬림 상단 상권조사 진행 막대 (독립 컴포넌트 SPOTON_SURVEY_ANIM)
+         큰 흰색 미니 SVG 카드를 한 줄로 축소: [상태 점] [단계 칩 범위 확인 · 자료 수집 · 분석 정리 · 조사 완료] [동 이름] … [%] + 3px 진행 막대
+         실제 권역 도형 안 좌→우 레이더 스캔 빔은 실제 지도 위(#zoneScan)로 이동 · 캐시 즉시 완료는 #svaCache 배지 -->
     <section id="surveyAnim" class="sva hidden" role="status" aria-live="polite" aria-label="상권조사 진행 상태">
-      <div class="sva-head">
+      <div class="sva-row">
         <span class="sva-dot" id="svaDot" aria-hidden="true">
           <i></i>
           <svg viewBox="0 0 10 10"><path id="svaDotCheck" d="M2 5.2 L4.1 7.3 L8.1 2.6" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
         </span>
-        <span class="sva-label" id="svaLabel">상권조사 중입니다.</span>
+        <span class="sva-step" id="svaStep">범위 확인</span>
+        <span class="sva-label" id="svaLabel">현재 권역</span>
         <b class="sva-pct" id="svaPct">0%</b>
       </div>
       <div class="sva-track"><i class="sva-fill" id="svaFill"></i></div>
-
-      <svg class="sva-scene" id="svaScene" viewBox="0 0 344 118" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <defs>
-          <pattern id="svaGpat" width="11" height="11" patternUnits="userSpaceOnUse">
-            <path d="M11 0H0V11" fill="none" stroke="#E3E9F2" stroke-width="0.6"/>
-          </pattern>
-          <clipPath id="svaRegClip"><path id="svaRegClipPath" d=""/></clipPath>
-          <linearGradient id="svaRegGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#F1F7FF"/><stop offset="1" stop-color="#E2EDFF"/>
-          </linearGradient>
-          <linearGradient id="svaScanGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#2563EB" stop-opacity="0"/>
-            <stop offset="0.58" stop-color="#3B82F6" stop-opacity="0.08"/>
-            <stop offset="0.93" stop-color="#2563EB" stop-opacity="0.20"/>
-            <stop offset="1" stop-color="#2563EB" stop-opacity="0.30"/>
-          </linearGradient>
-        </defs>
-
-        <!-- 배경: 옅은 지도 블록/도로 (장식 · 실제 조사 범위는 아래 svaRegG) -->
-        <rect x="0" y="0" width="344" height="118" fill="#F7F9FC"/>
-        <g opacity="0.85">
-          <rect x="2" y="6" width="34" height="24" rx="3" fill="#ECF0F6"/>
-          <rect x="4" y="84" width="30" height="28" rx="3" fill="#ECF0F6"/>
-          <rect x="310" y="8" width="30" height="26" rx="3" fill="#ECF0F6"/>
-          <rect x="316" y="82" width="26" height="30" rx="3" fill="#ECF0F6"/>
-          <rect x="196" y="6" width="30" height="14" rx="2" fill="#E2EFE2"/>
-        </g>
-        <g fill="none" stroke-linecap="round">
-          <path d="M172 0 V118" stroke="#E6EBF2" stroke-width="6"/>
-          <path d="M172 0 V118" stroke="#FFFFFF" stroke-width="4"/>
-          <path d="M0 113 H344" stroke="#E6EBF2" stroke-width="6"/>
-          <path d="M0 113 H344" stroke="#FFFFFF" stroke-width="4"/>
-        </g>
-        <g font-family="-apple-system,'Noto Sans CJK KR',sans-serif" font-weight="700" fill="#A2AEBC">
-          <text id="svaLblA" x="12" y="16" font-size="7.2">조사 영역</text>
-          <text id="svaLblB" x="332" y="112" text-anchor="end" font-size="6.6">SPOT:ON</text>
-        </g>
-
-        <!-- 실제 권역 도형(원형 / OSM 자율형 다각형 / 직접 그린 다각형)을 그대로 정규화해 렌더 -->
-        <g id="svaRegG">
-          <path id="svaRegFill" d="" fill="url(#svaRegGrad)" opacity="0"/>
-          <g clip-path="url(#svaRegClip)">
-            <rect id="svaGrid" x="0" y="0" width="344" height="118" fill="url(#svaGpat)" opacity="0"/>
-            <path id="svaRegDone" d="" fill="#C2D9FA" opacity="0"/>
-            <g id="svaScanG" class="mv" opacity="0">
-              <rect x="-72" y="-12" width="72" height="142" fill="url(#svaScanGrad)"/>
-              <rect x="-1.1" y="-12" width="1.5" height="142" rx="0.75" fill="#2563EB" opacity="0.5"/>
-            </g>
-          </g>
-          <path id="svaRegStroke" d="" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round" opacity="0"/>
-        </g>
-
-        <!-- 완료 배지 -->
-        <g id="svaDoneG" opacity="0">
-          <circle id="svaDoneRing" class="mv" cx="172" cy="59" r="30" fill="none" stroke="#2563EB" stroke-width="1.6"/>
-          <g id="svaDoneBadge" class="mv">
-            <circle id="svaDoneB1" cx="172" cy="59" r="22.5" fill="#FFFFFF"/>
-            <circle id="svaDoneB2" cx="172" cy="59" r="18.5" fill="#2563EB"/>
-            <path id="svaDoneCheck" d="" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-          </g>
-          <text id="svaDoneTxt" x="172" y="95" text-anchor="middle" font-size="8.8" font-weight="800" fill="#1E40AF" letter-spacing="-0.02em" font-family="-apple-system,'Noto Sans CJK KR',sans-serif">조사 완료</text>
-        </g>
-      </svg>
-
-      <div class="sva-foot" aria-label="조사 단계">
-        <span class="sva-steps" id="svaSteps">
-          <span class="sva-st" data-i="0">범위 확인</span>
-          <svg class="sva-sep" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.4 1.8 L7 5 L3.4 8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="sva-st" data-i="1">자료 수집</span>
-          <svg class="sva-sep" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.4 1.8 L7 5 L3.4 8.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="sva-st" data-i="2">분석 정리</span>
-        </span>
-      </div>
     </section>
 
     <!-- v21.0 — 캐시 즉시 완료 배지 (≤1.2초 · 네트워크 조회 없음): 큰 카드 없이 「저장된 최신 자료 · 즉시 반영」 + 1초 스캔 펄스 -->
@@ -2005,10 +1928,14 @@
 <!-- ===== v21.0.3 (#65400·#65409·#65424) — 우측 단일 슬림 수직 유리 레일: 내위치 · 권역 · 다각형 · 레이어 · 지적도/위성 · + / − ===== -->
 <div class="rrail" id="mapRail" role="toolbar" aria-label="지도 컨트롤">
   <div class="rrail-col glass">
-    <!-- v21.0.6 (#65525·#65530·#65538·#65543) — 레일 맨 위 「업종」 타일: 작은 라벨 업종 + 현재 업종 색 점 + 이름 · 탭 시 레일 왼쪽에 업종 선택 팝오버 -->
+    <!-- v21.0.7 (#65687) — 레일 맨 위 「업종」 타일(v21.0.6): 컬러 점 제거 → 다른 레일 버튼과 같은 단색 슬림 라인 SVG 아이콘 + 현재 업종 이름 · 탭 시 레일 왼쪽에 업종 선택 팝오버 -->
     <button type="button" id="btnSector" class="railitem sectoritem" data-sector="cv" aria-haspopup="dialog" aria-expanded="false" aria-controls="sectorPop" aria-label="업종 선택 — 편의점" title="업종 선택 — 편의점 · 커피 · 베이커리 · 치킨 · 직접 검색">
-      <span class="secnow" aria-hidden="true"><i></i><b id="btnSectorName">편의점</b></span>
-      <span class="rlab">업종</span>
+      <svg class="sec-ico sic-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>
+      <svg class="sec-ico sic-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>
+      <svg class="sec-ico sic-bakery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"/><path d="M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"/><path d="M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"/><path d="M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"/><path d="M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/></svg>
+      <svg class="sec-ico sic-chicken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/></svg>
+      <svg class="sec-ico sic-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+      <span class="rlab" id="btnSectorName">편의점</span>
     </button>
     <i class="rdiv" aria-hidden="true"></i>
     <button type="button" id="btnCenter" class="railitem" aria-label="내 현 위치로 이동 (GPS)" title="내 위치 (GPS)">
@@ -2098,12 +2025,13 @@
       </div>
 <div id="mapLegend" class="legendpop glass hidden" role="dialog" aria-label="세부 레이어 · 범례">
         <div class="lg-head"><strong>세부 레이어 · 범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
+        <!-- v21.0.7 (#65664) — 배지 스와치 5개 안 글자를 모두 N 으로 통일(1·10+ → N) · 설명 라벨로 구분 -->
         <div class="lg-swatches">
           <span class="lg-i"><i class="lg-dot">N</i><span>세대수</span></span>
           <span class="lg-i"><i class="lg-dot ring">N</i><span>세대+업종(1개)</span></span>
-          <span class="lg-i"><i class="lg-st1">1</i><span>업종(1개)</span></span>
+          <span class="lg-i"><i class="lg-st1">N</i><span>업종(1개)</span></span>
           <span class="lg-i"><i class="lg-pill">N</i><span>N(업소수 2~9개 이내)</span></span>
-          <span class="lg-i"><i class="lg-pill ten">10+</i><span>(업소수 10개 이상)</span></span>
+          <span class="lg-i"><i class="lg-pill ten">N</i><span>(업소수 10개 이상)</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#2563EB">학교</i><span>학교·대학</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">버스</i><span>버스정류장</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#B45309">숙박</i><span>숙박업</span></span>
@@ -2125,11 +2053,11 @@
 <div id="sectorPop" class="rpop glass hidden" role="dialog" aria-label="업종 선택">
         <div class="rpop-title">업종 선택</div>
         <div class="secopts" role="tablist" aria-label="업종">
-          <button type="button" class="secopt on" data-sector="cv" role="tab" aria-selected="true" aria-pressed="true"><i></i><span>편의점</span></button>
-          <button type="button" class="secopt" data-sector="coffee" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>커피</span></button>
-          <button type="button" class="secopt" data-sector="bakery" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>베이커리</span></button>
-          <button type="button" class="secopt" data-sector="chicken" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>치킨</span></button>
-          <button type="button" class="secopt" data-sector="custom" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>직접 검색</span></button>
+          <button type="button" class="secopt on" data-sector="cv" role="tab" aria-selected="true" aria-pressed="true"><svg class="sec-ico sic-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg><span>편의점</span></button>
+          <button type="button" class="secopt" data-sector="coffee" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span>커피</span></button>
+          <button type="button" class="secopt" data-sector="bakery" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-bakery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"/><path d="M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"/><path d="M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"/><path d="M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"/><path d="M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/></svg><span>베이커리</span></button>
+          <button type="button" class="secopt" data-sector="chicken" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-chicken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/></svg><span>치킨</span></button>
+          <button type="button" class="secopt" data-sector="custom" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span>직접 검색</span></button>
         </div>
         <form id="sectorCustomForm" class="seccustom hidden" autocomplete="off">
           <input id="sectorCustomInput" type="search" enterkeyhint="search" placeholder="키워드 입력 (예: 다이소, 올리브영, 약국)" aria-label="업종·브랜드 직접 검색">
@@ -3079,7 +3007,6 @@
     }
     if (typeof mapLegendBtnSync === 'function') mapLegendBtnSync();
     if (typeof syncViewSeg === 'function') syncViewSeg();
-    if (typeof ensureAptGates === 'function') ensureAptGates();
     /* v19.3 — [전체|세대|업소] 전환 시 업소수 마커 즉시 재렌더링: 숨겨진 세대수 원(.bdot)에 결합할지 여부(state.markersOn)가 바뀌므로
        1곳 보라 원 「1」·2곳+ 기준점 도트·1업종 통합 링(.st1ring)을 다시 계산한다 */
     if (ENGINE && state.active && (layers.stores || layers.storePills)) {
@@ -5195,7 +5122,7 @@
       chips[i].setAttribute('aria-selected', on ? 'true' : 'false');
       chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    /* v21.0.6 (#65525·#65530·#65538·#65543) — 레일 맨 위 「업종」 타일: 색 점 + 현재 업종 이름 */
+    /* v21.0.7 (#65687) — 레일 맨 위 「업종」 타일: 단색 업종 아이콘 + 현재 업종 이름 */
     var sbtn = $('btnSector'), snm = $('btnSectorName');
     if (sbtn) {
       sbtn.setAttribute('data-sector', sectorState.active || 'cv');
@@ -6399,235 +6326,6 @@
     }, 90);
   }
 
-  /* =========================================================
-     v20 — 아파트 정문·후문·쪽문 미니 나비넥타이(⋈) 표시
-     · 무료 OSM Overpass(barrier=gate · entrance=main · 단지 경계 교차 보행 출입구) 기반
-     · 7일 localStorage 캐시 · 현재 반경/영역 안 · OSM 미등록 단지는 추정 생성 금지
-     ========================================================= */
-  var APT_GATE_LS = 'spoton_apt_gates_v1';
-  var APT_GATE_TTL = 7 * 24 * 3600 * 1000;
-  var APT_GATE_SVG = '<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2.5 2.5 L11.5 8 L2.5 13.5 Z M21.5 2.5 L12.5 8 L21.5 13.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-  var aptGateMem = null;
-  var aptGateState = { key: '', gates: null, ways: null, loading: false };
-  function aptGateCacheLoad() {
-    if (aptGateMem) return aptGateMem;
-    aptGateMem = {};
-    try { var o = JSON.parse(localStorage.getItem(APT_GATE_LS) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) aptGateMem = o; } catch (e) { aptGateMem = {}; }
-    return aptGateMem;
-  }
-  function aptGateKey(q) { return q.lat.toFixed(4) + ',' + q.lng.toFixed(4) + ':' + q.radius; }
-  function aptGateGet(key) {
-    var m = aptGateCacheLoad(), it = m[key];
-    return (it && it.gates && (Date.now() - (it.at || 0) < APT_GATE_TTL)) ? it : null;
-  }
-  function aptGatePut(key, rec) {
-    var m = aptGateCacheLoad(); m[key] = rec;
-    var ks = Object.keys(m);
-    if (ks.length > 12) {
-      ks.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); });
-      for (var i = 0; i < ks.length - 12; i++) delete m[ks[i]];
-    }
-    try { localStorage.setItem(APT_GATE_LS, JSON.stringify(m)); } catch (e) { /* 저장공간 부족 등 무시 */ }
-  }
-  function aptGateOverpass(query) {
-    return new Promise(function (resolve) {
-      var idx = 0;
-      function attempt() {
-        if (idx >= HEAT_ROAD_URLS.length) { resolve(null); return; }
-        var url = HEAT_ROAD_URLS[idx++];
-        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-        var tmo = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 9000);
-        fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: 'data=' + encodeURIComponent(query),
-          signal: ctrl ? ctrl.signal : undefined
-        }).then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        }).then(function (d) { clearTimeout(tmo); resolve(d); }).catch(function () { clearTimeout(tmo); attempt(); });
-      }
-      attempt();
-    });
-  }
-  function aptGateNearArea(b) {
-    if (!b || !state.center) return false;
-    if (state.mode === 'radius') return haversine(b.lat, b.lng, state.center.lat, state.center.lng) <= state.radius + 300;
-    if (state.mode === 'polygon' && state.poly && state.poly.length >= 3) {
-      var la0 = 90, la1 = -90, ln0 = 180, ln1 = -180;
-      for (var i = 0; i < state.poly.length; i++) { la0 = Math.min(la0, state.poly[i][0]); la1 = Math.max(la1, state.poly[i][0]); ln0 = Math.min(ln0, state.poly[i][1]); ln1 = Math.max(ln1, state.poly[i][1]); }
-      var padLa = 320 / 110540 + 0.0002, padLn = 320 / 88000 + 0.0003;
-      return b.lat >= la0 - padLa && b.lat <= la1 + padLa && b.lng >= ln0 - padLn && b.lng <= ln1 + padLn;
-    }
-    return false;
-  }
-  function aptGatePolyDist(la, ln, poly) {
-    var dmin = Infinity;
-    for (var i = 0; i < poly.length; i++) {
-      var A = poly[i], B = poly[(i + 1) % poly.length];
-      var ds = xraySegDist(la, ln, A[0], A[1], B[0], B[1]);
-      if (ds < dmin) dmin = ds;
-    }
-    return dmin;
-  }
-  function aptGateSegX(a, b, c, d) {
-    var x1 = a[1], y1 = a[0], x2 = b[1], y2 = b[0], x3 = c[1], y3 = c[0], x4 = d[1], y4 = d[0];
-    var den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-    if (Math.abs(den) < 1e-14) return null;
-    var px = ((x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)) / den;
-    var py = ((x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)) / den;
-    var eps = 1e-9;
-    if (px < Math.min(x1, x2) - eps || px > Math.max(x1, x2) + eps) return null;
-    if (py < Math.min(y1, y2) - eps || py > Math.max(y1, y2) + eps) return null;
-    if (px < Math.min(x3, x4) - eps || px > Math.max(x3, x4) + eps) return null;
-    if (py < Math.min(y3, y4) - eps || py > Math.max(y3, y4) + eps) return null;
-    return [py, px];
-  }
-  function ensureAptGates() {
-    if (!ENGINE || !state.active || !state.dataset || !state.markersOn) { clearLayerMarkers('gates'); return; }
-    if (wideZone()) { clearLayerMarkers('gates'); return; }   // v20.4 — 광역 모드: 아파트 출입구(⋈) Overpass 조회 생략
-    var q = areaCircleQuery();
-    if (!q) { clearLayerMarkers('gates'); return; }
-    var key = aptGateKey(q);
-    if (aptGateState.key !== key) { aptGateState = { key: key, gates: null, ways: null, loading: false }; clearLayerMarkers('gates'); }
-    var hit = aptGateGet(key);
-    if (hit) {
-      aptGateState.gates = hit.gates; aptGateState.ways = hit.ways || [];
-      renderAptGates();
-      return;
-    }
-    if (aptGateState.loading) return;
-    if (aptGateState.failAt && Date.now() - aptGateState.failAt < 30000) return;
-    aptGateState.loading = true;
-    var around = Math.max(220, Math.min(1200, Math.round(q.radius + 120)));
-    var lat = q.lat.toFixed(6), lng = q.lng.toFixed(6);
-    var qGate = '[out:json][timeout:12];(' +
-      'node["barrier"~"^(gate|entrance|lift_gate|swing_gate|stile|kissing_gate)$"](around:' + around + ',' + lat + ',' + lng + ');' +
-      'way["barrier"~"^(gate|entrance)$"](around:' + around + ',' + lat + ',' + lng + ');' +
-      'node["entrance"~"^(main|secondary|service)$"](around:' + around + ',' + lat + ',' + lng + ');' +
-      ');out center tags;';
-    var qWalk = '[out:json][timeout:12];way["highway"~"^(footway|path|pedestrian)$"](around:' + around + ',' + lat + ',' + lng + ');out geom;';
-    Promise.all([aptGateOverpass(qGate), aptGateOverpass(qWalk)]).then(function (res) {
-      if (aptGateState.key !== key) { aptGateState.loading = false; return; }
-      aptGateState.loading = false;
-      var gd = res[0], wd = res[1];
-      if (!gd && !wd) { aptGateState.failAt = Date.now(); return; }
-      var gates = [], ways = [];
-      var els = (gd && gd.elements) || [];
-      for (var i = 0; i < els.length; i++) {
-        var el = els[i]; if (!el) continue;
-        var la = el.lat != null ? Number(el.lat) : (el.center ? Number(el.center.lat) : NaN);
-        var ln = el.lon != null ? Number(el.lon) : (el.center ? Number(el.center.lon) : NaN);
-        if (!isFinite(la) || !isFinite(ln)) continue;
-        if (haversine(la, ln, q.lat, q.lng) > around + 30) continue;
-        var tg = el.tags || {};
-        var kind = 'side';
-        var nm = String(tg.name || tg.ref || '');
-        if (/정문|메인|main/i.test(nm) || tg.entrance === 'main') kind = 'main';
-        else if (/후문|뒤|back|rear/i.test(nm)) kind = 'back';
-        gates.push({ lat: la, lng: ln, kind: kind, name: nm, barrier: tg.barrier || '', entrance: tg.entrance || '' });
-      }
-      var wels = (wd && wd.elements) || [];
-      for (var wi = 0; wi < wels.length; wi++) {
-        var wl = wels[wi]; if (!wl || wl.type !== 'way' || !wl.geometry || wl.geometry.length < 2) continue;
-        var pts = [];
-        for (var gi = 0; gi < wl.geometry.length; gi++) {
-          var g0 = wl.geometry[gi]; if (!g0 || !isFinite(g0.lat) || !isFinite(g0.lon)) continue;
-          pts.push([Number(g0.lat), Number(g0.lon)]);
-        }
-        if (pts.length >= 2) ways.push(pts);
-      }
-      var rec = { at: Date.now(), gates: gates, ways: ways };
-      aptGatePut(key, rec);
-      aptGateState.gates = gates; aptGateState.ways = ways;
-      renderAptGates();
-    });
-  }
-  function aptGateCollect() {
-    var out = [];
-    var gates = aptGateState.gates;
-    if (!gates || !state.dataset) return out;
-    var bs = activeBuildings(), apts = [];
-    for (var i = 0; i < bs.length; i++) {
-      var b = bs[i];
-      if (!b || !b.lat || !b.lng) continue;
-      if (b.type !== 'apt' && b.type !== 'mix') continue;
-      if (!aptGateNearArea(b)) continue;
-      apts.push(b);
-    }
-    if (!apts.length) return out;
-    function ownerOf(la, ln) {
-      var best = null, bd = 1e9;
-      for (var ai = 0; ai < apts.length; ai++) {
-        var b = apts[ai], poly = b.dxMeta && b.dxMeta.poly;
-        var dd = haversine(la, ln, b.lat, b.lng);
-        var ok = false;
-        if (poly && poly.length >= 3) {
-          if (pointInPoly(la, ln, poly)) ok = true;
-          else if (aptGatePolyDist(la, ln, poly) <= 40) ok = true;
-        } else if (dd <= 140) ok = true;
-        if (ok && dd < bd) { bd = dd; best = b; }
-      }
-      return best;
-    }
-    function addOut(la, ln, kind, name, owner) {
-      if (!isFinite(la) || !isFinite(ln)) return;
-      if (!pointInArea(la, ln)) return;
-      for (var oi = 0; oi < out.length; oi++) { if (haversine(out[oi].lat, out[oi].lng, la, ln) <= 14) return; }
-      out.push({ lat: la, lng: ln, kind: kind, name: name || '', aptName: owner ? owner.name : '' });
-    }
-    /* 1) OSM barrier=gate · entrance=main/... 노드/웨이 — 아파트 단지 인근인 것만 */
-    for (var g = 0; g < gates.length; g++) {
-      var it = gates[g]; if (!it) continue;
-      var ow = ownerOf(it.lat, it.lng);
-      if (!ow) continue;
-      var kind = it.kind;
-      if (!it.barrier) {
-        /* entrance 태그 단독 노드는 단지 경계(울타리·외곽) 부근일 때만 출입구로 인정 — 건물 출입구 오인 방지 */
-        var poly0 = ow.dxMeta && ow.dxMeta.poly;
-        if (kind !== 'main') continue;
-        if (!poly0 || poly0.length < 3 || aptGatePolyDist(it.lat, it.lng, poly0) > 30) continue;
-      }
-      addOut(it.lat, it.lng, kind, it.name, ow);
-    }
-    /* 2) 단지 경계(landuse 폴리곤)와 보행로(footway/path/pedestrian) 교차점 = 쪽문 출입구 (추정 생성 아님 — 실제 OSM 보행로 교차) */
-    var ways = aptGateState.ways || [];
-    for (var ai2 = 0; ai2 < apts.length; ai2++) {
-      var ab = apts[ai2], poly = ab.dxMeta && ab.dxMeta.poly;
-      if (!poly || poly.length < 3) continue;
-      if (polyAreaM2(poly) > XRAY_POLY_MAX_M2) continue;
-      for (var w = 0; w < ways.length; w++) {
-        var wpts = ways[w];
-        for (var s = 0; s < wpts.length - 1; s++) {
-          var A = wpts[s], B = wpts[s + 1];
-          if (haversine(A[0], A[1], ab.lat, ab.lng) > 240 && haversine(B[0], B[1], ab.lat, ab.lng) > 240) continue;
-          for (var e = 0; e < poly.length; e++) {
-            var C = poly[e], D = poly[(e + 1) % poly.length];
-            var x = aptGateSegX(A, B, C, D);
-            if (x) addOut(x[0], x[1], 'side', '단지 경계 보행 출입구', ab);
-          }
-        }
-      }
-    }
-    return out.slice(0, 80);
-  }
-  function renderAptGates() {
-    clearLayerMarkers('gates');
-    if (!ENGINE || !state.active || !state.markersOn) return;
-    if (wideZone()) return;   // v20.4 — 광역 모드: 출입구 배지 생략
-    var pts = aptGateCollect();
-    if (!pts.length) return;
-    var arr = [];
-    for (var i = 0; i < pts.length; i++) {
-      var g = pts[i];
-      var kindLabel = g.kind === 'main' ? '정문' : (g.kind === 'back' ? '후문' : '쪽문');
-      var ttl = (g.aptName ? g.aptName + ' ' : '') + kindLabel + (g.name && !/정문|후문|메인|back|rear|main/i.test(g.name) ? ' · ' + g.name : '') + ' · OSM';
-      var html = '<div class="gtmk gt-' + g.kind + '" title="' + esc(ttl) + '">' + APT_GATE_SVG + '</div>';
-      arr.push(ENGINE.addMarker({ lat: g.lat, lng: g.lng, html: html, wrapClass: 'ly-wrap gt-wrap', zIndex: 450, clickable: false }));
-    }
-    layerMarkers.gates = arr;
-  }
-
   function refreshAll() {
     if (!state.dataset) return;
     var res = computeResult();
@@ -6640,7 +6338,6 @@
     renderDongChips();
     declutter();
     ensureDongXray();
-    ensureAptGates();
     updateZoneBadge();
     if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
   }
@@ -10998,7 +10695,8 @@
     lp.finishing = false; lp.finishScheduled = false; lp.startedAt = Date.now(); lp.lastPctText = -1;
     /* v20.10.1 (#63543) — 상권조사 시작 시 권역 팝오버는 반드시 닫혀 있어야 한다(조사 카드·지도를 가리지 않게 · 주변 버튼 복귀) */
     if (typeof radiusPopOpen === 'function' && typeof radiusPopIsOpen === 'function' && radiusPopIsOpen()) radiusPopOpen(false);
-    livePill.classList.remove('hidden', 'out', 'done');
+    /* v21.0.7 (#65594) — 상단 진행 상태는 초슬림 막대(#surveyAnim) 하나로 통일: 옛 #livePill 카드는 표시하지 않는다 */
+    livePill.classList.add('hidden'); livePill.classList.remove('out', 'done');
     if (livePillText) { livePillText.textContent = LP_TXT_1; livePillText.classList.remove('fade'); }
     lp.label = LP_TXT_1;
     if (SURVEY_ANIM) SURVEY_ANIM.onBegin();
@@ -11081,30 +10779,24 @@
   function setCenterLoading(on) { if (ENGINE && ENGINE.setCenterLoading) ENGINE.setCenterLoading(!!on); }
 
   /* =========================================================
-     v21.0 — C안 하이브리드 상권조사 애니메이션 (독립 컴포넌트 SPOTON_SURVEY_ANIM)
-     · 1개 미니멀 스캔/리포트 씬 — 실제 선택 권역 도형(원형 · 도보/차량 자율형 다각형 · 직접 그린 다각형) 내부를
-       시간 기준 고정 호흡(스캔 3.4초)의 좌→우 그라데이션 스캔 빔 1개로 끊김 없이 훑는다(v21.0.1: 동그라미 확산 파동 2겹 제거 · 진행률 %와 무관 — 멈춰 서지 않음)
-     · 3단계 라벨: 범위 확인 → 자료 수집 → 분석 정리 · 헤더 %·진행 바는 실제 진행률(lp.pct · rAF 보간, shown ≤ target)만 표시
-     · 캐시 즉시 완료(≤1.2초 · 네트워크 조회 신호 없음): 큰 카드 없이 「저장된 최신 자료 · 즉시 반영」 배지 + 1초 스캔 펄스
-     · transform · opacity · stroke-dashoffset 만 사용(blur/filter 0) · prefers-reduced-motion 존중 · 완료/중단 후 rAF·타이머 즉시 정리
+     v21.0.7 — 초슬림 상단 상권조사 진행 막대 (독립 컴포넌트 SPOTON_SURVEY_ANIM)
+     · v21.0 큰 흰색 미니 SVG 카드(씬·3단계 칩 줄) → 한 줄 초슬림 막대: [상태 점] [단계 칩] [동 이름] … [%] + 하단 3px 진행 막대
+     · 1~2단어 단계 표시: 범위 확인(0~17%) → 자료 수집(18~81%) → 분석 정리(82~99%) → 조사 완료
+     · 캐시 즉시 완료(≤1.2초 · 네트워크 조회 신호 없음): 막대 없이 「저장된 최신 자료 · 즉시 반영」 배지(#svaCache)만
+     · 진행률 %·진행 바는 실제 진행률(lp.pct · rAF 보간, shown ≤ target)만 표시 · transform · opacity 만 사용
+     · 실제 지도 위 권역 스캔 빔(ZONE_SCAN)은 조사 시작(막대 표시) 시 등장 → 완료 즉시 0.3s 페이드 아웃
+     · prefers-reduced-motion 존중 · 완료/중단 후 rAF·타이머 즉시 정리
      ========================================================= */
   var SURVEY_ANIM = (function () {
     'use strict';
-    var BOX_CX = 172, BOX_CY = 59, BOX_HW = 146, BOX_HH = 43;   // 실제 도형이 들어가는 미니 지도 영역(장식 배경·라벨 여백 제외)
-    var SLOW_MS = 1200;       // 캐시 즉시 완료 기준 — 이 안에(네트워크 조회 신호 없이) 끝나면 큰 카드 대신 배지로 마무리
-    var HOLD_DONE_MS = 900;   // 100% 완료 체크를 보여 주는 시간
+    var SLOW_MS = 1200;       // 캐시 즉시 완료 기준 — 이 안에(네트워크 조회 신호 없이) 끝나면 막대 대신 배지로 마무리
+    var HOLD_DONE_MS = 900;   // 100% 완료 표시를 보여 주는 시간
     var OUT_MS = 240;
-    var IN_MS = 420;          // 카드 등장 시 도형 외곽선 드로잉 인
-    var SCAN_MS = 3400;       // 좌→우 그라데이션 스캔 빔 1회(3.4초 고정 호흡 · v21.0.1 파동 제거)
     var CACHE_MS = 1150;      // 캐시 배지 표시(1초 스캔 펄스 + 여운)
+    var STEP_TXT = ['범위 확인', '자료 수집', '분석 정리', '조사 완료'];
 
     function $(id) { return document.getElementById(id); }
     function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
-    function cl(x, a, b) { return clamp((x - a) / (b - a), 0, 1); }
-    function lerp(a, b, t) { return a + (b - a) * t; }
-    function frac(x) { return x - Math.floor(x); }
-    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-    function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
     function nowMs() { try { return performance.now(); } catch (e) { return Date.now(); } }
     function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
 
@@ -11116,45 +10808,14 @@
       if (ready) return true;
       if (!el) return false;
       ref.dot = $('svaDot'); ref.dotCheck = $('svaDotCheck');
+      ref.step = $('svaStep');
       ref.label = $('svaLabel'); ref.pct = $('svaPct'); ref.fill = $('svaFill');
-      ref.clipPath = $('svaRegClipPath');
-      ref.regFill = $('svaRegFill'); ref.regDone = $('svaRegDone'); ref.regStroke = $('svaRegStroke');
-      ref.scanG = $('svaScanG');
-      ref.grid = $('svaGrid');
-      ref.doneG = $('svaDoneG'); ref.doneRing = $('svaDoneRing'); ref.doneBadge = $('svaDoneBadge');
-      ref.doneB1 = $('svaDoneB1'); ref.doneB2 = $('svaDoneB2'); ref.doneCheck = $('svaDoneCheck'); ref.doneTxt = $('svaDoneTxt');
-      ref.lblA = $('svaLblA'); ref.lblB = $('svaLblB');
-      ref.steps = [];
-      var stEls = el.querySelectorAll('.sva-st');
-      for (var i = 0; i < stEls.length; i++) ref.steps.push(stEls[i]);
-      if (!ref.regStroke || !ref.regFill || !ref.scanG || !ref.doneBadge) return false;
+      if (!ref.step || !ref.label || !ref.pct || !ref.fill) return false;
       ready = true;
       return true;
     }
 
-    /* ---------------- 기하 헬퍼 ---------------- */
-    function pointInPts(x, y, pts) {
-      var inside = false, n = pts.length, j = n - 1;
-      for (var i = 0; i < n; i++) {
-        var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
-        if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
-        j = i;
-      }
-      return inside;
-    }
-    function polyCentroid(pts) {
-      var n = pts.length, a = 0, cx = 0, cy = 0;
-      for (var i = 0; i < n; i++) {
-        var p = pts[i], q = pts[(i + 1) % n];
-        var cr = p[0] * q[1] - q[0] * p[1];
-        a += cr; cx += (p[0] + q[0]) * cr; cy += (p[1] + q[1]) * cr;
-      }
-      a *= 0.5;
-      if (Math.abs(a) < 1e-5) return [BOX_CX, BOX_CY];
-      return [cx / (6 * a), cy / (6 * a)];
-    }
-
-    /* ---------------- 현재 실제 상권 도형 ---------------- */
+    /* ---------------- 현재 실제 상권 도형 (지도 위 스캔 빔 ZONE_SCAN 과 공유) ---------------- */
     function currentShape() {
       if (!state || !state.center) return null;
       if (state.mode === 'polygon') {
@@ -11176,185 +10837,51 @@
       }
       return null;
     }
-    function areaName() {
-      var nm = (lp.names && lp.names[0]) || state.dongName || state.centerDong || '';
-      return nm ? String(nm) : '조사 영역';
-    }
-    function areaCaption() {
-      if (state.mode === 'polygon') return '직접 그린 영역';
-      if (state.zoneMode === 'walk') return '도보 ' + state.walkMin + '분 권역';
-      if (state.zoneMode === 'drive') return '차량 ' + state.driveMin + '분 권역';
-      return '반경 ' + state.radius + 'm';
-    }
-    function doneLabel() {
-      var names = (lp.names || []).slice(0, 2).join(', ');
-      return names ? (names + ' 상권조사 완료') : '상권조사 완료';
+    function areaShort() {
+      var names = (lp.names || []).filter(function (n) { return !!n; });
+      if (names.length) return names[0] + (names.length > 1 ? (' 외 ' + (names.length - 1) + '곳') : '');
+      var nm = (state && (state.dongName || state.centerDong)) || '';
+      return nm ? String(nm) : '현재 권역';
     }
 
-    /* ---------------- 도형 → SVG 좌표 정규화 ---------------- */
-    function makeGeo(shape) {
-      if (!shape) return null;
-      var sPts = [], kind = shape.kind, i;
-      if (kind === 'circle') {
-        var rSvg = Math.min(BOX_HW, BOX_HH);
-        for (i = 0; i < 72; i++) {
-          var ca = (i / 72) * Math.PI * 2;
-          sPts.push([BOX_CX + Math.cos(ca) * rSvg, BOX_CY + Math.sin(ca) * rSvg]);
-        }
-      } else {
-        var ll = shape.latlng;
-        if (!ll || ll.length < 3) return null;
-        var n = ll.length, la0 = 0, ln0 = 0;
-        for (i = 0; i < n; i++) { la0 += ll[i][0]; ln0 += ll[i][1]; }
-        la0 /= n; ln0 /= n;
-        var kx = 111320 * Math.cos(la0 * Math.PI / 180), ky = 110540;
-        var mx = [], my = [], minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
-        for (i = 0; i < n; i++) {
-          var px = (ll[i][1] - ln0) * kx, py = (ll[i][0] - la0) * ky;
-          mx.push(px); my.push(py);
-          if (px < minx) minx = px; if (px > maxx) maxx = px;
-          if (py < miny) miny = py; if (py > maxy) maxy = py;
-        }
-        var bw = Math.max(maxx - minx, 1e-6), bh = Math.max(maxy - miny, 1e-6);
-        if (bw < 0.5 && bh < 0.5) return null;   // 퇴화 도형
-        var sc = Math.min((2 * BOX_HW) / bw, (2 * BOX_HH) / bh);
-        var bcx = (minx + maxx) / 2, bcy = (miny + maxy) / 2;
-        for (i = 0; i < n; i++) sPts.push([BOX_CX + (mx[i] - bcx) * sc, BOX_CY - (my[i] - bcy) * sc]);
-      }
-      /* 중심 기준점: 면적 무게중심 → 밖이면 꼭짓점 평균 → 그래도 밖이면 내부 보장점 */
-      var cen = polyCentroid(sPts);
-      var cx = cen[0], cy = cen[1];
-      if (!pointInPts(cx, cy, sPts)) {
-        var ax = 0, ay = 0;
-        for (i = 0; i < sPts.length; i++) { ax += sPts[i][0]; ay += sPts[i][1]; }
-        ax /= sPts.length; ay /= sPts.length;
-        cx = ax; cy = ay;
-        if (!pointInPts(cx, cy, sPts)) {
-          var found = false;
-          for (var vi = 0; vi < sPts.length && !found; vi++) {
-            var tx = (sPts[vi][0] + sPts[(vi + 1) % sPts.length][0] + cen[0]) / 3;
-            var ty = (sPts[vi][1] + sPts[(vi + 1) % sPts.length][1] + cen[1]) / 3;
-            if (pointInPts(tx, ty, sPts)) { cx = tx; cy = ty; found = true; }
-          }
-        }
-      }
-      var maxR = 0;
-      for (i = 0; i < sPts.length; i++) {
-        var dd = Math.sqrt(Math.pow(sPts[i][0] - cx, 2) + Math.pow(sPts[i][1] - cy, 2));
-        if (dd > maxR) maxR = dd;
-      }
-      var parts = [];
-      for (i = 0; i < sPts.length; i++) parts.push(sPts[i][0].toFixed(2) + ' ' + sPts[i][1].toFixed(2));
-      return { kind: kind, key: shape.key, pts: sPts, cx: cx, cy: cy, maxR: maxR, pathD: 'M' + parts.join(' L') + ' Z' };
-    }
-
-    /* ---------------- 도형을 SVG 씬에 반영 ---------------- */
-    function applyGeo(geo) {
-      G = geo;
-      if (!geo) return;
-      var d = geo.pathD;
-      ref.clipPath.setAttribute('d', d);
-      ref.regFill.setAttribute('d', d);
-      ref.regDone.setAttribute('d', d);
-      ref.regStroke.setAttribute('d', d);
-      var cx = geo.cx, cy = geo.cy;
-      ref.doneRing.setAttribute('cx', cx.toFixed(2)); ref.doneRing.setAttribute('cy', cy.toFixed(2));
-      ref.doneB1.setAttribute('cx', cx.toFixed(2)); ref.doneB1.setAttribute('cy', cy.toFixed(2));
-      ref.doneB2.setAttribute('cx', cx.toFixed(2)); ref.doneB2.setAttribute('cy', cy.toFixed(2));
-      ref.doneCheck.setAttribute('d', 'M' + (cx - 8.2).toFixed(2) + ' ' + (cy + 0.6).toFixed(2) + ' L' + (cx - 2.6).toFixed(2) + ' ' + (cy + 6.2).toFixed(2) + ' L' + (cx + 8.6).toFixed(2) + ' ' + (cy - 5.8).toFixed(2));
-      ref.doneTxt.setAttribute('x', cx.toFixed(2));
-      ref.doneTxt.setAttribute('y', (cy + 36).toFixed(2));
-      var pl = 1;
-      try { pl = ref.regStroke.getTotalLength() || 1; } catch (e) { pl = 1; }
-      geo.polyLen = pl;
-      ref.regStroke.style.strokeDasharray = pl.toFixed(1) + ' ' + pl.toFixed(1);
-      ref.regStroke.style.strokeDashoffset = pl.toFixed(1);
-      if (ref.lblA) ref.lblA.textContent = areaName();
-      if (ref.lblB) ref.lblB.textContent = areaCaption();
-    }
-
-    /* ---------------- 렌더: 진행률 p(정직 · rAF 보간) + 시간 t(고정 호흡 스캔/파동) ---------------- */
+    /* ---------------- 렌더: 진행률 p(정직 · rAF 보간) — 한 줄 초슬림 막대 ---------------- */
     function draw(p, t) {
-      if (!G || !ready) return;
+      if (!ready) return;
       if (t == null) t = nowMs();
-      p = clamp(p, 0, 100);
+      p = clamp(p == null ? 0 : p, 0, 100);
       var done = p >= 99.999;
-      var CX = G.cx, CY = G.cy, PL = G.polyLen || 1;
-      var cxT = 'translate(' + CX.toFixed(2) + 'px,' + CY.toFixed(2) + 'px)';
-      var cxTi = 'translate(' + (-CX).toFixed(2) + 'px,' + (-CY).toFixed(2) + 'px)';
-
-      /* ---- 헤더 · 진행률 바 — 실제 진행률만 표시 ---- */
+      var si = done ? 3 : (p >= 82 ? 2 : (p >= 18 ? 1 : 0));
       ref.pct.textContent = (done ? 100 : Math.min(99, Math.round(p))) + '%';
       ref.fill.style.transform = 'scaleX(' + (p / 100).toFixed(4) + ')';
-      var lbl = done ? doneLabel() : (p >= 70 ? lpResultLabel() : lpDongLabel());
-      if (ref.label.textContent !== lbl) ref.label.textContent = lbl;
-      ref.dot.classList.toggle('done', done);
+      var stxt = STEP_TXT[si];
+      if (ref.step.textContent !== stxt) ref.step.textContent = stxt;
+      ref.step.classList.toggle('done', done);
+      var sub = areaShort();
+      if (!done && si === 1 && lp.names && lp.names.length > 1) {
+        var tot = lp.names.length, dn = Math.min(lp.done || 0, tot);
+        if (dn > 0) sub += ' · ' + dn + '/' + tot + '동';
+      }
+      if (ref.label.textContent !== sub) ref.label.textContent = sub;
+      if (ref.dot) ref.dot.classList.toggle('done', done);
       if (ref.dotCheck) ref.dotCheck.style.strokeDashoffset = done ? '0' : '1';
-
-      /* ---- 3단계 라벨: 범위 확인(0~17%) → 자료 수집(18~81%) → 분석 정리(82~99%) → 완료 ---- */
-      var stepIdx = done ? 3 : (p >= 82 ? 2 : (p >= 18 ? 1 : 0));
-      for (var si = 0; si < ref.steps.length; si++) {
-        ref.steps[si].classList.toggle('done', done || si < stepIdx);
-        ref.steps[si].classList.toggle('on', !done && si === stepIdx);
-      }
-
-      /* ---- 도형 등장(드로잉 인) ---- */
-      var inK = reducedMotion() ? 1 : cl(t - shownAt, 0, IN_MS);
-      var inE = easeOutCubic(inK);
-      ref.regStroke.style.opacity = inE.toFixed(3);
-      ref.regStroke.style.strokeDashoffset = (PL * (1 - inE)).toFixed(1);
-      ref.regFill.style.opacity = (0.95 * inE).toFixed(3);
-      ref.grid.style.opacity = (0.9 * inE).toFixed(3);
-      ref.regFill.style.transform = cxT + ' scale(' + lerp(0.965, 1, inE).toFixed(4) + ') ' + cxTi;
-
-      /* ---- 완료 (100%) — 완료 체크 배지 · 스캔/파동 정지 ---- */
       if (done) {
-        if (!doneAt) doneAt = t;
-        var dt = t - doneAt;
-        ref.regDone.style.opacity = (0.92 * easeOutCubic(cl(dt, 0, 240))).toFixed(3);
-        ref.scanG.style.opacity = '0';
-        ref.doneG.style.opacity = cl(dt, 0, 90).toFixed(3);
-        ref.doneBadge.style.transform = cxT + ' scale(' + lerp(0.35, 1, easeOutBack(cl(dt, 0, 420))).toFixed(4) + ') ' + cxTi;
-        ref.doneCheck.style.strokeDashoffset = (1 - easeOutCubic(cl(dt, 120, 430))).toFixed(3);
-        var q = cl(dt, 60, 700);
-        ref.doneRing.style.transform = cxT + ' scale(' + (1 + 0.5 * easeOutCubic(q)).toFixed(4) + ') ' + cxTi;
-        ref.doneRing.style.opacity = ((1 - q) * 0.55).toFixed(3);
-        var ta = easeOutCubic(cl(dt, 220, 520));
-        ref.doneTxt.style.opacity = ta.toFixed(3);
-        ref.doneTxt.style.transform = 'translate(0px,' + lerp(4, 0, ta).toFixed(2) + 'px)';
-        return;
+        if (!doneAt) { doneAt = t; fadeZoneScan(); }
+      } else {
+        doneAt = 0;
       }
-      doneAt = 0;
-      ref.doneG.style.opacity = '0';
-      ref.regDone.style.opacity = '0';
+    }
 
-      /* ---- 좌→우 그라데이션 스캔 빔 1개: 진행률과 무관한 시간 기준 고정 호흡(멈춰 서지 않음 · 도형 클리핑 안에서만 보임) ---- */
-      if (reducedMotion()) {
-        ref.scanG.style.opacity = '0';
-        return;
-      }
-      var sq = frac((t - shownAt) / SCAN_MS);
-      ref.scanG.style.transform = 'translate(' + lerp(0, 390, sq).toFixed(2) + 'px,0px)';
-      ref.scanG.style.opacity = (0.95 * inE).toFixed(3);
+    function fadeZoneScan() {
+      try { if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN) ZONE_SCAN.fade(); } catch (e) {}
     }
 
     /* ---------------- 수명주기 (lp* 훅에서 호출) ---------------- */
     var visible = false, armed = false, net = false, finished = false;
-    var target = 0, shown = 0, G = null, shapeKey = '';
-    var shownAt = 0, doneAt = 0;
+    var target = 0, shown = 0;
+    var doneAt = 0;
     var decideTimer = null, holdTimer = null, outTimer = null, raf = 0;
     var cacheTimer = null, cacheOutTimer = null;
 
-    function rebuild(force) {
-      var sh = currentShape();
-      var key = sh ? sh.key : '';
-      if (!sh) { sh = { kind: 'circle', key: 'fallback', radiusM: Math.max(1, state.radius || 200) }; key = 'fallback'; }
-      if (!force && key === shapeKey && G) return;
-      var geo = makeGeo(sh);
-      if (!geo) return;
-      shapeKey = key;
-      applyGeo(geo);
-    }
     function ensureLoop() { if (raf || !visible) return; raf = requestAnimationFrame(tick); }
     function stopLoop() { if (raf) { try { cancelAnimationFrame(raf); } catch (e) {} raf = 0; } }
 
@@ -11371,7 +10898,7 @@
       draw(shown, t);
       var doneNow = finished && target >= 100 && shown >= 99.999;
       if (!doneNow) { raf = requestAnimationFrame(tick); return; }
-      /* 완료: 체크 드로잉(~0.46초) + 여운 → HOLD_DONE_MS 뒤 닫힘 */
+      /* 완료: 체크 표시(~0.46초) + 여운 → HOLD_DONE_MS 뒤 닫힘 */
       if (reducedMotion() || (doneAt && (t - doneAt) >= 460)) {
         stopLoop();
         if (holdTimer == null) {
@@ -11390,13 +10917,13 @@
       visible = true;
       if (livePill) { livePill.classList.add('hidden'); livePill.classList.remove('out', 'done'); }
       el.classList.remove('hidden', 'out');
-      rebuild(true);
       if (typeof updateTopVar === 'function') updateTopVar();
       target = clamp(lp.pct || 0, 0, 100);
       shown = target;
-      shownAt = nowMs(); doneAt = 0;
+      doneAt = 0;
+      try { if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN) ZONE_SCAN.show(); } catch (e) {}
       ensureLoop();
-      draw(shown, shownAt);
+      draw(shown, nowMs());
     }
 
     function close() {
@@ -11404,6 +10931,7 @@
       visible = false;
       stopLoop();
       clearTimeout(decideTimer); decideTimer = null;
+      fadeZoneScan();
       el.classList.add('out');
       clearTimeout(outTimer);
       outTimer = setTimeout(function () {
@@ -11448,11 +10976,12 @@
       decideTimer = holdTimer = outTimer = null;
       stopLoop();
       hideCache();
+      try { if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN) ZONE_SCAN.hide(); } catch (e) {}
       visible = false;
       if (el) { el.classList.add('hidden'); el.classList.remove('out'); }
       armed = true; net = false; finished = false;
-      target = 0; shown = 0; shownAt = 0; doneAt = 0;
-      /* 1.2초 넘게 조사가 진행 중이면(캐시 즉시 완료가 아님) 카드 표시 */
+      target = 0; shown = 0; doneAt = 0;
+      /* 1.2초 넘게 조사가 진행 중이면(캐시 즉시 완료가 아님) 초슬림 막대 표시 */
       decideTimer = setTimeout(function () {
         decideTimer = null;
         if (armed && !finished && !visible) activate();
@@ -11464,14 +10993,14 @@
       if (np > target) target = np;
       if (!visible) return;
       if (target > shown + 0.0001) ensureLoop();
-      else draw(shown, nowMs());   // 진행률은 그대로여도 동 이름·단계 문구 갱신은 즉시
+      else draw(shown, nowMs());   // 진행률은 그대로여도 단계·동 이름 갱신은 즉시
     }
     function onFinish() {
       if (!armed) return;
       finished = true;
       clearTimeout(decideTimer); decideTimer = null;
       if (!visible) {
-        /* 캐시 즉시 완료(≤1.2초 · 네트워크 조회 신호 없음): 큰 카드 없이 배지 + 1초 스캔 펄스로 마무리 */
+        /* 캐시 즉시 완료(≤1.2초 · 네트워크 조회 신호 없음): 막대 없이 배지 + 1초 스캔 펄스로 마무리 */
         armed = false;
         if (!net) showCache();
         return;
@@ -11485,16 +11014,15 @@
       clearTimeout(holdTimer); holdTimer = null;
       stopLoop();
       hideCache();
-      if (visible) close();
+      if (visible) close(); else fadeZoneScan();
     }
     function netSignal() {
       if (!armed || finished) return;
       net = true;
-      if (!visible) activate();   // 실제 API 조회(건축물대장·OSM 도로망) 시작 → 즉시 카드 표시
+      if (!visible) activate();   // 실제 API 조회(건축물대장·OSM 도로망) 시작 → 즉시 초슬림 막대 + 지도 스캔 빔 표시
     }
     function onShapeChanged() {
-      if (!armed || !visible || !G) return;
-      try { rebuild(false); draw(shown, nowMs()); } catch (e) {}
+      /* v21.0.7 — 스캔 빔(ZONE_SCAN)은 매 프레임 현재 도형 좌표를 다시 투영하므로 별도 갱신 불필요 */
     }
 
     return {
@@ -11502,21 +11030,177 @@
       onShapeChanged: onShapeChanged, netSignal: netSignal,
       forceActivate: function () { activate(); },
       _draw: draw,
+      currentShape: currentShape,
       debug: function () {
-        var sIdx = -1, sLs = ref.steps || [];
-        for (var i = 0; i < sLs.length; i++) if (sLs[i].classList.contains('on')) sIdx = i;
         return {
           visible: visible, armed: armed, finished: finished, net: net,
-          target: target, shown: shown, shapeKey: shapeKey, hidden: el ? el.classList.contains('hidden') : true,
+          target: target, shown: shown, hidden: el ? el.classList.contains('hidden') : true,
           cacheShown: cacheEl ? !cacheEl.classList.contains('hidden') : false,
-          kind: G ? G.kind : '', cx: G ? G.cx : 0, cy: G ? G.cy : 0, maxR: G ? G.maxR : 0,
-          polyLen: G ? G.polyLen : 0, stepIdx: sIdx
+          step: ref.step ? ref.step.textContent : '', label: ref.label ? ref.label.textContent : '',
+          pct: ref.pct ? ref.pct.textContent : ''
         };
-      },
-      geo: function () { return G; }
+      }
     };
   })();
   try { window.SPOTON_SURVEY_ANIM = SURVEY_ANIM; } catch (e) {}
+
+  /* =========================================================
+     v21.0.7 (#65588) — 실제 지도 위 권역 도형 내부 좌→우 레이더 스캔 빔 (독립 컴포넌트 SPOTON_ZONE_SCAN)
+     · 조사 중일 때 실제 권역 도형(반경 원 · 도보/차량 자율형 다각형 · 직접 그린 다각형)의 화면 좌표를
+       SVG clipPath 로 정확히 잘라, 그 안에서만 보이는 반투명 파란 그라데이션 빔이 왼쪽→오른쪽으로 훑고 지나간다(3.4초 루프)
+     · 지도 이동/줌/중심 드래그에도 매 프레임 좌표를 다시 투영해 실시간 동기화
+       (Naver Maps: map.getProjection().fromCoordToOffset · 폴백 fromCoordToPoint 차이 · Leaflet: latLngToContainerPoint)
+     · pointer-events: none · GPU transform(translate3d) · 완료/중단 즉시 0.3s 페이드 아웃 · prefers-reduced-motion 에서는 표시하지 않음
+     ========================================================= */
+  var ZONE_SCAN = (function () {
+    'use strict';
+    var SCAN_MS = 3400;      // 좌→우 1회 고정 호흡 (v21.0 미니 카드 스캔 빔과 동일)
+    var BEAM_W = 120;        // 빔 폭(px) — 그라데이션 꼬리 + 오른쪽 선두 라인
+    var root = null, pathEl = null, beamEl = null;
+    var on = false, raf = 0, startedAt = 0, fadeTimer = null, initDone = false;
+
+    function $(id) { return document.getElementById(id); }
+    function nowMs() { try { return performance.now(); } catch (e) { return Date.now(); } }
+    function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+
+    function init() {
+      if (initDone) return true;
+      root = $('zoneScan'); pathEl = $('zscanPath'); beamEl = $('zscanBeam');
+      if (!root || !pathEl || !beamEl) return false;
+      initDone = true;
+      return true;
+    }
+
+    /* 위경도 → 지도 컨테이너 기준 화면 픽셀 (지도는 화면 전체를 채운다: #mapWrap fixed inset 0) */
+    function project(lat, lng) {
+      try {
+        if (typeof ENGINE === 'undefined' || !ENGINE) return null;
+        if (ENGINE.kind === 'naver') {
+          var map = ENGINE.map;
+          var proj = map.getProjection ? map.getProjection() : null;
+          if (!proj) return null;
+          var ll = new naver.maps.LatLng(lat, lng);
+          if (typeof proj.fromCoordToOffset === 'function') {
+            var p0 = proj.fromCoordToOffset(ll);
+            if (p0 && isFinite(p0.x) && isFinite(p0.y)) return [p0.x, p0.y];
+          }
+          if (typeof proj.fromCoordToPoint === 'function') {
+            var pc = proj.fromCoordToPoint(map.getCenter());
+            var p = proj.fromCoordToPoint(ll);
+            if (pc && p && isFinite(p.x) && isFinite(p.y)) {
+              return [window.innerWidth / 2 + (p.x - pc.x), window.innerHeight / 2 + (p.y - pc.y)];
+            }
+          }
+        } else if (ENGINE.kind === 'leaflet') {
+          var q = ENGINE.map.latLngToContainerPoint([lat, lng]);
+          if (q && isFinite(q.x) && isFinite(q.y)) return [q.x, q.y];
+        }
+      } catch (e) {}
+      return null;
+    }
+    function dest(lat, lng, distM, brgDeg) {
+      var R = 6371000, d = distM / R, b = brgDeg * Math.PI / 180, p1 = lat * Math.PI / 180, l1 = lng * Math.PI / 180;
+      var p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b));
+      var l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+      return [p2 * 180 / Math.PI, l2 * 180 / Math.PI];
+    }
+
+    /* 현재 권역 도형의 화면 좌표 클리핑 패스 + 좌우 경계 */
+    function shapePath(sh) {
+      if (!sh) return null;
+      if (sh.kind === 'circle') {
+        if (!state || !state.center) return null;
+        var cLat = state.center.lat, cLng = state.center.lng;
+        var rM = Math.max(1, sh.radiusM || state.radius || 200);
+        var c = project(cLat, cLng);
+        if (!c) return null;
+        var ep = dest(cLat, cLng, rM, 90);
+        var e = project(ep[0], ep[1]);
+        if (!e) return null;
+        var r = Math.sqrt(Math.pow(e[0] - c[0], 2) + Math.pow(e[1] - c[1], 2));
+        if (!(r > 0.5) || !isFinite(r)) return null;
+        var d = 'M' + (c[0] - r).toFixed(1) + ' ' + c[1].toFixed(1) +
+          'a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (2 * r).toFixed(1) + ' 0' +
+          'a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (-2 * r).toFixed(1) + ' 0Z';
+        return { d: d, minX: c[0] - r, maxX: c[0] + r };
+      }
+      var ll = sh.latlng;
+      if (!ll || ll.length < 3) return null;
+      var parts = [], minX = Infinity, maxX = -Infinity, i, p;
+      for (i = 0; i < ll.length; i++) {
+        p = project(ll[i][0], ll[i][1]);
+        if (!p) return null;
+        if (p[0] < minX) minX = p[0];
+        if (p[0] > maxX) maxX = p[0];
+        parts.push(p[0].toFixed(1) + ' ' + p[1].toFixed(1));
+      }
+      if (!(maxX - minX > 0.5)) return null;
+      return { d: 'M' + parts.join('L') + 'Z', minX: minX, maxX: maxX };
+    }
+
+    /* 매 프레임: 도형 클리핑 갱신 + 빔을 왼쪽→오른쪽으로 이동 (지도 이동/줌에도 자동 동기화) */
+    function frame() {
+      raf = 0;
+      if (!on) return;
+      var t = nowMs();
+      var sh = (typeof SURVEY_ANIM !== 'undefined' && SURVEY_ANIM.currentShape) ? SURVEY_ANIM.currentShape() : null;
+      var geo = sh ? shapePath(sh) : null;
+      if (!geo) {
+        pathEl.setAttribute('d', '');
+      } else {
+        pathEl.setAttribute('d', geo.d);
+        var span = (geo.maxX - geo.minX) + BEAM_W;
+        if (span < 1) span = 1;
+        var q = ((t - startedAt) % SCAN_MS) / SCAN_MS;
+        var x = geo.minX - BEAM_W + q * span;
+        beamEl.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function show() {
+      if (!init()) return;
+      if (reducedMotion()) return;
+      clearTimeout(fadeTimer); fadeTimer = null;
+      if (on) return;
+      on = true;
+      startedAt = nowMs();
+      root.classList.remove('out');
+      root.classList.add('on');
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+    function fade() {
+      if (!init()) return;
+      if (!on && !root.classList.contains('on')) return;
+      on = false;
+      if (raf) { try { cancelAnimationFrame(raf); } catch (e) {} raf = 0; }
+      root.classList.remove('on');
+      root.classList.add('out');
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(function () {
+        fadeTimer = null;
+        if (!on) { root.classList.remove('out'); pathEl.setAttribute('d', ''); }
+      }, 320);
+    }
+    function hide() {
+      if (!init()) return;
+      on = false;
+      if (raf) { try { cancelAnimationFrame(raf); } catch (e) {} raf = 0; }
+      clearTimeout(fadeTimer); fadeTimer = null;
+      root.classList.remove('on', 'out');
+      pathEl.setAttribute('d', '');
+    }
+
+    return {
+      show: show, fade: fade, hide: hide,
+      debug: function () {
+        return { on: on, onCls: root ? root.classList.contains('on') : false, outCls: root ? root.classList.contains('out') : false,
+          pathLen: pathEl ? String(pathEl.getAttribute('d') || '').length : 0,
+          transform: beamEl ? (beamEl.style.transform || '') : '' };
+      }
+    };
+  })();
+  try { window.SPOTON_ZONE_SCAN = ZONE_SCAN; } catch (e) {}
 
   /* ---------- 영역(반경·다각형) 인접 법정동 자동 병합 ----------
      반경: 중심 + 테두리 8방향(r·0.98) + 보조 8방향(0.6r)
@@ -16090,9 +15774,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.0.6';
+  var APP_VERSION = '2026.12.28-v21.0.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.0.7 — (#65588·#65594·#65614·#65664·#65687) 깔끔 마감: ① 상단 큰 흰색 미니 SVG 조사 카드를 초슬림 한 줄 진행 막대([상태 점] [단계 칩 범위 확인·자료 수집·분석 정리·조사 완료] [동 이름] … [%] + 3px 진행 막대)로 축소 — 위쪽 지도 시야 ~165px 추가 확보 · 캐시 즉시 완료는 「저장된 최신 자료 · 즉시 반영」 미니 배지 그대로 ② 실제 지도 위 권역 도형(반경 원·도보/차량 자율형 다각형·직접 그린 다각형) 내부를 SVG clipPath 로 정확히 잘라 좌→우로 훑는 반투명 파란 레이더 스캔 빔 추가(pointer-events none · GPU transform · 지도 이동/줌 실시간 동기화 · 완료 즉시 0.3s 페이드 아웃 · prefers-reduced-motion 존중) ③ 아파트 정문·후문·쪽문(⋈) 마커·Overpass 표시 로직 완전 제거 ④ 「세부 레이어 · 범례」 배지 스와치 5개 안 글자를 모두 N 으로 통일(1·10+ → N) ⑤ 우측 레일 맨 위 업종 타일·업종 선택 팝오버의 컬러 점 제거 → 다른 레일 버튼과 같은 단색 슬림 라인 SVG 아이콘(편의점=스토어 · 커피=커피컵 · 베이커리=크루아상 · 치킨=드럼스틱 · 직접검색=돋보기) + 44px 폭 여유 정렬 · ?v=2107 캐시 갱신',
     'v21.0.6 — (#65505·#65510·#65525·#65530·#65538·#65543·#65561·#65567) 지도 화면 시야 극대화: ① 지도 드래그·줌 중 우측 슬림 레일이 부드럽게 자동 숨김(opacity 0 · 오른쪽으로 16px · 0.22s) → 조작을 멈추면 0.4초 뒤 스르륵 복귀 — 권역·레이어·업종 팝오버가 열려 있는 동안, 레일 자체 버튼(＋·−·내위치·업종) 탭, 다각형 완료/취소 창, prefers-reduced-motion 에서는 숨기지 않음 ② 상단 가로 업종 칩 줄(편의점·커피·베이커리·치킨·직접검색)을 거두어 상단 여백 48~52px 절약 → 우측 슬림 레일 맨 위에 컴팩트 「업종」 타일(작은 라벨 「업종」 + 현재 업종 색 점 + 이름) 추가 · 탭 시 레일 왼쪽에 「업종 선택」 팝오버(5개 항목 + 직접 검색 입력창) · 선택 즉시 업종 전환 + 팝오버 자동 닫힘 · sector 상태 전환·body.sector-noncv·경쟁점 배지 연동 그대로 · ?v=2105 캐시 갱신',
     'v21.0.4 — (#65465) 가운데 빨간 중심 핀(.cmark) 위에 겹쳐 돌던 파란색 회전 로딩 링(.cmark::after · .cmark.loading::after) 완전 제거 — 빨간 중심 핀과 동심원 빨간 펄스 타깃 링(.cpulse 2겹)만 그대로 유지 · ?v=2104 캐시 갱신',
     'v21.0.3 — (#65308·#65344·#65364·#65400·#65409·#65424) 완성도 폭발 UI·브랜딩 개편: ① 가운데 빨간 중심 핀(.cmark · 다각형 후보 물건 핀 포함) 뒤에 동심원 펄스 타깃 링 2겹 추가 — 은은하게 퍼지며 사라지는 빨간 반투명 링(순수 CSS @keyframes · transform·opacity만 사용 · pointer-events none · 줌·드래그에도 그대로 따라다님 · prefers-reduced-motion 존중) ② 우측·중앙에 흔어져 지도 시야를 가리던 반경·다각형·지적도·위성·범례 플로팅 바를 「우측 단일 슬림 수직 유리 레일」(폭 44px · 내위치 → 권역 → 다각형 → 레이어 → 지적도/위성 → + / − · 구분선) 하나로 통합 — 왼쪽 + 가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전체 조작 · 권역 팝오버의 명시적 「적용」 버튼·다각형 그리기/수정 창 동작 그대로 · 레이어 타일은 「세부 레이어 · 범례」 팝오버(세대수·이름표·경쟁점·업소수·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵 체크박스 + 배지 색상 범례 통합) · 지적도/위성은 탭 시 일반 → 지적도 → 위성 순환 전환 ③ 왼쪽 아래 시그니처 「지도 레이어」 부채꼴(전체·세대·업소·경쟁점)은 그대로 유지(PC는 왼쪽 아래로 옮기고 상세 카드가 열리면 오른쪽으로 비켜 겹침 0px) ④ 홈 화면 추가 아이콘·제목 SPOT:ON 통일 — apple-touch-icon 180×180 · icon-192 · icon-512 를 파란 그라데이션(#1D4ED8 → #2563EB) + 흰색 동심원 타깃 마크로 새로 생성 · <title>SPOT:ON</title> · manifest name/short_name SPOT:ON · ?v=2103 캐시 갱신',
@@ -16194,6 +15879,7 @@
   window.MM = {
     state: state,
     surveyAnim: SURVEY_ANIM,
+    zoneScan: ZONE_SCAN,
     get engine() { return ENGINE; },
     get dataset() { return state.dataset; },
     get result() { return lastRes; },
