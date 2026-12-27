@@ -309,7 +309,7 @@
   #radiusPop { min-width: 0; }
   .rpop { padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 40; width: 218px; }
   /* v21.0.8 (#65789·#65810·#65816) — 바텀시트 · AI분석/환경설정 패널 · 상세 카드가 열리면 우측 레일은 제자리에서 빠르게 페이드아웃(슬라이드 없음 · 0.14s), 닫히면 .rail-return 애니메이션으로 오른쪽→왼쪽 슬라이드 인(translateX 28px→0 · 0.28s cubic-bezier(0.22,1,0.36,1)) */
-  body.sheet-open .rrail, body.tab-panel-open .rrail, #detail:not(.hidden) ~ .rrail { opacity: 0; pointer-events: none; transition: opacity 0.14s ease, bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+  body.sheet-open .rrail, body.tab-panel-open .rrail, body.sheet-tall .rrail, #detail:not(.hidden) ~ .rrail { opacity: 0; pointer-events: none; transition: opacity 0.14s ease, bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
   .rpop-title { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
   .rpop-lab { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; margin: -3px 0 -4px; }
   .rpop .preset { flex: 1; width: auto; min-width: 0; height: 32px; border-radius: 10px; font-size: 12px; font-weight: 800; }
@@ -819,7 +819,7 @@
     /* v21.0.3 — PC: 우측 단일 슬림 레일을 오른쪽 아래 모서리(tabbar 바로 위)에 고정 · 팝오버는 레일 왼쪽(상단 열기 배너 아래) */
     .rrail { right: 16px; top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
     .rrail .rpop, .rrail .legendpop { right: calc(16px + 44px + 10px); top: 72px; width: 300px; max-width: 300px; max-height: calc(100dvh - 72px - var(--tab-h, 0px) - 24px); }
-    body.sheet-open .rrail, body.tab-panel-open .rrail, #detail:not(.hidden) ~ .rrail { opacity: 1; pointer-events: auto; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    body.sheet-open .rrail, body.tab-panel-open .rrail, body.sheet-tall .rrail, #detail:not(.hidden) ~ .rrail { opacity: 1; pointer-events: auto; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     /* v20.2 — PC 검색 시작 시 좌측 하단 시트가 부드럽게 내려가고(검색 종료 시 원래 상태로 복귀)
        v20.3.1 (#62182) — 0.34s 휙 내려가던 궤도를 묵직하고 우아하게: Apple ease-out(cubic-bezier(0.22, 1, 0.36, 1)) 0.55s 슬라이드 + opacity 0.42s 페이드 */
     .sheet { transition: height 0.34s cubic-bezier(0.32, 0.72, 0, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
@@ -6741,6 +6741,8 @@
   function applySheetH(h) {
     curSheetH = h;
     document.documentElement.style.setProperty('--sheet-h', h + 'px');
+    /* v21.0.8 — 시트가 높게 올라와 있는 상태(펼침 요약 peek 포함)에는 우측 레일을 숨긴다(body.sheet-tall) → 레일이 검색창 뒤로 밀려 잘리지 않음 */
+    if (document.body) document.body.classList.toggle('sheet-tall', (Number(h) || 0) > Math.max(260, Math.round((window.innerHeight || 800) * 0.32)));
   }
   function measurePeek() {
     var wasOpen = state.sheetOpen, wasCol = state.sheetCollapsed;
@@ -15412,7 +15414,7 @@
     if (!rail) return;
     function railCovered() {
       var b = document.body;
-      return !!(b && (b.classList.contains('sheet-open') || b.classList.contains('tab-panel-open') || (detail && !detail.classList.contains('hidden'))));
+      return !!(b && (b.classList.contains('sheet-open') || b.classList.contains('tab-panel-open') || b.classList.contains('sheet-tall') || (detail && !detail.classList.contains('hidden'))));
     }
     var wasCovered = railCovered();
     function onCoverChange() {
