@@ -1551,13 +1551,13 @@
     <div id="guidePill" class="guidepill guidecard glass" role="status">
       <div class="gc-head">
         <i class="gc-dot" aria-hidden="true"></i>
-        <span class="gc-loc" id="gcLoc">현재 위치 확인 중…</span>
-        <span class="gc-cap">위치 기반 행정동 분석</span>
+        <span class="gc-loc" id="gcLoc">현 위치 상권 분석</span>
+        <span class="gc-cap">내 위치 · 주변 동 기준</span>
       </div>
       <div class="gc-toggle" role="group" aria-label="분석 시작">
         <button type="button" id="btnLocGuide" class="gc-seg" aria-pressed="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg>
-          <span id="gcStartLabel">분석 시작</span>
+          <span id="gcStartLabel">현 위치 분석 시작</span>
         </button>
         <button type="button" id="btnAddrGuide" class="gc-seg" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
@@ -8310,6 +8310,8 @@
      v17.4 — 첫 진입 시작 카드: 위치 권한으로 확인한 행정동을 「{행정동} 분석 시작」으로 안내
      · 자동 위치 확인(previewGpsLocation)은 위치·행정동만 확인하고 세대수 조회는 시작하지 않는다
      · 「{행정동} 분석 시작」을 누르면 그 좌표에서 조회를 시작한다
+     v20.11.5 (#64385) — 시작 카드 문구를 전국 공통 「현 위치 상권 분석」·「현 위치 분석 시작」으로 통일
+     (특정 동 이름(죽동 등)을 시작 카드에 하드코딩하지 않음 · 위치 확인 전·후 모두 동일 문구, 내부 동 이름은 역지오코딩으로 계속 사용)
      ========================================================= */
   function shortDongName(s) {
     var toks = String(s || '').trim().split(/\s+/);
@@ -8336,14 +8338,10 @@
   }
   function updateGuideStart() {
     if (!guidePill || !gcStartLabel) return;
-    var dong = guideDongName();
-    var gpsMode = String(state.centerName || '') === '현 위치';
-    gcStartLabel.textContent = (dong || (gpsMode ? '현 위치' : '내 주변')) + ' 분석 시작';
-    if (gcLoc) {
-      if (dong) gcLoc.textContent = (gpsMode || !state.centerName) ? ('현 위치 · ' + dong) : state.centerName;
-      else if (gpsMode || !state.centerName || state.centerName.indexOf('지도에서') >= 0 || state.centerName.indexOf('선택한') >= 0) gcLoc.textContent = '현재 위치 확인 중…';
-      else gcLoc.textContent = state.centerName;
-    }
+    /* v20.11.5 (#64385) — 전국 공통 문구: 시작 버튼은 항상 「현 위치 분석 시작」, 헤더는 「현 위치 상권 분석」
+       (위치 권한 허용·거부와 관계없이 특정 동 이름을 하드코딩하지 않는다) */
+    gcStartLabel.textContent = '현 위치 분석 시작';
+    if (gcLoc) gcLoc.textContent = '현 위치 상권 분석';
     try { updateTopVar(); } catch (e) {}
   }
   function previewGpsLocation(lat, lng) {
@@ -15885,9 +15883,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.27-v20.11.4';
+  var APP_VERSION = '2026.12.27-v20.11.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v20.11.5 — 첫 진입 시작 카드 문구를 전국 공통으로 정리했습니다: 헤더 라벨 「현 위치 · 죽동」 → 「현 위치 상권 분석」 · 우측 보조 문구 「위치 기반 행정동 분석」 → 「내 위치 · 주변 동 기준」 · 시작 버튼 「죽동 분석 시작」 → 「현 위치 분석 시작」(위치 권한 허용 전·후 모두 동일 문구 · 특정 동 이름 하드코딩 제거 · 내부 동 이름 조회·분석 로직은 그대로).',
     'v20.11.4 — 하단 요약 바의 「분석 중…」 옆 회전 스피너 아이콘을 제거했습니다(문구·로딩 동작·상단 4단계 카드·데이터 로직은 그대로).',
     'v20.11.3 — 도보(분) 권역이 횡단보도 건너 아파트 단지의 개별 동까지 뻗지 못하던 문제 수정(차량(분) 권역은 변경 없음): ① 동별 X-ray 좌표(b.dx)의 개별 동을 모두 보행 그래프 노드로 추가 — 각 동은 70m 안의 보행로·횡단보도 노드에 실제 거리로 연결, 같은 단지 개별 동끼리는 120m 안이면 실제 도보 거리로 연결(대로 직선 횡단 차단 유지 · 무단횡단 불가) ② 36방위 다각형: 도달 지점의 양옆 방위 꼭짓점을 보정하고 스무딩 후에도 방위별 최대 도달 반지름 밑으로 안쪽이 파이지 않게 보정 — 남은 거리 보간까지 반영해 단지 안쪽 방위가 뾰족하게 잘리지 않음(분 한도 3분=201m 그대로) ③ 동별 좌표가 뒤늦게 도착하면 Overpass 재조회 없이 즉시 다시 계산해 교체 ④ 7일 캐시 키 spoton_walk_road_v3 → v4',
     'v20.11.2 — 도보(분) 권역이 횡단보도 바로 건너/아파트 단지 출입구에서 단지 내부로 이어지지 않던 문제 수정(차량(분) 권역은 변경 없음): ① OSM 보행로가 노드 ID 를 공유하지 못해 10~20m 끊긴 구간(단지 출입구·보행로 이음매)을 실제 거리로 연결(이음매 22m 이내) ② 단지 내부에 OSM 보행로가 없거나 끊긴 아파트·주택 건물(세대 있는 주거 건물)을 70m 안의 보행로·횡단보도 노드에, 건물끼리는 45m 안이면 서로 실제 거리로 연결 → 횡단보도가 가까우면 건너서 단지 동까지 도보 시간에 포함 ③ 횡단보도 노드 연결 반경 30→40m(페널티 없음, 실제 거리만) · 보행로 질의에 sidewalk·road 추가 · 7일 캐시 키 spoton_walk_road_v3 ④ 대로(primary·secondary·trunk·motorway)를 직선으로 가로지르는 연결은 모든 단계에서 차단 유지(무단횡단 금지 · 멀리 돌아가는 횡단보도는 실제 우회 거리로 시간 초과)',
