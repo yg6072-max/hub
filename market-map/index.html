@@ -4591,12 +4591,18 @@
     var roadHintsAdded = 0;
     (function addRoadHintEntries() {
       var ds = (state.dataset && state.dataset.buildings) || [];
+      var stD = layerState && layerState.data && layerState.data.stores;
+      var stArr = (stD && stD.stores) || [];
       var cnt = {}, order = [];
-      function pushRoad(s) {
+      function roadOf(s) {
         var m = String(s || '').match(/([가-힣A-Za-z0-9]+(?:번길|대로|로|길))/);
-        if (!m) return;
+        if (!m) return '';
         var r = m[1];
-        if (r.length < 2 || r.length > 18) return;
+        return (r.length >= 2 && r.length <= 18) ? r : '';
+      }
+      function pushRoad(s) {
+        var r = roadOf(s);
+        if (!r) return;
         if (!cnt[r]) { cnt[r] = 0; order.push(r); }
         cnt[r]++;
       }
@@ -4605,7 +4611,10 @@
         if (isFinite(bb.lat) && isFinite(bb.lng) && haversine(cq.lat, cq.lng, Number(bb.lat), Number(bb.lng)) > radius) continue;
         pushRoad(bb.address || bb.jibun || '');
       }
-      pushRoad(state.centerAddr || '');
+      /* 영역 안 상가 업소 도로명주소(예: 충청남도 천안시 서북구 불당23로 13) — dataset 보다 먼저 도착해도 동작 */
+      for (var si = 0; si < stArr.length; si++) { if (stArr[si]) pushRoad(stArr[si].addr || ''); }
+      var centerRoad = roadOf(state.centerAddr || '');
+      if (centerRoad) { if (!cnt[centerRoad]) { cnt[centerRoad] = 0; order.push(centerRoad); } cnt[centerRoad]++; }
       order.sort(function (a, b2) { return cnt[b2] - cnt[a]; });
       for (var hi = 0; hi < order.length && roadHintsAdded < 2; hi++) {
         if (cnt[order[hi]] < 2) continue;
@@ -4614,6 +4623,10 @@
         seenNames[hk] = 1;
         entries.push({ key: hk, query: order[hi] });
         roadHintsAdded++;
+      }
+      if (!roadHintsAdded && centerRoad) {
+        var hk2 = '도로 ' + centerRoad;
+        if (!seenNames[hk2]) { seenNames[hk2] = 1; entries.push({ key: hk2, query: centerRoad }); roadHintsAdded++; }
       }
     })();
     var waiting = 0;
