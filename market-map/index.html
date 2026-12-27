@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2104">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2104">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2104">
+<link rel="manifest" href="./manifest.json?v=2105">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2105">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2105">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -283,7 +283,7 @@
   /* ---------- v21.0.3 (#65400·#65409·#65424) — 우측 단일 슬림 수직 유리 레일 (내위치 · 권역 · 다각형 · 레이어 · 지적도/위성 · +/−) ----------
      · 왼쪽·가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전부 조작 · 균일 44px 폭 타일 + 구분선(.rdiv)
      · 위치 규칙은 각 @media에서만 지정 (모바일 = 시트·탭바 바로 위 오른쪽 가장자리 · PC = 오른쪽 아래 모서리) */
-  .rrail { position: fixed; z-index: 615; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease; }
+  .rrail { position: fixed; z-index: 615; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, transform 0.22s ease; }
   .rrail-col { pointer-events: auto; display: flex; flex-direction: column; align-items: center; width: 44px; padding: 4px 0; border-radius: 16px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08); -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); }
   .rbtnwrap { position: relative; display: flex; }
   .railitem { width: 44px; height: 46px; padding: 0; border: 0; border-radius: 11px; background: transparent; color: #1B1F24; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease; }
@@ -1275,19 +1275,23 @@
   /* v13 — 반경 원 정북단(12시) 반경 라벨 */
   .rlabel-wrap { background: transparent; border: 0; overflow: visible; pointer-events: none; }
   .rlabel { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 4px)); display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1.5px solid #2563EB; background: #FFFFFF; color: #1D4ED8; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); pointer-events: none; }
-  /* ---------- v15: 상단 업종 선택 칩 1줄 · 업종 배지 마커 ---------- */
-  .sectorbar { display: flex; flex-direction: column; gap: 6px; }
-  .sectorchips { display: flex; align-items: center; gap: 5px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 1px 1px 2px; }
-  .sectorchips::-webkit-scrollbar { display: none; }
-  .schip { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.78); background: rgba(255, 255, 255, 0.94); box-shadow: var(--shadow-sm); font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: #334155; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-  .schip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc, #64748B); flex: none; }
-  .schip.on { background: var(--key2); border-color: var(--key2); color: #FFFFFF; box-shadow: 0 2px 8px rgba(29, 111, 232, 0.32); }
-  .schip.on i { background: #FFFFFF; }
-  .schip[data-sector="cv"] { --sc: #6B21A8; }
-  .schip[data-sector="coffee"] { --sc: #B45309; }
-  .schip[data-sector="bakery"] { --sc: #C2410C; }
-  .schip[data-sector="chicken"] { --sc: #DC2626; }
-  .schip[data-sector="custom"] { --sc: #334155; }
+  /* ---------- v21.0.6 (#65525·#65530·#65538·#65543) — 상단 가로 업종 칩 줄 제거 → 우측 슬림 레일 맨 위 「업종」 타일 + 업종 선택 팝오버 ---------- */
+  .sectoritem .secnow { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 20px; max-width: 44px; overflow: hidden; }
+  .sectoritem .secnow i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc, #6B21A8); flex: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.92); }
+  .sectoritem .secnow b { font-size: 8px; font-weight: 900; letter-spacing: -0.06em; line-height: 1; white-space: nowrap; color: inherit; }
+  .sectoritem[data-sector="cv"], .secopt[data-sector="cv"] { --sc: #6B21A8; }
+  .sectoritem[data-sector="coffee"], .secopt[data-sector="coffee"] { --sc: #B45309; }
+  .sectoritem[data-sector="bakery"], .secopt[data-sector="bakery"] { --sc: #C2410C; }
+  .sectoritem[data-sector="chicken"], .secopt[data-sector="chicken"] { --sc: #DC2626; }
+  .sectoritem[data-sector="custom"], .secopt[data-sector="custom"] { --sc: #334155; }
+  .secopts { display: flex; flex-direction: column; gap: 3px; }
+  .secopt { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding: 0 11px; border: 0; border-radius: 11px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 800; color: #1F2937; letter-spacing: -0.02em; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.14s ease, color 0.14s ease; }
+  .secopt i { width: 10px; height: 10px; border-radius: 50%; background: var(--sc, #64748B); flex: none; }
+  .secopt span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .secopt.on { background: var(--keysoft); color: var(--key); }
+  .secopt.on::after { content: '✓'; flex: none; font-size: 12.5px; font-weight: 900; color: var(--key); }
+  .secopt:active { background: rgba(15, 23, 42, 0.06); }
+  /* v15: 업종 배지 마커 */
   .seccustom { display: flex; gap: 5px; align-items: center; }
   .seccustom.hidden { display: none !important; }
   .seccustom input { flex: 1; min-width: 0; height: 34px; border-radius: 11px; border: 0; outline: none; padding: 0 11px; background: rgba(255, 255, 255, 0.97); box-shadow: var(--shadow-sm); font: inherit; font-size: 13px; font-weight: 700; color: var(--text); -webkit-user-select: text; user-select: text; }
@@ -1465,12 +1469,13 @@
     .rrail { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--tab-h, 56px) + var(--sheet-h, 54px) + 12px); }
     .zonebadge { font-size: 10px; }
     .zonebadge small { display: none; }
-    body.radius-pop-open .rrail, body.legend-open .rrail { z-index: 680; }
+    body.radius-pop-open .rrail, body.legend-open .rrail, body.sector-pop-open .rrail { z-index: 680; }
     .rrail .rpop .zseg button { min-height: 34px; }
     .rrail .rpop .preset, .rrail .rpop .zpreset { min-height: 34px; }
     .viewseg, .heatlegend { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
     body.radius-pop-open .viewseg, body.radius-pop-open .heatlegend,
-    body.legend-open .viewseg, body.legend-open .heatlegend {
+    body.legend-open .viewseg, body.legend-open .heatlegend,
+    body.sector-pop-open .viewseg, body.sector-pop-open .heatlegend {
       transform: translateX(calc(-100vw - 40px)); opacity: 0; pointer-events: none;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1488,6 +1493,18 @@
   .rpop.rpop-out { animation: rpopDropOut 0.17s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
   #panelPoly.pp-out { animation: polyPanelDropOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .rpop.rpop-out, #panelPoly.pp-out { animation: none; } }
+
+  /* =========================================================
+     v21.0.5 (#65505·#65510) — 지도 드래그·줌 중 우측 슬림 레일 자동 숨김
+     · 지도 조작 중 #mapRail 에 .rail-hide (opacity 0 · 오른쪽으로 16px) → 멈추면 0.4초 뒤 제거
+     · 모든 .rrail 위치·표시 규칙 뒤에 둬서 PC(sheet-open 포함)·모바일 표시 규칙을 덮는다
+     ========================================================= */
+  body .rrail.rail-hide { opacity: 0; transform: translateX(16px); pointer-events: none; }
+  body .rrail.rail-hide .rrail-col { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .rrail { transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.12s linear; }
+    body .rrail.rail-hide { transform: none; }
+  }
 </style>
 </head>
 <body class="mm-idle">
@@ -1572,19 +1589,7 @@
       </div>
     </form>
 
-    <div id="sectorBar" class="sectorbar" role="group" aria-label="업종 선택">
-      <div class="sectorchips" role="tablist">
-        <button type="button" class="schip on" data-sector="cv" aria-pressed="true"><i></i>편의점</button>
-        <button type="button" class="schip" data-sector="coffee" aria-pressed="false"><i></i>커피</button>
-        <button type="button" class="schip" data-sector="bakery" aria-pressed="false"><i></i>베이커리</button>
-        <button type="button" class="schip" data-sector="chicken" aria-pressed="false"><i></i>치킨</button>
-        <button type="button" class="schip" data-sector="custom" aria-pressed="false"><i></i>직접 검색</button>
-      </div>
-      <form id="sectorCustomForm" class="seccustom hidden" autocomplete="off">
-        <input id="sectorCustomInput" type="search" enterkeyhint="search" placeholder="키워드 입력 (예: 다이소, 올리브영, 약국)" aria-label="업종·브랜드 직접 검색">
-        <button type="submit">조회</button>
-      </form>
-    </div>
+    <!-- v21.0.6 (#65525·#65530·#65538·#65543) — 상단 가로 업종 칩 줄 제거(상단 여백 48~52px 절약) → 우측 레일 맨 위 「업종」 타일 + 업종 선택 팝오버로 이동 -->
 
     <div id="suggest" class="suggest glass hidden" role="listbox" aria-label="검색 결과"></div>
 
@@ -2000,6 +2005,12 @@
 <!-- ===== v21.0.3 (#65400·#65409·#65424) — 우측 단일 슬림 수직 유리 레일: 내위치 · 권역 · 다각형 · 레이어 · 지적도/위성 · + / − ===== -->
 <div class="rrail" id="mapRail" role="toolbar" aria-label="지도 컨트롤">
   <div class="rrail-col glass">
+    <!-- v21.0.6 (#65525·#65530·#65538·#65543) — 레일 맨 위 「업종」 타일: 작은 라벨 업종 + 현재 업종 색 점 + 이름 · 탭 시 레일 왼쪽에 업종 선택 팝오버 -->
+    <button type="button" id="btnSector" class="railitem sectoritem" data-sector="cv" aria-haspopup="dialog" aria-expanded="false" aria-controls="sectorPop" aria-label="업종 선택 — 편의점" title="업종 선택 — 편의점 · 커피 · 베이커리 · 치킨 · 직접 검색">
+      <span class="secnow" aria-hidden="true"><i></i><b id="btnSectorName">편의점</b></span>
+      <span class="rlab">업종</span>
+    </button>
+    <i class="rdiv" aria-hidden="true"></i>
     <button type="button" id="btnCenter" class="railitem" aria-label="내 현 위치로 이동 (GPS)" title="내 위치 (GPS)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
       <span class="rlab">내위치</span>
@@ -2109,6 +2120,21 @@
           <label class="lg-tog"><input type="checkbox" data-lg="lodging"><span>숙박업</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="heat"><span>유동 히트맵</span></label>
         </div>
+      </div>
+<!-- v21.0.6 (#65525·#65530·#65538·#65543) — 업종 선택 팝오버(레일 왼쪽 위) · 선택 즉시 전환 + 자동 닫힘 -->
+<div id="sectorPop" class="rpop glass hidden" role="dialog" aria-label="업종 선택">
+        <div class="rpop-title">업종 선택</div>
+        <div class="secopts" role="tablist" aria-label="업종">
+          <button type="button" class="secopt on" data-sector="cv" role="tab" aria-selected="true" aria-pressed="true"><i></i><span>편의점</span></button>
+          <button type="button" class="secopt" data-sector="coffee" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>커피</span></button>
+          <button type="button" class="secopt" data-sector="bakery" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>베이커리</span></button>
+          <button type="button" class="secopt" data-sector="chicken" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>치킨</span></button>
+          <button type="button" class="secopt" data-sector="custom" role="tab" aria-selected="false" aria-pressed="false"><i></i><span>직접 검색</span></button>
+        </div>
+        <form id="sectorCustomForm" class="seccustom hidden" autocomplete="off">
+          <input id="sectorCustomInput" type="search" enterkeyhint="search" placeholder="키워드 입력 (예: 다이소, 올리브영, 약국)" aria-label="업종·브랜드 직접 검색">
+          <button type="submit">조회</button>
+        </form>
       </div>
 </div>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -2432,6 +2458,14 @@
       var p = { lat: c.lat(), lng: c.lng() };
       for (var i = 0; i < clickCbs.length; i++) clickCbs[i](p);
     });
+    /* v21.0.6 (#65505·#65510) — 지도 드래그·줌 중 우측 슬림 레일 자동 숨김 · 멈추면 0.4초 뒤 복귀 */
+    naver.maps.Event.addListener(map, 'dragstart', function () { railInteractStart(true); });
+    naver.maps.Event.addListener(map, 'zoom_start', function () { railInteractStart(true); });
+    naver.maps.Event.addListener(map, 'center_changed', function () { railKeepHidden(); });
+    naver.maps.Event.addListener(map, 'zoom_changed', function () { railKeepHidden(); });
+    naver.maps.Event.addListener(map, 'dragend', function () { railInteractEnd(); });
+    naver.maps.Event.addListener(map, 'zoomend', function () { railInteractEnd(); });
+    naver.maps.Event.addListener(map, 'idle', function () { railInteractEnd(); });
 
     var circle = new naver.maps.Circle({
       map: null, center: center, radius: state.radius,
@@ -2650,6 +2684,10 @@
     /* v19.1 — Leaflet 폴백에서도 드래그 종료 햅틱 */
     var dragCbs = [];
     map.on('dragend', function () { for (var di = 0; di < dragCbs.length; di++) dragCbs[di](); });
+    /* v21.0.6 (#65505·#65510) — 지도 드래그·줌 중 우측 슬림 레일 자동 숨김 · 멈추면 0.4초 뒤 복귀 */
+    map.on('dragstart zoomstart', function () { railInteractStart(true); });
+    map.on('move zoom', function () { railKeepHidden(); });
+    map.on('dragend zoomend moveend', function () { railInteractEnd(); });
     var satLayers = [];   // v19.1 — Esri World Imagery(무료) + 경계·장소명 라벨
     map.on('click', function (e) {
       var p = { lat: e.latlng.lat, lng: e.latlng.lng };
@@ -5150,15 +5188,50 @@
     });
   }
   function syncSectorChips() {
-    var chips = document.querySelectorAll('.schip');
+    var chips = document.querySelectorAll('.secopt');
     for (var i = 0; i < chips.length; i++) {
       var on = chips[i].getAttribute('data-sector') === sectorState.active;
       chips[i].classList.toggle('on', on);
+      chips[i].setAttribute('aria-selected', on ? 'true' : 'false');
       chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
+    /* v21.0.6 (#65525·#65530·#65538·#65543) — 레일 맨 위 「업종」 타일: 색 점 + 현재 업종 이름 */
+    var sbtn = $('btnSector'), snm = $('btnSectorName');
+    if (sbtn) {
+      sbtn.setAttribute('data-sector', sectorState.active || 'cv');
+      sbtn.setAttribute('aria-label', '업종 선택 — ' + sectorTileLabel());
+      sbtn.setAttribute('title', '업종 선택 — ' + (sectorState.active === 'custom' && sectorState.custom ? sectorState.custom : sectorTileLabel()));
+    }
+    if (snm) snm.textContent = sectorTileLabel();
     var form = $('sectorCustomForm');
     if (form) form.classList.toggle('hidden', sectorState.active !== 'custom');
     if (typeof updateTopVar === 'function') updateTopVar();
+  }
+  /* =========================================================
+     v21.0.6 (#65525·#65530·#65538·#65543) — 우측 레일 맨 위 「업종」 타일 + 업종 선택 팝오버
+     · 상단 가로 업종 칩 줄을 거둬(상단 여백 48~52px 절약) 레일 왼쪽 팝오버로 옮김
+     · 항목 선택 즉시 업종 전환(activateSector) + 팝오버 자동 닫힘 · 직접 검색만 입력창 포커스 유지
+     · 팝오버가 열려 있는 동안 레일 자동 숨김은 railPopoverOpen() 이 막는다 (body.sector-pop-open)
+     ========================================================= */
+  function sectorTileLabel() {
+    if (sectorState.active === 'custom') return '직접검색';
+    var d = SECTOR_DEFS[sectorState.active];
+    return d ? d.label : '편의점';
+  }
+  function sectorPopIsOpen() { var p = $('sectorPop'); return !!(p && !p.classList.contains('hidden')); }
+  function sectorPopOpen(on) {
+    var p = $('sectorPop'), sbtn = $('btnSector');
+    if (!p) return;
+    on = !!on;
+    p.classList.toggle('hidden', !on);
+    if (document.body) document.body.classList.toggle('sector-pop-open', on);
+    if (sbtn) sbtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) {
+      var form = $('sectorCustomForm');
+      if (form) form.classList.toggle('hidden', sectorState.active !== 'custom');
+    } else if (typeof setPcSearchDown === 'function') {
+      setPcSearchDown(false);
+    }
   }
   function clearSectorSelection() {
     sectorState.loaded = false; sectorState.items = []; sectorState.key = ''; sectorState.loadingKey = ''; sectorState.token++;
@@ -5185,16 +5258,29 @@
     if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
   }
   (function () {
-    var bar = $('sectorBar');
-    if (!bar) return;
-    bar.addEventListener('click', function (e) {
-      var chip = e.target && e.target.closest ? e.target.closest('.schip') : null;
+    var sbtn = $('btnSector'), pop = $('sectorPop');
+    if (!sbtn || !pop) return;
+    sbtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      sectorPopOpen(!sectorPopIsOpen());
+    });
+    pop.addEventListener('click', function (e) {
+      var chip = e.target && e.target.closest ? e.target.closest('.secopt') : null;
       if (!chip) return;
       var id = chip.getAttribute('data-sector');
       if (!SECTOR_DEFS[id]) return;
-      if (id === sectorState.active && id !== 'custom') { /* 같은 칩 재탭: 상태 유지 */ return; }
+      if (id === 'custom') { activateSector('custom'); return; }   /* 직접 검색: 입력창 포커스·팝오버 열어 둠 */
+      sectorPopOpen(false);                                         /* 선택 즉시 업종 전환 + 팝오버 자동 닫힘 */
+      if (id === sectorState.active) return;                        /* 같은 업종 재탭: 상태 유지 */
       activateSector(id);
     });
+    document.addEventListener('pointerdown', function (e) {
+      if (!sectorPopIsOpen()) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#sectorPop') || t.closest('#btnSector'))) return;
+      sectorPopOpen(false);
+    }, true);
+    document.addEventListener('keydown', function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && sectorPopIsOpen()) sectorPopOpen(false); });
     var form = $('sectorCustomForm'), input = $('sectorCustomInput');
     if (form && input) {
       form.addEventListener('submit', function (e) {
@@ -5207,6 +5293,7 @@
         clearSectorSelection();
         if (state.tab === 'cfg' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
         setPcSearchDown(false);   // v20.4 (#62240) — PC(≥900px) 직접 검색도 제출(Enter·적용) 시 카드 리프트업
+        sectorPopOpen(false);     /* v21.0.6 — 직접 검색 제출 후 팝오버 자동 닫힘 */
         if (!state.active) { toast('먼저 지도에서 영역(반경)을 선택해 주세요.', 2200); return; }
         refreshSector(true);
       });
@@ -15471,10 +15558,105 @@
 
 
   /* =========================================================
+     v21.0.6 (#65505·#65510) — 지도 드래그·줌 중 우측 슬림 레일 자동 숨김
+     · 지도 조작을 시작하면 #mapRail 에 .rail-hide (opacity 0 · 오른쪽으로 16px)
+     · 조작이 멈추고(idle · dragend · zoomend) 400ms 뒤 .rail-hide 제거 → 부드럽게 복귀
+     · 권역/레이어/업종 팝오버가 열려 있는 동안 · 레일 자체 버튼(＋·−·내위치·업종) 탭 · 다각형 완료/취소 창(별도 패널) ·
+       prefers-reduced-motion(CSS) 에서는 숨기지 않는다 · 감지는 지도 컨테이너(#map) 위 포인터 조작만
+     ========================================================= */
+  var railIdleTimer = null, railTouchTs = 0, mapGestureTs = 0;
+  function railPopoverOpen() {
+    var b = document.body;
+    if (b && (b.classList.contains('radius-pop-open') || b.classList.contains('legend-open') || b.classList.contains('sector-pop-open'))) return true;
+    var pops = document.querySelectorAll('#mapRail .rpop, #mapRail .legendpop');
+    for (var i = 0; i < pops.length; i++) { if (!pops[i].classList.contains('hidden')) return true; }
+    return false;
+  }
+  function railInteractStart(fromEngine) {
+    var rail = $('mapRail');
+    if (!rail) return;
+    if (fromEngine && Date.now() - mapGestureTs > 900) return;   /* 레일 버튼·프로그램 이동(내위치·적용 등)으로 생긴 이동·줌은 숨기지 않음 */
+    if (Date.now() - railTouchTs < 500) return;                  /* 레일 자체 버튼 탭 직후 */
+    clearTimeout(railIdleTimer); railIdleTimer = null;
+    if (railPopoverOpen()) { rail.classList.remove('rail-hide'); return; }   /* 팝오버(권역·레이어·업종)가 열려 있으면 절대 숨기지 않음 */
+    rail.classList.add('rail-hide');
+  }
+  function railKeepHidden() {
+    var rail = $('mapRail');
+    if (!rail || !rail.classList.contains('rail-hide')) return;
+    clearTimeout(railIdleTimer); railIdleTimer = null;   /* 관성 이동·줌 애니메이션이 이어지는 동안 복귀 타이머 취소 */
+  }
+  function railInteractEnd() {
+    var rail = $('mapRail');
+    if (!rail || !rail.classList.contains('rail-hide')) return;
+    clearTimeout(railIdleTimer);
+    railIdleTimer = setTimeout(function () {
+      railIdleTimer = null;
+      var r = $('mapRail');
+      if (r) r.classList.remove('rail-hide');
+    }, 400);
+  }
+  function bindRailAutoHide() {
+    var rail = $('mapRail'), mapEl = $('map');
+    if (!rail || !mapEl) return;
+    var pts = {}, tStart = null;
+    /* 레일 자체(버튼 + 레일에서 열리는 팝오버) 터치는 숨김 제외 대상으로 기록 */
+    ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (n) {
+      rail.addEventListener(n, function () { railTouchTs = Date.now(); }, true);
+    });
+    /* 지도 밖에서 손을 떼거나 창을 잃어도 반드시 복귀 */
+    window.addEventListener('pointerup', function (e) { if (e) delete pts[e.pointerId]; railInteractEnd(); }, true);
+    window.addEventListener('pointercancel', function (e) { if (e) delete pts[e.pointerId]; railInteractEnd(); }, true);
+    window.addEventListener('touchend', function () { tStart = null; railInteractEnd(); }, true);
+    window.addEventListener('touchcancel', function () { tStart = null; railInteractEnd(); }, true);
+    window.addEventListener('blur', function () { railInteractEnd(); });
+    if (mapEl._railHideBound) return;
+    mapEl._railHideBound = true;
+    /* 지도 드래그(포인터 이동) · 핀치 */
+    mapEl.addEventListener('pointerdown', function (e) {
+      mapGestureTs = Date.now();
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    }, true);
+    mapEl.addEventListener('pointermove', function (e) {
+      var p = pts[e.pointerId];
+      if (!p) return;
+      mapGestureTs = Date.now();
+      if (Math.abs(e.clientX - p.x) > 8 || Math.abs(e.clientY - p.y) > 8) railInteractStart(false);
+    }, { capture: true, passive: true });
+    mapEl.addEventListener('pointerup', function (e) { delete pts[e.pointerId]; }, true);
+    mapEl.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; }, true);
+    /* 터치(iOS) 폴백 — 한 손가락 드래그 · 두 손가락 핀치 */
+    mapEl.addEventListener('touchstart', function (e) {
+      mapGestureTs = Date.now();
+      if (e.touches && e.touches.length >= 2) { railInteractStart(false); tStart = null; return; }
+      var t = e.touches && e.touches[0];
+      tStart = t ? { x: t.clientX, y: t.clientY } : null;
+    }, { capture: true, passive: true });
+    mapEl.addEventListener('touchmove', function (e) {
+      if (!e.touches) return;
+      mapGestureTs = Date.now();
+      if (e.touches.length >= 2) { railInteractStart(false); return; }
+      var t = e.touches[0];
+      if (t && tStart && (Math.abs(t.clientX - tStart.x) > 8 || Math.abs(t.clientY - tStart.y) > 8)) railInteractStart(false);
+    }, { capture: true, passive: true });
+    /* 데스크톱 휠 줌 · 더블클릭 줌 */
+    mapEl.addEventListener('wheel', function () {
+      mapGestureTs = Date.now();
+      railInteractStart(false); railInteractEnd();
+    }, { capture: true, passive: true });
+    mapEl.addEventListener('dblclick', function () {
+      mapGestureTs = Date.now();
+      railInteractStart(false); railInteractEnd();
+    }, true);
+  }
+
+  /* =========================================================
      초기화
      ========================================================= */
   function startWithEngine(E) {
     ENGINE = E;
+    bindRailAutoHide();
     /* v20 — iOS Safari 페이지 핀치 확대(gesture 이벤트)를 지도 위에서 막아 지도 자체 핀치 줌만 동작하게 한다 */
     (function () {
       var mel = document.getElementById('map');
@@ -15577,6 +15759,7 @@
     applyPcPreview();
     applyPcDefaultSheet();   // v20.3 — PC(≥900px)는 초기 시트 기본 펼침 · 모바일은 기존 접힘 유지
     updatePill();
+    syncSectorChips();       // v21.0.6 — 레일 「업종」 타일·팝오버 선택 상태 초기 동기화
     applyRadiusUI(state.radius);
     updateZoneUI();
     if (ENGINE) ENGINE.setCircleRadius(state.radius);
@@ -15907,9 +16090,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.0.4';
+  var APP_VERSION = '2026.12.28-v21.0.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.0.6 — (#65505·#65510·#65525·#65530·#65538·#65543·#65561·#65567) 지도 화면 시야 극대화: ① 지도 드래그·줌 중 우측 슬림 레일이 부드럽게 자동 숨김(opacity 0 · 오른쪽으로 16px · 0.22s) → 조작을 멈추면 0.4초 뒤 스르륵 복귀 — 권역·레이어·업종 팝오버가 열려 있는 동안, 레일 자체 버튼(＋·−·내위치·업종) 탭, 다각형 완료/취소 창, prefers-reduced-motion 에서는 숨기지 않음 ② 상단 가로 업종 칩 줄(편의점·커피·베이커리·치킨·직접검색)을 거두어 상단 여백 48~52px 절약 → 우측 슬림 레일 맨 위에 컴팩트 「업종」 타일(작은 라벨 「업종」 + 현재 업종 색 점 + 이름) 추가 · 탭 시 레일 왼쪽에 「업종 선택」 팝오버(5개 항목 + 직접 검색 입력창) · 선택 즉시 업종 전환 + 팝오버 자동 닫힘 · sector 상태 전환·body.sector-noncv·경쟁점 배지 연동 그대로 · ?v=2105 캐시 갱신',
     'v21.0.4 — (#65465) 가운데 빨간 중심 핀(.cmark) 위에 겹쳐 돌던 파란색 회전 로딩 링(.cmark::after · .cmark.loading::after) 완전 제거 — 빨간 중심 핀과 동심원 빨간 펄스 타깃 링(.cpulse 2겹)만 그대로 유지 · ?v=2104 캐시 갱신',
     'v21.0.3 — (#65308·#65344·#65364·#65400·#65409·#65424) 완성도 폭발 UI·브랜딩 개편: ① 가운데 빨간 중심 핀(.cmark · 다각형 후보 물건 핀 포함) 뒤에 동심원 펄스 타깃 링 2겹 추가 — 은은하게 퍼지며 사라지는 빨간 반투명 링(순수 CSS @keyframes · transform·opacity만 사용 · pointer-events none · 줌·드래그에도 그대로 따라다님 · prefers-reduced-motion 존중) ② 우측·중앙에 흔어져 지도 시야를 가리던 반경·다각형·지적도·위성·범례 플로팅 바를 「우측 단일 슬림 수직 유리 레일」(폭 44px · 내위치 → 권역 → 다각형 → 레이어 → 지적도/위성 → + / − · 구분선) 하나로 통합 — 왼쪽 + 가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전체 조작 · 권역 팝오버의 명시적 「적용」 버튼·다각형 그리기/수정 창 동작 그대로 · 레이어 타일은 「세부 레이어 · 범례」 팝오버(세대수·이름표·경쟁점·업소수·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵 체크박스 + 배지 색상 범례 통합) · 지적도/위성은 탭 시 일반 → 지적도 → 위성 순환 전환 ③ 왼쪽 아래 시그니처 「지도 레이어」 부채꼴(전체·세대·업소·경쟁점)은 그대로 유지(PC는 왼쪽 아래로 옮기고 상세 카드가 열리면 오른쪽으로 비켜 겹침 0px) ④ 홈 화면 추가 아이콘·제목 SPOT:ON 통일 — apple-touch-icon 180×180 · icon-192 · icon-512 를 파란 그라데이션(#1D4ED8 → #2563EB) + 흰색 동심원 타깃 마크로 새로 생성 · <title>SPOT:ON</title> · manifest name/short_name SPOT:ON · ?v=2103 캐시 갱신',
     'v21.0.2 — (#65262·#65267·#65275) 정리 패치: 간편비밀번호(PIN) 잠금 화면을 완전히 제거해 스플래시 뒤 바로 기존 로그인 세션으로 진입합니다(이전 기기에 남은 PIN 해시는 조용히 정리 · 다른 인증 흐름은 그대로). 국민연금 사업장(기업·직원수) 데이터도 완전히 제거했습니다 — 지도 레이어·범례 체크박스·환경설정 토글·상권 인프라 행·지도 기업 핀·상세 카드·유동인구 히트맵 기여·상권 유형 점수·AI분석 요약표의 기업 행·출처 표의 기업 행을 모두 삭제하고 정적 스냅샷 파일(data/companies-sample.json 등)도 지웠습니다. 출처 표는 실제 사용 중인 6행만 표시합니다.',
