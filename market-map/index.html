@@ -826,7 +826,7 @@
   @keyframes lpShimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(200%); } }
   /* ================= v21.0 — C안 하이브리드 상권조사 애니메이션 카드 (독립 컴포넌트 SPOTON_SURVEY_ANIM) =================
      · 실제 신규 조사(API 조회·재계산)일 때만 #livePill 대신 같은 자리(.top-inner)에 표시 · 캐시 즉시 완료는 #svaCache 배지로 마무리
-     · 1개 미니멀 스캔/리포트 씬 — 실제 권역 도형 내부를 시간 기준 고정 호흡(스캔 3.4초 · 파동 3.2초)으로 끊김 없이 스캔(진행률 %와 무관하게 멈추지 않음)
+     · 1개 미니멀 스캔/리포트 씬 — 실제 권역 도형 내부를 시간 기준 고정 호흡(스캔 3.4초)의 좌→우 그라데이션 스캔 빔 1개로 끊김 없이 훑는다(v21.0.1: 동그라미 확산 파동 2겹 제거 · 진행률 %와 무관하게 멈추지 않음)
      · 3단계 라벨(범위 확인 → 자료 수집 → 분석 정리) · %·진행 바는 실제 진행률만 표시
      · transform · opacity · stroke-dashoffset 만 사용 (blur/filter 0 · 외부 라이브러리 0)
      · 모바일(≤899px) / PC(≥900px) @media 분리 · prefers-reduced-motion 존중 */
@@ -1747,7 +1747,7 @@
     </div>
     <!-- v21.0 — C안 하이브리드 상권조사 애니메이션 카드 (독립 컴포넌트 SPOTON_SURVEY_ANIM)
          실제 신규 조사(API·재계산)일 때만 #livePill 대신 표시 · 실제 권역 도형(원형·자율형 다각형·직접 그린 다각형) 내부를
-         시간 기준 고정 호흡 스캔/파동(3.2~3.4초)으로 스캔 · 3단계 라벨(범위 확인→자료 수집→분석 정리) · %·진행 바는 실제 진행률만 -->
+         시간 기준 고정 호흡(3.4초)의 좌→우 그라데이션 스캔 빔 1개로 스캔(v21.0.1 파동 2겹 제거) · 3단계 라벨(범위 확인→자료 수집→분석 정리) · %·진행 바는 실제 진행률만 -->
     <section id="surveyAnim" class="sva hidden" role="status" aria-live="polite" aria-label="상권조사 진행 상태">
       <div class="sva-head">
         <span class="sva-dot" id="svaDot" aria-hidden="true">
@@ -1807,8 +1807,6 @@
               <rect x="-1.1" y="-12" width="1.5" height="142" rx="0.75" fill="#2563EB" opacity="0.5"/>
             </g>
           </g>
-          <path id="svaWave1" class="mv" d="" fill="none" stroke="#3B82F6" stroke-width="1.3" opacity="0"/>
-          <path id="svaWave2" class="mv" d="" fill="none" stroke="#3B82F6" stroke-width="1.3" opacity="0"/>
           <path id="svaRegStroke" d="" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round" opacity="0"/>
         </g>
 
@@ -11101,7 +11099,7 @@
   /* =========================================================
      v21.0 — C안 하이브리드 상권조사 애니메이션 (독립 컴포넌트 SPOTON_SURVEY_ANIM)
      · 1개 미니멀 스캔/리포트 씬 — 실제 선택 권역 도형(원형 · 도보/차량 자율형 다각형 · 직접 그린 다각형) 내부를
-       시간 기준 고정 호흡(스캔 3.4초 · 파동 3.2초)으로 끊김 없이 훑는다(진행률 %와 무관 — 멈춰 서지 않음)
+       시간 기준 고정 호흡(스캔 3.4초)의 좌→우 그라데이션 스캔 빔 1개로 끊김 없이 훑는다(v21.0.1: 동그라미 확산 파동 2겹 제거 · 진행률 %와 무관 — 멈춰 서지 않음)
      · 3단계 라벨: 범위 확인 → 자료 수집 → 분석 정리 · 헤더 %·진행 바는 실제 진행률(lp.pct · rAF 보간, shown ≤ target)만 표시
      · 캐시 즉시 완료(≤1.2초 · 네트워크 조회 신호 없음): 큰 카드 없이 「저장된 최신 자료 · 즉시 반영」 배지 + 1초 스캔 펄스
      · transform · opacity · stroke-dashoffset 만 사용(blur/filter 0) · prefers-reduced-motion 존중 · 완료/중단 후 rAF·타이머 즉시 정리
@@ -11113,8 +11111,7 @@
     var HOLD_DONE_MS = 900;   // 100% 완료 체크를 보여 주는 시간
     var OUT_MS = 240;
     var IN_MS = 420;          // 카드 등장 시 도형 외곽선 드로잉 인
-    var SCAN_MS = 3400;       // 스캔 라인 좌→우 1회(3.4초 고정 호흡)
-    var WAVE_MS = 3200;       // 도형 윤곽 파동 2겹(3.2초 고정 호흡 · 반주기 오프셋)
+    var SCAN_MS = 3400;       // 좌→우 그라데이션 스캔 빔 1회(3.4초 고정 호흡 · v21.0.1 파동 제거)
     var CACHE_MS = 1150;      // 캐시 배지 표시(1초 스캔 펄스 + 여운)
 
     function $(id) { return document.getElementById(id); }
@@ -11138,7 +11135,7 @@
       ref.label = $('svaLabel'); ref.pct = $('svaPct'); ref.fill = $('svaFill');
       ref.clipPath = $('svaRegClipPath');
       ref.regFill = $('svaRegFill'); ref.regDone = $('svaRegDone'); ref.regStroke = $('svaRegStroke');
-      ref.scanG = $('svaScanG'); ref.wave1 = $('svaWave1'); ref.wave2 = $('svaWave2');
+      ref.scanG = $('svaScanG');
       ref.grid = $('svaGrid');
       ref.doneG = $('svaDoneG'); ref.doneRing = $('svaDoneRing'); ref.doneBadge = $('svaDoneBadge');
       ref.doneB1 = $('svaDoneB1'); ref.doneB2 = $('svaDoneB2'); ref.doneCheck = $('svaDoneCheck'); ref.doneTxt = $('svaDoneTxt');
@@ -11276,8 +11273,6 @@
       ref.regFill.setAttribute('d', d);
       ref.regDone.setAttribute('d', d);
       ref.regStroke.setAttribute('d', d);
-      ref.wave1.setAttribute('d', d);
-      ref.wave2.setAttribute('d', d);
       var cx = geo.cx, cy = geo.cy;
       ref.doneRing.setAttribute('cx', cx.toFixed(2)); ref.doneRing.setAttribute('cy', cy.toFixed(2));
       ref.doneB1.setAttribute('cx', cx.toFixed(2)); ref.doneB1.setAttribute('cy', cy.toFixed(2));
@@ -11334,7 +11329,6 @@
         var dt = t - doneAt;
         ref.regDone.style.opacity = (0.92 * easeOutCubic(cl(dt, 0, 240))).toFixed(3);
         ref.scanG.style.opacity = '0';
-        ref.wave1.style.opacity = '0'; ref.wave2.style.opacity = '0';
         ref.doneG.style.opacity = cl(dt, 0, 90).toFixed(3);
         ref.doneBadge.style.transform = cxT + ' scale(' + lerp(0.35, 1, easeOutBack(cl(dt, 0, 420))).toFixed(4) + ') ' + cxTi;
         ref.doneCheck.style.strokeDashoffset = (1 - easeOutCubic(cl(dt, 120, 430))).toFixed(3);
@@ -11350,21 +11344,14 @@
       ref.doneG.style.opacity = '0';
       ref.regDone.style.opacity = '0';
 
-      /* ---- 스캔 라인 + 파동: 진행률과 무관한 시간 기준 고정 호흡(멈춰 서지 않음) ---- */
+      /* ---- 좌→우 그라데이션 스캔 빔 1개: 진행률과 무관한 시간 기준 고정 호흡(멈춰 서지 않음 · 도형 클리핑 안에서만 보임) ---- */
       if (reducedMotion()) {
         ref.scanG.style.opacity = '0';
-        ref.wave1.style.opacity = '0'; ref.wave2.style.opacity = '0';
         return;
       }
       var sq = frac((t - shownAt) / SCAN_MS);
       ref.scanG.style.transform = 'translate(' + lerp(0, 390, sq).toFixed(2) + 'px,0px)';
       ref.scanG.style.opacity = (0.95 * inE).toFixed(3);
-      var waves = [[ref.wave1, 0], [ref.wave2, 0.5]];
-      for (var wi = 0; wi < waves.length; wi++) {
-        var wq = frac((t - shownAt) / WAVE_MS + waves[wi][1]);
-        waves[wi][0].style.opacity = (inE * (1 - wq) * Math.min(1, wq / 0.12) * 0.5).toFixed(3);
-        waves[wi][0].style.transform = cxT + ' scale(' + (0.32 + 0.92 * wq).toFixed(4) + ') ' + cxTi;
-      }
     }
 
     /* ---------------- 수명주기 (lp* 훅에서 호출) ---------------- */
@@ -16648,9 +16635,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.0';
+  var APP_VERSION = '2026.12.28-v21.0.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.0.1 — (#65244) 상권조사 로딩 애니메이션 정리: 실제 권역 도형 안의 동그라미 확산 파동(2겹)을 제거하고, 도형 클리핑 안에서 왼쪽→오른쪽으로 부드럽게 훑고 지나가는 그라데이션 스캔 빔 1개만 깔끔하게 루프하도록 다듬었습니다(3.4초 고정 호흡 · 진행률 %·3단계 라벨·완료 배지·캐시 배지는 그대로).',
     'v21.0 — ① 상권조사 애니메이션을 C안 하이브리드(미니멀 스캔/리포트)로 개편: 실제 선택 권역 도형(원형 · 도보/차량 자율형 다각형 · 직접 그린 다각형) 내부를 시간 기준 고정 호흡(스캔 3.4초 · 파동 3.2초)으로 진행률 %와 무관하게 끊김 없이 스캔(빠른 캐시·느린 대형 동 어디서도 멈춰 서지 않음) · 하단 3단계 라벨 「범위 확인 → 자료 수집 → 분석 정리」 · 헤더 %·진행 바는 실제 진행률(lp.pct · rAF 보간)만 정직 표시 · 캐시 즉시 완료(≤1.2초 · 네트워크 조회 없음)는 큰 카드 없이 「저장된 최신 자료 · 즉시 반영」 배지 + 1초 스캔 펄스로 마무리 · transform·opacity·stroke-dashoffset만 사용 · prefers-reduced-motion 존중 · 완료/중단 후 rAF·타이머 즉시 정리 ② 환경설정 > 출처 카드 신설 — 「데이터 | 출처」 2열 출처 표(마이프차 레퍼런스 IMG_9845·IMG_9846 스타일): 실제 앱이 사용하는 7종 데이터만 수록(건축물대장 · VWorld/OSM/NAVER · 소상공인/NAVER · TAGO · 학교알리미/대학알리미 · 국민연금 스냅샷 · 행정안전부 숙박업) · 기준월은 응답·스냅샷에서 받은 실제 값만 기록(하드코딩 없음 · 미수신 시 「실시간 조회」) · 하단 오차 안내 박스 · AI분석 「출처 보기」도 같은 2열 표로 연결 ③ 하단 [ 전체 | 세대 | 업소 | 경쟁점 ] 가로 세그먼트를 「지도 레이어」 원형 유리 플로팅 버튼 1개 + 현재 모드 소형 배지로 접고, 탭하면 엄지 반경 부채꼴 아크로 4개 모드가 매끄럽게 펼쳐짐(바깥 스크림 탭 시 닫힘 · 항목 선택 시 즉시 전환+접힘 · 토스트 없음 · state.compOnly/compPrev 복원·setMarkersOn·setLayerOn 로직 그대로) ④ AI분석 상권 정보 요약표 정돈: 표 외곽 라운드 컨테이너(border-radius+overflow hidden) + 왼쪽 카테고리 칸 마감 통일(병합 행만 둥근 모서리·경계선 있던 불일치 제거) + 긴 값 줄바꿈 정돈',
     'v20.12.3 — 하단 보기 세그먼트에 「경쟁점」 탭 추가([ 전체 | 세대 | 업소 | 경쟁점 ]): 선택하면 현재 선택 업종(편의점·커피·베이커리·치킨·직접 검색)의 경쟁점 배지만 표시하고 세대수 마커 · 보라 「N 업소」 알약 · 버스/지하철/학교/기업/숙박/히트맵 마커를 모두 숨김(중심 핀·권역 경계선은 유지 · 몇 곳인지 경쟁점만 세어 보기 위함) — 390px 폭에서도 한 줄 유지되도록 패딩·최소폭만 살짝 축소, 전체/세대/업소 기존 동작 그대로 · 경쟁점 보기 중 켜져 있던 기타 레이어는 저장하지 않고 다른 모드로 나가면 원래대로 복원.',
     'v20.12.2 — 아파트 동별 X-ray OSM 매핑 누락 지역 수정(목포 용해동 용해2단지 201~209동 회색 ALL-OUT 제외): OSM(Overpass) 응답에 이 단지 동별 건물(동 번호 태그)도 단지 경계(landuse)도 전혀 없어 matched 0 · poly 없음이면 xrayRecGood 실패로 버리고 재시도만 하다가 — VWorld LT_C_SPBD(도로명 건물 · buld_nm_dc=동 번호)에 동별 건물이 있어도 보완 경로에 도달하지 못해 대표점 기준 「반경 밖(ALL-OUT)」 회색으로 남던 문제를, OSM 응답이 비어도 VWorld 동별 좌표 보완을 먼저 시도하고 보완 후에도 쓸 수 있는 응답이 없을 때만 실패 처리·재시도하도록 전국 공통 수정(v20.10.2 교차 오염 가드·도로명주소 대조는 그대로 적용).',
