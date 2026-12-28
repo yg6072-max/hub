@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2135">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2135">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2135">
+<link rel="manifest" href="./manifest.json?v=2136">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2136">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2136">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -314,6 +314,8 @@
   .rrail { position: fixed; z-index: 615; right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); display: flex; flex-direction: column; align-items: center; pointer-events: none; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
   .rrail-col { pointer-events: auto; display: flex; flex-direction: column; align-items: center; width: 44px; padding: 4px 0; border-radius: 16px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08); -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); }
   .rbtnwrap { position: relative; display: flex; }
+  /* v21.3.6 (#68899·IMG_9948) — 레이어 · 범례 2버튼은 레일 안에서 위아래로 쌓는다 */
+  #legendWrap { flex-direction: column; }
   .railitem { width: 44px; height: 46px; padding: 0; border: 0; border-radius: 11px; background: transparent; color: #1B1F24; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease; }
   .railitem svg { width: 20px; height: 20px; display: block; flex: none; }
   .railitem .rlab { font-size: 8.5px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; color: inherit; opacity: 0.86; }
@@ -997,6 +999,11 @@
   #zoneScan .zr-rim { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(37,99,235,0.58); box-shadow: 0 0 12px rgba(37,99,235,0.3), inset 0 0 0 1px rgba(255,255,255,0.55); opacity: 0; transform: scale(0.94); will-change: transform, opacity; }
   #zoneScan .zr-wrap.in .zr-rim { animation: zrRim 1s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
   @keyframes zrRim { 0% { opacity: 0; transform: scale(0.94); } 24% { opacity: 0.9; transform: scale(1); } 68% { opacity: 0.45; transform: scale(1.004); } 100% { opacity: 0; transform: scale(1.012); } }
+  /* v21.3.6 (#68992) — 비샤드 실시간 조회 대기 중: 데이터가 도착할 때까지 12시→12시 360° 레이더를 끊김 없이 연속 회전(linear infinite) · 도착하면 .loop 를 빼고 위 1.0초 zrSweep(12시 출발)으로 마무리 */
+  #zoneScan .zr-wrap.in.loop .zr-disc { animation: zrLoop 1s linear infinite; }
+  @keyframes zrLoop { 0% { transform: rotate(0deg); opacity: 1; } 100% { transform: rotate(360deg); opacity: 1; } }
+  #zoneScan .zr-wrap.in.loop .zr-rim { animation: zrRimLoop 1.2s ease-in-out infinite; }
+  @keyframes zrRimLoop { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.92; transform: scale(1.008); } }
   /* ② 미니 조사원 탐색 (신규 실시간 조사) */
   #zoneScan .zw-base { fill: none; stroke: rgba(37,99,235,0.36); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 0.5 6; }
   #zoneScan .zw-shade { fill: none; stroke: rgba(37,99,235,0.13); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
@@ -1738,6 +1745,15 @@
   .dnotice .dn-close { flex: none; height: 28px; padding: 0 10px; border-radius: 9px; border: 0; background: #EFF6FF; color: #1D4ED8; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   #zoneBadge:not(.hidden) ~ #densityNotice { top: calc(var(--top-h, 86px) + 42px); }
   @media (min-width: 900px) { .dnotice { left: auto; right: 16px; top: 68px; width: min(420px, calc(100vw - 460px)); } }
+  /* v21.3.6 (#68899·IMG_9947) — 복합상권 과밀 배너: 문구를 「표시를 일부 축소했습니다.」 뒤에서 2줄로 끊고,
+     모바일에서는 우측 슬림 레일(편의점 타일 · 44px + 여백 8px)을 피해 right 여백을 확보 → 「닫기」 버튼이 레일 뒤로 가리지 않는다 */
+  @media (max-width: 899px) {
+    .dnotice { right: calc(60px + env(safe-area-inset-right, 0px)); gap: 6px; padding: 6px 7px 6px 8px; }
+    .dnotice .dn-ico { width: 20px; height: 20px; }
+    .dnotice .dn-ico svg { width: 12px; height: 12px; }
+    .dnotice .dn-txt { font-size: 10px; line-height: 1.4; letter-spacing: -0.03em; }
+    .dnotice .dn-close { height: 27px; padding: 0 8px; font-size: 10.5px; }
+  }
 </style>
 </head>
 <body class="mm-idle">
@@ -2147,7 +2163,7 @@
 <!-- v21.1.3 (#66540) — 복합상권 과밀 마커 안내: 화면 안 권역 내 배지(세대·업소·경쟁점)가 임계치(80) 이상일 때만 슬림 1줄 배너 · 닫기 시 같은 세션에서 다시 표시 안 함 -->
 <div id="densityNotice" class="dnotice hidden" role="status" aria-live="polite">
   <span class="dn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 12.4 L12 17.4 L21 12.4"/><path d="M3 16.4 L12 21.4 L21 16.4" opacity="0.55"/></svg></span>
-  <span class="dn-txt">복합상권은 레이어가 많아 <b>표시를 일부 축소</b>했습니다. 필요한 항목은 레이어에서 선택해 활용하세요.</span>
+  <span class="dn-txt">복합상권은 레이어가 많아 <b>표시를 일부 축소했습니다.</b><br>필요한 항목은 레이어에서 선택해 활용하세요.</span>
   <button type="button" id="densityClose" class="dn-close" aria-label="과밀 안내 닫기">닫기</button>
 </div>
 <button type="button" id="pcBackPill" class="pcback" aria-label="모바일 화면으로 돌아가기">📱 모바일로 돌아가기</button>
@@ -2200,12 +2216,16 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 5.8-3 9.8H7l-3-9.8z"/><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="17" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="7" cy="19.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.7" fill="currentColor" stroke="none"/></svg>
       <span class="rlab">다각형</span>
     </button>
+    <!-- v21.3.6 (#68899·IMG_9948) — 「레이어」(지도 레이어 ON/OFF 전용)와 「범례」(아이콘·배지 안내 전용) 2버튼으로 분리 -->
     <div class="rbtnwrap" id="legendWrap">
-      <button type="button" id="btnMapLegend" class="railitem" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="세부 레이어 · 범례" title="세부 레이어 · 범례">
+      <button type="button" id="btnMapLegend" class="railitem" aria-pressed="false" aria-expanded="false" aria-controls="layerPop" aria-label="지도 레이어" title="지도 레이어 — 항목 ON / OFF">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="5" height="5" rx="1.4"/><path d="M12 7h8.5"/><rect x="3.5" y="14.5" width="5" height="5" rx="1.4"/><path d="M12 17h8.5"/></svg>
         <span class="rlab">레이어</span>
       </button>
-      
+      <button type="button" id="btnMapBadge" class="railitem" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="아이콘 · 배지 범례" title="아이콘 · 배지 범례">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.25" fill="currentColor" stroke="none"/><path d="M9 6.5h11M9 12h11M9 17.5h11"/></svg>
+        <span class="rlab">범례</span>
+      </button>
     </div>
     <i class="rdiv" aria-hidden="true"></i>
     <button type="button" id="btnBaseMap" class="railitem mapkind" data-kind="normal" aria-pressed="false" aria-label="지도 종류: 일반 (누르면 일반 · 지적도 · 위성 순환)" title="지도 종류 — 일반 · 지적도 · 위성">
@@ -2269,8 +2289,9 @@
         <!-- v20.11 — 명시적 적용: 탭 전환·프리셋·입력은 값만 고르고, 이 버튼을 눌렀을 때만 팝오버가 닫히며 상권조사 실행 -->
         <div class="zapply-wrap"><button type="button" id="zonePopApply" class="zapply" aria-label="선택한 권역 적용">적용</button></div>
       </div>
-<div id="mapLegend" class="legendpop glass hidden" role="dialog" aria-label="세부 레이어 · 범례">
-        <div class="lg-head"><strong>세부 레이어 · 범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
+<!-- v21.3.6 (#68899·IMG_9948) — 우측 레일 「범례」 버튼 전용: 아이콘 · 배지 안내 팝업 -->
+<div id="mapLegend" class="legendpop glass hidden" role="dialog" aria-label="아이콘 · 배지 범례">
+        <div class="lg-head"><strong>아이콘 · 배지 범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
         <!-- v21.0.7 (#65664) — 배지 스와치 5개 안 글자를 모두 N 으로 통일(1·10+ → N) · 설명 라벨로 구분 -->
         <div class="lg-swatches">
           <span class="lg-i"><i class="lg-dot">N</i><span>세대수</span></span>
@@ -2288,7 +2309,10 @@
           <span class="lg-i"><i class="lg-badge" style="--c:#059669">도서</i><span>도서관</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#334155">공단</i><span>공단·기업</span></span>
         </div>
-        <div class="lg-sep">지도 레이어 ON / OFF</div>
+      </div>
+<!-- v21.3.6 (#68899·IMG_9948) — 우측 레일 「레이어」 버튼 전용: 지도 레이어 ON / OFF 체크박스 팝업 -->
+<div id="layerPop" class="legendpop glass hidden" role="dialog" aria-label="지도 레이어">
+        <div class="lg-head"><strong>지도 레이어</strong><button type="button" id="layerClose" class="lg-close" aria-label="지도 레이어 닫기">×</button></div>
         <div class="lg-togs">
           <label class="lg-tog"><input type="checkbox" data-lg="markers" checked><span>세대수·이름표</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="competitors" checked><span>경쟁점</span></label>
@@ -7410,7 +7434,24 @@
     curSheetH = h;
     document.documentElement.style.setProperty('--sheet-h', h + 'px');
     /* v21.0.8 — 시트가 높게 올라와 있는 상태(펼침 요약 peek 포함)에는 우측 레일을 숨긴다(body.sheet-tall) → 레일이 검색창 뒤로 밀려 잘리지 않음 */
-    if (document.body) document.body.classList.toggle('sheet-tall', (Number(h) || 0) > Math.max(260, Math.round((window.innerHeight || 800) * 0.32)));
+    if (document.body) {
+      var tallTh = Math.max(260, Math.round((window.innerHeight || 800) * 0.32));
+      /* v21.3.6 (#68899·IMG_9948) — 레일이 「범례」 1칸(46px) 높아진 만큼, 시트가 올라와 레일 윗끝이 상단 바(--top-h)를 침범할 높이부터는 레일을 숨긴다 */
+      try {
+        if ((window.innerWidth || 0) < 900) {
+          var railCol = document.querySelector('#mapRail .rrail-col');
+          var railH = railCol ? railCol.getBoundingClientRect().height : 0;
+          var rootCs = getComputedStyle(document.documentElement);
+          var topHv = parseFloat(rootCs.getPropertyValue('--top-h')) || 86;
+          var tabHv = parseFloat(rootCs.getPropertyValue('--tab-h')) || 70;
+          if (railH > 0) {
+            var limitH = (window.innerHeight || 800) - tabHv - 12 - railH - topHv - 8;
+            if (limitH > 0 && limitH < tallTh) tallTh = limitH;
+          }
+        }
+      } catch (e) {}
+      document.body.classList.toggle('sheet-tall', (Number(h) || 0) > tallTh);
+    }
   }
   function measurePeek() {
     var wasOpen = state.sheetOpen, wasCol = state.sheetCollapsed;
@@ -7474,7 +7515,7 @@
       sheetEl.style.height = peekH + 'px';
     }
     state.sheetOpen = !!open;
-    if (open && legendOpen) setMapLegendOpen(false);
+    if (open) closeRailPops();
     if (open) {
       sheetEl.style.height = peekH + 'px';
       sheetEl.classList.add('open');
@@ -9043,6 +9084,8 @@
     state.active = false;
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     setSummaryLoading(false);
+    /* v21.3.6 (#68992) — 영역 초기화 시 조사 대기 레이더가 남아 돌지 않도록 즉시 정지 */
+    try { if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.stop) ZONE_SCAN.stop(); } catch (e) {}
     clearCompCircle(); setStorePillFocus('');
     detailEl.classList.add('hidden');
     if (state.sheetOpen) { state.sheetOpen = false; sheetEl.classList.remove('open'); document.body.classList.remove('sheet-open'); collapsePoiBrands(); }
@@ -11935,12 +11978,12 @@
       draw(shown, nowMs());
     }
 
-    function close() {
+    function close(skipScan) {
       if (!visible) return;
       visible = false;
       stopLoop();
       clearTimeout(decideTimer); decideTimer = null;
-      fadeZoneScan();
+      if (!skipScan) fadeZoneScan();
       el.classList.add('out');
       clearTimeout(outTimer);
       outTimer = setTimeout(function () {
@@ -12026,7 +12069,9 @@
       clearTimeout(holdTimer); holdTimer = null;
       stopLoop();
       hideCache();
-      if (visible) close(); else fadeZoneScan();
+      /* v21.3.6 (#68992) — 취소·오류·타임아웃: 대기 연속 회전·마지막 소나 핑까지 즉시 정지(영구 회전 방지) */
+      try { if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.stop) ZONE_SCAN.stop(); else if (!visible) fadeZoneScan(); } catch (e) {}
+      if (visible) close(true);
     }
     function netSignal() {
       if (!armed || finished) return;
@@ -12085,6 +12130,10 @@
     var initDone = false;
     var on = false, mode = '';  // '' | 'walker' | 'radar'
     var pending = false;        // 실시간 조사 진행 중 — 레이더 선행 후 도로/건물이 도착하면 조사원으로 이어 걷기
+    /* v21.3.6 (#68992) — 비샤드 실시간 조회 대기 중 연속 회전(looping) → 데이터 도착 후 마지막 1.0초 12→12 소나 핑(finalizing) */
+    var looping = false, finalizing = false;
+    var loopIdleSince = 0, loopStartedAt = 0;
+    var LOOP_MAX_MS = 120000;   // 안전장치: 대기 연속 회전 하드 상한(2분)
     var raf = 0, fadeTimer = null, radarTimer = null, sonarTimer = null;
     /* v21.2.7 (#68261·#68279·#68291) — 소나 핑 시작/종료 훅: 히트맵(유동 추정치)을 마커와 같은 순간 0→1 공개하기 위한 콜백 */
     var sonarActive = false, sonarStartCbs = [], sonarEndCbs = [];
@@ -12688,24 +12737,30 @@
 
     function finishHide() {
       on = false; mode = '';
+      looping = false; finalizing = false; pending = false;
+      loopIdleSince = 0; loopStartedAt = 0;
       radarScene = null;
       stopRaf();
+      clearTimeout(radarTimer); radarTimer = null;
       clearTimeout(sonarTimer); sonarTimer = null;
       sonarPingOff();
-      if (zrWrap) zrWrap.classList.remove('in');
+      if (zrWrap) zrWrap.classList.remove('in', 'loop');
       if (root) root.classList.remove('on', 'out', 'radar-mode', 'walker-mode');
       if (clipEl) clipEl.setAttribute('d', '');
       clipSig = ''; worldSig = '';
     }
     function fade() {
       if (!init()) return;
+      /* v21.3.6 (#68992) — 비샤드 실시간 조회 데이터 도착: 연속 회전을 멈추고 마지막 1.0초 12→12 소나 핑 1바퀴로 부드럽게 마무리 */
+      if (mode === 'radar' && looping) { startFinalSweep(); return; }
+      if (mode === 'radar' && finalizing) return;   /* 마지막 1바퀴 진행 중 — radarTimer가 마무리 */
       pending = false;
       setHold(false);
       try { document.body.classList.remove('zone-scanning'); } catch (e) {}
       clearTimeout(radarTimer); radarTimer = null;
       if (mode === 'radar') {
         on = false;
-        if (zrWrap) zrWrap.classList.remove('in');
+        if (zrWrap) zrWrap.classList.remove('in', 'loop');
         clearTimeout(fadeTimer);
         fadeTimer = setTimeout(function () { fadeTimer = null; finishHide(); }, 290);
         return;
@@ -12755,6 +12810,19 @@
       if (!on || mode !== 'radar') return;
       var t = nowMs();
       try { updateRadar(); } catch (e) {}
+      if (looping) {
+        /* v21.3.6 (#68992) — 안전장치: 취소·오류·타임아웃·리셋으로 대기 상태가 끝났는데 fade()가 오지 않으면 연속 회전을 스스로 멈춘다 */
+        var waiting = false;
+        try {
+          var sa = null; try { sa = (typeof SURVEY_ANIM !== 'undefined' && SURVEY_ANIM && SURVEY_ANIM.debug) ? SURVEY_ANIM.debug() : null; } catch (e3) {}
+          waiting = !!(state && state.active) && (!!state.summaryLoading || !!(sa && sa.armed));
+        } catch (e1) {}
+        if (!waiting) {
+          if (!loopIdleSince) loopIdleSince = t;
+          if (t - loopIdleSince > 1200) { try { stop(); } catch (e2) {} return; }
+        } else loopIdleSince = 0;
+        if (loopStartedAt && (t - loopStartedAt) > LOOP_MAX_MS) { try { stop(); } catch (e4) {} return; }
+      } else loopIdleSince = 0;
       if (radarScene) {
         try {
           updateClipAndWorld(false);
@@ -12807,37 +12875,72 @@
     function beginRadar(prelude) {
       on = true; mode = 'radar';
       pending = !!prelude;
+      looping = !!prelude;
+      finalizing = false;
+      loopIdleSince = 0;
+      clearTimeout(fadeTimer); fadeTimer = null;
+      clearTimeout(radarTimer); radarTimer = null;
+      clearTimeout(sonarTimer); sonarTimer = null;
       setHold(true);
-      sonarPingOn();                       // v21.2.5 — 마커별 빔 도달 시각(--sd) 계산 + 잠시 숨김
       root.classList.remove('out', 'walker-mode');
       root.classList.add('on', 'radar-mode');
-      if (zrWrap) zrWrap.classList.remove('in');
+      if (zrWrap) zrWrap.classList.remove('in', 'loop');
       updateRadar();
       radarScene = null;                   // v21.2.5 (#68037) — 미니 조사원·도로 순회 제거 · 순수 360° 레이더 스캔
+      if (looping) {
+        /* v21.3.6 (#68992) — 비샤드 실시간 조회 대기: 데이터가 도착할 때까지 12시→12시 360° 레이더 연속 회전(끊김 없음) */
+        loopStartedAt = nowMs();
+        try { void zrWrap.offsetWidth; } catch (e) {}
+        if (zrWrap) zrWrap.classList.add('in', 'loop');
+        raf = requestAnimationFrame(radarFrame);
+        return;
+      }
+      /* 캐시/샤드 즉시 완료: 기존과 동일하게 1.0초 12→12 소나 핑 */
+      startFinalSweep();
+    }
+    /* v21.3.6 (#68992) — 마지막 1.0초 12시→12시 1바퀴 소나 핑(atan2 방위각 순차 등장) → 끝나는 순간 히트맵·요약 수치 동시 공개 */
+    function startFinalSweep() {
+      looping = false; pending = false; finalizing = true;
+      loopIdleSince = 0;
+      clearTimeout(radarTimer); radarTimer = null;
+      clearTimeout(sonarTimer); sonarTimer = null;
+      setHold(true);
+      sonarPingOn();                       // v21.2.5 — 마커별 빔 도달 시각(--sd) 계산 + 잠시 숨김
+      if (zrWrap) { zrWrap.classList.remove('loop'); zrWrap.classList.remove('in'); }
       try { void zrWrap.offsetWidth; } catch (e) {}               // 보류 상태(sonar-hold · opacity 0)를 먼저 커밋
       if (zrWrap) zrWrap.classList.add('in');                     // 레이더 12시(0°) 출발 · linear 1.0초
       try { if (document.body) { void document.body.offsetWidth; document.body.classList.remove('sonar-hold'); } } catch (e1) {}   // 같은 프레임에 해제 → 빔이 지나가는 각도부터 opacity·scale 전환이 예약(--sd)된다
-      clearTimeout(sonarTimer);
       sonarTimer = setTimeout(function () { sonarTimer = null; sonarEndNotify(); sonarPingOff(); }, RADAR_MS + 360);   // 안전 보장: 1.0초 완료 직후 모든 보류 클래스 100% 해제
       raf = requestAnimationFrame(radarFrame);
       radarTimer = setTimeout(function () {
         radarTimer = null;
-        if (mode !== 'radar') return;
-        if (pending) {
-          /* 실시간 조사는 계속 진행 중 — 레이더만 조용히 내린다(미니 조사원 없음 · 도착하는 마커는 바로 표시) */
-          stopRaf();
-          on = false; mode = '';
-          radarScene = null;
-          setHold(false);
-          sonarEndNotify();   // v21.2.7 — 레이더 1바퀴 종료: 보류한 히트맵을 마커 최종 상태와 동시에 공개
-          if (zrWrap) zrWrap.classList.remove('in');
-          root.classList.remove('radar-mode', 'walker-mode');
-          return;
-        }
+        if (mode !== 'radar' || !finalizing) return;
+        finalizing = false;
         setHold(false);   // 레이더 1바퀴 완료 → 요약 숫자 페이드인
         sonarEndNotify();   // v21.2.7 — 레이더 1바퀴 종료: 보류한 히트맵을 마커 최종 상태와 동시에 공개
         try { fade(); } catch (e) {}
       }, RADAR_MS);
+    }
+    /* v21.3.6 (#68992) — 에러·타임아웃·취소·리셋: 연속 회전·마지막 소나 핑을 기다리지 않고 레이더를 즉시 정지 */
+    function stop() {
+      if (!init()) return;
+      looping = false; finalizing = false; pending = false;
+      loopIdleSince = 0; loopStartedAt = 0;
+      clearTimeout(fadeTimer); fadeTimer = null;
+      clearTimeout(radarTimer); radarTimer = null;
+      clearTimeout(sonarTimer); sonarTimer = null;
+      stopRaf();
+      setHold(false);
+      sonarPingOff();
+      try { if (document.body) document.body.classList.remove('zone-scanning'); } catch (e) {}
+      if (mode === 'radar') {
+        on = false;
+        if (zrWrap) zrWrap.classList.remove('in', 'loop');
+        clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(function () { fadeTimer = null; finishHide(); }, 290);
+        return;
+      }
+      fade();
     }
     function radar() {
       if (!init()) return;
@@ -12851,7 +12954,8 @@
     /* 워커(rAF)까지 즉시 정지 — 새 조사 시작(onBegin)에서 사용 */
     function hide() {
       if (!init()) return;
-      pending = false;
+      looping = false; finalizing = false; pending = false;
+      loopIdleSince = 0; loopStartedAt = 0;
       setHold(true);    // v21.2.4 — 새 조사 시작: 레이더가 끝날 때까지 요약 숫자 보류
       sonarPingOff();   // v21.2.5 — 이전 소나 핑 보류·예약 전환 즉시 해제
       try { document.body.classList.remove('zone-scanning'); } catch (e) {}
@@ -12862,7 +12966,7 @@
     }
 
     return {
-      show: show, fade: fade, hide: hide, radar: radar, onShapeChanged: onShapeChanged, onRoadsReady: onRoadsReady,
+      show: show, fade: fade, hide: hide, stop: stop, radar: radar, onShapeChanged: onShapeChanged, onRoadsReady: onRoadsReady,
       sonarActive: function () { return sonarActive; },
       onSonarStart: function (cb) { if (typeof cb === 'function') sonarStartCbs.push(cb); },
       onSonarEnd: function (cb) { if (typeof cb === 'function') sonarEndCbs.push(cb); },
@@ -12885,7 +12989,7 @@
           return n;
         }
         return {
-          on: on, mode: mode, pending: pending, radarMs: RADAR_MS,
+          on: on, mode: mode, pending: pending, looping: looping, finalizing: finalizing, radarMs: RADAR_MS,
           onCls: root ? root.classList.contains('on') : false,
           outCls: root ? root.classList.contains('out') : false,
           radarCls: root ? root.classList.contains('radar-mode') : false,
@@ -15987,14 +16091,20 @@
     updateConvLine();
   }
   /* ---------- v19: 접이식 「범례」 — 업소수 시각 범례 + 레이어 ON/OFF ---------- */
-  var legendOpen = false;
+  /* v21.3.6 (#68899·IMG_9948) — 「레이어」(#layerPop · 지도 레이어 ON/OFF)와 「범례」(#mapLegend · 아이콘·배지 안내) 2팝업으로 분리 · 상호 배타 */
+  var legendOpen = false;      /* 「범례」 팝업 열림 */
+  var layerPopOpen = false;    /* 「레이어」 팝업 열림 */
   function mapLegendBtnSync() {
-    var btn = $('btnMapLegend');
-    if (btn) {
-      btn.setAttribute('aria-expanded', legendOpen ? 'true' : 'false');
-      btn.setAttribute('aria-pressed', legendOpen ? 'true' : 'false');
+    var btnLayer = $('btnMapLegend'), btnBadge = $('btnMapBadge');
+    if (btnLayer) {
+      btnLayer.setAttribute('aria-expanded', layerPopOpen ? 'true' : 'false');
+      btnLayer.setAttribute('aria-pressed', layerPopOpen ? 'true' : 'false');
     }
-    var root = $('mapLegend');
+    if (btnBadge) {
+      btnBadge.setAttribute('aria-expanded', legendOpen ? 'true' : 'false');
+      btnBadge.setAttribute('aria-pressed', legendOpen ? 'true' : 'false');
+    }
+    var root = $('layerPop');
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll('input[data-lg]'), function (inp) {
       var k = inp.getAttribute('data-lg');
@@ -16005,12 +16115,34 @@
     });
   }
   function syncMapLegend() { mapLegendBtnSync(); }
+  function syncRailPopoverBody() {
+    if (document.body) document.body.classList.toggle('legend-open', !!(legendOpen || layerPopOpen));   /* v20.4.2 — 모바일: 열린 동안 겹치는 컨트롤 좌·우 슬라이드 퇴장 */
+  }
   function setMapLegendOpen(on) {
     legendOpen = !!on;
+    if (legendOpen) {   /* 상호 배타: 범례를 열면 레이어 팝업은 닫힌다 */
+      layerPopOpen = false;
+      var lp = $('layerPop'); if (lp) lp.classList.add('hidden');
+    }
     var root = $('mapLegend');
     if (root) root.classList.toggle('hidden', !legendOpen);
-    if (document.body) document.body.classList.toggle('legend-open', legendOpen);   /* v20.4.2 — 모바일: 열린 동안 겹치는 컨트롤 좌·우 슬라이드 퇴장 */
+    syncRailPopoverBody();
     mapLegendBtnSync();
+  }
+  function setLayerPopOpen(on) {
+    layerPopOpen = !!on;
+    if (layerPopOpen) {   /* 상호 배타: 레이어를 열면 범례 팝업은 닫힌다 */
+      legendOpen = false;
+      var lg = $('mapLegend'); if (lg) lg.classList.add('hidden');
+    }
+    var root = $('layerPop');
+    if (root) root.classList.toggle('hidden', !layerPopOpen);
+    syncRailPopoverBody();
+    mapLegendBtnSync();
+  }
+  function closeRailPops() {
+    if (legendOpen) setMapLegendOpen(false);
+    if (layerPopOpen) setLayerPopOpen(false);
   }
   /* 레이어 ON/OFF — 범례 체크박스 · 환경설정 토글 · 상권 인프라가 같은 경로를 쓴다 */
   function setLayerOn(name, on) {
@@ -16172,14 +16304,19 @@
     }, true);
   }
   (function bindMapLegend() {
-    var root = $('mapLegend'), btn = $('btnMapLegend'), close = $('legendClose');
-    if (!btn || !root) return;
+    var root = $('mapLegend'), layerRoot = $('layerPop'), btn = $('btnMapLegend'), btnBadge = $('btnMapBadge'), close = $('legendClose'), layerClose = $('layerClose');
+    if (!btn || !root || !layerRoot || !btnBadge) return;
     btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setLayerPopOpen(!layerPopOpen);
+    });
+    btnBadge.addEventListener('click', function (e) {
       e.stopPropagation();
       setMapLegendOpen(!legendOpen);
     });
     if (close) close.addEventListener('click', function () { setMapLegendOpen(false); });
-    root.addEventListener('change', function (e) {
+    if (layerClose) layerClose.addEventListener('click', function () { setLayerPopOpen(false); });
+    layerRoot.addEventListener('change', function (e) {
       var t = e.target;
       if (!t || t.type !== 'checkbox') return;
       var k = t.getAttribute('data-lg');
@@ -16188,12 +16325,13 @@
       setLayerOn(k === 'competitors' ? 'stores' : k, t.checked);
     });
     document.addEventListener('pointerdown', function (e) {
-      if (!legendOpen) return;
+      if (!legendOpen && !layerPopOpen) return;
       var wrap = $('legendWrap');
-      /* v21.0.3 — 팝오버(#mapLegend)는 글래스 레일 컬럼 밖(고정 팝오버)에 있어 wrap.contains만으로는 내부 클릭을 구분 못 함 */
+      /* v21.0.3 — 팝오버(#mapLegend·#layerPop)는 글래스 레일 컬럼 밖(고정 팝오버)에 있어 wrap.contains만으로는 내부 클릭을 구분 못 함 */
       if (wrap && e.target && wrap.contains(e.target)) return;
       if (root && e.target && root.contains(e.target)) return;
-      setMapLegendOpen(false);
+      if (layerRoot && e.target && layerRoot.contains(e.target)) return;
+      closeRailPops();
     }, true);
     mapLegendBtnSync();
     syncViewSeg();
@@ -17376,7 +17514,7 @@
     if (name !== 'ai' && name !== 'cfg') name = 'map';
     state.tab = name;
     if (name !== 'map') setViewSegOpen(false);
-    if (legendOpen) setMapLegendOpen(false);
+    closeRailPops();
     Object.keys(TAB_IDS).forEach(function (k) {
       var b = $(TAB_IDS[k]);
       if (!b) return;
@@ -18559,11 +18697,11 @@
           '<button type="button" class="tp-btn" data-act="logout">로그아웃</button>' +
         '</div>');
     return '' +
-      /* ① 지도 레이어 — v21.1.3 (IMG_9908) 중복 정리: 레이어 ON/OFF 토글·설명은 지도 우측 [레이어](세부 레이어 · 범례) 한 곳으로 통합 */
+      /* ① 지도 레이어 — v21.3.6 (#68899·IMG_9948) 레이어 ON/OFF는 지도 우측 [레이어], 아이콘·배지 설명은 [범례]로 분리 */
       '<div class="tp-card" id="cfgLayers">' +
         '<div class="tp-cap">지도 레이어</div>' +
-        '<div class="tp-note" style="padding:2px 2px 8px;">세대수·경쟁점·업소수·버스·지하철·학교·숙박·종합병원·유치원·도서관·공단·기업·유동 히트맵 ON/OFF는 지도 오른쪽 <b>[레이어]</b> 버튼(세부 레이어 · 범례)에서 켜고 끌 수 있습니다.</div>' +
-        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="openLegend" style="min-height:34px;font-size:11.5px;">세부 레이어 · 범례 열기</button></div>' +
+        '<div class="tp-note" style="padding:2px 2px 8px;">세대수·경쟁점·업소수·버스·지하철·학교·숙박·종합병원·유치원·도서관·공단·기업·유동 히트맵 ON/OFF는 지도 오른쪽 <b>[레이어]</b> 버튼에서 켜고 끌 수 있습니다. 아이콘·배지 설명은 <b>[범례]</b>에서 볼 수 있습니다.</div>' +
+        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="openLegend" style="min-height:34px;font-size:11.5px;">지도 레이어 열기</button></div>' +
       '</div>' +
       /* ② 데이터 · 캐시 */
       '<div class="tp-card" id="cfgData">' +
@@ -18637,7 +18775,7 @@
           setTab('cfg');
           setTimeout(function () { var sc = $('cfgSources'); if (sc && sc.scrollIntoView) { try { sc.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} } }, 80);
         }
-        else if (act === 'openLegend') { setTab('map'); setMapLegendOpen(true); }
+        else if (act === 'openLegend') { setTab('map'); setLayerPopOpen(true); }
         else if (act === 'aiTop') { aiTopOpen = !aiTopOpen; renderTabPanel(); }
         else if (act === 'cpFilter') { var cf = el.getAttribute('data-f'), cv2 = el.getAttribute('data-v'); if (cpFilter[cf] === cv2) cpFilter[cf] = ''; else { cpFilter[cf] = cv2; if (cf === 'kind' && cv2 === 'mart') cpFilter.brand = ''; if (cf === 'brand') cpFilter.kind = ''; } renderTabPanel(); }
         else if (act === 'cpFilterClear') { cpFilter.kind = ''; cpFilter.brand = ''; renderTabPanel(); }
@@ -18875,7 +19013,7 @@
     });
     ENGINE.onClick(function (p) {
       if (Date.now() - lastOverlayClick < 120) return;
-      if (legendOpen) setMapLegendOpen(false);
+      closeRailPops();
       if (state.mode === 'polygon') {
         polyTap(p);   // v20.10 — 1단계: 후보 물건 핀 · 2단계: 꼭짓점
         return;
@@ -19269,9 +19407,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.3.5';
+  var APP_VERSION = '2026.12.28-v21.3.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.3.6 — (#68899·IMG_9947·IMG_9948·#68992) 복합상권 배너 겹침·레이어/범례 분리·레이더 연속 회전: ① 복합상권 과밀 안내 배너 문구를 「표시를 일부 축소했습니다.」 뒤에서 2줄로 줄바꿈(복합상권은 레이어가 많아 표시를 일부 축소했습니다. / 필요한 항목은 레이어에서 선택해 활용하세요.) + 모바일에서 우측 슬림 레일(편의점 타일 44px + 여백)을 피해 right 여백 확보 → 「닫기」 버튼이 레일 뒤로 가리지 않고 겹침 0px ② 우측 레일 [레이어] 버튼을 「레이어」(지도 레이어 ON/OFF 체크박스 13개 2열 전용 팝업)와 「범례」(아이콘 · 배지 범례 14종 전용 팝업) 2버튼으로 분리 — 상호 배타(하나를 열면 다른 하나는 닫힘) · 지도 드래그 시 레일 자동 숨김·sheet-tall 숨김 유지 · 환경설정 문구도 [레이어]/[범례]로 정리 ③ 레일이 1칸(46px) 높아진 만큼 시트가 올라와 레일 윗끝이 상단 바(--top-h)를 침범하는 높이부터 레일을 숨기도록 sheet-tall 기준 보정 ④ 비샤드 실시간 조회 대기 중 데이터가 도착할 때까지 360° 레이더를 끊김 없이 연속 회전(zrLoop · linear infinite) → 데이터 도착 시 마지막 1.0초 12시→12시 1바퀴 소나 핑(atan2 순차 등장)으로 부드럽게 마무리(마커·히트맵·요약 수치 동시 공개) · 취소·오류·타임아웃·리셋 시 즉시 stop(안전장치: 대기 상태 종료 1.2초 후 자동 정지 + 2분 하드 상한) · 캐시/샤드 즉시 완료 지역은 기존과 동일 · ?v=2136 캐시 갱신',
     'v21.3.5 — 노은고 버그 3종 + 도보 경쟁점 +50m + 1~2세대 숫자 원 원복: ① 과밀 모드(body.dense-zone)에서도 기본 줌부터 1~2세대(.bdot.s12) 숫자 원 정상 표시 — 7px 반투명 점 축소 CSS 제거 · z-index 보호 유지(경쟁점 900 > 마트 890 > 업종 경쟁점 880 > N업소 800 > 대형 주거 600 > 세대 원 150) ② 과밀 배너 깜빡임 방지(f_02) — 로딩·소나 중(zone-scanning·summary-loading·sonar-on·summaryLoading)에는 판정 동결, ZONE_SCAN.onSonarEnd·레이어 적용 완료 시 재평가 + 히스테리시스(80 ON / 60 OFF) ③ (#68830) 도보(분) 권역 경쟁점 +50m — 다각형(+350m)처럼 도보 권역도 경계 밖 +50m까지 경쟁점(competitors·singleStoreIsCompetitorBadge) 표시(확장 반경 +50m 조회 · 세대·일반 업소 통계·표시 경계는 그대로) ④ 학교 부지 내 매점(노은고매점·scls 슈퍼마켓·bldNm 대전노은고등학교) 단독 1곳 상가 보라 「1」 링 제외 + 새 분석 시작 시 이전 레이어 마커 잔상 즉시 제거 + 비광역 싱글·업소 마커 조회 원 안전 필터 ⑤ 학교 조회 반경 +400m 여유 수신 후 네이버 보정이 끝난 실제 좌표 기준 권역(+50m) 필터 — 대전노은고등학교가 권역 안에 있을 때 학생 647명 배지 정상 표시(보정 전 오좌표 ~350m 누락 반전 수정) · ?v=2135 캐시 갱신',
     'v21.3.4 — 공단·기업 레이어 + 직접검색 F&B 인허가 3종 전수 검색: ① 지도 우측 [레이어] › 세부 레이어 · 범례에 「공단·기업」 ON/OFF 토글 + 슬레이트 「공단」 스와치 추가 (기본 OFF · 배지 #334155 · 도트 #475569) ② 켜면 현재 권역의 시도·시군구·법정동(adresCode) 기준으로 Worker /api/factories(한국산업단지공단 팩토리온 15087615 · 7일 엣지 캐시) 온디맨드 호출 + 세션 캐시 + 502 시 1회 자동 재시도 · 원본에 좌표가 없어 도로명주소를 온디맨드 지오코딩(세션 캐시 · 동시 3개 · 상위 80곳) ③ 권역 안 + 경계 200m 이내 공장을 「공단」 배지(줌 17+ 기업명 · 아래 슬레이트 도트)로 표시 · ENGINE.addMarker 경유(소나 핑 호환) · declutter · 경쟁점 보기 연동 ④ 탭하면 상세 카드 — 기업명·산업단지명(induty)·용도지역(zone)·건축면적(area ㎡)·대표자·전화(tel:)·주소 (직원수는 팩토리온 원천에 없어 미표시) ⑤ 직접검색(업종 › 직접 검색)에 행안부 F&B 인허가 3종(/api/fb-licenses?type=all&sido=…&sggu=…&dong=…&q=… · 15154916·15154921·15155252)을 병렬 조회(세션 캐시 · 502 시 1회 재시도)해 기존 네이버 5건 한계를 깨고 권역 내 영업중 경쟁점을 전수 표시 ⑥ 상세 카드에 공식 개업일(openDate)·시설 면적(area ㎡)·업태(bizType)·전화(tel:) 표시 + 「인허가 데이터 기준 (약 2일 지연)」 안내 ⑦ 환경설정 › 출처 표에 「공단·기업 | 한국산업단지공단 팩토리온 (15087615)」·「음식점 인허가 | 행안부 일반·휴게·제과 인허가 (15154916·15154921·15155252)」 2행 추가 ⑧ (#68742) 학원·교습소 마커 간소화 — 긴 학원명이 지도에서 서로 겹치던 배지를 숙박 배지처럼 「학원」/「교습소」 라벨만 표시(흰 바탕 + 인디고 테두리·글자) · 전체 이름·분야·교습과정·수강료·일시수용능력·주소는 마커 클릭 상세 카드에서 확인 · ?v=2134 캐시 갱신',
     'v21.3.3 — 도서관 레이어: ① 행안부 전국도서관표준데이터(15013109) 전국 3,548곳(좌표 보유 3,441곳) 정적 스냅샷 data/libraries.json(gzip 약 212KB) 탑재 — 제공기관별 중복은 (이름 정규화, 좌표≈100m) 기준 최신 referenceDate 1건으로 압축(원본 3,627행 → 정확 중복 제거 3,595 → 3,548 · 대전 유성구 노은↔원신흥 좌표 뒤바뀜 옛 레코드 2건 보정 · 좌표 없는 107곳은 지도 표시 스킵) ② 지도 우측 [레이어] › 세부 레이어 · 범례에 「도서관」 ON/OFF 토글 + 에메랄드 「도서」 스와치 추가 (기본 OFF · 공공도서관 딥그린 #047857 · 어린이도서관 틸 #0D9488 · 작은도서관 에메랄드 #059669) ③ 처음 켤 때 1회 온디맨드 로드 + 세션 캐시 · 권역 안 + 경계 300m 이내 도서관을 「책」 배지(줌 17+ 도서관명 · 아래 도트)로 표시 · ENGINE.addMarker 경유(소나 핑 호환) · declutter · 경쟁점 보기 연동 ④ 탭하면 상세 카드 — 도서관명·유형·직선거리·도보분·열람좌석수·평일/토요일/공휴일 운영시간·휴관일·장서수(도서·연속간행물·비도서)·대출·전화(tel:)·홈페이지·주소·기준일·제공기관 (일평균 방문수·성인/학생 좌석 구분은 원천에 없어 미표시) ⑤ 환경설정 › 출처 표에 「도서관 | 행안부 전국도서관표준데이터 (15013109)」 1행 추가 · ?v=2133 캐시 갱신',
