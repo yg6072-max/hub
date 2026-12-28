@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2149">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2149">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2149">
+<link rel="manifest" href="./manifest.json?v=2150">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2150">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2150">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -2014,6 +2014,9 @@
   .dedhead b { font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #111214; white-space: nowrap; }
   .dedhead .dedsub { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dedhead .dedext { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); color: #475569; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-decoration: none; }
+  /* v21.5.0 (#70646·IMG_9983) — 노유자 알약: ↗ 외부 앱 버튼 제거 + 말줄임 없이 "노유자 · 대전 558곳" 1줄 */
+  body.mode-kinder .dedhead .dedext { display: none !important; }
+  body.mode-kinder .dedhead .dedsub { overflow: visible; text-overflow: clip; flex: 1 1 auto; }
 
   .dedsheet { position: fixed; z-index: 655; left: 8px; right: 8px; bottom: max(env(safe-area-inset-bottom, 0px), 8px); max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; height: min(52vh, calc(100dvh - 124px)); background: rgba(255, 255, 255, 0.975); -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px); border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 20px; box-shadow: var(--elev-3); overflow: hidden; transition: height 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
   .dedsheet.collapsed { height: 56px; overflow: hidden; }
@@ -2126,6 +2129,19 @@
   .dm-wrap .dmpin.kin { transform: translate(-50%, calc(-100% - 12px)); }
   .dm-wrap .dmpin.kin.sel { transform: translate(-50%, calc(-100% - 12px)) scale(1.1); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.32), 0 4px 14px rgba(9, 14, 24, 0.44); }
   @media (prefers-reduced-motion: reduce) { .dm-wrap .tp-dot::after { animation: none; opacity: 0.28; transform: scale(1.9); } }
+
+  /* v21.5.0 — 신축·입주예정 아파트 레이어 핀: 보라(분양)·청록(임대) 알약 + 얇은 설명선(.nap-stem) + 숨쉬는 좌표 점(.nap-dot) */
+  .nap-wrap { background: transparent; border: 0; overflow: visible; }
+  .nap-wrap .nap-dot { position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--c, #7C3AED); border: 2px solid #FFFFFF; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35); transform: translate(-50%, -50%); pointer-events: none; z-index: 1; }
+  .nap-wrap .nap-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--c, #7C3AED); opacity: 0.5; animation: tpDotPulse 2.2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; pointer-events: none; }
+  .nap-wrap .nap-stem { position: absolute; left: 0; top: 0; width: 1.5px; height: 13px; border-radius: 1px; opacity: 0.8; transform: translate(-50%, calc(-100% + 1px)); pointer-events: none; }
+  .nap-wrap .nap-pin { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 12px)); display: inline-flex; align-items: center; gap: 3px; height: 22px; min-width: 22px; padding: 1px 6px 1px 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.14); box-shadow: 0 2px 8px rgba(9, 14, 24, 0.24); color: #0F172A; font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
+  .nap-wrap .nap-pin .nap-bi { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 16px; padding: 0 4px; border-radius: 5px; background: var(--c, #7C3AED); color: #FFFFFF; font-size: 8px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .nap-wrap .nap-pin .nap-nm { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 800; line-height: 1; }
+  .nap-wrap .nap-pin .nap-hh { flex: none; color: var(--c, #7C3AED); font-size: 9px; font-weight: 900; line-height: 1; padding-right: 1px; }
+  .nap-wrap .nap-pin.sel { transform: translate(-50%, calc(-100% - 12px)) scale(1.08); box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.28), 0 4px 14px rgba(9, 14, 24, 0.42); }
+  body.mode-tobacco .nap-wrap, body.mode-kinder .nap-wrap, body.poly-drawing .nap-wrap { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .nap-wrap .nap-dot::after { animation: none; opacity: 0.28; transform: scale(1.9); } }
 
   /* 2) 리스트 와이드 시트 ↔ 상세 카드 슬라이드 전환 (iOS 감속 커브) */
   .dedsheet { transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease; will-change: transform, opacity; }
@@ -2289,10 +2305,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2149" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2149" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2149" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2149" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2150" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2150" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2150" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2150" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -2812,6 +2828,7 @@
           <label class="lg-tog"><input type="checkbox" data-lg="academy"><span>학원·교습소</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="library"><span>도서관</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="factory"><span>공단·기업</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="newapt"><span>신축·입주예정</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="heat"><span>유동 히트맵</span></label>
         </div>
       </div>
@@ -2838,12 +2855,6 @@
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
     <span>상권분석으로 돌아가기</span>
   </button>
-  <div class="dedhead glass">
-    <i class="deddot" id="dedDot" aria-hidden="true"></i>
-    <b id="dedTitle">담배공고</b>
-    <span class="dedsub" id="dedSub"></span>
-    <a class="dedext" id="dedExt" href="../" target="_blank" rel="noopener" aria-label="전체 앱 새 탭에서 열기" title="전체 앱 새 탭에서 열기">↗</a>
-  </div>
 </div>
 <section id="dedSheet" class="dedsheet hidden" role="region" aria-label="전용 모드 목록">
   <button type="button" id="dsGrab" class="ds-grab" aria-label="시트 접기 / 펼치기"><span></span></button>
@@ -11963,8 +11974,8 @@
      · 세대와 겹치는 상가 건물(같은 자리 세대수 원)은 3규칙(1업종 링 / 2곳+ 원 바깥 설명선·좌우 열)
      · 세대가 없는 순수 상가 건물은 제자리 슬림 알약(1곳은 보라 원 1)
      버스·지하철·학교·기업·숙박·히트맵은 기본 OFF(환경설정 또는 지도 「범례」에서 켠다). */
-  var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false, library: false, factory: false };
-  var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false, library: false, factory: false };
+  var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false, library: false, factory: false, newapt: false };
+  var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false, library: false, factory: false, newapt: false };
   try {
     var _ly = JSON.parse(localStorage.getItem(LS_LAYERS) || '{}');
     if (_ly && typeof _ly === 'object') {
@@ -12027,7 +12038,7 @@
   }
   function layerBusy(n) { var ph = layerPhase[n]; return ph === 'loading' || ph === 'retrying'; }
   function layerBusyText() { return '자료 정리 중…'; }
-  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], sector: [], dongchips: [], hospitals: [], kinder: [], academy: [], library: [], factory: [] };
+  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], sector: [], dongchips: [], hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [] };
   /* 3차 보조 상태: 상가 드릴다운 필터 · 경쟁점 필터 · 히트맵 계산 결과 */
   var storeFilter = { type: '', value: '' };
   var cpFilter = { kind: '', brand: '' };
@@ -16093,6 +16104,137 @@
     });
   }
   /* =========================================================
+     v21.5.0 — 신축·입주예정 아파트 레이어 (한국부동산원 주택공급정보 입주예정물량정보 15111714)
+     · data/new-apt.json 정적 스냅샷 — 전국 703건 (2026-06-30 기준 · 2026-07~2028-06 · 30세대 이상 공동주택 추정치)
+     · 레이어를 처음 켜면 1회 온디맨드 로드 + 세션 캐시 · 권역 안 + 경계 500m 이내 단지 표시 (기본 OFF)
+     · 보라(분양)·청록(임대) 핀 — 얇은 설명선(.nap-stem) + 숨쉬는 좌표 점(.nap-dot) + 이름·예정 세대수
+     · 탭하면 상세 카드 — 사업유형 · 입주예정월 · 예정 세대수 · 주소 (입주예정은 추정치)
+     ========================================================= */
+  var NEWAPT_DATA_URL = './data/new-apt.json?v=2150';
+  var NEWAPT_NEAR_BUFFER_M = 500;
+  var NEWAPT_COLOR_SALE = '#7C3AED', NEWAPT_COLOR_RENT = '#0E7490', NEWAPT_COLOR_MIX = '#5B21B6';
+  var NEWAPT_MAX = 80;
+  var newAptState = { loading: false, err: '', data: null, promise: null };
+  function newAptColorOf(type) {
+    var t = String(type || '');
+    if (t.indexOf('임대') >= 0 && t.indexOf('분양') < 0) return NEWAPT_COLOR_RENT;
+    if (t.indexOf('분양') >= 0 && t.indexOf('임대') >= 0) return NEWAPT_COLOR_MIX;
+    return NEWAPT_COLOR_SALE;
+  }
+  function newAptTagOf(type) {
+    var t = String(type || '');
+    if (t.indexOf('임대') >= 0 && t.indexOf('분양') < 0) return '임대';
+    if (t.indexOf('분양') >= 0 && t.indexOf('임대') >= 0) return '분양·임대';
+    return '분양';
+  }
+  function newAptYmTxt(ym) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+    if (!m) return String(ym || '-');
+    var mo = Number(m[2]);
+    return (mo >= 1 && mo <= 12) ? (m[1] + '년 ' + mo + '월') : (m[1] + '년 (월 미정)');
+  }
+  function ensureNewAptLoad() {
+    if (newAptState.data && newAptState.data.items) return Promise.resolve(newAptState.data);
+    if (newAptState.promise) return newAptState.promise;
+    newAptState.loading = true; newAptState.err = '';
+    newAptState.promise = fetch(NEWAPT_DATA_URL, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.ok || !d.items || !d.items.length) throw new Error('empty');
+      newAptState.data = d; newAptState.loading = false; newAptState.promise = null;
+      if (d.meta && d.meta.basis) { try { srcMetaSet('newAptBasis', d.meta.basis); } catch (e) {} }
+      if (layers.newapt) renderNewAptMarkers();
+      if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e2) {} }
+      return d;
+    }).catch(function (e) {
+      newAptState.loading = false; newAptState.promise = null;
+      newAptState.err = (e && e.message) ? e.message : 'network';
+      if (layers.newapt) { try { toast('신축·입주예정 단지 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 3200); } catch (e3) {} }
+      if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e4) {} }
+      return null;
+    });
+    return newAptState.promise;
+  }
+  function newAptInArea(it) {
+    if (!state || !state.active) return false;
+    var lat = Number(it.lat), lng = Number(it.lng);
+    if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return false;
+    if (zoneInside(lat, lng)) return true;
+    var dout = distOutsideZone(lat, lng);
+    return isFinite(dout) && dout <= NEWAPT_NEAR_BUFFER_M;
+  }
+  function renderNewAptMarkers() {
+    clearLayerMarkers('newapt');
+    if (!ENGINE || !state.active || !layers.newapt) return;
+    var d = newAptState.data;
+    if (!d || !d.items || !d.items.length) return;
+    var ref = polyRefPoint();
+    if (!ref || !isFinite(ref.lat) || !isFinite(ref.lng)) return;
+    var list = [];
+    for (var i = 0; i < d.items.length; i++) {
+      var it = d.items[i];
+      if (!it) continue;
+      var lat = Number(it.lat), lng = Number(it.lng);
+      if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) continue;
+      if (!newAptInArea(it)) continue;
+      list.push({ it: it, dist: Math.round(haversine(ref.lat, ref.lng, lat, lng)) });
+    }
+    list.sort(function (a, b) { return a.dist - b.dist; });
+    if (list.length > NEWAPT_MAX) list = list.slice(0, NEWAPT_MAX);
+    var arr = [];
+    for (var j = 0; j < list.length; j++) {
+      (function (ent) {
+        var it = ent.it, cd = ent.dist;
+        var color = newAptColorOf(it.type), tag = newAptTagOf(it.type);
+        var ymTxt = newAptYmTxt(it.ym);
+        var ttl = it.name + ' · ' + tag + ' · ' + ymTxt + ' 입주예정 · ' + fmt(it.households) + '세대 · 직선 ' + compDistTxt(cd);
+        var html = '<div class="nap-pin" style="--c:' + color + '" title="' + esc(ttl) + '">' +
+            '<span class="nap-bi">' + esc(tag) + '</span>' +
+            '<span class="nap-nm">' + esc(it.name) + '</span>' +
+            '<span class="nap-hh">' + fmt(it.households) + '세대</span>' +
+          '</div>' +
+          '<span class="nap-stem" style="background:' + color + '" aria-hidden="true"></span>' +
+          '<span class="nap-dot" style="--c:' + color + '" aria-hidden="true"></span>';
+        arr.push(ENGINE.addMarker({
+          lat: Number(it.lat), lng: Number(it.lng), html: html, wrapClass: 'nap-wrap', zIndex: 466,
+          onClick: (function (rec) { return function () { showNewAptDetail(rec); }; })(it)
+        }));
+      })(list[j]);
+    }
+    layerMarkers.newapt = arr;
+    scheduleDeclutter();
+    scheduleDensityNotice();
+  }
+  function refreshNewAptLayer() {
+    if (!layers.newapt) { clearLayerMarkers('newapt'); return; }
+    if (newAptState.data && newAptState.data.items) renderNewAptMarkers();
+    else ensureNewAptLoad();
+  }
+  function showNewAptDetail(it) {
+    if (!it) return;
+    var ref = polyRefPoint();
+    var lat = Number(it.lat), lng = Number(it.lng);
+    var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
+    var color = newAptColorOf(it.type), tag = newAptTagOf(it.type);
+    var ymTxt = newAptYmTxt(it.ym);
+    var spec = [
+      ['사업유형', '<span class="v">' + esc(tag) + '</span>'],
+      ['입주예정월', '<span class="v">' + esc(ymTxt) + '</span>'],
+      ['예정 세대수', '<span class="v">' + fmt(it.households) + '세대</span>'],
+      (dist != null) ? ['후보지 거리', '<span class="v">직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분</span>'] : null,
+      it.addr ? ['주소', '<span class="v">' + esc(it.addr) + '</span>', 'wide'] : null
+    ].filter(Boolean);
+    var precNote = it.p === 'dong' ? ' 지번을 확인하기 전이라 동 중심 좌표로 표시합니다.' : (it.p === 'place' ? ' 좌표는 네이버 지도의 예정·공사중 단지 위치입니다.' : ' 좌표는 주소 지오코딩 위치입니다.');
+    openLayerDetail({
+      badge: '신축·입주', color: color, name: it.name,
+      line: tag + ' · ' + ymTxt + ' 입주예정 · ' + fmt(it.households) + '세대' + (dist != null ? ' · 직선 ' + fmt(dist) + 'm' : ''),
+      meta: [it.addr, '한국부동산원 입주예정물량정보 (15111714) · 2026-06-30 기준 (추정치)'].filter(Boolean).join(' · '),
+      spec: spec,
+      note: '입주예정월·세대수는 한국부동산원이 주택건설실적·입주자모집공고·정비사업 추진실적 등으로 추정한 값으로 사정에 따라 변동될 수 있습니다(30세대 이상 공동주택 · 반기 갱신).' + precNote
+    });
+  }
+  /* =========================================================
      v21.4.1 — 국민연금 가입 사업장 시군구 샤드(data/nps/) 로더 + 「이름 + 도로명」 동시 일치 매칭
      · data/nps/index.json(byName: 도로명주소 접두 → 시군구 5자리 · month) + data/nps/<시군구5>.json 온디맨드 fetch + 메모리 캐시
      · data/nps/README.md 매칭 규칙 준수 — NFKC·소문자·법인표기 제거·ASCII 괄호 별칭 제거 정규화 후 이름 일치 + 도로명 완전 일치만 채택(동명이인·타지역 오매칭 금지)
@@ -17313,6 +17455,11 @@
       layers.factory = on; saveLayers();
       if (on) refreshFactoryLayer();
       else { facClearRendered(); }
+    } else if (name === 'newapt') {
+      /* v21.5.0 — 신축·입주예정 아파트 레이어: 정적 스냅샷(data/new-apt.json) 1회 온디맨드 로드 + 세션 캐시 (기본 OFF) */
+      layers.newapt = on; saveLayers();
+      if (on) { ensureNewAptLoad(); renderNewAptMarkers(); }
+      else { clearLayerMarkers('newapt'); }
     } else if (name === 'storePills') {
       layers.storePills = on; saveLayers();
       if (state.active && (layers.stores || layers.storePills)) {
@@ -17334,7 +17481,7 @@
      세대수 마커 · 보라 「N 업소」 알약 · 버스/지하철/학교/기업/숙박/히트맵 마커를 숨긴다(중심 핀·권역 경계선은 유지).
      기존 setMarkersOn / setLayerOn 경로를 그대로 써서 범례 체크박스와 실시간 동기화된다. */
   var compPrev = null;   /* v20.12.3 — 경쟁점 보기 진입 직전에 켜져 있던 기타 레이어 스냅샷(다른 모드로 나가면 복원) */
-  var COMP_OTHER_LAYERS = ['bus', 'subway', 'edu', 'lodging', 'heat', 'hospitals', 'kinder', 'academy', 'library', 'factory'];
+  var COMP_OTHER_LAYERS = ['bus', 'subway', 'edu', 'lodging', 'heat', 'hospitals', 'kinder', 'academy', 'library', 'factory', 'newapt'];
   function exitCompMode() {
     if (!state.compOnly) return;
     state.compOnly = false;
@@ -17955,6 +18102,7 @@
     refreshAcademyLayer();
     refreshLibraryLayer();
     refreshFactoryLayer();
+    refreshNewAptLayer();
     if (layers.heat) scheduleHeatRender();
     refreshSector(!!force);
     updateInfra();
@@ -19630,6 +19778,7 @@
     var uniRef = srcDayText((ed && ed.ok && ed.univ && ed.univ.referenceDate) || srcMeta.univRef);
     var hospDay = srcDayText((typeof hospitalsState !== 'undefined' && hospitalsState && hospitalsState.data && hospitalsState.data.generatedAt) || srcMeta.hospDate);
     var libDay = srcDayText((typeof librariesState !== 'undefined' && librariesState && librariesState.data && librariesState.data.refDateMax) || srcMeta.libDate);
+    var newAptBasis = srcDayText((typeof newAptState !== 'undefined' && newAptState && newAptState.data && newAptState.data.meta && newAptState.data.meta.basis) || srcMeta.newAptBasis);
     var schoolParts = [];
     if (pbanYr) schoolParts.push('학생수 공시 ' + pbanYr + '년');
     if (schRef) schoolParts.push('초·중·고 ' + schRef);
@@ -19645,6 +19794,7 @@
       { k: '유치원', s: '교육부 유치원알리미 (15020786·공시)', d: '공시 2026년 2차(일반현황) · 1차(건물)' },
       { k: '학원·교습소', s: '교육부 나이스(NEIS) 학원교습소정보', d: '시군구 단위 실시간 조회 · 7일 캐시' },
       { k: '도서관', s: '행안부 전국도서관표준데이터 (15013109)', d: libDay ? ('기준일 최신 ' + libDay + ' · 정적 스냅샷') : '레이어 켤 때 로드' },
+      { k: '신축·입주예정 아파트', s: '한국부동산원 주택공급정보 입주예정물량정보 (15111714)', d: newAptBasis ? ('기준시점 ' + newAptBasis + ' · 30세대 이상 · 향후 2년 추정') : '레이어 켤 때 로드' },
       { k: '공단·기업', s: '한국산업단지공단 팩토리온 (15087615)', d: '레이어 켤 때 조회 · 7일 캐시' },
       { k: '사원수 · 업종', s: '국민연금공단 국민연금 가입 사업장 내역 (15083277)', d: ((typeof npsState !== 'undefined' && npsState.month) ? (npsState.month + ' 기준') : '2026-11 기준') + ' · 시군구별 조회(이름·도로명 일치)' },
       { k: '음식점 인허가', s: '행안부 일반·휴게·제과 인허가 (15154916·15154921·15155252)', d: '직접검색 시 조회 · 약 2일 지연' }
@@ -21193,7 +21343,8 @@
       return;
     }
     var ref = dedRefPoint();
-    var html = ['<div class="ds-note">관심 지역 <b>' + esc(favTxt) + '</b>의 진행중 공고 · 마감 임박순 · 거리 기준 ' + esc(ref.label) + ' · 행을 누르면 지도 위치로 이동합니다</div>'];
+    /* v21.5.0 (#70699) — 담배공고 시트 본문 긴 안내문 삭제: 타이틀·칩·리스트만 */
+    var html = [];
     for (var r = 0; r < rows.length; r++) html.push(dedTobRowHtml(rows[r], ref));
     dedSheetBody(html.join(''));
     dedTobRenderPins();
@@ -21362,7 +21513,7 @@
     '</div>' +
     '<div class="tcal-wk"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span><span class="sun">일</span></div>' +
     '<div class="tcal-grid">' + cells.join('') + '</div>' +
-    '<div class="tcal-legend"><span><i class="lg-start"></i>공고일(시작)</span><span><i class="lg-in"></i>진행</span><span><i class="lg-end"></i>마감</span></div>';
+    '<div class="tcal-legend" style="--calcolor:' + td.color + ';--calsoft:' + td.soft + '"><span><i class="lg-start"></i>공고일(시작)</span><span><i class="lg-in"></i>진행</span><span><i class="lg-end"></i>마감</span></div>';
   }
   function dedTobAttHtml(T, n) {
     var pd = T.pdf && T.pdf[n.id];
@@ -21515,11 +21666,7 @@
           '<span class="tcb-txt"><b>상세일정</b><small>' + esc(calLbl.join(' · ')) + '</small></span>' +
           '<svg class="tcb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>' +
         '</button>' +
-        '<div class="tob-calwrap" id="tobCalWrap"><div class="tob-cal" id="tobCal">' + tobCalHTML(n) + '</div></div>' +
-        '<div class="tob-sec tob-links">' +
-          (n.url ? '<a class="primary" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">원문 공고 열기 ↗</a>' : '') +
-          '<a href="../" target="_blank" rel="noopener noreferrer">담배공고 앱 열기 ↗</a>' +
-        '</div>');
+        '<div class="tob-calwrap" id="tobCalWrap"><div class="tob-cal" id="tobCal">' + tobCalHTML(n) + '</div></div>');
       dSpec.classList.remove('hidden');
       bindTobDetailEvents();
     }
@@ -21811,7 +21958,8 @@
     var rows = dedKinFilterRows(K);
     K.rows = rows;
     if (cntEl) cntEl.textContent = '추적 ' + fmt(all.length) + '곳';
-    if (subEl) subEl.textContent = favTxt + ' · 고위험 ' + fmt(counts.red) + '곳' + (exclCnt ? ' · 제외 ' + fmt(exclCnt) + '곳' : '');
+    /* v21.5.0 (#70646·IMG_9983) — 상단 노유자 알약: 관심 지역·추적 건수만 심플 1줄 (예: 노유자 · 대전 558곳 · 말줄임 없음) */
+    if (subEl) subEl.textContent = '· ' + favTxt + ' ' + fmt(all.length) + '곳';
     var chips = [];
     /* v21.4.7 — 전환 가능 토글을 먼저 배치: 단지·상가(필터) · 제외 시설 포함(기본 OFF = 병설·가정·세대내·학교내 제외) */
     chips.push('<button type="button" class="ds-chip' + (K.onlyApt ? ' on' : '') + '" data-ch="flag:apt" aria-pressed="' + (K.onlyApt ? 'true' : 'false') + '"><i style="background:#0369A1"></i>🏘 단지·상가 ' + fmt(aptCnt) + '</button>');
@@ -21832,17 +21980,15 @@
     if (exclBy.home) exParts.push('가정어린이집 ' + fmt(exclBy.home));
     if (exclBy.unit) exParts.push('세대 내 ' + fmt(exclBy.unit));
     if (exclBy.school) exParts.push('학교 내 ' + fmt(exclBy.school));
-    var filtNote = '<div class="ds-note ds-note-sub">' + (K.includeExcluded ? '제외 시설 포함 ON — ' + (exParts.length ? exParts.join(' · ') + ' 포함' : '제외 대상 없음') : ('전환 가능 필터 — ' + (exParts.length ? exParts.join(' · ') + ' 제외(총 ' + fmt(exclCnt) + '곳)' : '제외 대상 없음') + ' · 단지·상가 ' + fmt(aptCnt) + '곳 우선 정렬 · 데이터 유지(「제외 시설 포함」으로 확인)')) + '</div>';
+    /* v21.5.0 (#70646·IMG_9984) — 와이드 시트 본문의 긴 안내문 블록(공시 기준·전환 가능 필터·어린이집 좌표 안내) 완전 삭제: 칩만으로 충분 */
     if (!rows.length) {
-      dedSheetBody('<div class="ds-empty">조건에 맞는 시설이 없습니다.</div>' + errHtml + filtNote);
+      dedSheetBody('<div class="ds-empty">조건에 맞는 시설이 없습니다.</div>' + errHtml);
       dedKinRenderPins();
       return;
     }
     if (!K.limit) K.limit = 40;
     var shown = rows.slice(0, K.limit);
-    var html = ['<div class="ds-note">' + esc(favTxt) + ' · 유치원 공시 2026년 2차' + (needDaycare ? ' · 어린이집 2026-11-30 기준(대전 시범)' : '') + ' · 위험도는 충원율·원아 0명·최근 원아 감소 기준 자체 판정입니다</div>' + errHtml];
-    html.push(filtNote);
-    if (needDaycare) html.push('<div class="ds-note ds-note-sub">어린이집은 공개자료에 좌표가 없어 목록으로 보여 주며, 누르면 주소로 위치를 찾아 지도에 표시합니다.</div>');
+    var html = errHtml ? [errHtml] : [];
     for (var s = 0; s < shown.length; s++) html.push(dedKinRowHtml(shown[s]));
     if (rows.length > shown.length) html.push('<button type="button" class="ds-more" id="dsMore">더 보기 (' + fmt(rows.length - shown.length) + '곳 남음)</button>');
     dedSheetBody(html.join(''));
@@ -22140,12 +22286,8 @@
       line: rec.구분 + ' · ' + (rec.kind === 'closed' ? '폐원 추정' : rk.label) + ' · ' + rec.district + (rec.dong ? ' ' + rec.dong : ''),
       meta: [rec.addr, srcNote].filter(Boolean).join(' · '),
       spec: spec,
-      note: '위험도는 공시값 기준 자체 판정입니다(빨강 고위험 = 폐원·명단제외 추정 또는 충원율 30% 미만·원아 0명 · 주황 주의 = 30~50% 또는 최근 원아 급감 · 초록 양호 = 50% 이상). 아파트 단지는 주소 매칭 기반 추정입니다.'
+      note: ''
     });
-    if (dSpec) {
-      dSpec.insertAdjacentHTML('beforeend', '<div class="sp wide kg-row"><div class="kg-links"><a class="primary" href="https://yg6072-max.github.io/hub/kinder/" target="_blank" rel="noopener noreferrer">전환 레이더 앱 열기 ↗</a></div></div>');
-      dSpec.classList.remove('hidden');
-    }
   }
   function dedOpenKinder() {
     var K = dedKinState();
@@ -22717,11 +22859,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.28-v21.4.9';
+  var APP_VERSION = '2026.12.28-v21.5.0';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    'v21.4.9 — (#70496·#70499·#70546·#70565·#70597) 첫 로딩 업소수·경쟁점 누락 수정 + iOS 키보드 UX + 노유자 핀 설명선 통일: ① (#70496·#70499) 첫 로딩 /api/stores 누락·지연 수정 — ok:true 인데 0곳인 빈 응답을 정상 캐시로 굳히지 않고 지수 백오프(1.2s→2.4s) 최대 2회 자동 재시도 + 첫 분석 완료 직후 안전망(firstLoadStoresGuard)으로 stores 데이터는 있는데 마커가 없으면 즉시 재반영·미수신/실패면 현재 영역으로 강제 재요청 ② (#70546·f_01·f_02) iOS 키보드 열림(body.kb-open — 텍스트 입력 포커스 또는 visualViewport 78% 미만) 동안 우측 레일·하단 요약 시트·아일랜드 탭바 완전 숨김(opacity 0·pointer-events none) → 키보드가 닫히면 즉시 복원 + fitRail 재계산 ③ (#70565) 검색창 평상시 투명도 rgba(255,255,255,0.52)→0.28(blur 10px) + 가독성용 진한 잉크·밝은 헤일로 · 포커스/입력 중 rgba(255,255,255,0.96) ④ (#70597) 노유자 전용 핀(유·어·폐원)도 담배공고처럼 얇은 설명선(.tp-stem)+정확한 위치 점(.tp-dot·숨쉬기 pulse)으로 통일(위험도 컬러 유지·숫자 클러스터는 기존 그대로) · ?v=2149 캐시 갱신',
-    'v21.4.8 — (#70427·#70446·#70455·#70472) 전용 모드(담배공고·노유자) GPS 점 표시 + 원형 그리드·레이더 100% 숨김 + 담배공고 1줄 컴팩트 핀 복원·설명선 연결: ⓪ (#70446·#70455·#70472) 담배공고 핀·리스트 배지·칩을 v21.4.6의 깔끔한 1줄 컴팩트 디자인으로 복원 — 핀 [E24/SE/CU/GS25/폐업/신축/취소/이전 뱃지]+짧은 상호명 · 리스트 배지·칩 폐업·신축·지정취소·위치이전 · 실제 좌표 점(.tp-dot · 은은한 숨쉬기 pulse)과 얇은 설명선(.tp-stem)으로 알약 핀을 정확한 지도 위치와 1:1 연결 ① body.mode-tobacco · body.mode-kinder에서 현재 위치 파란 GPS 점(.gps-wrap/.gpsdot) 표시 유지(기존 전용 모드 숨김 목록에서 제외 · 겹침 숨김 .gps-dup 규칙도 전용 모드에선 미적용/강제 표시 · 전용 모드 중 위치가 도착해도 점만 갱신) · 노유자 첫 시점은 현위치가 하단 시트에 가리지 않는 위쪽 영역에 오도록 맞추고 담배공고 첫 시점은 핀과 현위치를 함께 맞춤 ② 원형 그리드·레이더·스캔 오버레이(#zoneScan · .zr-wrap · .zring · .zr-disc · .zr-rim · #zsSvg)를 전용 모드에서 100% 숨김 + 진입 시 ZONE_SCAN.stop()으로 진행 중이던 레이더 타이머 즉시 정지·스캔 클래스 제거 · renderZoneOverlay/showCircle·교집합 원도 전용 모드에서 미표시 유지 · ?v=2149 캐시 갱신',
+    'v21.5.0 — (#69578·#70525·#70646·#70681) 신축·입주예정 아파트 레이어 + 노유자·담배공고 상세 정리: ① (#69578·#70525) 한국부동산원 주택공급정보 입주예정물량정보(15111714) 실데이터(2026-06-30 기준 · 전국 703건 · 30세대 이상 · 2026-07~2028-06 추정)를 data/new-apt.json(gzip 약 27KB) 정적 스냅샷으로 탑재 — 주소를 네이버 지오코딩(621건) + 예정·공사중 단지 지역검색(65건) + 동 중심(17건)으로 좌표화 · 우측 [레이어]에 「신축·입주예정」 기본 OFF 토글 · 보라(분양)/청록(임대) 핀(이름·예정 세대수) → 얇은 설명선(.nap-stem)+숨쉬는 점(.nap-dot) · 권역 안+경계 500m 이내 표시 · 탭 시 상세 카드(사업유형·입주예정월·예정 세대수·주소·거리) · 환경설정 출처 표 1행 ② (#70646·IMG_9982~9984) 노유자 전용 모드 정리 — 와이드 시트 본문 안내문 3종 삭제 · 상단 알약 ↗ 제거 + 「노유자 · 대전 558곳」 말줄임 없는 1줄 · 상세 카드 「전환 레이더 앱 열기」 버튼·하단 각주 삭제 ③ (#70681·IMG_9985) 담배공고 상세 카드 — 하단 「원문 공고 열기」·「담배공고 앱 열기」 버튼 삭제 · 상세일정 미니 달력 범례 색상을 공고유형별 실제 칸 색(시작·진행·마감)과 동적 일치 ④ (#70699·IMG_9986) 담배공고·노유자 두 전용 모드 흐름 통일 — 상단 우측 요약 알약(● 담배공고/노유자 … ↗) 둘 다 삭제(상단 왼쪽 «상권분석으로 돌아가기»만) · 담배공고 시트 긴 안내문 삭제 · 상세 카드 외부 앱 링크·각주 제거로 두 모드 모두 [타이틀+건수 | 관심 지역+접기] → [필터 칩] → [리스트] 동일 흐름 · ?v=2150 캐시 갱신',
+    'v21.4.9 — (#70496·#70499·#70546·#70565·#70597) 첫 로딩 업소수·경쟁점 누락 수정 + iOS 키보드 UX + 노유자 핀 설명선 통일: ① (#70496·#70499) 첫 로딩 /api/stores 누락·지연 수정 — ok:true 인데 0곳인 빈 응답을 정상 캐시로 굳히지 않고 지수 백오프(1.2s→2.4s) 최대 2회 자동 재시도 + 첫 분석 완료 직후 안전망(firstLoadStoresGuard)으로 stores 데이터는 있는데 마커가 없으면 즉시 재반영·미수신/실패면 현재 영역으로 강제 재요청 ② (#70546·f_01·f_02) iOS 키보드 열림(body.kb-open — 텍스트 입력 포커스 또는 visualViewport 78% 미만) 동안 우측 레일·하단 요약 시트·아일랜드 탭바 완전 숨김(opacity 0·pointer-events none) → 키보드가 닫히면 즉시 복원 + fitRail 재계산 ③ (#70565) 검색창 평상시 투명도 rgba(255,255,255,0.52)→0.28(blur 10px) + 가독성용 진한 잉크·밝은 헤일로 · 포커스/입력 중 rgba(255,255,255,0.96) ④ (#70597) 노유자 전용 핀(유·어·폐원)도 담배공고처럼 얇은 설명선(.tp-stem)+정확한 위치 점(.tp-dot·숨쉬기 pulse)으로 통일(위험도 컬러 유지·숫자 클러스터는 기존 그대로) · ?v=2150 캐시 갱신',
+    'v21.4.8 — (#70427·#70446·#70455·#70472) 전용 모드(담배공고·노유자) GPS 점 표시 + 원형 그리드·레이더 100% 숨김 + 담배공고 1줄 컴팩트 핀 복원·설명선 연결: ⓪ (#70446·#70455·#70472) 담배공고 핀·리스트 배지·칩을 v21.4.6의 깔끔한 1줄 컴팩트 디자인으로 복원 — 핀 [E24/SE/CU/GS25/폐업/신축/취소/이전 뱃지]+짧은 상호명 · 리스트 배지·칩 폐업·신축·지정취소·위치이전 · 실제 좌표 점(.tp-dot · 은은한 숨쉬기 pulse)과 얇은 설명선(.tp-stem)으로 알약 핀을 정확한 지도 위치와 1:1 연결 ① body.mode-tobacco · body.mode-kinder에서 현재 위치 파란 GPS 점(.gps-wrap/.gpsdot) 표시 유지(기존 전용 모드 숨김 목록에서 제외 · 겹침 숨김 .gps-dup 규칙도 전용 모드에선 미적용/강제 표시 · 전용 모드 중 위치가 도착해도 점만 갱신) · 노유자 첫 시점은 현위치가 하단 시트에 가리지 않는 위쪽 영역에 오도록 맞추고 담배공고 첫 시점은 핀과 현위치를 함께 맞춤 ② 원형 그리드·레이더·스캔 오버레이(#zoneScan · .zr-wrap · .zring · .zr-disc · .zr-rim · #zsSvg)를 전용 모드에서 100% 숨김 + 진입 시 ZONE_SCAN.stop()으로 진행 중이던 레이더 타이머 즉시 정지·스캔 클래스 제거 · renderZoneOverlay/showCircle·교집합 원도 전용 모드에서 미표시 유지 · ?v=2150 캐시 갱신',
     'v21.4.7 — (#70257·#70263·#70265·#70276·#70287·#70297·#70348·#70362·IMG_9977) 노유자 전환 가능 필터·정밀 핀셋 좌표 보정 + 담배공고 용어 통일·2줄 핀: ① 노유자 전용 모드 전환 가능 필터(전국 공통 · kinder v1.0.3과 동일 기준) — 초등학교 병설유치원(이름 「병설」 또는 설립구분 「공립(병설)」) 기본 제외 · 어린이집 가정어린이집·아파트 동·호수 세대 내·학교 내(초등학교/중학교/고등학교/학교/캠퍼스/병설) 기본 제외 · 필터 칩 맨 앞에 「🏘 단지·상가」 토글(apt 매칭+주소 아파트·관리동·단지·상가 추정만 모아보기)과 「제외 시설 포함」 토글(기본 OFF · 데이터는 절대 삭제하지 않음 · 켜면 제외 대상 복원+제외 배지) 추가 · 아파트 단지·상가(apt→aptEst 추정) 최우선 정렬 후 기존 위험도순 · 제외 사유별 실측 카운트 안내(예: 대전 병설유치원 77·가정어린이집 341·세대 내 26·학교 내 6 제외 → 추적 1,013→558곳) ② 노유자 핀셋 좌표 정밀 보정(#70287) — 시설 선택·상세 오픈 시(소수 시설만 로드된 화면은 자동) 도로명주소 → 시설명+도로명주소(+네이버 지역검색) 지오코딩으로 원자료 좌표와 50m 이상 차이나면 보정 좌표로 핀을 0.42초 부드럽게 이동+지도 초점 재정렬 · 상세 「지도 위치」에 「정밀 보정됨 · 원자료 대비 Nm 이동」 표시(50m 미만이면 원자료 유지) · 영구 localStorage 캐시 siteon_kinder_geo_v1 · 중복 요청 방지 순차 큐 ③ 담배공고 전용 모드 용어를 담배소매인 공고 알리미(20fb186)와 100% 통일 — 필터 칩·리스트 배지·상세 공고유형·핀 헤더·툴팁을 폐업공고·신축공고·지정취소 공고·위치이전 공고로 표시(원시 type·data-type·INITIAL_NOTICES 키는 그대로) · 리스트 배지 폭 확장으로 한 줄 표시 ④ 담배공고 지도 핀 2줄 구조(#70348·IMG_9977) — 1줄 공고유형 컬러 헤더(폐업공고·신축공고·지정취소 공고·위치이전 공고) + 2줄 [브랜드 BI 뱃지]+짧은 점포명(CU·GS25·SE·E24·MS·CS 감지 · 일반 소매점은 점포명만) 아담 컴팩트 카드 · 겹치는 핀은 화면 픽셀 기준 최대 ±52px 살짝 비껴 배치 ⑤ 전용 모드 토글·정밀 보정 상태·제외 카운트 디버그 핸들 추가 ⑥ (#70393) 전용 모드 «상권분석으로 돌아가기» 직후 우측 레일이 아이콘 전용(fit-3)으로 굳는 버그 수정 — --ded-h 즉시 0px 리셋 + 예약된 fitRail 취소 + body rail-fit-1/2/3 즉시 초기화 + requestAnimationFrame·380ms 2단 재계산으로 라벨 표시 정상 복원 · ?v=2147 캐시 갱신',
     'v21.4.6 — (#70187·IMG_9974·#70199·#70231·#70234·IMG_9975) 담배공고 전용 모드 핀 BI+상호명·상세 카드(공고기간·첨부파일·상세일정 달력)·리스트 복귀 + 전용 시트 접기/펼치기: ① 담배공고 지도 핀 — 「폐업/취소」 글자만 → [BI 뱃지 + 짧은 상호명] · 상호명에서 CU·GS25·SE(세븐일레븐)·E24(이마트24)·MS(미니스톱)·CS(씨스페이스) 감지 시 브랜드 컬러 BI 뱃지, 일반 소매점은 유형 뱃지(폐업·취소·신축·이전)+짧은 상호명(최대 10~11자 · 잘림 시 …) · 다수 점포 공고는 점포별 상호명 사용 · 선택 핀 최상단 z-index ② 상세 카드 — 공고유형·접수기간을 전폭(1열)으로 재배치해 잘림 제거 · 접수기간에 「총 N일간」 칩(예: 2026-12-14 ~ 2026-12-29 · 총 16일간) · 첨부파일(../index.html DOC_CONTENTS 원본 파일명 + PDF_DOCS 공고문 이미지) 열기/다운로드 버튼 · 공고문 이미지가 없으면 원문 공고 페이지에서 확인 1줄 ③ 「상세일정」 버튼 → 카드 안 미니 달력 아코디언(해당 월 월~일 그리드 · 공고일 시작 · 진행 구간 연한 색 · 마감일 진한 빨강 · 전달/다음 달 ‹ › 전환) ④ 리스트 ↔ 상세 카드 ↔ 상세일정 달력 전환에 cubic-bezier(0.22,1,0.36,1) 슬라이드/페이드 · 상세 카드 × 닫기 → 담배공고 와이드 시트(리스트) 즉시 펼침 복귀 + 핀 강조 해제 ⑤ 노유자·담배공고 와이드 시트 접기/펼치기 — 헤더 우측 ▲/▼ 토글 버튼(36×36px) + 헤더 바 전체 탭 토글 · 접힘 상태에서 본문 리스트 완전 숨김(반쯤 잘린 글자 0px) · ?v=2146 캐시 갱신',
     'v21.4.5 — (#70122·#70134) 첫 진입 전국 뷰 폴백 + 내위치 자동 스캐닝 금지: ① 최근 GPS(lastGps)도 없고 실시간 GPS도 응답 전/거부일 때 첫 진입 폴백 뷰를 죽동(36.3715, 127.3368 · zoom 16~17) → 대한민국 전국 뷰(36.4, 127.8 · zoom 7)로 변경(네이버·OSM 지도 minZoom 7) · lastGps 있으면 즉시 그 위치(zoom 16~17) 시작은 그대로 · 실시간 GPS 확인 시 미분석 상태면 내 위치(zoom 16~17)로 부드럽게 이동도 그대로 ② 전국 뷰 폴백 안내 알약 문구 「위치 검색 또는 지도 탭으로 상권분석 시작」 · 누르면 전국 중심 분석 없이 검색창으로 안내 ③ 우측 레일 「내위치」 버튼 — 자동으로 상권 스캐닝(activate/조사)을 시작하지 않고 지도 중심·GPS 점만 내 위치로 부드럽게 이동 → 상단 적용(✓) 버튼 또는 「현 위치 상권분석 시작」 알약을 눌러야 분석 시작 · ?v=2145 캐시 갱신',
