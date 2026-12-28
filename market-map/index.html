@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2125">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2125">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2125">
+<link rel="manifest" href="./manifest.json?v=2126">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2126">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2126">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -1593,9 +1593,11 @@
   .trade-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 9px; background: var(--key2); color: #FFFFFF; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; word-break: keep-all; }
   .trade-sub { font-size: 11px; font-weight: 800; color: #1D4ED8; letter-spacing: -0.01em; word-break: keep-all; }
   .ai-more { display: flex; flex-direction: column; }
-  .ai-morebtn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 2px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.9); font: inherit; font-size: 12px; font-weight: 800; color: var(--key); letter-spacing: -0.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .ai-morebtn svg { width: 14px; height: 14px; transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
-  .ai-morebtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  /* v21.2.6 (#68234·IMG_9934·IMG_9935) — AI분석 더보기 버튼을 하단 시트 「추가 상권 정보 ›」와 같은 연한 파란 스타일로 통일(접힘: 추가 상권 정보 › · 펼침: 추가 상권 정보 접기 ^) */
+  .ai-morebtn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 2px; border-radius: 11px; border: 1px solid #BFDBFE; background: #EEF5FF; font: inherit; font-size: 11.5px; font-weight: 800; color: #1D4ED8; letter-spacing: -0.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ai-morebtn:active { background: #DBEAFE; }
+  .ai-morebtn svg { width: 14px; height: 14px; transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1); transform: rotate(-90deg); }
+  .ai-morebtn[aria-expanded="true"] svg { transform: rotate(-180deg); }
   .ai-morebody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
   .ai-morebody.open { grid-template-rows: 1fr; }
   .ai-moreinner { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -1928,12 +1930,6 @@
       </div>
 
       <div class="srcnote" id="srcNote"></div>
-
-      <div class="f-sec">
-        <div class="f-title">포함된 건물 <span id="listMeta"></span></div>
-        <div class="blist" id="bldList"></div>
-        <div class="empty hidden" id="emptyBox"></div>
-      </div>
 
       <div class="sheet-foot" aria-label="저작권 정보">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
     </div>
@@ -3057,7 +3053,7 @@
       note = '조회 정보: 저장된 정적 좌표 + 건축물대장(세대수) · ' + (ds.savedAt ? timeStamp() + ' 불러옴' : '') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '');
       mtext = '실데이터 — 건축물대장 세대수 · 건물 ' + ds.buildings.length + '개' + (ds.savedAt ? ' · ' + timeStamp() + ' 불러옴' : '');
     }
-    srcNote.textContent = note;
+    if (srcNote) srcNote.textContent = note;
     var ms = $('mSrcText'); if (ms) ms.textContent = mtext;
     updatePill();
     updateDongLine();
@@ -6598,7 +6594,7 @@
       var tr = document.querySelector('.typerow[data-type="' + t + '"]');
       if (tr) { tr.classList.toggle('off', !state.enabled[t]); tr.setAttribute('aria-pressed', state.enabled[t] ? 'true' : 'false'); tr.setAttribute('aria-expanded', (typerOpen && typerOpen[t]) ? 'true' : 'false'); }
     });
-    listMeta.textContent = fmt(res.inside.length) + '개 · ' + fmt(res.total) + '세대';
+    if (listMeta) listMeta.textContent = fmt(res.inside.length) + '개 · ' + fmt(res.total) + '세대';   /* v21.2.6 — 추가 상권 정보의 중복 「포함된 건물」 목록 삭제 */
     updateConvLine();
   }
 
@@ -6696,6 +6692,7 @@
   function updateConvLine() { /* 지도보기 시트의 '최인접 편의점' 줄 제거됨 — AI분석 > 경쟁점 현황 카드에서만 표시 */ }
 
   function renderList(res) {
+    if (!bldList) return;   /* v21.2.6 — 추가 상권 정보의 중복 「포함된 건물」 목록 삭제(주거 유형 아코디언으로 일원화) */
     if (!state.sheetOpen) { listDirty = true; return; }
     listDirty = false;
     if (!res) return;
@@ -7263,7 +7260,7 @@
   sheetEl.addEventListener('touchcancel', function () { sheetSwipe = null; }, { passive: true });
   /* =========================================================
      v21.2.1 (#67636·IMG_9926) — 하단 시트 주거 7종 아코디언 드릴다운
-     · 줄 클릭: 바로 아래에 해당 유형 단지/건물 목록(세대수순 → 거리순 · 이름/주소 + 세대수 + 거리) 펼침
+     · 줄 클릭: 바로 아래에 해당 유형 단지/건물 목록(거리순(가까운 순) · 같으면 세대수순 · 이름/주소 + 세대수 + 거리) 펼침
      · 항목 클릭: 시트 미니바 축소 → 지도 이동 → 숨쉬기(펄스) 강조 링 (상권 인프라와 같은 동작 재사용)
      · 0세대 유형: 「반경 내 해당 유형이 없습니다」 안내 · 펼친 목록 아래 「지도에서 숨기기/표시하기」로 기존 유형 필터 유지
      ========================================================= */
@@ -7289,7 +7286,9 @@
         part: (xr && xr.partial) ? (xr.unknown ? '일부 포함' : xr.inN + '/' + xr.allN + '동 포함') : ''
       });
     }
-    out.sort(function (a, b) { return (b.hh - a.hh) || (a.dist - b.dist) || String(a.name).localeCompare(String(b.name), 'ko'); });
+    /* v21.2.6 — 주거 7종 아코디언 목록을 중심 핀 거리 오름차순(가까운 순)으로 정렬 · 표시 거리가 같을 때만 세대수 내림차순 */
+    function typerDistKey(d) { d = Math.round(Number(d) || 0); return d >= 1000 ? Math.round(d / 100) * 100 : d; }   /* 화면 표시 형식(123m · 1.2km)과 같은 기준 */
+    out.sort(function (a, b) { return (typerDistKey(a.dist) - typerDistKey(b.dist)) || (b.hh - a.hh) || String(a.name).localeCompare(String(b.name), 'ko'); });
     return out;
   }
   function typerDetailHtml(t) {
@@ -16764,19 +16763,10 @@
     var facts = aiAreaFacts(res, total);
     var sumSecs = aiSummarySections(res, total, posRows);
     aiSumLastSections = sumSecs;
-    var topAll = res.inside.slice().sort(function (a, b) { return xrayEffHh(b) - xrayEffHh(a); }).slice(0, 5);
-    var top = aiTopOpen ? topAll : topAll.slice(0, 3);   /* v19 — 기본 3곳만, 더보기/접기 */
-    var topHtml = top.map(function (b, i) {
-      return '<div class="tp-li"><span class="rk">' + (i + 1) + '</span><i class="dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + typeOf(b.type).color + '"></i><span class="nm">' + esc(shortComplexName(b)) + '</span><span class="vl">' + aiTopHhTxt(b) + '</span></div>';
-    }).join('');
-    var topMore = topAll.length > 3 ? ('<button type="button" class="tp-topmore" data-act="aiTop" aria-expanded="' + (aiTopOpen ? 'true' : 'false') + '"><span>' + (aiTopOpen ? '접기' : '더보기 (' + fmt(topAll.length - 3) + '곳)') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>') : '';
-    var topCard = topAll.length ? ('<div class="tp-card"><div class="tp-cap">세대수 상위 건물</div><div class="tp-list">' + topHtml + '</div>' + topMore + '</div>') : '';
-    /* v21.2.1 (#67636·IMG_9927) — 하단 더보기 토글 안: SWOT → 특이사항 → 상위 건물 → (유동 수요 추정치) → 출처 보기 (기본 접힘 · 중복 「상권 레이어 요약」 삭제) */
+    /* v21.2.6 (#68234·IMG_9936) — AI분석 더보기 안 「세대수 상위 건물」·「유동 수요 추정치 (자체 모델)」 카드 삭제 · SWOT → 특이사항 → 출처 보기만 유지 */
     var moreInner =
       swotCardHtml(facts) +
       aiNotesCardHtml(facts) +
-      topCard +
-      (layers.heat ? heatCardHtml() : '') +   /* v21.2.1 (#67636·IMG_9927) — AI분석 중복 「상권 레이어 요약」 카드 삭제(지도 탭 › 상권 인프라로 일원화) · 유동 수요 추정치는 중복이 아니므로 유지 */
       '<button type="button" class="tp-srcbtn" data-act="openSourceCfg"><span>데이터 출처 · 기준일은 환경설정 › 출처에서 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>';
     /* v21.2.1 (#67588·IMG_9925) — AI분석 화면 구성 순서(위 → 아래): ① 상권 유형 → ② 상권 정보 요약표 → ③ 경쟁점 현황 → ④ 하단 더보기 토글 */
     return '' +
@@ -16784,7 +16774,7 @@
       aiSummaryCardHtml(sumSecs, ds, res) +
       competitorCardHtml() +
       '<div class="ai-more">' +
-        '<button type="button" id="aiMoreBtn" class="ai-morebtn" data-act="aiMore" aria-expanded="' + (aiMoreOpen ? 'true' : 'false') + '" aria-controls="aiMoreBody"><span>' + (aiMoreOpen ? '접기' : '더보기') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
+        '<button type="button" id="aiMoreBtn" class="ai-morebtn" data-act="aiMore" aria-expanded="' + (aiMoreOpen ? 'true' : 'false') + '" aria-controls="aiMoreBody"><span>' + (aiMoreOpen ? '추가 상권 정보 접기' : '추가 상권 정보') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
         '<div class="ai-morebody' + (aiMoreOpen ? ' open' : '') + '" id="aiMoreBody"><div class="ai-moreinner">' + moreInner + '</div></div>' +
       '</div>';
   }
@@ -16904,7 +16894,7 @@
           var mb = $('aiMoreBody');
           if (mb) mb.classList.toggle('open', aiMoreOpen);
           el.setAttribute('aria-expanded', aiMoreOpen ? 'true' : 'false');
-          var mbs = el.querySelector('span'); if (mbs) mbs.textContent = aiMoreOpen ? '접기' : '더보기';
+          var mbs = el.querySelector('span'); if (mbs) mbs.textContent = aiMoreOpen ? '추가 상권 정보 접기' : '추가 상권 정보';   /* v21.2.6 (#68234) — 하단 시트 「추가 상권 정보 ›」와 문구·스타일 통일 */
         }
         else if (act === 'openSourceCfg') {
           setTab('cfg');
@@ -17538,9 +17528,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.2.5';
+  var APP_VERSION = '2026.12.28-v21.2.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.2.6 — (#68190·#68197·#68234·IMG_9932·IMG_9933·IMG_9934·IMG_9935·IMG_9936) 초고속 UI 정리: ① 추가 상권 정보 › 안의 중복 「포함된 건물 N개 · N세대」 목록 삭제 — 하단 시트 주거 7종 아코디언과 겹치던 건물 리스트 블록을 제거하고 「조회 정보: 실시간 건축물대장 · 조회 법정동 · 조회 시각」 출처 메타 1줄은 그대로 유지 ② 주거 유형 아코디언(아파트·주상복합·도시형생활주택·오피스텔·연립·빌라·다가구·단독주택) 목록 정렬을 세대수순 → 거리순(중심 핀 기준 오름차순 · 거리가 같을 때만 세대수 내림차순)으로 변경 · 더 보기(+N곳)도 같은 거리순 ③ AI분석 하단 버튼을 하단 시트 「추가 상권 정보 ›」와 동일한 연한 파란 스타일(#EEF5FF · 파란 테두리 · 파란 글씨)로 통일 — 접힘 「추가 상권 정보 ›」 · 펼침 「추가 상권 정보 접기 ^」 ④ AI분석 펼침 안 「세대수 상위 건물」 카드 · 「유동 수요 추정치 (자체 모델)」 카드 삭제(SWOT · 특이사항 · 데이터 출처 버튼은 유지) · ?v=2126 캐시 갱신',
     'v21.2.5 — (#67976·#67981·#68026·#68037) 1.0초 360° 소나 핑 마커 순차 등장 + 미니 조사원 제거: ① 12시(0°) → 시계 방향 360° 등속(linear) 1.0초 레이더 빔이 각 마커(세대·이름표·업소·경쟁점·학교·대학·지하철·기업 등)의 중심 핀 기준 방위각을 통과하는 순간 그 자리에서 opacity 0→1 · scale 0.82→1 「탁!」 하고 작게 튀며 페이드인(t=0 12시 · 250ms 3시 · 500ms 6시 · 750ms 9시 · 1000ms 12시 완료 — conic-gradient 선두 엣지가 t=0에 정확히 12시 · 마커 atan2 방위각과 100% 동기) ② 마커 위치 transform(Naver·Leaflet)은 건드리지 않고 opacity는 래퍼, scale은 자식에만 적용 · 1.0초 직후 모든 보류 100% 해제(opacity 1 · 클릭 정상) · prefers-reduced-motion 즉시 표시 ③ 미니 조사원 아이콘·파란 도로 순회 투어 제거(캐시 레이더 위·실시간 조사 모두) → 순수 레이더 스캔 하나로 통일 · ?v=2125 캐시 갱신',
     'v21.2.4 — (#67926·#67929·#67951·#67966) 권역 전체 도로 순회 + 레이더 1.0초·마커 시간차 reveal: ① 미니 조사원이 몇 골목만 왕복하던 것을 권역 전체 실제 도로 순회로 확장 — OSM 도로/건물 동선을 일정 길이 조각으로 나눠 4방위(북동·북서·남동·남서) × 3링(안쪽·중간·외곽)에 고르게 분산 선별(실시간 최대 16개 · 중복 도로 제외) 후 핀에서 가까운 끝점부터 최근접 순으로 이어 한 번에 훑음(왕복 없음 · 지나온 길은 파란 음영 유지 · 구간 사이는 연결선 없는 짧은 홉 · 가로세로 격자 없음) ② 캐시/샤드 레이더 모드 — 2.2초 → 1.0초(zrSweep/zrRim·RADAR_MS·CACHE_MS 전부 1000ms) 동안 동서남북 4~6개 대표 도로 세그먼트를 빠르게 순회 ③ 레이더가 도는 동안에는 세대·업소·경쟁점 마커와 하단 요약 숫자를 잠시 숨기고(body.radar-hold) 레이더 1바퀴가 끝나는 순간 일제히 페이드인 — 데이터가 레이더보다 늦게 도착하면 도착 즉시 표시(백그라운드 수신은 병렬 그대로) · 인스타식 유리 아일랜드 하단 바·24px 여백·논블로킹 유지 · ?v=2124 캐시 갱신',
     'v21.2.3 — (#67835·IMG_9929) 인스타그램 iOS 스타일 플로팅 유리 아일랜드 하단 메뉴: ① 하단 끝까지 붙어 있던 3탭 바(지도보기·AI분석·환경설정)를 화면 바닥 10px·양옆 14px 띄운 둥근 유리 캡슐(border-radius 999px · rgba(255,255,255,0.80) + blur 20px saturate 180% · 0 8px 28px 그림자)로 변경 ② 활성 탭은 부드러운 캡슐 하이라이트(rgba(37,99,235,0.10)) + 짙은 파란 아이콘·라벨 ③ 데스크톱에서도 가운데 예쁘게 떠 있는 최대 폭 420px ④ --tab-h 를 「바닥→아일랜드 상단」 예약 높이로 재정의 — 하단 요약 시트·AI분석/환경설정 패널·레일·유동 추정치·토스트·상세 카드·영역 계산이 아일랜드에 가리지 않게 자동 정렬(시트·패널은 각각 6px·8px 띄운 플로팅 카드 · 하단 안전영역 중복 패딩 제거) · ?v=2123 캐시 갱신',
