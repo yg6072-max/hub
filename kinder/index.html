@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="전환레이더">
-<title>🏫 어린이집·유치원 전환 레이더</title>
+<title>🏫 노유자시설 전환 레이더 — SITE:ON</title>
 <style>
   :root {
     color-scheme: light only;
@@ -278,11 +278,11 @@
 <header class="app-header">
   <div class="app-header-inner">
     <div class="hdr-top">
-      <span class="hdr-badge"><i></i>SITE RADAR · 전환 후보 포착</span>
+      <span class="hdr-badge"><i></i>SITE:ON · 노유자시설 전환 레이더</span>
       <span class="hdr-basis" id="hdr-basis">데이터 준비 중…</span>
     </div>
-    <h1 class="hdr-title">🏫 어린이집·유치원 전환 레이더</h1>
-    <p class="hdr-sub">원아수 감소 · 충원율 하락 · 휴원·폐원 신호를 모아 편의점·카페 임대·매매 전환 후보를 먼저 포착합니다.</p>
+    <h1 class="hdr-title">🏫 노유자시설 전환 레이더</h1>
+    <p class="hdr-sub">어린이집·유치원 원아수 감소 · 충원율 하락 · 휴원·폐원 신호를 모아 편의점·카페 임대·매매 전환 후보를 먼저 포착합니다.</p>
     <div class="hdr-pills" id="hdr-pills"></div>
   </div>
 </header>
@@ -335,7 +335,7 @@
   <div id="panel-trend" class="hidden"></div>
 
   <div class="disclaimer" id="disclaimer">
-    <b>안내</b> · 이 화면은 공개 공시자료(유치원알리미 공시자료 다운로드, 대전광역시 어린이집 일람표, 한국사회보장정보원 정현원 현황, 한국부동산원 공동주택 단지 식별정보)를 정리한 것으로, 임대·매매 가능 여부나 폐원 확정을 뜻하지 않습니다. 휴·폐원 후보는 공시 명단 변동을 기준으로 한 <b>추정</b>입니다.
+    <b>안내</b> · 이 화면은 공개 공시자료(유치원알리미 공시자료 다운로드, 한국사회보장정보원 정현원 현황, 한국부동산원 공동주택 단지 식별정보)를 정리한 것으로, 임대·매매 가능 여부나 폐원 확정을 뜻하지 않습니다. 유치원은 전국 시도 공시를 모두 수록했고, 어린이집 개별 명부는 현재 대전광역시 어린이집 일람표(2026-11-30 기준)를 시범 수록 중이며 전국 확대 예정입니다. 휴·폐원 후보는 공시 명단 변동을 기준으로 한 <b>추정</b>입니다.
   </div>
 </main>
 
@@ -361,7 +361,7 @@
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = 'v1.0.1-20261228-1';
+  var APP_VERSION = 'v1.0.2-20261228-1';
   var DATA_V = APP_VERSION;
   var BASE = 'data/';
 
@@ -460,7 +460,7 @@
     $('hdr-basis').textContent = '유치원 2026년 2차 공시 · 어린이집 ' + d.basis + ' · ' + meta.builtAt;
     $('hdr-pills').innerHTML =
       '<span class="hdr-pill">전국 유치원 ' + fmt(k.count) + '곳</span>' +
-      '<span class="hdr-pill">대전 어린이집 ' + fmt(d.count) + '곳</span>' +
+      '<span class="hdr-pill">어린이집 ' + fmt(d.count) + '곳 · 시범 수록</span>' +
       '<span class="hdr-pill">폐원·명단제외 추정 ' + fmt(k.closed) + '곳(최근 1년)</span>';
     $('app-ver').textContent = APP_VERSION;
     $('foot-basis').textContent = meta.builtAt;
@@ -502,7 +502,7 @@
     } else if (state.tab === 'd' && dList) {
       var s2 = dStats(dList);
       el.innerHTML = tiles([
-        { key: 'all', cls: '', label: '전체 어린이집(대전)', val: fmt(s2.n), unit: '곳', sub: '정원 ' + fmt(s2.cap) + ' · 현원 ' + fmt(s2.enr) },
+        { key: 'all', cls: '', label: '전체 어린이집', val: fmt(s2.n), unit: '곳', sub: '정원 ' + fmt(s2.cap) + ' · 현원 ' + fmt(s2.enr) },
         { key: 'low50', cls: 'amber', label: '충족률 50% 미만', val: fmt(s2.low50), unit: '곳', sub: '충족률=현원÷정원' },
         { key: 'low30', cls: 'red', label: '충족률 30% 미만', val: fmt(s2.low30), unit: '곳', sub: '가정·민간 어린이집 다수' },
         { key: 'all', cls: 'purple', label: '휴·폐원 현황', val: '—', unit: '', sub: '일람표는 운영 중만 수록' }
@@ -563,7 +563,15 @@
   // ------------------------------------------------------------ filters
   function renderControls() {
     var sel = $('sido-sel');
-    if (!sel.options.length) {
+    var isTrend = state.tab === 'trend';
+    var isD = state.tab === 'd';
+    if (isD) {
+      if (sel.getAttribute('data-mode') !== 'd') {
+        sel.innerHTML = '<option value="daejeon">어린이집 시범 수록 (' + fmt(meta.daycare.count) + '곳)</option>';
+        sel.setAttribute('data-mode', 'd');
+        sel.value = 'daejeon';
+      }
+    } else if (sel.getAttribute('data-mode') !== 'k') {
       var opts = meta.kinder.sido.slice().sort(function (a, b) { return b.count - a.count; });
       var order = ['daejeon', 'sejong', 'chungbuk', 'chungnam'];
       opts.sort(function (a, b) {
@@ -575,14 +583,13 @@
       sel.innerHTML = opts.map(function (s) {
         return '<option value="' + s.code + '">' + esc(s.sido) + ' (' + fmt(s.count) + '곳)</option>';
       }).join('');
+      sel.setAttribute('data-mode', 'k');
       sel.value = state.sido;
     }
-    var isTrend = state.tab === 'trend';
-    var isD = state.tab === 'd';
     $('controls').classList.remove('hidden');
     sel.value = isD ? 'daejeon' : state.sido;
     sel.disabled = isD;
-    sel.title = isD ? '어린이집 개별 명부는 현재 대전광역시만 제공합니다' : '';
+    sel.title = isD ? '어린이집 개별 명부는 현재 시범 지역(대전광역시)만 제공합니다' : '';
     $('q-wrap').classList.toggle('hidden', isTrend);
     $('sort-wrap').classList.toggle('hidden', isTrend);
     $('status-chips').classList.toggle('hidden', isTrend);
@@ -613,7 +620,7 @@
         ];
         chips.innerHTML = items2.map(function (it) {
           return '<button type="button" class="chip ' + it[1] + (state.status === it[0] ? ' on' : '') + '" data-st="' + it[0] + '">' + esc(it[2]) + '<span class="cnt">' + fmt(it[3]) + '</span></button>';
-        }).join('') + '<button type="button" class="chip purple" disabled title="대전 일람표에는 운영 중인 어린이집만 있습니다">휴·폐원 정보 없음</button>';
+        }).join('') + '<button type="button" class="chip purple" disabled title="현재 시범 수록 명부에는 운영 중인 어린이집만 있습니다">휴·폐원 정보 없음</button>';
       }
     }
     Array.prototype.forEach.call(chips.querySelectorAll('.chip[data-st]'), function (c) {
@@ -822,7 +829,7 @@
     $('lh-count').innerHTML = '조건에 맞는 <b>' + fmt(total) + '</b>곳';
     $('lh-note').textContent = state.tab === 'k'
       ? (isClosed ? (sidoShort(state.sido) + ' · 2025년 2차 → 2026년 2차 공시 명단 비교 · 폐원 추정') : (sidoShort(state.sido) + ' 유치원 · 2026년 2차 공시'))
-      : '대전광역시 · 2026-11-30 기준 · 개별 명부는 대전만 제공';
+      : '시범 수록(대전광역시) · 2026-11-30 기준 · 전국 확대 예정';
 
     if (!total) {
       cards.innerHTML = '';
@@ -1033,7 +1040,7 @@
         '<div class="m-row"><span class="ml">주소</span><span class="mv small">' + esc(r[4]) + '</span></div>' +
         '</div><div class="m-actions"><button type="button" class="btn ghost" onclick="window.__copy(' + JSON.stringify(r[4]).replace(/"/g, '&quot;') + ', this)">주소 복사</button>' +
         '<a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(r[0] + ' ' + r[4])) + '">네이버지도에서 보기</a></div>' +
-        '<div class="m-note">대전광역시 어린이집 일람표(공개 파일)에는 전화번호·좌표·원장명·운영상태가 들어 있지 않습니다. 전화번호와 좌표·운영상태(정상/휴지/폐지)는 어린이집 정보공개포털 OpenAPI(키 필요)를 연동해야 확보됩니다.</div></div>';
+        '<div class="m-note">현재 시범 수록 중인 대전광역시 어린이집 일람표(공개 파일)에는 전화번호·좌표·원장명·운영상태가 들어 있지 않습니다. 전화번호와 좌표·운영상태(정상/휴지/폐지)는 어린이집 정보공개포털 OpenAPI(키 필요)를 연동해야 확보됩니다.</div></div>';
       body.innerHTML = html2;
     }
     $('modal').classList.remove('hidden');
