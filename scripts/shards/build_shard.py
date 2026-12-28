@@ -51,6 +51,7 @@ import math
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -85,6 +86,10 @@ SAMPLE_DONGS = ["1162010100", "1168010600", "3020012100"]
 # ──────────────────────────────────────────────────────────────
 # 공통 유틸
 # ──────────────────────────────────────────────────────────────
+class AbortError(RuntimeError):
+    """할당량 초과(HTTP 429)·인증 오류 — 남은 호출을 멈추고 지금까지의 결과만 안전 저장한다."""
+
+
 def log(msg):
     print(msg, file=sys.stderr, flush=True)
 
@@ -130,6 +135,8 @@ def http_get(url, timeout=40, headers=None, retries=3, backoff=1.5):
                 return r.read()
         except urllib.error.HTTPError as e:
             last = e
+            if e.code == 429:
+                raise AbortError("HTTP 429 Too Many Requests: %s" % url.split("?")[0])
             if e.code in (400, 401, 403, 404):
                 break
             time.sleep(backoff * (attempt + 1))
@@ -149,6 +156,8 @@ def http_post_form(url, data, timeout=90, headers=None, retries=3, backoff=2.0):
                 return r.read()
         except urllib.error.HTTPError as e:
             last = e
+            if e.code == 429:
+                raise AbortError("HTTP 429 Too Many Requests: %s" % url.split("?")[0])
             if e.code in (400, 401, 403, 404):
                 break
             time.sleep(backoff * (attempt + 1))
@@ -221,7 +230,10 @@ def _ledger_page_direct(op, sg, bd, page, key):
     head = resp.get("header") or {}
     code = str(head.get("resultCode") or "").strip()
     if code not in ("00", "0", "0000", "03", "3"):
-        raise RuntimeError("data.go.kr 오류 %s %s" % (code, head.get("resultMsg")))
+        msg = "data.go.kr 오류 %s %s" % (code, head.get("resultMsg"))
+        if code in ("20", "21", "22", "30", "31", "32"):   # 인증·할당량 오류 → 즉시 중단
+            raise AbortError(msg)
+        raise RuntimeError(msg)
     body = resp.get("body") or {}
     return to_int(body.get("totalCount"), 0), _items_of(body), len(raw)
 
@@ -251,10 +263,16 @@ def fetch_ledger_direct(sg, bd, cache_dir, workers=4):
         pages = min(MAX_PAGE_NO, max(1, math.ceil(total / PAGE_SIZE)))
         items = list(first_items)
         if pages > 1:
+            abort_ev = threading.Event()
+
             def job(pg):
                 for attempt in range(3):
                     try:
+                        if abort_ev.is_set():
+                            raise AbortError("중단됨")
                         return pg, _ledger_page_direct(op, sg, bd, pg, key)
+                    except AbortError:
+                        raise
                     except Exception:  # noqa: BLE001
                         if attempt == 2:
                             raise
@@ -262,10 +280,16 @@ def fetch_ledger_direct(sg, bd, cache_dir, workers=4):
             pages_map = {}
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
                 futs = [ex.submit(job, pg) for pg in range(2, pages + 1)]
-                for fut in concurrent.futures.as_completed(futs):
-                    pg, (tc, rows, nb) = fut.result()
-                    pages_map[pg] = rows
-                    op_bytes += nb
+                try:
+                    for fut in concurrent.futures.as_completed(futs):
+                        pg, (tc, rows, nb) = fut.result()
+                        pages_map[pg] = rows
+                        op_bytes += nb
+                except AbortError:
+                    abort_ev.set()
+                    for f in futs:
+                        f.cancel()
+                    raise
             for pg in range(2, pages + 1):
                 items.extend(pages_map.get(pg, []))
         trimmed = [t for t in (trim_item(x) for x in items) if t]
@@ -554,9 +578,10 @@ def geocode_from_osm(titles, recaps, cache_dir, bjd, sgg, name, boundary_bb=None
     # 1) 동 경계 (Nominatim). 경계가 없으면 경계상자(또는 받은 bb)만 사용
     bnd = None
     cands = []
+    sido = (sgg or "").split()[0] if sgg else ""
     if sgg:
-        cands.append("%s, %s, %s" % (name, sgg, sido) if sido else "%s, %s" % (name, sgg))
-    if sido:
+        cands.append("%s, %s" % (name, sgg))
+    if sido and sgg != sido:
         cands.append("%s, %s" % (name, sido))
     cands.append(name)
     for q in cands:
@@ -684,13 +709,16 @@ def geocode_from_naver(titles, recaps, cache_dir, workers=16):
         for q in qs:
             all_q.add(q)
 
+    abort_state = {"reason": None}
+
     def fetch_into_cache(queries):
         todo = [q for q in queries if q not in cache]
-        if not todo:
+        if not todo or abort_state["reason"]:
             return 0, 0
         n_hit = 0
         n_miss = 0
         done = [0]
+        abort_ev = threading.Event()
 
         def save():
             tmp = cache_file + ".tmp"
@@ -699,10 +727,16 @@ def geocode_from_naver(titles, recaps, cache_dir, workers=16):
             os.replace(tmp, cache_file)
 
         def job(q):
+            if abort_ev.is_set():
+                return q, None, "ABORT"
             for attempt in range(3):
                 try:
                     pt = naver_geocode_one(q)
                     return q, pt, None
+                except AbortError as e:
+                    abort_ev.set()
+                    abort_state["reason"] = str(e)[:160]
+                    return q, None, "ABORT"
                 except Exception as e:  # noqa: BLE001
                     if attempt == 2:
                         return q, None, str(e)[:120]
@@ -711,6 +745,8 @@ def geocode_from_naver(titles, recaps, cache_dir, workers=16):
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
             for q, pt, err in ex.map(job, todo):
                 done[0] += 1
+                if err == "ABORT":
+                    break
                 if err:
                     # 일시 오류는 캐시하지 않는다(다음 실행에 재시도)
                     continue
@@ -787,6 +823,7 @@ def geocode_from_naver(titles, recaps, cache_dir, workers=16):
         "addrRate": round(len(hit_addr) / len(targets), 4) if targets else 0,
         "callsPass1": h1 + m1, "hitPass1": h1,
         "callsPass2": h2 + m2, "hitPass2": h2,
+        "aborted": abort_state["reason"],
         "ms": int((time.time() - t0) * 1000),
         "unmatchedSamples": miss_samples,
     }
@@ -808,8 +845,13 @@ def naver_geocode_one(q, timeout=15):
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
         "Referer": NAVER_GEO_REF, "Origin": "https://yg6072-max.github.io",
     })
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        d = json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code in (429, 401, 403):
+            raise AbortError("NAVER geocode HTTP %d" % e.code)
+        raise
     arr = d.get("addresses") or []
     if not arr:
         return None
@@ -938,6 +980,7 @@ def build_one(bjd, args):
         "rawBytes": len(raw), "gzBytes": len(gz), "gzRatio": round(len(gz) / len(raw), 4) if raw else 0,
         "buildMs": total_ms, "fetch": fmeta, "geo": gstats,
         "rawPath": raw_path, "gzPath": gz_path,
+        "abort": gstats.get("aborted") if args.geo == "naver" else None,
     }
     with open(os.path.join(args.cache_dir, "report_%s.json" % bjd), "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
@@ -985,12 +1028,25 @@ def main():
     args = ap.parse_args()
     os.makedirs(args.cache_dir, exist_ok=True)
     results = []
+    aborted = False
     for bjd in args.bjd:
         bjd = re.sub(r"\D", "", bjd)
         if len(bjd) != 10:
             log("건너뜀(10자리 아님): " + bjd)
             continue
-        results.append(build_one(bjd, args))
+        try:
+            r = build_one(bjd, args)
+        except AbortError as e:
+            log("!! 할당량/인증 오류로 즉시 중단: %s — 지금까지 성공한 %d동만 저장" % (e, len(results)))
+            aborted = True
+            break
+        results.append(r)
+        update_manifest(args.out_dir, results)   # 동별 중간 저장 — 중간에 끊겨도 여기까지는 남는다
+        if r.get("abort"):
+            log("!! 지오코딩 중단(%s) — %s 는 부분 좌표(%d/%d)로 저장하고 멈춤" % (
+                r.get("abort"), r.get("name"), r.get("coords", 0), (r.get("geo") or {}).get("parcels", 0)))
+            aborted = True
+            break
     mf = update_manifest(args.out_dir, results)
     print("\n== 요약 ==")
     for r in results:
@@ -999,6 +1055,9 @@ def main():
             100 * (r.get("geo") or {}).get("addrRate", 0), 100 * (r.get("geo") or {}).get("parcelRate", 0),
             r["rawBytes"] / 1024, r["gzBytes"] / 1024, r["buildMs"] / 1000))
     print("manifest: " + mf)
+    if aborted:
+        print("!! 중단됨(할당량/인증) — %d동까지 저장" % len(results))
+        sys.exit(2)
 
 
 if __name__ == "__main__":
