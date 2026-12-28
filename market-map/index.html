@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2154">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2154">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2154">
+<link rel="manifest" href="./manifest.json?v=2155">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2155">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2155">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -451,11 +451,21 @@
   .rpop { padding: 10px; border-radius: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 40; width: 218px; }
   /* v21.0.8 (#65789·#65810·#65816) — AI분석/환경설정 패널 · 상세 카드가 열리면 우측 레일은 제자리에서 빠르게 페이드아웃(슬라이드 없음 · 0.14s), 닫히면 .rail-return 애니메이션으로 오른쪽→왼쪽 슬라이드 인(translateX 28px→0 · 0.28s cubic-bezier(0.22,1,0.36,1)) */
   /* v21.5.1 (#70766·IMG_9987) — 모바일 바텀시트는 레일을 숨기거나 밀지 않는다: 레일은 접힘 미니바 바로 위 고정 자리에 그대로 있고, 펼친 시트(z 640 > 레일 615)가 그 위로 자연스럽게 덮인다 */
-  body.tab-panel-open .rrail, #detail:not(.hidden) ~ .rrail { opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
+  body.tab-panel-open .rrail, body.sheet-open .rrail, #detail:not(.hidden) ~ .rrail { opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
   /* v21.4.9 (#70546) — iOS 키보드 열림(body.kb-open): 우측 레일·하단 요약 시트·아일랜드 탭바를 깔끔히 숨김
      (키보드 뒤로 레일이 반쯤 잘리거나 시트가 회색 키보드 툴바 위에 겹쳐 보이던 현상 제거 · 키보드가 닫히면 즉시 복원) */
   body.kb-open .rrail, body.kb-open #sheet, body.kb-open #tabbar { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.12s ease !important; }
   body.kb-open .rrail .rpop, body.kb-open .rrail .legendpop { opacity: 0 !important; pointer-events: none !important; }
+  /* v21.5.5 (#71310·f_03) — 직접 검색(업종 선택 팝오버 #sectorPop)이 열려 있으면 iOS 키보드가 열려도(body.kb-open) 팝오버는 절대 숨기지 않는다:
+     .rrail 자체의 투명도만 되살리고 레일 버튼(.rrail-col)과 다른 팝오버만 숨겨, 키보드 위에서도 직접 검색 입력·조회가 가능 */
+  body.kb-open.sector-pop-open .rrail { opacity: 1 !important; pointer-events: none !important; }
+  body.kb-open.sector-pop-open .rrail > .rrail-col,
+  body.kb-open.sector-pop-open .rrail > .rpop:not(#sectorPop),
+  body.kb-open.sector-pop-open .rrail > .legendpop { opacity: 0 !important; pointer-events: none !important; }
+  body.kb-open.sector-pop-open .rrail #sectorPop { opacity: 1 !important; pointer-events: auto !important; }
+  body.kb-open.sector-pop-open .rrail #sectorPop .secopt,
+  body.kb-open.sector-pop-open .rrail #sectorPop input,
+  body.kb-open.sector-pop-open .rrail #sectorPop button { pointer-events: auto !important; }
   @media (prefers-reduced-motion: reduce) { body.kb-open .rrail, body.kb-open #sheet, body.kb-open #tabbar { transition: none !important; } }
   .rpop-title { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
   .rpop-lab { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; margin: -3px 0 -4px; }
@@ -483,7 +493,7 @@
 
   /* ---------- bottom sheet ---------- */
   .sheet {
-    position: fixed; left: 50%; bottom: calc(var(--tab-h, 0px) + 6px); transform: translateX(-50%);   /* v21.2.3 — 플로팅 아일랜드 위 6px */
+    position: fixed; left: 50%; bottom: calc(var(--tab-h, 0px) + 8px); transform: translateX(-50%);   /* v21.5.5 (#71205) — AI분석·환경설정 패널과 같은 하단 간격 8px */
     width: calc(100% - 16px); max-width: var(--col); z-index: 640;
     display: flex; flex-direction: column; overflow: hidden;
     background: rgba(255, 255, 255, 0.965);
@@ -521,8 +531,11 @@
   .sm-up { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; background: var(--keysoft); color: var(--key); }
   .sm-up svg { width: 16px; height: 16px; display: block; }
   .s-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 0 14px 12px; }
-  .sheet.open .s-body { padding-bottom: 28px; }   /* v21.2.3 — 시트가 아일랜드 위로 떠서 하단 안전영역 패딩 제거 */
-  .sheet.open { max-height: min(74vh, calc(100dvh - 130px)); }
+  .sheet.open .s-body { padding-bottom: 14px; }   /* v21.5.5 (#71205) — AI분석·환경설정 패널(13px 16px 14px)과 같은 여백 */
+  .sheet.open .s-head { padding-left: 16px; padding-right: 16px; }
+  .sheet.open .s-body { padding-left: 16px; padding-right: 16px; }
+  /* v21.5.5 (#71205) — 펼침 높이·상단 위치를 AI분석·환경설정 패널과 동일하게 (max-height: 100dvh - --top-h - --tab-h - 56px → 상단 = --top-h + 48px) */
+  .sheet.open { max-height: calc(100dvh - var(--top-h, 190px) - var(--tab-h, 0px) - 56px); }
   .s-body, .mbody { scrollbar-width: none; -ms-overflow-style: none; }
   .s-body::-webkit-scrollbar, .mbody::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
@@ -1217,7 +1230,7 @@
   /* ---------- v21.0 (#65120 · IMG_9880) — 지도 레이어 부채꼴(래디얼) 플로팅 버튼 · 기존 v19.1 [ 전체 | 세대 | 업소 ] / v20.12.3 [ 경쟁점 ] 세그먼트를 통합 ----------
      · 평소: 원형 유리 버튼 1개(지도 레이어) + 현재 선택 모드 소형 배지 · 1회 탭 시 엄지 반경 부채꼴 아크(위·좌상단 → 오른쪽)로 4개 모드 펼침
      · 바깥(스크림) 탭 시 닫힘 · 항목 선택 시 즉시 전환 + 부드럽게 접힘 · 토스트 없음 · transform·opacity 만 사용 · prefers-reduced-motion 존중 */
-  .viewseg { position: fixed; z-index: 610; left: 12px; bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); width: 48px; height: 48px; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), left 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+  .viewseg { position: fixed; z-index: 610; left: 12px; bottom: calc(var(--tab-h, 0px) + var(--sheet-h, 0px) + 12px); width: 48px; height: 48px; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), left 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   .viewseg .vfan-scrim { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.05); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
   .viewseg.open .vfan-scrim { opacity: 1; pointer-events: auto; }
   .viewseg .vfan-fab { position: relative; z-index: 2; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.72); background: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); color: var(--key2); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.08); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }
@@ -1241,7 +1254,11 @@
   .viewseg .vsegbtn[data-vs="hh"] { --tx: 39px; --ty: -90px; --i: 1; }
   .viewseg .vsegbtn[data-vs="shop"] { --tx: 82px; --ty: -54px; --i: 2; }
   .viewseg .vsegbtn[data-vs="comp"] { --tx: 98px; --ty: 0px; --i: 3; }
-  body.mm-idle .viewseg, body.sheet-open .viewseg, body.poly-drawing .viewseg { display: none !important; }
+  body.mm-idle .viewseg, body.poly-drawing .viewseg { display: none !important; }
+  /* v21.5.5 (#71205·ScreenRecording_00-33-06) — 하단 요약 시트 펼침(sheet-open) 시 좌측 플로팅 메뉴(지도레이어·전체)도 AI분석·환경설정 패널처럼 부드럽게 페이드아웃(접으면 다시 페이드인) */
+  body.sheet-open .viewseg { opacity: 0; pointer-events: none; }
+  body.sheet-open .viewseg .vfan-fab, body.sheet-open .viewseg .vsegbtn, body.sheet-open .viewseg .vfan-scrim { pointer-events: none !important; }
+  @media (prefers-reduced-motion: reduce) { .viewseg { transition: bottom 0.25s, left 0.25s; } }
   /* v21.0.8 (#66026) — 유동 추정치 범례가 좌상단으로 이동해 body.heat-on 의 부채꼴 bottom 이동 규칙은 제거(부채꼴이 제자리 고정) */
   @media (min-width: 900px) {
     /* v21.0.3 — PC: 왼쪽 아래(좌측 패널 오른쪽 아래 모서리) 고정 · 부채꼴은 기본값(위·오른쪽 아크)으로 펼침 */
@@ -1529,6 +1546,8 @@
   .lylead-line { position: absolute; left: 0; top: 0; width: 31px; height: 1.4px; border-radius: 2px; background: rgba(109, 40, 217, 0.45); transform-origin: 0 50%; transform: rotate(45deg); pointer-events: none; }
   /* v21.1.1 (#66719·#66739·#66748) — 이름표(.aname) 겹침 설명선: 큰 이름표는 원래 자리 고정, 겹치는 작은 이름표만 비켜서서 원래 건물 자리와 얇은 설명선으로 연결 — 기존 「N 업소」 알약 설명선과 같은 스타일(중심 점 없음 · 1.4px 얇은 선 · 확대 시 자동 해제 · pointer-events none) */
   .nlead-line { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; transform-origin: 0 50%; pointer-events: none; opacity: 0; transition: opacity 0.16s ease; z-index: 3; }
+  /* v21.5.5 (#71173·#71184) — 대표 배지가 겹침·잘림을 피해 이동했을 때만: 원래 좌표(앵커)에 작은 점 + 얇은 설명선으로 연결 */
+  .nlead-dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #EF4444; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.42); transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity 0.16s ease; z-index: 3; }
   /* v19 — 「N 업소」 알약 컴팩트: 높이 17px·패딩 5.5px·폰트 9.5px (겹침 완화) */
   .lymk.lystore.leadpill { opacity: 1; height: 17px; padding: 0 5.5px; font-size: 9.5px; gap: 2px; box-shadow: var(--elev-1); transition: opacity 0.16s; }
   .lymk.lystore.leadpill b { font-size: 9.8px; }
@@ -2158,6 +2177,12 @@
   .nap-wrap .nap-pin .nap-nm { min-width: 0; max-width: 156px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 800; line-height: 1.1; }
   .nap-wrap .nap-pin .nap-hh { display: block; flex: none; color: var(--c, #7C3AED); font-size: 9.5px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; padding: 0; text-align: center; }
   .nap-wrap .nap-pin.sel { transform: translate(-50%, calc(-100% - 12px)) scale(1.08); box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.28), 0 4px 14px rgba(9, 14, 24, 0.42); }
+  /* v21.5.5 (#71173) — 신축·입주예정 핀도 대표 배지 회피 대상: 이동량(--ndx/--ndy) + 이동 시 고정 설명선(.nap-stem) 숨기고 얇은 설명선(.nlead-line)으로 연결(앵커 점은 기존 .nap-dot) */
+  .nap-wrap .nap-pin { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .nap-wrap .nap-pin.nld-moved { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-100% - 12px + var(--ndy, 0px))); }
+  .nap-wrap .nap-pin.nld-moved.sel { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-100% - 12px + var(--ndy, 0px))) scale(1.08); }
+  .nap-wrap.nld-moved .nap-stem { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .nap-wrap .nap-pin { transition: none; } }
   body.mode-tobacco .nap-wrap, body.mode-kinder .nap-wrap, body.poly-drawing .nap-wrap { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .nap-wrap .nap-dot::after { animation: none; opacity: 0.28; transform: scale(1.9); } }
 
@@ -2323,10 +2348,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2154" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2154" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2154" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2154" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2155" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2155" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2155" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2155" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -2341,7 +2366,7 @@
         <span class="mag" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
         </span>
-        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="주소 검색 또는 지도를 탭·드래그하세요" aria-label="주소 또는 장소 검색">
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="주소 검색 또는 지도에 직접 탭·드래그" aria-label="주소 또는 장소 검색">
         <button id="qClear" type="button" class="sclear hidden" aria-label="검색어 지우기">×</button>
         <button type="submit" class="sgo" aria-label="검색">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>
@@ -3904,10 +3929,7 @@
      「N 업소」·버스 알약만 8방향 × 4링의 가까운 빈 자리로 가볍게 배치한다 — 동별 칩·학교·기업 핀·1곳 배지 루프 생략 */
   function layoutOverlayWide() {
     if (!ENGINE) return;
-    /* v21.1 — 광역 모드에서는 숫자 배지 이동·점-설명선을 쓰지 않는다(이전 근거리 배치의 이동량 자동 해제) */
-    Array.prototype.forEach.call(document.querySelectorAll('.aname.nld-moved, .bdot, .lymk.lyfact'), function (el) {
-      nleadClear(el, el.parentNode);
-    });
+    /* v21.5.5 — 광역 모드도 대표 배지(이름표·신축 핀·기업 배지)는 경쟁점·고정 라벨·서로 겹치면 가까운 빈 자리로 자동 회피(아래 layoutRepBadges) */
     var vp = visibleRect();
     var cmEl = document.querySelector('.cmark');
     if (cmEl) {
@@ -3925,7 +3947,7 @@
         an.classList.toggle('avoid-cmark', near);
       });
     }
-    var placed = [];
+    var placed = [], solidBoxes = [], uiBoxes = [];
     function addBox(el) {
       if (!el) return;
       var r = el.getBoundingClientRect();
@@ -3933,7 +3955,22 @@
       if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return;
       placed.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lylib, .lymk.lyfact, .lymk.lyacad, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, #mapRail .railitem, #mapRail .rzoom, #mapRail .rdiv, #viewSeg, #heatLegend'), addBox);
+    /* v21.5.5 — 순서 정리: UI + 고정 라벨을 장애물로 먼저 등록 → 대표 배지 회피 배치 → 나머지 라벨 → 알약 배치 */
+    Array.prototype.forEach.call(document.querySelectorAll('#mapRail .railitem, #mapRail .rzoom, #mapRail .rdiv, #viewSeg, #heatLegend'), function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      var b = { x1: r.left, y1: r.top, x2: r.right, y2: r.bottom };
+      placed.push(b); uiBoxes.push(b);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lylib, .lymk.lyacad, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark'), function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return;
+      var b = { x1: r.left, y1: r.top, x2: r.right, y2: r.bottom };
+      placed.push(b); solidBoxes.push(b);
+    });
+    layoutRepBadges(vp, uiBoxes, placed, solidBoxes, {}, {}, { ringMax: 18, skipBdot: true });
+    Array.prototype.forEach.call(document.querySelectorAll('.sname, .lymk.lyco'), addBox);
     function ovl(a, b) {
       var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       var h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
@@ -4002,179 +4039,174 @@
     if (p) return p;
     var line = document.createElement('i'); line.className = 'nlead-line';
     wrap.appendChild(line);
-    p = wrap.__nlead = { line: line };
+    var dot = document.createElement('i'); dot.className = 'nlead-dot';
+    wrap.appendChild(dot);
+    p = wrap.__nlead = { line: line, dot: dot };
     return p;
   }
   function nleadColor(el) {
     var c = '';
-    try { c = el.style.getPropertyValue('--c') || getComputedStyle(el).getPropertyValue('--c'); } catch (e) {}
+    try {
+      c = el.style.getPropertyValue('--c') || el.style.getPropertyValue('--lc') || getComputedStyle(el).getPropertyValue('--c') || getComputedStyle(el).getPropertyValue('--lc');
+    } catch (e) {}
     c = String(c || '').trim();
     return c || '#EF4444';
   }
   function nleadClear(el, wrap) {
     if (el.classList.contains('nld-moved')) el.classList.remove('nld-moved');
+    if (wrap && wrap.classList.contains('nld-moved')) wrap.classList.remove('nld-moved');
     if (el.style.getPropertyValue('--ndx')) el.style.removeProperty('--ndx');
     if (el.style.getPropertyValue('--ndy')) el.style.removeProperty('--ndy');
     var p = wrap && wrap.__nlead;
     if (p && p.line) p.line.style.opacity = '0';
+    if (p && p.dot) p.dot.style.opacity = '0';
   }
-  function layoutNumberBadges(vp, uiBoxes, placed, solidBoxes, bdotMap, bdotGeom) {
-    var nodes = document.querySelectorAll('.aname, .bdot');
-    var items = [], i, el;
-    for (i = 0; i < nodes.length; i++) {
-      el = nodes[i];
-      if (el.offsetParent === null || el.classList.contains('off')) continue;
-      var isAn = el.classList.contains('aname');
-      var bid0 = isAn ? '' : (el.getAttribute('data-bid') || '');
-      if (bid0) bdotMap[bid0] = el;
-      var wrap = el.parentNode;
-      if (!wrap) continue;
-      /* v21.1.1 (#66719) — 세대수 원(.bdot)은 이동 대상에서 제외: v21.0.9 처럼 제자리 고정(장애물 박스·기하만 등록) */
-      if (!isAn) {
-        nleadClear(el, wrap);
-        var br = el.getBoundingClientRect();
+  /* =========================================================
+     v21.5.5 (#71173·#71184·IMG_0004) — 대표 배지 전역 자동 회피 엔진
+     · 대상(대표 배지): 아파트·단지 요약 배지(.aname) · 신축·입주예정 핀(.nap-pin) · 기업/업체 배지(.lymk.lyfact)
+     · 근본 원인(v21.5.4 까지): layoutNumberBadges 의 충돌 판정(hit)이 claimed(같은 이름표)·uiBoxes 만 보고 placed(경쟁점 .lycv z900/890 ·
+       고정 라벨 · 중심점)를 무시했고, 탐색 자체도 overlap>0 일 때만 → z-index 600 인 .aname 이 z 900·800 에 정면으로 덮이거나 화면 밖으로
+       잘려도 제자리에 머물렀다. 신축·입주예정(.nap-pin z466)은 declutter 단계에 아예 없었다. (N업소 알약은 반대로 aname 박스를 피해 배치)
+     · 해결: 모든 대표 배지를 한 우선순위 패스에서 8방위 × 거리 링(6px · 최대 168px) 탐색 — 경쟁점·고정 라벨·중심점·UI(레일/시트)·다른 대표 배지와
+       겹치지 않고 보이는 영역(visibleRect) 안에 완전히 들어오는 자리를 고른다(겹침 0 우선 · 이동 거리 최소).
+     · 이동했을 때만: 앵커(원래 좌표) → 이동한 배지 가장자리까지 얇은 설명선(.nlead-line) + 앵커 작은 점(.nlead-dot · 신축 핀은 자체 .nap-dot).
+       겹침·잘림이 사라지면(확대 등) 이동량·설명선 자동 해제.
+     · 비용 제한: 후보는 세대수·건수 큰 순서, 장애물은 UI + 고정 라벨 + 이미 놓인 대표 배지만(세대수 원 .bdot 은 z150 로 아래라 제외) → O(N·8·링).
+     ========================================================= */
+  var REP_DIRS = [0, 180, 270, 90, 225, 315, 45, 135, 22, 202, 338, 158, 112, 292, 248, 68];   /* 우·좌 → 상·하 → 대각선 → 22.5° 보조 방향(먼 링에서도 빈 곳을 놓치지 않게) */
+  var REP_STEP = 6, REP_RING_MAX = 28;   /* 최대 168px 까지 8방위 탐색(죽동 기업 배지 밀집처럼 붙은 무리도 완전히 비켜서도록) */
+  function repSortVal(kind, el) {
+    var src;
+    if (kind === 'aname') src = el.querySelector('.an-bot');
+    else if (kind === 'nap') src = el.querySelector('.nap-hh');
+    else src = el.querySelector('b');
+    var m = String(src ? src.textContent : '').replace(/,/g, '').match(/\d+/);
+    if (m) return Number(m[0]) || 0;
+    return kind === 'fact' ? 1 : 0;
+  }
+  function layoutRepBadges(vp, uiBoxes, placed, solidBoxes, bdotMap, bdotGeom, opts) {
+    opts = opts || {};
+    var ringMax = opts.ringMax || REP_RING_MAX;
+    function ovl(a, b) {
+      var ow = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+      var oh = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+      return (ow > 0 && oh > 0) ? ow * oh : 0;
+    }
+    /* 0) 장애물 목록 — UI(레일·시트 등, 가중 0.6) + 고정 라벨(경쟁점 .lycv z900/890 · 중심점 · 기타, 가중 1.25) */
+    var blockers = [], k;
+    for (k = 0; k < uiBoxes.length; k++) blockers.push({ b: uiBoxes[k], w: 0.6 });
+    for (k = 0; k < solidBoxes.length; k++) blockers.push({ b: solidBoxes[k], w: 1.25 });
+    /* 0-1) 세대수 원(.bdot) — 제자리 고정(z150 · 대표 배지 아래). 알약 host-bdot 연결용 기하만 등록 + placed 에 추가(장애물 아님) */
+    if (!opts.skipBdot) {
+      var bdots = document.querySelectorAll('.bdot');
+      for (var bi = 0; bi < bdots.length; bi++) {
+        var bd = bdots[bi];
+        if (bd.offsetParent === null) continue;
+        var bid0 = bd.getAttribute('data-bid') || '';
+        if (bid0 && bdotMap) bdotMap[bid0] = bd;
+        var br = bd.getBoundingClientRect();
         if (br.width < 1 || br.height < 1) continue;
         if (br.right < vp.x0 - 80 || br.left > vp.x1 + 80 || br.bottom < vp.y0 - 80 || br.top > vp.y1 + 80) continue;
         placed.push({ x1: br.left, y1: br.top, x2: br.right, y2: br.bottom });
-        if (bid0) bdotGeom[bid0] = { cx: br.left + br.width / 2, cy: br.top + br.height / 2, r: br.width / 2 };
-        continue;
+        if (bid0 && bdotGeom) bdotGeom[bid0] = { cx: br.left + br.width / 2, cy: br.top + br.height / 2, r: br.width / 2 };
       }
+    }
+    /* 1) 후보 수집 — .aname · .nap-pin · .lymk.lyfact (모두 먼저 이동·설명선 초기화) */
+    var items = [], ord = 0;
+    function collect(kind, el) {
+      var wrap = el.parentNode;
+      if (wrap) nleadClear(el, wrap);
+      if (!wrap || !el.offsetParent) return;
       var wr = wrap.getBoundingClientRect();
-      var ax = wr.left, ay = wr.top;   // 마커 앵커 = 실제 건물 좌표(래퍼는 이동하지 않음)
-      if (ax < vp.x0 - 80 || ax > vp.x1 + 80 || ay < vp.y0 - 80 || ay > vp.y1 + 80) { nleadClear(el, wrap); continue; }
+      var ax = wr.left, ay = wr.top;   /* 앵커 = 실제 좌표(래퍼는 이동하지 않음) */
+      if (ax < vp.x0 - 90 || ax > vp.x1 + 90 || ay < vp.y0 - 90 || ay > vp.y1 + 90) return;
       var w = el.offsetWidth, h = el.offsetHeight;
-      if (w < 1 || h < 1) continue;
-      var up = el.classList.contains('avoid-cmark') ? 30 : 0;
-      var nat = { x1: ax - w / 2, y1: ay - 8 - up - h, x2: ax + w / 2, y2: ay - 8 - up };
-      var val = 0;
-      var srcEl = el.querySelector('.an-bot');
-      var mm = String(srcEl ? srcEl.textContent : '').replace(/,/g, '').match(/\d+/);
-      if (mm) val = Number(mm[0]) || 0;
-      items.push({ el: el, wrap: wrap, isAn: true, ax: ax, ay: ay, w: w, h: h, nat: nat, val: val, bid: '', ord: i });
-    }
-    /* 큰 숫자 먼저 자리를 잡는다(= 큰 이름표는 원래 건물 자리에 고정) */
-    items.sort(function (a, b) { return (b.val - a.val) || ((b.isAn ? 1 : 0) - (a.isAn ? 1 : 0)) || (a.ord - b.ord); });
-    function ovl(a, b) {
-      var ow = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
-      var oh = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
-      return (ow > 0 && oh > 0) ? ow * oh : 0;
-    }
-    var claimed = [], uis = uiBoxes || [];
-    items.forEach(function (it) {
-      var nat = it.nat;
-      function hit(box) {
-        var s = 0, k;
-        for (k = 0; k < claimed.length; k++) s += ovl(box, claimed[k]);
-        for (k = 0; k < uis.length; k++) s += ovl(box, uis[k]) * 0.5;
-        return s;
-      }
-      function clipPen(box) {
-        var cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2, cl = 0;
-        if (cx < vp.x0 || cx > vp.x1 || cy < vp.y0 || cy > vp.y1) return 0;
-        if (box.x1 < vp.x0) cl += (vp.x0 - box.x1) * it.h;
-        if (box.x2 > vp.x1) cl += (box.x2 - vp.x1) * it.h;
-        if (box.y1 < vp.y0) cl += (vp.y0 - box.y1) * it.w;
-        if (box.y2 > vp.y1) cl += (box.y2 - vp.y1) * it.w;
-        return cl;
-      }
-      var natScore = hit(nat) * 40 + clipPen(nat) * 6;
-      var pick = { dx: 0, dy: 0, box: nat };
-      if (hit(nat) > 4) {   // 겹침이 있을 때만 빈 방향 탐색(없으면 그대로 → 확대 시 자동 해제)
-        var best = null;
-        for (var di = 0; di < NL_DIRS.length; di++) {
-          var rad = NL_DIRS[di] * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
-          for (var ri = 1; ri <= NL_RING_MAX; ri++) {
-            var d = ri * NL_RING_STEP;
-            var dx = Math.round(c * d), dy = Math.round(s * d);
-            var box = { x1: nat.x1 + dx, y1: nat.y1 + dy, x2: nat.x2 + dx, y2: nat.y2 + dy };
-            var sc = ri * 8 + di * 2 + hit(box) * 40 + clipPen(box) * 6;
-            /* 원래 자리 점(●)을 배지가 덮으면 어디서 왔는지 안 보이므로 회피 */
-            if (it.ax > box.x1 - 4 && it.ax < box.x2 + 4 && it.ay > box.y1 - 4 && it.ay < box.y2 + 4) sc += 260;
-            if (!best || sc < best.sc) best = { sc: sc, dx: dx, dy: dy, box: box };
-          }
-        }
-        if (best && best.sc < natScore) pick = best;
-      }
-      if (pick.dx || pick.dy) {
-        it.el.style.setProperty('--ndx', pick.dx + 'px');
-        it.el.style.setProperty('--ndy', pick.dy + 'px');
-        it.el.classList.add('nld-moved');
-        var p = nleadPair(it.wrap), col = nleadColor(it.el);
-        p.line.style.background = col;
-        /* 원래 건물 자리(앵커)에서 이동한 이름표 박스의 가장 가까운 점까지 얇은 설명선만(중심 점 없음 · #66739·#66748) */
-        var bx = Math.max(pick.box.x1, Math.min(pick.box.x2, it.ax));
-        var by = Math.max(pick.box.y1, Math.min(pick.box.y2, it.ay));
-        var vx = bx - it.ax, vy = by - it.ay, len = Math.sqrt(vx * vx + vy * vy);
-        if (len > 2.5) {
-          p.line.style.left = '0px'; p.line.style.top = '0px';
-          p.line.style.width = Math.max(2, len - 4).toFixed(1) + 'px';
-          p.line.style.transform = 'rotate(' + (Math.atan2(vy, vx) * 180 / Math.PI).toFixed(1) + 'deg)';
-          p.line.style.opacity = '0.45';
-        } else { p.line.style.opacity = '0'; }
+      if (w < 1 || h < 1) return;
+      var nat, i0 = ord++;
+      if (kind === 'aname') {
+        var up = el.classList.contains('avoid-cmark') ? 30 : 0;
+        nat = { x1: ax - w / 2, y1: ay - 8 - up - h, x2: ax + w / 2, y2: ay - 8 - up };
+      } else if (kind === 'nap') {
+        nat = { x1: ax - w / 2, y1: ay - 12 - h, x2: ax + w / 2, y2: ay - 12 };
       } else {
-        nleadClear(it.el, it.wrap);
+        nat = { x1: ax - w / 2, y1: ay - h / 2, x2: ax + w / 2, y2: ay + h / 2 };
       }
-      claimed.push(pick.box);
-      placed.push(pick.box);
-      if (it.isAn) solidBoxes.push(pick.box);
-    });
-  }
-  /* =========================================================
-     v21.4.0 (#69251·IMG_9954) — 기업/업체 배지(.lymk.lyfact) 겹침 회피
-     · CU·GS25·SE·E24·업종 배지·세대수 원·아파트 이름표 등 이미 자리잡은 주요 마커(placed)와 겹치면
-       8방향 빈 자리 탐색으로 부드럽게 비켜서고, 원래 건물 좌표(앵커) ↔ 이동한 배지의 가장 가까운 점까지
-       기존 .nlead-line 과 같은 얇은 설명선(중심 점 없음 · 1.4px)만 표시한다.
-     · 겹침이 없으면 제자리 그대로(이동 0 · 설명선 0) → 확대해서 충돌이 사라지면 자동으로 제자리 복귀
-     ========================================================= */
-  var FAC_LEAD_DIRS = [0, 180, 270, 90, 225, 315, 45, 135];   /* 우·좌 → 상·하 → 대각선 */
-  var FAC_LEAD_STEP = 8, FAC_LEAD_RING_MAX = 12;
-  function layoutFactoryBadges(vp, placed) {
-    var els = document.querySelectorAll('.lymk.lyfact');
-    if (!els.length) return;
-    function ovl(a, b) {
-      var ow = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
-      var oh = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
-      return (ow > 0 && oh > 0) ? ow * oh : 0;
+      items.push({ kind: kind, el: el, wrap: wrap, ax: ax, ay: ay, w: w, h: h, nat: nat, val: repSortVal(kind, el), ord: i0 });
     }
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i], wrap = el.parentNode;
-      nleadClear(el, wrap);
-      if (el.offsetParent === null) continue;
-      var wr = wrap ? wrap.getBoundingClientRect() : el.getBoundingClientRect();
-      var ax = wr.left, ay = wr.top;   /* 앵커 = 실제 건물 좌표(래퍼는 이동하지 않음) */
-      if (ax < vp.x0 - 80 || ax > vp.x1 + 80 || ay < vp.y0 - 80 || ay > vp.y1 + 80) continue;
-      var w = el.offsetWidth, h = el.offsetHeight;
-      if (w < 1 || h < 1) continue;
-      var nat = { x1: ax - w / 2, y1: ay - h / 2, x2: ax + w / 2, y2: ay + h / 2 };
-      var natHit = 0;
-      for (var k = 0; k < placed.length; k++) natHit += ovl(nat, placed[k]);
-      var pick = { dx: 0, dy: 0, box: nat };
-      if (natHit > 4) {
+    var anEls = document.querySelectorAll('.aname');
+    for (var a0 = 0; a0 < anEls.length; a0++) {
+      if (anEls[a0].classList.contains('off')) continue;
+      collect('aname', anEls[a0]);
+    }
+    var npEls = document.querySelectorAll('.nap-pin');
+    for (var n0 = 0; n0 < npEls.length; n0++) collect('nap', npEls[n0]);
+    var fcEls = document.querySelectorAll('.lymk.lyfact');
+    for (var f0 = 0; f0 < fcEls.length; f0++) collect('fact', fcEls[f0]);
+    if (!items.length) return;
+    /* 2) 우선순위 — 세대수·건수 큰 배지가 원래 자리를 지키고, 작은 배지가 비켜선다(같으면 aname > nap > fact) */
+    var kindRank = { aname: 0, nap: 1, fact: 2 };
+    items.sort(function (a, b) { return (b.val - a.val) || (kindRank[a.kind] - kindRank[b.kind]) || (a.ord - b.ord); });
+    function hit(box) {
+      var s = 0;
+      for (var i = 0; i < blockers.length; i++) {
+        var o = ovl(box, blockers[i].b);
+        if (o > 0) s += o * blockers[i].w;
+      }
+      return s;
+    }
+    function clipPen(box) {
+      var cl = 0, bw = box.x2 - box.x1, bh = box.y2 - box.y1;
+      if (box.x1 < vp.x0) cl += (vp.x0 - box.x1) * bh;
+      if (box.x2 > vp.x1) cl += (box.x2 - vp.x1) * bh;
+      if (box.y1 < vp.y0) cl += (vp.y0 - box.y1) * bw;
+      if (box.y2 > vp.y1) cl += (box.y2 - vp.y1) * bw;
+      return cl;
+    }
+    /* 3) 배치 — 겹침·잘림이 없으면 제자리(탐색 생략) · 있으면 8방위 × 링 탐색 */
+    for (var ii = 0; ii < items.length; ii++) {
+      var it = items[ii], nat = it.nat, el = it.el, wrap = it.wrap, ax = it.ax, ay = it.ay;
+      var natHit = hit(nat), natClip = clipPen(nat);
+      var natSc = natHit * 60 + natClip * 7;
+      var pick = { dx: 0, dy: 0, box: nat, sc: natSc };
+      if (natHit > 4 || natClip > 4) {
         var best = null;
-        for (var di = 0; di < FAC_LEAD_DIRS.length; di++) {
-          var rad = FAC_LEAD_DIRS[di] * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
-          for (var ri = 1; ri <= FAC_LEAD_RING_MAX; ri++) {
-            var d = ri * FAC_LEAD_STEP;
-            var dx = Math.round(c * d), dy = Math.round(s * d);
+        for (var di = 0; di < REP_DIRS.length; di++) {
+          var rad = REP_DIRS[di] * Math.PI / 180, cc = Math.cos(rad), ss = Math.sin(rad);
+          for (var ri = 1; ri <= ringMax; ri++) {
+            var d = ri * REP_STEP;
+            var dx = Math.round(cc * d), dy = Math.round(ss * d);
             var box = { x1: nat.x1 + dx, y1: nat.y1 + dy, x2: nat.x2 + dx, y2: nat.y2 + dy };
-            var sc = ri * 8 + di * 2;
-            if (box.x1 < vp.x0 + 2 || box.x2 > vp.x1 - 2 || box.y1 < vp.y0 + 2 || box.y2 > vp.y1 - 2) sc += 3000;
-            for (var oi = 0; oi < placed.length; oi++) sc += ovl(box, placed[oi]) * 40;
-            /* 앵커(원래 건물 좌표)를 배지가 덮으면 어디서 왔는지 안 보이므로 회피 */
-            if (ax > box.x1 - 4 && ax < box.x2 + 4 && ay > box.y1 - 4 && ay < box.y2 + 4) sc += 260;
+            var sc = d * 1.1 + di * 1.4 + hit(box) * 60 + clipPen(box) * 7;
+            /* 앵커(원래 좌표 점)를 배지가 덮으면 어디서 왔는지 안 보이므로 회피 */
+            if (ax > box.x1 - 4 && ax < box.x2 + 4 && ay > box.y1 - 4 && ay < box.y2 + 4) sc += 220;
             if (!best || sc < best.sc) best = { sc: sc, dx: dx, dy: dy, box: box };
           }
         }
-        if (best && best.sc < natHit * 40) pick = best;
+        /* v21.5.5 — 링 탐색이 모서리만 살짝 스치는 자리(0.4px 겹침 등)를 고른 경우, 주변 ±10px 를 2px 촘촘히 재탐색해 겹침 0 자리를 찾는다 */
+        if (best && hit(best.box) > 0) {
+          var fine = null, fdx0 = best.dx, fdy0 = best.dy;
+          for (var fx = -10; fx <= 10; fx += 2) {
+            for (var fy = -10; fy <= 10; fy += 2) {
+              if (!fx && !fy) continue;
+              var ddx = fdx0 + fx, ddy = fdy0 + fy;
+              var fbox = { x1: nat.x1 + ddx, y1: nat.y1 + ddy, x2: nat.x2 + ddx, y2: nat.y2 + ddy };
+              var fsc = Math.sqrt(ddx * ddx + ddy * ddy) * 1.1 + 8 + hit(fbox) * 60 + clipPen(fbox) * 7;
+              if (ax > fbox.x1 - 4 && ax < fbox.x2 + 4 && ay > fbox.y1 - 4 && ay < fbox.y2 + 4) fsc += 220;
+              if (!fine || fsc < fine.sc) fine = { sc: fsc, dx: ddx, dy: ddy, box: fbox };
+            }
+          }
+          if (fine && fine.sc < best.sc) best = fine;
+        }
+        if (best && best.sc < natSc) pick = best;
       }
       if (pick.dx || pick.dy) {
         el.style.setProperty('--ndx', pick.dx + 'px');
         el.style.setProperty('--ndy', pick.dy + 'px');
         el.classList.add('nld-moved');
-        var p = nleadPair(wrap), col = '';
-        try { col = String(getComputedStyle(el).getPropertyValue('--lc') || '').trim(); } catch (e) {}
-        p.line.style.background = col || '#1E3A5F';
-        /* 원래 건물 자리(앵커)에서 이동한 배지 박스의 가장 가까운 점까지 얇은 설명선만(중심 점 없음) */
+        wrap.classList.add('nld-moved');
+        var p = nleadPair(wrap), col = nleadColor(el);
+        p.line.style.background = col;
+        /* 원래 좌표(앵커) → 이동한 배지 박스의 가장 가까운 점까지 얇은 설명선 */
         var bx = Math.max(pick.box.x1, Math.min(pick.box.x2, ax));
         var by = Math.max(pick.box.y1, Math.min(pick.box.y2, ay));
         var vx = bx - ax, vy = by - ay, len = Math.sqrt(vx * vx + vy * vy);
@@ -4184,8 +4216,17 @@
           p.line.style.transform = 'rotate(' + (Math.atan2(vy, vx) * 180 / Math.PI).toFixed(1) + 'deg)';
           p.line.style.opacity = '0.5';
         } else { p.line.style.opacity = '0'; }
+        /* 앵커 작은 점 — 신축·입주예정 핀은 자체 숨쉬는 점(.nap-dot)이 원래 자리에 있으므로 그대로 두고 .nlead-dot 은 숨김 */
+        if (p.dot) {
+          if (wrap.querySelector('.nap-dot')) { p.dot.style.opacity = '0'; }
+          else { p.dot.style.background = col; p.dot.style.opacity = '1'; }
+        }
+      } else {
+        nleadClear(el, wrap);
       }
+      blockers.push({ b: pick.box, w: 1 });
       placed.push(pick.box);
+      solidBoxes.push(pick.box);
     }
   }
   /* =========================================================
@@ -4255,10 +4296,10 @@
       var bx = boxOf(el);
       if (bx) { placed.push(bx); solidBoxes.push(bx); }
     });
-    /* 1-0) v21.1.1 (#66698·#66719) — 아파트 이름표(.aname) 겹침: 큰 이름표는 원래 자리 고정, 겹치는 작은 이름표만 설명선(점 없음)으로 비켜섬(확대 시 자동 해제) · 세대수 원(.bdot)은 v21.0.9 처럼 제자리 고정 */
-    layoutNumberBadges(vp, uiBoxes, placed, solidBoxes, bdotMap, bdotGeom);
-    /* 1-2) v21.4.0 (#69251·IMG_9954) — 기업/업체 배지(.lyfact) 겹침 회피: CU·GS25·SE·E24·세대수 원·아파트 이름표와 겹치면 빈 자리로 비켜서고 얇은 설명선(.nlead-line)으로 연결 */
-    layoutFactoryBadges(vp, placed);
+    /* 1-0) v21.5.5 (#71173·#71184·IMG_0004) — 대표 배지 전역 자동 회피: 아파트 이름표(.aname) · 신축·입주예정 핀(.nap-pin) · 기업/업체 배지(.lyfact)가
+       경쟁점(.lycv z900/890)·고정 라벨·중심점·UI·서로 다른 대표 배지를 8방위/링 탐색으로 피해 자동 이동(이동 시 설명선 + 앵커 작은 점) ·
+       세대수 원(.bdot)은 z150 로 아래라 제자리 고정(장애물 아님 · host-bdot 기하만 등록) */
+    layoutRepBadges(vp, uiBoxes, placed, solidBoxes, bdotMap, bdotGeom);
     /* 1-1) v17.4 — 1곳 미니 배지(.st1/.st1w): 다른 라벨·다른 1곳 배지와 크게 겹치면 숨기고(줌 인하면 다시 표시) 겹치지 않는 것만 표시 */
     var singleEls = Array.prototype.slice.call(document.querySelectorAll('.lymk.lystore.st1, .lymk.lystore.st1w'));
     for (var s0 = 0; s0 < singleEls.length; s0++) singleEls[s0].classList.remove('sc-hide');
@@ -4284,13 +4325,14 @@
       var best = null, chipDirs = [0, 180, 90, 270, 45, 135, 225, 315];
       for (var di = 0; di < chipDirs.length; di++) {
         var deg = chipDirs[di], rad = deg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
-        for (var k = 0; k <= 5; k++) {
+        for (var k = 0; k <= 6; k++) {
           var d = k * 8;
           var px = c * d, py = s * d;
           var box = { x1: it.ax + px - it.w / 2 - 1, y1: it.ay + py - it.h / 2 - 1, x2: it.ax + px + it.w / 2 + 1, y2: it.ay + py + it.h / 2 + 1 };
-          var score = k * 60 + (k ? di * 2 : 0);
+          /* v21.5.5 (#71173) — 인접 동 X-ray 칩(예: 108동 ↔ 109동 175세대) 미세 겹침도 비켜서도록 링 비용 60→18 · 겹침 가중 ×3 */
+          var score = k * 18 + (k ? di * 2 : 0);
           if (box.x1 < vp.x0 || box.x2 > vp.x1 || box.y1 < vp.y0 || box.y2 > vp.y1) score += 4000;
-          for (var oi = 0; oi < placed.length; oi++) score += ovl(box, placed[oi]);
+          for (var oi = 0; oi < placed.length; oi++) score += ovl(box, placed[oi]) * 3;
           if (!best || score < best.score) best = { score: score, deg: deg, d: d, px: px, py: py, box: box };
         }
       }
@@ -4392,13 +4434,14 @@
         var deg = pDirs[di], rad = deg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
         var halfAlong = Math.abs(c) * it.pw / 2 + Math.abs(s) * it.ph / 2;
         var baseD = inplace ? 0 : (halfAlong + (useHost ? it.hr : 0) + 6);
-        for (var ri = 0; ri < 9; ri++) {
+        for (var ri = 0; ri < 13; ri++) {
           var d = baseD + ri * (inplace ? 9 : 12);
           var px = cx0 + c * d, py = cy0 + s * d;
           var box = { x1: px - it.pw / 2 - 2, y1: py - it.ph / 2 - 2, x2: px + it.pw / 2 + 2, y2: py + it.ph / 2 + 2 };
           var score = ri * 8 + di * 1.2;
           if (box.x1 < vp.x0 || box.x2 > vp.x1 || box.y1 < vp.y0 || box.y2 > vp.y1) score += 2500;
-          for (var oi = 0; oi < placed.length; oi++) score += ovl(box, placed[oi]);
+          /* v21.5.5 — 대표 배지·경쟁점과 미세 겹침도 피하도록 겹침 가중 ×4 · 링 확장(9→13) */
+          for (var oi = 0; oi < placed.length; oi++) score += ovl(box, placed[oi]) * 4;
           if (!best || score < best.score) best = { score: score, deg: deg, d: d, px: px, py: py, box: box };
         }
       }
@@ -4530,7 +4573,12 @@
           line.style.width = Math.max(2, len - hr - 1).toFixed(1) + 'px';
           line.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
         }
-        placed.push({ x1: it.ax + dx - it.pw / 2 - 2, y1: it.ay + dy - it.ph / 2 - 2, x2: it.ax + dx + it.pw / 2 + 2, y2: it.ay + dy + it.ph / 2 + 2 });
+        var cbox = { x1: it.ax + dx - it.pw / 2 - 2, y1: it.ay + dy - it.ph / 2 - 2, x2: it.ax + dx + it.pw / 2 + 2, y2: it.ay + dy + it.ph / 2 + 2 };
+        /* v21.5.5 — 고정 열 자리가 대표 배지·경쟁점과 겹치면(예: 이름표 위) 자유 배치(placeFreePill)로 양보 */
+        var chit = 0;
+        for (var ck = 0; ck < placed.length; ck++) chit += ovl(cbox, placed[ck]);
+        if (chit > 4 && typeof placeFreePill === 'function') { placeFreePill(it); continue; }
+        placed.push(cbox);
       }
     });
   }
@@ -6549,13 +6597,16 @@
         e.preventDefault();
         var kw = String(input.value || '').replace(/\s+/g, ' ').trim();
         if (!kw) { toast('검색할 업종·브랜드 키워드를 입력해 주세요. (예: 다이소, 올리브영, 약국)', 2400); setPcSearchDown(false); try { input.focus(); } catch (er) {} return; }
+        /* v21.5.5 (#71310·f_08) — 조회·엔터 제출 즉시 팝오버를 닫고 키보드도 blur(지도·진행률이 바로 보이게) */
+        try { input.blur(); } catch (eb1) {}
+        try { if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur(); } catch (eb2) {}
+        sectorPopOpen(false);
         sectorState.custom = kw;
         sectorState.active = 'custom';
         syncSectorChips();
         clearSectorSelection();
         if (state.tab === 'cfg' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
         setPcSearchDown(false);   // v20.4 (#62240) — PC(≥900px) 직접 검색도 제출(Enter·적용) 시 카드 리프트업
-        sectorPopOpen(false);     /* v21.0.6 — 직접 검색 제출 후 팝오버 자동 닫힘 */
         if (!state.active) { toast('먼저 지도에서 영역(반경)을 선택해 주세요.', 2200); return; }
         refreshSector(true);
       });
@@ -8060,11 +8111,14 @@
     }
   }
   function openHeightPx() {
-    var topH = topEl.getBoundingClientRect().height;
+    /* v21.5.5 (#71205·ScreenRecording_00-33-06) — 펼침 높이를 AI분석·환경설정 패널과 동일하게:
+       탭 패널 max-height = 100dvh - --top-h - --tab-h - 56px (상단 = --top-h + 48px · 하단 = --tab-h + 8px · 라운드 20px · 좌우 여백 16px) */
+    var rootCs = getComputedStyle(document.documentElement);
+    var topH = parseFloat(rootCs.getPropertyValue('--top-h'));
+    if (!isFinite(topH) || topH <= 0) topH = topEl.getBoundingClientRect().height;
     var vh = window.innerHeight;
-    /* 모바일(iOS Safari 하단 바 포함)에서도 상권 인프라 3그룹까지 스크롤로 닿도록 넉넉하게: min(74vh, 100vh-130px), 상단 검색창은 가리지 않음 */
-    var h = Math.min(Math.round(vh * 0.74), vh - Math.max(topH, 96) - tabH() - 8, vh - 130);
-    return Math.max(260, h);
+    var h = Math.min(vh - topH - tabH() - 56, vh - 130);
+    return Math.max(260, Math.round(h));
   }
   /* 접힘(54px 미니바) ↔ 펼침(기본) — isCollapsed 클래스 하나로 제어 */
   function setCollapsed(on) {
@@ -13603,6 +13657,8 @@
       if (!init()) return;
       if (reducedMotion()) return;
       if (typeof dedActive === 'function' && dedActive()) return;   /* v21.4.8 (#70427) — 전용 모드에서는 원형 그리드·레이더 미표시 */
+      /* v21.5.5 (#71310·f_08) — 조사·분석이 시작되면 열려 있던 업종 선택 팝오버를 자동으로 닫아 지도가 가리지 않게(입력 포커스 중이면 유지) */
+      try { if (typeof sectorPopIsOpen === 'function' && sectorPopIsOpen() && !(document.activeElement && document.activeElement.id === 'sectorCustomInput')) sectorPopOpen(false); } catch (eSP) {}
       clearTimeout(fadeTimer); fadeTimer = null;
       clearTimeout(radarTimer); radarTimer = null;
       stopRaf();
@@ -16159,7 +16215,7 @@
      · 보라(분양)·청록(임대) 핀 — 얇은 설명선(.nap-stem) + 숨쉬는 좌표 점(.nap-dot) + 이름·예정 세대수
      · 탭하면 상세 카드 — 사업유형 · 입주예정월 · 예정 세대수 · 주소 (입주예정은 추정치)
      ========================================================= */
-  var NEWAPT_DATA_URL = './data/new-apt.json?v=2154';
+  var NEWAPT_DATA_URL = './data/new-apt.json?v=2155';
   var NEWAPT_NEAR_BUFFER_M = 500;
   var NEWAPT_COLOR_SALE = '#7C3AED', NEWAPT_COLOR_RENT = '#0E7490', NEWAPT_COLOR_MIX = '#5B21B6';
   var NEWAPT_MAX = 80;
@@ -20434,7 +20490,8 @@
     if (!rail) return;
     function railCovered() {
       var b = document.body;
-      return !!(b && (b.classList.contains('tab-panel-open') || (detail && !detail.classList.contains('hidden'))));
+      /* v21.5.5 (#71205) — 하단 요약 시트 펼침(sheet-open)도 탭 패널·상세 카드와 같은 커버 상태 → 닫히면 우→좌 슬라이드 인 */
+      return !!(b && (b.classList.contains('tab-panel-open') || b.classList.contains('sheet-open') || (detail && !detail.classList.contains('hidden'))));
     }
     var wasCovered = railCovered();
     function onCoverChange() {
@@ -22948,13 +23005,14 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.29-v21.5.4';
+  var APP_VERSION = '2026.12.29-v21.5.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    'v21.5.4 — (#71066·#71080) 조회·없음·캐시 안내 토스트 완전 무음화: ① 일상 레이어 완료·건수·「없음/0곳」 안내 토스트 삭제 — 「공단·기업 N곳」·「학원·교습소 N곳」 1줄 요약 캡슐, 「법정동을 확인하지 못해 … 표시할 수 없습니다」 안내(학원·공단·기업), 레이어 ON/OFF 토스트(상가·버스·숙박·지하철·학교·히트맵·마커·지적도·위성), 권역(반경·도보·차량) 적용·반경 변경·내 위치 이동·빈 지도 복귀·파일 불러오기·히트맵 셀 기여 안내 전부 제거 ② 상단 좌측 「저장된 최신 자료 · 즉시 반영」 캐시 안내 알약 비표시(#svaCache display none · showCache는 지도 레이더만 유지) ③ 필수 안내만 유지 — 복사 완료·위치 권한·네트워크/레이어 로드 실패·영역 선택 필요·로그인/설정 등 명시적 동작 피드백 · ?v=2154 캐시 갱신',
-    'v21.5.3 — (#70950·IMG_9991·#70982·#71022·#71028·IMG_9993) 기업 카드 사원수 미수록 칩 + 진행률 100% 마무리 기준 + 레이어 요약 토스트 축약: ① (#70950·IMG_9991) 국민연금 CSV 미수록·동명 중복(null) 기업도 건축면적 옆 빈칸 없이 「사원수 · 미수록」 짧은 회색 칩 1개 표시(정확 일치·시군구 유일 동명 추정은 기존대로 N명·업종) · 2열 그리드에서 홀로 남는 칩은 전폭으로 넓혀 빈칸 0 · 동일 건물 입주 기업 목록 행도 「사원수 미수록」 짧게 표기 · 출처 각주 추가 없음 ② (#70982) 진행률 바 100% 마무리를 1순위(세대수+경쟁점)가 아니라 현재 ON 보조 레이어 전부 완료·마커 표시 기준으로 — 켜져 있는 레이어(공단·기업·병원·유치원·학원·도서관·학교·버스·지하철·숙박·신축·입주예정·히트맵)가 로딩 중이면 97% + 「추가 레이어 불러오는 중…」 유지 → 모두 완료(성공·실패·타임아웃)되고 마커까지 그려진 순간 100% 완료·닫기 · 안전장치 최대 15초 · 지하철·버스·학교 fetch에도 12초 타임아웃 추가 ③ (#71022·#71028·IMG_9993) 레이어 로딩·집계 토스트 장문 삭제 — 「공단·기업 N곳」·「학원·교습소 N곳」 1줄 초슬림 캡슐(1.6초 · 우측 레일 침범 금지 · 좌우 여백 · 한 줄 말줄임 · 탭 통과)로만 표시, 건물 수·상위 조회·좌표 미확인 제외 등 내부 집계 문구 완전 삭제 · ?v=2154 캐시 갱신',
-    'v21.5.2 — (#70928·IMG_9990) 신축·입주예정 핀 2줄 컴팩트 알약: 1줄 [분양/임대 뱃지 + 단지명(최대 폭 96→156px)] / 2줄 [예정 세대수 가운데 정렬 · 보라/청록 색 유지] · 얇은 설명선(.nap-stem)·숨쉬는 좌표 점(.nap-dot) 유지 · ?v=2154 캐시 갱신',
-    'v21.5.1 — (#70766·IMG_9987) 우측 레일 하단 고정 + 신축·입주예정 현시점 필터 + 카드 출처·설명 문구 정리: ① (#70766·IMG_9987) 모바일(≤899px) 우측 레일(.rrail) 하단을 접힘 미니바 바로 6px 위(--sheet-collapsed-h 54px + --tab-h + 12px)에 항상 고정 — 시트 펼침·접힘 레일 점프 0px · 펼친 시트(z 640 > 레일 615)가 레일 위를 자연스럽게 덮음(sheet-open/sheet-tall 레일 페이드아웃 제거 · rail-return 모션은 탭 패널·상세 카드만) · fitRail()도 고정 하단 기준 가용 높이로 컴팩트 단계 선택(담배공고·노유자 전용 모드는 기존처럼 --ded-h 기준 시트 위 유지) ② (#70786·IMG_9988) 신축·입주예정 레이어 현시점 자동 필터 — 입주예정월(YYYY-MM)이 이번 달보다 지난 단지(예: 2026-07~2026-11) 자동 제외 · 원본 data/new-apt.json 703행 보존 · 레이어 팝오버에 「현재 2026-12 이후 입주예정만 표시」 1줄 ③ (#70804·IMG_9989·#70815) 모든 상세 카드·시트·AI분석 카드·전용 모드에서 출처·기관명·API 번호·기준일·추정 안내 문구 삭제 — 상세 카드 상단 회색 부제(dMeta) 비움(주소만 있는 카드는 주소만) · 하단 회색 설명 각주(dSpecNote) 삭제 · 경쟁점 리포트 「위치·상호 출처」「※ 참고용」「네이버 리뷰 API 미지원」「인허가 미연동」 문구 삭제 · 하단 시트 「조회 정보」 출처 줄 삭제 · AI분석 다각형 기준 안내·SWOT 「불러온 실데이터 기준」 부제 삭제 · 유동 히트맵 범례의 「※ 통신사 실측 아님·OSM 기준」 설명과 i 팝업 삭제 · 담배공고 첨부파일 안내문·유치원 팝업 시·도 공시 안내 삭제 (출처·API 번호·기준일은 환경설정 › 출처 표에만 유지) · ?v=2154 캐시 갱신',
+    'v21.5.5 — (#71173·#71184·IMG_0004·#71205·ScreenRecording_00-33-06) 대표 배지 겹침 전역 자동 회피 + 요약 시트·플로팅 메뉴 UI 통일: ① (#71173·#71184·IMG_0004) 아파트·단지 요약 배지(.aname)가 경쟁점(E24 z900·마트 890)·「N 업소」 알약(z800)에 덮이던 근본 원인 — layoutNumberBadges 충돌 판정이 placed(경쟁점·고정 라벨·중심점)를 무시해 z600 이름표가 그 아래에 깔린 채 제자리 고정(잘림도 이동 안 함) → 아파트 요약 배지(.aname) · 신축·입주예정 핀(.nap-pin) · 기업/업체 배지(.lyfact)를 한 우선순위 패스에서 8방위×6px 링(최대 168px) 탐색으로 경쟁점·고정 라벨·중심점·UI(레일/시트)·다른 대표 배지·화면 잘림을 모두 피해 자동 이동(세대수·건수 큰 배지 우선 · 겹침 0 최우선 · 이동 거리 최소 · O(N·8·링)) · 이동했을 때만 앵커 원래 좌표에 작은 점(.nlead-dot · 신축 핀은 기존 .nap-dot) + 얇은 설명선(.nlead-line) 연결, 겹침이 사라지면 자동 원위치 ② (#71184) 동별 X-ray 칩(.dchip) 미세 겹침(108동 ↔ 109동 175세대)도 링 비용 60→18·겹침 가중 ×3 으로 비켜서게 · 광역 모드도 대표 배지 회피 포함 ③ (#71205) 하단 요약 시트 펼침 높이·상단 위치·라운딩·여백을 AI분석·환경설정 패널과 동일하게 통일 — 높이 = 100dvh − --top-h − --tab-h − 56px · 하단 간격 8px · 라운드 20px · 좌우 패딩 16px · 하단 패딩 14px ④ (#71205) 시트 펼침(sheet-open) 때 좌측 플로팅 메뉴(#viewSeg 지도레이어·전체)와 우측 레일(.rrail) 모두 탭 패널 열림 때처럼 opacity 0 + pointer-events none 으로 부드럽게 페이드아웃, 시트를 접으면 다시 부드럽게 페이드인(레일은 우→좌 슬라이드 인) ⑤ (#71310·f_03) 직접 검색 입력 중 iOS 키보드(body.kb-open)가 우측 레일 전체를 숨겨 업종 선택 팝오버가 사라지던 버그 — 직접 검색 팝오버가 열려 있으면(body.sector-pop-open) 키보드가 열려도 #sectorPop 은 그대로 표시(레일 버튼 .rrail-col·다른 팝오버만 숨김) ⑥ (#71310·f_08) 직접 검색 조회·엔터 제출 즉시 팝오버 자동 닫기 + 입력 blur(키보드 즉시 내림) · 조사·분석 시작 시 열려 있던 업종 선택 팝오버 자동 닫힘 ⑦ (#71349·#71370·#71377·IMG_0009) 상단 검색창 placeholder 를 모바일 한 줄에 안 잘리는 「주소 검색 또는 지도에 직접 탭·드래그」로 교체(390px 실측 폭 여유 확인) · ?v=2155 캐시 갱신',
+    'v21.5.4 — (#71066·#71080) 조회·없음·캐시 안내 토스트 완전 무음화: ① 일상 레이어 완료·건수·「없음/0곳」 안내 토스트 삭제 — 「공단·기업 N곳」·「학원·교습소 N곳」 1줄 요약 캡슐, 「법정동을 확인하지 못해 … 표시할 수 없습니다」 안내(학원·공단·기업), 레이어 ON/OFF 토스트(상가·버스·숙박·지하철·학교·히트맵·마커·지적도·위성), 권역(반경·도보·차량) 적용·반경 변경·내 위치 이동·빈 지도 복귀·파일 불러오기·히트맵 셀 기여 안내 전부 제거 ② 상단 좌측 「저장된 최신 자료 · 즉시 반영」 캐시 안내 알약 비표시(#svaCache display none · showCache는 지도 레이더만 유지) ③ 필수 안내만 유지 — 복사 완료·위치 권한·네트워크/레이어 로드 실패·영역 선택 필요·로그인/설정 등 명시적 동작 피드백 · ?v=2155 캐시 갱신',
+    'v21.5.3 — (#70950·IMG_9991·#70982·#71022·#71028·IMG_9993) 기업 카드 사원수 미수록 칩 + 진행률 100% 마무리 기준 + 레이어 요약 토스트 축약: ① (#70950·IMG_9991) 국민연금 CSV 미수록·동명 중복(null) 기업도 건축면적 옆 빈칸 없이 「사원수 · 미수록」 짧은 회색 칩 1개 표시(정확 일치·시군구 유일 동명 추정은 기존대로 N명·업종) · 2열 그리드에서 홀로 남는 칩은 전폭으로 넓혀 빈칸 0 · 동일 건물 입주 기업 목록 행도 「사원수 미수록」 짧게 표기 · 출처 각주 추가 없음 ② (#70982) 진행률 바 100% 마무리를 1순위(세대수+경쟁점)가 아니라 현재 ON 보조 레이어 전부 완료·마커 표시 기준으로 — 켜져 있는 레이어(공단·기업·병원·유치원·학원·도서관·학교·버스·지하철·숙박·신축·입주예정·히트맵)가 로딩 중이면 97% + 「추가 레이어 불러오는 중…」 유지 → 모두 완료(성공·실패·타임아웃)되고 마커까지 그려진 순간 100% 완료·닫기 · 안전장치 최대 15초 · 지하철·버스·학교 fetch에도 12초 타임아웃 추가 ③ (#71022·#71028·IMG_9993) 레이어 로딩·집계 토스트 장문 삭제 — 「공단·기업 N곳」·「학원·교습소 N곳」 1줄 초슬림 캡슐(1.6초 · 우측 레일 침범 금지 · 좌우 여백 · 한 줄 말줄임 · 탭 통과)로만 표시, 건물 수·상위 조회·좌표 미확인 제외 등 내부 집계 문구 완전 삭제 · ?v=2155 캐시 갱신',
+    'v21.5.2 — (#70928·IMG_9990) 신축·입주예정 핀 2줄 컴팩트 알약: 1줄 [분양/임대 뱃지 + 단지명(최대 폭 96→156px)] / 2줄 [예정 세대수 가운데 정렬 · 보라/청록 색 유지] · 얇은 설명선(.nap-stem)·숨쉬는 좌표 점(.nap-dot) 유지 · ?v=2155 캐시 갱신',
+    'v21.5.1 — (#70766·IMG_9987) 우측 레일 하단 고정 + 신축·입주예정 현시점 필터 + 카드 출처·설명 문구 정리: ① (#70766·IMG_9987) 모바일(≤899px) 우측 레일(.rrail) 하단을 접힘 미니바 바로 6px 위(--sheet-collapsed-h 54px + --tab-h + 12px)에 항상 고정 — 시트 펼침·접힘 레일 점프 0px · 펼친 시트(z 640 > 레일 615)가 레일 위를 자연스럽게 덮음(sheet-open/sheet-tall 레일 페이드아웃 제거 · rail-return 모션은 탭 패널·상세 카드만) · fitRail()도 고정 하단 기준 가용 높이로 컴팩트 단계 선택(담배공고·노유자 전용 모드는 기존처럼 --ded-h 기준 시트 위 유지) ② (#70786·IMG_9988) 신축·입주예정 레이어 현시점 자동 필터 — 입주예정월(YYYY-MM)이 이번 달보다 지난 단지(예: 2026-07~2026-11) 자동 제외 · 원본 data/new-apt.json 703행 보존 · 레이어 팝오버에 「현재 2026-12 이후 입주예정만 표시」 1줄 ③ (#70804·IMG_9989·#70815) 모든 상세 카드·시트·AI분석 카드·전용 모드에서 출처·기관명·API 번호·기준일·추정 안내 문구 삭제 — 상세 카드 상단 회색 부제(dMeta) 비움(주소만 있는 카드는 주소만) · 하단 회색 설명 각주(dSpecNote) 삭제 · 경쟁점 리포트 「위치·상호 출처」「※ 참고용」「네이버 리뷰 API 미지원」「인허가 미연동」 문구 삭제 · 하단 시트 「조회 정보」 출처 줄 삭제 · AI분석 다각형 기준 안내·SWOT 「불러온 실데이터 기준」 부제 삭제 · 유동 히트맵 범례의 「※ 통신사 실측 아님·OSM 기준」 설명과 i 팝업 삭제 · 담배공고 첨부파일 안내문·유치원 팝업 시·도 공시 안내 삭제 (출처·API 번호·기준일은 환경설정 › 출처 표에만 유지) · ?v=2155 캐시 갱신',
     'v21.5.0 — (#69578·#70525·#70646·#70681) 신축·입주예정 아파트 레이어 + 노유자·담배공고 상세 정리: ① (#69578·#70525) 한국부동산원 주택공급정보 입주예정물량정보(15111714) 실데이터(2026-06-30 기준 · 전국 703건 · 30세대 이상 · 2026-07~2028-06 추정)를 data/new-apt.json(gzip 약 27KB) 정적 스냅샷으로 탑재 — 주소를 네이버 지오코딩(621건) + 예정·공사중 단지 지역검색(65건) + 동 중심(17건)으로 좌표화 · 우측 [레이어]에 「신축·입주예정」 기본 OFF 토글 · 보라(분양)/청록(임대) 핀(이름·예정 세대수) → 얇은 설명선(.nap-stem)+숨쉬는 점(.nap-dot) · 권역 안+경계 500m 이내 표시 · 탭 시 상세 카드(사업유형·입주예정월·예정 세대수·주소·거리) · 환경설정 출처 표 1행 ② (#70646·IMG_9982~9984) 노유자 전용 모드 정리 — 와이드 시트 본문 안내문 3종 삭제 · 상단 알약 ↗ 제거 + 「노유자 · 대전 558곳」 말줄임 없는 1줄 · 상세 카드 「전환 레이더 앱 열기」 버튼·하단 각주 삭제 ③ (#70681·IMG_9985) 담배공고 상세 카드 — 하단 「원문 공고 열기」·「담배공고 앱 열기」 버튼 삭제 · 상세일정 미니 달력 범례 색상을 공고유형별 실제 칸 색(시작·진행·마감)과 동적 일치 ④ (#70699·IMG_9986) 담배공고·노유자 두 전용 모드 흐름 통일 — 상단 우측 요약 알약(● 담배공고/노유자 … ↗) 둘 다 삭제(상단 왼쪽 «상권분석으로 돌아가기»만) · 담배공고 시트 긴 안내문 삭제 · 상세 카드 외부 앱 링크·각주 제거로 두 모드 모두 [타이틀+건수 | 관심 지역+접기] → [필터 칩] → [리스트] 동일 흐름 · ?v=2150 캐시 갱신',
     'v21.4.9 — (#70496·#70499·#70546·#70565·#70597) 첫 로딩 업소수·경쟁점 누락 수정 + iOS 키보드 UX + 노유자 핀 설명선 통일: ① (#70496·#70499) 첫 로딩 /api/stores 누락·지연 수정 — ok:true 인데 0곳인 빈 응답을 정상 캐시로 굳히지 않고 지수 백오프(1.2s→2.4s) 최대 2회 자동 재시도 + 첫 분석 완료 직후 안전망(firstLoadStoresGuard)으로 stores 데이터는 있는데 마커가 없으면 즉시 재반영·미수신/실패면 현재 영역으로 강제 재요청 ② (#70546·f_01·f_02) iOS 키보드 열림(body.kb-open — 텍스트 입력 포커스 또는 visualViewport 78% 미만) 동안 우측 레일·하단 요약 시트·아일랜드 탭바 완전 숨김(opacity 0·pointer-events none) → 키보드가 닫히면 즉시 복원 + fitRail 재계산 ③ (#70565) 검색창 평상시 투명도 rgba(255,255,255,0.52)→0.28(blur 10px) + 가독성용 진한 잉크·밝은 헤일로 · 포커스/입력 중 rgba(255,255,255,0.96) ④ (#70597) 노유자 전용 핀(유·어·폐원)도 담배공고처럼 얇은 설명선(.tp-stem)+정확한 위치 점(.tp-dot·숨쉬기 pulse)으로 통일(위험도 컬러 유지·숫자 클러스터는 기존 그대로) · ?v=2150 캐시 갱신',
     'v21.4.8 — (#70427·#70446·#70455·#70472) 전용 모드(담배공고·노유자) GPS 점 표시 + 원형 그리드·레이더 100% 숨김 + 담배공고 1줄 컴팩트 핀 복원·설명선 연결: ⓪ (#70446·#70455·#70472) 담배공고 핀·리스트 배지·칩을 v21.4.6의 깔끔한 1줄 컴팩트 디자인으로 복원 — 핀 [E24/SE/CU/GS25/폐업/신축/취소/이전 뱃지]+짧은 상호명 · 리스트 배지·칩 폐업·신축·지정취소·위치이전 · 실제 좌표 점(.tp-dot · 은은한 숨쉬기 pulse)과 얇은 설명선(.tp-stem)으로 알약 핀을 정확한 지도 위치와 1:1 연결 ① body.mode-tobacco · body.mode-kinder에서 현재 위치 파란 GPS 점(.gps-wrap/.gpsdot) 표시 유지(기존 전용 모드 숨김 목록에서 제외 · 겹침 숨김 .gps-dup 규칙도 전용 모드에선 미적용/강제 표시 · 전용 모드 중 위치가 도착해도 점만 갱신) · 노유자 첫 시점은 현위치가 하단 시트에 가리지 않는 위쪽 영역에 오도록 맞추고 담배공고 첫 시점은 핀과 현위치를 함께 맞춤 ② 원형 그리드·레이더·스캔 오버레이(#zoneScan · .zr-wrap · .zring · .zr-disc · .zr-rim · #zsSvg)를 전용 모드에서 100% 숨김 + 진입 시 ZONE_SCAN.stop()으로 진행 중이던 레이더 타이머 즉시 정지·스캔 클래스 제거 · renderZoneOverlay/showCircle·교집합 원도 전용 모드에서 미표시 유지 · ?v=2150 캐시 갱신',
