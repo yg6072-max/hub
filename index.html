@@ -1070,6 +1070,7 @@
   .gantt-bar.type-폐업 { background: var(--red); }
   .gantt-bar.type-신축 { background: var(--green); }
   .gantt-bar.type-지정취소 { background: var(--amber); }
+  .gantt-bar.type-위치이전 { background: var(--purple); }
   .gantt-bar.type-기타 { background: var(--quiet); }
 
   /* 달력형 */
@@ -2113,7 +2114,7 @@
   }
   .t15-row {
     display: grid;
-    grid-template-columns: 94px minmax(72px, 0.9fr) minmax(100px, 1.4fr) 62px;
+    grid-template-columns: 94px minmax(72px, 0.9fr) minmax(100px, 1.4fr) 78px;
     align-items: center;
     gap: 8px 10px;
     padding: 9px 14px;
@@ -2182,7 +2183,7 @@
       height: 13px !important;
     }
     .t15-row {
-      grid-template-columns: 82px minmax(52px, 0.85fr) minmax(68px, 1.25fr) 54px;
+      grid-template-columns: 82px minmax(52px, 0.85fr) minmax(68px, 1.25fr) 74px;
       gap: 6px;
       padding: 8px 10px;
       font-size: 11.5px;
@@ -2936,7 +2937,7 @@
     <div class="gov-title-row">
       <div class="gov-title-main">
         <h1 class="gov-title">담배소매인 공고 알림 서비스</h1>
-        <p class="gov-sub">폐업 · 신축 · 직권취소 · 위치 이전 공고 등 (전국 시·군·구)</p>
+        <p class="gov-sub">폐업공고 · 신축공고 · 지정취소 공고 · 위치이전 공고 등 (전국 시·군·구)</p>
       </div>
       <span id="sync-date-text" class="gov-date-badge">TODAY 26-12-28(월)</span>
       <div class="gov-sync-pill">
@@ -3025,11 +3026,11 @@
           <div class="stat-value green" id="stat-newbuild">0</div>
         </button>
         <button class="stat-card" data-stat="지정취소">
-          <div class="stat-label"><span>지정취소·처분 공고</span></div>
+          <div class="stat-label"><span>지정취소 공고</span></div>
           <div class="stat-value amber" id="stat-revoke">0</div>
         </button>
         <button class="stat-card" data-stat="위치이전">
-          <div class="stat-label"><span>위치이전</span></div>
+          <div class="stat-label"><span>위치이전 공고</span></div>
           <div class="stat-value purple" id="stat-move">0</div>
         </button>
         <button class="stat-card stat-done" data-stat="done">
@@ -3095,8 +3096,8 @@
         <button class="chip" data-scope="all">전국 전체</button>
         <button class="chip" data-type="폐업">폐업공고</button>
         <button class="chip" data-type="신축">신축공고</button>
-        <button class="chip" data-type="지정취소">지정취소·처분 공고</button>
-        <button class="chip" data-type="위치이전">위치이전</button>
+        <button class="chip" data-type="지정취소">지정취소 공고</button>
+        <button class="chip" data-type="위치이전">위치이전 공고</button>
         <button class="chip" data-status="done" id="chip-done-btn">지난공고 (0건)</button>
       </div>
     </div>
@@ -5946,6 +5947,14 @@ function formatDateKR(dateStr) {
   return `${dateStr.slice(2, 4)}-${dateStr.slice(5, 7)}-${dateStr.slice(8, 10)}(${DAYS_KR[d.getDay()]})`;
 }
 
+function getTypeLabel(type) {
+  if (type === "폐업") return "폐업공고";
+  if (type === "신축") return "신축공고";
+  if (type === "지정취소") return "지정취소 공고";
+  if (type === "위치이전") return "위치이전 공고";
+  return type || "";
+}
+
 function formatDateRangeKR(startStr, endStr) {
   const s = formatDateKR(startStr);
   const e = formatDateKR(endStr);
@@ -6193,7 +6202,7 @@ function renderNotices() {
       const multiStr = (typeof MULTI_LOCATIONS !== "undefined" && MULTI_LOCATIONS[n.id])
         ? MULTI_LOCATIONS[n.id].map(m => `${m.label||""} ${m.address||""}`).join(" ")
         : "";
-      let hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.mapBaseAddress||""} ${n.noticeNo} ${n.dept} ${n.type} ${n.buildingType||""} ${n.aptName||""} ${n.resultNote||""} ${n.selectionMethod||""} ${multiStr}`.toLowerCase();
+      let hay = `${n.sido} ${n.sigungu} ${n.title} ${n.storeName||""} ${n.targetPlace} ${n.mapBaseAddress||""} ${n.noticeNo} ${n.dept} ${n.type} ${getTypeLabel(n.type)} ${n.buildingType||""} ${n.aptName||""} ${n.resultNote||""} ${n.selectionMethod||""} ${multiStr}`.toLowerCase();
       if (/지에스|\bgs/i.test(hay)) hay += " gs25 지에스25 gs";
       if (/씨유|\bcu\b/i.test(hay)) hay += " cu 씨유";
       if (/이마트24|\be24\b/i.test(hay)) hay += " 이마트24 e24 emart24";
@@ -6245,8 +6254,8 @@ function renderNotices() {
     const typeMap = {
       "폐업": { cls: "badge-close", label: "폐업공고" },
       "신축": { cls: "badge-newbuild", label: "신축공고" },
-      "지정취소": { cls: "badge-revoke", label: "지정취소·처분 공고" },
-      "위치이전": { cls: "badge-move", label: "위치이전" }
+      "지정취소": { cls: "badge-revoke", label: "지정취소 공고" },
+      "위치이전": { cls: "badge-move", label: "위치이전 공고" }
     };
     const tm = typeMap[n.type] || typeMap["신축"];
     const typeClass = tm.cls;
@@ -6465,7 +6474,7 @@ function renderTimeline15(list) {
     const visibleItems = focused ? (day.dateStr === focused.applyEnd ? [focused] : []) : day.items;
     const rowsHtml = visibleItems.length
       ? `<div class="t15-rows">` + visibleItems.map(n => {
-          const typeLbl = n.type === "폐업" ? "폐업" : (n.type === "신축" ? "신축" : (n.type === "위치이전" ? "위치이전" : "지정취소"));
+          const typeLbl = getTypeLabel(n.type);
           const typeCls = n.type === "폐업" ? "badge-close" : (n.type === "신축" ? "badge-newbuild" : (n.type === "위치이전" ? "badge-move" : "badge-revoke"));
           const period = `${(n.applyStart || "").slice(5).replace("-", ".")}~${(n.applyEnd || "").slice(5).replace("-", ".")}`;
           const isSel = focused && focused.id === n.id;
@@ -6660,9 +6669,10 @@ function renderGantt(list) {
     <div class="gantt-outer">
       <div class="gantt-legend">
         <div class="gantt-legend-items">
-          <span><span class="gantt-legend-dot" style="background:var(--red)"></span>폐업</span>
-          <span><span class="gantt-legend-dot" style="background:var(--green)"></span>신축</span>
-          <span><span class="gantt-legend-dot" style="background:var(--amber)"></span>지정취소</span>
+          <span><span class="gantt-legend-dot" style="background:var(--red)"></span>폐업공고</span>
+          <span><span class="gantt-legend-dot" style="background:var(--green)"></span>신축공고</span>
+          <span><span class="gantt-legend-dot" style="background:var(--amber)"></span>지정취소 공고</span>
+          <span><span class="gantt-legend-dot" style="background:var(--purple)"></span>위치이전 공고</span>
           <span><span class="gantt-legend-dot" style="background:var(--gov-blue)"></span>오늘 (${formatDateKR(TODAY)})</span>
         </div>
         <span class="gantt-landscape-tip">좌우로 밀면 하루 단위 일정을 보실 수 있습니다</span>
@@ -7918,7 +7928,7 @@ function checkNewFavNotices() {
   if (listEl) {
     listEl.innerHTML = newOnes.slice(0, 5).map(n => `
       <div style="padding:8px 10px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;font-size:12px;line-height:1.45;">
-        <div style="font-weight:700;color:#0F172A;">[${n.type}] ${n.sido} ${n.sigungu} · ${n.storeName || "상호 원문 참고"}</div>
+        <div style="font-weight:700;color:#0F172A;">[${getTypeLabel(n.type)}] ${n.sido} ${n.sigungu} · ${n.storeName || "상호 원문 참고"}</div>
         <div style="color:#475569;margin-top:2px;">마감: ${n.applyEnd || "-"}</div>
       </div>
     `).join("") + (newOnes.length > 5 ? `<div style="font-size:11.5px;color:#64748B;text-align:center;padding-top:2px;">외 ${newOnes.length - 5}건 더 있음</div>` : "");
