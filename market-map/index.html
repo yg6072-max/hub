@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2145">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2145">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2145">
+<link rel="manifest" href="./manifest.json?v=2146">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2146">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2146">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -1978,7 +1978,9 @@
   body.mode-tobacco .railitem.railx, body.mode-kinder .railitem.railx { display: flex !important; }
   body.mode-tobacco .railitem.railx.active, body.mode-kinder .railitem.railx.active { background: var(--key2); color: #FFFFFF; box-shadow: 0 4px 12px rgba(29, 111, 232, 0.32); }
   body.mode-tobacco .rrail, body.mode-kinder .rrail { bottom: calc(var(--ded-h, 0px) + max(env(safe-area-inset-bottom, 0px), 8px) + 12px); }
-  body.mode-tobacco #detail, body.mode-kinder #detail { bottom: calc(var(--ded-h, 0px) + max(env(safe-area-inset-bottom, 0px), 8px) + 10px); max-height: calc(100dvh - var(--ded-h, 0px) - 150px); z-index: 670; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+  body.mode-tobacco #detail, body.mode-kinder #detail { bottom: calc(var(--ded-h, 0px) + max(env(safe-area-inset-bottom, 0px), 8px) + 10px); max-height: calc(100dvh - var(--ded-h, 0px) - 76px); z-index: 670; transition: bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+  /* v21.4.6 — 첫 진입 전국 뷰(mm-idle)에서 바로 전용 모드로 들어가도 상세 카드가 보이도록 */
+  body.mode-tobacco #detail:not(.hidden), body.mode-kinder #detail:not(.hidden) { display: block !important; }
 
   .dedbar { position: fixed; z-index: 660; left: 10px; right: 10px; top: max(env(safe-area-inset-top, 0px) + 8px, 8px); display: flex; align-items: center; gap: 6px; pointer-events: none; }
   .dedbar > * { pointer-events: auto; }
@@ -1991,9 +1993,16 @@
   .dedhead .dedext { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); color: #475569; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-decoration: none; }
 
   .dedsheet { position: fixed; z-index: 655; left: 8px; right: 8px; bottom: max(env(safe-area-inset-bottom, 0px), 8px); max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; height: min(52vh, calc(100dvh - 124px)); background: rgba(255, 255, 255, 0.975); -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px); border: 1px solid rgba(255, 255, 255, 0.72); border-radius: 20px; box-shadow: var(--elev-3); overflow: hidden; transition: height 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
-  .dedsheet.collapsed { height: 56px; }
+  .dedsheet.collapsed { height: 56px; overflow: hidden; }
   .dedsheet.collapsed .ds-chips { display: none; }
-  .dedsheet.collapsed .ds-body { overflow: hidden; }
+  .dedsheet.collapsed .ds-body { display: none; }   /* v21.4.6 (#70231·#70234·IMG_9975) — 접힘 상태에서 반쯤 잘린 글자 0px */
+  .dedsheet.collapsed .ds-picker { display: none; }
+  /* v21.4.6 (#70231·#70234·IMG_9975) — 시트 헤더 전체 탭 + 명확한 ▲/▼ 접기·펄치기 버튼(36×36px) */
+  .ds-headline { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ds-foldbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -3px -7px -3px -1px; border: 0; border-radius: 50%; background: rgba(15, 23, 42, 0.055); color: #475569; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ds-foldbtn:active { background: rgba(15, 23, 42, 0.12); }
+  .ds-foldbtn svg { width: 16px; height: 16px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  .dedsheet.collapsed .ds-foldbtn svg { transform: rotate(180deg); }
   .ds-grab { flex: none; width: 100%; height: 16px; padding: 5px 0 0; border: 0; background: transparent; display: flex; align-items: flex-start; justify-content: center; cursor: pointer; }
   .ds-grab span { display: block; width: 38px; height: 5px; border-radius: 3px; background: rgba(15, 23, 42, 0.18); }
   .ds-top { flex: none; padding: 2px 14px 8px; display: flex; flex-direction: column; gap: 7px; }
@@ -2068,6 +2077,98 @@
   .dnotice { transition: opacity 0.32s ease, transform 0.32s ease; }
   .dnotice.dn-out { opacity: 0; transform: translateY(-6px); pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .dnotice { transition: none; } .dedsheet { transition: none; } }
+
+  /* =========================================================
+     v21.4.6 (#70187·IMG_9974·#70199) — 담배공고 핀 BI+상호명 · 상세 카드(공고기간·첨부파일·상세일정 달력) · 리스트↔상세↔달력 트랜지션
+     ========================================================= */
+  /* 1) 담배공고 전용 핀: [BI/유형 뱃지] + 짧은 상호명 (아담한 화이트 핀) */
+  .dmpin.tp { height: 22px; min-width: 22px; padding: 1px 6px 1px 2px; gap: 3px; background: rgba(255, 255, 255, 0.97); color: #0F172A; border: 1px solid rgba(15, 23, 42, 0.14); box-shadow: 0 2px 8px rgba(9, 14, 24, 0.24); font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; }
+  .dmpin.tp .tp-bi { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 16px; min-width: 16px; padding: 0 4px; border-radius: 5px; color: #FFFFFF; font-size: 8px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .dmpin.tp .tp-nm { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; line-height: 1; padding-right: 1px; }
+  .dmpin.tp.sel { background: #FFFFFF; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.32), 0 4px 14px rgba(9, 14, 24, 0.44); }
+
+  /* 2) 리스트 와이드 시트 ↔ 상세 카드 슬라이드 전환 (iOS 감속 커브) */
+  .dedsheet { transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease; will-change: transform, opacity; }
+  .dedsheet.dedaway { transform: translateY(calc(100% + 28px)); opacity: 0; pointer-events: none; }
+  .detail.tob-detail { animation: tobDetailIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; transition: bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; will-change: transform, opacity; }
+  .detail.tob-closing { animation: tobDetailOut 0.2s cubic-bezier(0.4, 0, 0.2, 1) both; pointer-events: none; }
+  @keyframes tobDetailIn { from { opacity: 0; translate: 0 18px; scale: 0.985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+  @keyframes tobDetailOut { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 12px; } }
+
+  /* 3) 담배공고 상세 카드 — 전폭 행(공고유형·접수기간) · 총 N일간 칩 */
+  .detail.tob-detail .d-top strong { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
+  .detail.tob-detail .d-poi { line-height: 1.36; word-break: keep-all; overflow-wrap: anywhere; }
+  .detail.tob-detail .d-meta { word-break: keep-all; overflow-wrap: anywhere; }
+  .detail.tob-detail .d-spec .sp.wide .v { line-height: 1.4; }
+  .detail.tob-detail .d-spec { gap: 2px; margin-top: 6px; }
+  .detail.tob-detail { padding: 9px 13px 9px; }
+  .detail.tob-detail .d-poi { margin-top: 2px; }
+  .detail.tob-detail .d-meta { margin-top: 1px; }
+  .detail.tob-detail .tob-links { margin-top: 1px; }
+  .detail.tob-detail .tob-links a { height: 31px; }
+  .d-spec .sp.wide .v .tob-days { display: inline-flex; align-items: center; height: 18px; margin-left: 4px; padding: 0 7px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-size: 10px; font-weight: 800; font-style: normal; letter-spacing: -0.02em; vertical-align: middle; white-space: nowrap; }
+
+  /* 4) 첨부파일 블록 */
+  .tob-sec { grid-column: 1 / -1; min-width: 0; }
+  .tob-lab { font-size: 9.5px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; margin: 3px 2px 3px; }
+  .tob-att { border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 11px; background: #FFFFFF; padding: 7px 9px 8px; }
+  .tob-att-file { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 11.5px; font-weight: 800; color: #111214; letter-spacing: -0.02em; }
+  .tob-att-file i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: #EFF6FF; color: #1D4ED8; font-style: normal; font-size: 8px; font-weight: 800; letter-spacing: -0.02em; }
+  .tob-att-file span { min-width: 0; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .tob-att-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .tob-abtn { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 29px; padding: 0 11px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.12); background: #FFFFFF; color: #334155; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; -webkit-tap-highlight-color: transparent; cursor: pointer; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease; }
+  .tob-abtn.primary { border-color: #1D4ED8; background: #1D4ED8; color: #FFFFFF; }
+  .tob-abtn:active { transform: scale(0.97); }
+  .tob-att-none { font-size: 11px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+  .tob-att-none a { color: #1D4ED8; font-weight: 800; text-decoration: none; }
+  .tob-att-note { margin-top: 4px; font-size: 9.5px; font-weight: 600; color: #94A3B8; line-height: 1.3; }
+
+  /* 5) 상세일정 버튼 + 미니 달력 아코디언 */
+  .tob-calbtn { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(29, 111, 232, 0.22); background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%); color: #0F172A; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; transition: background 0.18s ease, border-color 0.18s ease; }
+  .tob-calbtn:active { background: #EFF6FF; }
+  .tob-calbtn[aria-expanded="true"] { border-color: rgba(29, 111, 232, 0.42); background: linear-gradient(180deg, #F8FAFF 0%, #EFF6FF 100%); }
+  .tcb-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; border-radius: 8px; background: #EFF6FF; color: #1D4ED8; font-size: 13px; }
+  .tcb-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .tcb-txt b { font-size: 12px; font-weight: 800; letter-spacing: -0.02em; color: #0F172A; }
+  .tcb-txt small { font-size: 9.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tcb-chev { flex: none; width: 14px; height: 14px; color: #64748B; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+  .tob-calbtn[aria-expanded="true"] .tcb-chev { transform: rotate(180deg); }
+  .tob-calwrap { grid-column: 1 / -1; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease, margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+  .tob-calwrap.open { max-height: 300px; opacity: 1; margin-top: 1px; }
+  .tob-cal { border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 13px; background: #FFFFFF; padding: 8px 8px 7px; }
+  .tcal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .tcal-nav { flex: none; width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(15, 23, 42, 0.10); background: #FFFFFF; color: #334155; font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.16s ease, opacity 0.16s ease; }
+  .tcal-nav:active:not(:disabled) { background: #F1F5F9; }
+  .tcal-nav:disabled { opacity: 0.28; cursor: default; }
+  .tcal-mid { flex: 1; min-width: 0; text-align: center; }
+  .tcal-title { font-size: 13px; font-weight: 800; letter-spacing: -0.03em; color: #0F172A; line-height: 1.2; }
+  .tcal-cap { margin-top: 1px; font-size: 9.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.02em; }
+  .tcal-wk { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 3px; text-align: center; font-size: 9px; font-weight: 800; color: #94A3B8; }
+  .tcal-wk .sun { color: #DC2626; }
+  .tcal-wk .sat { color: #2563EB; }
+  .tcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .tcal-grid.swap { animation: tcalSwap 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes tcalSwap { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+  .tcal-d { height: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 8px; font-size: 10.5px; font-weight: 700; color: #334155; font-variant-numeric: tabular-nums; line-height: 1; }
+  .tcal-d.blank { visibility: hidden; }
+  .tcal-d i { font-style: normal; font-size: 6.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; opacity: 0.95; }
+  .tcal-d.in { background: var(--calsoft, #EFF6FF); color: var(--calcolor, #1D4ED8); }
+  .tcal-d.start { background: var(--calcolor, #1D4ED8); color: #FFFFFF; font-weight: 800; }
+  .tcal-d.end { background: #DC2626; color: #FFFFFF; font-weight: 800; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.32); }
+  .tcal-d.today { outline: 1.5px solid rgba(15, 23, 42, 0.38); outline-offset: -1.5px; }
+  .tcal-d.today.end { outline: none; }
+  .tcal-legend { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(15, 23, 42, 0.08); font-size: 8.5px; font-weight: 800; color: #64748B; letter-spacing: -0.02em; }
+  .tcal-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .tcal-legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .tcal-legend i.lg-start { background: var(--calcolor, #1D4ED8); }
+  .tcal-legend i.lg-in { background: var(--calsoft, #EFF6FF); border: 1px solid rgba(15, 23, 42, 0.08); }
+  .tcal-legend i.lg-end { background: #DC2626; }
+
+  /* 6) 하단 링크 */
+  .tob-links { grid-column: 1 / -1; display: flex; gap: 5px; margin-top: 2px; }
+  .tob-links a { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 33px; padding: 0 8px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.12); background: #FFFFFF; color: #334155; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .tob-links a.primary { border-color: #1D4ED8; background: #1D4ED8; color: #FFFFFF; }
+  @media (prefers-reduced-motion: reduce) { .dedsheet, .detail.tob-detail, .detail.tob-closing, .tob-calwrap, .tcb-chev, .tcal-grid.swap, .tob-abtn { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body class="mm-idle" data-sector="cv">
@@ -2144,10 +2245,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2145" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2145" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2145" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2145" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2146" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2146" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2146" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2146" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -2707,6 +2808,7 @@
       <b id="dsTitle">담배공고</b>
       <span class="ds-count" id="dsCount"></span>
       <button type="button" id="dsFavBtn" class="ds-favbtn" aria-label="관심 지역 설정"><span>관심 지역</span><b id="dsFavNow">대전</b><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <button type="button" id="dsFoldBtn" class="ds-foldbtn" aria-label="목록 접기 / 펼치기" aria-expanded="true" title="목록 접기 / 펼치기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
     </div>
     <div class="ds-chips" id="dsChips"></div>
   </div>
@@ -7754,6 +7856,8 @@
     state.selectedClusterId = null;
     /* v21.4.3 (#69640·#69614) — 카드 닫기는 「반경 교집합 원」을 해제하지 않는다(켜 둔 원은 지도에 계속 유지) */
     setStorePillFocus('');
+    detailEl.classList.remove('tob-detail', 'tob-closing');   /* v21.4.6 — 담배공고 상세 카드 전환 클래스 정리 */
+    detailEl.style.animation = '';
     detailEl.classList.add('hidden');
     var _cprh = $('cpReport'); if (_cprh) _cprh.classList.add('hidden');
     var _strh = $('stReport'); if (_strh) _strh.classList.add('hidden');
@@ -7793,7 +7897,11 @@
       ENGINE.setView(b.lat, b.lng, z, true);
     }
   }
-  $('detailClose').addEventListener('click', function () { hideDetail(); refreshAll(); });
+  $('detailClose').addEventListener('click', function () {
+    /* v21.4.6 (#70187) — 담배공고 상세 카드의 × 닫기: 리스트 와이드 시트를 바로 다시 펴고 핀 강조 해제 */
+    if (DED.mode === 'tobacco' && DED.selId) { dedTobCloseDetail(); return; }
+    hideDetail(); refreshAll();
+  });
 
   /* =========================================================
      등기부등본 열람·결제 안내 모달 (실제 결제 기능 연동 전 · 가짜 결제 없음)
@@ -20545,6 +20653,48 @@
     return '폐업';
   }
   function tobTypeDef(t) { return TOB_TYPES[tobTypeKey(t)] || TOB_TYPES['폐업']; }
+  /* v21.4.6 (#70187·IMG_9974) — 담배공고 핀: 상호명에서 편의점 브랜드를 감지해 브랜드 컬러 BI 뱃지, 일반 소매점은 유형 뱃지(폐업·취소·신축·이전) + 짧은 상호명 */
+  var TOB_BRANDS = [
+    { id: 'cu', label: 'CU', bg: '#6B21A8', fg: '#FFFFFF', find: /(씨유|\bCU\b)/i, strip: [/씨유/gi, /\bCU\b/gi] },
+    { id: 'gs25', label: 'GS25', bg: '#0066CC', fg: '#FFFFFF', find: /(GS\s*25|지에스\s*\(?\s*GS\s*\)?\s*25|지에스\s*25)/i, strip: [/GS\s*25/gi, /지에스\s*\(?\s*GS\s*\)?\s*25/gi, /지에스\s*25/gi] },
+    { id: 'se', label: 'SE', bg: '#007A53', fg: '#FFFFFF', find: /(세븐일레븐|코리아세븐|7\s*-?\s*11|7\s*-?eleven)/i, strip: [/세븐일레븐/gi, /코리아세븐/gi, /7\s*-?\s*11/gi, /7\s*-?eleven/gi] },
+    { id: 'e24', label: 'E24', bg: '#EA580C', fg: '#FFFFFF', find: /(이마트\s*24|emart\s*24|\bE24\b)/i, strip: [/이마트\s*24/gi, /emart\s*24/gi, /\bE24\b/gi] },
+    { id: 'ms', label: 'MS', bg: '#FACC15', fg: '#111827', find: /(미니스톱|mini\s*stop|ministop)/i, strip: [/미니스톱/gi, /mini\s*stop/gi, /ministop/gi] },
+    { id: 'cspace', label: 'CS', bg: '#0891B2', fg: '#FFFFFF', find: /(씨스페이스|c[\s·\-]?space)/i, strip: [/씨스페이스/gi, /c[\s·\-]?space/gi] }
+  ];
+  function tobBrandOf(storeName) {
+    var s = String(storeName || '');
+    if (!s) return null;
+    var best = null;
+    for (var i = 0; i < TOB_BRANDS.length; i++) {
+      var m = s.match(TOB_BRANDS[i].find);
+      if (m && m.index != null && (!best || m.index < best.idx)) best = { b: TOB_BRANDS[i], idx: m.index };
+    }
+    return best ? best.b : null;
+  }
+  function tobShortStore(storeName, brand) {
+    var raw = String(storeName || '').replace(/\s+/g, ' ').trim();
+    var s = raw;
+    if (brand) {
+      for (var i = 0; i < brand.strip.length; i++) s = s.replace(brand.strip[i], ' ');
+      s = s.replace(/^\s*\([^)]*\)\s*/, '');
+      s = s.replace(/^\s*㈜\s*|^\s*\(주\)\s*/, '');
+      s = s.replace(/\s+/g, ' ').trim();
+    }
+    s = s.replace(/^[\-·\/\s]+|[\-·\/\s]+$/g, '');
+    if (!s) s = raw;
+    var arr = Array.from(s);
+    var max = brand ? 11 : 10;
+    if (arr.length > max) s = arr.slice(0, max - 1).join('') + '…';
+    return s;
+  }
+  function tobDaySpan(start, end) {
+    var a = dedDateOf(start), b = dedDateOf(end);
+    if (!a || !b) return null;
+    var d = Math.round((b.getTime() - a.getTime()) / 86400000);
+    if (d < 0) return null;
+    return d + 1;
+  }
 
   var KIN_SIDOS = [
     { code: 'daejeon', short: '대전' }, { code: 'sejong', short: '세종' }, { code: 'chungbuk', short: '충북' },
@@ -20633,7 +20783,7 @@
   function dedSheetBody(html) { var b = $('dsBody'); if (b) b.innerHTML = html; }
   function dedSheetH() {
     var sh = $('dedSheet');
-    if (!sh || sh.classList.contains('hidden')) return 0;
+    if (!sh || sh.classList.contains('hidden') || sh.classList.contains('dedaway')) return 0;   /* v21.4.6 — 상세 카드 열림으로 시트가 물러나면 남은 높이 0 */
     return Math.ceil(sh.getBoundingClientRect().height);
   }
   function dedApplySheetMetrics() {
@@ -20717,7 +20867,7 @@
     if (!DED.tob) {
       var geo0 = {};
       try { geo0 = JSON.parse(localStorage.getItem(TOB_GEO_LS) || '{}') || {}; } catch (e) { geo0 = {}; }
-      DED.tob = { ready: false, loading: false, err: '', notices: [], multi: {}, favs: dedFavsLoad(TOB_FAV_LS, ['대전']), typeFilter: 'all', geo: geo0, geoFail: {}, geoPending: {}, geoQueue: [], geoBusy: false, _geoDirty: false, rows: [], _viewInit: false };
+      DED.tob = { ready: false, loading: false, err: '', notices: [], multi: {}, pdf: null, doc: null, favs: dedFavsLoad(TOB_FAV_LS, ['대전']), typeFilter: 'all', geo: geo0, geoFail: {}, geoPending: {}, geoQueue: [], geoBusy: false, _geoDirty: false, rows: [], _viewInit: false };
     }
     return DED.tob;
   }
@@ -20747,6 +20897,11 @@
       T.notices = list;
       var multi = dedExtractLiteral(html, 'MULTI_LOCATIONS');
       T.multi = (multi && typeof multi === 'object') ? multi : {};
+      /* v21.4.6 (#70199) — 첨부파일: ../index.html의 실제 공고문 페이지(PDF_DOCS) · 원본 파일명(DOC_CONTENTS) 재사용 */
+      var pdfDocs = dedExtractLiteral(html, 'PDF_DOCS');
+      T.pdf = (pdfDocs && typeof pdfDocs === 'object') ? pdfDocs : {};
+      var docContents = dedExtractLiteral(html, 'DOC_CONTENTS');
+      T.doc = (docContents && typeof docContents === 'object') ? docContents : {};
       T.ready = true; T.loading = false;
       dedTobRender();
     }).catch(function (e) {
@@ -20903,16 +21058,34 @@
       (distTxt ? '<span class="tr-dist">' + esc(distTxt) + '</span>' : '') +
     '</button>';
   }
+  function dedTobStoreList(T, n, addrs) {
+    var out = [];
+    var ml = T.multi && T.multi[n.id];
+    if (ml && ml.length > 1) {
+      for (var i = 0; i < addrs.length; i++) {
+        var rec = null;
+        for (var j = 0; j < ml.length; j++) { var a = ml[j] && (ml[j].base || ml[j].addr); if (a === addrs[i]) { rec = ml[j]; break; } }
+        if (!rec) rec = ml[i] || ml[0];
+        out.push((rec && rec.store) ? String(rec.store) : '');
+      }
+      if (out.length) return out;
+    }
+    for (var k = 0; k < addrs.length; k++) out.push(n.storeName || n.title || '');
+    return out;
+  }
   function dedTobPinItems(T) {
     var out = [];
     for (var i = 0; i < (T.rows || []).length; i++) {
       var n = T.rows[i].n, td = tobTypeDef(n.type);
       var addrs = tobAddrList(T, n);
+      var stores = dedTobStoreList(T, n, addrs);
       for (var j = 0; j < addrs.length; j++) {
         var g = T.geo[tobGeoKey(n.id, j)];
         if (!g) continue;
-        out.push({ kind: 'tobacco', id: n.id, idx: j, lat: g[0], lng: g[1], color: td.color, pinText: td.pin, rank: 1,
-          title: (n.storeName || n.title || '') + ' · ' + n.type + ' · ' + (n.noticeNo || '') + ' · ' + addrs[j] });
+        var sn = stores[j] || n.storeName || n.title || '';
+        var bi = tobBrandOf(sn);
+        out.push({ kind: 'tobacco', id: n.id, idx: j, lat: g[0], lng: g[1], color: td.color, pinText: td.pin, bi: bi, shortName: tobShortStore(sn, bi), rank: 1,
+          title: sn + ' · ' + n.type + ' · ' + (n.noticeNo || '') + ' · ' + addrs[j] });
       }
     }
     return out;
@@ -20950,6 +21123,167 @@
     dedShowTobDetail(row.n);
     dedTobFocus(id, true);
   }
+
+  /* ---------- v21.4.6 (#70187·IMG_9974·#70199) — 담배공고 상세 카드: 첨부파일 · 상세일정 미니 달력 · 리스트 복귀 ---------- */
+  function dedTobSetSheetAway(on) {
+    var sh = $('dedSheet');
+    if (!sh) return;
+    if (on) sh.classList.add('dedaway'); else sh.classList.remove('dedaway');
+    dedApplySheetMetrics();
+  }
+  function tobCalState() {
+    if (!DED.tobCal) DED.tobCal = { open: false, id: '', ym: '' };
+    return DED.tobCal;
+  }
+  function tobYMToken(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function tobCalInitYM(n) {
+    var d = dedDateOf(n.applyStart || n.postDate || n.applyEnd) || dedDateOf(n.applyEnd);
+    if (!d) d = dedToday0();
+    return tobYMToken(d);
+  }
+  function tobCalFindNotice(id) {
+    var T = dedTobState();
+    for (var i = 0; i < (T.rows || []).length; i++) if (T.rows[i].n.id === id) return T.rows[i].n;
+    for (var j = 0; j < (T.notices || []).length; j++) if (T.notices[j].id === id) return T.notices[j];
+    return null;
+  }
+  function tobCalHTML(n) {
+    var cs = tobCalState();
+    var td = tobTypeDef(n.type);
+    var start = n.applyStart || n.postDate || '';
+    var end = n.applyEnd || start;
+    var sd = dedDateOf(start), ed = dedDateOf(end);
+    var ym = cs.ym || tobCalInitYM(n);
+    var yy = Number(ym.slice(0, 4)), mm = Number(ym.slice(5, 7));
+    var first = new Date(yy, mm - 1, 1);
+    var daysIn = new Date(yy, mm, 0).getDate();
+    var offset = (first.getDay() + 6) % 7;   /* 월요일 시작 */
+    var todayD = dedToday0();
+    var todayStr = tobYMToken(todayD) + '-' + String(todayD.getDate()).padStart(2, '0');
+    var cells = [];
+    for (var p = 0; p < offset; p++) cells.push('<span class="tcal-d blank"></span>');
+    for (var day = 1; day <= daysIn; day++) {
+      var ds = ym + '-' + String(day).padStart(2, '0');
+      var cls = 'tcal-d', lab = '';
+      var isStart = !!start && ds === start;
+      var isEnd = !!end && ds === end;
+      if (isStart && isEnd) { cls += ' end'; lab = '시작·마감'; }
+      else if (isStart) { cls += ' start'; lab = '시작'; }
+      else if (isEnd) { cls += ' end'; lab = '마감'; }
+      else if (start && end && ds > start && ds < end) cls += ' in';
+      if (ds === todayStr) cls += ' today';
+      cells.push('<span class="' + cls + '" style="--calcolor:' + td.color + ';--calsoft:' + td.soft + '">' + day + (lab ? '<i>' + lab + '</i>' : '') + '</span>');
+    }
+    var tail = cells.length % 7;
+    if (tail) for (var q = tail; q < 7; q++) cells.push('<span class="tcal-d blank"></span>');
+    var sYM = sd ? tobYMToken(sd) : ym, eYM = ed ? tobYMToken(ed) : ym;
+    var prevDis = ym <= sYM, nextDis = ym >= eYM;
+    var span = tobDaySpan(start, end);
+    var cap = [];
+    if (start) cap.push(String(start).slice(5).replace('-', '.') + ' 시작');
+    if (end) cap.push(String(end).slice(5).replace('-', '.') + ' 마감');
+    if (span != null) cap.push('총 ' + span + '일간');
+    return '<div class="tcal-head">' +
+      '<button type="button" class="tcal-nav" data-tcal-nav="-1" aria-label="이전 달"' + (prevDis ? ' disabled' : '') + '>‹</button>' +
+      '<div class="tcal-mid"><div class="tcal-title">' + yy + '년 ' + mm + '월</div><div class="tcal-cap">' + esc(cap.join(' · ')) + '</div></div>' +
+      '<button type="button" class="tcal-nav" data-tcal-nav="1" aria-label="다음 달"' + (nextDis ? ' disabled' : '') + '>›</button>' +
+    '</div>' +
+    '<div class="tcal-wk"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span><span class="sun">일</span></div>' +
+    '<div class="tcal-grid">' + cells.join('') + '</div>' +
+    '<div class="tcal-legend"><span><i class="lg-start"></i>공고일(시작)</span><span><i class="lg-in"></i>진행</span><span><i class="lg-end"></i>마감</span></div>';
+  }
+  function dedTobAttHtml(T, n) {
+    var pd = T.pdf && T.pdf[n.id];
+    var dc = T.doc && T.doc[n.id];
+    var fileName = (dc && dc[0]) ? String(dc[0]) : '';
+    var pages = (pd && pd.pages && pd.pages.length) ? pd.pages : null;
+    var h = '<div class="tob-sec tob-att"><div class="tob-lab">첨부파일</div>';
+    if (pages && pages.length) {
+      var href0 = '../' + String(pages[0]).replace(/^\.?\//, '');
+      var base0 = String(pages[0]).split('/').pop();
+      var cnt = pd.count || pages.length;
+      h += '<div class="tob-att-file"><i>공고</i><span>' + esc(fileName || ('공고문 이미지 ' + cnt + '장')) + '</span></div>';
+      h += '<div class="tob-att-acts">';
+      h += '<a class="tob-abtn primary" href="' + esc(href0) + '" target="_blank" rel="noopener noreferrer">공고문 열기 ↗</a>';
+      h += '<a class="tob-abtn" href="' + esc(href0) + '" download="' + esc(base0) + '">다운로드</a>';
+      if (pages.length > 1) {
+        for (var i = 1; i < pages.length && i < 4; i++) {
+          var hi = '../' + String(pages[i]).replace(/^\.?\//, '');
+          h += '<a class="tob-abtn" href="' + esc(hi) + '" target="_blank" rel="noopener noreferrer">' + (i + 1) + '쪽 ↗</a>';
+        }
+      }
+      h += '</div>';
+      h += '<div class="tob-att-note">담배공고 앱에 저장된 공고문 원문' + (cnt > 1 ? ' ' + cnt + '장' : '') + ' 이미지 · 기간은 공고문 기준입니다.</div>';
+    } else if (n.url) {
+      h += '<div class="tob-att-none"><a href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">원문 공고 페이지에서 확인 ↗</a></div>';
+    } else {
+      h += '<div class="tob-att-none">원문 공고 페이지에서 확인해 주세요.</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function bindTobDetailEvents() {
+    var btn = $('tobCalBtn');
+    if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); dedTobCalToggle(); });
+    var cal = $('tobCal');
+    if (cal) cal.addEventListener('click', function (e) {
+      var nav = e.target && e.target.closest ? e.target.closest('[data-tcal-nav]') : null;
+      if (!nav || nav.disabled) return;
+      e.preventDefault(); e.stopPropagation();
+      dedTobCalShift(Number(nav.getAttribute('data-tcal-nav')) || 0);
+    });
+  }
+  function dedTobCalToggle(force) {
+    var cs = tobCalState();
+    if (!cs.id) return;
+    cs.open = (force == null) ? !cs.open : !!force;
+    var btn = $('tobCalBtn'), wrap = $('tobCalWrap');
+    if (btn) btn.setAttribute('aria-expanded', cs.open ? 'true' : 'false');
+    if (wrap) wrap.classList.toggle('open', cs.open);
+    if (cs.open) {
+      setTimeout(function () { try { if (wrap && wrap.scrollIntoView) wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 90);
+    }
+  }
+  function dedTobCalShift(dir) {
+    var cs = tobCalState();
+    var n = tobCalFindNotice(cs.id);
+    if (!n) return;
+    var ym = cs.ym || tobCalInitYM(n);
+    var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) + dir;
+    if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+    var nextYM = y + '-' + String(m).padStart(2, '0');
+    var sd = dedDateOf(n.applyStart || n.postDate || ''), ed = dedDateOf(n.applyEnd || n.applyStart || '');
+    var sYM = sd ? tobYMToken(sd) : '', eYM = ed ? tobYMToken(ed) : '';
+    if (sYM && nextYM < sYM) return;
+    if (eYM && nextYM > eYM) return;
+    cs.ym = nextYM;
+    var cal = $('tobCal');
+    if (cal) {
+      cal.innerHTML = tobCalHTML(n);
+      var grid = cal.querySelector('.tcal-grid');
+      if (grid) grid.classList.add('swap');
+    }
+  }
+  function dedTobCloseDetail() {
+    if (DED.mode !== 'tobacco') { hideDetail(); refreshAll(); return; }
+    DED.selId = '';
+    var cs = tobCalState(); cs.open = false; cs.id = '';
+    dedTobMarkRows();
+    dedTobRenderPins();
+    var det = $('detail');
+    var finish = function () {
+      if (DED.mode !== 'tobacco' || DED.selId) return;   /* 그 사이 다른 공고를 열었으면 취소 */
+      if (det) { det.classList.remove('tob-detail', 'tob-closing'); det.style.animation = ''; }
+      hideDetail();
+      var sh = $('dedSheet'); if (sh) sh.classList.remove('collapsed');
+      dedTobSetSheetAway(false);
+      dedApplySheetMetrics();
+    };
+    if (det && !det.classList.contains('hidden')) {
+      det.classList.add('tob-closing');
+      setTimeout(finish, 190);
+    } else finish();
+  }
   function dedShowTobDetail(n) {
     if (!n) return;
     var T = dedTobState();
@@ -20961,29 +21295,61 @@
     var gotGeo = false;
     for (var i = 0; i < addrs.length; i++) if (T.geo[tobGeoKey(n.id, i)]) gotGeo = true;
     var failed = !gotGeo && addrs.length > 0 && addrs.every(function (a2, idx) { return !!T.geoFail[tobGeoKey(n.id, idx)]; });
+    var start = n.applyStart || n.postDate || '';
+    var end = n.applyEnd || '';
+    var span = tobDaySpan(start, end);
+    var spanTxt = span != null ? '총 ' + span + '일간' : '';
+    var periodHtml = esc(start || '–') + ' ~ ' + esc(end || '–') + (spanTxt ? ' <em class="tob-days">' + esc(spanTxt) + '</em>' : '');
     var spec = [
-      ['공고유형', '<span class="v" style="color:' + td.color + ';font-weight:800">' + esc(n.type || '') + '</span> · ' + esc(stTxt)],
-      ['접수기간', '<span class="v">' + esc(n.applyStart || '–') + ' ~ ' + esc(n.applyEnd || '–') + '</span>'],
+      ['공고유형', '<span class="v"><b style="color:' + td.color + ';font-weight:800">' + esc(n.type || '') + '</b> · ' + esc(stTxt) + '</span>', 'wide'],
+      ['접수기간', '<span class="v">' + periodHtml + '</span>', 'wide'],
       n.postDate ? ['공고일', '<span class="v">' + esc(n.postDate) + '</span>'] : null,
       n.retailType ? ['소매인 구분', '<span class="v">' + esc(n.retailType) + '</span>'] : null,
       n.noticeNo ? ['공고번호', '<span class="v">' + esc(n.noticeNo) + '</span>', 'wide'] : null,
       (n.dept || n.phone) ? ['담당', '<span class="v">' + esc([n.dept, n.phone].filter(Boolean).join(' · ')) + (telRaw ? ' <a class="kdtel" href="tel:' + esc(telRaw) + '">전화 걸기</a>' : '') + '</span>', 'wide'] : null,
       n.targetPlace ? ['위치', '<span class="v">' + esc(n.targetPlace) + '</span>', 'wide'] : null,
-      ['지도 위치', '<span class="v">' + (gotGeo ? '지도 핀 표시됨 (네이버 주소 지오코딩)' : (failed ? '위치 미지정 — 주소를 찾지 못했습니다' : '위치 확인 중…')) + '</span>', 'wide'],
+      (!gotGeo ? ['지도 위치', '<span class="v">' + (failed ? '위치 미지정 — 주소를 찾지 못했습니다' : '위치 확인 중…') + '</span>', 'wide'] : null),
       n.method ? ['안내', '<span class="v">' + esc(n.method) + '</span>', 'wide'] : null
     ].filter(Boolean);
+    /* v21.4.6 — 리스트 와이드 시트를 아래로 물리고 상세 카드를 띄운다(× 닫기 → 리스트 복귀) */
+    dedTobSetSheetAway(true);
+    var detEl = $('detail');
+    if (detEl) detEl.classList.remove('tob-closing');
     openLayerDetail({
       badge: td.short, color: td.color, name: n.storeName || n.title || '담배소매인 공고',
       line: (n.title || '') + ' · ' + stTxt,
       meta: [n.sido + ' ' + n.sigungu, '담배소매인 공고 알리미 · ' + (n.noticeNo || '')].filter(Boolean).join(' · '),
       spec: spec,
-      note: '접수 기간·마감일은 공고문 기준입니다. 공고문 원문·첨부 이미지는 담배공고 앱에서 확인하세요.'
+      note: ''
     });
+    if (detEl) {
+      detEl.classList.add('tob-detail');
+      detEl.style.animation = 'none';
+      void detEl.offsetWidth;
+      detEl.style.animation = '';
+      detEl.scrollTop = 0;
+    }
+    var cs = tobCalState();
+    cs.open = false; cs.id = n.id; cs.ym = tobCalInitYM(n);
     if (dSpec) {
-      dSpec.insertAdjacentHTML('beforeend', '<div class="sp wide kg-row"><div class="kg-links">' +
-        (n.url ? '<a class="primary" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">원문 공고 열기 ↗</a>' : '') +
-        '<a href="../" target="_blank" rel="noopener noreferrer">담배공고 앱 열기 ↗</a></div></div>');
+      var calLbl = [];
+      if (start) calLbl.push(String(start).slice(5).replace('-', '.') + ' 시작');
+      if (end) calLbl.push(String(end).slice(5).replace('-', '.') + ' 마감');
+      if (spanTxt) calLbl.push(spanTxt);
+      dSpec.insertAdjacentHTML('beforeend',
+        dedTobAttHtml(T, n) +
+        '<button type="button" class="tob-calbtn" id="tobCalBtn" aria-expanded="false" aria-controls="tobCalWrap">' +
+          '<span class="tcb-ico" aria-hidden="true">📅</span>' +
+          '<span class="tcb-txt"><b>상세일정</b><small>' + esc(calLbl.join(' · ')) + '</small></span>' +
+          '<svg class="tcb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>' +
+        '</button>' +
+        '<div class="tob-calwrap" id="tobCalWrap"><div class="tob-cal" id="tobCal">' + tobCalHTML(n) + '</div></div>' +
+        '<div class="tob-sec tob-links">' +
+          (n.url ? '<a class="primary" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">원문 공고 열기 ↗</a>' : '') +
+          '<a href="../" target="_blank" rel="noopener noreferrer">담배공고 앱 열기 ↗</a>' +
+        '</div>');
       dSpec.classList.remove('hidden');
+      bindTobDetailEvents();
     }
   }
   function dedOpenTobacco() {
@@ -21462,8 +21828,17 @@
         if (n === 1) {
           var it0 = gg.items[0];
           var sel = DED.selId && DED.selId === it0.id;
-          var html = '<div class="dmpin' + (it0.kind === 'tobacco' ? ' tp' : '') + (sel ? ' sel' : '') + '" style="--c:' + it0.color + '" title="' + esc(it0.title) + '">' + esc(it0.pinText) + '</div>';
-          var h = ENGINE.addMarker({ lat: it0.lat, lng: it0.lng, html: html, wrapClass: 'dm-wrap', zIndex: 950, onClick: function () { dedPinClick(it0); } });
+          var html;
+          if (it0.kind === 'tobacco') {
+            /* v21.4.6 (#70187·IMG_9974) — [BI/유형 뱃지] + 짧은 상호명 · 선택 핀은 최상단 z-index */
+            var bi = it0.bi;
+            html = '<div class="dmpin tp' + (sel ? ' sel' : '') + '" style="--c:' + it0.color + '" title="' + esc(it0.title) + '">' +
+              '<span class="tp-bi" style="background:' + (bi ? bi.bg : it0.color) + ';color:' + (bi ? bi.fg : '#FFFFFF') + '">' + esc(bi ? bi.label : it0.pinText) + '</span>' +
+              '<span class="tp-nm">' + esc(it0.shortName || '') + '</span></div>';
+          } else {
+            html = '<div class="dmpin' + (sel ? ' sel' : '') + '" style="--c:' + it0.color + '" title="' + esc(it0.title) + '">' + esc(it0.pinText) + '</div>';
+          }
+          var h = ENGINE.addMarker({ lat: it0.lat, lng: it0.lng, html: html, wrapClass: 'dm-wrap', zIndex: sel ? 990 : 950, onClick: function () { dedPinClick(it0); } });
           DED.pins.push({ handle: h, kind: it0.kind, id: it0.id, item: it0 });
         } else {
           var html2 = '<div class="dmcl" style="--c:' + gg.color + '" title="' + esc(n + '곳 · 눌러서 확대') + '">' + n + '</div>';
@@ -21489,7 +21864,7 @@
       var T = dedTobState(); var row = null;
       for (var i = 0; i < (T.rows || []).length; i++) if (T.rows[i].n.id === it.id) row = T.rows[i];
       if (!row) for (var j = 0; j < T.notices.length; j++) if (T.notices[j].id === it.id) row = { n: T.notices[j], st: tobStatus(T.notices[j]) };
-      if (row) dedShowTobDetail(row.n);
+      if (row) { dedShowTobDetail(row.n); dedTobFocus(it.id, true); }
     } else {
       DED.selId = it.id;
       dedKinMarkRows();
@@ -21569,9 +21944,26 @@
   }
   function dedOpenPicker() {
     var pk = $('dsPicker'); if (!pk) return;
+    var sh0 = $('dedSheet'); if (sh0 && sh0.classList.contains('collapsed')) dedSheetFold(false);   /* v21.4.6 (#70231) — 피커는 펼침 상태에서만 */
     DED.pkFocus = '';
     dedRenderPicker();
     pk.classList.remove('hidden');
+  }
+  /* v21.4.6 (#70231·#70234·IMG_9975) — 노유자·담배공고 와이드 시트 접기/펼치기(헤더 전체 탭 · ▲/▼ 버튼 공통) */
+  function dedSheetSyncFold() {
+    var sh = $('dedSheet'); if (!sh) return;
+    var col = sh.classList.contains('collapsed');
+    var fb = $('dsFoldBtn'); if (fb) fb.setAttribute('aria-expanded', col ? 'false' : 'true');
+    var gr = $('dsGrab'); if (gr) gr.setAttribute('aria-expanded', col ? 'false' : 'true');
+  }
+  function dedSheetFold(force) {
+    var sh = $('dedSheet'); if (!sh) return;
+    var col = (force == null) ? !sh.classList.contains('collapsed') : !!force;
+    sh.classList.toggle('collapsed', col);
+    if (col) { var pk = $('dsPicker'); if (pk) pk.classList.add('hidden'); }
+    dedSheetSyncFold();
+    dedApplySheetMetrics();
+    setTimeout(dedApplySheetMetrics, 340);
   }
   function dedRenderPicker() {
     var body = $('dsPkBody');
@@ -21715,6 +22107,7 @@
     }
     DED.mode = mode;
     DED.selId = ''; DED.lastItems = []; DED.lastZoom = -1;
+    if (DED.tobCal) { DED.tobCal.open = false; DED.tobCal.id = ''; }
     dedClearPins();
     document.body.classList.remove('mode-tobacco', 'mode-kinder');
     document.body.classList.add(mode === 'tobacco' ? 'mode-tobacco' : 'mode-kinder');
@@ -21735,8 +22128,9 @@
     } catch (e9) {}
     var bar = $('dedBar'), sheet = $('dedSheet'), pk = $('dsPicker');
     if (bar) bar.classList.remove('hidden');
-    if (sheet) sheet.classList.remove('hidden', 'collapsed');
+    if (sheet) sheet.classList.remove('hidden', 'collapsed', 'dedaway');
     if (pk) pk.classList.add('hidden');
+    dedSheetSyncFold();
     dedApplySheetMetrics();
     if (mode === 'tobacco') dedOpenTobacco(); else dedOpenKinder();
     try { updateTopVar(); } catch (e10) {}
@@ -21752,7 +22146,7 @@
     if (rk) { rk.classList.remove('active'); rk.setAttribute('aria-pressed', 'false'); }
     var bar = $('dedBar'), sheet = $('dedSheet'), pk = $('dsPicker');
     if (bar) bar.classList.add('hidden');
-    if (sheet) sheet.classList.add('hidden');
+    if (sheet) { sheet.classList.remove('dedaway'); sheet.classList.add('hidden'); }
     if (pk) pk.classList.add('hidden');
     hideDetail();
     try { document.documentElement.style.setProperty('--ded-h', '0px'); } catch (e0) {}
@@ -21799,7 +22193,16 @@
     if (rk) rk.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); enterDedicated('kinder'); });
     if (back) back.addEventListener('click', function (e) { e.preventDefault(); exitDedicated(); });
     var grab = $('dsGrab');
-    if (grab) grab.addEventListener('click', function () { var sh = $('dedSheet'); if (!sh) return; sh.classList.toggle('collapsed'); dedApplySheetMetrics(); setTimeout(dedApplySheetMetrics, 320); });
+    if (grab) grab.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); dedSheetFold(); });
+    var foldBtn = $('dsFoldBtn');
+    if (foldBtn) foldBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); dedSheetFold(); });
+    /* v21.4.6 (#70231·#70234) — 헤더 바 전체 탭으로도 오르내리기 토글(관심 지역 버튼 제외) */
+    var headBar = document.querySelector('#dedSheet .ds-headline');
+    if (headBar) headBar.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#dsFavBtn, #dsFoldBtn')) return;
+      e.preventDefault();
+      dedSheetFold();
+    });
     var favBtn = $('dsFavBtn');
     if (favBtn) favBtn.addEventListener('click', function () { dedOpenPicker(); });
     var done = $('dsPkDone');
@@ -21811,6 +22214,7 @@
       if ((e.key === 'Escape' || e.key === 'Esc') && dedActive()) {
         var pk = $('dsPicker');
         if (pk && !pk.classList.contains('hidden')) { pk.classList.add('hidden'); return; }
+        if (DED.mode === 'tobacco' && DED.selId) { dedTobCloseDetail(); return; }
       }
     });
   })();
@@ -21927,9 +22331,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.28-v21.4.5';
+  var APP_VERSION = '2026.12.28-v21.4.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.4.6 — (#70187·IMG_9974·#70199·#70231·#70234·IMG_9975) 담배공고 전용 모드 핀 BI+상호명·상세 카드(공고기간·첨부파일·상세일정 달력)·리스트 복귀 + 전용 시트 접기/펼치기: ① 담배공고 지도 핀 — 「폐업/취소」 글자만 → [BI 뱃지 + 짧은 상호명] · 상호명에서 CU·GS25·SE(세븐일레븐)·E24(이마트24)·MS(미니스톱)·CS(씨스페이스) 감지 시 브랜드 컬러 BI 뱃지, 일반 소매점은 유형 뱃지(폐업·취소·신축·이전)+짧은 상호명(최대 10~11자 · 잘림 시 …) · 다수 점포 공고는 점포별 상호명 사용 · 선택 핀 최상단 z-index ② 상세 카드 — 공고유형·접수기간을 전폭(1열)으로 재배치해 잘림 제거 · 접수기간에 「총 N일간」 칩(예: 2026-12-14 ~ 2026-12-29 · 총 16일간) · 첨부파일(../index.html DOC_CONTENTS 원본 파일명 + PDF_DOCS 공고문 이미지) 열기/다운로드 버튼 · 공고문 이미지가 없으면 원문 공고 페이지에서 확인 1줄 ③ 「상세일정」 버튼 → 카드 안 미니 달력 아코디언(해당 월 월~일 그리드 · 공고일 시작 · 진행 구간 연한 색 · 마감일 진한 빨강 · 전달/다음 달 ‹ › 전환) ④ 리스트 ↔ 상세 카드 ↔ 상세일정 달력 전환에 cubic-bezier(0.22,1,0.36,1) 슬라이드/페이드 · 상세 카드 × 닫기 → 담배공고 와이드 시트(리스트) 즉시 펼침 복귀 + 핀 강조 해제 ⑤ 노유자·담배공고 와이드 시트 접기/펼치기 — 헤더 우측 ▲/▼ 토글 버튼(36×36px) + 헤더 바 전체 탭 토글 · 접힘 상태에서 본문 리스트 완전 숨김(반쯤 잘린 글자 0px) · ?v=2146 캐시 갱신',
     'v21.4.5 — (#70122·#70134) 첫 진입 전국 뷰 폴백 + 내위치 자동 스캐닝 금지: ① 최근 GPS(lastGps)도 없고 실시간 GPS도 응답 전/거부일 때 첫 진입 폴백 뷰를 죽동(36.3715, 127.3368 · zoom 16~17) → 대한민국 전국 뷰(36.4, 127.8 · zoom 7)로 변경(네이버·OSM 지도 minZoom 7) · lastGps 있으면 즉시 그 위치(zoom 16~17) 시작은 그대로 · 실시간 GPS 확인 시 미분석 상태면 내 위치(zoom 16~17)로 부드럽게 이동도 그대로 ② 전국 뷰 폴백 안내 알약 문구 「위치 검색 또는 지도 탭으로 상권분석 시작」 · 누르면 전국 중심 분석 없이 검색창으로 안내 ③ 우측 레일 「내위치」 버튼 — 자동으로 상권 스캐닝(activate/조사)을 시작하지 않고 지도 중심·GPS 점만 내 위치로 부드럽게 이동 → 상단 적용(✓) 버튼 또는 「현 위치 상권분석 시작」 알약을 눌러야 분석 시작 · ?v=2145 캐시 갱신',
     'v21.4.4 — (#69542·#69553·#69567·#69841·#69881·#69942·#70001) 완전 분리 전용 모드 담배공고·노유자: ① 우측 레일 「담배공고」·「노유자」 버튼 → 외부 새 탭 대신 지도 위 전용 모드(body.mode-tobacco / body.mode-kinder) 진입 — 기존 세대수·업소·경쟁점·학교·기업·히트맵 마커와 권역 원/폴리곤·상권 패널 100% 숨김 · 상단 좌측 「상권분석으로 돌아가기」 알약(또는 활성 레일 버튼 재탭)으로 기존 마커 그대로 복원 ② 담배공고 전용 모드 — ../index.html 내부 INITIAL_NOTICES·MULTI_LOCATIONS 재사용(중복 복사 0) · 와이드 시트에 관심 지역(localStorage · 기본 대전 · 시·도/구 다중 선택) 진행중 공고를 마감 임박순으로 표시(유형 배지·마감 D-day·주소·거리) · 주소를 네이버 지오코딩(캐시)해 지도 핀 표시 · 좌표 없는 공고는 「위치 미지정」 배지 · 행 탭 시 부드럽게 이동 + 핀 강조 + 상세 카드(공고유형·접수기간·공고번호·담당·위치·안내·원문 공고/담배공고 앱 링크) ③ 노유자(어린이집·유치원) 전용 모드 — ../kinder/data/* 재사용(k_<시도> 유치원 7,149곳 · d_daejeon 어린이집 790곳 · k_closed 폐원 추정 356곳) · 관심 지역(localStorage · 기본 대전) 자동 추적 · 위험도 컬러 핀(빨강 고위험 = 폐원·명단제외 추정/충원율 30% 미만/원아 0명 · 주황 주의 = 30~50%/최근 원아 급감 · 초록 양호 = 50% 이상) + 넓게 볼 때 클러스터 · 와이드 시트 위험도 필터·유치원/어린이집/폐원추정 필터·더 보기 · 어린이집(좌표 미제공)은 누르면 주소로 위치 조회 후 지도 표시 · 탭 시 상세 카드(구분·위험도 사유·정원/현원·충원율·반기 추이·건물규모·아파트 추정·원장명·tel:·전환 레이더 앱 열기) ④ 복합상권 과밀 안내 배너 5초 뒤 부드럽게 자동 닫기(닫기 버튼 유지 · 재오픈 시 타이머 재시작) ⑤ fitRail() 버그 — 전환 중간 위치 대신 목표 배치 기준 가용 높이로 단계를 골라 공간이 넓을 때 라벨 숨김 상태로 굳지 않게 수정 + transitionend·visualViewport·resize·모드 전환 재계산 · 버스/업소 알약이 다른 정류장 점 위에 겹치지 않게 점 장애물 추가 ⑥ 첫 진입 시 고정 기본 좌표 대신 localStorage lastGps 최근 GPS에서 시작 + 실제 현위치 확인 시(사용자가 아직 분석·이동·검색 전이면) 부드럽게 중심 이동 ⑦ 기업·업체 카드 국민연금 사원수 3단계 — 이름+도로명 일치 → 시군구 내 유일 동명은 「시군구 일치 추정」 배지 → 미수록/중복은 「사원수: 국민연금 미수록 (1인·본사 일괄 가입 추정)」 안내 1줄 · ?v=2144 캐시 갱신',
     'v21.4.3 — (#69691·#69709·#69614·#69640·#69654) 폴리곤 레이더 클리핑 · 중복 현위치 핀 제거 · 반경 교집합 원 유지/자동해제: ① 도보·차량·다각형 권역(ZONE_SCAN) — 바깥 원형 레이더 테두리 링(.zr-rim) 숨김(#zoneScan.poly-clip) + 회전하는 스캔 부채꼴(.zr-disc)을 실제 권역 폴리곤(clip-path: polygon…) 안쪽에서만 회전하도록 클리핑 · 빔 크기는 폴리곤 최대 반지름 전체를 덮게 조정(반경 모드 원형 12시→12시 소나 레이더는 그대로) ② 중복 빨간 핀(#69709) — 현 위치(GPS) 마커(.gpsdot)가 분석 중심 핀(.cmark)과 똑같은 빨간 점이라 두 핀이 나란히 보이던 문제 → 현위치 마커를 작은 반투명 파란 GPS 점(14px · z 160)으로 구분 · 분석 중 반경 모드에서 분석 중심과 10px 이내로 겹치면 자동 숨김(.gps-dup → 빨간 분석 중심 핀 1개만) · 「현 위치 상권분석 시작」 알약은 분석 시작·재조사·다각형 모드에서 다시 표시되지 않게 확실히 제어 ③ 반경 교집합 원(#69614·#69640·#69654) — 숨은 꾹 누르기(롱프레스 2초) 이벤트·타이머 완전 제거 · 점포 카드 「반경 교집합 원」 버튼 ON → 카드 닫기·확대/축소·살짝 둘러보기 중 유지 · 반경 수치 변경 시 같은 수치로 자동 리사이즈 · 다각형·차량·도보 전환 / 다른 물건(매장·건물) 탭 / 중심 이동·새 지역 재조사 시 즉시 자동 해제 ④ 직접 검색·치킨 업종 팝오버에서 「노유자시설 분석 = 유치원·어린이집 분석」 베이지 안내줄 숨김(노유자 레일 버튼이 있는 편의점·커피·베이커리에서만 유지) ⑤ (#69738) 우측 레일 「권역」 버튼 표시 라벨 → 「반경」(data 속성·기능·팝업 그대로) ⑥ (#69753) 「아이콘 · 배지 범례」 목록 3열 넘침 → 2열 고정(repeat(2, minmax(0, 1fr)))으로 「N(업소수 2~9개 이내)」·「(업소수 10개 이상)」 말줄임 잘림 해소 ⑦ (#69765) 범례에 「유동인구(히트맵)」 색상 범례 행 추가(미니 그라데이션 바 — 실제 히트맵 팔레트 그대로) · ?v=2143 캐시 갱신',
