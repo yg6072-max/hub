@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2112">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2112">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2112">
+<link rel="manifest" href="./manifest.json?v=2113">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2113">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2113">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -232,6 +232,10 @@
   .searchrow { display: flex; gap: 8px; align-items: stretch; }
   .searchbox { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; border-radius: 14px; padding: 0 4px 0 11px; }
   .searchbox .mag { flex: none; color: var(--quiet); display: flex; }
+  /* v21.1.3 (IMG_9916) — 주소 검색창: 평상시 반투명 유리(0.52 + blur 8px) → 포커스·입력 중·(PC) 호버 시 완전 불투명(0.18s 전환) */
+  .searchbox.glass { background: rgba(255, 255, 255, 0.52); border-color: rgba(255, 255, 255, 0.56); -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+  .searchbox.glass:focus-within, .searchbox.glass.has-val { background: rgba(255, 255, 255, 1); border-color: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--elev-3); }
+  @media (hover: hover) { .searchbox.glass:hover { background: rgba(255, 255, 255, 1); border-color: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--elev-3); } }
   #q { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 16px; font-weight: 600; color: var(--text); height: 100%; padding: 0 2px; }
   #q::placeholder { color: var(--faint); font-weight: 500; font-size: 12.5px; letter-spacing: -0.01em; }   /* v17.3 (#60304/#60315) — 긴 안내 문구가 390px 폭에서 잘리지 않게 */
   #q::-webkit-search-cancel-button, #q::-webkit-search-decoration { display: none; -webkit-appearance: none; }
@@ -1270,16 +1274,17 @@
   .heatlegend .hl-info[aria-expanded="true"] { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
   .heatlegend .hl-pop { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); width: max-content; max-width: min(320px, calc(100vw - 32px)); white-space: normal; text-align: left; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.985); border: 1px solid rgba(15,23,42,0.1); box-shadow: 0 6px 18px rgba(15,23,42,0.2); font-size: 10px; font-weight: 700; color: #334155; line-height: 1.45; }
   .heatlegend .hl-pop b { display: block; font-size: 10.5px; font-weight: 800; color: #0F172A; }
-  /* v21.0.8 (#66026·ScreenRecording_05-25-51) — 모바일·좁은 화면(≤899px): 한 줄 슬림 알약 + ⓘ 를 좌상단 고정(top: var(--top-h) + 8px · left: 10px)으로 이동 → 좌하단 지도 레이어 부채꼴과 완전 분리(개폐 시 1px도 안 움직임) · 조사 슬림 막대가 뜰 때만 --top-h 가 내려가 자동으로 밀려줌 */
+  /* v21.1.3 (IMG_9917) — 모바일·좁은 화면(≤899px): 한 줄 슬림 알약 + ⓘ 를 우하단(하단 시트 바로 위 · right: 10px)으로 이동
+     · 유동 히트맵이 켜지면(body.heat-on) 우측 슬림 레일을 알약 높이(30px)+여유만큼 위로 올려 겹침 0px(390×844 실측 10px 여유) · ⓘ 안내는 알약 위쪽으로 펼침 */
   @media (max-width: 899px) {
-    .heatlegend { top: calc(var(--top-h, 86px) + 8px); bottom: auto; left: 10px; right: auto; transform: none; z-index: 600; padding: 5px 9px; gap: 6px; border-radius: 999px; font-size: 10.5px; max-width: calc(100vw - 30px); white-space: nowrap; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.06); }
+    .heatlegend { top: auto; bottom: calc(var(--tab-h, 56px) + var(--sheet-h, 54px) + 10px); left: auto; right: 10px; transform: none; z-index: 600; padding: 5px 9px; gap: 6px; border-radius: 999px; font-size: 10.5px; max-width: calc(100vw - 20px); white-space: nowrap; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.06); }
     .heatlegend .hl-bar { width: 36px; height: 6px; }
     .heatlegend .hl-txt { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 0; overflow: hidden; }
     .heatlegend .hl-txt b { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
     .heatlegend .hl-title-full, .heatlegend .hl-note { display: none; }
     .heatlegend .hl-title-short { display: inline; }
     .heatlegend .hl-info { display: inline-flex; }
-    .heatlegend .hl-pop { display: block; top: calc(100% + 6px); bottom: auto; left: 0; transform: none; }
+    .heatlegend .hl-pop { display: block; top: auto; bottom: calc(100% + 6px); left: auto; right: 52px; transform: none; max-width: min(320px, calc(100vw - 64px)); }
     .heatlegend .hl-pop.hidden { display: none !important; }
   }
   button.cp-stat, button.cp-chip, button.cp-near, button.cp-rowbtn, button.st-chip, button.st-bldrow { font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1515,6 +1520,8 @@
      ========================================================= */
   @media (max-width: 899px) {
     .rrail { right: calc(8px + env(safe-area-inset-right, 0px)); bottom: calc(var(--tab-h, 56px) + var(--sheet-h, 54px) + 12px); }
+    /* v21.1.3 (IMG_9917) — 유동 추정치 알약(우하단 · h 30px + 여유 8px)이 뜨면 레일을 38px 위로 올려 겹침 0px */
+    body.heat-on .rrail { bottom: calc(var(--tab-h, 56px) + var(--sheet-h, 54px) + 12px + 38px); }
     /* v21.0.8 — 시트·패널·상세 카드가 닫힌 직후 우→좌 슬라이드 인 (모바일 전용) */
     @keyframes railSlideIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
     .rrail.rail-return { animation: railSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -1557,6 +1564,20 @@
     .rrail.rail-return { animation: none; }
     body .rrail.rail-hide { transform: none; }
   }
+
+  /* =========================================================
+     v21.1.3 (#66540) — 복합상권 과밀 마커 안내 배너 (지도 상단 · 슬림 1줄 · 닫기)
+     · 화면 안에 동시 표시되는 권역 내 배지(세대수 · 이름표 · 업소수 · 경쟁점 · 켜진 레이어)가 80개 이상일 때만 노출
+     · 평소 주택가는 임계치 미만이라 표시되지 않음 · 닫으면 같은 세션에서 다시 띄우지 않음(sessionStorage)
+     ========================================================= */
+  .dnotice { position: fixed; z-index: 610; left: 10px; right: 10px; top: calc(var(--top-h, 86px) + 8px); display: flex; align-items: center; gap: 7px; padding: 7px 7px 7px 9px; border-radius: 14px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(37, 99, 235, 0.16); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08); }
+  .dnotice .dn-ico { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #EFF6FF; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; }
+  .dnotice .dn-ico svg { width: 13px; height: 13px; }
+  .dnotice .dn-txt { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; color: #334155; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; }
+  .dnotice .dn-txt b { color: #1D4ED8; font-weight: 800; }
+  .dnotice .dn-close { flex: none; height: 28px; padding: 0 10px; border-radius: 9px; border: 0; background: #EFF6FF; color: #1D4ED8; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #zoneBadge:not(.hidden) ~ #densityNotice { top: calc(var(--top-h, 86px) + 42px); }
+  @media (min-width: 900px) { .dnotice { left: auto; right: 16px; top: 68px; width: min(420px, calc(100vw - 460px)); } }
 </style>
 </head>
 <body class="mm-idle">
@@ -1959,6 +1980,12 @@
 </section>
 
 <div id="zoneBadge" class="zonebadge glass hidden" role="status" aria-live="polite"></div>
+<!-- v21.1.3 (#66540) — 복합상권 과밀 마커 안내: 화면 안 권역 내 배지(세대·업소·경쟁점)가 임계치(80) 이상일 때만 슬림 1줄 배너 · 닫기 시 같은 세션에서 다시 표시 안 함 -->
+<div id="densityNotice" class="dnotice hidden" role="status" aria-live="polite">
+  <span class="dn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 12.4 L12 17.4 L21 12.4"/><path d="M3 16.4 L12 21.4 L21 16.4" opacity="0.55"/></svg></span>
+  <span class="dn-txt">복합상권은 <b>마커가 많아 주요 항목만</b> 표시됩니다 · 세부 정보는 <b>하단 시트</b>에서 확인하세요</span>
+  <button type="button" id="densityClose" class="dn-close" aria-label="과밀 안내 닫기">닫기</button>
+</div>
 <button type="button" id="pcBackPill" class="pcback" aria-label="모바일 화면으로 돌아가기">📱 모바일로 돌아가기</button>
 <!-- ===== v21.0 (#65120 · IMG_9880) — 지도 레이어 부채꼴(래디얼) 플로팅 버튼 (기존 v19.1 [전체·세대·업소] / v20.12.3 [경쟁점] 세그먼트 통합) ===== -->
 <div id="viewSeg" class="viewseg" role="group" aria-label="지도 레이어: 전체 · 세대 · 업소 · 경쟁점">
@@ -2335,6 +2362,8 @@
   var detailEl = $('detail');
   var qEl = $('q');
   var qClear = $('qClear');
+  var searchBoxEl = document.querySelector('.searchbox');
+  function syncSearchBoxVal() { if (searchBoxEl) searchBoxEl.classList.toggle('has-val', !!qEl.value); }   /* v21.1.3 (IMG_9916) — 입력 중 검색창 완전 불투명 */
   var suggestEl = $('suggest');
   var radiusInput = $('radiusInput'), radiusApply = $('radiusApply');
   var centerAddrEl = $('centerAddrText');
@@ -2907,13 +2936,13 @@
       var cl = countTypes(ds.buildings);
       var dl = (ds.dongs && ds.dongs.length) ? ds.dongs : [{ name: ds.dongName || '', code: ds.dongCode || '' }];
       var dnames = dl.map(function (d) { return d.name + (d.code ? '(' + d.code + ')' : ''); }).join(' · ');
-      note = '출처: 국토교통부 건축HUB 건축물대장 실시간 조회(표제부·총괄표제부) + 네이버 주소 지오코딩 · 조회 법정동 ' + dnames + ' · 건물 ' + ds.buildings.length + '개 · ' + fmt(cl.hh) + '세대' + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : '');
+      note = '조회 정보: 실시간 건축물대장(표제부·총괄표제부) · 조회 법정동 ' + dnames + ' · 건물 ' + ds.buildings.length + '개 · ' + fmt(cl.hh) + '세대' + (ds.savedAt ? ' · ' + timeStamp() + ' 조회' : '');
       mtext = '실시간 건축물대장 — ' + (ds.label || '') + ' · 건물 ' + ds.buildings.length + '개 · ' + fmt(cl.hh) + '세대';
     } else if (ds.kind === 'upload') {
       note = '업로드 파일: ' + (ds.fileName || '-') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '');
       mtext = '업로드 파일 — ' + (ds.fileName || '-') + ' · 건물 ' + ds.buildings.length + '개';
     } else {
-      note = '출처: 브이월드 GIS건물통합정보(위치·외곽) + data.go.kr 건축HUB 건축물대장(세대수) · ' + (ds.savedAt ? timeStamp() + ' 불러옴' : '') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '');
+      note = '조회 정보: 저장된 정적 좌표 + 건축물대장(세대수) · ' + (ds.savedAt ? timeStamp() + ' 불러옴' : '') + ' · 건물 ' + ds.buildings.length + '개' + (ds.truncated ? ' (표시 상한 ' + MAX_RENDER + '개 적용)' : '');
       mtext = '실데이터 — 건축물대장 세대수 · 건물 ' + ds.buildings.length + '개' + (ds.savedAt ? ' · ' + timeStamp() + ' 불러옴' : '');
     }
     srcNote.textContent = note;
@@ -3070,6 +3099,7 @@
       if (layerState && layerState.data && layerState.data.stores && layerState.data.stores.ok) renderLayerMarkers('stores');
       else if (typeof refreshLayers === 'function') refreshLayers();
     }
+    scheduleDensityNotice();
   }
   if (btnMarkerToggle) btnMarkerToggle.addEventListener('click', function () {
     setMarkersOn(!state.markersOn);
@@ -6611,6 +6641,7 @@
     ensureDongXray();
     updateZoneBadge();
     if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
+    scheduleDensityNotice();
   }
   /* v16 — 부분 포함 단지: 영역 안에 들어온 개별 동 위치에 작은 동별 칩(「105동 · 64세대」) 표시 */
   function renderDongChips() {
@@ -6776,7 +6807,7 @@
     if (dSpecNote) {
       dSpecNote.textContent = miss
         ? '미수집 ' + miss + '항목 — 실시간 API 연동 시 자동 표시 (국토교통부 건축물대장 표제부·총괄표제부 기준)'
-        : '출처: 국토교통부 건축물대장 표제부·총괄표제부 (2026-12 조회)';
+        : '기준: 국토교통부 건축물대장 표제부·총괄표제부 (2026-12 조회)';
       dSpecNote.classList.remove('hidden');
     }
   }
@@ -8452,6 +8483,7 @@
     if (gpsMarker) { gpsMarker.remove(); gpsMarker = null; }
     state.gps = null;
     document.body.classList.add('mm-idle');
+    scheduleDensityNotice();
     if (guidePill) guidePill.classList.remove('hidden');
     syncPolyOverlayState();
     renderPolygon();
@@ -9477,6 +9509,7 @@
   qEl.addEventListener('compositionend', function () { qComposing = false; qComposeEndAt = Date.now(); scheduleSuggest(); });
   qEl.addEventListener('input', function (ev) {
     qClear.classList.toggle('hidden', !qEl.value);
+    syncSearchBoxVal();
     if (qComposing || (ev && ev.isComposing)) return;   // 한글 조합 중간 입력은 건너뛰고 compositionend 후 조회
     scheduleSuggest();
   });
@@ -9494,7 +9527,7 @@
       hideSuggest();
     }, 220);
   });
-  qClear.addEventListener('click', function () { qEl.value = ''; qClear.classList.add('hidden'); hideSuggest(); qEl.focus(); });
+  qClear.addEventListener('click', function () { qEl.value = ''; qClear.classList.add('hidden'); syncSearchBoxVal(); hideSuggest(); qEl.focus(); });
   /* v20.2 — PC(≥900px) 검색 연동 시트: 검색창 포커스·입력 시 시트가 부드럽게 내려가고,
      취소(Esc)·지우기(×/백스페이스)·포커스 아웃 시 (원래 상태 그대로) 자연스럽게 다시 올라온다. 모바일은 영향 없음 */
   var pcSearchMQ = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
@@ -9569,6 +9602,55 @@
       setTimeout(function () { toastEl.classList.add('hidden'); }, 220);
     }, ms || 2800);
   }
+
+  /* =========================================================
+     v21.1.3 (#66540) — 복합상권 과밀 마커 안내 배너
+     · 화면 안에 동시에 표시되는 권역 내 배지(세대수 원 · 이름표 · 업소수 알약 · 경쟁점 · 켜진 레이어 · 동별 칩)를 세어
+       합계가 임계치(80개) 이상일 때만 슬림 1줄 배너를 띄운다. 권역 밖 흐린 점(.out)은 제외 · 평소 주택가는 80 미만이라 뜨지 않음
+       (실측: 죽동 반경 200m = 176개 ↔ 소담동 18개 · 고운동 4개)
+     · 닫기 → sessionStorage 로 같은 세션에서 다시 띄우지 않음 · 탭 패널·초기 화면(mm-idle)에서는 숨김
+     ========================================================= */
+  var DENSITY_NOTICE_MIN = 80;
+  var DENSITY_NOTICE_KEY = 'spoton_density_notice_dismissed';
+  var densityNoticeTimer = null;
+  function densityNoticeDismissed() { try { return sessionStorage.getItem(DENSITY_NOTICE_KEY) === '1'; } catch (e) { return false; } }
+  function densityBadgeCount() {
+    if (!state.active || !ENGINE || document.body.classList.contains('mm-idle') || document.body.classList.contains('markers-off')) return 0;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (!vw || !vh) return 0;
+    var nodes = document.querySelectorAll('.bdot, .aname, .lymk, .sname, .dchip, .lydot');
+    var n = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var e = nodes[i];
+      if (e.classList.contains('out')) continue;   /* 권역 밖 흐린 점은 과밀 집계에서 제외 */
+      var cs = window.getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.right <= 0 || r.left >= vw || r.bottom <= 0 || r.top >= vh) continue;
+      n++;
+    }
+    return n;
+  }
+  function maybeShowDensityNotice() {
+    var el = $('densityNotice');
+    if (!el) return;
+    var show = state.tab === 'map' && !densityNoticeDismissed() && densityBadgeCount() >= DENSITY_NOTICE_MIN;
+    el.classList.toggle('hidden', !show);
+  }
+  function scheduleDensityNotice() {
+    clearTimeout(densityNoticeTimer);
+    densityNoticeTimer = setTimeout(maybeShowDensityNotice, 90);
+  }
+  function dismissDensityNotice() {
+    try { sessionStorage.setItem(DENSITY_NOTICE_KEY, '1'); } catch (e) {}
+    var el = $('densityNotice'); if (el) el.classList.add('hidden');
+  }
+  (function bindDensityNotice() {
+    var cb = $('densityClose');
+    if (cb) cb.addEventListener('click', dismissDensityNotice);
+  })();
   function showProgress(text, sub) {
     pCard.classList.remove('err');
     pErr.classList.add('hidden');
@@ -12418,6 +12500,7 @@
     var arr = layerMarkers[name] || [];
     for (var i = 0; i < arr.length; i++) { try { arr[i].remove(); } catch (e) {} }
     layerMarkers[name] = [];
+    scheduleDensityNotice();
     if (name === 'stores' && markers && markers.length) {   // v18 — 상가 레이어 꺼지면 1업종 통합 링도 같이 제거
       for (var mi = 0; mi < markers.length; mi++) {
         if (markers[mi] && markers[mi].el && markers[mi].el.classList.contains('st1ring')) markers[mi].el.classList.remove('st1ring');
@@ -12628,6 +12711,7 @@
       setTimeout(declutter, 0);
     }
     layerMarkers[name] = arr;
+    scheduleDensityNotice();
   }
   /* 지하철역 마커 — 노선 컬러 배지 + 역명 + 일 승하차 요약 */
   function renderSubwayMarkers() {
@@ -12645,6 +12729,7 @@
       })(stops[i]);
     }
     layerMarkers.subway = arr;
+    scheduleDensityNotice();
   }
   /* ---------- 레이어 공통 상세 카드 (기존 #detail 카드 재사용) ---------- */
   function openLayerDetail(o) {
@@ -13324,6 +13409,7 @@
     if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
     syncMapLegend();
     if (typeof syncViewSeg === 'function') syncViewSeg();
+    scheduleDensityNotice();
   }
   /* ---------- v19.1 — 메인 보기 3단 세그먼트 [ 전체 | 세대 | 업소 ] ----------
      전체 = 세대수·이름표 ON + 업소수 ON · 세대 = 세대만 · 업소 = 업소수만
@@ -14562,11 +14648,12 @@
     });
     if (!tabPanel) return;
     document.body.classList.toggle('tab-panel-open', name !== 'map');   // v20.3 — PC(≥900px)에서 같은 좌측 카드 공간 안에서 시트↔탭 패널 교체
-    if (name === 'map') { tabPanel.classList.add('hidden'); return; }
+    if (name === 'map') { tabPanel.classList.add('hidden'); scheduleDensityNotice(); return; }
     renderTabPanel();
     tabPanel.classList.remove('hidden');
     tabPanel.scrollTop = 0;
     if (name === 'ai' && sectorState.active && sectorState.active !== 'cv') refreshSector(false);
+    scheduleDensityNotice();
   }
   function renderTabPanel() {
     if (!tabPanel || state.tab === 'map') return;
@@ -14968,7 +15055,6 @@
      · 모든 문구는 지금 불러온 실데이터 값으로만 생성 (가짜 수치·허위 단정 금지)
      ========================================================= */
   var aiTopOpen = false;
-  var aiSourceOpen = false;
 
   function aiAreaFacts(res, total) {
     var f = { total: total, bld: res.bld };
@@ -15553,10 +15639,7 @@
       '</div>' +
       '<div class="srctbl-note" role="note">모든 데이터는 집계 방법과 기준일, 분석 방법에 따라 오차가 발생할 수 있으니 참고용으로 이용해 주세요.</div>';
   }
-  /* v21.0 — AI분석 「출처 보기」: v21.0 「데이터 | 출처」 2열 출처 표로 연결(환경설정 > 출처 카드와 같은 표) */
-  function aiSourceHtml() {
-    return srcTableHtml();
-  }
+  /* v21.1.3 (IMG_9908) — 출처 2열 표는 환경설정 › 출처 한 곳으로 통합 → AI분석은 같은 표를 복제하지 않고 환경설정 › 출처로 이동하는 링크만 둔다 */
 
   /* =========================================================
      v20.11 — AI분석 상권 정보 요약표 + 표 복사 + 하단 더보기 토글
@@ -15789,8 +15872,7 @@
       aiNotesCardHtml(facts) +
       topCard +
       layerAiCardHtml() +
-      '<button type="button" class="tp-srcbtn" data-act="aiSource" aria-expanded="' + (aiSourceOpen ? 'true' : 'false') + '"><span>출처 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
-      (aiSourceOpen ? aiSourceHtml() : '');
+      '<button type="button" class="tp-srcbtn" data-act="openSourceCfg"><span>데이터 출처 · 기준일은 환경설정 › 출처에서 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>';
     /* v20.11 — AI분석 화면 구성 순서(위 → 아래 엄격): ① 상권 정보 요약표 → ② 상권 유형 → ③ 경쟁점 현황 → ④ 하단 더보기 토글 */
     return '' +
       aiSummaryCardHtml(sumSecs, ds, res) +
@@ -15806,18 +15888,6 @@
     return '<button type="button" class="tp-tog" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '">' +
       '<span class="tg-m"><span class="tg-t">' + title + '</span><span class="tg-s">' + sub + '</span></span>' +
       '<span class="sw"><i></i></span></button>';
-  }
-  /* v20.11 — 환경설정 지도 레이어 보조 설명: 현재 선택 업종(업종 바)에 맞춰 실시간 교체 · 대전 1호선 하드코딩 제거 · 내부 용어(3규칙) 정리 */
-  function cfgStoresSub() {
-    var id = (typeof sectorState !== 'undefined' && sectorState.active) ? sectorState.active : 'cv';
-    if (id === 'coffee') return '프랜차이즈·개인 카페 배지 · 상가 업소 데이터';
-    if (id === 'bakery') return '베이커리·제과점 배지 · 상가 업소 데이터';
-    if (id === 'chicken') return '치킨 브랜드·개인점 배지 · 상가 업소 데이터';
-    if (id === 'custom') {
-      var kw = String((typeof sectorState !== 'undefined' && sectorState.custom) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
-      return (kw ? ('"' + esc(kw) + '" 검색 배지') : '검색 배지') + ' · 상가 업소 데이터';
-    }
-    return '편의점·마트 배지 · 상가 업소 데이터';
   }
   function cfgPanelHtml() {
     var ttlOpts = [[1, '24시간'], [7, '7일'], [30, '30일']].map(function (o) {
@@ -15857,17 +15927,11 @@
           '<button type="button" class="tp-btn" data-act="logout">로그아웃</button>' +
         '</div>');
     return '' +
-      /* ① 지도 레이어 */
+      /* ① 지도 레이어 — v21.1.3 (IMG_9908) 중복 정리: 레이어 ON/OFF 토글·설명은 지도 우측 [레이어](세부 레이어 · 범례) 한 곳으로 통합 */
       '<div class="tp-card" id="cfgLayers">' +
         '<div class="tp-cap">지도 레이어</div>' +
-        layerTog('markers', '주거 점 · 아파트/오피스텔 이름표', '세대수 마커 · 이름표 · 주택 도트', state.markersOn) +
-        layerTog('layerStores', '경쟁점 · 상가 업소', cfgStoresSub(), layers.stores) +
-        layerTog('layerStorePills', '업소수', 'N 업소 · 단독 1 · 10곳+', layers.storePills) +
-        layerTog('layerBus', '버스정류장', '정류소 · 경유 노선 수 · 일 승하차', layers.bus) +
-        layerTog('layerSubway', '지하철역', '전국 도시철도 · 일 승하차', layers.subway) +
-        layerTog('layerEdu', '학교 · 대학', '초·중·고 위치 · 대학 입학정원', layers.edu) +
-        layerTog('layerLodging', '숙박업', '영업 중 숙박업소 · 객실', layers.lodging) +
-        layerTog('layerHeat', '유동인구 히트맵 (추정)', '무료 공공데이터 자체 추정 · 통신사 실측 아님', layers.heat) +
+        '<div class="tp-note" style="padding:2px 2px 8px;">세대수·경쟁점·업소수·버스·지하철·학교·숙박·유동 히트맵 ON/OFF는 지도 오른쪽 <b>[레이어]</b> 버튼(세부 레이어 · 범례)에서 켜고 끌 수 있습니다.</div>' +
+        '<div class="tp-actions"><button type="button" class="tp-btn" data-act="openLegend" style="min-height:34px;font-size:11.5px;">세부 레이어 · 범례 열기</button></div>' +
       '</div>' +
       /* ② 데이터 · 캐시 */
       '<div class="tp-card" id="cfgData">' +
@@ -15909,7 +15973,6 @@
           ? '<button type="button" class="tp-btn" data-act="pcExit" style="min-height:34px;font-size:11.5px;">📱 모바일 화면으로 돌아가기</button>'
           : '<button type="button" class="tp-btn" data-act="pcView" style="min-height:34px;font-size:11.5px;">🖥️ PC 화면으로 보기</button>') + '</div>' +
         '<div class="tp-note" style="padding:6px 0 0;">PC 화면으로 보기: 휴대폰에서도 데스크톱(1280px) 레이아웃을 미리 봅니다 · 메인 지도는 그대로예요.</div>' +
-        '<div class="tp-note" style="padding:6px 0 0;">출처: 국토교통부 건축물대장 · 소상공인시장진흥공단 상가(상권)정보 · TAGO 버스 · 행정안전부 숙박업</div>' +
         '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기 · SPOT:ON ' + esc(APP_VERSION) + '</div>' +
       '</div>';
   }
@@ -15935,7 +15998,11 @@
           el.setAttribute('aria-expanded', aiMoreOpen ? 'true' : 'false');
           var mbs = el.querySelector('span'); if (mbs) mbs.textContent = aiMoreOpen ? '접기' : '더보기';
         }
-        else if (act === 'aiSource') { aiSourceOpen = !aiSourceOpen; renderTabPanel(); }
+        else if (act === 'openSourceCfg') {
+          setTab('cfg');
+          setTimeout(function () { var sc = $('cfgSources'); if (sc && sc.scrollIntoView) { try { sc.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} } }, 80);
+        }
+        else if (act === 'openLegend') { setTab('map'); setMapLegendOpen(true); }
         else if (act === 'aiTop') { aiTopOpen = !aiTopOpen; renderTabPanel(); }
         else if (act === 'cpFilter') { var cf = el.getAttribute('data-f'), cv2 = el.getAttribute('data-v'); if (cpFilter[cf] === cv2) cpFilter[cf] = ''; else { cpFilter[cf] = cv2; if (cf === 'kind' && cv2 === 'mart') cpFilter.brand = ''; if (cf === 'brand') cpFilter.kind = ''; } renderTabPanel(); }
         else if (act === 'cpFilterClear') { cpFilter.kind = ''; cpFilter.brand = ''; renderTabPanel(); }
@@ -16563,9 +16630,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.1.2';
+  var APP_VERSION = '2026.12.28-v21.1.3';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.1.3 — (#67173·#67176·#66540·IMG_9908·IMG_9917·IMG_9916) 빠른 UX 정리: ① 환경설정 › 지도 레이어의 중복 ON/OFF 토글·설명 제거 → 「지도 오른쪽 [레이어](세부 레이어 · 범례)에서 켜고 끌 수 있습니다」 안내 1줄 + 「세부 레이어 · 범례 열기」 버튼(환경설정을 닫고 범례 팝오버를 바로 염) ② 데이터 출처 2열 표를 환경설정 › 출처 한 곳으로 통합 — AI분석 「출처 보기」의 중복 표 제거(환경설정 › 출처로 이동하는 링크만 남김) · 환경설정 앱 정보의 중복 출처 1줄·하단 시트 「출처:」 문구·상세 카드 출처 문구 정리 ③ 복합상권 과밀 안내 배너(#66540): 화면 안에 동시에 보이는 권역 내 배지(세대수·이름표·업소수·경쟁점·켜진 레이어)가 80개 이상일 때만 상단 슬림 1줄 「복합상권은 마커가 많아 주요 항목만 표시됩니다 · 세부 정보는 하단 시트에서 확인하세요」+ 닫기(같은 세션에서 다시 안 띄움 · 실측 죽동 176개 ↔ 소담동 18개·고운동 4개) ④ 유동 추정치 알약을 좌상단 → 우하단(하단 시트 바로 위 · right 10px)으로 이동, 히트맵이 켜지면 우측 슬림 레일을 38px 위로 올려 겹침 0px(10px 여유 · ⓘ 안내는 알약 위쪽으로 펼침) ⑤ 주소 검색창 평상시 반투명 유리(rgba 0.52 + blur 8px) → 포커스·입력 중·PC 호버 시 완전 불투명(0.18s 전환) · ?v=2113 캐시 갱신',
     'v21.1.2 — (#66869·ScreenRecording_12-28-2026 08-09-38) 긴급 버그 수정: 핀 이동·연타·동일 위치 복귀 시 「N 업소·경쟁점(CU·GS25·SE)·1업종 통합 링(.st1ring)」이 통째로 증발하던 경쟁 조건을 근본 수정 — ① 레이어별 요청 세대(layerSeq) 토큰 + 이전 요청 취소(AbortController)로 늦게 온 이전 응답이 최신 결과를 덮거나 렌더를 건너뛰지 않게 함 ② 최근 200 OK 응답(key→data) 6건 캐시 → 같은 좌표로 돌아오면 재요청 없이 즉시 재렌더(업소 알약·경쟁점 배지·st1ring 재계산 포함) ③ /api/stores 502·타임아웃(요청당 12초 제한) 대비 짧은 백오프 자동 재시도 2회(1.1s·2.4s) + 실패 시에도 6s·15s 뒤 자동 복구 재시도(최대 3바퀴, 「자료 정리 중…」 유지) ④ 성공(200 OK) 시 renderLayerMarkers·st1ring 재계산·syncViewSeg 를 단계별 try/catch로 무조건 실행 ⑤ 세대수 원을 다시 그리는 경로(샤드 오피스텔 검증·미말소 구 대장 토글)에서도 업소 마커를 재렌더해 st1ring 이 지워진 채 남지 않게 함 ⑥ st1ring 시인성 보강(2.2px #7C3AED + 은은한 후광) · ?v=2112 캐시 갱신',
     'v21.1.1 — (#66698·#66719·#66739·#66748) 긴급 버그 수정: ① 이름표 겹침 규칙(layoutNumberBadges) 대상에서 세대수 원(.bdot.has-num · 다가구 파란 원) 제외 — v21.1에서 작은 숫자 원까지 점-설명선으로 밀려나 다가구 밀집 구역이 지저분해지던 회귀를 v21.0.9 원래대로 복구(파란 원은 제자리에 깔끔히 표시) ② 겹침 시 비켜서는 대상은 아파트·건물 이름표(.aname)만: 큰 이름표 고정 · 겹치는 작은 이름표만 빈 자리로 이동 ③ 이름표 설명선은 중심 점(●) 없이 얇은 선(.nlead-line)만 — 기존 「N 업소」 알약 설명선과 같은 스타일(1.4px · 테두리 색 45% · 확대 시 자동 해제) · ?v=2112 캐시 갱신',
     'v21.1 — (#66192·IMG_9900·#66247·#66300·IMG_9903·IMG_9904) ① 정적 좌표·대장 샤드 우선 로더: 서울 봉천동·대치동·대전 죽동처럼 미리 만들어 배포한 샤드(data/shards/manifest.json → <법정동코드>.json · 건축물대장 표제부·총괄표제부 + 필지별 좌표)가 있으면 건축물대장 조회·주소 지오코딩을 건너뛰고 즉시 표시(봉천동 약 5분 → 1초 안팎 · 좌표 없는 0.03~0.72% 필지만 기존 실시간 지오코딩으로 자동 폴백 → 누락 0% · 샤드가 없는 동은 기존 실시간 경로 100% 그대로) · 출처 표 배후세대 기준일에 샤드 기준일 표시 ② 배지 겹침 규칙 「큰 숫자 고정 · 작은 숫자는 점-설명선으로 비켜섬」: 아파트·건물 이름표와 세대수 원이 서로 겹치면 세대수가 큰 배지는 원래 건물 자리에 그대로 두고, 겹치는 작은 숫자 배지만 빈 방향(좌우·상하·대각선)으로 부드럽게 이동해 원래 건물 위치 점(●)과 얇은 설명선으로 연결 — 지도 확대 등으로 픽셀 충돌이 사라지면 이동량·점·설명선 자동 해제 · 세대 없는 상가의 「N 업소」 알약도 제자리일 땐 점·선 없이, 밀려서 비켜설 때만 원래 자리 점(●)·설명선 표시 ③ 경쟁점·상가 업소 API 수신 중·502 자동 재시도 중에는 0곳 대신 「자료 정리 중…」 표시(하단 시트 상권 인프라 행 · AI분석 요약표·경쟁점 현황 · 상권 레이어 요약 모두) — 실제 200 OK 정상 응답이 0건일 때만 0곳 · 새 위치 조회 시작 시 이전 지역 숫자가 남지 않게 즉시 다시 그림 ④ 초기 중앙 알약 문구 「현 위치 분석 시작」→「현 위치 상권분석 시작」 통일(AI분석 빈 화면 버튼·안내 문구 포함) · 하단 시트·AI분석/환경설정 패널이 열려 있으면 중앙 알약을 깔끔하게 숨김 · ?v=2110 캐시 갱신',
@@ -16794,6 +16862,9 @@
     heatMajorRoadM: heatMajorRoadM,
     srcTableRows: srcTableRows,
     srcTableHtml: srcTableHtml,
+    densityBadgeCount: densityBadgeCount,
+    densityNoticeDismissed: densityNoticeDismissed,
+    maybeShowDensityNotice: maybeShowDensityNotice,
     srcMeta: function () { return srcMeta; },
     setViewSegOpen: setViewSegOpen,
     viewSegOpen: function () { return viewSegOpen; },
