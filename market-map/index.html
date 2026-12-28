@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2137">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2137">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2137">
+<link rel="manifest" href="./manifest.json?v=2138">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2138">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2138">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -1716,6 +1716,44 @@
     body.radius-pop-open .rrail, body.legend-open .rrail, body.sector-pop-open .rrail { z-index: 680; }
     .rrail .rpop .zseg button { min-height: 34px; }
     .rrail .rpop .preset, .rrail .rpop .zpreset { min-height: 34px; }
+
+    /* ===== v21.3.8 (IMG_9953) — 인앱 브라우저 등 짧은 화면: 검색창·진행률 바 슬림 컴팩트 + 우측 레일 라인(오른쪽 60px) 정렬
+       · 검색창 · 진행률 바(#surveyAnim) · 복합상권 배너(.dnotice) 모두 오른쪽 여백 60px(= 레일 44 + 좌우 8 + 8)로 맞춰 시각적으로 한 줄
+       · 검색창 44→40px · 진행률 바 40→34px(% 숫자 잘림 없음 · flex:none 유지) · 레일과 가로 겹침 자체가 0 */
+    .searchrow { margin-right: calc(50px + env(safe-area-inset-right, 0px)); }
+    .searchbox { height: 40px; border-radius: 13px; padding: 0 3px 0 10px; }
+    .searchbox .mag svg { width: 17px; height: 17px; }
+    .sgo, .sclear { width: 34px; height: 34px; border-radius: 9px; }
+    .sgo svg { width: 17px; height: 17px; }
+    #suggest { right: calc(50px + env(safe-area-inset-right, 0px)); }
+    .top-inner > #surveyAnim.sva { width: auto; max-width: none; align-self: stretch; margin-right: calc(50px + env(safe-area-inset-right, 0px)); padding: 4px 10px 5px; border-radius: 12px; }
+    .sva .sva-row { height: 16px; gap: 5px; }
+    .sva .sva-step { height: 16px; padding: 0 5px; font-size: 9px; }
+    .sva .sva-label { font-size: 10px; }
+    .sva .sva-pct { font-size: 11.5px; line-height: 16px; }
+    .sva .sva-track { height: 3px; margin-top: 4px; }
+
+    /* ===== v21.3.8 (IMG_9953) — 우측 슬림 레일 세로 컴팩트 3단계 (JS fitRail()이 실제 가용 높이를 재서 body에 클래스 부여)
+       · 어떤 화면 높이에서도 레일 윗끝이 상단 검색창·진행률 바(--top-h + 8px)를 넘지 않고 하단 시트·아일랜드 위에 머문다
+       · 1단계: 368px · 2단계: 308px · 3단계(라벨 숨김): 255px */
+    body.rail-fit-1 .rrail-col { padding: 3px 0; border-radius: 14px; }
+    body.rail-fit-1 .railitem { height: 40px; gap: 2px; }
+    body.rail-fit-1 .railitem svg { width: 18px; height: 18px; }
+    body.rail-fit-1 .railitem .rlab { font-size: 8px; }
+    body.rail-fit-1 .rrail .rdiv { margin: 2px 0; }
+    body.rail-fit-1 .rzoom button { height: 30px; font-size: 20px; }
+    body.rail-fit-2 .rrail-col { padding: 2px 0; border-radius: 13px; }
+    body.rail-fit-2 .railitem { height: 34px; gap: 1px; }
+    body.rail-fit-2 .railitem svg { width: 17px; height: 17px; }
+    body.rail-fit-2 .railitem .rlab { font-size: 7.5px; letter-spacing: -0.05em; }
+    body.rail-fit-2 .rrail .rdiv { margin: 1px 0; width: 22px; }
+    body.rail-fit-2 .rzoom button { height: 26px; font-size: 19px; }
+    body.rail-fit-3 .rrail-col { padding: 1px 0; border-radius: 12px; }
+    body.rail-fit-3 .railitem { height: 29px; gap: 0; }
+    body.rail-fit-3 .railitem svg { width: 17px; height: 17px; }
+    body.rail-fit-3 .railitem .rlab { display: none; }
+    body.rail-fit-3 .rrail .rdiv { display: none; }
+    body.rail-fit-3 .rzoom button { height: 24px; font-size: 18px; }
     .viewseg { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
     body.radius-pop-open .viewseg,
     body.legend-open .viewseg,
@@ -7474,6 +7512,7 @@
       } catch (e) {}
       document.body.classList.toggle('sheet-tall', (Number(h) || 0) > tallTh);
     }
+    try { fitRail(); } catch (e) {}   /* v21.3.8 — 시트 높이 변화에 맞춰 우측 레일 세로 컴팩트 단계 재계산 */
   }
   function measurePeek() {
     var wasOpen = state.sheetOpen, wasCol = state.sheetCollapsed;
@@ -9603,6 +9642,40 @@
   function topHeight() { return topEl.getBoundingClientRect().height; }
   function updateTopVar() {
     document.documentElement.style.setProperty('--top-h', Math.ceil(topEl.getBoundingClientRect().height) + 'px');
+    try { fitRail(); } catch (e) {}   /* v21.3.8 — 상단 검색창·진행률 바 높이 변화에 맞춰 우측 레일 세로 컴팩트 단계 재계산 */
+  }
+  /* =========================================================
+     v21.3.8 (IMG_9953) — 우측 슬림 레일 세로 핏 (모바일 ≤899px)
+     · 상단 검색창·진행률 바(#top) 아랫선 + 8px 밑으로만 레일이 시작하도록, 실제 가용 높이를 재서
+       rail-fit-1(368px) → rail-fit-2(308px) → rail-fit-3(255px) 컴팩트 단계를 자동 선택한다.
+     · 390×660 인앱 브라우저(시트 접힘 54px · 진행률 바 노출) → 1단계 / 430×932 실제 기기(가용 ~340px) → 2단계
+     · PC(≥900px)에서는 적용하지 않는다(기존 배치 유지).
+     ========================================================= */
+  var railFitRaf = 0;
+  function fitRailNow() {
+    var rail = document.getElementById('mapRail');
+    if (!rail) return;
+    if ((window.innerWidth || 0) >= 900) {
+      document.body.classList.remove('rail-fit-1', 'rail-fit-2', 'rail-fit-3');
+      return;
+    }
+    var col = rail.querySelector('.rrail-col');
+    if (!col) return;
+    var topEl2 = document.getElementById('top');
+    var topBottom = topEl2 ? topEl2.getBoundingClientRect().bottom : 0;
+    var needTop = topBottom + 8;
+    var tiers = ['', 'rail-fit-1', 'rail-fit-2', 'rail-fit-3'];
+    for (var i = 0; i < tiers.length; i++) {
+      document.body.classList.remove('rail-fit-1', 'rail-fit-2', 'rail-fit-3');
+      if (tiers[i]) document.body.classList.add(tiers[i]);
+      var r = col.getBoundingClientRect();
+      if (r.height <= 0 || r.top >= needTop - 0.5) return;
+    }
+    /* 3단계(최소 255px)에서도 화면이 너무 낮은 극단적 경우: 레일을 하단 시트 위에 최대한 붙여 겹침을 줄인다 */
+  }
+  function fitRail() {
+    if (railFitRaf) return;
+    railFitRaf = requestAnimationFrame(function () { railFitRaf = 0; try { fitRailNow(); } catch (e) {} });
   }
 
   var radiusGuide = null, radiusGuideEnd = null;
@@ -19714,9 +19787,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.3.7';
+  var APP_VERSION = '2026.12.28-v21.3.8';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.3.8 — (IMG_9953) 인앱 검색창·진행률 바·우측 레일 겹침 해결: ① 모바일(≤899px) 진행률 바(#surveyAnim)를 슬림 컴팩트(40→34px · % 숫자 잘림 0)로 줄이고 오른쪽 여백을 60px로 맞춤(복합상권 접유 배너 .dnotice·우측 레일과 같은 라인) ② 모바일 주소 검색창 44→40px 슬림 + 우측 60px 라인 정렬(진행률 바·배너와 좌우 딱 맞춤) ③ 우측 슬림 레일 세로 컴팩트 3단계(rail-fit-1 368px · rail-fit-2 308px · rail-fit-3 255px)를 JS fitRail()이 가용 높이에 맞춰 자동 선택 — 어떤 짧은 화면(390×660 인앱 · 390×844 PWA)에서도 레일 윗끝이 상단 검색창·진행률 바(--top-h + 8px)를 넘지 않고 하단 시트·아일랜드 위에 머무름(겹침 0px) · ?v=2138 캐시 갱신',
     'v21.3.7 — (#69141·#69157·IMG_9950~IMG_9952·#69017~#69130) 우선호출 + 100m 밖 숨김 + 공단·기업 개편: ① 「세대수 · 경쟁점」 1순위 우선 호출 — syncArea 시작과 동시에 세대수(건축물대장)와 /api/stores 경쟁점을 병렬 호출하고, 레이더 완료·소나 핑 공개(lpFinish)도 1순위 도착 기준으로 선행 · 2순위(학교·유치원·학원·도서관·공단·숙박·버스·지하철 등 보조 레이어)는 1순위 응답 도착 직후 백그라운드 호출(최대 8초 대기 안전장치) ② 모든 권역(원형·다각형·도보) 경계 밖 +100m 초과 마커는 투명 숨김(opacity 0 · pointer-events none), 0~100m는 연한 회색 참고 표시(기존 집계 숫자는 그대로) ③ 「공단·기업」 전면 개편 — 숙박·학원처럼 짧은 2색 배지 「기업」(진한 네이비 #1E3A5F · (주)/주식회사/(유)/㈜ 또는 건축면적 ≥ 1,000㎡) / 「업체」(청록 #0F766E) · 동일 건물(좌표 15m 이내) 2곳 이상은 「기업 N」·「업체 N」·「기업·업체 N」 1개 통합 배지로 묶고 탭 시 건물 내 전체 입주 기업 목록 카드 · 공단·기업 레이어 ON 시 같은 도로명주소·업체명의 단독 「1업소」 보라 원 「1」 중복 숨김 · 상세 카드 초간결(1줄 배지+업체명 / 2줄 직선거리·도보 / 칩 주소·건축면적·대표자·전화·산업단지명 — API 번호·각주·중복 칩 삭제) · 범례 공단·기업 2색 스와치 · ?v=2137 캐시 갱신',
     'v21.3.6 — (#68899·IMG_9947·IMG_9948·#68992) 복합상권 배너 겹침·레이어/범례 분리·레이더 연속 회전: ① 복합상권 과밀 안내 배너 문구를 「표시를 일부 축소했습니다.」 뒤에서 2줄로 줄바꿈(복합상권은 레이어가 많아 표시를 일부 축소했습니다. / 필요한 항목은 레이어에서 선택해 활용하세요.) + 모바일에서 우측 슬림 레일(편의점 타일 44px + 여백)을 피해 right 여백 확보 → 「닫기」 버튼이 레일 뒤로 가리지 않고 겹침 0px ② 우측 레일 [레이어] 버튼을 「레이어」(지도 레이어 ON/OFF 체크박스 13개 2열 전용 팝업)와 「범례」(아이콘 · 배지 범례 14종 전용 팝업) 2버튼으로 분리 — 상호 배타(하나를 열면 다른 하나는 닫힘) · 지도 드래그 시 레일 자동 숨김·sheet-tall 숨김 유지 · 환경설정 문구도 [레이어]/[범례]로 정리 ③ 레일이 1칸(46px) 높아진 만큼 시트가 올라와 레일 윗끝이 상단 바(--top-h)를 침범하는 높이부터 레일을 숨기도록 sheet-tall 기준 보정 ④ 비샤드 실시간 조회 대기 중 데이터가 도착할 때까지 360° 레이더를 끊김 없이 연속 회전(zrLoop · linear infinite) → 데이터 도착 시 마지막 1.0초 12시→12시 1바퀴 소나 핑(atan2 순차 등장)으로 부드럽게 마무리(마커·히트맵·요약 수치 동시 공개) · 취소·오류·타임아웃·리셋 시 즉시 stop(안전장치: 대기 상태 종료 1.2초 후 자동 정지 + 2분 하드 상한) · 캐시/샤드 즉시 완료 지역은 기존과 동일 · ?v=2136 캐시 갱신',
     'v21.3.5 — 노은고 버그 3종 + 도보 경쟁점 +50m + 1~2세대 숫자 원 원복: ① 과밀 모드(body.dense-zone)에서도 기본 줌부터 1~2세대(.bdot.s12) 숫자 원 정상 표시 — 7px 반투명 점 축소 CSS 제거 · z-index 보호 유지(경쟁점 900 > 마트 890 > 업종 경쟁점 880 > N업소 800 > 대형 주거 600 > 세대 원 150) ② 과밀 배너 깜빡임 방지(f_02) — 로딩·소나 중(zone-scanning·summary-loading·sonar-on·summaryLoading)에는 판정 동결, ZONE_SCAN.onSonarEnd·레이어 적용 완료 시 재평가 + 히스테리시스(80 ON / 60 OFF) ③ (#68830) 도보(분) 권역 경쟁점 +50m — 다각형(+350m)처럼 도보 권역도 경계 밖 +50m까지 경쟁점(competitors·singleStoreIsCompetitorBadge) 표시(확장 반경 +50m 조회 · 세대·일반 업소 통계·표시 경계는 그대로) ④ 학교 부지 내 매점(노은고매점·scls 슈퍼마켓·bldNm 대전노은고등학교) 단독 1곳 상가 보라 「1」 링 제외 + 새 분석 시작 시 이전 레이어 마커 잔상 즉시 제거 + 비광역 싱글·업소 마커 조회 원 안전 필터 ⑤ 학교 조회 반경 +400m 여유 수신 후 네이버 보정이 끝난 실제 좌표 기준 권역(+50m) 필터 — 대전노은고등학교가 권역 안에 있을 때 학생 647명 배지 정상 표시(보정 전 오좌표 ~350m 누락 반전 수정) · ?v=2135 캐시 갱신',
