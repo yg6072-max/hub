@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2123">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2123">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2123">
+<link rel="manifest" href="./manifest.json?v=2124">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2124">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2124">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -950,8 +950,8 @@
   .sva .sva-track { position: relative; height: 3px; margin-top: 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
   .sva .sva-fill { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(90deg, #1D6FE8 0%, #2563EB 100%); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
   /* v21.2.2 (#67661·#67670·#67700·#67758·#67764) — 2단 시그니처 상권조사 애니메이션 (#zoneScan · 독립 컴포넌트 SPOTON_ZONE_SCAN)
-     · ① 캐시 즉시 완료: 중심 빨간 핀·펄스 링과 절대 겹치지 않는 내경 24px 여백을 둔 360° 레이더 1바퀴(2.2초 · conic-gradient · GPU rotate/opacity) + 같은 2.2초 동안 미니 조사원이 실제 도로 1~2구간 훑기
-     · ② 신규 실시간 조사: 권역 도형 안 미니 조사원이 실제 도로망을 따라 왔다 갔다 왕복 — 안 간 길은 옅은 점선(.zw-base) · 걸은 길은 파란 음영(.zw-shade)+굵은 선(.zw-line) stroke-dashoffset (가로세로 격자 제거)
+     · ① 캐시 즉시 완료: 중심 빨간 핀·펄스 링과 절대 겹치지 않는 내경 24px 여백을 둔 360° 레이더 1바퀴(1.0초 · conic-gradient · GPU rotate/opacity) + 같은 1.0초 동안 미니 조사원이 동서남북 4~6개 대표 도로 세그먼트 훑기(v21.2.4)
+     · ② 신규 실시간 조사: 권역 도형 안 미니 조사원이 실제 도로망 조각 10~16개를 4방위·중심→외곽으로 고르게 순회(v21.2.4 · 왕복 없음) — 안 간 길은 옅은 점선(.zw-base) · 걸은 길은 파란 음영(.zw-shade)+굵은 선(.zw-line) stroke-dashoffset (가로세로 격자 제거)
      · pointer-events: none · GPU transform/opacity/stroke-dashoffset 만 사용 · prefers-reduced-motion 에서는 표시하지 않음 */
   #zoneScan { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; will-change: opacity; }
   #zoneScan.on { opacity: 1; }
@@ -961,10 +961,10 @@
   #zoneScan .zr-wrap { position: absolute; left: 0; top: 0; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: opacity 0.26s ease; will-change: transform, opacity; }
   #zoneScan.radar-mode .zr-wrap.in { opacity: 1; }
   #zoneScan .zr-disc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg at 50% 50%, rgba(37,99,235,0) 0deg, rgba(37,99,235,0) 132deg, rgba(37,99,235,0.08) 196deg, rgba(37,99,235,0.18) 248deg, rgba(37,99,235,0.32) 296deg, rgba(59,130,246,0.52) 330deg, rgba(59,130,246,0.8) 349deg, rgba(96,165,250,0.97) 357.5deg, rgba(219,234,254,1) 359.4deg, rgba(37,99,235,0) 360deg); -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 23px, #000 24.5px); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 23px, #000 24.5px); opacity: 0; transform: rotate(0deg); will-change: transform, opacity; }
-  #zoneScan .zr-wrap.in .zr-disc { animation: zrSweep 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) 1 both; }
+  #zoneScan .zr-wrap.in .zr-disc { animation: zrSweep 1s cubic-bezier(0.22, 0.61, 0.36, 1) 1 both; }   /* v21.2.4 (#67966) — 360° 레이더 1바퀴 2.2s → 1.0s */
   @keyframes zrSweep { 0% { transform: rotate(0deg); opacity: 0; } 9% { opacity: 1; } 80% { opacity: 1; } 100% { transform: rotate(360deg); opacity: 0; } }
   #zoneScan .zr-rim { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(37,99,235,0.58); box-shadow: 0 0 12px rgba(37,99,235,0.3), inset 0 0 0 1px rgba(255,255,255,0.55); opacity: 0; transform: scale(0.94); will-change: transform, opacity; }
-  #zoneScan .zr-wrap.in .zr-rim { animation: zrRim 2.2s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
+  #zoneScan .zr-wrap.in .zr-rim { animation: zrRim 1s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
   @keyframes zrRim { 0% { opacity: 0; transform: scale(0.94); } 24% { opacity: 0.9; transform: scale(1); } 68% { opacity: 0.45; transform: scale(1.004); } 100% { opacity: 0; transform: scale(1.012); } }
   /* ② 미니 조사원 탐색 (신규 실시간 조사) */
   #zoneScan .zw-base { fill: none; stroke: rgba(37,99,235,0.36); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 0.5 6; }
@@ -988,6 +988,10 @@
   @keyframes zsBreath { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
   body.zone-scanning #heatLegendSub { color: transparent; position: relative; }
   body.zone-scanning #heatLegendSub::after { content: '조사 중…'; position: absolute; left: 0; top: 0; color: #2563EB; font-weight: 800; }
+  /* v21.2.4 (#67951·#67966) — 360° 레이더 1바퀴(1.0초)가 도는 동안 마커·요약 숫자는 잠시 숨기고(radar-hold), 레이더가 딱 끝나는 순간 일제히 깔끔하게 페이드인 */
+  .bm-wrap, .ly-wrap, #sheet .sumval > *, #sheet .typerow .tval b, #sheet .typerow .tval span, .s-mini .sm-total { transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  body.radar-hold .bm-wrap, body.radar-hold .ly-wrap { opacity: 0 !important; }
+  body.radar-hold #sheet .sumval > *, body.radar-hold #sheet .typerow .tval b, body.radar-hold #sheet .typerow .tval span, body.radar-hold .s-mini .sm-total { opacity: 0; }
   /* v21.0 — 캐시 즉시 완료(≤1.2초 · 네트워크 조회 없음) 배지: 막대 없이 「저장된 최신 자료 · 즉시 반영」 + 1초 스캔 펄스 */
   .svc { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 7px 13px 7px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.06); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05); color: #1B1F24; opacity: 1; transform: translateY(0); transition: opacity 0.22s ease, transform 0.22s ease; will-change: opacity, transform; pointer-events: none; }
   .svc.out { opacity: 0; transform: translateY(-4px); }
@@ -1713,8 +1717,8 @@
 </div>
 
 <div id="mapWrap"><div id="map" aria-label="지도"></div><!-- v21.2 (#66269·#66279) — 2단 시그니처 상권조사 애니메이션 오버레이 (SVG clipPath · pointer-events none · JS ZONE_SCAN 이 지도 이동/줌에 동기화)
-     ① 캐시 즉시 완료 = 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴(#zrWrap · 2.2초) + 같은 2.2초 동안 실제 도로 1~2구간을 훑는 미니 조사원 · ② 신규 실시간 조사 = 미니 조사원이 실제 도로망 경로를 따라 왕복 이동(#zwWorld · 걸은 길 stroke-dashoffset 파란 채움) -->
-<div id="zoneScan" aria-hidden="true"><div id="zrWrap" class="zr-wrap"><div id="zrRim" class="zr-rim"></div><div id="zrDisc" class="zr-disc"></div></div><svg id="zsSvg" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="zscanClip"><path id="zscanPath" d=""/></clipPath></defs><g id="zwClip" clip-path="url(#zscanClip)"><g id="zwWorld"><path id="zwBase" class="zw-base" d=""/><path id="zwShade" class="zw-shade" d=""/><path id="zwLine" class="zw-line" d=""/><g id="zwWalker" class="zw-walker"><circle class="zw-walker-halo" r="13" fill="rgba(37,99,235,0.16)"/><g class="zw-walker-body"><circle r="8.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><circle cy="-2.6" r="2.05" fill="#2563EB"/><path d="M-3 4.1 C-3 1.4 -1.6 0.3 0 0.3 C1.6 0.3 3 1.4 3 4.1 Z" fill="#2563EB"/></g></g></g></g></svg></div></div>
+     ① 캐시 즉시 완료 = 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴(#zrWrap · 1.0초) + 같은 1.0초 동안 실제 도로 4~6구간을 훑는 미니 조사원(레이더 동안 마커·요약 숨김 → 끝나면 페이드인) · ② 신규 실시간 조사 = 미니 조사원이 실제 도로망 10~16구간을 4방위·중심→외곽 순회(#zwWorld · 걸은 길 stroke-dashoffset 파란 채움) -->
+<div id="zoneScan" aria-hidden="true"><div id="zrWrap" class="zr-wrap"><div id="zrRim" class="zr-rim"></div><div id="zrDisc" class="zr-disc"></div></div><svg id="zsSvg" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="zscanClip"><path id="zscanPath" d=""/></clipPath></defs><g id="zwClip" clip-path="url(#zscanClip)"><g id="zwWorld"><path id="zwBase" class="zw-base" d=""/><g id="zwShadeG"></g><g id="zwLineG"></g><g id="zwWalker" class="zw-walker"><circle class="zw-walker-halo" r="13" fill="rgba(37,99,235,0.16)"/><g class="zw-walker-body"><circle r="8.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><circle cy="-2.6" r="2.05" fill="#2563EB"/><path d="M-3 4.1 C-3 1.4 -1.6 0.3 0 0.3 C1.6 0.3 3 1.4 3 4.1 Z" fill="#2563EB"/></g></g></g></g></svg></div></div>
 
 
 <!-- ===== 지도 인증 실패 안내 / OSM 임시 지도 폴백 ===== -->
@@ -11427,7 +11431,7 @@
     var SLOW_MS = 1200;       // 캐시 즉시 완료 기준 — 이 안에(네트워크 조회 신호 없이) 끝나면 막대 대신 배지로 마무리
     var HOLD_DONE_MS = 900;   // 100% 완료 표시를 보여 주는 시간
     var OUT_MS = 240;
-    var CACHE_MS = 2200;      // v21.2.2 — 캐시 배지 표시(360° 레이더 1바퀴 2.2초와 함께 자연스럽게 페이드아웃)
+    var CACHE_MS = 1000;      // v21.2.4 (#67966) — 캐시 배지 표시(360° 레이더 1바퀴 1.0초와 함께 자연스럽게 페이드아웃)
     var STEP_TXT = ['범위 확인', '자료 수집', '분석 정리', '조사 완료'];
 
     function $(id) { return document.getElementById(id); }
@@ -11689,8 +11693,8 @@
 
   /* =========================================================
      v21.2.2 (#67661·#67670·#67700·#67758·#67764) — 2단 시그니처 상권조사 애니메이션 (독립 컴포넌트 SPOTON_ZONE_SCAN)
-     · ① 캐시/샤드 즉시 완료 지역: 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴(약 2.2초 · conic-gradient · 회전 transform) → 깔끔히 페이드아웃
-       + 같은 2.2초 동안 미니 조사원 1명이 도로 캐시/현재 건물 기반 실제 주요 도로 1~2구간을 가볍게 훑는다(논블로킹 · 결과값 즉시 표시 유지)
+     · ① 캐시/샤드 즉시 완료 지역(v21.2.4): 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴(1.0초 · conic-gradient · 회전 transform) → 깔끔히 페이드아웃
+       + 같은 1.0초 동안 미니 조사원 1명이 도로 캐시/현재 건물 기반 동서남북 4~6개 대표 도로 세그먼트를 빠르게 훑는다(논블로킹 · 레이더 동안 마커·요약은 숨김 → 끝나면 일제히 페이드인)
      · ② 신규 실시간 조사(미캐시): 권역 도형 안에서 미니 조사원이 실제 도로망을 따라 왔다 갔다 왕복한다 —
        1순위 이미 로드된 OSM heatRoad 캐시(spoton_heat_roads_v5) · 없으면 조사 시작과 동시에 OSM 도로망을 비동기 조회,
        2순위 이미 로드된 건물·상가 좌표(b.lat,b.lng)를 이은 실제 동선(heatFallbackLines). 가로세로 격자(사다리형) 경로는 완전히 제거.
@@ -11702,21 +11706,22 @@
      ========================================================= */
   var ZONE_SCAN = (function () {
     'use strict';
-    var RADAR_MS = 2200;        // v21.2.2 — 360° 레이더 1바퀴 수명(1.55s → 2.2s · 이후 페이드아웃)
-    var GAP_OK = 96;            // 도로 조각 사이를 이어 걷는 허용 간격(기준 화면 px)
+    var RADAR_MS = 1000;        // v21.2.4 (#67966) — 360° 레이더 1바퀴 수명 2.2s → 1.0s(캐시/샤드 로딩과 맞물려 완료 직후 마커·결과 일제히 reveal)
+    var GAP_OK = 96;            // (참고) 도로 조각 사이 간격 기준(기준 화면 px) — v21.2.4 투어는 구간 사이를 짧은 홉으로 건넌다
     var PACE_PX = 95;           // 미니 조사원 이동 속도(기준 화면 px / 초)
-    var WALK_MIN = 9000, WALK_MAX = 28000;   // v21.2.2 — 왕복(라운드트립) 경로 길이 기준
+    var HOP_PX = 240;           // v21.2.4 — 구간 사이 홉(연결 트레이스 없음) 이동 속도(기준 화면 px / 초)
+    var WALK_MIN = 9000, WALK_MAX = 28000;   // v21.2.4 — 권역 전체 도로 순회 코스 길이 기준(실시간 조사)
     var HOLE_R = 24;            // 레이더 내경 여백(px) — 빨간 핀·펄스 링과 겹치지 않음
 
     var root = null, svg = null, clipEl = null;
-    var baseEl = null, shadeEl = null, lineEl = null, walkerEl = null, worldEl = null;
+    var baseEl = null, shadeG = null, lineG = null, walkerEl = null, worldEl = null;
     var zrWrap = null, zrDisc = null, zrRim = null;
     var initDone = false;
     var on = false, mode = '';  // '' | 'walker' | 'radar'
     var pending = false;        // 실시간 조사 진행 중 — 레이더 선행 후 도로/건물이 도착하면 조사원으로 이어 걷기
     var raf = 0, fadeTimer = null, radarTimer = null;
     var scene = null, sceneKey = '';
-    var radarScene = null, radarStart = 0;   // v21.2.2 — 캐시 레이더 2.2초와 함께 걷는 짧은 도로 훑기(1~2구간)
+    var radarScene = null, radarStart = 0;   // v21.2.4 — 캐시 레이더 1.0초와 함께 도는 4~6개 대표 도로 순회(legs)
     var startedAt = 0, durMs = 12000;
     var refC = null, refZ = 0, refCx = 0, refCy = 0;
     var clipSig = '', worldSig = '';
@@ -11731,9 +11736,9 @@
       root = $('zoneScan');
       if (!root) return false;
       svg = $('zsSvg'); clipEl = $('zscanPath');
-      baseEl = $('zwBase'); shadeEl = $('zwShade'); lineEl = $('zwLine'); walkerEl = $('zwWalker');
+      baseEl = $('zwBase'); shadeG = $('zwShadeG'); lineG = $('zwLineG'); walkerEl = $('zwWalker');
       worldEl = $('zwWorld'); zrWrap = $('zrWrap'); zrDisc = $('zrDisc'); zrRim = $('zrRim');
-      if (!svg || !clipEl || !baseEl || !shadeEl || !lineEl || !walkerEl || !worldEl || !zrWrap || !zrDisc) return false;
+      if (!svg || !clipEl || !baseEl || !shadeG || !lineG || !walkerEl || !worldEl || !zrWrap || !zrDisc) return false;
       initDone = true;
       return true;
     }
@@ -11893,7 +11898,7 @@
             sp.push(pp); prev = pp;
           }
           if (sp.length < 2 || len < 16) continue;
-          lines.push({ pts: sp, len: len });
+          lines.push({ pts: sp, len: len, w: ln.w || 0.9, maj: ln.maj ? 1 : 0 });
           totAll += len;
         }
       }
@@ -11920,77 +11925,195 @@
           sp.push(pp); prev = pp;
         }
         if (sp.length < 2 || len < 6) continue;
-        lines.push({ pts: sp, len: len });
+        lines.push({ pts: sp, len: len, w: (raw[i] && raw[i].w) || 0.9, maj: 0 });
         totAll += len;
       }
       if (!lines.length) return null;
       return { lines: lines, totAll: totAll, kind: 'anchors' };
     }
 
-    /* ---------------- 폴리라인 모음 → 핀에서 가까운 도로 조각부터 이어 걷는 경로 ----------------
-       roundTrip=true 면 간 길을 그대로 되짚어 돌아오는 왕복 경로(끝점 중복 제거 · 시작점으로 돌아와 다음 바퀴가 이어짐) */
-    function routeFromLines(src, scr, pinPx, target, roundTrip, minLines, minTotal) {
-      if (!src || !src.lines || src.lines.length < minLines || src.totAll < minTotal) return null;
-      var lines = src.lines, i, j;
-      for (i = 0; i < lines.length; i++) {
-        var md = Infinity, lp = lines[i].pts;
-        for (j = 0; j < lp.length; j++) {
-          var dd = Math.abs(lp[j][0] - pinPx[0]) + Math.abs(lp[j][1] - pinPx[1]);
-          if (dd < md) md = dd;
-        }
-        lines[i].ord = md;
-      }
-      lines.sort(function (a, b) { return a.ord - b.ord; });
-      var baseParts = [], budget = 4200, bn = 0;
-      for (i = 0; i < lines.length && bn < 190 && budget > 0; i++) {
-        baseParts.push(pathDOf(lines[i].pts));
-        bn++; budget -= lines[i].pts.length;
-      }
-      var used = [], route = [], cur = pinPx, total = 0, guard;
-      for (guard = 0; guard < lines.length; guard++) {
-        var bi = -1, bd = Infinity, brev = 0, k;
-        for (k = 0; k < lines.length; k++) {
-          if (used[k]) continue;
-          var pts2 = lines[k].pts, a2 = pts2[0], b2 = pts2[pts2.length - 1];
-          var da = Math.sqrt((a2[0] - cur[0]) * (a2[0] - cur[0]) + (a2[1] - cur[1]) * (a2[1] - cur[1]));
-          var db = Math.sqrt((b2[0] - cur[0]) * (b2[0] - cur[0]) + (b2[1] - cur[1]) * (b2[1] - cur[1]));
-          if (da < bd) { bd = da; bi = k; brev = 0; }
-          if (db < bd) { bd = db; bi = k; brev = 1; }
-        }
-        if (bi < 0) break;
-        if (total > 0 && bd > GAP_OK) break;
-        used[bi] = 1;
-        var picked = lines[bi].pts.slice();
-        if (brev) picked.reverse();
-        for (j = 0; j < picked.length; j++) route.push(picked[j]);
-        total += bd + lines[bi].len;
-        cur = picked[picked.length - 1];
-        if (total >= target) break;
-      }
-      if (route.length < 2) return null;
-      if (roundTrip && route.length > 2) {
-        var back = [];
-        for (i = route.length - 2; i >= 0; i--) back.push(route[i]);
-        for (i = 0; i < back.length; i++) route.push(back[i]);
-      }
-      return { route: route, base: baseParts.join(''), kind: src.kind, roadLines: lines.length };
+    /* ---------------- v21.2.4 (#67926·#67929) — 권역 전체 도로 순회 투어 ----------------
+       · 실제 도로(OSM 클리핑 라인)를 일정 길이(segLen) 조각으로 나누고 4방위(북동·북서·남동·남서) × 3링(안쪽·중간·외곽)에
+         고르게 분산된 세그먼트를 선별한다(실시간 최대 16개 · 캐시 레이더 6개 · 같은 도로 중복 제외).
+       · 선별 세그먼트를 핀에서 가까운 끝점부터 최근접 순으로 이어 하나의 순회 코스(legs)로 만든다 —
+         왕복(되짚기) 없이 권역 전체를 한 번에 훑고, 지나온 길은 파란 음영으로 계속 남는다.
+       · 세그먼트 사이는 트레일 없는 짧은 홉으로 건넌다(도로 위에만 파란 음영이 칠해짐). 가로세로 격자 없음. */
+    function dist2(a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return Math.sqrt(dx * dx + dy * dy); }
+    function pointOnPoly(pts, cum, d) {
+      var n = pts.length;
+      if (n < 2) return pts[0];
+      if (d <= 0) return pts[0];
+      if (d >= cum[n - 1]) return pts[n - 1];
+      var lo = 0, hi = n - 1;
+      while (lo < hi - 1) { var mid = (lo + hi) >> 1; if (cum[mid] <= d) lo = mid; else hi = mid; }
+      var seg = cum[hi] - cum[lo], f = seg > 0.0001 ? (d - cum[lo]) / seg : 0;
+      return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * f, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * f];
     }
-
-    function prepScene(sc) {
-      var route = sc.route, cum = [0], tot = 0, i;
-      for (i = 1; i < route.length; i++) {
-        var dx = route[i][0] - route[i - 1][0], dy = route[i][1] - route[i - 1][1];
-        tot += Math.sqrt(dx * dx + dy * dy);
-        cum.push(tot);
+    /* 폴리라인 → segLen 안팎의 등분 조각들 (minSeg 미만 꼬리는 버림) */
+    function splitPoly(pts, segLen, minSeg) {
+      var cum = [0], i, j;
+      for (i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist2(pts[i - 1], pts[i]));
+      var total = cum[cum.length - 1];
+      if (!(total >= minSeg)) return [];
+      var nSeg = Math.max(1, Math.round(total / segLen));
+      if (nSeg > 1 && total / nSeg < minSeg) nSeg = Math.max(1, Math.floor(total / minSeg));
+      var step = total / nSeg, out = [];
+      for (var s = 0; s < nSeg; s++) {
+        var d0 = s * step, d1 = (s + 1) * step;
+        var p = [pointOnPoly(pts, cum, d0)];
+        for (j = 0; j < pts.length; j++) { if (cum[j] > d0 + 0.6 && cum[j] < d1 - 0.6) p.push(pts[j]); }
+        p.push(pointOnPoly(pts, cum, d1));
+        var pc = [0];
+        for (j = 1; j < p.length; j++) pc.push(pc[j - 1] + dist2(p[j - 1], p[j]));
+        var l = pc[pc.length - 1];
+        if (l < minSeg * 0.55) continue;
+        out.push({ pts: p, len: l, mid: pointOnPoly(p, pc, l / 2) });
       }
-      if (!(tot > 40)) return false;
-      sc.cum = cum; sc.L = tot;
-      sc.routeD = pathDOf(route);
-      if (!sc.base) sc.base = sc.routeD;
-      sc.dur = clamp(tot / PACE_PX * 1000, WALK_MIN, WALK_MAX);
+      return out;
+    }
+    /* 후보 도로 전체를 옅은 점선(base)으로 그린 경로 문자열 — 핀 가까운 도로부터 최대 190줄·4,200정점 */
+    function basePathD(src, pinPx) {
+      var lines = src.lines, i, j, arr = [];
+      for (i = 0; i < lines.length; i++) {
+        var lp = lines[i].pts, md = Infinity;
+        for (j = 0; j < lp.length; j++) { var dd = Math.abs(lp[j][0] - pinPx[0]) + Math.abs(lp[j][1] - pinPx[1]); if (dd < md) md = dd; }
+        arr.push({ pts: lp, ord: md });
+      }
+      arr.sort(function (a, b) { return a.ord - b.ord; });
+      var parts = [], budget = 4200, bn = 0;
+      for (i = 0; i < arr.length && bn < 190 && budget > 0; i++) { parts.push(pathDOf(arr[i].pts)); bn++; budget -= arr[i].pts.length; }
+      return parts.join('');
+    }
+    /* 4분면 × 3링(안쪽·중간·외곽) 균형 선별 — 라운드로빈으로 4방위·중심→외곽을 고르게 채우고, 겹치는 도로(중복 오프셋)는 제외 */
+    function pickTourSegments(cand, N, Rpx, pinPx, opt) {
+      var buckets = [], i, q, r;
+      for (q = 0; q < 4; q++) buckets.push([[], [], []]);
+      for (i = 0; i < cand.length; i++) {
+        var s = cand[i], dx = s.mid[0] - pinPx[0], dy = s.mid[1] - pinPx[1];
+        var rr = Math.sqrt(dx * dx + dy * dy);
+        q = dx >= 0 ? (dy < 0 ? 0 : 2) : (dy < 0 ? 1 : 3);          // 0 북동 · 1 북서 · 2 남동 · 3 남서
+        r = rr < Rpx * 0.42 ? 0 : rr < Rpx * 0.72 ? 1 : 2;           // 0 안쪽 · 1 중간 · 2 외곽
+        s.q = q; s.ring = r; s.rr = rr;
+        s.score = (s.maj ? 1.15 : 0) + (s.w || 0.9) + Math.min(s.len, 150) / 150 * 0.5 - Math.abs(rr / (Rpx || 1) - 0.6) * 0.35;
+        buckets[q][r].push(s);
+      }
+      for (q = 0; q < 4; q++) for (r = 0; r < 3; r++) buckets[q][r].sort(function (a, b) { return b.score - a.score; });
+      var picked = [], counts = [0, 0, 0, 0];
+      var dedupeR = opt.dedupeR || Math.max(24, opt.segLen * 0.42);
+      function farEnough(s) {
+        for (var k = 0; k < picked.length; k++) if (dist2(s.mid, picked[k].mid) < dedupeR) return false;
+        return true;
+      }
+      function take(qq, rr2) {
+        var b = buckets[qq][rr2];
+        while (b.length) { var s2 = b.shift(); if (farEnough(s2)) { picked.push(s2); counts[qq]++; return true; } }
+        return false;
+      }
+      var ringOrder = opt.ringOrder || [0, 1, 2];
+      if (opt.quadFirst) {
+        /* 레이더(4~6개): 4방위(북동·북서·남동·남서)를 한 곳씩 먼저 채운다 — 동서남북 대표 도로가 빠지지 않게 */
+        for (var qf = 0; qf < 4 && picked.length < N; qf++) {
+          for (var rf = 0; rf < ringOrder.length && picked.length < N; rf++) { if (take(qf, ringOrder[rf])) break; }
+        }
+      } else {
+        for (var ri = 0; ri < ringOrder.length && picked.length < N; ri++) {
+          for (var qi = 0; qi < 4 && picked.length < N; qi++) take((qi + ri) % 4, ringOrder[ri]);
+        }
+      }
+      var guard = 0;
+      while (picked.length < N && guard++ < 160) {
+        var bestQ = -1, bestC = 1e9;
+        for (q = 0; q < 4; q++) {
+          var avail = buckets[q][0].length + buckets[q][1].length + buckets[q][2].length;
+          if (avail && counts[q] < bestC) { bestC = counts[q]; bestQ = q; }
+        }
+        if (bestQ < 0) break;
+        var got = false, fillOrder = opt.fillOrder || ringOrder;
+        for (var r2 = 0; r2 < 3 && !got; r2++) got = take(bestQ, fillOrder[r2]);
+        if (!got) continue;
+      }
+      return picked;
+    }
+    /* 선별 세그먼트 → 핀에서 가까운 끝점부터 최근접 순으로 잇는 순회 코스 (구간 방향은 가까운 쪽 끝에서 시작) */
+    function orderTour(picked, pinPx) {
+      var rem = picked.slice(), tour = [], cur = pinPx, i;
+      while (rem.length) {
+        var bi = 0, bd = Infinity, brev = false;
+        for (i = 0; i < rem.length; i++) {
+          var s = rem[i], a = s.pts[0], b = s.pts[s.pts.length - 1];
+          var da = dist2(cur, a), db = dist2(cur, b);
+          if (da < bd) { bd = da; bi = i; brev = false; }
+          if (db < bd) { bd = db; bi = i; brev = true; }
+        }
+        var seg = rem.splice(bi, 1)[0];
+        var pts = brev ? seg.pts.slice().reverse() : seg.pts.slice();
+        tour.push({ pts: pts, q: seg.q, ring: seg.ring });
+        cur = pts[pts.length - 1];
+      }
+      return tour;
+    }
+    function prepScene(sc, opts) {
+      var legs = sc.legs, n = legs.length, i, j, total = 0;
+      if (!n) return false;
+      for (i = 0; i < n; i++) {
+        var lg = legs[i], pts = lg.pts, cum = [0], t = 0;
+        for (j = 1; j < pts.length; j++) { t += dist2(pts[j - 1], pts[j]); cum.push(t); }
+        if (!(t > 3)) return false;
+        lg.cum = cum; lg.len = t; lg.d = pathDOf(pts); lg._rev = -1;
+        total += t;
+      }
+      sc.L = total; sc.totalLen = total;
+      var PACE = opts.pace || PACE_PX, HOP = opts.hopPx || HOP_PX;
+      var tt = 0;
+      for (i = 0; i < n; i++) {
+        var l2 = legs[i];
+        l2.t0 = tt; tt += l2.len / PACE * 1000; l2.t1 = tt;
+        if (i < n - 1) {
+          var a = l2.pts[l2.pts.length - 1], b = legs[i + 1].pts[0];
+          l2.gap = dist2(a, b);
+          tt += clamp(l2.gap / HOP * 1000, opts.hopMin || 70, opts.hopMax || 400);   // 구간 사이 홉(트레이스 없음)
+          l2.t2 = tt;
+        } else l2.t2 = tt;
+      }
+      var raw = tt, factor = 1;
+      if (opts.dur) factor = opts.dur / raw;                  // 레이더: 1.0초에 맞춰 전체 타임라인 압축
+      else if (raw < WALK_MIN) factor = WALK_MIN / raw;
+      else if (raw > WALK_MAX) factor = WALK_MAX / raw;
+      for (i = 0; i < n; i++) { legs[i].t0 *= factor; legs[i].t1 *= factor; legs[i].t2 *= factor; }
+      sc.dur = raw * factor;
+      sc.hops = 0; for (i = 0; i < n - 1; i++) sc.hops += legs[i].gap || 0;
       return true;
     }
-
+    function buildTour(src, scr, pinPx, Rpx, opts) {
+      if (!src || !src.lines || src.lines.length < (opts.minLines || 1) || src.totAll < (opts.minTotal || 60)) return null;
+      var segLen = opts.segLen, minSeg = opts.minSeg, cand = [], i, j;
+      for (i = 0; i < src.lines.length; i++) {
+        var ln = src.lines[i];
+        if (!ln || !ln.pts || ln.pts.length < 2) continue;
+        var pieces = splitPoly(ln.pts, segLen, minSeg);
+        for (j = 0; j < pieces.length; j++) {
+          pieces[j].w = ln.w || 0.9; pieces[j].maj = ln.maj ? 1 : 0;
+          cand.push(pieces[j]);
+        }
+      }
+      if (!cand.length) return null;
+      var picked = pickTourSegments(cand, opts.count, Rpx, pinPx, opts);
+      if (!picked.length) return null;
+      var sc = { kind: src.kind, legs: orderTour(picked, pinPx), roadLines: src.lines.length, base: basePathD(src, pinPx), quads: [0, 0, 0, 0], rings: [0, 0, 0] };
+      for (i = 0; i < picked.length; i++) { sc.quads[picked[i].q]++; sc.rings[picked[i].ring]++; }
+      if (!prepScene(sc, opts)) return null;
+      return sc;
+    }
+    function radiusPxOf(scr, pinPx) {
+      if (!scr) return 100;
+      if (scr.kind === 'circle') return Math.max(40, scr.r);
+      if (scr.pts && scr.pts.length) {
+        var mx = 0, i;
+        for (i = 0; i < scr.pts.length; i++) { var d = dist2(scr.pts[i], pinPx); if (d > mx) mx = d; }
+        return Math.max(40, mx * 0.92);
+      }
+      return 100;
+    }
     function buildScene(sh) {
       var scr = shapeScreen(sh);
       if (!scr) return null;
@@ -12001,19 +12124,17 @@
       var cen = areaCenterPoint();
       var pinPx = pinScreen(scr);
       if (!pinPx) return null;
-      var target = clamp(diamOf(scr) * 4.8, 720, 1650);
+      var Rpx = radiusPxOf(scr, pinPx);
+      var segLen = clamp(Rpx * 0.46, 54, 100);
+      var opts = { count: 16, segLen: segLen, minSeg: Math.max(20, segLen * 0.26), ringOrder: [0, 1, 2], pace: PACE_PX, hopPx: HOP_PX, hopMin: 70, hopMax: 400, minLines: 3, minTotal: 180 };
       var sc = null;
       /* ① 이미 있는 실제 OSM 도로망 캐시를 최우선으로 따른다 */
-      try { sc = routeFromLines(roadLinesFromCache(q, cen), scr, pinPx, target, true, 4, 320); } catch (e1) { sc = null; }
+      try { sc = buildTour(roadLinesFromCache(q, cen), scr, pinPx, Rpx, opts); } catch (e1) { sc = null; }
       /* ② 도로 캐시가 없으면 이미 로드된 건물·상가 좌표를 이은 실제 동선을 따라간다 (가로세로 격자 없음) */
-      if (!sc) { try { sc = routeFromLines(anchorLinesFromBuildings(q), scr, pinPx, target, true, 2, 120); } catch (e2) { sc = null; } }
-      if (!sc || !sc.route || sc.route.length < 2) return null;
-      if (!prepScene(sc)) return null;
-      return sc;
+      if (!sc) { try { opts.minLines = 2; opts.minTotal = 90; sc = buildTour(anchorLinesFromBuildings(q), scr, pinPx, Rpx, opts); } catch (e2) { sc = null; } }
+      return sc || null;
     }
-
-    /* v21.2.2 — 캐시된 동네에서도 레이더 2.2초 동안 미니 조사원 1명이 실제 주요 도로 1~2구간을 가볍게 훑는다
-       (도로 캐시 우선 · 없으면 현재 건물·상가 좌표 기반 동선 · 논블로킹 · 결과값은 즉시 표시 유지) */
+    /* v21.2.4 — 캐시/샤드 1.0초 레이더 동안 동서남북 4~6개 대표 도로 세그먼트를 빠르게 훑는다(논블로킹 · 끝나면 페이드아웃) */
     function buildRadarScene(sh, scr) {
       if (!scr) return null;
       var q = null;
@@ -12022,13 +12143,14 @@
       var cen = areaCenterPoint();
       var pinPx = pinScreen(scr);
       if (!pinPx) return null;
-      var target = clamp(diamOf(scr) * 0.72, 150, 360);
+      var Rpx = radiusPxOf(scr, pinPx);
+      var segLen = clamp(Rpx * 0.78, 84, 148);
+      var opts = { count: 6, segLen: segLen, minSeg: Math.max(24, segLen * 0.22), ringOrder: [1, 2, 0], fillOrder: [2, 0, 1], dur: RADAR_MS, quadFirst: true,
+                   pace: PACE_PX, hopPx: HOP_PX, hopMin: 55, hopMax: 300, dedupeR: Math.max(40, Rpx * 0.24), minLines: 2, minTotal: 100 };
       var sc = null;
-      try { sc = routeFromLines(roadLinesFromCache(q, cen), scr, pinPx, target, false, 1, 100); } catch (e1) { sc = null; }
-      if (!sc) { try { sc = routeFromLines(anchorLinesFromBuildings(q), scr, pinPx, target, false, 1, 90); } catch (e2) { sc = null; } }
-      if (!sc || !sc.route || sc.route.length < 2) return null;
-      if (!prepScene(sc)) return null;
-      return sc;
+      try { sc = buildTour(roadLinesFromCache(q, cen), scr, pinPx, Rpx, opts); } catch (e1) { sc = null; }
+      if (!sc) { try { opts.minLines = 1; opts.minTotal = 70; sc = buildTour(anchorLinesFromBuildings(q), scr, pinPx, Rpx, opts); } catch (e2) { sc = null; } }
+      return sc || null;
     }
 
     function shapeSceneKey(sh) {
@@ -12036,27 +12158,72 @@
       var extra = (state.mode === 'polygon') ? (state.polyCenter ? 'p1' : 'p0') : 'r';
       return sh.key + '|' + extra;
     }
-    function paintRoute(sc, resetDash) {
+    /* v21.2.4 — 길(leg)마다 파란 음영·굵은 선 path를 따로 두고, 지나온 만큼만 strokeDashoffset으로 드러낸다(구간 사이 연결선 없음) */
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    function clearLegEls() {
+      if (shadeG) { while (shadeG.firstChild) shadeG.removeChild(shadeG.firstChild); }
+      if (lineG) { while (lineG.firstChild) lineG.removeChild(lineG.firstChild); }
+    }
+    function paintScene(sc) {
       if (!sc) return;
-      setPathD(baseEl, sc.base);
-      setPathD(shadeEl, sc.routeD);
-      setPathD(lineEl, sc.routeD);
-      var dash = sc.L.toFixed(1) + ' ' + sc.L.toFixed(1);
-      if (lineEl) {
-        lineEl.style.strokeDasharray = dash;
-        lineEl.style.strokeDashoffset = resetDash ? sc.L.toFixed(1) : (lineEl.style.strokeDashoffset || sc.L.toFixed(1));
+      setPathD(baseEl, sc.base || '');
+      clearLegEls();
+      sc.legEls = [];
+      var legs = sc.legs || [], i;
+      for (i = 0; i < legs.length; i++) {
+        var lg = legs[i], dash = lg.len.toFixed(1) + ' ' + lg.len.toFixed(1);
+        var sh2 = document.createElementNS(SVG_NS, 'path'); sh2.setAttribute('class', 'zw-shade'); sh2.setAttribute('d', lg.d);
+        var ln = document.createElementNS(SVG_NS, 'path'); ln.setAttribute('class', 'zw-line'); ln.setAttribute('d', lg.d);
+        sh2.style.strokeDasharray = dash; sh2.style.strokeDashoffset = lg.len.toFixed(1);
+        ln.style.strokeDasharray = dash; ln.style.strokeDashoffset = lg.len.toFixed(1);
+        if (shadeG) shadeG.appendChild(sh2);
+        if (lineG) lineG.appendChild(ln);
+        lg._rev = 0;
+        sc.legEls.push({ shade: sh2, line: ln });
       }
-      if (shadeEl) {
-        shadeEl.style.strokeDasharray = dash;
-        shadeEl.style.strokeDashoffset = resetDash ? sc.L.toFixed(1) : (shadeEl.style.strokeDashoffset || sc.L.toFixed(1));
-      }
-      var p0 = sc.route[0];
+      var p0 = legs.length && legs[0].pts && legs[0].pts[0];
       if (walkerEl && p0) walkerEl.setAttribute('transform', 'translate(' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ')');
+    }
+    function setLegReveal(sc, k, d) {
+      var lg = sc.legs[k]; if (!lg) return;
+      d = clamp(d, 0, lg.len);
+      if (Math.abs((lg._rev || 0) - d) < 0.05) return;
+      lg._rev = d;
+      var off = (lg.len - d).toFixed(2), e = sc.legEls && sc.legEls[k];
+      if (!e) return;
+      e.line.style.strokeDashoffset = off; e.shade.style.strokeDashoffset = off;
+    }
+    /* 경과 시간(ms) → 각 도로 세그먼트의 파란 음영 공개량 + 조사원 위치(걷는 중 = 도로 위 · 홉 중 = 구간 사이 직선 이동) */
+    function applyProgress(sc, el) {
+      if (!sc || !sc.legs || !sc.legs.length) return null;
+      var legs = sc.legs, n = legs.length, k;
+      if (el >= sc.dur) {
+        for (k = 0; k < n; k++) setLegReveal(sc, k, legs[k].len);
+        var last = legs[n - 1]; return last.pts[last.pts.length - 1];
+      }
+      for (k = 0; k < n; k++) {
+        var lg = legs[k];
+        if (el < lg.t0) break;
+        if (el <= lg.t1) {
+          var f = lg.t1 > lg.t0 ? (el - lg.t0) / (lg.t1 - lg.t0) : 1;
+          var d = lg.len * f;
+          setLegReveal(sc, k, d);
+          return pointAtLeg(lg, d);
+        }
+        setLegReveal(sc, k, lg.len);
+        if (el <= lg.t2 && k < n - 1) {
+          var a = lg.pts[lg.pts.length - 1], b = legs[k + 1].pts[0];
+          var hf = (lg.t2 > lg.t1) ? (el - lg.t1) / (lg.t2 - lg.t1) : 1;
+          hf = hf * hf * (3 - 2 * hf);
+          return [a[0] + (b[0] - a[0]) * hf, a[1] + (b[1] - a[1]) * hf];
+        }
+      }
+      return null;
     }
     function applyScene() {
       if (!scene) return;
       durMs = scene.dur;
-      paintRoute(scene, true);
+      paintScene(scene);
       startedAt = nowMs();
     }
     function ensureScene(force) {
@@ -12090,17 +12257,13 @@
         if (worldEl) worldEl.setAttribute('transform', 'translate(' + cur[0].toFixed(2) + ' ' + cur[1].toFixed(2) + ') scale(' + s.toFixed(4) + ') translate(' + (-refCx).toFixed(1) + ' ' + (-refCy).toFixed(1) + ')');
       }
     }
-    function pointAt(sc, dist) {
-      if (!sc) return null;
-      var cum = sc.cum, route = sc.route, n = cum.length;
+    function pointAtLeg(lg, dist) {
+      if (!lg) return null;
+      var cum = lg.cum, route = lg.pts, n = cum.length;
       if (!n) return null;
-      var d = clamp(dist, 0, sc.L), lo = 0, hi = n - 1;
-      while (lo < hi - 1) {
-        var mid = (lo + hi) >> 1;
-        if (cum[mid] <= d) lo = mid; else hi = mid;
-      }
-      var seg = cum[hi] - cum[lo];
-      var f = seg > 0.0001 ? (d - cum[lo]) / seg : 0;
+      var d = clamp(dist, 0, cum[n - 1]), lo = 0, hi = n - 1;
+      while (lo < hi - 1) { var mid = (lo + hi) >> 1; if (cum[mid] <= d) lo = mid; else hi = mid; }
+      var seg = cum[hi] - cum[lo], f = seg > 0.0001 ? (d - cum[lo]) / seg : 0;
       var a = route[lo], b = route[hi];
       return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     }
@@ -12112,14 +12275,11 @@
       var t = nowMs();
       try { updateClipAndWorld(false); } catch (e) {}
       if (scene) {
-        var el = t - startedAt;
-        var q = (el % durMs) / durMs;
-        var walked = scene.L * q;
-        var off = (scene.L - walked).toFixed(2);
-        if (lineEl) lineEl.style.strokeDashoffset = off;
-        if (shadeEl) shadeEl.style.strokeDashoffset = off;
-        var pos = pointAt(scene, walked);
-        if (pos && walkerEl) walkerEl.setAttribute('transform', 'translate(' + pos[0].toFixed(2) + ' ' + pos[1].toFixed(2) + ')');
+        /* v21.2.4 — 왕복·반복 없이 순회 코스 전체를 한 번에 훑는다(끝에 닿으면 지나온 길 전체가 음영으로 남는다) */
+        try {
+          var pos = applyProgress(scene, t - startedAt);
+          if (pos && walkerEl) walkerEl.setAttribute('transform', 'translate(' + pos[0].toFixed(2) + ' ' + pos[1].toFixed(2) + ')');
+        } catch (e2) {}
       }
       raf = requestAnimationFrame(frame);
     }
@@ -12127,6 +12287,7 @@
     function startWalker() {
       clearTimeout(radarTimer); radarTimer = null;
       radarScene = null;
+      setHold(false);   // v21.2.4 — 실시간 조사원 탐색 중에는 도착하는 마커를 그대로 보여 준다
       on = true; mode = 'walker';
       root.classList.remove('out', 'radar-mode');
       root.classList.add('on', 'walker-mode');
@@ -12196,6 +12357,7 @@
     function fade() {
       if (!init()) return;
       pending = false;
+      setHold(false);
       try { document.body.classList.remove('zone-scanning'); } catch (e) {}
       clearTimeout(radarTimer); radarTimer = null;
       if (mode === 'radar') {
@@ -12220,7 +12382,7 @@
       }, 320);
     }
 
-    /* ① 캐시/샤드 즉시 완료 — 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴 (v21.2.2: 2.2초) */
+    /* ① 캐시/샤드 즉시 완료 — 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴 (v21.2.4: 1.0초) */
     function updateRadar() {
       var sh = (typeof SURVEY_ANIM !== 'undefined' && SURVEY_ANIM.currentShape) ? SURVEY_ANIM.currentShape() : null;
       var pin = pinLatLng();
@@ -12253,25 +12415,29 @@
       if (radarScene) {
         try {
           updateClipAndWorld(false);
-          var qq = clamp((t - radarStart) / RADAR_MS, 0, 1);
-          var walked = radarScene.L * qq;
-          var off = (radarScene.L - walked).toFixed(2);
-          if (lineEl) lineEl.style.strokeDashoffset = off;
-          if (shadeEl) shadeEl.style.strokeDashoffset = off;
-          var pos = pointAt(radarScene, walked);
+          var pos = applyProgress(radarScene, t - radarStart);
           if (pos && walkerEl) walkerEl.setAttribute('transform', 'translate(' + pos[0].toFixed(2) + ' ' + pos[1].toFixed(2) + ')');
         } catch (e2) {}
       }
       raf = requestAnimationFrame(radarFrame);
     }
+    /* v21.2.4 (#67951·#67966) — 레이더가 도는 동안(radar-hold) 마커·요약 숫자를 잠시 숨겨 두었다가, 레이더가 끝나는 순간 일제히 페이드인.
+       데이터가 레이더보다 늦게 도착하면 hold 가 이미 풀려 있으므로 도착 즉시 그대로 보인다. */
+    function setHold(onHold) {
+      try {
+        if (onHold && reducedMotion()) return;
+        if (document.body) document.body.classList.toggle('radar-hold', !!onHold);
+      } catch (e) {}
+    }
     function beginRadar(prelude) {
       on = true; mode = 'radar';
       pending = !!prelude;
+      setHold(true);
       root.classList.remove('out', 'walker-mode');
       root.classList.add('on', 'radar-mode');
       if (zrWrap) zrWrap.classList.remove('in');
       updateRadar();
-      /* v21.2.2 — 레이더와 함께 도는 짧은 도로 훑기 (캐시 지역: 도로 캐시/현재 건물 기반 1~2구간 · 논블로킹) */
+      /* v21.2.4 — 레이더와 함께 동서남북 4~6개 대표 도로 세그먼트를 1.0초 동안 빠르게 훑는다(캐시 지역 · 논블로킹) */
       radarScene = null;
       if (!prelude) {
         try {
@@ -12281,7 +12447,7 @@
             var sc = buildRadarScene(sh, scr);
             if (sc) {
               radarScene = sc;
-              paintRoute(sc, true);
+              paintScene(sc);
               clipSig = ''; worldSig = '';
               radarStart = nowMs();
               try { updateClipAndWorld(true); } catch (e3) {}
@@ -12300,12 +12466,14 @@
           stopRaf();
           on = false; mode = '';
           radarScene = null;
+          setHold(false);   // 레이더가 끝났으니 이제 도착하는 데이터는 바로 표시
           if (zrWrap) zrWrap.classList.remove('in');
           root.classList.remove('radar-mode', 'walker-mode');
           if (clipEl) clipEl.setAttribute('d', '');
           clipSig = ''; worldSig = '';
           return;
         }
+        setHold(false);   // v21.2.4 — 레이더 1바퀴 완료 → 마커·요약 숫자 일제히 페이드인
         try { fade(); } catch (e) {}
       }, RADAR_MS);
     }
@@ -12322,6 +12490,7 @@
     function hide() {
       if (!init()) return;
       pending = false;
+      setHold(true);    // v21.2.4 — 새 조사 시작: 레이더가 끝날 때까지 마커·요약 숫자 보류(실시간 조사원이 바로 시작되면 startWalker에서 해제)
       try { document.body.classList.remove('zone-scanning'); } catch (e) {}
       clearTimeout(fadeTimer); fadeTimer = null;
       clearTimeout(radarTimer); radarTimer = null;
@@ -12331,6 +12500,23 @@
     return {
       show: show, fade: fade, hide: hide, radar: radar, onShapeChanged: onShapeChanged, onRoadsReady: onRoadsReady,
       debug: function () {
+        function legInfo(sc) {
+          if (!sc || !sc.legs) return null;
+          var rev = [], gaps = [], i;
+          for (i = 0; i < sc.legs.length; i++) { rev.push(Math.round(sc.legs[i]._rev || 0)); gaps.push(Math.round(sc.legs[i].gap || 0)); }
+          return { legs: sc.legs.length, L: Math.round(sc.L), dur: Math.round(sc.dur), quads: sc.quads || null, rings: sc.rings || null,
+                   rev: rev, gaps: gaps, lens: sc.legs.map(function (l) { return Math.round(l.len); }) };
+        }
+        function offOf(sc) {
+          if (!sc || !sc.legs || !sc.legs.length) return '';
+          var l = sc.legs[0];
+          return String((l.len - (l._rev || 0)).toFixed(2));
+        }
+        function dLen() {
+          var n = 0, i;
+          if (lineG) for (i = 0; i < lineG.childNodes.length; i++) n += String(lineG.childNodes[i].getAttribute('d') || '').length;
+          return n;
+        }
         return {
           on: on, mode: mode, pending: pending, radarMs: RADAR_MS,
           onCls: root ? root.classList.contains('on') : false,
@@ -12338,16 +12524,23 @@
           radarCls: root ? root.classList.contains('radar-mode') : false,
           walkerCls: root ? root.classList.contains('walker-mode') : false,
           scanningClass: !!(document.body && document.body.classList.contains('zone-scanning')),
+          holdClass: !!(document.body && document.body.classList.contains('radar-hold')),
           sceneKind: scene ? scene.kind : '',
           sceneL: scene ? Math.round(scene.L) : 0,
           sceneDur: scene ? Math.round(scene.dur) : 0,
+          sceneLegs: scene && scene.legs ? scene.legs.length : 0,
+          sceneQuads: scene && scene.quads ? scene.quads : null,
+          sceneRings: scene && scene.rings ? scene.rings : null,
+          sceneGaps: scene ? Math.round(scene.hops || 0) : 0,
+          sceneReveals: scene && scene.legs ? scene.legs.map(function (l) { return Math.round(l._rev || 0); }) : [],
+          sceneInfo: legInfo(scene),
           roadLines: scene && scene.roadLines ? scene.roadLines : 0,
-          radarWalk: radarScene ? { kind: radarScene.kind, L: Math.round(radarScene.L) } : null,
-          radarWalkOffset: radarScene && lineEl ? String(lineEl.style.strokeDashoffset || '') : '',
+          radarWalk: radarScene ? { kind: radarScene.kind, L: Math.round(radarScene.L), legs: radarScene.legs.length, quads: radarScene.quads, rings: radarScene.rings, lens: radarScene.legs.map(function (l) { return Math.round(l.len); }) } : null,
+          radarWalkOffset: offOf(radarScene),
           clipLen: clipEl ? String(clipEl.getAttribute('d') || '').length : 0,
-          lineLen: lineEl ? String(lineEl.getAttribute('d') || '').length : 0,
+          lineLen: dLen(),
           baseLen: baseEl ? String(baseEl.getAttribute('d') || '').length : 0,
-          lineOffset: lineEl ? String(lineEl.style.strokeDashoffset || '') : '',
+          lineOffset: offOf(scene),
           walkerTransform: walkerEl ? String(walkerEl.getAttribute('transform') || '') : '',
           radarIn: zrWrap ? zrWrap.classList.contains('in') : false,
           radarRect: zrWrap ? (function () { var r = zrWrap.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; })() : null
@@ -17344,9 +17537,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.2.3';
+  var APP_VERSION = '2026.12.28-v21.2.4';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.2.4 — (#67926·#67929·#67951·#67966) 권역 전체 도로 순회 + 레이더 1.0초·마커 시간차 reveal: ① 미니 조사원이 몇 골목만 왕복하던 것을 권역 전체 실제 도로 순회로 확장 — OSM 도로/건물 동선을 일정 길이 조각으로 나눠 4방위(북동·북서·남동·남서) × 3링(안쪽·중간·외곽)에 고르게 분산 선별(실시간 최대 16개 · 중복 도로 제외) 후 핀에서 가까운 끝점부터 최근접 순으로 이어 한 번에 훑음(왕복 없음 · 지나온 길은 파란 음영 유지 · 구간 사이는 연결선 없는 짧은 홉 · 가로세로 격자 없음) ② 캐시/샤드 레이더 모드 — 2.2초 → 1.0초(zrSweep/zrRim·RADAR_MS·CACHE_MS 전부 1000ms) 동안 동서남북 4~6개 대표 도로 세그먼트를 빠르게 순회 ③ 레이더가 도는 동안에는 세대·업소·경쟁점 마커와 하단 요약 숫자를 잠시 숨기고(body.radar-hold) 레이더 1바퀴가 끝나는 순간 일제히 페이드인 — 데이터가 레이더보다 늦게 도착하면 도착 즉시 표시(백그라운드 수신은 병렬 그대로) · 인스타식 유리 아일랜드 하단 바·24px 여백·논블로킹 유지 · ?v=2124 캐시 갱신',
     'v21.2.3 — (#67835·IMG_9929) 인스타그램 iOS 스타일 플로팅 유리 아일랜드 하단 메뉴: ① 하단 끝까지 붙어 있던 3탭 바(지도보기·AI분석·환경설정)를 화면 바닥 10px·양옆 14px 띄운 둥근 유리 캡슐(border-radius 999px · rgba(255,255,255,0.80) + blur 20px saturate 180% · 0 8px 28px 그림자)로 변경 ② 활성 탭은 부드러운 캡슐 하이라이트(rgba(37,99,235,0.10)) + 짙은 파란 아이콘·라벨 ③ 데스크톱에서도 가운데 예쁘게 떠 있는 최대 폭 420px ④ --tab-h 를 「바닥→아일랜드 상단」 예약 높이로 재정의 — 하단 요약 시트·AI분석/환경설정 패널·레일·유동 추정치·토스트·상세 카드·영역 계산이 아일랜드에 가리지 않게 자동 정렬(시트·패널은 각각 6px·8px 띄운 플로팅 카드 · 하단 안전영역 중복 패딩 제거) · ?v=2123 캐시 갱신',
     'v21.2.2 — (#67661·#67670·#67700·#67758·#67764) 도로망 미니 조사원 + 360° 레이더 2.2초 보강: ① 가로세로 격자(사다리형) 경로 완전 제거 — 실제 도로망 기반으로 통일(OSM 도로 캐시 spoton_heat_roads_v5 우선 · 없으면 조사 시작과 동시에 권역 내 OSM 도로망을 비동기 조회 · 그 밖에는 이미 로드된 건물·상가 좌표를 이은 실제 동선 heatFallbackLines) ② 미니 조사원이 도로를 따라 왔다 갔다 왕복(간 길을 되짚어 돌아오는 라운드트립) ③ 도로·건물이 0건인 초기 1~2초에는 빈 격자 대신 깔끔한 360° 레이더 1바퀴만 돌다가 도로가 도착하면 바로 조사원이 이어서 훑음 ④ 캐시/샤드 즉시 완료 — 360° 레이더 1바퀴 1.55초→2.2초 · 스윕 알파/선명도 소폭 상향(중심 빨간 핀 24px 여백 유지) ⑤ 캐시된 동네에서도 레이더 2.2초 동안 미니 조사원 1명이 도로 캐시/현재 건물 기반 실제 주요 도로 1~2구간을 가볍게 훑고 페이드아웃(논블로킹 · 결과값 즉시 표시 유지 · 클릭/드래그 방해 0) · ?v=2122 캐시 갱신',
     'v21.2.1 — (#67588·#67558·#67636·IMG_9923·IMG_9924·IMG_9925·IMG_9926·IMG_9927) 초고속 UI 정리: ① AI분석 탭 — 「상권 유형」 카드를 맨 위 1번으로 올려 「상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 추가 상권 정보 ›」 순서로 정리 ② 환경설정 — 앱 정보 카드 아래 과도한 빈 여백(padding-bottom 92px→14px) 제거 → 스크롤 끝이 하단 탭 바 바로 위에서 깔끔하게 끝남 ③ 환경설정 › 데이터 · 캐시 — 캐시 보관 · 저장 캐시 · 새로고침 · 비우기 · 제외 경쟁점 · JSON 업로드 · CSV 내보내기 7개 항목을 글밥 최소화 + 슬림 30px 높이/간격의 1덩어리 컴팩트 블록으로 아래쪽 우측 정렬 ④ 하단 시트 주거 7종(아파트·주상복합·도시형생활주택·오피스텔·연립·빌라·다가구·단독주택) 아코디언 드릴다운 — 각 줄을 탭하면 상권 인프라처럼 바로 아래에 해당 유형 단지/건물 목록(세대수순 → 거리순 · 단지명/주소 + 세대수 + 거리 · 10곳씩 더 보기)이 펼쳐지고, 항목을 누르면 시트 축소 + 지도 이동 + 파란 숨쉬기 펍스 링 · 0세대 유형은 「반경 내 해당 유형이 없습니다」 안내 · 펄친 목록 아래 「지도에서 숨기기/표시하기」로 기존 유형 필터 유지 ⑤ AI분석 「상권 레이어 요약」 카드 삭제 — 상가 업소수(대분류·상위 중분류·건물별 업소수)·버스정류장·숙박업·학교·대학·지하철역 요약은 지도 탭 › 상권 인프라로 일원화(중복 제거) · 상가 업소 대분류·상위 중분류·건물별 업소수 칩은 지도 탭 › 상권 인프라 › 상가 업소 아코디언 상단에 유지(칩 탭 → 입소 목록 필터) · AI분석은 상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 추가 상권 정보(SWOT·특이사항·상위 건물·출처)만 남김 · ?v=2121 캐시 갱신',
