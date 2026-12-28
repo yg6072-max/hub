@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2131">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2131">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2131">
+<link rel="manifest" href="./manifest.json?v=2132">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2132">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2132">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -799,6 +799,8 @@
   .d-spec .sp a.hptel { color: #BE123C; text-decoration: none; }
   .d-spec .sp a.hptel:hover { text-decoration: underline; }
   /* v21.3.1 — 유치원 상세 카드: 전화 링크 + 하단 「전환 레이더에서 보기 ↗」 */
+  .d-spec .sp a.actel { color: #4338CA; text-decoration: none; }
+  .d-spec .sp a.actel:hover { text-decoration: underline; }
   .d-spec .sp a.kdtel { color: #B45309; text-decoration: none; }
   .d-spec .sp a.kdtel:hover { text-decoration: underline; }
   .d-spec .sp.kd-go-row { display: block; padding: 0; background: transparent; }
@@ -1347,6 +1349,12 @@
   .lymk.lykinder .kd { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF; color: #B45309; font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: -0.04em; flex: none; }
   .lymk.lykinder b { color: #FFFFFF; font-size: 10px; font-weight: 800; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lykinderdot { width: 10px; height: 10px; background: #D97706; }
+  /* v21.3.2 — 학원·교습소 레이어: 인디고 「학」/「교」 배지 (학원 #4338CA · 교습소 #6366F1) */
+  .lymk.lyacad { --lc: #4338CA; gap: 4px; padding: 0 8px 0 4px; height: 22px; border: 1.5px solid #FFFFFF; background: var(--lc); color: #FFFFFF; box-shadow: 0 1px 4px rgba(49, 46, 129, 0.42); font-size: 10px; font-weight: 800; }
+  .lymk.lyacad.prep { --lc: #6366F1; box-shadow: 0 1px 4px rgba(79, 70, 229, 0.38); }
+  .lymk.lyacad .ac { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF; color: var(--lc); font-style: normal; font-size: 8.5px; font-weight: 900; letter-spacing: -0.04em; flex: none; }
+  .lymk.lyacad b { color: #FFFFFF; font-size: 10px; font-weight: 800; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lyacaddot { width: 10px; height: 10px; background: #4338CA; }
   /* ---------- v12: N 업소 리더 라인 · 학교/대학 2단 이름표 · 버스/숙박 상세 · 더보기(상세) ---------- */
   .lylead { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
   .lylead-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: #6D28D9; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.42); pointer-events: none; }
@@ -2267,6 +2275,7 @@
           <span class="lg-i"><i class="lg-badge" style="--c:#0F8A5F">역</i><span>지하철역</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#BE123C">병원</i><span>종합·상급종합</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#D97706">유치원</i><span>유치원</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#4338CA">학원</i><span>학원·교습소</span></span>
         </div>
         <div class="lg-sep">지도 레이어 ON / OFF</div>
         <div class="lg-togs">
@@ -2279,6 +2288,7 @@
           <label class="lg-tog"><input type="checkbox" data-lg="lodging"><span>숙박업</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="hospitals"><span>종합병원</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="kinder"><span>유치원</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="academy"><span>학원·교습소</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="heat"><span>유동 히트맵</span></label>
         </div>
       </div>
@@ -3323,7 +3333,7 @@
       if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return;
       placed.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, #mapRail .railitem, #mapRail .rzoom, #mapRail .rdiv, #viewSeg, #heatLegend'), addBox);
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lyacad, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, #mapRail .railitem, #mapRail .rzoom, #mapRail .rdiv, #viewSeg, #heatLegend'), addBox);
     function ovl(a, b) {
       var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       var h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
@@ -3567,7 +3577,7 @@
     })();
     /* 1) 고정 — 경쟁점 배지 · 숙박/지하철/학교뱃지 · 중심점
        v19.1 — 기업 핀(.lymk.lyco)은 고정 목록에서 빼고 5)단계에서 기존 배지를 피해 이동 배치 */
-    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
+    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lyacad, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
     var solidBoxes = [];
     var bdotMap = {};   // v18 — data-bid → 세대수 원(.bdot) DOM (같은 건물 2곳+ 알약 설명선 출발점·중복 도트 제거)
     var bdotGeom = {};  // v21.1 — data-bid → { cx, cy, r } 세대수 원의 화면 중심·반지름(v21.1.1부터 원은 제자리 고정 · 실제 DOM 박스 기준)
@@ -3876,7 +3886,7 @@
       if (r.right < vp.x0 - 50 || r.left > vp.x1 + 50 || r.bottom < vp.y0 - 50 || r.top > vp.y1 + 50) return;
       obstacles.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .sname, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .lymk.lystore.st1, .lymk.lystore.st1w, .cmark';
+    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lyacad, .sname, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .lymk.lystore.st1, .lymk.lystore.st1w, .cmark';
     Array.prototype.forEach.call(document.querySelectorAll(obsSel), addObs);
     Array.prototype.forEach.call(document.querySelectorAll('.lylead-dot'), addObs);
     var items = [];
@@ -3948,7 +3958,7 @@
       if (r.right < vp.x0 - 60 || r.left > vp.x1 + 60 || r.bottom < vp.y0 - 60 || r.top > vp.y1 + 60) return;
       obstacles.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lybus, .lymk.lylodging, .lymk.lyhosp, .lymk.lystore.leadpill, .lymk.lystore.st1, .lymk.lystore.st1w, .lymk.lysud, .lymk.lysub, .lymk.lyco, .cmark';
+    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lybus, .lymk.lylodging, .lymk.lyhosp, .lymk.lyacad, .lymk.lystore.leadpill, .lymk.lystore.st1, .lymk.lystore.st1w, .lymk.lysud, .lymk.lysub, .lymk.lyco, .cmark';
     Array.prototype.forEach.call(document.querySelectorAll(obsSel), function (el) {
       if (el.closest && el.closest('.schlead')) return;
       addObs(el);
@@ -10883,8 +10893,8 @@
      · 세대와 겹치는 상가 건물(같은 자리 세대수 원)은 3규칙(1업종 링 / 2곳+ 원 바깥 설명선·좌우 열)
      · 세대가 없는 순수 상가 건물은 제자리 슬림 알약(1곳은 보라 원 1)
      버스·지하철·학교·기업·숙박·히트맵은 기본 OFF(환경설정 또는 지도 「범례」에서 켠다). */
-  var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false };
-  var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false };
+  var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false };
+  var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false };
   try {
     var _ly = JSON.parse(localStorage.getItem(LS_LAYERS) || '{}');
     if (_ly && typeof _ly === 'object') {
@@ -10934,7 +10944,7 @@
   }
   function layerBusy(n) { var ph = layerPhase[n]; return ph === 'loading' || ph === 'retrying'; }
   function layerBusyText() { return '자료 정리 중…'; }
-  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], sector: [], dongchips: [], hospitals: [], kinder: [] };
+  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], sector: [], dongchips: [], hospitals: [], kinder: [], academy: [] };
   /* 3차 보조 상태: 상가 드릴다운 필터 · 경쟁점 필터 · 히트맵 계산 결과 */
   var storeFilter = { type: '', value: '' };
   var cpFilter = { kind: '', brand: '' };
@@ -14408,6 +14418,330 @@
     }
   }
   /* =========================================================
+     v21.3.2 — 학원·교습소 레이어 (교육부 나이스(NEIS) 학원교습소정보 · /api/academies)
+     · 켜면 현재 권역의 시도·시군구·법정동 기준으로 Worker /api/academies 온디맨드 호출 + 세션 캐시(시군구 7일 엣지 캐시)
+     · 주소 → 네이버 지오코딩(세션 캐시)으로 좌표를 잡고, 원격·통신 학원은 제외 · 좌표를 못 찾은 학원은 스킵 + 안내
+     · 권역 안 + 경계 200m 이내 학원(진한 인디고 「학」) · 교습소(밝은 인디고 「교」) 배지로 표시 (기본 OFF)
+     · 탭하면 상세 카드 — 구분(학원/교습소)·분야·교습과정·교습과목·정원·일시수용능력·수강료·전화(tel:)·설립일·거리·주소
+     ========================================================= */
+  var ACAD_NEAR_BUFFER_M = 200;
+  var ACAD_COLOR = '#4338CA';
+  var ACAD_MAX = 80;
+  var ACAD_CANDIDATE_MAX = 150;
+  var ACAD_GEO_CONC = 3;
+  var ACAD_GEO_GAP_MS = 80;
+  var ACAD_RETRY_MS = 20000;
+  var academyState = { cache: {}, promise: {}, loading: {}, err: {}, failAt: {}, geo: {}, none: {}, waiting: {}, queue: [], active: 0, lastAt: 0, timer: null, summaryKey: '', stats: null, noteKey: '' };
+  var acadRendered = { key: '', map: {} };
+  var acadRenderTimer = null;
+  function acadCacheKey(sido, sggu, dong) { return sido + '|' + sggu + '|' + (dong || ''); }
+  function acadIsRemote(it) {
+    var nm = String((it && it.name) || '');
+    if (/정보\s*통신/.test(nm)) return false;   /* 직업기술 계열의 정상 오프라인 학원 */
+    return /원격|사이버|인터넷|방송통신|재택|통신학원|통신교육|통신과정/.test(nm);
+  }
+  /* 우리 시군구명 → 나이스 ADMST_ZONE_NM — 실측 2026-12-28: 시가 구로 나뉜 곳은 시명(용인시·수원시·창원시·포항시…),
+     청주시만 구명 단독(상당구·서원구·청원구·흥덕구), 세종은 '세종특별자치시'. 화성시 동탄구·인천 신설 4개 구는 그 이름 그대로 동작. */
+  function acadSgguName(sido, sgg) {
+    var t = String(sgg || '').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    if (String(sido || '').indexOf('세종') >= 0 || /^세종/.test(t)) return '세종특별자치시';
+    var tk = t.split(' ');
+    if (tk.length > 1) {
+      if (tk[0] === '청주시') return tk[1];
+      return tk[0];
+    }
+    if (t === '세종시') return '세종특별자치시';
+    return t;
+  }
+  function acadRegionNow() {
+    var ds = state.dataset || {};
+    var dl = (ds.dongs && ds.dongs.length) ? ds.dongs : [];
+    var sido = '', sgg = '', dongs = [], seen = {};
+    function add(sd, sg, nm) {
+      if (!sido && sd) sido = sd;
+      if (!sgg && sg) sgg = sg;
+      var n = String(nm || '').replace(/\s+/g, '');
+      if (n && !seen[n]) { seen[n] = 1; dongs.push(n); }
+    }
+    for (var i = 0; i < dl.length; i++) {
+      var d = dl[i] || {}, idx = d.code ? findDongByCode(d.code) : null;
+      add(d.sido || (idx && idx.sido) || '', d.sgg || (idx && idx.sgg) || '', d.name || (idx && idx.dong) || '');
+    }
+    if (!dl.length) {
+      var code0 = ds.dongCode || state.bjdong || '';
+      var idx0 = code0 ? findDongByCode(code0) : null;
+      add(ds.sido || (idx0 && idx0.sido) || '', ds.sgg || (idx0 && idx0.sgg) || '', ds.dongName || (idx0 && idx0.dong) || '');
+    }
+    if (!sido || !sgg) {
+      var reg = layerRegionParams2() || {};
+      if (!sido && reg.sido) sido = reg.sido;
+      if (!sgg && reg.sgg) { var rk = String(reg.sgg).split(/\s+/); sgg = rk.length > 1 ? rk.slice(1).join(' ') : rk[0]; }
+    }
+    return { sido: sido, sggu: sgg, dongs: dongs };
+  }
+  function ensureAcademiesFetch(sido, sggu, dong) {
+    var k = acadCacheKey(sido, sggu, dong);
+    if (academyState.cache[k]) return Promise.resolve(academyState.cache[k]);
+    if (academyState.promise[k]) return academyState.promise[k];
+    academyState.loading[k] = true; academyState.err[k] = '';
+    var u = WORKER_BASE + '/api/academies?sido=' + encodeURIComponent(sido) + '&sggu=' + encodeURIComponent(sggu);
+    if (dong) u += '&dong=' + encodeURIComponent(dong);
+    academyState.promise[k] = fetch(u, { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, d: d }; }); })
+      .then(function (rr) {
+        var d = rr.d;
+        if (!d || !d.ok) throw new Error((d && d.error) ? String(d.error) : ('HTTP ' + rr.status));
+        var items = Array.isArray(d.items) ? d.items : [];
+        var out = { ok: true, at: Date.now(), sido: (d.query && d.query.sido) || sido, sggu: sggu, dong: dong, sgguCount: d.sgguCount || 0, count: d.count || items.length, items: items };
+        academyState.cache[k] = out; delete academyState.failAt[k];
+        academyState.loading[k] = false; academyState.promise[k] = null;
+        if (layers.academy) scheduleAcademyRender(30);
+        if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e2) {} }
+        return out;
+      }).catch(function (e) {
+        academyState.loading[k] = false; academyState.promise[k] = null;
+        academyState.err[k] = (e && e.message) ? e.message : 'network';
+        academyState.failAt[k] = Date.now();
+        if (layers.academy) { try { toast('학원 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 3000); } catch (e3) {} }
+        return null;
+      });
+    return academyState.promise[k];
+  }
+  /* 주소(도로명+상세)에서 지오코딩용 도로명주소만 뽑는다 — ', 302호 (죽동)' 같은 상세주소·법정동 괄호 제거 */
+  function acadGeoQueryOf(it, dong) {
+    var s = String((it && it.address) || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/\s*\([^()]*\)\s*$/, '').trim();
+    var cut = s.indexOf(',');
+    if (cut > 0) s = s.slice(0, cut).trim();
+    if (!s || s.length < 6) s = (String((it && it.name) || '') + ' ' + String(dong || (it && it.dong) || '')).replace(/\s+/g, ' ').trim();
+    return s;
+  }
+  function acadGeoLookup(q, it, dong, sggu) {
+    return new Promise(function (resolve) {
+      academyState.queue.push({ q: q, it: it, dong: dong, sggu: sggu, resolve: resolve });
+      pumpAcadGeo();
+    });
+  }
+  function pumpAcadGeo() {
+    while (academyState.active < ACAD_GEO_CONC && academyState.queue.length) {
+      (function (item) {
+        academyState.active++;
+        var wait = Math.max(0, ACAD_GEO_GAP_MS - (Date.now() - academyState.lastAt));
+        academyState.timer = setTimeout(function () {
+          academyState.lastAt = Date.now();
+          naverGeocode(item.q, 1).then(function (arr) {
+            var hit = (arr && arr[0]) || null;
+            if (hit && isFinite(hit.lat) && isFinite(hit.lng) && hit.lat && hit.lng) return { lat: Number(hit.lat), lng: Number(hit.lng), from: 'naver' };
+            /* 도로명 주소 지오코딩 실패 → 네이버 지역 검색(학원명 + 동)으로 보정 시도 (시군구가 주소에 맞는 곳만) */
+            if (!item.it || !item.it.name) return null;
+            return naverLocalSearch((String(item.it.name) + ' ' + String(item.dong || '')).trim(), 3).then(function (list) {
+              for (var i = 0; i < list.length; i++) {
+                var x = list[i];
+                if (!x || !isFinite(x.lat) || !isFinite(x.lng)) continue;
+                var ad = String(x.road || x.jibun || '');
+                if (item.sggu && ad && ad.indexOf(item.sggu) < 0) continue;
+                return { lat: Number(x.lat), lng: Number(x.lng), from: 'local' };
+              }
+              return null;
+            });
+          }).then(function (g) {
+            if (g) academyState.geo[item.q] = g; else academyState.none[item.q] = 1;
+            item.resolve(g);
+            scheduleAcademyRender(40);
+          }).catch(function () {
+            academyState.none[item.q] = 1;
+            item.resolve(null);
+            scheduleAcademyRender(40);
+          }).then(function () {
+            academyState.active--; pumpAcadGeo();
+          });
+        }, wait);
+      })(academyState.queue.shift());
+    }
+  }
+  function scheduleAcademyRender(ms) {
+    if (acadRenderTimer) return;
+    acadRenderTimer = setTimeout(function () { acadRenderTimer = null; try { renderAcademyMarkers(); } catch (e) {} }, (ms == null ? 60 : ms));
+  }
+  function academyInArea(lat, lng) {
+    if (!state || !state.active) return false;
+    if (!isFinite(lat) || !isFinite(lng)) return false;
+    if (zoneInside(lat, lng)) return true;
+    var dout = distOutsideZone(lat, lng);
+    return isFinite(dout) && dout <= ACAD_NEAR_BUFFER_M;
+  }
+  function acadNoteOnce(key, msg) {
+    if (!msg || academyState.noteKey === key) return;
+    academyState.noteKey = key;
+    try { toast(msg, 3600); } catch (e) {}
+  }
+  function acadClearRendered() {
+    var m = acadRendered.map, ks = Object.keys(m);
+    for (var i = 0; i < ks.length; i++) { try { m[ks[i]].remove(); } catch (e) {} }
+    acadRendered.map = {}; acadRendered.key = '';
+    layerMarkers.academy = [];
+    scheduleDensityNotice();
+  }
+  function refreshAcademyLayer() {
+    if (!layers.academy) { acadClearRendered(); return; }
+    if (!state.active) { acadClearRendered(); return; }
+    var R = acadRegionNow();
+    var sido = eduOfficeName(R.sido), sggu = acadSgguName(R.sido, R.sggu);
+    if (!sido || !sggu) { acadClearRendered(); return; }
+    if (!R.dongs.length) {
+      acadClearRendered();
+      acadNoteOnce('nodong|' + sido + '|' + sggu, '법정동을 확인하지 못해 학원·교습소를 표시할 수 없습니다. 동 단위로 조회하거나 주소로 검색해 주세요.');
+      return;
+    }
+    var now = Date.now(), pending = false;
+    for (var i = 0; i < R.dongs.length; i++) {
+      var k = acadCacheKey(sido, sggu, R.dongs[i]);
+      if (academyState.cache[k]) continue;
+      if (academyState.failAt[k] && (now - academyState.failAt[k] < ACAD_RETRY_MS)) continue;
+      pending = true;
+      if (!academyState.promise[k]) ensureAcademiesFetch(sido, sggu, R.dongs[i]);
+    }
+    if (pending) { acadClearRendered(); return; }
+    renderAcademyMarkers();
+  }
+  function renderAcademyMarkers() {
+    if (!ENGINE || !state.active || !layers.academy) { acadClearRendered(); return; }
+    var R = acadRegionNow();
+    var sido = eduOfficeName(R.sido), sggu = acadSgguName(R.sido, R.sggu);
+    if (!sido || !sggu || !R.dongs.length) { acadClearRendered(); return; }
+    var ref = polyRefPoint();
+    if (!ref || !isFinite(ref.lat) || !isFinite(ref.lng)) return;
+    var seen = {}, all = [];
+    for (var di = 0; di < R.dongs.length; di++) {
+      var dn = R.dongs[di];
+      var d = academyState.cache[acadCacheKey(sido, sggu, dn)];
+      if (!d || !d.items) continue;
+      for (var i = 0; i < d.items.length; i++) {
+        var it = d.items[i];
+        if (!it || !it.name) continue;
+        var kk = String(it.asnum || '') + '|' + it.name + '|' + (it.address || '');
+        if (seen[kk]) continue;
+        seen[kk] = 1;
+        all.push({ it: it, dong: dn });
+      }
+    }
+    all.sort(function (a, b) { return (Number(b.it.tofor) || 0) - (Number(a.it.tofor) || 0) || (Number(b.it.dtm) || 0) - (Number(a.it.dtm) || 0); });
+    var remote = 0, noGeo = 0, cand = [];
+    for (var j = 0; j < all.length; j++) {
+      if (acadIsRemote(all[j].it)) { remote++; continue; }
+      cand.push(all[j]);
+    }
+    var totalLocal = cand.length;
+    if (cand.length > ACAD_CANDIDATE_MAX) cand = cand.slice(0, ACAD_CANDIDATE_MAX);
+    var shownList = [], waitingAny = false;
+    for (var m = 0; m < cand.length; m++) {
+      (function (ent) {
+        var it = ent.it;
+        var q = acadGeoQueryOf(it, ent.dong);
+        var g = academyState.geo[q];
+        if (!g) {
+          if (academyState.none[q]) { noGeo++; return; }
+          waitingAny = true;
+          if (!academyState.waiting[q]) {
+            academyState.waiting[q] = 1;
+            acadGeoLookup(q, it, ent.dong, sggu).then(function () { delete academyState.waiting[q]; });
+          }
+          return;
+        }
+        var lat = Number(g.lat), lng = Number(g.lng);
+        if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return;
+        if (!academyInArea(lat, lng)) return;
+        shownList.push({ it: it, g: g, q: q, dong: ent.dong, dist: Math.round(haversine(ref.lat, ref.lng, lat, lng)) });
+      })(cand[m]);
+    }
+    shownList.sort(function (a, b) { return a.dist - b.dist; });
+    var capped = shownList.length > ACAD_MAX;
+    if (capped) shownList = shownList.slice(0, ACAD_MAX);
+    var detailZ = detailZoomVisible();
+    var areaSig = (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
+    var sig = sido + '|' + sggu + '|' + R.dongs.join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (detailZ ? 1 : 0) + '|' + areaSig;
+    if (acadRendered.key !== sig) { acadClearRendered(); acadRendered.key = sig; }
+    var wanted = {}, order = [];
+    for (var n = 0; n < shownList.length; n++) {
+      var ent2 = shownList[n];
+      var key2 = ent2.q + '|' + ent2.it.name + '|' + (ent2.it.asnum || '');
+      if (wanted[key2]) continue;
+      wanted[key2] = ent2; order.push(key2);
+    }
+    var cur = acadRendered.map, ks = Object.keys(cur);
+    for (var r = 0; r < ks.length; r++) {
+      if (!wanted[ks[r]]) { try { cur[ks[r]].remove(); } catch (e) {} delete cur[ks[r]]; }
+    }
+    for (var o = 0; o < order.length; o++) {
+      var ky = order[o], en = wanted[ky];
+      if (cur[ky]) continue;
+      var cd = en.dist, it2 = en.it;
+      var kind = it2.kind === '교습소' ? '교습소' : '학원';
+      var ch = kind === '교습소' ? '교' : '학';
+      var ttl = it2.name + ' · ' + kind + (it2.realm ? ' · ' + it2.realm : '') + (it2.leCrse ? ' · ' + it2.leCrse : '') + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분' + (it2.tofor ? ' · 정원 ' + fmt(it2.tofor) + '명' : '');
+      var html = detailZ
+        ? '<div class="lymk lyacad' + (kind === '교습소' ? ' prep' : '') + '" title="' + esc(ttl) + '"><i class="ac">' + ch + '</i><b>' + esc(it2.name) + '</b></div>'
+        : '<div class="lydot lyacaddot" title="' + esc(ttl) + '"></div>';
+      var mk = ENGINE.addMarker({
+        lat: Number(en.g.lat), lng: Number(en.g.lng), html: html, wrapClass: 'ly-wrap', zIndex: 454,
+        onClick: function () { showAcademyDetail(en); }
+      });
+      cur[ky] = mk;
+      layerMarkers.academy.push(mk);
+    }
+    scheduleDeclutter();
+    scheduleDensityNotice();
+    academyState.stats = { shown: shownList.length, remote: remote, noGeo: noGeo, capped: totalLocal > ACAD_CANDIDATE_MAX ? ACAD_CANDIDATE_MAX : 0, waiting: waitingAny };
+    if (!waitingAny && academyState.queue.length === 0 && academyState.active === 0) {
+      var sk = sido + '|' + sggu + '|' + R.dongs.join(',') + '|' + shownList.length + '|' + remote + '|' + noGeo;
+      if (academyState.summaryKey !== sk) {
+        academyState.summaryKey = sk;
+        var parts = [shownList.length ? ('학원·교습소 ' + shownList.length + '곳 표시') : '권역 안 학원·교습소가 없습니다'];
+        if (remote) parts.push('원격·통신 ' + remote + '곳 제외');
+        if (noGeo) parts.push('좌표 미확인 ' + noGeo + '곳 제외');
+        if (totalLocal > ACAD_CANDIDATE_MAX) parts.push('정원 상위 ' + ACAD_CANDIDATE_MAX + '곳만 조회');
+        if (capped) parts.push('가까운 ' + ACAD_MAX + '곳만 표시');
+        try { toast(parts.join(' · '), 3600); } catch (e5) {}
+      }
+    }
+  }
+  function showAcademyDetail(ent) {
+    if (!ent || !ent.it) return;
+    var it = ent.it, g = ent.g || {};
+    var ref = polyRefPoint();
+    var lat = Number(g.lat), lng = Number(g.lng);
+    var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
+    var kind = it.kind === '교습소' ? '교습소' : '학원';
+    var telRaw = String(it.tel || '').replace(/[^0-9+]/g, '');
+    var course = [it.leOrd, it.leCrse].filter(function (x) { return !!x; }).join(' · ');
+    var tuition = (it.tuitionOpen && it.tuition) ? String(it.tuition).replace(/^[\s,]+|[\s,]+$/g, '') : '';
+    if (tuition.length > 180) tuition = tuition.slice(0, 180) + '…';
+    var crseList = String(it.crseList || '');
+    if (crseList.length > 160) crseList = crseList.slice(0, 160) + '…';
+    var spec = [
+      ['구분', '<span class="v">' + esc(kind) + '</span>'],
+      it.realm ? ['분야', '<span class="v">' + esc(it.realm) + '</span>'] : null,
+      course ? ['교습과정', '<span class="v">' + esc(course) + '</span>'] : null,
+      crseList ? ['교습과목', '<span class="v">' + esc(crseList) + '</span>', 'wide'] : null,
+      (dist != null) ? ['후보지 거리', '<span class="v">직선 ' + fmt(dist) + 'm</span>'] : null,
+      (Number(it.tofor) > 0) ? ['정원', '<span class="v">' + fmt(it.tofor) + '명</span>'] : null,
+      (Number(it.dtm) > 0) ? ['일시수용능력', '<span class="v">' + fmt(it.dtm) + '명</span>'] : null,
+      tuition ? ['수강료', '<span class="v">' + esc(tuition) + '</span>', 'wide'] : null,
+      it.tel ? ['전화', '<span class="v"><a class="actel" href="tel:' + esc(telRaw) + '">' + esc(it.tel) + '</a></span>'] : null,
+      it.estblYmd ? ['설립일', '<span class="v">' + esc(hospYmd(it.estblYmd)) + '</span>'] : null,
+      it.onLeave ? ['휴원', '<span class="v">휴원 기간 중</span>'] : null,
+      it.address ? ['주소', '<span class="v">' + esc(it.address) + '</span>', 'wide'] : null
+    ].filter(Boolean);
+    openLayerDetail({
+      badge: kind, color: ACAD_COLOR, name: it.name,
+      line: kind + (it.realm ? ' · ' + it.realm : '') + (course ? ' · ' + course : '') + (dist != null ? ' · 직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분' : ''),
+      meta: [it.address, '교육부 나이스(NEIS) 학원교습소정보 · 등록상태 ' + (it.status || '개원')].filter(Boolean).join(' · '),
+      spec: spec,
+      note: '정원·일시수용능력·수강료는 나이스 학원교습소정보 신고값입니다(교습소는 일시수용능력이 실질 규모). 나이스에는 강사수 항목이 없어 표시하지 않으며, 값이 없는 항목은 비워 둡니다. 좌표는 주소 기반 지오코딩 위치' + (g.from === 'local' ? ' (학원명 지역 검색 보정)' : '') + '입니다.'
+    });
+  }
+  /* =========================================================
      v19.1 — 네이버 지역 검색(/api/naver-local)으로 초·중·고 학교 좌표를 실제 캠퍼스 정중앙으로 보정
      · 초·중·고 원본(교육부 위치표준데이터)도 실제 캠퍼스와 오차 → 네이버 지역 검색 좌표로 보정
      · localStorage 장기 캐시(성공 30일 · 실패 3일) · 동시 3건 + 90ms 간격 버스트 제한
@@ -14953,6 +15287,11 @@
       layers.kinder = on; saveLayers();
       if (on) refreshKinderLayer();
       else { clearLayerMarkers('kinder'); }
+    } else if (name === 'academy') {
+      /* v21.3.2 — 학원·교습소 레이어: 권역의 시·군·구·동 기준으로 /api/academies 온디맨드 호출 + 세션 캐시 (기본 OFF) */
+      layers.academy = on; saveLayers();
+      if (on) refreshAcademyLayer();
+      else { acadClearRendered(); }
     } else if (name === 'storePills') {
       layers.storePills = on; saveLayers();
       if (state.active && (layers.stores || layers.storePills)) {
@@ -14974,7 +15313,7 @@
      세대수 마커 · 보라 「N 업소」 알약 · 버스/지하철/학교/기업/숙박/히트맵 마커를 숨긴다(중심 핀·권역 경계선은 유지).
      기존 setMarkersOn / setLayerOn 경로를 그대로 써서 범례 체크박스와 실시간 동기화된다. */
   var compPrev = null;   /* v20.12.3 — 경쟁점 보기 진입 직전에 켜져 있던 기타 레이어 스냅샷(다른 모드로 나가면 복원) */
-  var COMP_OTHER_LAYERS = ['bus', 'subway', 'edu', 'lodging', 'heat', 'hospitals', 'kinder'];
+  var COMP_OTHER_LAYERS = ['bus', 'subway', 'edu', 'lodging', 'heat', 'hospitals', 'kinder', 'academy'];
   function exitCompMode() {
     if (!state.compOnly) return;
     state.compOnly = false;
@@ -15304,6 +15643,7 @@
       if (typeof clearLayerMarkers === 'function') clearLayerMarkers('heat');
       clearLayerMarkers('hospitals');
       clearLayerMarkers('kinder');
+      acadClearRendered();
       hideHeatLegend(); heatInfo = null;
       layerState.data.transit = null; layerKeys.transit = '';
       if (polyCompState.key) resetPolyCompState();   // v20.7 — 다각형 확장 경쟁점 조회도 초기화
@@ -15468,6 +15808,7 @@
     refreshTransitLayer(force, q, reg);
     refreshHospitalLayer();
     refreshKinderLayer();
+    refreshAcademyLayer();
     if (layers.heat) scheduleHeatRender();
     refreshSector(!!force);
     updateInfra();
@@ -17151,7 +17492,8 @@
       { k: '초 · 중 · 고 · 대학교', s: '학교알리미 · 대학알리미', d: schoolParts.length ? schoolParts.join(' · ') : '실시간 조회' },
       { k: '숙박업 (영업 중)', s: '행정안전부 문화_숙박업', d: '실시간 조회' },
       { k: '종합병원 · 병상 · 기타인력', s: '건강보험심사평가원 병원정보·상세정보 (15001698·15001699)', d: hospDay ? ('병원정보 ' + hospDay + ' 기준 · 병상·인력 클릭 시 조회') : '실시간 조회' },
-      { k: '유치원', s: '교육부 유치원알리미 (15020786·공시)', d: '공시 2026년 2차(일반현황) · 1차(건물)' }
+      { k: '유치원', s: '교육부 유치원알리미 (15020786·공시)', d: '공시 2026년 2차(일반현황) · 1차(건물)' },
+      { k: '학원·교습소', s: '교육부 나이스(NEIS) 학원교습소정보', d: '시군구 단위 실시간 조회 · 7일 캐시' }
     ];
   }
   function srcTableHtml() {
@@ -17745,6 +18087,7 @@
           renderSubwayMarkers();
           if (layers.hospitals) renderHospitalMarkers();
           if (layers.kinder) renderKinderMarkers();
+          if (layers.academy) scheduleAcademyRender(20);
         }
       }
       if (ENGINE.getZoom() !== state._clusterZoom) {
@@ -18154,9 +18497,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.3.1';
+  var APP_VERSION = '2026.12.28-v21.3.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.3.2 — 학원·교습소 레이어: ① 지도 우측 [레이어] › 세부 레이어 · 범례에 「학원·교습소」 ON/OFF 토글 + 인디고 「학원」 스와치 추가 (기본 OFF) ② 켜면 현재 권역의 시도·시군구·법정동 기준으로 나이스(NEIS) 학원교습소정보 /api/academies 온디맨드 호출 + 세션 캐시(시군구 7일 엣지 캐시) ③ 주소 → 네이버 지오코딩(세션 캐시)으로 좌표를 잡아 권역 안 + 경계 200m 이내 학원은 진한 인디고 「학」 배지 · 교습소는 밝은 인디고 「교」 배지(줌 17+ 학원명 · 아래 인디고 도트)로 표시 ④ 원격·통신 학원 제외(건수 안내) · 좌표를 못 찾은 학원은 스킵 + 안내 · 학원이 많으면 정원 상위 150곳만 조회 ⑤ 탭하면 상세 카드 — 구분(학원/교습소)·분야·교습과정·교습과목·정원·일시수용능력·수강료·전화(tel:)·설립일·직선거리·도보분·주소 ⑥ 경쟁점 보기 연동 · 겹침 회피(declutter) · 줌 단계 재렌더 자동 반영 ⑦ 환경설정 › 출처 표에 「학원·교습소 | 교육부 나이스(NEIS) 학원교습소정보」 1행 추가 ⑧ Worker /api/academies 전남광주통합특별시교육청 매핑 수정(광주 5개 자치구 F10 · 전남 시군 Q10) · ?v=2132 캐시 갱신',
     'v21.3.1 — 유치원 레이어: ① 이미 빌드된 ../kinder/data/k_<시도>.json(전국 7,149곳 · 중복 복사 없음)을 현재 지도 권역의 시도가 필요할 때 1회 온디맨드 fetch + 세션 캐시로 재사용(좌표 없는 항목·값 없는 항목 안전 스킵) ② 지도 우측 [레이어] › 세부 레이어 · 범례에 「유치원」 ON/OFF 토글 + 앰버 「유치원」 스와치 추가 (기본 OFF) ③ 켜면 권역 안 + 경계 200m 이내 유치원을 앰버 「유」 배지(줌 17+ 유치원명 · 아래 앰버 도트)로 표시하고 탭하면 상세 카드 — 설립유형·직선거리·도보분·정원·현원·충원율·학급수·반기 추이(24.2차~26.2차)·아파트 단지 추정명·건물규모·원장명·전화(tel:)·개원일·주소 + 하단 「전환 레이더에서 보기 ↗」 링크 ④ 경쟁점 보기 연동 · 겹침 회피(declutter) · 줌 단계 재렌더 자동 반영 ⑤ 환경설정 › 출처 표에 「유치원 | 교육부 유치원알리미 (15020786·공시)」 1행 추가 · ?v=2131 캐시 갱신',
     'v21.3.0 — 종합병원 레이어: ① 전국 상급종합 47곳·종합병원 338곳(총 385곳) 정적 스냅샷 data/hospitals.json 탑재 (좌표·종별·이름·주소·전화·의사수·전문의수·ykiho · 심평원 병원정보 15001698 기준일 2026.12.28) ② 지도 우측 [레이어] › 세부 레이어 · 범례에 「종합병원」 ON/OFF 토글 + 크림슨 「병원」 스와치 추가 (기본 OFF · 상급종합은 진한 크림슨 테두리) ③ 켜면 권역 안 + 경계 200m 이내 병원을 크림슨 병원 배지(줌 17+ 병원명 · 그 아래 십자 도트)로 표시하고 탭하면 상세 카드 — 종별·거리·전화(tel:)·의사수·전문의수·개설일자·홈페이지·주소 즉시 표시 ④ 상세 카드에서 심평원 의료기관별상세정보(15001699) /api/hospital-detail 온디맨드 조회 — 허가병상(일반·상급·성인ICU·신생아ICU·응급·수술·분만) · 기타인력(약사·물리치료사·작업치료사·사회복지사 등) · 진료과목수 (로딩 표시 · 502/오류 시 3종 폴백 재시도 + 다시 시도 버튼) ⑤ 환경설정 › 출처 표에 「건강보험심사평가원 병원정보·상세정보 (15001698·15001699)」 1행 추가 · ?v=2130 캐시 갱신',
     'v21.2.7 — (#68261·#68279·#68291·#68359·#68400·#68441·ScreenRecording 12-28 14:03·14:08) 복합상권 우선순위·히트맵 소나 동기화: ① 복합상권 과밀 모드(body.dense-zone · 배너 기준 80개+ 연동) — 1~2세대 소규모 세대수 원(.bdot.s12 = 1~2세대)을 7px 반투명 점으로 축소(숫자 숨김 · z-index 최하단 90)하고 경쟁점 배지(900·890 · 업종 경쟁점 880) · N업소 알약(800) · 대형 주거 이름표(600)를 최상단으로 보호 · 줌 19+ 또는 세대 단독 탭(hh)에서는 원래 숫자 원 복원 ② 배너 문구를 실제 동작과 일치하게 「복합상권은 레이어가 많아 표시를 일부 축소했습니다. 필요한 항목은 레이어에서 선택해 활용하세요.」로 변경 ③ 마커 + 유동 히트맵 소나 핑 동시 등장 — 소나 핑 진행 중 히트맵 폴리라인도 opacity 0 보류 → 레이더 1바퀴 종료 시점에 마커 최종 상태와 동시에 0→1(약 0.36s) 공개 · 레이더 종료 뒤 도착한 실시간 조사 데이터는 도착 즉시 1회만 페이드인 ④ 권역 밖 회색 참고 이름표(.aname.out) 완충 버퍼 — 경계 +50m(반경 200→250m · 다각형 경계 +50m)까지는 상시 표시, 그 바깥은 100세대 미만 소규모 회색 이름표 숨김 ⑤ 건축물대장 총괄표제부 접미 정제(「극동늘푸른아파트 총괄동」 → 「극동늘푸른아파트」) ⑥ 하단 플로팅 아일랜드 탭바를 안전영역에서 20px 내려 좌우 간격과 균형 · ?v=2127 캐시 갱신',
@@ -18422,7 +18766,14 @@
     renderHospitalMarkers: renderHospitalMarkers,
     kinder: function () { return kinderState; },
     showKinderDetail: showKinderDetail,
-    renderKinderMarkers: renderKinderMarkers
+    renderKinderMarkers: renderKinderMarkers,
+    academy: function () { return academyState; },
+    acadSgguName: acadSgguName,
+    acadGeoQueryOf: acadGeoQueryOf,
+    acadIsRemote: acadIsRemote,
+    refreshAcademyLayer: refreshAcademyLayer,
+    renderAcademyMarkers: renderAcademyMarkers,
+    showAcademyDetail: showAcademyDetail
   };
 })();
 
