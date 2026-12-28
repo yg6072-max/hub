@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2144">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2144">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2144">
+<link rel="manifest" href="./manifest.json?v=2145">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2145">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2145">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -2144,10 +2144,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2144" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2144" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2144" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2144" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2145" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2145" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2145" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2145" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -2847,6 +2847,8 @@
   POI_BRANDS.forEach(function (b) { poiState.brand[b.id] = true; });
 
   var DEMO_CENTER = [36.3715, 127.3368];
+  /* v21.4.5 (#70122) — 첫 진입 폴백(최근 GPS 없음 · 실시간 GPS 응답 전/거부) 뷰: 죽동 대신 대한민국 전국 뷰 */
+  var KOREA_VIEW = { lat: 36.4, lng: 127.8, zoom: 7 };
   var DEMO_LABEL = '대전 유성구 죽동 일대';
   var DEMO_SHORT = '대전 유성구 죽동';
   /* 국토교통부 건축HUB 건축물대장(표제부·총괄표제부) 실데이터 — 대전 유성구 죽동(법정동 3020012100), 2026-12 조회
@@ -2886,6 +2888,8 @@
     sheetCollapsed: true,    // v17.2 (#60099) — 첫 진입 시 하단 시트는 접힘(미니바 ▲)으로 시작
     active: false,           // false = 클린 스타트(영역 미선택: 원·마커·범례 카드 숨김)
     userStarted: false,      // v21.4.4 (#69942) — 사용자가 분석·지도 이동·검색을 시작했는지(자동 현위치 이동 가드)
+    koreaFallback: false,    // v21.4.5 (#70122) — 첫 진입 전국 뷰 폴백 상태(최근 GPS 없음)
+    gpsPending: false,       // v21.4.5 (#70134) — 내위치 이동만 하고 아직 적용(✓) 전인 상태
     markersOn: true,         // 지도 위 건물 마커(이름표+점) ON/OFF
     compOnly: false,         // v20.12.3 — 경쟁점 탭 보기 중: 현재 선택 업종의 경쟁점 배지만 표시(세대수·업소수·기타 레이어 숨김)
     gps: null,               // 마지막으로 확인한 현재 위치(GPS 빨간 점)
@@ -3027,7 +3031,7 @@
     var map = new naver.maps.Map('map', {
       center: center,
       zoom: 16,
-      minZoom: 11,
+      minZoom: 7,   /* v21.4.5 (#70122) — 전국 뷰(zoom 7) 폴백 허용 */
       maxZoom: 19,
       zoomControl: false,
       mapTypeControl: false,
@@ -3261,7 +3265,7 @@
       attributionControl: true,
       zoomSnap: 0.25,
       zoomDelta: 0.5,
-      minZoom: 11,
+      minZoom: 7,   /* v21.4.5 (#70122) — 전국 뷰(zoom 7) 폴백 허용 */
       maxZoom: 19,
       inertia: true,
       dragging: true,
@@ -9519,6 +9523,7 @@
   /* 영역(원·다각형)이 처음 선택된 순간: 원/마커/하단 범례 카드를 생성 */
   function activate() {
     state.userStarted = true;   /* v21.4.4 (#69942) — 분석 시작 = 자동 현위치 중심 이동 중단 */
+    state.koreaFallback = false; state.gpsPending = false;   /* v21.4.5 (#70122·#70134) — 분석 시작 시 폴백·미적용 상태 해제 */
     if (state.active) return;
     state.active = true;
     document.body.classList.remove('mm-idle');
@@ -9666,6 +9671,7 @@
     if (!isFinite(lat) || !isFinite(lng)) return;
     saveLastGps(lat, lng);   /* v21.4.4 (#69942) — 최근 GPS 저장 */
     state.userStarted = true;
+    state.koreaFallback = false; state.gpsPending = false;   /* v21.4.5 (#70122·#70134) */
     state.gps = { lat: lat, lng: lng };
     ensureGpsMarker(lat, lng);
     if (state.mode !== 'radius') setMode('radius');
@@ -9721,8 +9727,11 @@
   function updateGuideStart() {
     if (!guidePill || !gcStartLabel) return;
     /* v20.11.5 (#64385) — 전국 공통 문구: 시작 버튼은 항상 「현 위치 분석 시작」, 헤더는 「현 위치 상권 분석」
-       (위치 권한 허용·거부와 관계없이 특정 동 이름을 하드코딩하지 않는다) */
-    gcStartLabel.textContent = '현 위치 상권분석 시작';
+       (위치 권한 허용·거부와 관계없이 특정 동 이름을 하드코딩하지 않는다)
+       v21.4.5 (#70122) — 최근 GPS도 실시간 GPS도 없는 전국 뷰 폴백에서는 「위치 검색 또는 지도 탭으로 상권분석 시작」 안내 */
+    var gLab = state.koreaFallback ? '위치 검색 또는 지도 탭으로 상권분석 시작' : '현 위치 상권분석 시작';
+    gcStartLabel.textContent = gLab;
+    if (btnLocGuide) btnLocGuide.setAttribute('aria-label', gLab);
     if (gcLoc) gcLoc.textContent = '현 위치 상권 분석';
     try { updateTopVar(); } catch (e) {}
   }
@@ -9731,6 +9740,7 @@
     if (!isFinite(lat) || !isFinite(lng)) return;
     saveLastGps(lat, lng);   /* v21.4.4 (#69942) — 최근 GPS 저장 */
     if (state.active) { applyGpsLocation(lat, lng); return; }
+    state.koreaFallback = false; state.gpsPending = false;   /* v21.4.5 (#70122) — 전국 뷰 폴백 해제 */
     state.gps = { lat: lat, lng: lng };
     ensureGpsMarker(lat, lng);
     if (state.mode !== 'radius') setMode('radius');
@@ -9746,10 +9756,40 @@
     try { syncGpsMarkerDup(); } catch (eG2) {}
     if (ENGINE && ENGINE.setView) {
       var zNow = Number(ENGINE.getZoom());
-      ENGINE.setView(lat, lng, isFinite(zNow) ? Math.max(15, Math.min(17, zNow)) : 16, true);
+      /* v21.4.5 (#70122) — 전국 뷰(zoom 7)에서 넘어올 때는 줌 16으로 부드럽게 */
+      var zT = (isFinite(zNow) && zNow >= 15 && zNow <= 17) ? zNow : 16;
+      ENGINE.setView(lat, lng, zT, true);
     }
     refreshCenterAddr();
     updateGuideStart();
+  }
+  /* v21.4.5 (#70134) — 내위치 버튼: 자동 스캐닝 없이 지도 중심·GPS 점만 내 위치로 부드럽게 이동.
+     스캐닝은 적용(✓) 버튼 또는 「현 위치 상권분석 시작」 알약을 눌러야 시작한다 */
+  function moveToGpsLocation(lat, lng) {
+    lat = Number(lat); lng = Number(lng);
+    if (!isFinite(lat) || !isFinite(lng)) return;
+    saveLastGps(lat, lng);
+    state.userStarted = true;
+    state.koreaFallback = false;
+    state.gps = { lat: lat, lng: lng };
+    state.gpsPending = true;
+    ensureGpsMarker(lat, lng);
+    if (state.mode !== 'radius') setMode('radius');
+    state.center = { lat: lat, lng: lng };
+    state.centerName = '현 위치';
+    state.centerSub = 'GPS ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
+    state.centerAddr = '';
+    state.centerDong = ''; state.dongName = ''; state.lastTextHint = '';
+    updatePill();
+    updateGuideStart();
+    try { syncGpsMarkerDup(); } catch (eP1) {}
+    if (ENGINE && ENGINE.setView) {
+      var zNow = Number(ENGINE.getZoom());
+      var zT = (isFinite(zNow) && zNow >= 15 && zNow <= 17) ? zNow : 16;
+      ENGINE.setView(lat, lng, zT, true);
+    }
+    refreshCenterAddr();
+    toast('내 위치로 이동했습니다 · ✓ 또는 「현 위치 상권분석 시작」을 누르면 분석 시작', 2600);
   }
   function startAnalysisAtCenter() {
     if (state.mode !== 'radius') setMode('radius');
@@ -9768,6 +9808,8 @@
   /* 시작 카드의 「{행정동} 분석 시작」: 확인된 위치가 있으면 바로 조회, 없으면 1회 위치 요청(실패 시 현재 중심으로 시작) */
   function startGuideAnalysis(btn) {
     if (state.gps) { applyGpsLocation(state.gps.lat, state.gps.lng); return; }
+    /* v21.4.5 (#70122) — 전국 뷰 폴백에서 GPS도 없으면 · 전국 중심을 분석하지 않고 검색창으로 안내 */
+    if (state.koreaFallback) { try { qEl.focus(); qEl.scrollIntoView({ block: 'nearest' }); } catch (eKS) {} return; }
     if (navigator.geolocation) {
       if (btn) btn.classList.add('busy');
       navigator.geolocation.getCurrentPosition(function (pos) {
@@ -9775,6 +9817,7 @@
         applyGpsLocation(pos.coords.latitude, pos.coords.longitude);
       }, function () {
         if (btn) btn.classList.remove('busy');
+        if (state.koreaFallback) { toast('위치를 가져오지 못했습니다. 주소를 검색하거나 지도를 탭해 주세요.', 3200); return; }
         startAnalysisAtCenter();
       }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
       return;
@@ -10658,7 +10701,13 @@
   function doSubmit() {
     if (qComposing || Date.now() - qComposeEndAt < 120) return;   // iOS Safari 한글 조합 중 Enter 제출 방지
     var q = qEl.value.trim();
-    if (!q) return;
+    if (!q) {
+      /* v21.4.5 (#70134) — 적용(✓) 버튼: 검색어가 없어도 현재 중심에서 상권분석 시작
+         (내위치로 이동만 해 둔 미적용 상태 → 그 위치에서 스캐닝 시작) */
+      if (state.gpsPending && state.gps) { applyGpsLocation(state.gps.lat, state.gps.lng); return; }
+      if (!state.active && state.userStarted && !state.koreaFallback) { startAnalysisAtCenter(); return; }
+      return;
+    }
     clearTimeout(suggestTimer);
     suggestSeq++;
     hideSuggest();
@@ -10757,8 +10806,8 @@
     navigator.geolocation.getCurrentPosition(function (pos) {
       if (b) b.classList.remove('busy');
       var la = pos.coords.latitude, lo = pos.coords.longitude;
-      // GPS 빨간 점 표시 + 지도·반경 원 중심을 즉시 현재 위치로 이동 + 법정동 자동 조회
-      applyGpsLocation(la, lo);
+      // v21.4.5 (#70134) — 내위치 버튼: 자동 스캐닝 없이 지도 중심·GPS 점만 이동(적용 ✓ / 알약을 눌러야 시작)
+      moveToGpsLocation(la, lo);
     }, function () {
       if (b) b.classList.remove('busy');
       toast('위치를 가져오지 못했습니다. 위치 권한을 확인해 주세요.');
@@ -20115,6 +20164,19 @@
       if (ENGINE) { ENGINE.setCircle(lgps0.lat, lgps0.lng); ENGINE.setCenterMarker(lgps0.lat, lgps0.lng); }
       try { ensureGpsMarker(lgps0.lat, lgps0.lng); } catch (eLG0) {}
       refreshCenterAddr();
+    } else {
+      /* v21.4.5 (#70122) — 최근 GPS가 없으면 고정 죽동 좌표 대신 대한민국 전국 뷰(36.4, 127.8 · zoom 7)로 첫 진입
+         · 실시간 GPS가 확인되면 previewGpsLocation 이 내 위치(줌 16~17)로 부드럽게 이동 */
+      state.koreaFallback = true;
+      state.center = { lat: KOREA_VIEW.lat, lng: KOREA_VIEW.lng };
+      state.centerName = '대한민국 전국';
+      state.centerSub = '';
+      state.centerAddr = ''; state.centerDong = ''; state.lastTextHint = '';
+      if (ENGINE) {
+        ENGINE.setCircle(KOREA_VIEW.lat, KOREA_VIEW.lng);
+        ENGINE.setCenterMarker(KOREA_VIEW.lat, KOREA_VIEW.lng);
+        if (ENGINE.setView) ENGINE.setView(KOREA_VIEW.lat, KOREA_VIEW.lng, KOREA_VIEW.zoom, false);
+      }
     }
 
     setMode('radius');
@@ -20123,7 +20185,7 @@
     document.body.classList.add('mm-idle');
     if (ENGINE) { ENGINE.showCircle(false); ENGINE.showCenterMarker(false); }
     updateRadiusGuide();
-    refreshCenterAddr();
+    if (!state.koreaFallback) refreshCenterAddr();
     updateGuideStart();
 
     // 첫 레이아웃 측정 (idle 이면 하단 카드가 숨김이라 --sheet-h = 0)
@@ -20135,7 +20197,8 @@
       }
       updateTabVar();
       updateTopVar();
-      fitToArea(false);
+      if (!state.koreaFallback) fitToArea(false);
+      else if (ENGINE && ENGINE.setView) ENGINE.setView(KOREA_VIEW.lat, KOREA_VIEW.lng, KOREA_VIEW.zoom, false);   /* v21.4.5 (#70122) — 전국 뷰 유지 */
       refreshAll();
       setTimeout(function () { declutter(); }, 350);
     });
@@ -21864,9 +21927,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.28-v21.4.4';
+  var APP_VERSION = '2026.12.28-v21.4.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.4.5 — (#70122·#70134) 첫 진입 전국 뷰 폴백 + 내위치 자동 스캐닝 금지: ① 최근 GPS(lastGps)도 없고 실시간 GPS도 응답 전/거부일 때 첫 진입 폴백 뷰를 죽동(36.3715, 127.3368 · zoom 16~17) → 대한민국 전국 뷰(36.4, 127.8 · zoom 7)로 변경(네이버·OSM 지도 minZoom 7) · lastGps 있으면 즉시 그 위치(zoom 16~17) 시작은 그대로 · 실시간 GPS 확인 시 미분석 상태면 내 위치(zoom 16~17)로 부드럽게 이동도 그대로 ② 전국 뷰 폴백 안내 알약 문구 「위치 검색 또는 지도 탭으로 상권분석 시작」 · 누르면 전국 중심 분석 없이 검색창으로 안내 ③ 우측 레일 「내위치」 버튼 — 자동으로 상권 스캐닝(activate/조사)을 시작하지 않고 지도 중심·GPS 점만 내 위치로 부드럽게 이동 → 상단 적용(✓) 버튼 또는 「현 위치 상권분석 시작」 알약을 눌러야 분석 시작 · ?v=2145 캐시 갱신',
     'v21.4.4 — (#69542·#69553·#69567·#69841·#69881·#69942·#70001) 완전 분리 전용 모드 담배공고·노유자: ① 우측 레일 「담배공고」·「노유자」 버튼 → 외부 새 탭 대신 지도 위 전용 모드(body.mode-tobacco / body.mode-kinder) 진입 — 기존 세대수·업소·경쟁점·학교·기업·히트맵 마커와 권역 원/폴리곤·상권 패널 100% 숨김 · 상단 좌측 「상권분석으로 돌아가기」 알약(또는 활성 레일 버튼 재탭)으로 기존 마커 그대로 복원 ② 담배공고 전용 모드 — ../index.html 내부 INITIAL_NOTICES·MULTI_LOCATIONS 재사용(중복 복사 0) · 와이드 시트에 관심 지역(localStorage · 기본 대전 · 시·도/구 다중 선택) 진행중 공고를 마감 임박순으로 표시(유형 배지·마감 D-day·주소·거리) · 주소를 네이버 지오코딩(캐시)해 지도 핀 표시 · 좌표 없는 공고는 「위치 미지정」 배지 · 행 탭 시 부드럽게 이동 + 핀 강조 + 상세 카드(공고유형·접수기간·공고번호·담당·위치·안내·원문 공고/담배공고 앱 링크) ③ 노유자(어린이집·유치원) 전용 모드 — ../kinder/data/* 재사용(k_<시도> 유치원 7,149곳 · d_daejeon 어린이집 790곳 · k_closed 폐원 추정 356곳) · 관심 지역(localStorage · 기본 대전) 자동 추적 · 위험도 컬러 핀(빨강 고위험 = 폐원·명단제외 추정/충원율 30% 미만/원아 0명 · 주황 주의 = 30~50%/최근 원아 급감 · 초록 양호 = 50% 이상) + 넓게 볼 때 클러스터 · 와이드 시트 위험도 필터·유치원/어린이집/폐원추정 필터·더 보기 · 어린이집(좌표 미제공)은 누르면 주소로 위치 조회 후 지도 표시 · 탭 시 상세 카드(구분·위험도 사유·정원/현원·충원율·반기 추이·건물규모·아파트 추정·원장명·tel:·전환 레이더 앱 열기) ④ 복합상권 과밀 안내 배너 5초 뒤 부드럽게 자동 닫기(닫기 버튼 유지 · 재오픈 시 타이머 재시작) ⑤ fitRail() 버그 — 전환 중간 위치 대신 목표 배치 기준 가용 높이로 단계를 골라 공간이 넓을 때 라벨 숨김 상태로 굳지 않게 수정 + transitionend·visualViewport·resize·모드 전환 재계산 · 버스/업소 알약이 다른 정류장 점 위에 겹치지 않게 점 장애물 추가 ⑥ 첫 진입 시 고정 기본 좌표 대신 localStorage lastGps 최근 GPS에서 시작 + 실제 현위치 확인 시(사용자가 아직 분석·이동·검색 전이면) 부드럽게 중심 이동 ⑦ 기업·업체 카드 국민연금 사원수 3단계 — 이름+도로명 일치 → 시군구 내 유일 동명은 「시군구 일치 추정」 배지 → 미수록/중복은 「사원수: 국민연금 미수록 (1인·본사 일괄 가입 추정)」 안내 1줄 · ?v=2144 캐시 갱신',
     'v21.4.3 — (#69691·#69709·#69614·#69640·#69654) 폴리곤 레이더 클리핑 · 중복 현위치 핀 제거 · 반경 교집합 원 유지/자동해제: ① 도보·차량·다각형 권역(ZONE_SCAN) — 바깥 원형 레이더 테두리 링(.zr-rim) 숨김(#zoneScan.poly-clip) + 회전하는 스캔 부채꼴(.zr-disc)을 실제 권역 폴리곤(clip-path: polygon…) 안쪽에서만 회전하도록 클리핑 · 빔 크기는 폴리곤 최대 반지름 전체를 덮게 조정(반경 모드 원형 12시→12시 소나 레이더는 그대로) ② 중복 빨간 핀(#69709) — 현 위치(GPS) 마커(.gpsdot)가 분석 중심 핀(.cmark)과 똑같은 빨간 점이라 두 핀이 나란히 보이던 문제 → 현위치 마커를 작은 반투명 파란 GPS 점(14px · z 160)으로 구분 · 분석 중 반경 모드에서 분석 중심과 10px 이내로 겹치면 자동 숨김(.gps-dup → 빨간 분석 중심 핀 1개만) · 「현 위치 상권분석 시작」 알약은 분석 시작·재조사·다각형 모드에서 다시 표시되지 않게 확실히 제어 ③ 반경 교집합 원(#69614·#69640·#69654) — 숨은 꾹 누르기(롱프레스 2초) 이벤트·타이머 완전 제거 · 점포 카드 「반경 교집합 원」 버튼 ON → 카드 닫기·확대/축소·살짝 둘러보기 중 유지 · 반경 수치 변경 시 같은 수치로 자동 리사이즈 · 다각형·차량·도보 전환 / 다른 물건(매장·건물) 탭 / 중심 이동·새 지역 재조사 시 즉시 자동 해제 ④ 직접 검색·치킨 업종 팝오버에서 「노유자시설 분석 = 유치원·어린이집 분석」 베이지 안내줄 숨김(노유자 레일 버튼이 있는 편의점·커피·베이커리에서만 유지) ⑤ (#69738) 우측 레일 「권역」 버튼 표시 라벨 → 「반경」(data 속성·기능·팝업 그대로) ⑥ (#69753) 「아이콘 · 배지 범례」 목록 3열 넘침 → 2열 고정(repeat(2, minmax(0, 1fr)))으로 「N(업소수 2~9개 이내)」·「(업소수 10개 이상)」 말줄임 잘림 해소 ⑦ (#69765) 범례에 「유동인구(히트맵)」 색상 범례 행 추가(미니 그라데이션 바 — 실제 히트맵 팔레트 그대로) · ?v=2143 캐시 갱신',
     'v21.4.2 — (#69489·IMG_9957) 헤더 돋보기 마스코트 + 모자 컬러: ① 초록 모자 돋보기 마스코트 GIF(9포즈 · 444×395 · 흰 배경)에서 GrabCut 외곽 플러드필 + 화이트 디프린지 페더링으로 투명 배경을 뽑아 4포즈(idle·think·scan·joy · 172×160 WebP 4종 합 약 26KB) 생성 — 흰 몸체·하이라이트 무손상 ② 상단 헤더(SITE:ON 로고 오른쪽 ~ 검색창 위 빈 레인 · 바닥선 정렬 · 높이 34px · 헤더 26→30px만)에 배치, 터치는 캐릭터 이미지 본체만(헤더 레인·버튼 pointer-events none → img만 auto) ③ 상태 기반 GPU transform 애니메이션 — 평소 좌→우 산책(10.8s) → 고개 갸웃 멈춤(think 포즈) → 좌우 반전 → 우→좌 복귀 + 통통 바운스 · body.zone-scanning/summary-loading 조사 중 1.8배속 질주(scan 포즈) + 경쾌한 통통 · 조사 완료(ZONE_SCAN.onSonarEnd · summary-loading 해제) 제자리 폴짝 점프 + ✦ 반짝 1회 · 탭 이스터에그 톡 점프 + 살짝 기울기 · prefers-reduced-motion 정지 ④ 환경설정 › 마스코트 컬러 — 7색 원형 스와치(그린·블루·청록·퍼플·핑크·옐로·차콜) CSS hue-rotate 필터(에셋 추가 0바이트 · 흰 몸체는 그대로 · 선택 시 파란 링) · localStorage 저장 · ?v=2142 캐시 갱신',
