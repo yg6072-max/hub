@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2126">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2126">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2126">
+<link rel="manifest" href="./manifest.json?v=2127">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2127">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2127">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -595,6 +595,12 @@
   .bdot.out { opacity: 0.42; }
   .bdot.off { display: none; }
   .bdot.sel { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-50% + var(--ndy, 0px))) scale(1.4); box-shadow: 0 0 0 2.5px rgba(17, 19, 24, 0.92), 0 2px 8px rgba(9, 14, 24, 0.45); }
+  /* v21.2.7 (#68261·#68279·#68291) — 복합상권 과밀 모드(body.dense-zone): 1~2세대 소규모 세대수 원(.bdot.s12 = 1~2세대)은 작은 반투명 점으로 축소(숫자 숨김)
+     → 경쟁점(GS25·CU·SE·E24·SSM·마트)·N업소 배지·대형 주거 이름표가 한눈에 선명하게 보인다. 줌 19+(body.dense-zoom-restore) · 세대 단독 탭(body.view-hh)에서는 원래 숫자 원 복원 */
+  body.dense-zone:not(.dense-zoom-restore):not(.view-hh) .bdot.s12:not(.out):not(.sel) { width: 7px; height: 7px; font-size: 0; border-width: 1px; opacity: 0.55; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55); }
+  body.dense-zone:not(.dense-zoom-restore):not(.view-hh) .bdot.s12:not(.out):not(.sel) > span { display: none; }
+  /* 1업종 통합 보라 링(.st1ring)은 축소해도 보라 링 유지 */
+  body.dense-zone:not(.dense-zoom-restore):not(.view-hh) .bdot.s12.st1ring:not(.out):not(.sel) { width: 11px; height: 11px; opacity: 1; box-shadow: 0 0 0 2.2px #7C3AED, 0 0 0 3.6px rgba(124, 58, 237, 0.22), 0 1px 5px rgba(9, 14, 24, 0.42); }
   .btip { display: none; position: absolute; left: 0; bottom: 10px; transform: translateX(-50%); padding: 5px 9px; border-radius: 8px; background: #111827; color: #FFFFFF; font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); pointer-events: none; z-index: 60; }
   .btip b { font-weight: 800; }
   .btip::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: #111827; transform: rotate(45deg); border-radius: 0 0 2px 0; }
@@ -727,6 +733,7 @@
   .aname.out .an-bot { background: #F1F5F9; color: #64748B; }
   .aname.out .an-bot span { color: #94A3B8; }
   .aname.out::after { border-color: #94A3B8; background: #FFFFFF; }
+  .aname.outfar { display: none !important; }   /* v21.2.7 (#68359) — 권역 경계 +50m 버퍼 밖 소규모(100세대 미만) 회색 참고 이름표 숨김 */
   .aname.sel { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-100% - 8px + var(--ndy, 0px))) scale(1.05); box-shadow: 0 0 0 2.5px #111318, 0 6px 14px rgba(15, 23, 42, 0.34); z-index: 60; }
   .aname:hover { box-shadow: 0 0 0 1.5px rgba(17, 19, 24, 0.55), 0 4px 10px rgba(15, 23, 42, 0.28); z-index: 55; }
   /* v17.2 (#60099) — 빨간 중심점(.cmark)과 단지 좌표가 28px 이내인 아파트 이름표는 위로 30px 비켜 배치 */
@@ -1082,7 +1089,7 @@
   .lyco-wrap.moved .lymk.lyco { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.34); }
 
   /* ---------- 하단 3탭 바 — v21.2.3 (#67835 · IMG_9929) 인스타식 플로팅 유리 아일랜드 ---------- */
-  .tabbar { position: fixed; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 10px);
+  .tabbar { position: fixed; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(max(env(safe-area-inset-bottom, 0px) - 20px, 0px) + 10px);   /* v21.2.7 (#68400·IMG_9940) — 안전영역에서 20px 내려(홈 인디케이터 위 ~10px) 좌우 간격(14px)과 균형 · --tab-h 자동 연동 */
     width: calc(100% - 28px); max-width: 420px; z-index: 720; padding: 0; border-radius: 999px;
     background: rgba(255, 255, 255, 0.80);
     -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
@@ -2088,7 +2095,7 @@
 <!-- v21.1.3 (#66540) — 복합상권 과밀 마커 안내: 화면 안 권역 내 배지(세대·업소·경쟁점)가 임계치(80) 이상일 때만 슬림 1줄 배너 · 닫기 시 같은 세션에서 다시 표시 안 함 -->
 <div id="densityNotice" class="dnotice hidden" role="status" aria-live="polite">
   <span class="dn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 12.4 L12 17.4 L21 12.4"/><path d="M3 16.4 L12 21.4 L21 16.4" opacity="0.55"/></svg></span>
-  <span class="dn-txt">복합상권은 <b>마커가 많아 주요 항목만</b> 표시됩니다 · 세부 정보는 <b>하단 시트</b>에서 확인하세요</span>
+  <span class="dn-txt">복합상권은 레이어가 많아 <b>표시를 일부 축소</b>했습니다. 필요한 항목은 레이어에서 선택해 활용하세요.</span>
   <button type="button" id="densityClose" class="dn-close" aria-label="과밀 안내 닫기">닫기</button>
 </div>
 <button type="button" id="pcBackPill" class="pcback" aria-label="모바일 화면으로 돌아가기">📱 모바일로 돌아가기</button>
@@ -2726,7 +2733,7 @@
         return { remove: function () { for (var i = 0; i < arr.length; i++) { try { arr[i].setMap(null); } catch (e) {} } } };
       },
       addHeatLines: function (lines) {
-        var arr = [];
+        var arr = [], ops = [];
         for (var i = 0; i < lines.length; i++) {
           (function (l) {
             var path = l.pts.map(function (p) { return new naver.maps.LatLng(p[0], p[1]); });
@@ -2737,10 +2744,17 @@
               clickable: !!l.onClick, zIndex: 5
             });
             if (l.onClick) naver.maps.Event.addListener(pl, 'click', function () { lastOverlayClick = Date.now(); l.onClick(); });
-            arr.push(pl);
+            arr.push(pl); ops.push(Number(l.opacity) || 0);
           })(lines[i]);
         }
-        return { remove: function () { for (var i = 0; i < arr.length; i++) { try { arr[i].setMap(null); } catch (e) {} } } };
+        return {
+          remove: function () { for (var i = 0; i < arr.length; i++) { try { arr[i].setMap(null); } catch (e) {} } },
+          /* v21.2.7 (#68261) — 소나 핑 동기화: 투명도 배율 0~1 (마커와 같은 순간 0→1 공개) */
+          setOpacity: function (f) {
+            f = Math.max(0, Math.min(1, Number(f))); if (!isFinite(f)) f = 1;
+            for (var i2 = 0; i2 < arr.length; i2++) { try { arr[i2].setOptions({ strokeOpacity: ops[i2] * f }); } catch (e) {} }
+          }
+        };
       },
       addPath: function (pts, closed, opts) {
         opts = opts || {};
@@ -2922,16 +2936,22 @@
         return { remove: function () { for (var i = 0; i < arr.length; i++) { try { map.removeLayer(arr[i]); } catch (e) {} } } };
       },
       addHeatLines: function (lines) {
-        var arr = [];
+        var arr = [], ops = [];
         for (var i = 0; i < lines.length; i++) {
           (function (l) {
             var pl = L.polyline(l.pts, { color: l.color, opacity: l.opacity, weight: l.weight, lineCap: 'round', lineJoin: 'round', interactive: !!l.onClick });
             pl.addTo(map);
             if (l.onClick) pl.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); lastOverlayClick = Date.now(); l.onClick(); });
-            arr.push(pl);
+            arr.push(pl); ops.push(Number(l.opacity) || 0);
           })(lines[i]);
         }
-        return { remove: function () { for (var i = 0; i < arr.length; i++) { try { map.removeLayer(arr[i]); } catch (e) {} } } };
+        return {
+          remove: function () { for (var i = 0; i < arr.length; i++) { try { map.removeLayer(arr[i]); } catch (e) {} } },
+          setOpacity: function (f) {
+            f = Math.max(0, Math.min(1, Number(f))); if (!isFinite(f)) f = 1;
+            for (var i2 = 0; i2 < arr.length; i2++) { try { arr[i2].setStyle({ opacity: ops[i2] * f }); } catch (e) {} }
+          }
+        };
       },
       addPath: function (pts, closed, opts) {
         opts = opts || {};
@@ -3065,7 +3085,15 @@
   var markers = [];
   var lastOverlayClick = 0;
 
-  function tipText(b) { return (b.households > 0 ? fmt(b.households) + '세대 · ' : '') + b.name; }
+  /* v21.2.7 (#68359·f_38) — 건축물대장 총괄표제부 접미(총괄·총괄동·총괄표제부 …) 꼬리 제거: '극동늘푸른아파트 총괄동' → '극동늘푸른아파트' */
+  function cleanBldDisplayName(n) {
+    var raw = String(n == null ? '' : n).trim();
+    if (!raw) return '';
+    var s2 = raw.replace(/\s+총괄[^\s]*(\s*외\s*\d+[^\s]*)?\s*$/, '').trim();
+    s2 = s2.replace(/(아파트|오피스텔|주상복합|빌라|단지|타운|맨션|하이츠|빌)총괄[^\s]*\s*$/, '$1').trim();
+    return s2 || raw;
+  }
+  function tipText(b) { return (b.households > 0 ? fmt(b.households) + '세대 · ' : '') + cleanBldDisplayName(b.name); }
 
   /* 입주예정 스키마: moveInStatus === 'planned' 또는 planned === true */
   function isPlanned(b) { return !!(b && (b.moveInStatus === 'planned' || b.planned === true)); }
@@ -3078,11 +3106,11 @@
     '죽동 리슈빌까사포레': '리슈빌까사포레'
   };
   function shortComplexName(b) {
-    var n = String(b && b.name || '').trim();
+    var n = cleanBldDisplayName(b && b.name).trim();
     if (SHORT_NAMES[n]) return SHORT_NAMES[n];
     n = n.replace(/^죽동\s*/, '').replace(/\s*\(.*\)\s*$/, '').replace(/(아파트|오피스텔)$/, '').trim();
     if (n.length > 10) n = n.slice(0, 10) + '…';
-    return n || (b && b.name) || '';
+    return n || cleanBldDisplayName(b && b.name) || '';
   }
 
   function buildMarkers() {
@@ -3119,6 +3147,7 @@
           var hhN = Math.round(Number(xrayEffHh(b)) || 0);
           var hhTxt = hhN > 0 ? String(hhN) : '';
           var hhCls = hhTxt ? (' has-num d' + Math.min(4, hhTxt.length)) : '';
+          if (hhN > 0 && hhN <= 2) hhCls += ' s12';   /* v21.2.7 — 과밀 모드에서 작은 점으로 축소할 1~2세대 소규모 원 */
           html = '<div class="bdot' + hhCls + '" data-bid="' + esc(b.id) + '" style="--c:' + t.color + '"><span>' + esc(hhTxt) + '</span></div><div class="btip">' + esc(tipText(b)) + '</div>';
         }
         var h = ENGINE.addMarker({
@@ -3139,7 +3168,9 @@
     var sel = (state.selectedId === x.b.id);
     var on = sel || x.hover;
     if (x.wrap) x.wrap.classList.toggle('tip-on', on);
-    x.m.setZ(sel ? 3000 : (x.hover ? 2000 : (x.big ? 600 : 150)));
+    /* v21.2.7 — 과밀 모드에서는 1~2세대 소규모 원을 z-index 최하단(90)으로: 경쟁점(900)·N업소(800)·대형 주거(600)가 항상 위 */
+    var denseLow = !x.big && denseCollapseOn() && x.el && x.el.classList.contains('s12');
+    x.m.setZ(sel ? 3000 : (x.hover ? 2000 : (x.big ? 600 : (denseLow ? 90 : 150))));
   }
   function onMarkerClick(b) {
     lastOverlayClick = Date.now();
@@ -3156,7 +3187,10 @@
       var sel = state.selectedId === b.id;
       var en = !!state.enabled[b.type];
       el.classList.toggle('off', !en);
-      el.classList.toggle('out', !b._in && !sel);
+      var isOut = !b._in && !sel;
+      el.classList.toggle('out', isOut);
+      /* v21.2.7 (#68359) — 권역 경계 +50m 완충 버퍼 밖의 소규모(100세대 미만) 회색 참고 이름표는 숨김(단지급 대형만 유지) */
+      if (x.big) el.classList.toggle('outfar', isOut && distOutsideZone(b.lat, b.lng) > OUT_REF_BUFFER_M && (Number(b.households) || 0) < OUT_REF_MIN_HH);
       el.classList.toggle('sel', sel);
       if (el.classList.contains('hide')) el.classList.remove('hide');
       if (x.big) updateAnameText(el, b);
@@ -3185,7 +3219,7 @@
       bot.innerHTML = inner;
     }
     var head = eh > 0 ? (fmt(eh) + '세대') : (tot > 0 ? ('동 미확인 · 전체 ' + fmt(tot) + '세대') : '세대 미확인');
-    var tip = head + (xr && xr.partial ? (xr.unknown ? ' (전체 ' + fmt(b.households) + '세대 · 일부 포함 · 동별 위치 미수집)' : ' (전체 ' + fmt(b.households) + '세대 · 포함 ' + xr.inN + '/' + xr.allN + '동)') : '') + ' · ' + b.name;
+    var tip = head + (xr && xr.partial ? (xr.unknown ? ' (전체 ' + fmt(b.households) + '세대 · 일부 포함 · 동별 위치 미수집)' : ' (전체 ' + fmt(b.households) + '세대 · 포함 ' + xr.inN + '/' + xr.allN + '동)') : '') + ' · ' + cleanBldDisplayName(b.name);
     if (el.getAttribute('title') !== tip) el.setAttribute('title', tip);
   }
 
@@ -3449,6 +3483,7 @@
     /* v17.5 — 반경 마커 A안: 줌 16 미만이면 파랑 원 안의 세대수 숫자를 숨긴다(작은 점으로) */
     var bdotZ = Number(ENGINE.getZoom());
     document.body.classList.toggle('bdot-num-off', isFinite(bdotZ) && bdotZ < 16);
+    syncDenseZoomRestore(bdotZ);   /* v21.2.7 — 줌 19+ 이면 과밀 축소 해제(원래 숫자 원 복원) */
     /* v17.2 (#60099) — 빨간 중심점이 아파트 이름표 글자를 가리지 않게:
        이름표 앵커(단지 좌표)와 중심점 화면 좌표가 28px 이내면 이름표를 위로 30px 비켜 배치 */
     var cmEl = document.querySelector('.cmark');
@@ -5459,7 +5494,7 @@
         var dist = Math.round(haversine(ccp.lat, ccp.lng, it.lat, it.lng));
         var html = '<div class="lymk lysec' + (i === nearIdx ? ' near1' : '') + '" style="--lc:' + bm.color + ';--ink:' + (bm.ink || '#FFFFFF') + '" title="' + esc(it.name + ' · 직선 ' + compDistTxt(dist)) + '">' + esc(bm.code) + '</div>';
         var mh = ENGINE.addMarker({
-          lat: it.lat, lng: it.lng, html: html, wrapClass: 'ly-wrap', zIndex: 480,
+          lat: it.lat, lng: it.lng, html: html, wrapClass: 'ly-wrap', zIndex: 880,   /* v21.2.7 — 경쟁점 배지 상단 보호(N업소 800·대형 주거 600 위) */
           onClick: function () { if (lpClickBlocked()) return; showSectorDetail(it); }
         });
         lpBind(mh && mh.el, it);               // v17 — 2초 롱프레스: 빨간 점선 반경 교집합 원 미리보기
@@ -6715,7 +6750,7 @@
       var valTxt = (eh > 0 ? fmt(eh) : (b.households > 0 ? '전체 ' + fmt(b.households) : '–')) + (eh > 0 && xr && xr.partial ? ' / 전체 ' + fmt(b.households) : '');
       out.push('<button type="button" class="li" data-id="' + esc(b.id) + '">' +
         '<i class="ldot" style="background:' + t.color + '"></i>' +
-        '<span class="lmain"><b>' + esc(b.name) + '</b><small>' + esc(sub) + '</small></span>' +
+        '<span class="lmain"><b>' + esc(cleanBldDisplayName(b.name) || b.name) + '</b><small>' + esc(sub) + '</small></span>' +
         '<span class="lval">' + valTxt + '<span>세대</span></span></button>');
     }
     bldList.innerHTML = out.join('');
@@ -6800,7 +6835,7 @@
     dPoi.classList.add('hidden');
     var dt = $('dType');
     dt.innerHTML = typeIcon(b.type) + '<span>' + esc(t.label) + '</span>'; dt.style.background = t.soft; dt.style.color = t.color;
-    $('dName').textContent = b.name;
+    $('dName').textContent = cleanBldDisplayName(b.name) || b.name;
     var xr = b._xr, eh = xrayEffHh(b);
     /* v20.11 — 포함 세대수를 모를 때(? 세대 금지) 확인된 전체 세대수로 폴백하고 단위에 합계 미산입을 밝힌다 */
     $('dHh').textContent = eh > 0 ? fmt(eh) : ((Number(b.households) || 0) > 0 ? fmt(b.households) : '–');
@@ -7281,7 +7316,7 @@
       if (!isFinite(d)) continue;
       var xr = b._xr;
       out.push({
-        name: b.name || b.address || '이름 없음', addr: b.address || '', hh: Math.round(Number(xrayEffHh(b)) || 0),
+        name: cleanBldDisplayName(b.name) || b.address || '이름 없음', addr: b.address || '', hh: Math.round(Number(xrayEffHh(b)) || 0),
         dist: d, lat: la, lng: ln,
         part: (xr && xr.partial) ? (xr.unknown ? '일부 포함' : xr.inN + '/' + xr.allN + '동 포함') : ''
       });
@@ -7472,6 +7507,22 @@
       return haversine(lat, lng, state.center.lat, state.center.lng) <= state.radius;
     }
     return false;
+  }
+  /* v21.2.7 (#68359) — 권역 밖 회색 참고 이름표(.aname.out) 완충 버퍼: 경계 +50m 까지만 상시 표시
+     (반경 200m → 250m · 반경 250m → 300m · 다각형 → 경계 +50m) · 그 바깥은 100세대 미만 소규모 회색 이름표 숨김(단지급 대형만 유지) */
+  var OUT_REF_BUFFER_M = 50;
+  var OUT_REF_MIN_HH = 100;
+  function distOutsideZone(lat, lng) {
+    if (!state || !state.active) return Infinity;
+    if (state.mode === 'polygon') {
+      if (state.polyClosed && state.poly && state.poly.length >= 3) return distToPolyM(lat, lng, state.poly);
+      return Infinity;
+    }
+    if (state.mode === 'radius') {
+      if (zonePolyActive()) return distToPolyM(lat, lng, state.zonePoly);
+      return Math.max(0, haversine(lat, lng, state.center.lat, state.center.lng) - state.radius);
+    }
+    return Infinity;
   }
   function zoneBadgeMob() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 899px)').matches); } catch (e) { return false; } }
   function zoneBadgeText() {
@@ -9892,10 +9943,35 @@
     }
     return n;
   }
+  /* v21.2.7 (#68261·#68279·#68291) — 복합상권 과밀 모드: 배너 기준(화면 안 배지 80개+)과 같은 상태를 body.dense-zone 으로 토글
+     · 1~2세대 소규모 세대수 원(.bdot.s12 = 1~2세대)은 CSS 로 작은 반투명 점 축소 + z-index 최하단(90) · 경쟁점(900)·N업소(800)·대형 주거(600) 절대 보호
+     · 줌 19+(body.dense-zoom-restore) 또는 세대 단독 탭(body.view-hh)에서는 원래 숫자 원 복원 · 배너를 닫아도 축소는 유지 */
+  function denseCollapseOn() {
+    return document.body.classList.contains('dense-zone') && !document.body.classList.contains('dense-zoom-restore') && !document.body.classList.contains('view-hh');
+  }
+  function syncMarkerDenseZ() {
+    if (typeof applyTip !== 'function' || !markers || !markers.length) return;
+    for (var mi2 = 0; mi2 < markers.length; mi2++) { if (markers[mi2]) applyTip(markers[mi2]); }
+  }
+  function syncDenseZoomRestore(z) {
+    var zN = Number(z);
+    var restore = isFinite(zN) && zN >= 19;
+    var was = document.body.classList.contains('dense-zoom-restore');
+    if (was === restore) return;
+    document.body.classList.toggle('dense-zoom-restore', restore);
+    syncMarkerDenseZ();
+  }
   function maybeShowDensityNotice() {
     var el = $('densityNotice');
     if (!el) return;
-    var show = state.tab === 'map' && !densityNoticeDismissed() && densityBadgeCount() >= DENSITY_NOTICE_MIN;
+    var cnt = densityBadgeCount();
+    var dense = state.active && cnt >= DENSITY_NOTICE_MIN;
+    if (document.body.classList.contains('dense-zone') !== dense) {
+      document.body.classList.toggle('dense-zone', dense);
+      syncMarkerDenseZ();
+      if (typeof scheduleDeclutter === 'function') scheduleDeclutter();
+    }
+    var show = state.tab === 'map' && !densityNoticeDismissed() && cnt >= DENSITY_NOTICE_MIN;
     el.classList.toggle('hidden', !show);
   }
   function scheduleDensityNotice() {
@@ -11728,6 +11804,10 @@
     var on = false, mode = '';  // '' | 'walker' | 'radar'
     var pending = false;        // 실시간 조사 진행 중 — 레이더 선행 후 도로/건물이 도착하면 조사원으로 이어 걷기
     var raf = 0, fadeTimer = null, radarTimer = null, sonarTimer = null;
+    /* v21.2.7 (#68261·#68279·#68291) — 소나 핑 시작/종료 훅: 히트맵(유동 추정치)을 마커와 같은 순간 0→1 공개하기 위한 콜백 */
+    var sonarActive = false, sonarStartCbs = [], sonarEndCbs = [];
+    function fireSonarCbs(list) { for (var si = 0; si < list.length; si++) { try { list[si](); } catch (e) {} } }
+    function sonarEndNotify() { if (!sonarActive) return; sonarActive = false; fireSonarCbs(sonarEndCbs); }
     var scene = null, sceneKey = '';
     var radarScene = null, radarStart = 0;   // v21.2.4 — 캐시 레이더 1.0초와 함께 도는 4~6개 대표 도로 순회(legs)
     var startedAt = 0, durMs = 12000;
@@ -12419,6 +12499,7 @@
     }
     function sonarMarkers() { try { return document.querySelectorAll('.bm-wrap, .ly-wrap'); } catch (e) { return []; } }
     function sonarPingOff() {
+      sonarEndNotify();
       try { if (document.body) document.body.classList.remove('sonar-on', 'sonar-hold'); } catch (e) {}
       var list = sonarMarkers(), i;
       for (i = 0; i < list.length; i++) { try { list[i].classList.remove('sn-ping'); } catch (e2) {} }
@@ -12438,6 +12519,8 @@
         try { el.style.setProperty('--sd', d.ms + 'ms'); el.setAttribute('data-sonar-deg', String(Math.round(d.deg))); } catch (e1) {}
         el.classList.add('sn-ping');
       }
+      sonarActive = true;
+      fireSonarCbs(sonarStartCbs);   // v21.2.7 — 소나 핑 시작: 히트맵 레이어도 마커처럼 보류
     }
     function beginRadar(prelude) {
       on = true; mode = 'radar';
@@ -12453,7 +12536,7 @@
       if (zrWrap) zrWrap.classList.add('in');                     // 레이더 12시(0°) 출발 · linear 1.0초
       try { if (document.body) { void document.body.offsetWidth; document.body.classList.remove('sonar-hold'); } } catch (e1) {}   // 같은 프레임에 해제 → 빔이 지나가는 각도부터 opacity·scale 전환이 예약(--sd)된다
       clearTimeout(sonarTimer);
-      sonarTimer = setTimeout(function () { sonarTimer = null; sonarPingOff(); }, RADAR_MS + 360);   // 안전 보장: 1.0초 완료 직후 모든 보류 클래스 100% 해제
+      sonarTimer = setTimeout(function () { sonarTimer = null; sonarEndNotify(); sonarPingOff(); }, RADAR_MS + 360);   // 안전 보장: 1.0초 완료 직후 모든 보류 클래스 100% 해제
       raf = requestAnimationFrame(radarFrame);
       radarTimer = setTimeout(function () {
         radarTimer = null;
@@ -12464,11 +12547,13 @@
           on = false; mode = '';
           radarScene = null;
           setHold(false);
+          sonarEndNotify();   // v21.2.7 — 레이더 1바퀴 종료: 보류한 히트맵을 마커 최종 상태와 동시에 공개
           if (zrWrap) zrWrap.classList.remove('in');
           root.classList.remove('radar-mode', 'walker-mode');
           return;
         }
         setHold(false);   // 레이더 1바퀴 완료 → 요약 숫자 페이드인
+        sonarEndNotify();   // v21.2.7 — 레이더 1바퀴 종료: 보류한 히트맵을 마커 최종 상태와 동시에 공개
         try { fade(); } catch (e) {}
       }, RADAR_MS);
     }
@@ -12496,6 +12581,9 @@
 
     return {
       show: show, fade: fade, hide: hide, radar: radar, onShapeChanged: onShapeChanged, onRoadsReady: onRoadsReady,
+      sonarActive: function () { return sonarActive; },
+      onSonarStart: function (cb) { if (typeof cb === 'function') sonarStartCbs.push(cb); },
+      onSonarEnd: function (cb) { if (typeof cb === 'function') sonarEndCbs.push(cb); },
       debug: function () {
         function legInfo(sc) {
           if (!sc || !sc.legs) return null;
@@ -13448,6 +13536,7 @@
     return u;
   }
   function clearLayerMarkers(name) {
+    if (name === 'heat' && typeof heatResetReveal === 'function') heatResetReveal();   /* v21.2.7 — 히트맵 소나 동기화 상태 초기화 */
     var arr = layerMarkers[name] || [];
     for (var i = 0; i < arr.length; i++) { try { arr[i].remove(); } catch (e) {} }
     layerMarkers[name] = [];
@@ -13503,6 +13592,7 @@
       var zStoreSingle = !zOk || zNow >= 15;   // 1곳 배지: 줌 15 이상에서만
       document.body.classList.toggle('lod-z18', z18);
       document.body.classList.toggle('bdot-num-off', zOk && zNow < 16);
+      syncDenseZoomRestore(zNow);   /* v21.2.7 — 줌 19+ 이면 과밀 축소 해제 */
       clearShopHosts();
       /* v20.1 hotfix — storeComps 는 layers.storePills 와 무관하게 항상 계산(undefined 방지):
          아래 경쟁점 배지 분기(layers.stores)에서도 참조하므로 if (layers.storePills) 밖으로 이동 */
@@ -13586,7 +13676,7 @@
           var cd = Math.round(c.dist);
           var html = '<div class="lymk lycv' + (c.kind === 'mart' ? ' mart' : '') + (c.brand === 'NH' ? ' nh' : '') + (ci === 0 ? ' near1' : '') + '" style="--lc:' + bm.color + '" title="' + esc(compTitle(c) + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분') + '">' + esc(bm.code) + '</div>';
           var mh = ENGINE.addMarker({
-            lat: Number(c.lat), lng: Number(c.lng), html: html, wrapClass: 'ly-wrap', zIndex: c.kind === 'mart' ? 470 : 475,
+            lat: Number(c.lat), lng: Number(c.lng), html: html, wrapClass: 'ly-wrap', zIndex: c.kind === 'mart' ? 890 : 900,   /* v21.2.7 — 경쟁점 배지 최상단 보호(N업소 800·대형 주거 600 위) */
             onClick: function () { if (lpClickBlocked()) return; cpListCache = comps; showCompetitorDetail(c); }
           });
           lpBind(mh && mh.el, c);                 // v17 — 2초 롱프레스: 빨간 점선 반경 교집합 원 미리보기
@@ -14453,6 +14543,12 @@
   function syncViewSeg() {
     if (!viewSegEl) return;
     var mode = currentViewMode();
+    /* v21.2.7 — 세대 단독 탭(hh)에서는 과밀 축소 해제: 숫자 원 그대로 표시 */
+    var hhNow = (mode === 'hh');
+    if (document.body.classList.contains('view-hh') !== hhNow) {
+      document.body.classList.toggle('view-hh', hhNow);
+      if (typeof syncMarkerDenseZ === 'function') syncMarkerDenseZ();
+    }
     Array.prototype.forEach.call(viewSegEl.querySelectorAll('.vsegbtn'), function (b) {
       var on = b.getAttribute('data-vs') === mode;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -15514,6 +15610,57 @@
     var prefix = kind === 'walk' ? '도보 유동 추정(자체 모델)' : (kind === 'drive' ? '차량 유동 추정(자체 모델)' : '유동 수요 추정(자체 모델)');
     toast(prefix + ' · 이 지점 기여: ' + (txt || '데이터 없음') + ' · ※ 통신사 실측이 아닌 무료 공공데이터 기반 자체 추정치', 3600);
   }
+  /* =========================================================
+     v21.2.7 (#68261·#68279·#68291) — 마커 + 유동 히트맵 소나 핑 동시 등장 동기화
+     · 소나 핑(sonar-on) 진행 중에는 히트맵 레이어(폴리라인)도 opacity 0 으로 보류 →
+       레이더 1바퀴 종료 시점(RADAR_MS)에 마커 최종 상태와 동시에 opacity 0→1(약 0.36s) 부드럽게 1회 공개
+     · 실시간 조사처럼 데이터가 레이더 종료 뒤에 도착하면 도착 즉시 1회만 페이드인(두 번 깜빡임 0)
+     · prefers-reduced-motion 에서는 즉시 표시
+     ========================================================= */
+  var heatOpacityF = 1, heatHeldBySonar = false, heatRevealRaf = 0;
+  function heatNowMs() { try { return performance.now(); } catch (e) { return Date.now(); } }
+  function heatReducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function heatHandleNow() { return (layerMarkers && layerMarkers.heat && layerMarkers.heat[0]) || null; }
+  function heatApplyOpacity(f) {
+    f = Math.max(0, Math.min(1, Number(f)));
+    if (!isFinite(f)) f = 1;
+    heatOpacityF = f;
+    var h = heatHandleNow();
+    if (h && typeof h.setOpacity === 'function') { try { h.setOpacity(f); } catch (e) {} }
+  }
+  function heatCancelReveal() {
+    if (heatRevealRaf) { try { cancelAnimationFrame(heatRevealRaf); } catch (e) {} heatRevealRaf = 0; }
+  }
+  function heatResetReveal() { heatCancelReveal(); heatHeldBySonar = false; heatOpacityF = 1; }
+  function heatRevealFade(dur) {
+    heatCancelReveal();
+    if (heatReducedMotion() || !heatHandleNow()) { heatApplyOpacity(1); return; }
+    var from = heatOpacityF, t0 = heatNowMs(), d = (dur == null ? 340 : dur), lastF = -1;
+    (function step() {
+      var t = Math.min(1, (heatNowMs() - t0) / d);
+      var ef = 1 - Math.pow(1 - t, 3);
+      var f = from + (1 - from) * ef;
+      if (t >= 1 || lastF < 0 || Math.abs(f - lastF) >= 0.04) { lastF = f; heatApplyOpacity(t >= 1 ? 1 : f); }
+      if (t < 1) heatRevealRaf = requestAnimationFrame(step); else heatRevealRaf = 0;
+    })();
+  }
+  function heatSonarSweeping() {
+    try { return !!(typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && typeof ZONE_SCAN.sonarActive === 'function' && ZONE_SCAN.sonarActive()); } catch (e) { return false; }
+  }
+  function heatOnSonarStart() {
+    if (!heatHandleNow()) return;
+    heatCancelReveal();
+    heatHeldBySonar = true;
+    heatApplyOpacity(0);
+  }
+  function heatOnSonarEnd() {
+    if (!heatHeldBySonar && heatOpacityF >= 1) return;
+    heatHeldBySonar = false;
+    heatApplyOpacity(0);
+    heatRevealFade(360);
+  }
+  if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.onSonarStart) { ZONE_SCAN.onSonarStart(heatOnSonarStart); ZONE_SCAN.onSonarEnd(heatOnSonarEnd); }
+
   function renderHeat() {
     clearLayerMarkers('heat');
     heatInfo = null;
@@ -15529,6 +15676,14 @@
     });
     var handle = ENGINE.addHeatLines ? ENGINE.addHeatLines(lines) : null;
     if (handle) layerMarkers.heat = [handle];
+    /* v21.2.7 — 소나 핑 진행 중이면 보류(0) → 레이더 종료 콜백(heatOnSonarEnd)에서 0→1 공개 ·
+       레이더 종료 뒤 데이터가 도착했으면(실시간 조사) 도착 즉시 1회만 부드럽게 페이드인 */
+    if (handle && typeof handle.setOpacity === 'function') {
+      heatCancelReveal();
+      heatApplyOpacity(0);
+      if (heatSonarSweeping()) heatHeldBySonar = true;
+      else { heatHeldBySonar = false; heatRevealFade(heatReducedMotion() ? 0 : 300); }
+    }
     var subTxt = h.basis === 'road'
       ? mt.sub + ' · 직선 ' + fmt(h.count) + '줄'
       : (kind === 'walk' ? '보행로망' : (kind === 'drive' ? '차량 도로망' : '도로망')) + ' 수신 전 — 상가·정류장·건물 기준 임시 배치';
@@ -17528,9 +17683,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.2.6';
+  var APP_VERSION = '2026.12.28-v21.2.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.2.7 — (#68261·#68279·#68291·#68359·#68400·#68441·ScreenRecording 12-28 14:03·14:08) 복합상권 우선순위·히트맵 소나 동기화: ① 복합상권 과밀 모드(body.dense-zone · 배너 기준 80개+ 연동) — 1~2세대 소규모 세대수 원(.bdot.s12 = 1~2세대)을 7px 반투명 점으로 축소(숫자 숨김 · z-index 최하단 90)하고 경쟁점 배지(900·890 · 업종 경쟁점 880) · N업소 알약(800) · 대형 주거 이름표(600)를 최상단으로 보호 · 줌 19+ 또는 세대 단독 탭(hh)에서는 원래 숫자 원 복원 ② 배너 문구를 실제 동작과 일치하게 「복합상권은 레이어가 많아 표시를 일부 축소했습니다. 필요한 항목은 레이어에서 선택해 활용하세요.」로 변경 ③ 마커 + 유동 히트맵 소나 핑 동시 등장 — 소나 핑 진행 중 히트맵 폴리라인도 opacity 0 보류 → 레이더 1바퀴 종료 시점에 마커 최종 상태와 동시에 0→1(약 0.36s) 공개 · 레이더 종료 뒤 도착한 실시간 조사 데이터는 도착 즉시 1회만 페이드인 ④ 권역 밖 회색 참고 이름표(.aname.out) 완충 버퍼 — 경계 +50m(반경 200→250m · 다각형 경계 +50m)까지는 상시 표시, 그 바깥은 100세대 미만 소규모 회색 이름표 숨김 ⑤ 건축물대장 총괄표제부 접미 정제(「극동늘푸른아파트 총괄동」 → 「극동늘푸른아파트」) ⑥ 하단 플로팅 아일랜드 탭바를 안전영역에서 20px 내려 좌우 간격과 균형 · ?v=2127 캐시 갱신',
     'v21.2.6 — (#68190·#68197·#68234·IMG_9932·IMG_9933·IMG_9934·IMG_9935·IMG_9936) 초고속 UI 정리: ① 추가 상권 정보 › 안의 중복 「포함된 건물 N개 · N세대」 목록 삭제 — 하단 시트 주거 7종 아코디언과 겹치던 건물 리스트 블록을 제거하고 「조회 정보: 실시간 건축물대장 · 조회 법정동 · 조회 시각」 출처 메타 1줄은 그대로 유지 ② 주거 유형 아코디언(아파트·주상복합·도시형생활주택·오피스텔·연립·빌라·다가구·단독주택) 목록 정렬을 세대수순 → 거리순(중심 핀 기준 오름차순 · 거리가 같을 때만 세대수 내림차순)으로 변경 · 더 보기(+N곳)도 같은 거리순 ③ AI분석 하단 버튼을 하단 시트 「추가 상권 정보 ›」와 동일한 연한 파란 스타일(#EEF5FF · 파란 테두리 · 파란 글씨)로 통일 — 접힘 「추가 상권 정보 ›」 · 펼침 「추가 상권 정보 접기 ^」 ④ AI분석 펼침 안 「세대수 상위 건물」 카드 · 「유동 수요 추정치 (자체 모델)」 카드 삭제(SWOT · 특이사항 · 데이터 출처 버튼은 유지) · ?v=2126 캐시 갱신',
     'v21.2.5 — (#67976·#67981·#68026·#68037) 1.0초 360° 소나 핑 마커 순차 등장 + 미니 조사원 제거: ① 12시(0°) → 시계 방향 360° 등속(linear) 1.0초 레이더 빔이 각 마커(세대·이름표·업소·경쟁점·학교·대학·지하철·기업 등)의 중심 핀 기준 방위각을 통과하는 순간 그 자리에서 opacity 0→1 · scale 0.82→1 「탁!」 하고 작게 튀며 페이드인(t=0 12시 · 250ms 3시 · 500ms 6시 · 750ms 9시 · 1000ms 12시 완료 — conic-gradient 선두 엣지가 t=0에 정확히 12시 · 마커 atan2 방위각과 100% 동기) ② 마커 위치 transform(Naver·Leaflet)은 건드리지 않고 opacity는 래퍼, scale은 자식에만 적용 · 1.0초 직후 모든 보류 100% 해제(opacity 1 · 클릭 정상) · prefers-reduced-motion 즉시 표시 ③ 미니 조사원 아이콘·파란 도로 순회 투어 제거(캐시 레이더 위·실시간 조사 모두) → 순수 레이더 스캔 하나로 통일 · ?v=2125 캐시 갱신',
     'v21.2.4 — (#67926·#67929·#67951·#67966) 권역 전체 도로 순회 + 레이더 1.0초·마커 시간차 reveal: ① 미니 조사원이 몇 골목만 왕복하던 것을 권역 전체 실제 도로 순회로 확장 — OSM 도로/건물 동선을 일정 길이 조각으로 나눠 4방위(북동·북서·남동·남서) × 3링(안쪽·중간·외곽)에 고르게 분산 선별(실시간 최대 16개 · 중복 도로 제외) 후 핀에서 가까운 끝점부터 최근접 순으로 이어 한 번에 훑음(왕복 없음 · 지나온 길은 파란 음영 유지 · 구간 사이는 연결선 없는 짧은 홉 · 가로세로 격자 없음) ② 캐시/샤드 레이더 모드 — 2.2초 → 1.0초(zrSweep/zrRim·RADAR_MS·CACHE_MS 전부 1000ms) 동안 동서남북 4~6개 대표 도로 세그먼트를 빠르게 순회 ③ 레이더가 도는 동안에는 세대·업소·경쟁점 마커와 하단 요약 숫자를 잠시 숨기고(body.radar-hold) 레이더 1바퀴가 끝나는 순간 일제히 페이드인 — 데이터가 레이더보다 늦게 도착하면 도착 즉시 표시(백그라운드 수신은 병렬 그대로) · 인스타식 유리 아일랜드 하단 바·24px 여백·논블로킹 유지 · ?v=2124 캐시 갱신',
@@ -17770,6 +17926,13 @@
     densityBadgeCount: densityBadgeCount,
     densityNoticeDismissed: densityNoticeDismissed,
     maybeShowDensityNotice: maybeShowDensityNotice,
+    denseCollapseOn: denseCollapseOn,
+    distOutsideZone: distOutsideZone,
+    OUT_REF_BUFFER_M: OUT_REF_BUFFER_M,
+    OUT_REF_MIN_HH: OUT_REF_MIN_HH,
+    cleanBldDisplayName: cleanBldDisplayName,
+    heatOpacity: function () { return heatOpacityF; },
+    heatHeldBySonar: function () { return heatHeldBySonar; },
     srcMeta: function () { return srcMeta; },
     setViewSegOpen: setViewSegOpen,
     viewSegOpen: function () { return viewSegOpen; },
