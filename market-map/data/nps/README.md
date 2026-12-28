@@ -10,6 +10,9 @@
 - **용량**: 샤드 271개 + index.json = **29.27 MB** 원문 JSON (gzip -6 합계 9.35 MB · index 46 KB)
   - GitHub Pages 는 JSON 을 자동 gzip 으로 전송하므로 `.json` 만 둔다.
   - 가장 큰 샤드: `11680.json` 강남구 22,005곳 999 KB(원문)·319 KB(gzip) / `30200.json` 유성구 4,799곳 251 KB
+- **배포**: 커밋 `9a38663`(2026-12-28) → GitHub Pages
+  - 라이브 `https://yg6072-max.github.io/hub/market-map/data/nps/index.json` 200 OK · `content-encoding: gzip` 실측
+  - 전송 크기: index 11.1 KB · `30200.json` 80.6 KB(0.2s급) · `11680.json` 324.9 KB(0.32s)
 
 ## 파일
 
