@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2136">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2136">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2136">
+<link rel="manifest" href="./manifest.json?v=2137">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2137">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2137">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -875,6 +875,16 @@
   .st-rep-row .nm { font-size: 12px; font-weight: 800; color: #0F172A; word-break: keep-all; overflow-wrap: anywhere; }
   .st-rep-row .sub { font-size: 10.5px; font-weight: 600; color: #64748B; }
   .st-rep-empty { padding: 9px 1px; font-size: 11px; font-weight: 600; color: #94A3B8; line-height: 1.45; }
+  /* v21.3.7 — 공단·기업 동일 건물 통합 목록 카드 (기업/업체 태그 · 행 탭 시 단건 상세) */
+  .fac-row { display: flex; align-items: flex-start; gap: 6px; padding: 6px 1px; border-bottom: 1px solid #F1F5F9; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fac-row:last-child { border-bottom: 0; }
+  .fac-row:active { background: #F8FAFC; }
+  .fac-tag { flex: none; margin-top: 1px; display: inline-flex; align-items: center; justify-content: center; height: 17px; min-width: 30px; padding: 0 5px; border-radius: 999px; background: #1E3A5F; color: #FFFFFF; font-style: normal; font-size: 8.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .fac-tag.sme { background: #0F766E; }
+  .fac-row .fc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .fac-row .nm { font-size: 12px; font-weight: 800; color: #0F172A; word-break: keep-all; overflow-wrap: anywhere; }
+  .fac-row .sub { font-size: 10.5px; font-weight: 600; color: #64748B; word-break: keep-all; overflow-wrap: anywhere; }
+  .fac-row .go { flex: none; width: 11px; height: 11px; margin-top: 3px; color: #94A3B8; }
   /* 환경설정 > 데이터 · 캐시 > 제외한 경쟁점 복원 */
   .cfg-hid { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(15, 23, 42, 0.06); }
   .cfg-hid-det { margin-top: 4px; }
@@ -1366,11 +1376,20 @@
   .lymk.lylib .bk { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF; color: var(--lc); font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: -0.04em; flex: none; }
   .lymk.lylib b { color: #FFFFFF; font-size: 10px; font-weight: 800; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lylibdot { width: 10px; height: 10px; background: #059669; }
-  /* v21.3.4 — 공단·기업 레이어: 슬레이트/네이비 「공단」 배지 (#334155 · 도트 #475569) */
-  .lymk.lyfact { --lc: #334155; gap: 4px; padding: 0 8px 0 4px; height: 22px; border: 1.5px solid #FFFFFF; background: var(--lc); color: #FFFFFF; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.42); font-size: 10px; font-weight: 800; }
-  .lymk.lyfact .fc { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF; color: var(--lc); font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: -0.04em; flex: none; }
-  .lymk.lyfact b { color: #FFFFFF; font-size: 10px; font-weight: 800; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lyfactdot { width: 10px; height: 10px; background: #475569; }
+  /* v21.3.7 — 공단·기업: 숙박/학원처럼 짧은 2색 배지 「기업」(진한 네이비 #1E3A5F) / 「업체」(청록 #0F766E) · 동일 건물 2곳+ 통합 시 개수 */
+  .lymk.lyfact { --lc: #1E3A5F; gap: 3px; padding: 0 8px; height: 22px; border: 1.5px solid #FFFFFF; background: var(--lc); color: #FFFFFF; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.42); font-size: 10px; font-weight: 800; letter-spacing: -0.01em; }
+  .lymk.lyfact.sme { --lc: #0F766E; }
+  .lymk.lyfact.mix { --lc: #334155; background: linear-gradient(90deg, #1E3A5F 0%, #1E3A5F 50%, #0F766E 50%, #0F766E 100%); }
+  .lymk.lyfact b { color: #FFFFFF; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .lyfactdot { width: 10px; height: 10px; background: #1E3A5F; }
+  .lyfactdot.sme { background: #0F766E; }
+  .lyfactdot.mix { background: linear-gradient(90deg, #1E3A5F 50%, #0F766E 50%); }
+  /* v21.3.7 (#69116) — 공단·기업 레이어로 이미 잡힌 단독 1업소(보라 원 「1」) 중복 숨김 */
+  .lymk.lystore.fac-dup-hide { display: none !important; }
+  /* v21.3.7 (#69157) — 권역 경계 밖 마커 시각 규칙: 0~100m 연한 회색 참고 표시 · 100m 초과 투명 숨김 */
+  .bm-wrap.zone-near, .ly-wrap.zone-near, .pm-wrap.zone-near { filter: grayscale(1) saturate(0); opacity: 0.55; }
+  .bm-wrap.zone-far, .ly-wrap.zone-far, .pm-wrap.zone-far { opacity: 0 !important; pointer-events: none !important; }
+  .bm-wrap.zone-far *, .ly-wrap.zone-far *, .pm-wrap.zone-far * { pointer-events: none !important; }
   /* ---------- v12: N 업소 리더 라인 · 학교/대학 2단 이름표 · 버스/숙박 상세 · 더보기(상세) ---------- */
   .lylead { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
   .lylead-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: #6D28D9; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.42); pointer-events: none; }
@@ -2307,7 +2326,7 @@
           <span class="lg-i"><i class="lg-badge" style="--c:#D97706">유치원</i><span>유치원</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#4338CA">학원</i><span>학원·교습소</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#059669">도서</i><span>도서관</span></span>
-          <span class="lg-i"><i class="lg-badge" style="--c:#334155">공단</i><span>공단·기업</span></span>
+          <span class="lg-i"><i class="lg-badges"><i class="lg-badge" style="--c:#1E3A5F">기업</i><i class="lg-badge" style="--c:#0F766E">업체</i></i><span>기업·업체 (공단)</span></span>
         </div>
       </div>
 <!-- v21.3.6 (#68899·IMG_9948) — 우측 레일 「레이어」 버튼 전용: 지도 레이어 ON / OFF 체크박스 팝업 -->
@@ -2769,6 +2788,7 @@
         wrap.className = opts.wrapClass || 'bm-wrap';
         wrap.innerHTML = opts.html;
         try { wrap.setAttribute('data-lat', opts.lat); wrap.setAttribute('data-lng', opts.lng); } catch (e) {}   // v21.2.5 — 소나 핑 방위각 계산용 좌표
+        try { if (typeof applyZoneClassToWrap === 'function') applyZoneClassToWrap(wrap, opts.lat, opts.lng); } catch (e) {}   // v21.3.7 — 권역 밖 +100m 초과 투명 숨김 · 0~100m 회색 참고
         var mk = new naver.maps.Marker({
           position: new naver.maps.LatLng(opts.lat, opts.lng),
           map: map,
@@ -2984,6 +3004,7 @@
         mk.addTo(map);
         var wrapEl = mk.getElement ? mk.getElement() : null;
         if (wrapEl) { try { wrapEl.setAttribute('data-lat', opts.lat); wrapEl.setAttribute('data-lng', opts.lng); } catch (e) {} }   // v21.2.5 — 소나 핑 방위각 계산용 좌표
+        try { if (typeof applyZoneClassToWrap === 'function') applyZoneClassToWrap(wrapEl, opts.lat, opts.lng); } catch (e) {}   // v21.3.7 — 권역 밖 +100m 초과 투명 숨김 · 0~100m 회색 참고
         var inner = wrapEl ? wrapEl.firstChild : null;
         return {
           mk: mk, wrap: wrapEl, el: inner,
@@ -3895,7 +3916,7 @@
   var declutterRaf = 0, wideIdleTimer = 0;
   function scheduleDeclutter() {
     if (declutterRaf) return;
-    declutterRaf = requestAnimationFrame(function () { declutterRaf = 0; declutter(); });
+    declutterRaf = requestAnimationFrame(function () { declutterRaf = 0; declutter(); scheduleZoneVisualSweep(); });
   }
   /* v13 — 「N 업소」 알약 배치: 건물 좌표 점을 중심으로 8방향(360°) × 거리 링을 모두 평가해
      주거 점·경쟁점 핀·학교/버스 등 다른 마커와 다른 「N 업소」 알약 모두와 겹치지 않는 빈 공간에 배치하고
@@ -7083,6 +7104,7 @@
     updateZoneBadge();
     if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
     scheduleDensityNotice();
+    scheduleZoneVisualSweep();
   }
   /* v16 — 부분 포함 단지: 영역 안에 들어온 개별 동 위치에 작은 동별 칩(「105동 · 64세대」) 표시 */
   function renderDongChips() {
@@ -7821,10 +7843,40 @@
     }
     return false;
   }
-  /* v21.2.7 (#68359) — 권역 밖 회색 참고 이름표(.aname.out) 완충 버퍼: 경계 +50m 까지만 상시 표시
-     (반경 200m → 250m · 반경 250m → 300m · 다각형 → 경계 +50m) · 그 바깥은 100세대 미만 소규모 회색 이름표 숨김(단지급 대형만 유지) */
-  var OUT_REF_BUFFER_M = 50;
+  /* v21.2.7 (#68359) — 권역 밖 회색 참고 이름표(.aname.out) 완충 버퍼
+     v21.3.7 (#69157) — 모든 권역(원형·다각형·도보) 경계 밖 +100m 초과 마커는 투명 숨김 · 0~100m 는 연한 회색 참고 표시로 통일 */
+  var OUT_REF_BUFFER_M = 100;
   var OUT_REF_MIN_HH = 100;
+  var ZONE_FADE_OUT_M = 100;   /* 경계 밖 +100m 초과 → opacity 0 · pointer-events none (시각 규칙만 · 집계 숫자는 그대로) */
+  function zoneVisualClass(lat, lng) {
+    if (!state || !state.active) return '';
+    var la = Number(lat), ln = Number(lng);
+    if (!isFinite(la) || !isFinite(ln) || (!la && !ln)) return '';
+    if (zoneInside(la, ln)) return '';
+    var d = distOutsideZone(la, ln);
+    if (!isFinite(d)) return '';
+    return d > ZONE_FADE_OUT_M ? 'zone-far' : 'zone-near';
+  }
+  function applyZoneClassToWrap(wrap, lat, lng) {
+    if (!wrap || !wrap.classList) return;
+    if (!(wrap.classList.contains('bm-wrap') || wrap.classList.contains('ly-wrap') || wrap.classList.contains('pm-wrap'))) return;
+    var c = zoneVisualClass(lat != null ? lat : wrap.getAttribute('data-lat'), lng != null ? lng : wrap.getAttribute('data-lng'));
+    wrap.classList.toggle('zone-far', c === 'zone-far');
+    wrap.classList.toggle('zone-near', c === 'zone-near');
+  }
+  function refreshZoneVisualClasses() {
+    try {
+      var els = document.querySelectorAll('.bm-wrap, .ly-wrap, .pm-wrap');
+      for (var i = 0; i < els.length; i++) applyZoneClassToWrap(els[i]);
+    } catch (e) {}
+  }
+  var zoneVisRaf = 0;
+  function scheduleZoneVisualSweep() {
+    if (zoneVisRaf) return;
+    try {
+      zoneVisRaf = requestAnimationFrame(function () { zoneVisRaf = 0; refreshZoneVisualClasses(); });
+    } catch (e) { zoneVisRaf = 0; refreshZoneVisualClasses(); }
+  }
   function distOutsideZone(lat, lng) {
     if (!state || !state.active) return Infinity;
     if (state.mode === 'polygon') {
@@ -10250,6 +10302,7 @@
     for (var i = 0; i < nodes.length; i++) {
       var e = nodes[i];
       if (e.classList.contains('out')) continue;   /* 권역 밖 흐린 점은 과밀 집계에서 제외 */
+      if (e.closest && e.closest('.zone-far')) continue;   /* v21.3.7 — 권역 밖 +100m 초과 투명 숨김 마커도 과밀 집계에서 제외 */
       var cs = window.getComputedStyle(e);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) continue;
       var r = e.getBoundingClientRect();
@@ -10302,6 +10355,7 @@
   function scheduleDensityNotice() {
     clearTimeout(densityNoticeTimer);
     densityNoticeTimer = setTimeout(maybeShowDensityNotice, 90);
+    scheduleZoneVisualSweep();
   }
   function dismissDensityNotice() {
     try { sessionStorage.setItem(DENSITY_NOTICE_KEY, '1'); } catch (e) {}
@@ -11200,6 +11254,12 @@
   var layerSeq = { stores: 0, bus: 0, lodging: 0, edu: 0, transit: 0 };
   var layerAbort = {};
   var layerRetryTimer = {};
+  /* v21.3.7 (#69141) — 새 영역 조사 1순위(세대수 + /api/stores 경쟁점) 우선 호출 상태
+     · syncArea 시작 시 stores 를 세대수(건축물대장)와 병렬로 먼저 쏙고, 보조 레이어는 1순위 응답 도착 후에만 호출
+     · 레이더 완료·소나 핑 공개(lpFinish)도 1순위 도착 기준으로 선행 */
+  var priorityArea = null;
+  var PRIORITY_WAIT_MAX_MS = 8000;
+  var layerAppliedToken = {};
   var layerDataCache = {};
   var layerCacheOrder = [];
   function layerCacheGet(key) { return (key && layerDataCache[key]) || null; }
@@ -13758,6 +13818,16 @@
     setSummaryLoading(true);
     clearAreaLayerMarkers();   /* v21.3.5 — 새 분석 시작 즉시 이전 레이어 잔상 제거 */
     lpBegin();
+    /* v21.3.7 (#69141) — 1순위(세대수 + /api/stores 경쟁점)를 syncArea 시작과 동시에 최우선 병렬 호출.
+       2순위(학교·유치원·학원·도서관·공단·숙박·버스·지하철 등 보조 레이어)는 1순위 응답 도착 직후 백그라운드 호출. */
+    priorityArea = { seq: seq, storesNeeded: storesLayerNeeded(), storesSettled: false, datasetReady: false, secondaryStarted: false, finished: false, waitTimer: null, skipStoresRefreshOnce: false };
+    if (!priorityArea.storesNeeded) priorityArea.storesSettled = true;
+    try { prefetchPriorityStores(seq); } catch (ePri) {}
+    if (priorityArea.storesNeeded) {
+      priorityArea.waitTimer = setTimeout(function () {
+        if (priorityArea && priorityArea.seq === seq && !priorityArea.storesSettled) { try { noteStoresSettled(false); } catch (ePri2) {} }
+      }, PRIORITY_WAIT_MAX_MS);
+    }
     bgHold++;   /* v20.12 — 새 조사(우선 집합 지오코딩)가 끝날 때까지 배경 채우기는 양보 */
     var bgHoldReleased = false;
     function releaseBgHold() {
@@ -13771,12 +13841,13 @@
     var chain = zonePolyGate().then(function () {
       if (seq !== areaSeq) return null;
       var pts = sampleAreaPoints();
-      if (!pts.length) { setCenterLoading(false); setSummaryLoading(false); lpAbort(); return null; }
+      if (!pts.length) { endPriorityArea(seq); setCenterLoading(false); setSummaryLoading(false); lpAbort(); return null; }
       /* v20.12 — VWorld 연속지적도 PNU 집합을 법정동 샘플링과 병렬로 먼저 확보(반경·도보·차량·다각형 bbox + 여유 70m) */
       var pnuP = surveyPriorityPnuSet().catch(function () { return null; });
       return resolveSampleDongs(textHint).then(function (dongs) {
       if (seq !== areaSeq) return null;
       if (!dongs || !dongs.length) {
+        endPriorityArea(seq);
         lpAbort(); setCenterLoading(false); setSummaryLoading(false); if (state.dataset) refreshAll();
         if (Date.now() - dongToastAt > 3500) {
           dongToastAt = Date.now();
@@ -13802,6 +13873,7 @@
           setCenterLoading(false);
           var comp = composeMergedDataset(list, center);
           if (!comp.ds) {
+            endPriorityArea(seq);
             lpAbort();
             setSummaryLoading(false); if (state.dataset) refreshAll();
             var emsg = '';
@@ -13811,12 +13883,14 @@
             if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
             return null;
           }
+          if (priorityArea && priorityArea.seq === seq) priorityArea.datasetReady = true;
           applyLiveDataset(comp.ds, { center: center });
-          lpFinish();
+          /* v21.3.7 (#69141) — lpFinish(레이더 마무리·소나 핑 공개)는 1순위(세대수+경쟁점) 도착 기준으로 maybePriorityReady 가 호출 */
           var names = comp.ds.dongs.map(function (d) { return d.name; }).join(' · ');
           liveStatus = { ok: true, msg: '실시간 조회 성공 · ' + comp.ds.dongs.length + '개 동 · ' + fmt(comp.ds.buildings.length) + '개 건물', code: comp.ds.dongCode, at: Date.now() };
           if (state.tab === 'ai' || state.tab === 'cfg') renderTabPanel();
           refreshLayers();
+          maybePriorityReady();
           return comp.ds;
         });
       });
@@ -13836,6 +13910,7 @@
   /* 지도/설정에서 특정 법정동을 바로 불러오는 테스트·도구용 핸들 */
   function loadLiveDong(code10, opts) {
     opts = opts || {};
+    try { endPriorityArea(); } catch (e0) {}
     var meta = findDongByCode(code10) || { code: code10, dong: opts.name || '법정동', sgg: '', sido: '', full: opts.full || opts.name || '' };
     if (opts.name) meta.dong = opts.name;
     if (opts.full) meta.full = opts.full;
@@ -14057,7 +14132,8 @@
             var shop = b1._single || {};
             var fl = storeFloorLabel(shop.flrNo);
             var ttl1 = b1.addr + ' · 업소 1곳 · ' + (shop.name || '') + (shop.scls ? ' (' + shop.scls + ')' : '') + (fl ? ' · ' + fl : '');
-            var html1 = '<div class="lymk lystore ' + (zStoreDetail ? 'st1' : 'st1w') + '" data-sk="' + esc(sk1) + '" data-count="1" title="' + esc(ttl1) + '">1</div>';
+            var fa1 = facNormAddrKey(b1.addr || shop.addr || ''), fn1 = facNormNameKey(shop.name || '');
+            var html1 = '<div class="lymk lystore ' + (zStoreDetail ? 'st1' : 'st1w') + (facSuppressStoreSingle(b1) ? ' fac-dup-hide' : '') + '" data-sk="' + esc(sk1) + '" data-count="1" data-fa="' + esc(fa1) + '" data-fn="' + esc(fn1) + '" title="' + esc(ttl1) + '">1</div>';
             arr.push(ENGINE.addMarker({
               lat: b1.lat, lng: b1.lng, html: html1, wrapClass: 'ly-wrap', zIndex: 560,
               onClick: function () { showStoreListDetail(b1); }
@@ -15249,12 +15325,18 @@
      v21.3.4 — 공단·기업 레이어 (한국산업단지공단 팩토리온 공장등록필지 15087615 · /api/factories)
      · 켜면 현재 권역의 시도·시군구·법정동(adresCode) 기준으로 Worker /api/factories 온디맨드 호출 + 세션 캐시(7일 엣지 캐시)
      · 원본에 좌표가 없어 도로명주소(addr)를 온디맨드 지오코딩(세션 캐시 · 동시 3개 · 상한 80곳) + 502 시 1회 자동 재시도
-     · 권역 안 + 경계 200m 이내 공장을 슬레이트 「공단」 배지(줌 17+ 기업명 · 아래 도트)로 표시 (기본 OFF)
-     · 탭하면 상세 카드 — 기업명·산업단지명·용도지역·건축면적·대표자·전화(tel:)·주소 (직원수는 원천에 없어 미표시)
+     · 권역 안 + 경계 200m 이내 공장을 「기업」(네이비 · (주)/주식회사/(유)/㈜ 또는 건축면적 ≥ 1,000㎡) / 「업체」(청록) 짧은 2색 배지로 표시 (기본 OFF)
+     · v21.3.7 (#69017~#69130) — 동일 건물(좌표 15m 이내) 2곳+ 는 「기업 N」·「업체 N」·「기업·업체 N」 1개 통합 배지 + 탭 시 건물 내 전체 입주 기업 목록 카드,
+       카드는 1줄 배지+업체명 / 2줄 직선거리·도보 / 칩 주소·건축면적·대표자·전화·산업단지명만(값 있는 항목 · API 번호·각주 없음) · 같은 주소/업체명 단독 1업소 보라 원 「1」 중복 숨김
+       (직원수는 원천에 없고 국민연금 조인 캐시도 없어 표시하지 않음)
      ========================================================= */
   var FAC_NEAR_BUFFER_M = 200;
-  var FAC_COLOR = '#334155';
+  var FAC_COLOR = '#1E3A5F';        /* v21.3.7 — 「기업」 진한 네이비 */
+  var FAC_COLOR_SME = '#0F766E';    /* v21.3.7 — 「업체」 차분한 청록 */
+  var FAC_COLOR_MIX = '#334155';    /* 기업·업체 혼합(카드 배지 보조색 · 마커는 네이비↔청록 그라데이션) */
   var FAC_DOT_COLOR = '#475569';
+  var FAC_GROUP_M = 15;             /* v21.3.7 — 동일 건물(좌표 15m 이내) 2곳 이상 통합 */
+  var FAC_CORP_AREA = 1000;         /* 건축면적 ≥ 1,000㎡ → 기업 */
   var FAC_MAX = 40;
   var FAC_CANDIDATE_MAX = 80;
   var FAC_GEO_CONC = 3;
@@ -15418,6 +15500,7 @@
     for (var i = 0; i < ks.length; i++) { try { m[ks[i]].remove(); } catch (e) {} }
     facRendered.map = {}; facRendered.key = '';
     layerMarkers.factory = [];
+    if (typeof facStoreSuppress !== 'undefined' && facStoreSuppress) { facStoreSuppress = null; try { applyFacStoreSuppressDom(); } catch (e2) {} }
     scheduleDensityNotice();
   }
   function refreshFactoryLayer() {
@@ -15441,13 +15524,82 @@
     if (pending || failed) { facClearRendered(); return; }
     renderFactoryMarkers();
   }
+  /* v21.3.7 — 공단·기업 표시 분류: 「기업」 vs 「업체」 */
+  function facIsCorp(it) {
+    var nm = String((it && it.name) || '');
+    if (/\(주\)|\(유\)|㈜|주식회사|유한회사|합자회사/.test(nm)) return true;
+    var a = Number(it && it.area);
+    return isFinite(a) && a >= FAC_CORP_AREA;
+  }
+  function facNormNameKey(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  /* 도로명주소 정규화(공백·괄호·콤마 이후 상세주소 제거) — 「1업소」 중복 판정과 건물 통합에 사용 */
+  function facNormAddrKey(s) {
+    var t = String(s || '').replace(/\([^()]*\)/g, ' ');
+    var c = t.indexOf(',');
+    if (c >= 0) t = t.slice(0, c);
+    return t.replace(/\s+/g, '').toLowerCase();
+  }
+  function facBuildingNameOfAddr(addr) {
+    var s = String(addr || '');
+    var m = s.match(/\(([^()]*,[^()]*)\)\s*$/);
+    if (m) {
+      var parts = m[1].split(',');
+      var nm = parts[parts.length - 1].replace(/\s+/g, ' ').trim();
+      if (nm && nm.length >= 2) return nm;
+    }
+    return '';
+  }
+  function facShortRoad(q) {
+    var s = String(q || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)[^\s]*\s+/, '');
+    s = s.replace(/^[^\s]+\s+[^\s]+(?:구|군|시)\s+/, '');
+    return s || q;
+  }
+  function facClusterLabel(cl) {
+    var cnt = {}, order = [], nms = {};
+    for (var i = 0; i < cl.items.length; i++) nms[facNormNameKey(cl.items[i].it.name)] = 1;
+    for (var j = 0; j < cl.items.length; j++) {
+      var b = facBuildingNameOfAddr(cl.items[j].it.addr);
+      if (!b) continue;
+      if (nms[facNormNameKey(b)]) continue;   /* 건물명 자리에 회사명이 그대로 적힌 경우 제외 */
+      if (/^(\(주\)|주식회사|\(유\)|㈜)/.test(b)) continue;
+      if (!cnt[b]) { cnt[b] = 0; order.push(b); }
+      cnt[b]++;
+    }
+    var best = '', bc = 0;
+    for (var k = 0; k < order.length; k++) { if (cnt[order[k]] > bc) { bc = cnt[order[k]]; best = order[k]; } }
+    if (best && bc >= 2) return best;
+    return facShortRoad(cl.items[0].q || cl.items[0].it.addr);
+  }
+  /* 공단·기업 레이어 ON 시 같은 도로명주소·같은 업체명의 단독 1업소(보라 원 「1」) 숨김용 색인 */
+  var facStoreSuppress = null;
+  function facSuppressStoreSingle(b) {
+    if (!layers.factory || !facStoreSuppress || !b) return false;
+    var shop = b._single || {};
+    var nm = facNormNameKey(shop.name);
+    if (nm && facStoreSuppress.names[nm]) return true;
+    var ak = facNormAddrKey(b.addr || shop.addr || '');
+    if (ak && facStoreSuppress.addrs[ak]) return true;
+    return false;
+  }
+  function applyFacStoreSuppressDom() {
+    try {
+      var els = document.querySelectorAll('.lymk.lystore.st1[data-fa], .lymk.lystore.st1w[data-fa]');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var fa = el.getAttribute('data-fa') || '', fn = el.getAttribute('data-fn') || '';
+        var hide = !!(layers.factory && facStoreSuppress && ((fa && facStoreSuppress.addrs[fa]) || (fn && facStoreSuppress.names[fn])));
+        el.classList.toggle('fac-dup-hide', hide);
+      }
+    } catch (e) {}
+  }
   function renderFactoryMarkers() {
     if (!ENGINE || !state.active || !layers.factory) { facClearRendered(); return; }
     var R = facRegionNow();
     if (!R.list.length) { facClearRendered(); return; }
     var ref = polyRefPoint();
     if (!ref || !isFinite(ref.lat) || !isFinite(ref.lng)) return;
-    var all = [], seenItem = {};
+    var raw = [];
     for (var di = 0; di < R.list.length; di++) {
       var ent = R.list[di];
       var d = factoryState.cache[facCacheKey(R.sido, R.sggu, ent.dong, ent.code)];
@@ -15455,58 +15607,69 @@
       for (var i = 0; i < d.items.length; i++) {
         var it = d.items[i];
         if (!it || !it.name) continue;
-        var kk = String(it.name).replace(/\s+/g, '') + '|' + String(it.addr || '').replace(/\s+/g, '');
-        if (seenItem[kk]) continue;
-        seenItem[kk] = 1;
-        all.push({ it: it, dong: ent.dong });
+        raw.push({ it: it, dong: ent.dong });
       }
     }
-    all.sort(function (a, b) { return (Number(b.it.area) || 0) - (Number(a.it.area) || 0) || String(a.it.name).localeCompare(String(b.it.name)); });
+    raw.sort(function (a, b) { return (Number(b.it.area) || 0) - (Number(a.it.area) || 0) || String(a.it.name).localeCompare(String(b.it.name)); });
+    /* 같은 업체명 + 같은 도로명주소 중복 행 정리 — 이중 등록된 공장 관리번호 행(예: (주)케이에스텍 2행) */
+    var all = [], seenItem = {};
+    for (var r0 = 0; r0 < raw.length; r0++) {
+      var kk = facNormNameKey(raw[r0].it.name) + '|' + facNormAddrKey(raw[r0].it.addr);
+      if (seenItem[kk]) continue;
+      seenItem[kk] = 1; all.push(raw[r0]);
+    }
     var totalAll = all.length;
     var cand = all.length > FAC_CANDIDATE_MAX ? all.slice(0, FAC_CANDIDATE_MAX) : all;
     var shown = [], waitingAny = false, noGeo = 0;
     for (var m = 0; m < cand.length; m++) {
       (function (e) {
-        var it = e.it;
-        var q = facGeoQueryOf(it, e.dong);
+        var it2 = e.it;
+        var q = facGeoQueryOf(it2, e.dong);
         var g = factoryState.geo[q];
         if (!g) {
           if (factoryState.none[q]) { noGeo++; return; }
           waitingAny = true;
           if (!factoryState.waiting[q]) {
             factoryState.waiting[q] = 1;
-            facGeoLookup(q, it, e.dong, R.sggu).then(function () { delete factoryState.waiting[q]; });
+            facGeoLookup(q, it2, e.dong, R.sggu).then(function () { delete factoryState.waiting[q]; });
           }
           return;
         }
         var lat = Number(g.lat), lng = Number(g.lng);
         if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return;
         if (!factoryInArea(lat, lng)) return;
-        shown.push({ it: it, g: g, q: q, dong: e.dong, dist: Math.round(haversine(ref.lat, ref.lng, lat, lng)) });
+        shown.push({ it: it2, g: g, q: q, dong: e.dong, dist: Math.round(haversine(ref.lat, ref.lng, lat, lng)), corp: facIsCorp(it2) });
       })(cand[m]);
     }
     shown.sort(function (a, b) { return a.dist - b.dist; });
-    /* 같은 자리(이름 + 좌표) 중복 제거 — 이중 등록된 공장 관리번호 행 정리 */
-    var uniq = [], placedKey = {};
+    /* v21.3.7 — 동일 건물(좌표 15m 이내) 2곳 이상 통합: 1개 통합 배지 + 탭 시 건물 내 전체 입주 기업 목록 카드 */
+    var clusters = [];
     for (var u = 0; u < shown.length; u++) {
-      var s0 = shown[u];
-      var pk = String(s0.it.name).replace(/\s+/g, '').toLowerCase() + '@' + Math.round(Number(s0.g.lat) * 5000) + ',' + Math.round(Number(s0.g.lng) * 5000);
-      if (placedKey[pk]) continue;
-      placedKey[pk] = 1; uniq.push(s0);
+      var s0 = shown[u], hitC = null;
+      for (var ci0 = 0; ci0 < clusters.length; ci0++) {
+        if (haversine(clusters[ci0].lat, clusters[ci0].lng, Number(s0.g.lat), Number(s0.g.lng)) <= FAC_GROUP_M) { hitC = clusters[ci0]; break; }
+      }
+      if (!hitC) {
+        hitC = { lat: Number(s0.g.lat), lng: Number(s0.g.lng), dist: s0.dist, q: s0.q, items: [], corpCount: 0, smeCount: 0 };
+        clusters.push(hitC);
+      }
+      hitC.items.push(s0);
+      if (s0.corp) hitC.corpCount++; else hitC.smeCount++;
     }
-    shown = uniq;
-    var capped = shown.length > FAC_MAX;
-    if (capped) shown = shown.slice(0, FAC_MAX);
+    var capped = clusters.length > FAC_MAX;
+    if (capped) clusters = clusters.slice(0, FAC_MAX);
+    var showCos = 0;
+    for (var cc0 = 0; cc0 < clusters.length; cc0++) showCos += clusters[cc0].items.length;
     var detailZ = detailZoomVisible();
     var areaSig = (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
     var sig = R.sido + '|' + R.sggu + '|' + R.list.map(function (x) { return x.dong + ':' + x.code; }).join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (detailZ ? 1 : 0) + '|' + areaSig;
     if (facRendered.key !== sig) { facClearRendered(); facRendered.key = sig; }
     var wanted = {}, order = [];
-    for (var n = 0; n < shown.length; n++) {
-      var ent2 = shown[n];
-      var key2 = ent2.q + '|' + ent2.it.name;
+    for (var n = 0; n < clusters.length; n++) {
+      var cl = clusters[n];
+      var key2 = 'c|' + Math.round(cl.lat * 1e5) + ',' + Math.round(cl.lng * 1e5) + '|' + cl.items.length + '|' + cl.corpCount + '-' + cl.smeCount + '|' + cl.items[0].it.name;
       if (wanted[key2]) continue;
-      wanted[key2] = ent2; order.push(key2);
+      wanted[key2] = cl; order.push(key2);
     }
     var cur = facRendered.map, ks = Object.keys(cur);
     for (var r = 0; r < ks.length; r++) {
@@ -15515,29 +15678,58 @@
     for (var o = 0; o < order.length; o++) {
       var ky = order[o], en = wanted[ky];
       if (cur[ky]) continue;
-      var cd = en.dist, it2 = en.it;
-      var ttl = it2.name + (it2.induty ? ' · ' + it2.induty : '') + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분' + (Number(it2.area) > 0 ? ' · 건축면적 ' + fmt(it2.area) + '㎡' : '');
-      var html = detailZ
-        ? '<div class="lymk lyfact" title="' + esc(ttl) + '"><i class="fc">공</i><b>' + esc(it2.name) + '</b></div>'
-        : '<div class="lydot lyfactdot" title="' + esc(ttl) + '"></div>';
-      var mk = ENGINE.addMarker({
-        lat: Number(en.g.lat), lng: Number(en.g.lng), html: html, wrapClass: 'ly-wrap', zIndex: 453,
-        onClick: function () { showFactoryDetail(en); }
-      });
-      cur[ky] = mk;
+      (function (c, k2) {
+        var cnt = c.items.length, kind = (c.corpCount && c.smeCount) ? 'mix' : (c.corpCount ? 'corp' : 'sme');
+        var cd = c.dist;
+        var kindTxt = kind === 'mix' ? '기업·업체' : (kind === 'corp' ? '기업' : '업체');
+        var label = cnt > 1 ? facClusterLabel(c) : '';
+        var namesPrev = c.items.slice(0, 3).map(function (x) { return x.it.name; }).join(', ') + (cnt > 3 ? (' 외 ' + (cnt - 3) + '곳') : '');
+        var ttl = cnt > 1
+          ? (label + ' · ' + kindTxt + ' ' + cnt + '곳 · ' + namesPrev + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분')
+          : (c.items[0].it.name + (c.items[0].it.induty ? ' · ' + c.items[0].it.induty : '') + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분' + (Number(c.items[0].it.area) > 0 ? ' · 건축면적 ' + fmt(c.items[0].it.area) + '㎡' : ''));
+        var html = detailZ
+          ? ('<div class="lymk lyfact ' + kind + '" title="' + esc(ttl) + '">' + esc(cnt > 1 ? kindTxt : (kind === 'corp' ? '기업' : '업체')) + (cnt > 1 ? '<b>' + fmt(cnt) + '</b>' : '') + '</div>')
+          : ('<div class="lydot lyfactdot ' + kind + '" title="' + esc(ttl) + '"></div>');
+        var mk = ENGINE.addMarker({
+          lat: c.lat, lng: c.lng, html: html, wrapClass: 'ly-wrap', zIndex: 453,
+          onClick: function () { if (c.items.length > 1) showFactoryGroupDetail(c); else showFactoryDetail(c.items[0]); }
+        });
+        cur[k2] = mk;
+      })(en, ky);
     }
     layerMarkers.factory = Object.keys(cur).map(function (k3) { return cur[k3]; });
+    /* 같은 도로명주소·같은 업체명 단독 1업소(보라 원 「1」) 중복 숨김 색인 갱신 */
+    (function () {
+      var sAddrs = {}, sNames = {}, sKeys = [];
+      for (var i2 = 0; i2 < clusters.length; i2++) {
+        for (var j2 = 0; j2 < clusters[i2].items.length; j2++) {
+          var fit = clusters[i2].items[j2].it;
+          var ak = facNormAddrKey(fit.addr), nk = facNormNameKey(fit.name);
+          if (ak && !sAddrs[ak]) { sAddrs[ak] = 1; sKeys.push('a:' + ak); }
+          if (ak) { var qk = facNormAddrKey(clusters[i2].items[j2].q); if (qk && !sAddrs[qk]) { sAddrs[qk] = 1; sKeys.push('a:' + qk); } }
+          if (nk && !sNames[nk]) { sNames[nk] = 1; sKeys.push('n:' + nk); }
+        }
+      }
+      sKeys.sort();
+      var sSig = sKeys.join('|');
+      if (!facStoreSuppress || facStoreSuppress.sig !== sSig) {
+        facStoreSuppress = { addrs: sAddrs, names: sNames, sig: sSig };
+      }
+      applyFacStoreSuppressDom();
+    })();
     scheduleDeclutter();
     scheduleDensityNotice();
-    factoryState.stats = { shown: shown.length, total: totalAll, noGeo: noGeo, waiting: waitingAny, capped: capped, geoCap: (totalAll > FAC_CANDIDATE_MAX ? FAC_CANDIDATE_MAX : 0) };
+    factoryState.stats = { shown: clusters.length, companies: showCos, total: totalAll, noGeo: noGeo, waiting: waitingAny, capped: capped, geoCap: (totalAll > FAC_CANDIDATE_MAX ? FAC_CANDIDATE_MAX : 0),
+      groups: clusters.map(function (c) { return { label: c.items.length > 1 ? facClusterLabel(c) : c.items[0].it.name, n: c.items.length, corp: c.corpCount, sme: c.smeCount, lat: c.lat, lng: c.lng, names: c.items.map(function (x) { return x.it.name; }) }; }) };
     if (!waitingAny && factoryState.queue.length === 0 && factoryState.active === 0) {
-      var sk = R.sido + '|' + R.sggu + '|' + R.list.map(function (x) { return x.dong; }).join(',') + '|' + shown.length + '|' + noGeo + '|' + totalAll;
+      var namesTxt = clusters.map(function (c) { return c.items.length ? (c.dist + ':' + c.items.length) : ''; }).join(',');
+      var sk = R.sido + '|' + R.sggu + '|' + R.list.map(function (x) { return x.dong; }).join(',') + '|' + clusters.length + '|' + showCos + '|' + namesTxt + '|' + noGeo + '|' + totalAll;
       if (factoryState.summaryKey !== sk) {
         factoryState.summaryKey = sk;
-        var parts = [shown.length ? ('공단·기업 ' + shown.length + '곳 표시') : '권역 안 공단·기업이 없습니다'];
+        var parts = [showCos ? ('공단·기업 ' + fmt(showCos) + '곳 표시' + (clusters.length < showCos ? ' · ' + fmt(clusters.length) + '개 건물' : '')) : '권역 안 공단·기업이 없습니다'];
         if (totalAll > FAC_CANDIDATE_MAX) parts.push('건축면적 상위 ' + FAC_CANDIDATE_MAX + '곳 조회');
         if (noGeo) parts.push('좌표 미확인 ' + noGeo + '곳 제외');
-        if (capped) parts.push('가까운 ' + FAC_MAX + '곳만 표시');
+        if (capped) parts.push('가까운 ' + FAC_MAX + '건물만 표시');
         try { toast(parts.join(' · '), 3600); } catch (e5) {}
       }
     }
@@ -15547,6 +15739,7 @@
     var s = (Math.round(n * 10) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 });
     return s + '㎡';
   }
+  /* v21.3.7 — 기업 상세 카드 초간결: 1줄 배지+업체명 / 2줄 직선거리·도보 / 칩 주소·건축면적·대표자·전화·산업단지명 (값 있는 항목만 · API번호·각주 없음) */
   function showFactoryDetail(ent) {
     if (!ent || !ent.it) return;
     var f = ent.it, g = ent.g || {};
@@ -15555,22 +15748,57 @@
     var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
     var telRaw = String(f.tel || '').replace(/[^0-9+]/g, '');
     var areaTxt = (Number(f.area) > 0) ? facAreaTxt(f.area) : '';
+    var corp = facIsCorp(f);
     var spec = [
-      f.induty ? ['산업단지명', '<span class="v">' + esc(f.induty) + '</span>', 'wide'] : null,
-      (dist != null) ? ['후보지 거리', '<span class="v">직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분</span>'] : null,
-      f.zone ? ['용도지역', '<span class="v">' + esc(f.zone) + '</span>', 'wide'] : null,
+      f.addr ? ['주소', '<span class="v">' + esc(f.addr) + '</span>', 'wide'] : null,
       areaTxt ? ['건축면적', '<span class="v">' + esc(areaTxt) + '</span>'] : null,
       f.representative ? ['대표자', '<span class="v">' + esc(f.representative) + '</span>'] : null,
       f.tel ? ['전화', '<span class="v"><a class="lbtel" href="tel:' + esc(telRaw) + '">' + esc(f.tel) + '</a></span>'] : null,
-      f.addr ? ['주소', '<span class="v">' + esc(f.addr) + '</span>', 'wide'] : null
+      f.induty ? ['산업단지명', '<span class="v">' + esc(f.induty) + '</span>'] : null
     ].filter(Boolean);
     openLayerDetail({
-      badge: '공단', color: FAC_COLOR, name: f.name,
-      line: [f.induty, dist != null ? ('직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분') : '', areaTxt ? ('건축면적 ' + areaTxt) : ''].filter(Boolean).join(' · '),
-      meta: [f.addr, '한국산업단지공단 팩토리온 (15087615)'].filter(Boolean).join(' · '),
-      spec: spec,
-      note: '값은 한국산업단지공단 공장등록필지정보(팩토리온)에 등록된 공장 자료입니다. 원본 API에 좌표가 없어 도로명주소 기준으로 지오코딩한 위치이며, 직원수는 원천에 없어 표시하지 않습니다. 값이 없는 항목은 비워 둡니다.'
+      badge: corp ? '기업' : '업체', color: corp ? FAC_COLOR : FAC_COLOR_SME, name: f.name,
+      line: dist != null ? ('직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분') : '',
+      meta: '', spec: spec, note: ''
     });
+  }
+  /* v21.3.7 — 동일 건물 통합 배지 탭: 건물 내 전체 입주 기업·업체 목록 카드 (행 탭 → 단건 상세) */
+  function showFactoryGroupDetail(cl) {
+    if (!cl || !cl.items || !cl.items.length) return;
+    var ref = polyRefPoint();
+    var g0 = cl.items[0].g || {};
+    var lat = Number(g0.lat), lng = Number(g0.lng);
+    var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
+    var n = cl.items.length, cN = cl.corpCount || 0, eN = cl.smeCount || 0;
+    var kind = (cN && eN) ? 'mix' : (cN ? 'corp' : 'sme');
+    var badge = kind === 'mix' ? '기업·업체' : (kind === 'corp' ? '기업' : '업체');
+    var color = kind === 'mix' ? FAC_COLOR_MIX : (kind === 'corp' ? FAC_COLOR : FAC_COLOR_SME);
+    var sorted = cl.items.slice().sort(function (a, b) {
+      return (b.corp ? 1 : 0) - (a.corp ? 1 : 0) || (Number(b.it.area) || 0) - (Number(a.it.area) || 0) || String(a.it.name).localeCompare(String(b.it.name), 'ko');
+    });
+    openLayerDetail({
+      badge: badge, color: color, name: facClusterLabel(cl),
+      line: dist != null ? ('직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분') : '',
+      meta: cl.items[0].q || '', spec: [], note: ''
+    });
+    var rowsHtml = sorted.map(function (x, idx) {
+      var f = x.it;
+      var subParts = [];
+      if (f.induty) subParts.push(f.induty);
+      if (Number(f.area) > 0) subParts.push('건축 ' + facAreaTxt(f.area));
+      if (f.representative) subParts.push('대표 ' + f.representative);
+      if (f.tel) subParts.push(f.tel);
+      return '<div class="fac-row" data-i="' + idx + '"><i class="fac-tag' + (x.corp ? '' : ' sme') + '">' + (x.corp ? '기업' : '업체') + '</i><div class="fc-main"><span class="nm">' + esc(f.name) + '</span>' + (subParts.length ? '<span class="sub">' + esc(subParts.join(' · ')) + '</span>' : '') + '</div><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></div>';
+    }).join('');
+    var box = $('stReport');
+    if (box) {
+      box.innerHTML = '<div class="st-rep-head"><span class="k">입주 기업·업체</span><b>' + fmt(n) + '곳</b>' + (kind === 'mix' ? '<em>기업 ' + fmt(cN) + ' · 업체 ' + fmt(eN) + '</em>' : '') + '</div><div class="st-rep-list">' + rowsHtml + '</div>';
+      box.classList.remove('hidden');
+      var rEls = box.querySelectorAll('.fac-row');
+      for (var ri = 0; ri < rEls.length; ri++) {
+        (function (el, idx) { el.addEventListener('click', function () { try { showFactoryDetail(sorted[idx]); } catch (e) {} }); })(rEls[ri], ri);
+      }
+    }
   }
   /* =========================================================
      v19.1 — 네이버 지역 검색(/api/naver-local)으로 초·중·고 학교 좌표를 실제 캠퍼스 정중앙으로 보정
@@ -16519,6 +16747,7 @@
      각각 따로 감싸 실행한다: 어느 보조 단계가 실패해도 마커 렌더(성공 결과 표시)는 반드시 실행된다. */
   function layerApplySuccess(name, key, q, reg, d, opts) {
     opts = opts || {};
+    try { layerAppliedToken[name] = key + '#' + layerSeq[name]; } catch (e0) {}   /* v21.3.7 — 같은 응답 중복 반영 방지 토큰 */
     if (name === 'stores' && d && compMergeStale(d)) { try { rebuildStoresCompetitors(); } catch (e) {} }
     if (name === 'stores') { try { ensureNaverCompetitors(q, reg, key); } catch (e) {} }
     try { renderLayerMarkers(name); } catch (e) {}
@@ -16531,12 +16760,216 @@
     if (name === 'lodging' || name === 'stores') { if (layers.heat) { try { scheduleHeatRender(); } catch (e) {} } }
     if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e) {} }
   }
+  function layerNeeded(n) {
+    if (layers[n]) return true;
+    if (n === 'stores' && layers.storePills) return true;
+    if (layers.heat && (n === 'stores' || n === 'lodging' || n === 'edu')) return true;
+    return false;
+  }
+  function storesLayerNeeded() { return !!(layers.stores || layers.storePills || layers.heat); }
+  function priorityGateActive() {
+    return !!(priorityArea && priorityArea.seq === areaSeq && !priorityArea.secondaryStarted);
+  }
+  function endPriorityArea(seq) {
+    var pr = priorityArea;
+    if (!pr || (seq != null && pr.seq !== seq)) return;
+    if (pr.waitTimer) { try { clearTimeout(pr.waitTimer); } catch (e) {} pr.waitTimer = null; }
+    pr.finished = true; pr.secondaryStarted = true; pr.storesSettled = true;
+  }
+  function noteStoresSettled(ok) {
+    var pr = priorityArea;
+    if (!pr || pr.seq !== areaSeq || pr.storesSettled) return;
+    pr.storesSettled = true;
+    if (pr.waitTimer) { try { clearTimeout(pr.waitTimer); } catch (e) {} pr.waitTimer = null; }
+    try { maybePriorityReady(); } catch (e) {}
+  }
+  /* v21.3.7 (#69141) — 1순위(세대수 적용 + stores 응답)가 모두 준비된 순간:
+     레이더 완료·소나 핑 공개(lpFinish) → 보조 레이어는 그 뒤 백그라운드 호출 */
+  function maybePriorityReady() {
+    var pr = priorityArea;
+    if (!pr || pr.seq !== areaSeq || pr.finished) return;
+    if (!pr.datasetReady || !pr.storesSettled) return;
+    pr.finished = true;
+    if (pr.waitTimer) { try { clearTimeout(pr.waitTimer); } catch (e) {} pr.waitTimer = null; }
+    try { lpFinish(); } catch (e) {}
+    if (!pr.secondaryStarted) {
+      pr.secondaryStarted = true;
+      pr.skipStoresRefreshOnce = true;   /* 방금 1순위 반영에서 stores 마커를 그렸으므로 보조 단계에서 같은 stores 재렌더를 건넌다 */
+      try { refreshLayers(); } catch (e2) {}
+    }
+  }
+  function prefetchPriorityStores(seq) {
+    var pr = priorityArea;
+    if (!pr || pr.seq !== seq || !pr.storesNeeded) return;
+    var q = areaCircleQuery();
+    if (!q) return;
+    try { ensurePolyCompetitors(); } catch (e) {}
+    var reg = layerRegionParams2();
+    try { refreshOneLayer('stores', false, q, reg); } catch (e2) {}
+  }
+  /* 단일 레이어 조회·캐시 재사용·렌더 (v21.3.7 — refreshLayers 안 IIFE 를 분리해 1순위 선행 호출과 공유) */
+  function refreshOneLayer(name, force, q, reg) {
+    if (!layerNeeded(name)) { layerSeq[name]++; layerCancelWork(name); clearLayerMarkers(name); layerPhase[name] = ''; return false; }
+    var key = layerKeyOf(name, q, reg);
+    var prNow = !!(priorityArea && priorityArea.seq === areaSeq && !priorityArea.secondaryStarted);
+    if (!force && layerKeys[name] === key && layerState.data[name] && layerState.data[name].ok) {
+      /* v20.7 — 같은 영역 캐시라도 반경↔다각형 전환 등 경쟁점 범위가 바뀌면 다시 병합 */
+      layerPhase[name] = 'ok';   /* 이 영역의 200 OK 응답이 이미 있음 */
+      if (layerAppliedToken[name] === key + '#' + layerSeq[name]) {
+        if (layers[name] || (name === 'stores' && layers.storePills)) renderLayerMarkers(name); else clearLayerMarkers(name);
+        if (typeof syncViewSeg === 'function') syncViewSeg();
+      } else {
+        try { layerApplySuccess(name, key, q, reg, layerState.data[name], { fromCache: true }); }
+        catch (e) { try { renderLayerMarkers(name); updateInfra(); } catch (e2) {} }
+      }
+      if (name === 'stores' && prNow) { try { noteStoresSettled(true); } catch (e3) {} }
+      return false;
+    }
+    /* v21.1.2 — 같은 key 요청이 이미 진행 중(수신/재시도 대기)이면 새로 쏘지 않고 그 응답을 기다린다.
+       응답이 도착하면 layerKeys·layerSeq 가 현재 값인지 보고 저장·렌더하므로 버려지지 않는다. */
+    if (layerKeys[name] === key && (layerPending[key] || layerRetryTimer[name])) return false;
+    /* v21.1.2 — 최근 200 OK로 받아 둔 같은 영역(key) 응답이 있으면 즉시 재사용 (동일 위치 복귀·연타 후 복귀) */
+    var cachedD = force ? null : layerCacheGet(key);
+    if (cachedD && cachedD.ok && name !== 'edu') {
+      layerSeq[name]++;
+      layerCancelWork(name);
+      layerKeys[name] = key;
+      layerState.data[name] = cachedD;
+      layerState.error[name] = '';
+      layerState.status[name] = { ok: true, msg: '연결됨', at: Date.now() };
+      layerPhase[name] = 'ok';
+      delete layerPending[key];
+      if (name === 'stores' && prNow && priorityArea && !priorityArea.datasetReady) {
+        /* v21.3.7 — dataset 도착 전 stores 캐시는 보관만: 세대수 적용 직후 refreshLayers 가 마커·경쟁점 반영 */
+      } else {
+        try { layerApplySuccess(name, key, q, reg, cachedD, { fromCache: true }); }
+        catch (e) { try { renderLayerMarkers(name); updateInfra(); } catch (e2) {} }
+      }
+      if (name === 'stores' && prNow) { try { noteStoresSettled(true); } catch (e3) {} }
+      return false;
+    }
+    var mySeq = ++layerSeq[name];
+    layerCancelWork(name);          /* 이전 영역의 진행 중 요청·재시도 타이머 정리 (취소된 응답은 stale 로 버려짐) */
+    layerKeys[name] = key;
+    layerState.data[name] = null;
+    layerState.error[name] = '';
+    layerPhase[name] = 'loading';   /* v21.1 (#66247) — 수신 중: 「0곳」 금지 · 「자료 정리 중…」 */
+    clearLayerMarkers(name);
+    if (name === 'edu') { fetchEduLayer(q, reg, key); return true; }
+    var url = layerUrlFor(name, q, reg);
+    if (!url) {
+      layerPhase[name] = 'error';
+      layerState.error[name] = '지역명 확인 필요';
+      layerState.status[name] = { ok: false, msg: '지역명 확인 필요', at: Date.now() };
+      renderLayerMarkers(name); updateInfra();
+      if (name === 'stores') { try { noteStoresSettled(false); } catch (e4) {} }
+      return true;
+    }
+    startLayerLoad(name, key, q, reg, mySeq, url);
+    return true;
+  }
+  /* v21.1.2 — data.go.kr 간헐 502·타임아웃 대비 3중 안전망:
+     ① 요청당 12초 응답 제한(AbortController) ② 실패 시 1.1s·2.4s 짧은 백오프 자동 재시도 2회
+     ③ 그래도 실패하면 6s·15s 뒤 자동 복구 재시도(최대 3바퀴) — 「자료 정리 중…」 유지, 조용히 빈 화면으로 두지 않음
+     성공(200 OK)하면 layerApplySuccess 로 마커·st1ring·syncViewSeg 를 무조건 실행한다.
+     v21.3.7 (#69141) — 1순위(stores)가 dataset 도착 전에 성공하면 보관만 하고, dataset 적용 직후 refreshLayers 가 반영한다. */
+  function startLayerLoad(name, key, q, reg, mySeq, url) {
+    (function layerFetch(attempt, round) {
+      var stale = function () { return layerKeys[name] !== key || layerSeq[name] !== mySeq; };
+      if (stale()) return;
+      layerPending[key] = mySeq;
+      var ctl = null;
+      try { if (typeof AbortController === 'function') ctl = new AbortController(); } catch (e) { ctl = null; }
+      if (ctl) layerAbort[name] = ctl;
+      var timedOut = false, tmo = null;
+      if (ctl) tmo = setTimeout(function () { timedOut = true; try { ctl.abort(); } catch (e) {} }, LAYER_FETCH_TIMEOUT_MS);
+      /* v21.1 — 수신·502 자동 재시도 상태를 UI(인프라 행 · AI분석 탭)에 즉시 반영 */
+      function busyFx() {
+        if (stale()) return;
+        try { updateInfra(); } catch (e) {}
+        if (state.tab === 'ai' || state.tab === 'cfg') { try { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); } catch (e) {} }
+      }
+      function scheduleRetry(delay, nextAttempt, nextRound) {
+        if (tmo) { clearTimeout(tmo); tmo = null; }
+        if (layerPending[key] === mySeq) delete layerPending[key];
+        if (layerAbort[name] === ctl) layerAbort[name] = null;
+        layerPhase[name] = 'retrying'; busyFx();
+        layerRetryTimer[name] = setTimeout(function () {
+          layerRetryTimer[name] = null;
+          if (stale()) return;
+          layerPhase[name] = 'loading'; busyFx();
+          layerFetch(nextAttempt, nextRound);
+        }, delay);
+      }
+      function failNow(message) {
+        if (layerPending[key] === mySeq) delete layerPending[key];
+        if (layerAbort[name] === ctl) layerAbort[name] = null;
+        layerState.data[name] = null;
+        layerState.error[name] = message || '불러오지 못했습니다.';
+        layerState.status[name] = { ok: false, msg: layerState.error[name], at: Date.now() };
+        layerPhase[name] = 'error';
+        try { renderLayerMarkers(name); } catch (e) {}
+        try { updateInfra(); } catch (e) {}
+        if (typeof syncViewSeg === 'function') { try { syncViewSeg(); } catch (e) {} }
+        if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e) {} }
+        if (name === 'stores') { try { noteStoresSettled(false); } catch (e5) {} }
+      }
+      var opts = { headers: { 'Accept': 'application/json' } };
+      if (ctl) opts.signal = ctl.signal;
+      var req;
+      try { req = fetch(url, opts); } catch (e) { req = Promise.reject(e); }
+      req.then(function (r) {
+        if (timedOut) return { _retry: true, message: '응답 시간 초과 — 다시 시도하고 있습니다.' };
+        if (r.status >= 500 || r.status === 429) return { _retry: true, message: '상권정보 서버 오류 (HTTP ' + r.status + ') — 잠시 후 다시 시도해 주세요.' };
+        return r.json().catch(function () { return { _retry: true, message: '응답을 읽지 못했습니다 (HTTP ' + r.status + ')' }; });
+      }, function () {
+        return { _retry: true, message: timedOut ? '응답 시간 초과 — 다시 시도하고 있습니다.' : '네트워크 오류' };
+      }).then(function (d) {
+        if (tmo) { clearTimeout(tmo); tmo = null; }
+        if (layerAbort[name] === ctl) layerAbort[name] = null;
+        if (stale()) return;   /* 다른 영역으로 이동 — 늦게 온 응답은 버린다 (새 요청의 layerPending 은 건드리지 않는다) */
+        if (d && d._retry) {
+          if (attempt < 2) { scheduleRetry(attempt === 0 ? 1100 : 2400, attempt + 1, round); return; }
+          if (round < 2) { scheduleRetry(round === 0 ? 6000 : 15000, 0, round + 1); return; }
+          failNow(d.message);
+          return;
+        }
+        if (!d || !d.ok) {
+          failNow((d && (d.message || d.error)) || '불러오지 못했습니다.');
+          return;
+        }
+        /* 200 OK — 성공 데이터는 저장하고 마커·경쟁점·st1ring 재계산을 무조건 실행 */
+        if (layerPending[key] === mySeq) delete layerPending[key];
+        layerState.data[name] = d;
+        layerState.error[name] = '';
+        layerState.status[name] = { ok: true, msg: '연결됨', at: Date.now() };
+        layerPhase[name] = 'ok';   /* 실제 200 OK 정상 응답을 받은 뒤에만 0곳 표시 */
+        layerCachePut(key, d);
+        if (name === 'stores' && d.stdrYm) { try { srcMetaSet('storesYm', d.stdrYm); } catch (e) {} }
+        var prS = !!(priorityArea && priorityArea.seq === areaSeq && !priorityArea.secondaryStarted);
+        if (name === 'stores' && prS && !priorityArea.datasetReady) {
+          /* v21.3.7 (#69141) — dataset 도착 전 stores 응답은 보관만: 세대수 적용 직후 refreshLayers 가 마커·경쟁점 반영 */
+        } else {
+          try { layerApplySuccess(name, key, q, reg, d, { fromCache: false }); }
+          catch (e) { try { renderLayerMarkers(name); updateInfra(); } catch (e2) {} }
+        }
+        if (name === 'stores') { try { noteStoresSettled(true); } catch (e6) {} }
+      }).catch(function () {
+        if (tmo) { clearTimeout(tmo); tmo = null; }
+        if (layerAbort[name] === ctl) layerAbort[name] = null;
+        if (stale()) return;
+        if (layerPending[key] === mySeq) delete layerPending[key];
+        failNow('네트워크 오류');
+      });
+    })(0, 0);
+  }
   function refreshLayers(force) {
     if (!ENGINE) return;
     var q = areaCircleQuery();
     var names = ['stores', 'bus', 'lodging', 'edu'];
     var active = state.active && state.dataset && state.dataset.buildings && state.dataset.buildings.length && q;
     if (!active) {
+      try { endPriorityArea(); } catch (e0) {}
       for (var z = 0; z < names.length; z++) { layerSeq[names[z]]++; layerCancelWork(names[z]); clearLayerMarkers(names[z]); layerPhase[names[z]] = ''; }
       clearLayerMarkers('subway'); layerPhase.subway = ''; layerPhase.transit = '';
       if (typeof clearLayerMarkers === 'function') clearLayerMarkers('heat');
@@ -16560,149 +16993,23 @@
       cpFilter.kind = ''; cpFilter.brand = '';
       sectorFilter = '';
     }
-    function needed(n) {
-      if (layers[n]) return true;
-      if (n === 'stores' && layers.storePills) return true;
-      if (layers.heat && (n === 'stores' || n === 'lodging' || n === 'edu')) return true;
-      return false;
+    /* v21.3.7 (#69141) — 1순위 단계: 세대수 적용 직후 stores(경쟁점·업소)만 먼저 처리하고 보조 레이어는 응답 도착 후 */
+    if (priorityGateActive()) {
+      var pr = priorityArea;
+      if (pr.storesNeeded) refreshOneLayer('stores', force, q, reg);
+      else pr.storesSettled = true;
+      try { updateInfra(); } catch (e1) {}
+      if (typeof syncViewSeg === 'function') syncViewSeg();
+      maybePriorityReady();
+      return;
     }
     /* v20.7 — 다각형 모드면 경쟁점 전용 확장(경계 +350m) 상가정보 조회를 별도로 보장 */
-    if (needed('stores')) ensurePolyCompetitors();
+    if (layerNeeded('stores')) ensurePolyCompetitors();
     else if (polyCompState.key) resetPolyCompState();
     var anyReset = false;
     for (var i = 0; i < names.length; i++) {
-      (function (name) {
-        /* v20.2 — 레이어 OFF여도 layerKeys 는 유지(마커만 제거): 연타로 껐다 켜거나 응답이 늦게 와도
-           layerKeys 가 ''로 지워져 도착 데이터가 버려지던 경쟁 조건 방지 → 다시 켜면 캐시로 즉시 렌더 */
-        if (!needed(name)) { layerSeq[name]++; layerCancelWork(name); clearLayerMarkers(name); layerPhase[name] = ''; return; }
-        var key = layerKeyOf(name, q, reg);
-        if (!force && layerKeys[name] === key && layerState.data[name] && layerState.data[name].ok) {
-          /* v20.7 — 같은 영역 캐시라도 반경↔다각형 전환 등 경쟁점 범위가 바뀌면 다시 병합 */
-          if (name === 'stores' && compMergeStale(layerState.data[name])) { try { rebuildStoresCompetitors(); } catch (e) {} }
-          if (layers[name] || (name === 'stores' && layers.storePills)) renderLayerMarkers(name); else clearLayerMarkers(name);
-          layerPhase[name] = 'ok';   /* 이 영역의 200 OK 응답이 이미 있음 */
-          if (typeof syncViewSeg === 'function') syncViewSeg();
-          return;
-        }
-        /* v21.1.2 — 같은 key 요청이 이미 진행 중(수신/재시도 대기)이면 새로 쏘지 않고 그 응답을 기다린다.
-           응답이 도착하면 layerKeys·layerSeq 가 현재 값인지 보고 저장·렌더하므로 버려지지 않는다. */
-        if (layerKeys[name] === key && (layerPending[key] || layerRetryTimer[name])) { return; }
-        /* v21.1.2 — 최근 200 OK로 받아 둔 같은 영역(key) 응답이 있으면 즉시 재사용 (동일 위치 복귀·연타 후 복귀) */
-        var cachedD = force ? null : layerCacheGet(key);
-        if (cachedD && cachedD.ok && name !== 'edu') {
-          layerSeq[name]++;
-          layerCancelWork(name);
-          layerKeys[name] = key;
-          layerState.data[name] = cachedD;
-          layerState.error[name] = '';
-          layerState.status[name] = { ok: true, msg: '연결됨', at: Date.now() };
-          layerPhase[name] = 'ok';
-          delete layerPending[key];
-          layerApplySuccess(name, key, q, reg, cachedD, { fromCache: true });
-          return;
-        }
-        var mySeq = ++layerSeq[name];
-        layerCancelWork(name);          /* 이전 영역의 진행 중 요청·재시도 타이머 정리 (취소된 응답은 stale 로 버려짐) */
-        layerKeys[name] = key;
-        layerState.data[name] = null;
-        layerState.error[name] = '';
-        layerPhase[name] = 'loading';   /* v21.1 (#66247) — 수신 중: 「0곳」 금지 · 「자료 정리 중…」 */
-        anyReset = true;
-        clearLayerMarkers(name);
-        if (name === 'edu') { fetchEduLayer(q, reg, key); return; }
-        var url = layerUrlFor(name, q, reg);
-        if (!url) {
-          layerPhase[name] = 'error';
-          layerState.error[name] = '지역명 확인 필요';
-          layerState.status[name] = { ok: false, msg: '지역명 확인 필요', at: Date.now() };
-          renderLayerMarkers(name); updateInfra(); return;
-        }
-        /* v21.1.2 — data.go.kr 간헐 502·타임아웃 대비 3중 안전망:
-           ① 요청당 12초 응답 제한(AbortController) ② 실패 시 1.1s·2.4s 짧은 백오프 자동 재시도 2회
-           ③ 그래도 실패하면 6s·15s 뒤 자동 복구 재시도(최대 3바퀴) — 「자료 정리 중…」 유지, 조용히 빈 화면으로 두지 않음
-           성공(200 OK)하면 layerApplySuccess 로 마커·st1ring·syncViewSeg 를 무조건 실행한다. */
-        (function layerFetch(attempt, round) {
-          var stale = function () { return layerKeys[name] !== key || layerSeq[name] !== mySeq; };
-          if (stale()) return;
-          layerPending[key] = true;
-          var ctl = null;
-          try { if (typeof AbortController === 'function') ctl = new AbortController(); } catch (e) { ctl = null; }
-          if (ctl) layerAbort[name] = ctl;
-          var timedOut = false, tmo = null;
-          if (ctl) tmo = setTimeout(function () { timedOut = true; try { ctl.abort(); } catch (e) {} }, LAYER_FETCH_TIMEOUT_MS);
-          /* v21.1 — 수신·502 자동 재시도 상태를 UI(인프라 행 · AI분석 탭)에 즉시 반영 */
-          function busyFx() {
-            if (stale()) return;
-            try { updateInfra(); } catch (e) {}
-            if (state.tab === 'ai' || state.tab === 'cfg') { try { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); } catch (e) {} }
-          }
-          function scheduleRetry(delay, nextAttempt, nextRound) {
-            if (tmo) { clearTimeout(tmo); tmo = null; }
-            delete layerPending[key];
-            if (layerAbort[name] === ctl) layerAbort[name] = null;
-            layerPhase[name] = 'retrying'; busyFx();
-            layerRetryTimer[name] = setTimeout(function () {
-              layerRetryTimer[name] = null;
-              if (stale()) return;
-              layerPhase[name] = 'loading'; busyFx();
-              layerFetch(nextAttempt, nextRound);
-            }, delay);
-          }
-          function failNow(message) {
-            delete layerPending[key];
-            if (layerAbort[name] === ctl) layerAbort[name] = null;
-            layerState.data[name] = null;
-            layerState.error[name] = message || '불러오지 못했습니다.';
-            layerState.status[name] = { ok: false, msg: layerState.error[name], at: Date.now() };
-            layerPhase[name] = 'error';
-            try { renderLayerMarkers(name); } catch (e) {}
-            try { updateInfra(); } catch (e) {}
-            if (typeof syncViewSeg === 'function') { try { syncViewSeg(); } catch (e) {} }
-            if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e) {} }
-          }
-          var opts = { headers: { 'Accept': 'application/json' } };
-          if (ctl) opts.signal = ctl.signal;
-          var req;
-          try { req = fetch(url, opts); } catch (e) { req = Promise.reject(e); }
-          req.then(function (r) {
-            if (timedOut) return { _retry: true, message: '응답 시간 초과 — 다시 시도하고 있습니다.' };
-            if (r.status >= 500 || r.status === 429) return { _retry: true, message: '상권정보 서버 오류 (HTTP ' + r.status + ') — 잠시 후 다시 시도해 주세요.' };
-            return r.json().catch(function () { return { _retry: true, message: '응답을 읽지 못했습니다 (HTTP ' + r.status + ')' }; });
-          }, function () {
-            return { _retry: true, message: timedOut ? '응답 시간 초과 — 다시 시도하고 있습니다.' : '네트워크 오류' };
-          }).then(function (d) {
-            if (tmo) { clearTimeout(tmo); tmo = null; }
-            if (layerAbort[name] === ctl) layerAbort[name] = null;
-            if (stale()) { delete layerPending[key]; return; }   /* 다른 영역으로 이동 — 늦게 온 응답은 버린다 */
-            if (d && d._retry) {
-              if (attempt < 2) { scheduleRetry(attempt === 0 ? 1100 : 2400, attempt + 1, round); return; }
-              if (round < 2) { scheduleRetry(round === 0 ? 6000 : 15000, 0, round + 1); return; }
-              failNow(d.message);
-              return;
-            }
-            if (!d || !d.ok) {
-              failNow((d && (d.message || d.error)) || '불러오지 못했습니다.');
-              return;
-            }
-            /* 200 OK — 성공 데이터는 저장하고 마커·경쟁점·st1ring 재계산을 무조건 실행 */
-            delete layerPending[key];
-            layerState.data[name] = d;
-            layerState.error[name] = '';
-            layerState.status[name] = { ok: true, msg: '연결됨', at: Date.now() };
-            layerPhase[name] = 'ok';   /* 실제 200 OK 정상 응답을 받은 뒤에만 0곳 표시 */
-            layerCachePut(key, d);
-            if (name === 'stores' && d.stdrYm) { try { srcMetaSet('storesYm', d.stdrYm); } catch (e) {} }
-            try { layerApplySuccess(name, key, q, reg, d, { fromCache: false }); }
-            catch (e) { try { renderLayerMarkers(name); updateInfra(); } catch (e2) {} }
-          }).catch(function () {
-            if (tmo) { clearTimeout(tmo); tmo = null; }
-            delete layerPending[key];
-            if (layerAbort[name] === ctl) layerAbort[name] = null;
-            if (stale()) return;
-            failNow('네트워크 오류');
-          });
-        })(0, 0);
-      })(names[i]);
+      if (names[i] === 'stores' && priorityArea && priorityArea.skipStoresRefreshOnce) { priorityArea.skipStoresRefreshOnce = false; continue; }
+      if (refreshOneLayer(names[i], force, q, reg)) anyReset = true;
     }
     /* v21.1 — 새 영역 조회가 시작되면 AI분석 탭의 이전 지역 숫자가 남지 않도록 즉시 「자료 정리 중…」으로 다시 그린다 */
     if (anyReset && (state.tab === 'ai' || state.tab === 'cfg')) { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); }
@@ -19407,9 +19714,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.3.6';
+  var APP_VERSION = '2026.12.28-v21.3.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.3.7 — (#69141·#69157·IMG_9950~IMG_9952·#69017~#69130) 우선호출 + 100m 밖 숨김 + 공단·기업 개편: ① 「세대수 · 경쟁점」 1순위 우선 호출 — syncArea 시작과 동시에 세대수(건축물대장)와 /api/stores 경쟁점을 병렬 호출하고, 레이더 완료·소나 핑 공개(lpFinish)도 1순위 도착 기준으로 선행 · 2순위(학교·유치원·학원·도서관·공단·숙박·버스·지하철 등 보조 레이어)는 1순위 응답 도착 직후 백그라운드 호출(최대 8초 대기 안전장치) ② 모든 권역(원형·다각형·도보) 경계 밖 +100m 초과 마커는 투명 숨김(opacity 0 · pointer-events none), 0~100m는 연한 회색 참고 표시(기존 집계 숫자는 그대로) ③ 「공단·기업」 전면 개편 — 숙박·학원처럼 짧은 2색 배지 「기업」(진한 네이비 #1E3A5F · (주)/주식회사/(유)/㈜ 또는 건축면적 ≥ 1,000㎡) / 「업체」(청록 #0F766E) · 동일 건물(좌표 15m 이내) 2곳 이상은 「기업 N」·「업체 N」·「기업·업체 N」 1개 통합 배지로 묶고 탭 시 건물 내 전체 입주 기업 목록 카드 · 공단·기업 레이어 ON 시 같은 도로명주소·업체명의 단독 「1업소」 보라 원 「1」 중복 숨김 · 상세 카드 초간결(1줄 배지+업체명 / 2줄 직선거리·도보 / 칩 주소·건축면적·대표자·전화·산업단지명 — API 번호·각주·중복 칩 삭제) · 범례 공단·기업 2색 스와치 · ?v=2137 캐시 갱신',
     'v21.3.6 — (#68899·IMG_9947·IMG_9948·#68992) 복합상권 배너 겹침·레이어/범례 분리·레이더 연속 회전: ① 복합상권 과밀 안내 배너 문구를 「표시를 일부 축소했습니다.」 뒤에서 2줄로 줄바꿈(복합상권은 레이어가 많아 표시를 일부 축소했습니다. / 필요한 항목은 레이어에서 선택해 활용하세요.) + 모바일에서 우측 슬림 레일(편의점 타일 44px + 여백)을 피해 right 여백 확보 → 「닫기」 버튼이 레일 뒤로 가리지 않고 겹침 0px ② 우측 레일 [레이어] 버튼을 「레이어」(지도 레이어 ON/OFF 체크박스 13개 2열 전용 팝업)와 「범례」(아이콘 · 배지 범례 14종 전용 팝업) 2버튼으로 분리 — 상호 배타(하나를 열면 다른 하나는 닫힘) · 지도 드래그 시 레일 자동 숨김·sheet-tall 숨김 유지 · 환경설정 문구도 [레이어]/[범례]로 정리 ③ 레일이 1칸(46px) 높아진 만큼 시트가 올라와 레일 윗끝이 상단 바(--top-h)를 침범하는 높이부터 레일을 숨기도록 sheet-tall 기준 보정 ④ 비샤드 실시간 조회 대기 중 데이터가 도착할 때까지 360° 레이더를 끊김 없이 연속 회전(zrLoop · linear infinite) → 데이터 도착 시 마지막 1.0초 12시→12시 1바퀴 소나 핑(atan2 순차 등장)으로 부드럽게 마무리(마커·히트맵·요약 수치 동시 공개) · 취소·오류·타임아웃·리셋 시 즉시 stop(안전장치: 대기 상태 종료 1.2초 후 자동 정지 + 2분 하드 상한) · 캐시/샤드 즉시 완료 지역은 기존과 동일 · ?v=2136 캐시 갱신',
     'v21.3.5 — 노은고 버그 3종 + 도보 경쟁점 +50m + 1~2세대 숫자 원 원복: ① 과밀 모드(body.dense-zone)에서도 기본 줌부터 1~2세대(.bdot.s12) 숫자 원 정상 표시 — 7px 반투명 점 축소 CSS 제거 · z-index 보호 유지(경쟁점 900 > 마트 890 > 업종 경쟁점 880 > N업소 800 > 대형 주거 600 > 세대 원 150) ② 과밀 배너 깜빡임 방지(f_02) — 로딩·소나 중(zone-scanning·summary-loading·sonar-on·summaryLoading)에는 판정 동결, ZONE_SCAN.onSonarEnd·레이어 적용 완료 시 재평가 + 히스테리시스(80 ON / 60 OFF) ③ (#68830) 도보(분) 권역 경쟁점 +50m — 다각형(+350m)처럼 도보 권역도 경계 밖 +50m까지 경쟁점(competitors·singleStoreIsCompetitorBadge) 표시(확장 반경 +50m 조회 · 세대·일반 업소 통계·표시 경계는 그대로) ④ 학교 부지 내 매점(노은고매점·scls 슈퍼마켓·bldNm 대전노은고등학교) 단독 1곳 상가 보라 「1」 링 제외 + 새 분석 시작 시 이전 레이어 마커 잔상 즉시 제거 + 비광역 싱글·업소 마커 조회 원 안전 필터 ⑤ 학교 조회 반경 +400m 여유 수신 후 네이버 보정이 끝난 실제 좌표 기준 권역(+50m) 필터 — 대전노은고등학교가 권역 안에 있을 때 학생 647명 배지 정상 표시(보정 전 오좌표 ~350m 누락 반전 수정) · ?v=2135 캐시 갱신',
     'v21.3.4 — 공단·기업 레이어 + 직접검색 F&B 인허가 3종 전수 검색: ① 지도 우측 [레이어] › 세부 레이어 · 범례에 「공단·기업」 ON/OFF 토글 + 슬레이트 「공단」 스와치 추가 (기본 OFF · 배지 #334155 · 도트 #475569) ② 켜면 현재 권역의 시도·시군구·법정동(adresCode) 기준으로 Worker /api/factories(한국산업단지공단 팩토리온 15087615 · 7일 엣지 캐시) 온디맨드 호출 + 세션 캐시 + 502 시 1회 자동 재시도 · 원본에 좌표가 없어 도로명주소를 온디맨드 지오코딩(세션 캐시 · 동시 3개 · 상위 80곳) ③ 권역 안 + 경계 200m 이내 공장을 「공단」 배지(줌 17+ 기업명 · 아래 슬레이트 도트)로 표시 · ENGINE.addMarker 경유(소나 핑 호환) · declutter · 경쟁점 보기 연동 ④ 탭하면 상세 카드 — 기업명·산업단지명(induty)·용도지역(zone)·건축면적(area ㎡)·대표자·전화(tel:)·주소 (직원수는 팩토리온 원천에 없어 미표시) ⑤ 직접검색(업종 › 직접 검색)에 행안부 F&B 인허가 3종(/api/fb-licenses?type=all&sido=…&sggu=…&dong=…&q=… · 15154916·15154921·15155252)을 병렬 조회(세션 캐시 · 502 시 1회 재시도)해 기존 네이버 5건 한계를 깨고 권역 내 영업중 경쟁점을 전수 표시 ⑥ 상세 카드에 공식 개업일(openDate)·시설 면적(area ㎡)·업태(bizType)·전화(tel:) 표시 + 「인허가 데이터 기준 (약 2일 지연)」 안내 ⑦ 환경설정 › 출처 표에 「공단·기업 | 한국산업단지공단 팩토리온 (15087615)」·「음식점 인허가 | 행안부 일반·휴게·제과 인허가 (15154916·15154921·15155252)」 2행 추가 ⑧ (#68742) 학원·교습소 마커 간소화 — 긴 학원명이 지도에서 서로 겹치던 배지를 숙박 배지처럼 「학원」/「교습소」 라벨만 표시(흰 바탕 + 인디고 테두리·글자) · 전체 이름·분야·교습과정·수강료·일시수용능력·주소는 마커 클릭 상세 카드에서 확인 · ?v=2134 캐시 갱신',
@@ -19699,6 +20007,10 @@
     refreshFactoryLayer: refreshFactoryLayer,
     renderFactoryMarkers: renderFactoryMarkers,
     showFactoryDetail: showFactoryDetail,
+    showFactoryGroupDetail: showFactoryGroupDetail,
+    facIsCorp: facIsCorp,
+    factorySuppress: function () { return facStoreSuppress; },
+    priorityArea: function () { return priorityArea; },
     fbLicenses: function () { return fbState; },
     fbLicFetch: fbLicFetch,
     fbLicRegionNow: fbLicRegionNow,
