@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2124">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2124">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2124">
+<link rel="manifest" href="./manifest.json?v=2125">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2125">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2125">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -950,19 +950,19 @@
   .sva .sva-track { position: relative; height: 3px; margin-top: 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
   .sva .sva-fill { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(90deg, #1D6FE8 0%, #2563EB 100%); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
   /* v21.2.2 (#67661·#67670·#67700·#67758·#67764) — 2단 시그니처 상권조사 애니메이션 (#zoneScan · 독립 컴포넌트 SPOTON_ZONE_SCAN)
-     · ① 캐시 즉시 완료: 중심 빨간 핀·펄스 링과 절대 겹치지 않는 내경 24px 여백을 둔 360° 레이더 1바퀴(1.0초 · conic-gradient · GPU rotate/opacity) + 같은 1.0초 동안 미니 조사원이 동서남북 4~6개 대표 도로 세그먼트 훑기(v21.2.4)
+     · ① 캐시 즉시 완료: 중심 빨간 핀·펄스 링과 절대 겹치지 않는 내경 24px 여백을 둔 360° 레이더 1바퀴(1.0초 · 등속 linear · conic-gradient · GPU rotate/opacity) + 빔이 지나가는 각도부터 마커 소나 핑 순차 등장(v21.2.5)
      · ② 신규 실시간 조사: 권역 도형 안 미니 조사원이 실제 도로망 조각 10~16개를 4방위·중심→외곽으로 고르게 순회(v21.2.4 · 왕복 없음) — 안 간 길은 옅은 점선(.zw-base) · 걸은 길은 파란 음영(.zw-shade)+굵은 선(.zw-line) stroke-dashoffset (가로세로 격자 제거)
      · pointer-events: none · GPU transform/opacity/stroke-dashoffset 만 사용 · prefers-reduced-motion 에서는 표시하지 않음 */
   #zoneScan { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; will-change: opacity; }
   #zoneScan.on { opacity: 1; }
   #zoneScan.out { opacity: 0; }
-  #zoneScan svg { display: block; width: 100%; height: 100%; }
+  #zoneScan svg { display: none; width: 100%; height: 100%; }   /* v21.2.5 (#68037) — 미니 조사원·파란 도로 투어(SVG) 숨김 · 순수 360° 레이더 스캔만 */
   /* ① 360° 레이더 1바퀴 (캐시 즉시 완료) */
   #zoneScan .zr-wrap { position: absolute; left: 0; top: 0; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: opacity 0.26s ease; will-change: transform, opacity; }
   #zoneScan.radar-mode .zr-wrap.in { opacity: 1; }
   #zoneScan .zr-disc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg at 50% 50%, rgba(37,99,235,0) 0deg, rgba(37,99,235,0) 132deg, rgba(37,99,235,0.08) 196deg, rgba(37,99,235,0.18) 248deg, rgba(37,99,235,0.32) 296deg, rgba(59,130,246,0.52) 330deg, rgba(59,130,246,0.8) 349deg, rgba(96,165,250,0.97) 357.5deg, rgba(219,234,254,1) 359.4deg, rgba(37,99,235,0) 360deg); -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 23px, #000 24.5px); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 23px, #000 24.5px); opacity: 0; transform: rotate(0deg); will-change: transform, opacity; }
-  #zoneScan .zr-wrap.in .zr-disc { animation: zrSweep 1s cubic-bezier(0.22, 0.61, 0.36, 1) 1 both; }   /* v21.2.4 (#67966) — 360° 레이더 1바퀴 2.2s → 1.0s */
-  @keyframes zrSweep { 0% { transform: rotate(0deg); opacity: 0; } 9% { opacity: 1; } 80% { opacity: 1; } 100% { transform: rotate(360deg); opacity: 0; } }
+  #zoneScan .zr-wrap.in .zr-disc { animation: zrSweep 1s linear 1 both; }   /* v21.2.5 (#68026) — 등속(linear) 1.0초: t=0 12시(0°) → 250ms 3시 → 500ms 6시 → 750ms 9시 → 1000ms 12시 완료 · conic-gradient 선두 엣지(359.4°→360° 컷)가 rotate(0)에서 정확히 12시를 가리킴 */
+  @keyframes zrSweep { 0% { transform: rotate(0deg); opacity: 0; } 9% { transform: rotate(32.4deg); opacity: 1; } 80% { transform: rotate(288deg); opacity: 1; } 100% { transform: rotate(360deg); opacity: 0; } }
   #zoneScan .zr-rim { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(37,99,235,0.58); box-shadow: 0 0 12px rgba(37,99,235,0.3), inset 0 0 0 1px rgba(255,255,255,0.55); opacity: 0; transform: scale(0.94); will-change: transform, opacity; }
   #zoneScan .zr-wrap.in .zr-rim { animation: zrRim 1s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
   @keyframes zrRim { 0% { opacity: 0; transform: scale(0.94); } 24% { opacity: 0.9; transform: scale(1); } 68% { opacity: 0.45; transform: scale(1.004); } 100% { opacity: 0; transform: scale(1.012); } }
@@ -988,9 +988,20 @@
   @keyframes zsBreath { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
   body.zone-scanning #heatLegendSub { color: transparent; position: relative; }
   body.zone-scanning #heatLegendSub::after { content: '조사 중…'; position: absolute; left: 0; top: 0; color: #2563EB; font-weight: 800; }
-  /* v21.2.4 (#67951·#67966) — 360° 레이더 1바퀴(1.0초)가 도는 동안 마커·요약 숫자는 잠시 숨기고(radar-hold), 레이더가 딱 끝나는 순간 일제히 깔끔하게 페이드인 */
+  /* v21.2.5 (#67976·#67981·#68026) — 1.0초 360° 소나 핑 마커 순차 등장.
+     · 12시(0°)에서 시계 방향으로 등속 도는 레이더 빔이 각 마커의 방위각(--sd = 빔 도달 시각 ms)을 통과하는 순간 그 마커만 opacity 0→1 · scale 0.82→1 「탁!」 하고 튀며 페이드인
+     · 마커 위치 transform(Naver/Leaflet)은 절대 건드리지 않는다 — opacity는 마커 래퍼(.sn-ping), scale은 자식 요소에만(개별 scale 속성 · 기존 translate와 합성) */
   .bm-wrap, .ly-wrap, #sheet .sumval > *, #sheet .typerow .tval b, #sheet .typerow .tval span, .s-mini .sm-total { transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-  body.radar-hold .bm-wrap, body.radar-hold .ly-wrap { opacity: 0 !important; }
+  body.sonar-on .sn-ping { transition: opacity 0.18s ease-out var(--sd, 0ms) !important; }
+  body.sonar-on .sn-ping > * { animation: sonarPing 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) var(--sd, 0ms) both; }
+  body.sonar-on .sn-ping > .aname { transform-origin: calc(50% - var(--ndx, 0px)) calc(100% + 8px - var(--ndy, 0px)); }
+  body.sonar-on .sn-ping > .aname.avoid-cmark { transform-origin: calc(50% - var(--ndx, 0px)) calc(100% + 38px - var(--ndy, 0px)); }
+  body.sonar-on .sn-ping > .lymk.lycv { transform-origin: 50% calc(100% + 7px); }
+  body.sonar-on .sn-ping > .lymk.lyco { transform-origin: 50% calc(100% + 8px); }
+  body.sonar-on .sn-ping > .sname { transform-origin: 50% calc(100% + 8px); }
+  body.sonar-hold .sn-ping { opacity: 0 !important; transition: none !important; }
+  @keyframes sonarPing { 0% { scale: 0.82; } 68% { scale: 1.06; } 100% { scale: 1; } }
+  @media (prefers-reduced-motion: reduce) { body.sonar-on .sn-ping > * { animation: none; } }
   body.radar-hold #sheet .sumval > *, body.radar-hold #sheet .typerow .tval b, body.radar-hold #sheet .typerow .tval span, body.radar-hold .s-mini .sm-total { opacity: 0; }
   /* v21.0 — 캐시 즉시 완료(≤1.2초 · 네트워크 조회 없음) 배지: 막대 없이 「저장된 최신 자료 · 즉시 반영」 + 1초 스캔 펄스 */
   .svc { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 7px 13px 7px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.06); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05); color: #1B1F24; opacity: 1; transform: translateY(0); transition: opacity 0.22s ease, transform 0.22s ease; will-change: opacity, transform; pointer-events: none; }
@@ -2668,6 +2679,7 @@
         var wrap = document.createElement('div');
         wrap.className = opts.wrapClass || 'bm-wrap';
         wrap.innerHTML = opts.html;
+        try { wrap.setAttribute('data-lat', opts.lat); wrap.setAttribute('data-lng', opts.lng); } catch (e) {}   // v21.2.5 — 소나 핑 방위각 계산용 좌표
         var mk = new naver.maps.Marker({
           position: new naver.maps.LatLng(opts.lat, opts.lng),
           map: map,
@@ -2680,7 +2692,7 @@
         return {
           mk: mk, wrap: wrap, el: wrap.firstChild,
           setZ: function (z) { mk.setZIndex(z); },
-          setPos: function (lat, lng) { mk.setPosition(new naver.maps.LatLng(lat, lng)); },
+          setPos: function (lat, lng) { try { wrap.setAttribute('data-lat', lat); wrap.setAttribute('data-lng', lng); } catch (e) {} mk.setPosition(new naver.maps.LatLng(lat, lng)); },
           remove: function () { mk.setMap(null); },
           onDrag: function (f) { naver.maps.Event.addListener(mk, 'drag', function () { var p = mk.getPosition(); f(p.lat(), p.lng()); }); },
           onDragEnd: function (f) { naver.maps.Event.addListener(mk, 'dragend', function () { var p = mk.getPosition(); f(p.lat(), p.lng()); }); }
@@ -2875,11 +2887,12 @@
         if (opts.onClick) mk.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); opts.onClick(); });
         mk.addTo(map);
         var wrapEl = mk.getElement ? mk.getElement() : null;
+        if (wrapEl) { try { wrapEl.setAttribute('data-lat', opts.lat); wrapEl.setAttribute('data-lng', opts.lng); } catch (e) {} }   // v21.2.5 — 소나 핑 방위각 계산용 좌표
         var inner = wrapEl ? wrapEl.firstChild : null;
         return {
           mk: mk, wrap: wrapEl, el: inner,
           setZ: function (z) { mk.setZIndexOffset(z); },
-          setPos: function (lat, lng) { mk.setLatLng([lat, lng]); },
+          setPos: function (lat, lng) { try { if (wrapEl) { wrapEl.setAttribute('data-lat', lat); wrapEl.setAttribute('data-lng', lng); } } catch (e) {} mk.setLatLng([lat, lng]); },
           remove: function () { map.removeLayer(mk); },
           onDrag: function (f) { mk.on('drag', function (e) { var p = e.target.getLatLng(); f(p.lat, p.lng); }); },
           onDragEnd: function (f) { mk.on('dragend', function (e) { var p = e.target.getLatLng(); f(p.lat, p.lng); }); }
@@ -11622,11 +11635,7 @@
       if (el) { el.classList.add('hidden'); el.classList.remove('out'); }
       armed = true; net = false; finished = false;
       target = 0; shown = 0; doneAt = 0;
-      /* v21.2.2 — 조사 시작과 동시에 권역 내 OSM 도로망을 우선 비동기 조회(열쇠는 heatRoad 캐시와 공유 · 미니 조사원 경로용) */
-      try {
-        var qr = (typeof areaCircleQuery === 'function') ? areaCircleQuery() : null;
-        if (qr && typeof ensureHeatRoads === 'function') ensureHeatRoads(qr);
-      } catch (e0) {}
+      /* v21.2.5 (#68037) — 미니 조사원·도로 투어 제거로 조사 시작 시 OSM 도로 선조회 없음(순수 레이더 스캔) */
       /* 1.2초 넘게 조사가 진행 중이면(캐시 즉시 완료가 아님) 초슬림 막대 표시 */
       decideTimer = setTimeout(function () {
         decideTimer = null;
@@ -11719,7 +11728,7 @@
     var initDone = false;
     var on = false, mode = '';  // '' | 'walker' | 'radar'
     var pending = false;        // 실시간 조사 진행 중 — 레이더 선행 후 도로/건물이 도착하면 조사원으로 이어 걷기
-    var raf = 0, fadeTimer = null, radarTimer = null;
+    var raf = 0, fadeTimer = null, radarTimer = null, sonarTimer = null;
     var scene = null, sceneKey = '';
     var radarScene = null, radarStart = 0;   // v21.2.4 — 캐시 레이더 1.0초와 함께 도는 4~6개 대표 도로 순회(legs)
     var startedAt = 0, durMs = 12000;
@@ -12307,48 +12316,21 @@
       stopRaf();
       pending = true;
       try { document.body.classList.add('zone-scanning'); } catch (e) {}
-      if (ensureScene(true) && scene) { startWalker(); return; }
-      /* v21.2.2 — 도로·건물이 아직 0건인 초기 1~2초: 빈 격자 대신 깔끔한 360° 레이더 1바퀴만 돌다가
-         도로가 도착하면(ZONE_SCAN.onRoadsReady) 바로 미니 조사원이 이어서 훑는다 */
+      /* v21.2.5 (#68037) — 미니 조사원·파란 도로 순회 제거: 실시간 조사도 순수 360° 레이더 1바퀴만 돈다(도착하는 마커는 바로 표시) */
       scene = null; sceneKey = '';
       beginRadar(true);
     }
 
-    function onShapeChanged() {
-      if (!on || mode !== 'walker') return;
-      var sh = (typeof SURVEY_ANIM !== 'undefined' && SURVEY_ANIM.currentShape) ? SURVEY_ANIM.currentShape() : null;
-      var key = shapeSceneKey(sh);
-      if (key === sceneKey) return;
-      clipSig = ''; worldSig = '';
-      if (ensureScene(false) && scene) {
-        applyScene();
-      } else {
-        scene = null;
-      }
-      try { updateClipAndWorld(true); } catch (e) {}
-    }
-
-    /* v21.2.2 — 실시간 조사 중 OSM 도로망(또는 건물 데이터)이 도착하면 레이더 선행 중이었더라도 바로 조사원으로 전환 */
-    function onRoadsReady() {
-      if (!pending) return;
-      if (on && mode === 'walker' && scene && scene.kind === 'road') return;
-      var oldScene = scene, oldKey = sceneKey;
-      scene = null; sceneKey = '';
-      if (!ensureScene(true) || !scene) { scene = oldScene; sceneKey = oldKey; return; }
-      if (on && mode === 'walker') {
-        /* 건물 동선으로 먼저 걷던 중이면 실제 도로 경로로 매끄럽게 갈아탄다 */
-        clipSig = ''; worldSig = '';
-        applyScene();
-        try { updateClipAndWorld(true); } catch (e) {}
-        return;
-      }
-      startWalker();
-    }
+    /* v21.2.5 (#68037) — 미니 조사원·도로 투어 제거로 권역 도형 변경/도로 도착 훅은 아무것도 하지 않는다 */
+    function onShapeChanged() { return; }
+    function onRoadsReady() { return; }
 
     function finishHide() {
       on = false; mode = '';
       radarScene = null;
       stopRaf();
+      clearTimeout(sonarTimer); sonarTimer = null;
+      sonarPingOff();
       if (zrWrap) zrWrap.classList.remove('in');
       if (root) root.classList.remove('on', 'out', 'radar-mode', 'walker-mode');
       if (clipEl) clipEl.setAttribute('d', '');
@@ -12421,59 +12403,73 @@
       }
       raf = requestAnimationFrame(radarFrame);
     }
-    /* v21.2.4 (#67951·#67966) — 레이더가 도는 동안(radar-hold) 마커·요약 숫자를 잠시 숨겨 두었다가, 레이더가 끝나는 순간 일제히 페이드인.
-       데이터가 레이더보다 늦게 도착하면 hold 가 이미 풀려 있으므로 도착 즉시 그대로 보인다. */
+    /* v21.2.5 (#68026) — 레이더 빔 수명 1.0초 동안 하단 요약 숫자만 잠시 보류(radar-hold) — 마커는 소나 핑으로 빔 도달 각도부터 하나씩 등장 */
     function setHold(onHold) {
       try {
         if (onHold && reducedMotion()) return;
         if (document.body) document.body.classList.toggle('radar-hold', !!onHold);
       } catch (e) {}
     }
+    /* v21.2.5 (#67976·#67981·#68026) — 소나 핑: 마커 중심 핀 기준 방위각(12시=0° · 시계 방향) → 빔 도달 시각(ms).
+       zrSweep 이 등속(linear) 1.0초이므로 도달 시각 = deg / 360 * 1000ms (0°→0ms · 90°→250ms · 180°→500ms · 270°→750ms · 360°→1000ms) */
+    function sonarDelayFor(lat, lng, cLat, cLng) {
+      var dx = (lng - cLng) * Math.cos(cLat * Math.PI / 180);
+      var dy = (lat - cLat);
+      var deg = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+      return { deg: deg, ms: Math.round(deg / 360 * RADAR_MS) };
+    }
+    function sonarMarkers() { try { return document.querySelectorAll('.bm-wrap, .ly-wrap'); } catch (e) { return []; } }
+    function sonarPingOff() {
+      try { if (document.body) document.body.classList.remove('sonar-on', 'sonar-hold'); } catch (e) {}
+      var list = sonarMarkers(), i;
+      for (i = 0; i < list.length; i++) { try { list[i].classList.remove('sn-ping'); } catch (e2) {} }
+    }
+    function sonarPingOn() {
+      if (reducedMotion()) return;
+      var pin = pinLatLng(); if (!pin) return;
+      var body = document.body; if (!body) return;
+      sonarPingOff();
+      var cLat = pin.lat, cLng = pin.lng, list = sonarMarkers(), i;
+      body.classList.add('sonar-on', 'sonar-hold');   // 보류(sonar-hold) 1프레임 → 아래 sonarReveal 에서 즉시 해제
+      for (i = 0; i < list.length; i++) {
+        var el = list[i];
+        var la = parseFloat(el.getAttribute('data-lat')), ln = parseFloat(el.getAttribute('data-lng'));
+        if (!isFinite(la) || !isFinite(ln)) continue;
+        var d = sonarDelayFor(la, ln, cLat, cLng);
+        try { el.style.setProperty('--sd', d.ms + 'ms'); el.setAttribute('data-sonar-deg', String(Math.round(d.deg))); } catch (e1) {}
+        el.classList.add('sn-ping');
+      }
+    }
     function beginRadar(prelude) {
       on = true; mode = 'radar';
       pending = !!prelude;
       setHold(true);
+      sonarPingOn();                       // v21.2.5 — 마커별 빔 도달 시각(--sd) 계산 + 잠시 숨김
       root.classList.remove('out', 'walker-mode');
       root.classList.add('on', 'radar-mode');
       if (zrWrap) zrWrap.classList.remove('in');
       updateRadar();
-      /* v21.2.4 — 레이더와 함께 동서남북 4~6개 대표 도로 세그먼트를 1.0초 동안 빠르게 훑는다(캐시 지역 · 논블로킹) */
-      radarScene = null;
-      if (!prelude) {
-        try {
-          var sh = (typeof SURVEY_ANIM !== 'undefined' && SURVEY_ANIM.currentShape) ? SURVEY_ANIM.currentShape() : null;
-          var scr = shapeScreen(sh);
-          if (scr && initRef()) {
-            var sc = buildRadarScene(sh, scr);
-            if (sc) {
-              radarScene = sc;
-              paintScene(sc);
-              clipSig = ''; worldSig = '';
-              radarStart = nowMs();
-              try { updateClipAndWorld(true); } catch (e3) {}
-            }
-          }
-        } catch (e4) { radarScene = null; }
-      }
-      try { void zrWrap.offsetWidth; } catch (e) {}
-      if (zrWrap) zrWrap.classList.add('in');
+      radarScene = null;                   // v21.2.5 (#68037) — 미니 조사원·도로 순회 제거 · 순수 360° 레이더 스캔
+      try { void zrWrap.offsetWidth; } catch (e) {}               // 보류 상태(sonar-hold · opacity 0)를 먼저 커밋
+      if (zrWrap) zrWrap.classList.add('in');                     // 레이더 12시(0°) 출발 · linear 1.0초
+      try { if (document.body) { void document.body.offsetWidth; document.body.classList.remove('sonar-hold'); } } catch (e1) {}   // 같은 프레임에 해제 → 빔이 지나가는 각도부터 opacity·scale 전환이 예약(--sd)된다
+      clearTimeout(sonarTimer);
+      sonarTimer = setTimeout(function () { sonarTimer = null; sonarPingOff(); }, RADAR_MS + 360);   // 안전 보장: 1.0초 완료 직후 모든 보류 클래스 100% 해제
       raf = requestAnimationFrame(radarFrame);
       radarTimer = setTimeout(function () {
         radarTimer = null;
         if (mode !== 'radar') return;
         if (pending) {
-          /* 실시간 조사는 계속 진행 중 — 레이더만 조용히 내리고, 도로/건물이 도착하면 조사원이 이어 걷는다 */
+          /* 실시간 조사는 계속 진행 중 — 레이더만 조용히 내린다(미니 조사원 없음 · 도착하는 마커는 바로 표시) */
           stopRaf();
           on = false; mode = '';
           radarScene = null;
-          setHold(false);   // 레이더가 끝났으니 이제 도착하는 데이터는 바로 표시
+          setHold(false);
           if (zrWrap) zrWrap.classList.remove('in');
           root.classList.remove('radar-mode', 'walker-mode');
-          if (clipEl) clipEl.setAttribute('d', '');
-          clipSig = ''; worldSig = '';
           return;
         }
-        setHold(false);   // v21.2.4 — 레이더 1바퀴 완료 → 마커·요약 숫자 일제히 페이드인
+        setHold(false);   // 레이더 1바퀴 완료 → 요약 숫자 페이드인
         try { fade(); } catch (e) {}
       }, RADAR_MS);
     }
@@ -12490,10 +12486,12 @@
     function hide() {
       if (!init()) return;
       pending = false;
-      setHold(true);    // v21.2.4 — 새 조사 시작: 레이더가 끝날 때까지 마커·요약 숫자 보류(실시간 조사원이 바로 시작되면 startWalker에서 해제)
+      setHold(true);    // v21.2.4 — 새 조사 시작: 레이더가 끝날 때까지 요약 숫자 보류
+      sonarPingOff();   // v21.2.5 — 이전 소나 핑 보류·예약 전환 즉시 해제
       try { document.body.classList.remove('zone-scanning'); } catch (e) {}
       clearTimeout(fadeTimer); fadeTimer = null;
       clearTimeout(radarTimer); radarTimer = null;
+      clearTimeout(sonarTimer); sonarTimer = null;
       finishHide();
     }
 
@@ -12525,6 +12523,9 @@
           walkerCls: root ? root.classList.contains('walker-mode') : false,
           scanningClass: !!(document.body && document.body.classList.contains('zone-scanning')),
           holdClass: !!(document.body && document.body.classList.contains('radar-hold')),
+          sonarOn: !!(document.body && document.body.classList.contains('sonar-on')),
+          sonarHold: !!(document.body && document.body.classList.contains('sonar-hold')),
+          sonarCount: (function () { try { return document.querySelectorAll('.sn-ping').length; } catch (e) { return 0; } })(),
           sceneKind: scene ? scene.kind : '',
           sceneL: scene ? Math.round(scene.L) : 0,
           sceneDur: scene ? Math.round(scene.dur) : 0,
@@ -17537,9 +17538,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.2.4';
+  var APP_VERSION = '2026.12.28-v21.2.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.2.5 — (#67976·#67981·#68026·#68037) 1.0초 360° 소나 핑 마커 순차 등장 + 미니 조사원 제거: ① 12시(0°) → 시계 방향 360° 등속(linear) 1.0초 레이더 빔이 각 마커(세대·이름표·업소·경쟁점·학교·대학·지하철·기업 등)의 중심 핀 기준 방위각을 통과하는 순간 그 자리에서 opacity 0→1 · scale 0.82→1 「탁!」 하고 작게 튀며 페이드인(t=0 12시 · 250ms 3시 · 500ms 6시 · 750ms 9시 · 1000ms 12시 완료 — conic-gradient 선두 엣지가 t=0에 정확히 12시 · 마커 atan2 방위각과 100% 동기) ② 마커 위치 transform(Naver·Leaflet)은 건드리지 않고 opacity는 래퍼, scale은 자식에만 적용 · 1.0초 직후 모든 보류 100% 해제(opacity 1 · 클릭 정상) · prefers-reduced-motion 즉시 표시 ③ 미니 조사원 아이콘·파란 도로 순회 투어 제거(캐시 레이더 위·실시간 조사 모두) → 순수 레이더 스캔 하나로 통일 · ?v=2125 캐시 갱신',
     'v21.2.4 — (#67926·#67929·#67951·#67966) 권역 전체 도로 순회 + 레이더 1.0초·마커 시간차 reveal: ① 미니 조사원이 몇 골목만 왕복하던 것을 권역 전체 실제 도로 순회로 확장 — OSM 도로/건물 동선을 일정 길이 조각으로 나눠 4방위(북동·북서·남동·남서) × 3링(안쪽·중간·외곽)에 고르게 분산 선별(실시간 최대 16개 · 중복 도로 제외) 후 핀에서 가까운 끝점부터 최근접 순으로 이어 한 번에 훑음(왕복 없음 · 지나온 길은 파란 음영 유지 · 구간 사이는 연결선 없는 짧은 홉 · 가로세로 격자 없음) ② 캐시/샤드 레이더 모드 — 2.2초 → 1.0초(zrSweep/zrRim·RADAR_MS·CACHE_MS 전부 1000ms) 동안 동서남북 4~6개 대표 도로 세그먼트를 빠르게 순회 ③ 레이더가 도는 동안에는 세대·업소·경쟁점 마커와 하단 요약 숫자를 잠시 숨기고(body.radar-hold) 레이더 1바퀴가 끝나는 순간 일제히 페이드인 — 데이터가 레이더보다 늦게 도착하면 도착 즉시 표시(백그라운드 수신은 병렬 그대로) · 인스타식 유리 아일랜드 하단 바·24px 여백·논블로킹 유지 · ?v=2124 캐시 갱신',
     'v21.2.3 — (#67835·IMG_9929) 인스타그램 iOS 스타일 플로팅 유리 아일랜드 하단 메뉴: ① 하단 끝까지 붙어 있던 3탭 바(지도보기·AI분석·환경설정)를 화면 바닥 10px·양옆 14px 띄운 둥근 유리 캡슐(border-radius 999px · rgba(255,255,255,0.80) + blur 20px saturate 180% · 0 8px 28px 그림자)로 변경 ② 활성 탭은 부드러운 캡슐 하이라이트(rgba(37,99,235,0.10)) + 짙은 파란 아이콘·라벨 ③ 데스크톱에서도 가운데 예쁘게 떠 있는 최대 폭 420px ④ --tab-h 를 「바닥→아일랜드 상단」 예약 높이로 재정의 — 하단 요약 시트·AI분석/환경설정 패널·레일·유동 추정치·토스트·상세 카드·영역 계산이 아일랜드에 가리지 않게 자동 정렬(시트·패널은 각각 6px·8px 띄운 플로팅 카드 · 하단 안전영역 중복 패딩 제거) · ?v=2123 캐시 갱신',
     'v21.2.2 — (#67661·#67670·#67700·#67758·#67764) 도로망 미니 조사원 + 360° 레이더 2.2초 보강: ① 가로세로 격자(사다리형) 경로 완전 제거 — 실제 도로망 기반으로 통일(OSM 도로 캐시 spoton_heat_roads_v5 우선 · 없으면 조사 시작과 동시에 권역 내 OSM 도로망을 비동기 조회 · 그 밖에는 이미 로드된 건물·상가 좌표를 이은 실제 동선 heatFallbackLines) ② 미니 조사원이 도로를 따라 왔다 갔다 왕복(간 길을 되짚어 돌아오는 라운드트립) ③ 도로·건물이 0건인 초기 1~2초에는 빈 격자 대신 깔끔한 360° 레이더 1바퀴만 돌다가 도로가 도착하면 바로 조사원이 이어서 훑음 ④ 캐시/샤드 즉시 완료 — 360° 레이더 1바퀴 1.55초→2.2초 · 스윕 알파/선명도 소폭 상향(중심 빨간 핀 24px 여백 유지) ⑤ 캐시된 동네에서도 레이더 2.2초 동안 미니 조사원 1명이 도로 캐시/현재 건물 기반 실제 주요 도로 1~2구간을 가볍게 훑고 페이드아웃(논블로킹 · 결과값 즉시 표시 유지 · 클릭/드래그 방해 0) · ?v=2122 캐시 갱신',
