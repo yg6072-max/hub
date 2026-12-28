@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2122">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2122">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2122">
+<link rel="manifest" href="./manifest.json?v=2123">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2123">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2123">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -362,14 +362,14 @@
 
   /* ---------- bottom sheet ---------- */
   .sheet {
-    position: fixed; left: 50%; bottom: var(--tab-h, 0px); transform: translateX(-50%);
-    width: 100%; max-width: var(--col); z-index: 640;
+    position: fixed; left: 50%; bottom: calc(var(--tab-h, 0px) + 6px); transform: translateX(-50%);   /* v21.2.3 — 플로팅 아일랜드 위 6px */
+    width: calc(100% - 16px); max-width: var(--col); z-index: 640;
     display: flex; flex-direction: column; overflow: hidden;
     background: rgba(255, 255, 255, 0.965);
     -webkit-backdrop-filter: saturate(160%) blur(14px);
     backdrop-filter: saturate(160%) blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.7); border-bottom: 0;
-    border-radius: 20px 20px 0 0;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 20px;
     box-shadow: var(--elev-3);
     transition: height 0.34s cubic-bezier(0.32, 0.72, 0, 1);
     will-change: height;
@@ -399,8 +399,8 @@
   /* v17.2 (#60112) — 시트 토글 버튼 통일: 「올리기」 문구 없이 같은 모양의 원형 화살표 아이콘만 (접힘 ▲ / 펼침 ▼) */
   .sm-up { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; background: var(--keysoft); color: var(--key); }
   .sm-up svg { width: 16px; height: 16px; display: block; }
-  .s-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 0 14px calc(12px + env(safe-area-inset-bottom)); }
-  .sheet.open .s-body { padding-bottom: calc(34px + env(safe-area-inset-bottom) + var(--tab-h, 0px) * 0); }
+  .s-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 0 14px 12px; }
+  .sheet.open .s-body { padding-bottom: 28px; }   /* v21.2.3 — 시트가 아일랜드 위로 떠서 하단 안전영역 패딩 제거 */
   .sheet.open { max-height: min(74vh, calc(100dvh - 130px)); }
   .s-body, .mbody { scrollbar-width: none; -ms-overflow-style: none; }
   .s-body::-webkit-scrollbar, .mbody::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -1066,24 +1066,27 @@
   .colead { position: absolute; left: 0; top: 0; height: 1.4px; width: 0; border-radius: 2px; background: linear-gradient(90deg, rgba(30, 58, 138, 0.2), #1E3A8A); transform-origin: 0 50%; pointer-events: none; opacity: 0; z-index: 3; }
   .lyco-wrap.moved .lymk.lyco { box-shadow: 0 2px 6px rgba(15, 23, 42, 0.34); }
 
-  /* ---------- 하단 3탭 바 (프로스티드 글라스) ---------- */
-  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 720; padding-bottom: env(safe-area-inset-bottom);
-    background: rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-    border-top: 1px solid rgba(15, 23, 42, 0.08); box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08); }
-  .tabbar-inner { width: 100%; max-width: 520px; margin: 0 auto; height: 56px; display: flex; align-items: stretch; justify-content: space-around; padding: 0 8px; }
-  .tabbtn { flex: 1 1 0; min-width: 0; min-height: 44px; margin: 6px 4px; border: 0; border-radius: 12px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--quiet); cursor: pointer; letter-spacing: -0.02em; }
+  /* ---------- 하단 3탭 바 — v21.2.3 (#67835 · IMG_9929) 인스타식 플로팅 유리 아일랜드 ---------- */
+  .tabbar { position: fixed; left: 50%; right: auto; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 10px);
+    width: calc(100% - 28px); max-width: 420px; z-index: 720; padding: 0; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.80);
+    -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06); }
+  .tabbar-inner { width: 100%; max-width: none; margin: 0 auto; height: 58px; display: flex; align-items: stretch; justify-content: space-around; padding: 0 5px; }
+  .tabbtn { flex: 1 1 0; min-width: 0; min-height: 44px; margin: 6px 3px; border: 0; border-radius: 999px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--quiet); cursor: pointer; letter-spacing: -0.02em; transition: background 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease; }
   .tabbtn svg { width: 21px; height: 21px; flex: none; }
-  .tabbtn.active { color: var(--key); background: rgba(29, 111, 232, 0.10); }
-  .tabbtn:active { background: rgba(15, 23, 42, 0.05); }
+  .tabbtn.active { color: var(--key); background: rgba(37, 99, 235, 0.10); box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08); }
+  .tabbtn:active { background: rgba(15, 23, 42, 0.06); }
+  @media (prefers-reduced-motion: reduce) { .tabbtn { transition: none; } }
 
   /* ---------- 탭 패널 (AI분석 · 환경설정) ---------- */
-  .tabpanel { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--tab-h, 0px); width: 100%; max-width: var(--col); z-index: 700;
-    max-height: calc(100vh - var(--top-h, 190px) - var(--tab-h, 0px) - 48px); max-height: calc(100dvh - var(--top-h, 190px) - var(--tab-h, 0px) - 48px);
+  .tabpanel { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-h, 0px) + 8px); width: calc(100% - 16px); max-width: var(--col); z-index: 700;
+    max-height: calc(100vh - var(--top-h, 190px) - var(--tab-h, 0px) - 56px); max-height: calc(100dvh - var(--top-h, 190px) - var(--tab-h, 0px) - 56px);
     overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     background: rgba(255, 255, 255, 0.97); -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px);
-    border-radius: 20px 20px 0 0; border: 1px solid rgba(255, 255, 255, 0.72); border-bottom: 0;
-    box-shadow: var(--elev-3); padding: 13px 16px calc(16px + env(safe-area-inset-bottom)); }
+    border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: var(--elev-3); padding: 13px 16px 14px; }   /* v21.2.3 — 아일랜드 바 위에 8px 띄운 플로팅 카드(하단 안전영역 패딩 불필요) */
   .tabpanel:not(.hidden) { animation: tpRise 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
   @keyframes tpRise { from { opacity: 0; transform: translate(-50%, 18px); } to { opacity: 1; transform: translate(-50%, 0); } }
   @media (prefers-reduced-motion: reduce) { .tabpanel:not(.hidden) { animation: none; } }
@@ -15435,8 +15438,10 @@
      하단 3탭 바 — 지도보기 · AI분석 · 환경설정
      ========================================================= */
   function updateTabVar() {
+    /* v21.2.3 — 플로팅 아일랜드: 화면 바닥(안전영역+10px 여백 포함)에서 아일랜드 상단까지의 거리를 --tab-h 로 예약
+       → 시트·패널·레일·토스트·상세카드·영역계산이 모두 아일랜드 위로 자동으로 비켜선다 */
     var tb = $('tabbar');
-    var h = tb ? Math.ceil(tb.getBoundingClientRect().height) : 0;
+    var h = tb ? Math.ceil(window.innerHeight - tb.getBoundingClientRect().top) : 0;
     document.documentElement.style.setProperty('--tab-h', h + 'px');
     return h;
   }
@@ -17339,9 +17344,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.2.2';
+  var APP_VERSION = '2026.12.28-v21.2.3';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.2.3 — (#67835·IMG_9929) 인스타그램 iOS 스타일 플로팅 유리 아일랜드 하단 메뉴: ① 하단 끝까지 붙어 있던 3탭 바(지도보기·AI분석·환경설정)를 화면 바닥 10px·양옆 14px 띄운 둥근 유리 캡슐(border-radius 999px · rgba(255,255,255,0.80) + blur 20px saturate 180% · 0 8px 28px 그림자)로 변경 ② 활성 탭은 부드러운 캡슐 하이라이트(rgba(37,99,235,0.10)) + 짙은 파란 아이콘·라벨 ③ 데스크톱에서도 가운데 예쁘게 떠 있는 최대 폭 420px ④ --tab-h 를 「바닥→아일랜드 상단」 예약 높이로 재정의 — 하단 요약 시트·AI분석/환경설정 패널·레일·유동 추정치·토스트·상세 카드·영역 계산이 아일랜드에 가리지 않게 자동 정렬(시트·패널은 각각 6px·8px 띄운 플로팅 카드 · 하단 안전영역 중복 패딩 제거) · ?v=2123 캐시 갱신',
     'v21.2.2 — (#67661·#67670·#67700·#67758·#67764) 도로망 미니 조사원 + 360° 레이더 2.2초 보강: ① 가로세로 격자(사다리형) 경로 완전 제거 — 실제 도로망 기반으로 통일(OSM 도로 캐시 spoton_heat_roads_v5 우선 · 없으면 조사 시작과 동시에 권역 내 OSM 도로망을 비동기 조회 · 그 밖에는 이미 로드된 건물·상가 좌표를 이은 실제 동선 heatFallbackLines) ② 미니 조사원이 도로를 따라 왔다 갔다 왕복(간 길을 되짚어 돌아오는 라운드트립) ③ 도로·건물이 0건인 초기 1~2초에는 빈 격자 대신 깔끔한 360° 레이더 1바퀴만 돌다가 도로가 도착하면 바로 조사원이 이어서 훑음 ④ 캐시/샤드 즉시 완료 — 360° 레이더 1바퀴 1.55초→2.2초 · 스윕 알파/선명도 소폭 상향(중심 빨간 핀 24px 여백 유지) ⑤ 캐시된 동네에서도 레이더 2.2초 동안 미니 조사원 1명이 도로 캐시/현재 건물 기반 실제 주요 도로 1~2구간을 가볍게 훑고 페이드아웃(논블로킹 · 결과값 즉시 표시 유지 · 클릭/드래그 방해 0) · ?v=2122 캐시 갱신',
     'v21.2.1 — (#67588·#67558·#67636·IMG_9923·IMG_9924·IMG_9925·IMG_9926·IMG_9927) 초고속 UI 정리: ① AI분석 탭 — 「상권 유형」 카드를 맨 위 1번으로 올려 「상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 추가 상권 정보 ›」 순서로 정리 ② 환경설정 — 앱 정보 카드 아래 과도한 빈 여백(padding-bottom 92px→14px) 제거 → 스크롤 끝이 하단 탭 바 바로 위에서 깔끔하게 끝남 ③ 환경설정 › 데이터 · 캐시 — 캐시 보관 · 저장 캐시 · 새로고침 · 비우기 · 제외 경쟁점 · JSON 업로드 · CSV 내보내기 7개 항목을 글밥 최소화 + 슬림 30px 높이/간격의 1덩어리 컴팩트 블록으로 아래쪽 우측 정렬 ④ 하단 시트 주거 7종(아파트·주상복합·도시형생활주택·오피스텔·연립·빌라·다가구·단독주택) 아코디언 드릴다운 — 각 줄을 탭하면 상권 인프라처럼 바로 아래에 해당 유형 단지/건물 목록(세대수순 → 거리순 · 단지명/주소 + 세대수 + 거리 · 10곳씩 더 보기)이 펼쳐지고, 항목을 누르면 시트 축소 + 지도 이동 + 파란 숨쉬기 펍스 링 · 0세대 유형은 「반경 내 해당 유형이 없습니다」 안내 · 펄친 목록 아래 「지도에서 숨기기/표시하기」로 기존 유형 필터 유지 ⑤ AI분석 「상권 레이어 요약」 카드 삭제 — 상가 업소수(대분류·상위 중분류·건물별 업소수)·버스정류장·숙박업·학교·대학·지하철역 요약은 지도 탭 › 상권 인프라로 일원화(중복 제거) · 상가 업소 대분류·상위 중분류·건물별 업소수 칩은 지도 탭 › 상권 인프라 › 상가 업소 아코디언 상단에 유지(칩 탭 → 입소 목록 필터) · AI분석은 상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 추가 상권 정보(SWOT·특이사항·상위 건물·출처)만 남김 · ?v=2121 캐시 갱신',
     'v21.2 — (#66269·#66279·#66285·#67187·#67192·#67402·#67489·IMG_9921·IMG_9922) 2단 시그니처 상권조사 애니메이션 + 다각형 그리기 정리: ① 캐시/샤드 즉시 완료 지역 — 좌→우 스캔 빔을 없애고 중심 빨간 핀·펄스 링과 겹치지 않는 내경 24px 여백을 둔 360° 레이더 1바퀴(약 1.55초 · conic-gradient 회전 → 깔끔히 페이드아웃) + 「저장된 최신 자료 · 즉시 반영」 배지 유지 ② 신규 실시간 조사(미캐시) — 권역 도형 안에서 미니 조사원이 실제 도로망(이미 로드된 OSM 도로) 또는 격자(사다리형) 탐색 경로를 따라 이동(아직 안 간 길은 옅은 점선 · 걸은 길은 파란 음영+굵은 선 stroke-dashoffset) · 도로 데이터가 없으면 권역 안 격자 경로로 우아하게 폴백(API 추가 호출 0) · 탐색 중에는 최종 결과값(전체 N세대 등)을 「조사 중…」으로 잠금 → 완료 순간 깔끔히 공개 ③ 다각형 모드(1·2단계·편집)에서 기존 반경 중심 핀(.cmark+.cpulse)을 숨겨 후보 물건 빨간 핀 1개만 표시 — 완료 시 그 위치로 중심 확정 · 반경 복귀 시 원래 핀 복원 ④ 다각형 1·2단계 카드에서 취소 버튼 제거 — 1단계는 버튼 없이 안내 + 우측 X 닫기 아이콘, 2단계는 중심 재지정 · 되돌리기 · 완료 3버튼으로 정리(상단 카드 슬림화) · 레일 다각형 버튼 재탭(토글)·다른 권역 선택으로 그리기 자연 종료 · ?v=2120 캐시 갱신',
