@@ -124,10 +124,13 @@
   .chip.red.on { background: var(--red); border-color: var(--red); }
   .chip.amber.on { background: var(--amber); border-color: var(--amber); }
   .chip.purple.on { background: var(--purple); border-color: var(--purple); }
+  .chip.blue.on { background: var(--brand); border-color: var(--brand); }
+  .chip.toggle { border-style: dashed; }
+  .chip.toggle.on { border-style: solid; }
   .chip .cnt { opacity: .72; font-weight: 600; margin-left: 2px; }
   .chip[disabled] { opacity: .42; cursor: not-allowed; }
 
-  .list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 2px 8px; }
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; margin: 12px 2px 8px; }
   .list-head .lh-count { font-size: 13px; font-weight: 700; color: var(--quiet); }
   .list-head .lh-count b { color: var(--navy); font-weight: 800; }
   .list-head select { border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; height: 32px; padding: 0 8px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
@@ -311,6 +314,7 @@
       </div>
       <div class="field sel" id="sort-wrap">
         <select id="sort-sel" aria-label="정렬">
+          <option value="apt">단지내·상가 우선 · 충원율순</option>
           <option value="rate">충원율 낮은순</option>
           <option value="delta">최근 감소폭 큰순</option>
           <option value="enr">원아수 적은순</option>
@@ -320,6 +324,7 @@
     </div>
     <div class="chips" id="status-chips" role="group" aria-label="상태 필터"></div>
     <div class="chips hidden" id="gu-chips" role="group" aria-label="구·시군 필터"></div>
+    <div class="chips hidden" id="toggle-chips" role="group" aria-label="전환 가능 필터"></div>
   </section>
 
   <div id="panel-list">
@@ -335,7 +340,7 @@
   <div id="panel-trend" class="hidden"></div>
 
   <div class="disclaimer" id="disclaimer">
-    <b>안내</b> · 이 화면은 공개 공시자료(유치원알리미 공시자료 다운로드, 한국사회보장정보원 정현원 현황, 한국부동산원 공동주택 단지 식별정보)를 정리한 것으로, 임대·매매 가능 여부나 폐원 확정을 뜻하지 않습니다. 유치원은 전국 시도 공시를 모두 수록했고, 어린이집 개별 명부는 현재 대전광역시 어린이집 일람표(2026-11-30 기준)를 시범 수록 중이며 전국 확대 예정입니다. 휴·폐원 후보는 공시 명단 변동을 기준으로 한 <b>추정</b>입니다.
+    <b>안내</b> · 이 화면은 공개 공시자료(유치원알리미 공시자료 다운로드, 한국사회보장정보원 정현원 현황, 한국부동산원 공동주택 단지 식별정보)를 정리한 것으로, 임대·매매 가능 여부나 폐원 확정을 뜻하지 않습니다. 유치원은 전국 시도 공시를 모두 수록했고, 어린이집 개별 명부는 현재 대전광역시 어린이집 일람표(2026-11-30 기준)를 시범 수록 중이며 전국 확대 예정입니다. 휴·폐원 후보는 공시 명단 변동을 기준으로 한 <b>추정</b>입니다.<br><b>전환 가능 필터</b> · 초등학교 병설유치원(초등학교 부지 내)은 편의점·카페 전환이 어려워 기본 목록·카운트에서 제외합니다(<b>초등학교 병설유치원 제외</b> · 토글 「병설 포함」 OFF 기본). 아파트 단지 내·상가는 공동주택 단지 주소 매칭 또는 주소 내 아파트·단지·상가 표기(추정)로 골라 기본 정렬 최우선에 둡니다. 어린이집은 가정어린이집·아파트 동·호수 세대 내·초등학교/학교 내 어린이집을 기본 제외합니다(토글 「제외 시설 포함」 OFF 기본). 데이터는 삭제하지 않습니다.
   </div>
 </main>
 
@@ -361,7 +366,7 @@
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = 'v1.0.2-20261228-1';
+  var APP_VERSION = 'v1.0.3-20261228-1';
   var DATA_V = APP_VERSION;
   var BASE = 'data/';
 
@@ -386,8 +391,11 @@
     status: 'all',
     gu: 'all',
     q: '',
-    sort: 'rate',
-    limit: 30
+    sort: 'apt',
+    limit: 30,
+    onlyApt: false,
+    includeByeongseol: false,
+    includeExcludedD: false
   };
 
   var meta = null, trend = null;
@@ -409,6 +417,31 @@
   function rateText(rate) { return rate == null ? '–' : (rate % 1 === 0 ? rate.toFixed(0) : rate.toFixed(1)) + '%'; }
   function telHref(tel) { return 'tel:' + String(tel || '').replace(/[^0-9+]/g, ''); }
   function naverMapUrl(q) { return 'https://map.naver.com/p/search/' + encodeURIComponent(q); }
+
+  // ------------------------------------------------------------ 전환 가능 필터 helpers
+  // 아파트·단지·상가 표기(주소 추정) — 도로명(예: 기업단지로)은 제외
+  var APT_EST_RE = /아파트|관리동|주상복합|근린생활|상가|단지(?=[)\s,]|$)/;
+  function aptEstAddr(addr) { return APT_EST_RE.test(String(addr || '')); }
+  function isByeongseol(name, est) { return String(name || '').indexOf('병설') >= 0 || String(est || '') === '공립(병설)'; }
+  function kBy(r) { return isByeongseol(r[0], r[1]); }
+  function kAptKind(r) { if (r[20]) return 'apt'; if (aptEstAddr(r[3])) return 'est'; return ''; }
+  function kAptRank(r) { var k = kAptKind(r); return k === 'apt' ? 0 : k === 'est' ? 1 : 2; }
+  function cBy(c) { return isByeongseol(c[0], c[1]); }
+  function cAptEst(c) { return aptEstAddr(c[2]); }
+  function nBy(c) { return isByeongseol(c[0], c[1]); }
+  // 어린이집: 가정어린이집 / 아파트 동·호수(세대 내) / 학교 내
+  var D_UNIT_DH = /\d+\s*동[\s,]*\d+\s*호/;
+  var D_UNIT_DASH = /(?:로|길|번길)\s*\d+(?:-\d+)?\s+\d{2,4}\s*-\s*\d{2,4}/;
+  var D_SCHOOL_RE = /초등학교|중학교|고등학교|학교|캠퍼스|병설/;
+  function dExclReason(r) {
+    if (String(r[1] || '').indexOf('가정') >= 0) return '가정어린이집';
+    var a = String(r[4] || '');
+    if (D_UNIT_DH.test(a) || D_UNIT_DASH.test(a)) return '아파트 세대 내';
+    if (D_SCHOOL_RE.test(String(r[0] || '') + ' ' + a)) return '학교 내';
+    return '';
+  }
+  function dAptKind(r) { if (r[13]) return 'apt'; if (aptEstAddr(r[4])) return 'est'; return ''; }
+  function dAptRank(r) { var k = dAptKind(r); return k === 'apt' ? 0 : k === 'est' ? 1 : 2; }
   function fetchJson(name) {
     return fetch(BASE + name + '?v=' + encodeURIComponent(DATA_V), { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error(name + ' ' + r.status);
@@ -458,10 +491,15 @@
   function renderHeader() {
     var k = meta.kinder, d = meta.daycare;
     $('hdr-basis').textContent = '유치원 2026년 2차 공시 · 어린이집 ' + d.basis + ' · ' + meta.builtAt;
+    var kAct = k.activeCount != null ? k.activeCount : k.count;
+    var kBye = k.byeongseol != null ? k.byeongseol : 0;
+    var kClosedAct = k.closedActive != null ? k.closedActive : k.closed;
+    var dAct = d.activeCount != null ? d.activeCount : d.count;
+    var dExc = d.excluded != null ? d.excluded : 0;
     $('hdr-pills').innerHTML =
-      '<span class="hdr-pill">전국 유치원 ' + fmt(k.count) + '곳</span>' +
-      '<span class="hdr-pill">어린이집 ' + fmt(d.count) + '곳 · 시범 수록</span>' +
-      '<span class="hdr-pill">폐원·명단제외 추정 ' + fmt(k.closed) + '곳(최근 1년)</span>';
+      '<span class="hdr-pill">전국 유치원 ' + fmt(kAct) + '곳 · 병설 ' + fmt(kBye) + '곳 제외</span>' +
+      '<span class="hdr-pill">어린이집 ' + fmt(dAct) + '곳 · 시범 수록' + (dExc ? ' (제외 ' + fmt(dExc) + ')' : '') + '</span>' +
+      '<span class="hdr-pill">폐원·명단제외 추정 ' + fmt(kClosedAct) + '곳(최근 1년·병설 제외)</span>';
     $('app-ver').textContent = APP_VERSION;
     $('foot-basis').textContent = meta.builtAt;
   }
@@ -491,16 +529,16 @@
   function renderSummary() {
     var el = $('summary');
     if (state.tab === 'k' && kCache[state.sido]) {
-      var list = kCache[state.sido], s = kStats(list);
-      var closedCnt = closedList ? closedList.filter(function (c) { return c[7] === sidoFull(state.sido); }).length : 0;
+      var list = kBase(), s = kStats(list);
+      var closedCnt = closedList ? kClosedSido().length : 0;
       el.innerHTML = tiles([
-        { key: 'all', cls: '', label: '전체 유치원', val: fmt(s.n), unit: '곳', sub: sidoShort(state.sido) + ' · 원아 ' + fmt(s.enr) + '명' },
+        { key: 'all', cls: '', label: '전체 유치원', val: fmt(s.n), unit: '곳', sub: sidoShort(state.sido) + ' · 원아 ' + fmt(s.enr) + '명 · ' + (state.includeByeongseol ? '병설 포함' : '병설 제외') },
         { key: 'low50', cls: 'amber', label: '충원율 50% 미만', val: fmt(s.low50), unit: '곳', sub: '정원 대비 원아 ' + (s.n ? Math.round(s.low50 / s.n * 100) : 0) + '%' },
         { key: 'low30', cls: 'red', label: '충원율 30% 미만', val: fmt(s.low30), unit: '곳', sub: '원아 0명 ' + fmt(s.zero) + '곳 포함' },
-        { key: 'closed', cls: 'purple', label: '폐원·명단제외(추정)', val: fmt(closedCnt), unit: '곳', sub: '25.2차 → 26.2차 공시 비교' }
+        { key: 'closed', cls: 'purple', label: '폐원·명단제외(추정)', val: fmt(closedCnt), unit: '곳', sub: '25.2차 → 26.2차 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') }
       ]);
     } else if (state.tab === 'd' && dList) {
-      var s2 = dStats(dList);
+      var s2 = dStats(dBase());
       el.innerHTML = tiles([
         { key: 'all', cls: '', label: '전체 어린이집', val: fmt(s2.n), unit: '곳', sub: '정원 ' + fmt(s2.cap) + ' · 현원 ' + fmt(s2.enr) },
         { key: 'low50', cls: 'amber', label: '충족률 50% 미만', val: fmt(s2.low50), unit: '곳', sub: '충족률=현원÷정원' },
@@ -561,17 +599,45 @@
   }
 
   // ------------------------------------------------------------ filters
+  // 전환 가능 필터 기본 목록
+  function kBase() {
+    return (kCache[state.sido] || []).filter(function (r) {
+      if (!state.includeByeongseol && kBy(r)) return false;
+      if (state.onlyApt && !kAptKind(r)) return false;
+      return true;
+    });
+  }
+  function kClosedSido() {
+    return (closedList || []).filter(function (c) {
+      if (c[7] !== sidoFull(state.sido)) return false;
+      if (!state.includeByeongseol && cBy(c)) return false;
+      if (state.onlyApt && !cAptEst(c)) return false;
+      return true;
+    });
+  }
+  function kNewSido() {
+    return (newList || []).filter(function (c) {
+      if (c[5] !== sidoFull(state.sido)) return false;
+      if (!state.includeByeongseol && nBy(c)) return false;
+      return true;
+    });
+  }
+  function dBase() {
+    return (dList || []).filter(function (r) {
+      if (!state.includeExcludedD && dExclReason(r)) return false;
+      if (state.onlyApt && !dAptKind(r)) return false;
+      return true;
+    });
+  }
+
   function renderControls() {
     var sel = $('sido-sel');
     var isTrend = state.tab === 'trend';
     var isD = state.tab === 'd';
     if (isD) {
-      if (sel.getAttribute('data-mode') !== 'd') {
-        sel.innerHTML = '<option value="daejeon">어린이집 시범 수록 (' + fmt(meta.daycare.count) + '곳)</option>';
-        sel.setAttribute('data-mode', 'd');
-        sel.value = 'daejeon';
-      }
-    } else if (sel.getAttribute('data-mode') !== 'k') {
+      sel.innerHTML = '<option value="daejeon">어린이집 시범 수록 (' + fmt(meta.daycare.count) + '곳)</option>';
+      sel.setAttribute('data-mode', 'd');
+    } else {
       var opts = meta.kinder.sido.slice().sort(function (a, b) { return b.count - a.count; });
       var order = ['daejeon', 'sejong', 'chungbuk', 'chungnam'];
       opts.sort(function (a, b) {
@@ -581,10 +647,10 @@
         return b.count - a.count;
       });
       sel.innerHTML = opts.map(function (s) {
-        return '<option value="' + s.code + '">' + esc(s.sido) + ' (' + fmt(s.count) + '곳)</option>';
+        var cnt = state.includeByeongseol ? s.count : (s.activeCount != null ? s.activeCount : s.count);
+        return '<option value="' + s.code + '">' + esc(s.sido) + ' (' + fmt(cnt) + '곳)</option>';
       }).join('');
       sel.setAttribute('data-mode', 'k');
-      sel.value = state.sido;
     }
     $('controls').classList.remove('hidden');
     sel.value = isD ? 'daejeon' : state.sido;
@@ -594,15 +660,24 @@
     $('sort-wrap').classList.toggle('hidden', isTrend);
     $('status-chips').classList.toggle('hidden', isTrend);
     $('gu-chips').classList.toggle('hidden', isTrend);
+    $('toggle-chips').classList.toggle('hidden', isTrend);
     if (isTrend) return;
+
+    // 정렬 라벨 (탭별)
+    var optApt = $('sort-sel').querySelector('option[value="apt"]');
+    var optRate = $('sort-sel').querySelector('option[value="rate"]');
+    var optEnr = $('sort-sel').querySelector('option[value="enr"]');
+    if (optApt) optApt.textContent = isD ? '단지내·상가 우선 · 충족률순' : '단지내·상가 우선 · 충원율순';
+    if (optRate) optRate.textContent = isD ? '충족률 낮은순' : '충원율 낮은순';
+    if (optEnr) optEnr.textContent = isD ? '현원 적은순' : '원아수 적은순';
+    $('sort-sel').value = state.sort;
 
     // 상태 칩
     var chips = $('status-chips');
     if (state.tab === 'k') {
-      var list = kCache[state.sido] || [];
-      var s = kStats(list);
-      var closedCnt = closedList ? closedList.filter(function (c) { return c[7] === sidoFull(state.sido); }).length : 0;
-      var newCnt = newList ? newList.filter(function (c) { return c[5] === sidoFull(state.sido); }).length : 0;
+      var s = kStats(kBase());
+      var closedCnt = closedList ? kClosedSido().length : 0;
+      var newCnt = newList ? kNewSido().length : 0;
       var items = [
         ['all', '', '전체', s.n], ['low50', 'amber', '충원율 50% 미만', s.low50], ['low30', 'red', '30% 미만', s.low30],
         ['zero', 'red', '원아 0명', s.zero], ['closed', 'purple', '폐원·명단제외(추정)', closedCnt], ['new', 'green', '신규 등장', newCnt]
@@ -613,10 +688,11 @@
     } else {
       if (!dList) { chips.innerHTML = '<button type="button" class="chip on">불러오는 중…</button>'; }
       else {
-        var s2 = dStats(dList);
+        var dBaseList = dBase();
+        var s2 = dStats(dBaseList);
         var items2 = [
           ['all', '', '전체', s2.n], ['low50', 'amber', '충족률 50% 미만', s2.low50], ['low30', 'red', '30% 미만', s2.low30],
-          ['zero', 'red', '현원 0명', dList.filter(function (r) { return r[6] === 0; }).length]
+          ['zero', 'red', '현원 0명', dBaseList.filter(function (r) { return r[6] === 0; }).length]
         ];
         chips.innerHTML = items2.map(function (it) {
           return '<button type="button" class="chip ' + it[1] + (state.status === it[0] ? ' on' : '') + '" data-st="' + it[0] + '">' + esc(it[2]) + '<span class="cnt">' + fmt(it[3]) + '</span></button>';
@@ -630,10 +706,11 @@
     // 구/시군 칩
     var guc = $('gu-chips');
     var isClosed = state.tab === 'k' && state.status === 'closed';
-    var src = state.tab === 'k' ? (isClosed ? (closedList || []).filter(function (c) { return c[7] === sidoFull(state.sido); }) : (kCache[state.sido] || [])) : (dList || []);
+    var src = state.tab === 'k' ? (isClosed ? kClosedSido() : kBase()) : dBase();
     var guIdx = state.tab === 'k' ? (isClosed ? 8 : 21) : 2;
     var counts = {};
     src.forEach(function (r) { var g = r[guIdx] || '기타'; counts[g] = (counts[g] || 0) + 1; });
+    if (state.gu !== 'all' && !counts[state.gu]) state.gu = 'all';
     var gus = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
     if (gus.length > 1) {
       guc.classList.remove('hidden');
@@ -648,14 +725,44 @@
       guc.classList.add('hidden');
       state.gu = 'all';
     }
+
+    // 전환 가능 토글 — 단지내·상가 / 병설 포함 / 제외 시설 포함
+    var tg = $('toggle-chips');
+    tg.classList.remove('hidden');
+    if (state.tab === 'k') {
+      var allK = kCache[state.sido] || [];
+      var byN = allK.filter(kBy).length;
+      var aptN = allK.filter(function (r) { return (state.includeByeongseol || !kBy(r)) && kAptKind(r); }).length;
+      tg.innerHTML =
+        '<button type="button" class="chip blue toggle' + (state.onlyApt ? ' on' : '') + '" data-tg="apt" aria-pressed="' + state.onlyApt + '">🏘 단지내·상가<span class="cnt">' + fmt(aptN) + '</span></button>' +
+        '<button type="button" class="chip purple toggle' + (state.includeByeongseol ? ' on' : '') + '" data-tg="by" aria-pressed="' + state.includeByeongseol + '">병설 포함<span class="cnt">' + fmt(byN) + '</span></button>';
+    } else if (dList) {
+      var excN = dList.filter(function (r) { return !!dExclReason(r); }).length;
+      var dAptN = dList.filter(function (r) { return (state.includeExcludedD || !dExclReason(r)) && dAptKind(r); }).length;
+      tg.innerHTML =
+        '<button type="button" class="chip blue toggle' + (state.onlyApt ? ' on' : '') + '" data-tg="apt" aria-pressed="' + state.onlyApt + '">🏘 단지내·상가<span class="cnt">' + fmt(dAptN) + '</span></button>' +
+        '<button type="button" class="chip purple toggle' + (state.includeExcludedD ? ' on' : '') + '" data-tg="dexc" aria-pressed="' + state.includeExcludedD + '">제외 시설 포함<span class="cnt">' + fmt(excN) + '</span></button>';
+    } else {
+      tg.innerHTML = '';
+    }
+    Array.prototype.forEach.call(tg.querySelectorAll('.chip[data-tg]'), function (c) {
+      c.addEventListener('click', function () {
+        var k = c.getAttribute('data-tg');
+        if (k === 'apt') state.onlyApt = !state.onlyApt;
+        else if (k === 'by') state.includeByeongseol = !state.includeByeongseol;
+        else if (k === 'dexc') state.includeExcludedD = !state.includeExcludedD;
+        state.limit = 30;
+        renderAll();
+      });
+    });
   }
 
   function filteredK() {
-    var list = kCache[state.sido] || [];
+    var list = kBase();
     var newKeys = null;
     if (state.status === 'new') {
       newKeys = {};
-      (newList || []).forEach(function (c) { if (c[5] === sidoFull(state.sido)) newKeys[c[0] + '|' + normAddr(c[2])] = 1; });
+      kNewSido().forEach(function (c) { newKeys[c[0] + '|' + normAddr(c[2])] = 1; });
     }
     var q = state.q.trim().toLowerCase();
     var out = list.filter(function (r) {
@@ -674,14 +781,17 @@
 
   function filteredClosed() {
     var q = state.q.trim().toLowerCase();
-    var out = (closedList || []).filter(function (c) {
-      if (c[7] !== sidoFull(state.sido)) return false;
+    var out = kClosedSido().filter(function (c) {
       if (state.gu !== 'all' && (c[8] || '기타') !== state.gu) return false;
       if (q && (c[0] + ' ' + c[2] + ' ' + c[8]).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     var s = state.sort;
     out.sort(function (a, b) {
+      if (s === 'apt') {
+        var pa = cAptEst(a) ? 1 : 2, pb = cAptEst(b) ? 1 : 2;
+        if (pa !== pb) return pa - pb;
+      }
       if (s === 'name') return a[0].localeCompare(b[0], 'ko');
       if (s === 'enr') return a[6] - b[6];
       if (s === 'delta') return a[5] - b[5];
@@ -711,6 +821,10 @@
   function sortK(list) {
     var s = state.sort;
     return list.slice().sort(function (a, b) {
+      if (s === 'apt') {
+        var pa = kAptRank(a), pb = kAptRank(b);
+        if (pa !== pb) return pa - pb;
+      }
       if (s === 'name') return a[0].localeCompare(b[0], 'ko');
       if (s === 'enr') return a[12] - b[12];
       if (s === 'delta') {
@@ -725,7 +839,7 @@
   }
 
   function filteredD() {
-    var list = dList || [];
+    var list = dBase();
     var q = state.q.trim().toLowerCase();
     var out = list.filter(function (r) {
       if (state.gu !== 'all' && (r[2] || '기타') !== state.gu) return false;
@@ -737,6 +851,10 @@
     });
     var s = state.sort;
     out.sort(function (a, b) {
+      if (s === 'apt') {
+        var pa = dAptRank(a), pb = dAptRank(b);
+        if (pa !== pb) return pa - pb;
+      }
       if (s === 'name') return a[0].localeCompare(b[0], 'ko');
       if (s === 'enr') return a[6] - b[6];
       if (s === 'delta') return a[7] - b[7];
@@ -755,6 +873,8 @@
     var d0 = hist && hist[0] ? hist[0][0] : null;
     var delta = d0 != null ? r[12] - d0 : null;
     var badges = '<span class="bd ' + (r[1].indexOf('공립') === 0 ? 'blue' : r[1].indexOf('국립') === 0 ? 'purple' : '') + '">' + esc(r[1]) + '</span>';
+    if (kBy(r)) badges += '<span class="bd purple">병설 · 전환 불가</span>';
+    if (kAptKind(r)) badges += '<span class="bd blue">🏘 단지내·상가' + (kAptKind(r) === 'est' ? ' 추정' : '') + '</span>';
     if (rate != null && rate < 30) badges += '<span class="bd red">충원율 30% 미만</span>';
     else if (rate != null && rate < 50) badges += '<span class="bd amber">충원율 50% 미만</span>';
     if (r[12] === 0) badges += '<span class="bd red">원아 0명</span>';
@@ -770,6 +890,8 @@
     }
     if (apt) {
       info += '<span class="kv apt">🏘 <b>' + esc(apt[0]) + '</b> ' + fmt(apt[1]) + '세대 · ' + apt[2] + '동</span>';
+    } else if (kAptKind(r) === 'est') {
+      info += '<span class="kv apt">🏘 <b>단지·상가 추정</b> 주소에 아파트·단지·상가 표기</span>';
     }
     return '<article class="card" data-idx="' + idx + '">' +
       '<div class="card-top"><div><h3 class="card-name"><button type="button" data-open="' + idx + '">' + esc(r[0]) + '</button></h3>' +
@@ -790,12 +912,16 @@
     var cls = rateClass(rate);
     var apt = r[13];
     var badges = '<span class="bd ' + (r[1] === '국공립' ? 'blue' : r[1] === '가정' ? '' : 'purple') + '">' + esc(r[1]) + '</span>';
+    var exReason = dExclReason(r);
+    if (exReason) badges += '<span class="bd red">제외 대상 · ' + esc(exReason) + '</span>';
+    if (dAptKind(r)) badges += '<span class="bd blue">🏘 단지내·상가' + (dAptKind(r) === 'est' ? ' 추정' : '') + '</span>';
     if (rate < 30) badges += '<span class="bd red">충족률 30% 미만</span>';
     else if (rate < 50) badges += '<span class="bd amber">충족률 50% 미만</span>';
     if (r[10] === 'Y') badges += '<span class="bd green">평가인증</span>';
     if (r[15] === 'Y') badges += '<span class="bd blue">공공형</span>';
     var info = '';
     if (apt) info += '<span class="kv apt">🏘 <b>' + esc(apt[0]) + '</b> ' + fmt(apt[1]) + '세대 · ' + apt[2] + '동</span>';
+    else if (dAptKind(r) === 'est') info += '<span class="kv apt">🏘 <b>단지·상가 추정</b> 주소에 아파트·단지·상가 표기</span>';
     info += '<span class="kv">👩‍🏫 <b>교직원</b> ' + fmt(r[9][0]) + '명 · <b>반</b> ' + fmt(r[12]) + '개</span>';
     return '<article class="card" data-idx="' + idx + '">' +
       '<div class="card-top"><div><h3 class="card-name"><button type="button" data-open="' + idx + '">' + esc(r[0]) + '</button></h3>' +
@@ -828,8 +954,10 @@
     var shown = currentFiltered.slice(0, state.limit);
     $('lh-count').innerHTML = '조건에 맞는 <b>' + fmt(total) + '</b>곳';
     $('lh-note').textContent = state.tab === 'k'
-      ? (isClosed ? (sidoShort(state.sido) + ' · 2025년 2차 → 2026년 2차 공시 명단 비교 · 폐원 추정') : (sidoShort(state.sido) + ' 유치원 · 2026년 2차 공시'))
-      : '시범 수록(대전광역시) · 2026-11-30 기준 · 전국 확대 예정';
+      ? (isClosed
+        ? (sidoShort(state.sido) + ' · 25.2차→26.2차 폐원 추정 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') + (state.onlyApt ? ' · 단지내·상가만' : ''))
+        : (sidoShort(state.sido) + ' · 2026년 2차 공시 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') + (state.onlyApt ? ' · 단지내·상가만' : '')))
+      : ('시범 수록(대전광역시) · 2026-11-30 · ' + (state.includeExcludedD ? '제외 시설 포함' : '가정·세대내·학교내 제외') + (state.onlyApt ? ' · 단지내·상가만' : ''));
 
     if (!total) {
       cards.innerHTML = '';
@@ -933,9 +1061,11 @@
       var bld = r[17], room = r[18], apt = r[20];
       var html = '';
       html += '<div class="badges" style="margin-bottom:10px"><span class="bd blue">' + esc(r[1]) + '</span>' +
-        (r[1].indexOf('공립') === 0 ? '<span class="bd">병설·단설</span>' : '') +
+        (kBy(r) ? '<span class="bd purple">초등학교 병설 · 편의점·카페 전환 불가</span>' : (r[1].indexOf('공립') === 0 ? '<span class="bd">공립 단설</span>' : '')) +
+        (kAptKind(r) ? '<span class="bd blue">🏘 단지내·상가' + (kAptKind(r) === 'est' ? ' 추정' : '') + '</span>' : '') +
         (r[9] ? '<span class="bd">개원 ' + esc(r[9]) + '</span>' : '') +
         '<span class="bd">' + esc(sidoShort(state.sido)) + ' ' + esc(r[21]) + (r[22] ? ' ' + esc(r[22]) : '') + '</span></div>';
+      if (kBy(r)) html += '<div class="m-note" style="margin:-4px 0 10px">초등학교 병설유치원은 초등학교 부지 내 시설이라 편의점·카페 전환이 어려워 기본 목록·카운트에서 제외됩니다(상단 「병설 포함」 토글로 다시 볼 수 있음).</div>';
       html += '<div class="m-stat-grid"><div class="m-stat"><span>정원</span><b>' + fmt(r[11]) + '<small>명</small></b></div>' +
         '<div class="m-stat"><span>원아</span><b>' + fmt(r[12]) + '<small>명</small></b></div>' +
         '<div class="m-stat"><span>충원율</span><b style="color:' + (rate < 30 ? 'var(--red)' : rate < 50 ? 'var(--amber)' : 'var(--green)') + '">' + rateText(rate) + '</b></div>' +
@@ -978,6 +1108,8 @@
           '<div class="m-row"><span class="ml">매칭 방식</span><span class="mv small">' + (apt[4] === 'name' ? '주소에 단지명 포함' : '같은 도로명주소') + '</span></div>' +
           '</div>' +
           '<div class="m-actions"><a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(apt[0] + ' ' + r[21])) + '">네이버지도에서 단지 보기</a></div>';
+      } else if (kAptKind(r) === 'est') {
+        html += '<div class="m-note">' + esc(r[3]) + ' — 주소에 아파트·단지·상가 표기가 있어 <b>단지 내·상가 시설로 추정</b>됩니다. 공동주택 단지 식별정보(세대수)와는 매칭되지 않았습니다.</div>';
       } else {
         html += '<div class="m-note">' + esc(r[3]) + ' — 주소로 매칭되는 공동주택(아파트) 단지가 없습니다. 단독·근린생활시설 건물이거나 병설유치원(초등학교 부지)일 수 있습니다.</div>';
       }
@@ -1007,9 +1139,12 @@
       var html2 = '';
       html2 += '<div class="badges" style="margin-bottom:10px"><span class="bd blue">' + esc(r[1]) + '</span>' +
         '<span class="bd">' + esc(r[2]) + ' ' + esc(r[3]) + '</span>' +
+        (dExclReason(r) ? '<span class="bd red">제외 대상 · ' + esc(dExclReason(r)) + '</span>' : '') +
+        (dAptKind(r) ? '<span class="bd blue">🏘 단지내·상가' + (dAptKind(r) === 'est' ? ' 추정' : '') + '</span>' : '') +
         (r[14] === 'Y' ? '<span class="bd green">정부지원</span>' : '') +
         (r[10] === 'Y' ? '<span class="bd green">평가인증</span>' : '') +
         (r[15] === 'Y' ? '<span class="bd blue">공공형</span>' : '') + '</div>';
+      if (dExclReason(r)) html2 += '<div class="m-note" style="margin:-4px 0 10px">이 시설은 <b>' + esc(dExclReason(r)) + '</b> 기준으로 편의점·카페 전환 후보 기본 목록·카운트에서 제외됩니다(상단 「제외 시설 포함」 토글로 다시 볼 수 있음).</div>';
       html2 += '<div class="m-stat-grid"><div class="m-stat"><span>정원</span><b>' + fmt(r[5]) + '<small>명</small></b></div>' +
         '<div class="m-stat"><span>현원</span><b>' + fmt(r[6]) + '<small>명</small></b></div>' +
         '<div class="m-stat"><span>충족률</span><b style="color:' + (rate2 < 30 ? 'var(--red)' : rate2 < 50 ? 'var(--amber)' : 'var(--green)') + '">' + rateText(rate2) + '</b></div>' +
@@ -1031,6 +1166,8 @@
           '<div class="m-row"><span class="ml">사용승인일</span><span class="mv">' + esc(dapt[3] || '–') + '</span></div>' +
           '<div class="m-row"><span class="ml">매칭 방식</span><span class="mv small">' + (dapt[4] === 'name' ? '주소에 단지명 포함' : '같은 도로명주소') + '</span></div></div>' +
           '<div class="m-actions"><a class="btn" target="_blank" rel="noopener" href="' + esc(naverMapUrl(dapt[0] + ' ' + r[2])) + '">네이버지도에서 단지 보기</a></div>';
+      } else if (dAptKind(r) === 'est') {
+        html2 += '<div class="m-note">' + esc(r[4]) + ' — 주소에 아파트·단지·상가 표기가 있어 <b>단지 내·상가 시설로 추정</b>됩니다(공동주택 단지 식별정보 미매칭).</div>';
       } else {
         html2 += '<div class="m-note">주소로 매칭되는 아파트 단지가 없습니다(단독 건물·상가·주택가 건물일 수 있음).</div>';
       }
@@ -1126,8 +1263,8 @@
     var dLast = dc.years.length - 1;
     var dPrev = dLast - 1;
 
-    var closedSido = (closedList || []).filter(function (c) { return c[7] === sidoFull(code); });
-    var newSido = (newList || []).filter(function (c) { return c[5] === sidoFull(code); });
+    var closedSido = (closedList || []).filter(function (c) { return c[7] === sidoFull(code) && (state.includeByeongseol || !cBy(c)); });
+    var newSido = (newList || []).filter(function (c) { return c[5] === sidoFull(code) && (state.includeByeongseol || !nBy(c)); });
 
     // 시도별 요약표
     var rows = meta.kinder.sido.slice().sort(function (a, b) { return b.count - a.count; });
@@ -1161,7 +1298,7 @@
       '<div class="legend"><span><i style="background:#DCE7F8"></i>정원</span><span><i style="background:#0051B3"></i>원아</span><span><i style="background:#D92D20"></i>충원율</span></div>' +
       '<div class="m-note">기관 수: ' + kpts.map(function (p) { return p.label + ' ' + fmt(p.n); }).join(' · ') + '</div></div>' +
 
-      '<div class="panel-card"><h3>📉 전국 유치원 반기 추이</h3><p class="pc-sub">전국 합산 · 24.2차 → 26.2차</p>' +
+      '<div class="panel-card"><h3>📉 전국 유치원 반기 추이</h3><p class="pc-sub">전국 합산(공시 전체 · 병설 포함) · 24.2차 → 26.2차</p>' +
       '<div class="stat-strip"><div><span>원아 변화</span><b>' + fmt(tp[4].enr - tp[0].enr) + '명</b></div><div><span>기관 변화</span><b>' + fmt(tp[4].n - tp[0].n) + '곳</b></div><div><span>충원율</span><b>' + rateText(tp[0].rate) + ' → ' + rateText(tp[4].rate) + '</b></div></div>' +
       lineChart(tp, { rMin: 50, rMax: 80 }) +
       '<div class="legend"><span><i style="background:#DCE7F8"></i>정원</span><span><i style="background:#0051B3"></i>원아</span><span><i style="background:#D92D20"></i>충원율</span></div></div>' +
@@ -1173,10 +1310,10 @@
       '<div class="m-note">2010년 대비 현원 ' + (denr[0] ? ((denr[dLast] - denr[0] >= 0 ? '+' : '') + Math.round((denr[dLast] - denr[0]) / denr[0] * 1000) / 10 + '%') : '–') + ' · ' + dc.years[dPrev] + '→' + dc.years[dLast] + ' ' + (denr[dPrev] ? ((denr[dLast] - denr[dPrev] >= 0 ? '+' : '') + Math.round((denr[dLast] - denr[dPrev]) / denr[dPrev] * 1000) / 10 + '%') : '–') + '</div></div>' +
 
       '<div class="panel-card"><h3>🚪 최근 1년 사이 공시 명단에서 빠진 유치원 · ' + esc(sname) + ' (' + fmt(closedSido.length) + '곳)</h3>' +
-      '<p class="pc-sub">2025년 2차 공시에는 있었으나 2026년 2차 명단에 없는 곳(주소가 같은 명칭변경은 제외) — 폐원·휴원 추정</p>' +
+      '<p class="pc-sub">2025년 2차 공시에는 있었으나 2026년 2차 명단에 없는 곳(주소가 같은 명칭변경은 제외 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') + ') — 폐원·휴원 추정</p>' +
       '<div class="closed-list">' + closedHtml + '</div>' +
       (closedSido.length > 12 ? '<div class="m-note">+ ' + fmt(closedSido.length - 12) + '곳 더 (목록은 상위 원아수 순)</div>' : '') +
-      '<div class="m-note">신규 등장(신설·개원 등): ' + fmt(newSido.length) + '곳 · 전국 ' + fmt((newList || []).length) + '곳</div></div>' +
+      '<div class="m-note">신규 등장(신설·개원 등): ' + fmt(newSido.length) + '곳 · 전국 ' + fmt((newList || []).filter(function (c) { return state.includeByeongseol || !nBy(c); }).length) + '곳 (' + (state.includeByeongseol ? '병설 포함' : '병설 제외') + ')</div></div>' +
 
       '<div class="panel-card span2"><h3>📊 시도별 한눈에 비교</h3><p class="pc-sub">유치원은 2026년 2차 공시, 어린이집은 2025년 시도별 정현원 · 행을 누르면 해당 시도로 전환됩니다</p>' +
       '<div class="tbl-wrap"><table class="k"><thead><tr><th>시도</th><th>유치원</th><th>원아</th><th>충원율</th><th>원아 변화(24.2차→26.2차)</th><th>어린이집(2025)</th><th>어린이집 충원율(2025)</th></tr></thead><tbody>' + tblRows + '</tbody></table></div></div>' +
