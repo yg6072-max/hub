@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2134">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2134">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2134">
+<link rel="manifest" href="./manifest.json?v=2135">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2135">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2135">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -595,12 +595,8 @@
   .bdot.out { opacity: 0.42; }
   .bdot.off { display: none; }
   .bdot.sel { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-50% + var(--ndy, 0px))) scale(1.4); box-shadow: 0 0 0 2.5px rgba(17, 19, 24, 0.92), 0 2px 8px rgba(9, 14, 24, 0.45); }
-  /* v21.2.7 (#68261·#68279·#68291) — 복합상권 과밀 모드(body.dense-zone): 1~2세대 소규모 세대수 원(.bdot.s12 = 1~2세대)은 작은 반투명 점으로 축소(숫자 숨김)
-     → 경쟁점(GS25·CU·SE·E24·SSM·마트)·N업소 배지·대형 주거 이름표가 한눈에 선명하게 보인다. 줌 19+(body.dense-zoom-restore) · 세대 단독 탭(body.view-hh)에서는 원래 숫자 원 복원 */
-  body.dense-zone:not(.dense-zoom-restore):not(.view-hh) .bdot.s12:not(.out):not(.sel) { width: 7px; height: 7px; font-size: 0; border-width: 1px; opacity: 0.55; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55); }
-  body.dense-zone:not(.dense-zoom-restore):not(.view-hh) .bdot.s12:not(.out):not(.sel) > span { display: none; }
-  /* 1업종 통합 보라 링(.st1ring)은 축소해도 보라 링 유지 */
-  body.dense-zone:not(.dense-zoom-restore):not(.view-hh) .bdot.s12.st1ring:not(.out):not(.sel) { width: 11px; height: 11px; opacity: 1; box-shadow: 0 0 0 2.2px #7C3AED, 0 0 0 3.6px rgba(124, 58, 237, 0.22), 0 1px 5px rgba(9, 14, 24, 0.42); }
+  /* v21.3.5 — 과밀 모드(body.dense-zone)에서도 1~2세대(.bdot.s12) 축소 폐지: 기본 줌부터 전부 숫자 원 그대로 표시
+     (v21.2.7 의 7px 반투명 점·숫자 숨김 CSS 제거 · z-index 보호만 유지: 경쟁점 900·890·880 > N업소 800 > 대형 주거 600 > 세대 원 150) */
   .btip { display: none; position: absolute; left: 0; bottom: 10px; transform: translateX(-50%); padding: 5px 9px; border-radius: 8px; background: #111827; color: #FFFFFF; font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); pointer-events: none; z-index: 60; }
   .btip b { font-weight: 800; }
   .btip::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: #111827; transform: rotate(45deg); border-radius: 0 0 2px 0; }
@@ -3234,9 +3230,8 @@
     var sel = (state.selectedId === x.b.id);
     var on = sel || x.hover;
     if (x.wrap) x.wrap.classList.toggle('tip-on', on);
-    /* v21.2.7 — 과밀 모드에서는 1~2세대 소규모 원을 z-index 최하단(90)으로: 경쟁점(900)·N업소(800)·대형 주거(600)가 항상 위 */
-    var denseLow = !x.big && denseCollapseOn() && x.el && x.el.classList.contains('s12');
-    x.m.setZ(sel ? 3000 : (x.hover ? 2000 : (x.big ? 600 : (denseLow ? 90 : 150))));
+    /* v21.3.5 — 과밀 모드에서도 1~2세대를 축소하지 않으므로 모든 세대 원은 150: 경쟁점(900·890·880) > N업소(800) > 대형 주거(600) > 세대 원(150) */
+    x.m.setZ(sel ? 3000 : (x.hover ? 2000 : (x.big ? 600 : 150)));
   }
   function onMarkerClick(b) {
     lastOverlayClick = Date.now();
@@ -4417,6 +4412,16 @@
      · 다수(2곳+) = /api/stores 의 buildings(Worker 상한 15곳) + stores 원자료에서 빠진 주소 보완
      · 단일(1곳) = buildings 에 안 실리는 1개 업소 건물을 stores 원자료의 도로명주소 그룹으로 생성
      · tier 1: 1곳(연보라 미니) · tier 2: 2~9곳(보라 「N 업소」 알약) · tier 3: 10곳+(진보라 #5B21B6 굵은 알약) */
+  /* v21.3.5 — 학교 부지 내 매점(예: 노은고매점 · scls '슈퍼마켓' · bldNm '대전노은고등학교')은 단독 1곳 상가 보라 「1」 링에서 제외 */
+  function isSchoolCampusStore(s) {
+    if (!s) return false;
+    var bn = String(s.bldNm || '').trim();
+    var nm = String(s.name || '').trim();
+    var sc = String(s.scls || '').trim();
+    if (/(초등학교|중학교|고등학교|대학교)\s*$/.test(bn)) return true;   /* 건물명(bldNm)이 초·중·고·대학교 */
+    if (sc === '슈퍼마켓' && /(초|중|고|학교)\s*매점/.test(nm)) return true;   /* 이름이 학교 매점(초매점·중매점·고매점·학교매점) */
+    return false;
+  }
   function storeBuildingTiers(d) {
     var multi = [], single = [];
     if (!d || !d.ok) return { multi: multi, single: single };
@@ -4452,6 +4457,7 @@
         have[addr] = dm; multi.push(dm);
       } else if (n === 1) {
         var s1 = arr[0];
+        if (isSchoolCampusStore(s1)) continue;   /* v21.3.5 — 학교 부지 내 매점은 단독 1곳 상가 보라 링 「1」 미표시 */
         single.push({ name: addr, addr: addr, count: 1, lat: Number(s1.lat), lng: Number(s1.lng), _tier: 1, _single: s1 });
       }
     }
@@ -4750,8 +4756,28 @@
      · 경쟁점(편의점·커피·베이커리·치킨·직접 검색)만 경계 기준 350m 이내 전부 조회·표시
      ========================================================= */
   var COMP_POLY_OUT_M = 350;
+  var COMP_WALK_OUT_M = 50;   /* v21.3.5 — 도보(분) 권역: 자율형 보행 다각형 경계 밖 +50m 안의 경쟁점까지 표시·집계 */
   function polyAreaClosed() {
     return !!(state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3);
+  }
+  /* v21.3.5 — 경쟁점 확장 버퍼 모드: 다각형은 경계 +350m · 도보(분) 권역은 경계 +50m.
+     확장 조회 결과(polyCompState)는 경쟁점(competitors)에만 쓰고 상가 업소수·건물 통계는 기존 응답 그대로 유지한다. */
+  function compBufMode() {
+    if (polyAreaClosed()) return 'poly';
+    if (state.mode === 'radius' && state.zoneMode === 'walk') return 'walk';
+    return '';
+  }
+  function compWalkSig() {
+    if (state.mode !== 'radius' || state.zoneMode !== 'walk') return '';
+    if (zonePolyActive()) return 'p:' + (state.zonePolyKey || '') + ':' + ((state.zonePoly && state.zonePoly.length) || 0);
+    return 'c:' + Math.round(state.radius || 0);
+  }
+  function compMergeStale(d) {
+    if (!d) return true;
+    var mode = compBufMode();
+    if (d._compPoly !== mode) return true;
+    if (mode === 'walk' && (d._compWalkSig || '') !== compWalkSig()) return true;
+    return false;
   }
   /* 점(lat,lng)에서 다각형 경계까지 최단 거리(m) — 내부(경계 포함)면 0m, 외부면 모든 변까지의 최단 거리 */
   function distToPolyM(lat, lng, poly) {
@@ -4765,9 +4791,13 @@
     }
     return dmin;
   }
-  /* 경쟁점 표시·집계 범위: 반경 모드 = 기존 영역 그대로, 다각형 모드 = 다각형 경계 +350m 이내(내부 포함) */
+  /* 경쟁점 표시·집계 범위: 반경 모드 = 권역 안(도보(분) 권역은 경계 밖 +50m까지), 다각형 모드 = 다각형 경계 +350m 이내(내부 포함) */
   function pointInCompArea(lat, lng) {
-    if (state.mode === 'radius') return zoneInside(lat, lng);
+    if (state.mode === 'radius') {
+      if (zoneInside(lat, lng)) return true;
+      if (state.zoneMode === 'walk') return distOutsideZone(lat, lng) <= COMP_WALK_OUT_M;   /* v21.3.5 — #68830 도보 권역 경계 +50m */
+      return false;
+    }
     if (polyAreaClosed()) return distToPolyM(lat, lng, state.poly) <= COMP_POLY_OUT_M;
     return false;
   }
@@ -4978,12 +5008,13 @@
     if (!d || !d.ok) return;
     if (!d._pubCompetitors) d._pubCompetitors = (d.competitors || []).slice();
     var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
-    /* v20.7 — 다각형 모드: 경계 +350m까지 받아 둔 확장 조회 결과(polyCompState)를 소상공인 경쟁점 원본으로 쓴다 */
-    var poly = polyAreaClosed();
-    var base = (poly && polyCompState.ok) ? polyCompState.competitors : d._pubCompetitors;
+    /* v21.3.5 — 경쟁점 확장 버퍼 모드: 다각형(경계 +350m) · 도보(분)(경계 +50m)이면 경계 밖 확장 조회 결과를 원본으로 쓴다 */
+    var mode = compBufMode();
+    var base = (mode && polyCompState.ok) ? polyCompState.competitors : d._pubCompetitors;
     var merged = mergeNaverCompetitors(base, naverCompState.items, ccp.lat, ccp.lng);
     d.competitors = merged;
-    d._compPoly = poly;
+    d._compPoly = mode;
+    d._compWalkSig = (mode === 'walk') ? compWalkSig() : '';
     var nvCount = 0;
     for (var i = 0; i < merged.length; i++) if (merged[i].source === 'naver') nvCount++;
     d.naverMerged = { count: nvCount, dongs: Object.keys(naverCompState.byDong || {}), pending: naverCompState.pending, failed: naverCompState.failed, totalDongs: naverCompState.total };
@@ -5108,12 +5139,14 @@
   }
   /* v20.7 — 다각형 모드 경쟁점 확장 조회: 다각형 외접 반경 + 350m 원의 /api/stores(소상공인 상가정보)를 따로 받아
      경쟁점(competitors)과 업종 업소(stores, 커피·베이커리·치킨 개인 점포 포함용)만 사용한다.
-     상가 업소수·건물별 업소수 등 기존 통계는 종전처럼 다각형 외접 원(areaCircleQuery) 응답을 그대로 쓴다. */
+     상가 업소수·건물별 업소수 등 기존 통계는 종전처럼 다각형 외접 원(areaCircleQuery) 응답을 그대로 쓴다.
+     v21.3.5 — 도보(분) 권역(compBufMode()==='walk')은 외접 반경 + 50m 원으로 같은 경쟁점 확장 조회를 하고, 업소(stores)·통계는 확장하지 않는다. */
   function ensurePolyCompetitors() {
-    if (!polyAreaClosed()) { if (polyCompState.key) resetPolyCompState(); return; }
+    var mode = compBufMode();
+    if (!mode) { if (polyCompState.key) resetPolyCompState(); return; }
     var cq = compCircleQuery();
     if (!cq) return;
-    var ckey = cq.lat.toFixed(4) + ',' + cq.lng.toFixed(4) + ':' + cq.radius;
+    var ckey = mode + ':' + cq.lat.toFixed(4) + ',' + cq.lng.toFixed(4) + ':' + cq.radius;
     if (polyCompState.key === ckey && (polyCompState.pending || polyCompState.ok)) return;
     polyCompState = { key: ckey, pending: true, ok: false, failed: false, competitors: [], stores: [] };
     fetch(layerUrlFor('stores', cq, null), { headers: { 'Accept': 'application/json' } }).then(function (r) {
@@ -5124,7 +5157,7 @@
       if (!d || !d.ok) { polyCompState.failed = true; return; }
       polyCompState.ok = true;
       polyCompState.competitors = d.competitors || [];
-      polyCompState.stores = d.stores || [];
+      polyCompState.stores = (mode === 'poly') ? (d.stores || []) : [];   /* v21.3.5 — 도보 버퍼는 경쟁점만 확장 */
       if (layerState.data.stores && layerState.data.stores.ok) rebuildStoresCompetitors();
       /* 개인 카페·베이커리·치킨점(소상공인 업종 데이터)도 확장 범위로 다시 집계 */
       if (state.active && sectorState.active && sectorState.active !== 'cv') refreshSector(true);
@@ -6924,6 +6957,8 @@
       if (!la || !ln) continue;
       /* v20.7 — 다각형 모드: 경계 +350m 밖은 제외 (내부는 0m로 전부 포함) */
       if (polyAreaClosed() && distToPolyM(la, ln, state.poly) > COMP_POLY_OUT_M) continue;
+      /* v21.3.5 — 도보(분) 권역: 경계 +50m 밖은 제외 (확장 조회 반경 +50m로 받은 것 중 밖을 걸러 낸다) */
+      if (state.mode === 'radius' && state.zoneMode === 'walk' && !pointInCompArea(la, ln)) continue;
       var itemKind = c.kind === 'mart' ? 'mart' : 'cv';
       var item = {
         kind: itemKind,
@@ -10158,6 +10193,7 @@
      · 닫기 → sessionStorage 로 같은 세션에서 다시 띄우지 않음 · 탭 패널·초기 화면(mm-idle)에서는 숨김
      ========================================================= */
   var DENSITY_NOTICE_MIN = 80;
+  var DENSITY_NOTICE_OFF = 60;   /* v21.3.5 — 히스테리시스: 80개 이상 ON · 60개 미만일 때만 OFF (로딩 직후 경계선 깜빡임 방지) */
   var DENSITY_NOTICE_KEY = 'spoton_density_notice_dismissed';
   var densityNoticeTimer = null;
   function densityNoticeDismissed() { try { return sessionStorage.getItem(DENSITY_NOTICE_KEY) === '1'; } catch (e) { return false; } }
@@ -10180,12 +10216,9 @@
     }
     return n;
   }
-  /* v21.2.7 (#68261·#68279·#68291) — 복합상권 과밀 모드: 배너 기준(화면 안 배지 80개+)과 같은 상태를 body.dense-zone 으로 토글
-     · 1~2세대 소규모 세대수 원(.bdot.s12 = 1~2세대)은 CSS 로 작은 반투명 점 축소 + z-index 최하단(90) · 경쟁점(900)·N업소(800)·대형 주거(600) 절대 보호
-     · 줌 19+(body.dense-zoom-restore) 또는 세대 단독 탭(body.view-hh)에서는 원래 숫자 원 복원 · 배너를 닫아도 축소는 유지 */
-  function denseCollapseOn() {
-    return document.body.classList.contains('dense-zone') && !document.body.classList.contains('dense-zoom-restore') && !document.body.classList.contains('view-hh');
-  }
+  /* v21.2.7 (#68261·#68279·#68291) — 복합상권 과밀 모드(body.dense-zone): 배너 기준(화면 안 배지 80개+)과 같은 상태를 body.dense-zone 으로 토글
+     v21.3.5 — 과밀 모드에서도 1~2세대 숫자 원을 축소하지 않는다(숫자 원 유지 · 경쟁점·N업소 z-index 보호만 유지). 기존 테스트 핸들 호환용으로 남김 */
+  function denseCollapseOn() { return false; }
   function syncMarkerDenseZ() {
     if (typeof applyTip !== 'function' || !markers || !markers.length) return;
     for (var mi2 = 0; mi2 < markers.length; mi2++) { if (markers[mi2]) applyTip(markers[mi2]); }
@@ -10198,17 +10231,29 @@
     document.body.classList.toggle('dense-zoom-restore', restore);
     syncMarkerDenseZ();
   }
+  /* v21.3.5 — 로딩·소나 조사 중에는 과밀 판정을 동결: 레이어 응답이 잠시 비는 순간 1~2세대가 튀거나 배너가 깜빡이던 f_02 문제 방지 */
+  function densityEvalBusy() {
+    try {
+      if (state.summaryLoading) return true;
+      if (document.body && (document.body.classList.contains('zone-scanning') || document.body.classList.contains('summary-loading') || document.body.classList.contains('sonar-on'))) return true;
+      if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && typeof ZONE_SCAN.sonarActive === 'function' && ZONE_SCAN.sonarActive()) return true;
+    } catch (e) {}
+    return false;
+  }
   function maybeShowDensityNotice() {
     var el = $('densityNotice');
     if (!el) return;
+    if (densityEvalBusy()) return;   /* 조사 중에는 직전 과밀 상태(배너·dense-zone) 그대로 유지 */
     var cnt = densityBadgeCount();
-    var dense = state.active && cnt >= DENSITY_NOTICE_MIN;
-    if (document.body.classList.contains('dense-zone') !== dense) {
+    var was = document.body.classList.contains('dense-zone');
+    var on = state.active && cnt >= DENSITY_NOTICE_MIN;
+    var dense = state.active && (on || (was && cnt >= DENSITY_NOTICE_OFF));   /* 80 ON / 60 OFF 히스테리시스 */
+    if (was !== dense) {
       document.body.classList.toggle('dense-zone', dense);
       syncMarkerDenseZ();
       if (typeof scheduleDeclutter === 'function') scheduleDeclutter();
     }
-    var show = state.tab === 'map' && !densityNoticeDismissed() && cnt >= DENSITY_NOTICE_MIN;
+    var show = state.tab === 'map' && !densityNoticeDismissed() && dense;
     el.classList.toggle('hidden', !show);
   }
   function scheduleDensityNotice() {
@@ -13591,6 +13636,15 @@
 
   var dongToastAt = 0;
 
+  /* v21.3.5 — 새 분석 시작 시 이전 지역 레이어 마커(상가·학교·버스·숙박·히트맵 등) 잔상 제거
+     (f_03: 새 위치로 옮긴 직후 새 데이터 도착 전까지 권역 밖에 남던 노은고매점 보라 「1」·옛 상가 마커) */
+  function clearAreaLayerMarkers() {
+    var names = ['stores', 'bus', 'lodging', 'edu', 'subway', 'heat', 'hospitals', 'kinder', 'library', 'sector'];
+    for (var i = 0; i < names.length; i++) { try { clearLayerMarkers(names[i]); } catch (e) {} }
+    try { acadClearRendered(); } catch (e) {}
+    try { facClearRendered(); } catch (e) {}
+    try { clearShopHosts(); } catch (e) {}
+  }
   /* 현재 영역(반경/다각형)에 걸치는 법정동을 모두 찾아 병렬 조회 후 병합 적용 */
   function syncArea(opts) {
     opts = opts || {};
@@ -13598,6 +13652,7 @@
     var seq = ++areaSeq;
     setCenterLoading(true);
     setSummaryLoading(true);
+    clearAreaLayerMarkers();   /* v21.3.5 — 새 분석 시작 즉시 이전 레이어 잔상 제거 */
     lpBegin();
     bgHold++;   /* v20.12 — 새 조사(우선 집합 지오코딩)가 끝날 때까지 배경 채우기는 양보 */
     var bgHoldReleased = false;
@@ -13724,11 +13779,19 @@
     }
     return null;
   }
-  /* v20.7 — 경쟁점 조회 전용 원: 다각형 모드이면 외접 반경 + 350m(최대 2km)까지 받아 경계 +350m 경쟁점을 빠짐없이 조회 */
+  /* v21.3.5 — 현재 조회 원(areaCircleQuery) 안 좌표인지 — 비광역 상가 마커 안전 필터(이전 영역 좌표 잔상 방지) */
+  function inFetchCircle(lat, lng) {
+    var q = areaCircleQuery();
+    if (!q) return true;
+    return haversine(Number(lat), Number(lng), q.lat, q.lng) <= q.radius + 2;
+  }
+  /* v20.7 — 경쟁점 조회 전용 원: 다각형 모드이면 외접 반경 + 350m(최대 2km)까지 받아 경계 +350m 경쟁점을 빠짐없이 조회
+     v21.3.5 — 도보(분) 권역은 반경 + 50m까지 받아 경계 밖 +50m 지점의 경쟁점(예: 도보 2분에서 잘리던 바로 코앞 CU)을 표시 */
   function compCircleQuery() {
     var q = areaCircleQuery();
     if (!q) return null;
     if (polyAreaClosed()) return { lat: q.lat, lng: q.lng, radius: Math.min(2000, Math.ceil(q.radius) + COMP_POLY_OUT_M) };
+    if (state.mode === 'radius' && state.zoneMode === 'walk') return { lat: q.lat, lng: q.lng, radius: Math.min(2000, Math.ceil(q.radius) + COMP_WALK_OUT_M) };
     return q;
   }
   function layerRegionParams() {
@@ -13860,6 +13923,7 @@
       for (var i = 0; i < blds.length; i++) {
         (function (b) {
           if (!b.lat || !b.lng) return;
+          if (!wideZone() && !inFetchCircle(b.lat, b.lng)) return;   /* v21.3.5 — 비광역 업소 알약 안전 필터: 이전 영역 좌표 잔상 방지 */
           var sk = storeKeyOfBuilding(b);
           var tier = (Number(b.count) || 0) >= 10 ? 3 : 2;
           var hostCls = b._bdotHost ? ' host-bdot' : (b._bdotOnly ? '' : ' inplace');
@@ -13881,6 +13945,7 @@
         var singles = tierData.single.slice(0, 120);
         for (var sbi = 0; sbi < singles.length; sbi++) {
           (function (b1) {
+            if (!wideZone() && !inFetchCircle(b1.lat, b1.lng)) return;   /* v21.3.5 — 비광역 싱글 「1」 마커 안전 필터: 이전 영역 좌표 잔상 방지 */
             if (storeComps && storeComps.length && singleStoreIsCompetitorBadge(b1, storeComps)) return;
             var hx1 = storeBdotHost(b1);
             if (hx1 && hx1.el) { hx1.el.classList.add('st1ring'); return; }
@@ -13961,6 +14026,8 @@
       for (var si = 0; si < sch.length; si++) {
         (function (sc) {
           if (!sc.lat || !sc.lng) return;
+          /* v21.3.5 — /api/schools 를 여유 반경(+400m)으로 받고 네이버 보정이 끝난 실제 좌표 기준으로 권역(경계 +50m 여유) 안 학교만 표시 */
+          if (!eduSchoolInZone(sc)) return;
           var b = SCHOOL_BADGE[sc.schoolSe] || '학';
           var nm = String(sc.schoolNm || '');
           var stu = findSchoolStudent(nm, sc.schoolSe);
@@ -15568,6 +15635,29 @@
       })(sc, dong, qn);
     }
   }
+  /* v21.3.5 — 학교·대학 레이어: /api/schools 를 여유 반경(+400m)으로 받은 뒤 correctSchoolCoords() 네이버 보정이 끝난
+     실제 좌표 기준으로 권역(경계 +50m 여유) 안 학교만 남긴다.
+     (노은고: 교육부 원본 좌표가 실제 캠퍼스보다 동쪽 ~350m 틀려 반경 안에서 누락 → 밖에서만 뜨던 반전 수정) */
+  var EDU_OUT_SLACK_M = 50;
+  function eduSchoolInZone(sc) {
+    if (!sc || !isFinite(sc.lat) || !isFinite(sc.lng) || !sc.lat || !sc.lng) return false;
+    if (!state.active) return true;
+    var ok = distOutsideZone(Number(sc.lat), Number(sc.lng)) <= EDU_OUT_SLACK_M;
+    if (ok) {
+      var rp = polyRefPoint();
+      if (rp && isFinite(rp.lat) && isFinite(rp.lng)) sc._zd = Math.round(haversine(rp.lat, rp.lng, Number(sc.lat), Number(sc.lng)));
+    }
+    return ok;
+  }
+  function eduSchoolsInZone() {
+    var ed = layerState.data.edu;
+    var arr = (ed && ed.ok && ed.schools && ed.schools.ok && ed.schools.items) || [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (eduSchoolInZone(arr[i])) out.push(arr[i]);
+    }
+    return out;
+  }
   /* ---------- 상권 인프라 값 ---------- */
   function infraValue(n) {
     if (!layers[n]) return { main: '켜서 조회', sub: '', muted: true };
@@ -15587,7 +15677,7 @@
     if (n === 'edu') {
       var ed = layerState.data.edu;
       if (ed && ed.ok) {
-        var scN = (ed.schools && ed.schools.ok) ? (ed.schools.matched || 0) : 0;
+        var scN = (ed.schools && ed.schools.ok) ? eduSchoolsInZone().length : 0;
         var unN = (ed.univ && ed.univ.ok) ? (ed.univ.matched || 0) : 0;
         var qsum = 0;
         ((ed.univ && ed.univ.items) || []).forEach(function (u) { if (u.quota) qsum += u.quota; });
@@ -15669,7 +15759,7 @@
     } else if (n === 'edu') {
       var ed = layerState.data.edu;
       if (!ed || !ed.ok) return null;
-      ((ed.schools && ed.schools.ok && ed.schools.items) || []).forEach(function (sc) {
+      eduSchoolsInZone().forEach(function (sc) {
         if (!sc || !sc.schoolNm) return;
         var stu = findSchoolStudent(sc.schoolNm, sc.schoolSe);
         var sub = (sc.schoolSe || '학교') + (stu && stu.students != null ? ' · 학생 ' + fmt(stu.students) + '명' : '');
@@ -16251,7 +16341,7 @@
     layerPhase.edu = 'loading';
     layerPending[key] = true;
     ensureSchoolStudents(reg, key);
-    var uS = WORKER_BASE + '/api/schools?sido=' + encodeURIComponent(eduOffice) + '&lat=' + q.lat.toFixed(6) + '&lng=' + q.lng.toFixed(6) + '&radius=' + q.radius;
+    var uS = WORKER_BASE + '/api/schools?sido=' + encodeURIComponent(eduOffice) + '&lat=' + q.lat.toFixed(6) + '&lng=' + q.lng.toFixed(6) + '&radius=' + Math.min(2000, Math.round(Number(q.radius) || 0) + 400);   /* v21.3.5 — 교육부 원본 오좌표 ~350m 보정 전 누락 방지: +400m 여유 수신 후 실제 좌표로 권역 필터 */
     var uU = WORKER_BASE + '/api/universities?sido=' + encodeURIComponent(sido) + '&lat=' + q.lat.toFixed(6) + '&lng=' + q.lng.toFixed(6) + '&radius=' + q.radius;
     function jget(u) {
       return fetch(u, { headers: { 'Accept': 'application/json' } }).then(function (r) {
@@ -16291,9 +16381,10 @@
      각각 따로 감싸 실행한다: 어느 보조 단계가 실패해도 마커 렌더(성공 결과 표시)는 반드시 실행된다. */
   function layerApplySuccess(name, key, q, reg, d, opts) {
     opts = opts || {};
-    if (name === 'stores' && d && d._compPoly !== polyAreaClosed()) { try { rebuildStoresCompetitors(); } catch (e) {} }
+    if (name === 'stores' && d && compMergeStale(d)) { try { rebuildStoresCompetitors(); } catch (e) {} }
     if (name === 'stores') { try { ensureNaverCompetitors(q, reg, key); } catch (e) {} }
     try { renderLayerMarkers(name); } catch (e) {}
+    try { scheduleDensityNotice(); } catch (e) {}   /* v21.3.5 — 레이어 적용 완료 시 과밀 모드 재평가 */
     try { updateInfra(); } catch (e) {}
     if (typeof syncViewSeg === 'function') { try { syncViewSeg(); } catch (e) {} }
     /* v20 — 소상공인 상가(상권)정보가 도착하면 선택 업종(커피·베이커리·치킨) 경쟁점도 개인 점포 포함 재집계 */
@@ -16349,7 +16440,7 @@
         var key = layerKeyOf(name, q, reg);
         if (!force && layerKeys[name] === key && layerState.data[name] && layerState.data[name].ok) {
           /* v20.7 — 같은 영역 캐시라도 반경↔다각형 전환 등 경쟁점 범위가 바뀌면 다시 병합 */
-          if (name === 'stores' && layerState.data[name]._compPoly !== polyAreaClosed()) { try { rebuildStoresCompetitors(); } catch (e) {} }
+          if (name === 'stores' && compMergeStale(layerState.data[name])) { try { rebuildStoresCompetitors(); } catch (e) {} }
           if (layers[name] || (name === 'stores' && layers.storePills)) renderLayerMarkers(name); else clearLayerMarkers(name);
           layerPhase[name] = 'ok';   /* 이 영역의 200 OK 응답이 이미 있음 */
           if (typeof syncViewSeg === 'function') syncViewSeg();
@@ -16603,7 +16694,7 @@
     if (ed && ed.ok) {
       if (ed.schools && ed.schools.ok) {
         var stu = { '초등학교': 180, '중학교': 260, '고등학교': 420 };
-        (ed.schools.items || []).forEach(function (s) { if (s.lat && s.lng) src.school.push({ lat: s.lat, lng: s.lng, v: (stu[s.schoolSe] || 200) * 0.5 }); });
+        eduSchoolsInZone().forEach(function (s) { if (s.lat && s.lng) src.school.push({ lat: s.lat, lng: s.lng, v: (stu[s.schoolSe] || 200) * 0.5 }); });
       }
       if (ed.univ && ed.univ.ok) {
         (ed.univ.items || []).forEach(function (u) {
@@ -16897,7 +16988,7 @@
     if (ld && ld.ok) (ld.items || []).forEach(function (it) { addA(it.lat, it.lng, 1.0); });
     var ed = layerState.data.edu;
     if (ed && ed.ok) {
-      if (ed.schools && ed.schools.items) ed.schools.items.forEach(function (s) { addA(s.lat, s.lng, 1.0); });
+      if (ed.schools && ed.schools.items) eduSchoolsInZone().forEach(function (s) { addA(s.lat, s.lng, 1.0); });
       if (ed.univ && ed.univ.items) ed.univ.items.forEach(function (u) { addA(u.lat, u.lng, 1.0); });
     }
     var bs = activeBuildings();
@@ -17141,6 +17232,8 @@
     heatRevealFade(360);
   }
   if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.onSonarStart) { ZONE_SCAN.onSonarStart(heatOnSonarStart); ZONE_SCAN.onSonarEnd(heatOnSonarEnd); }
+  /* v21.3.5 — 소나 핑 종료 뒤 과밀 모드 재평가(로딩·소나 중 동결했던 f_02 배너·dense-zone 판정을 최종 상태로 확정) */
+  if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.onSonarEnd) { ZONE_SCAN.onSonarEnd(function () { try { scheduleDensityNotice(); } catch (e) {} }); }
 
   function renderHeat() {
     clearLayerMarkers('heat');
@@ -17674,7 +17767,7 @@
     var ed = layerState.data.edu;
     if (layers.edu && ed && ed.ok) {
       f.eduOk = true;
-      var sch = (ed.schools && ed.schools.ok && ed.schools.items) || [];
+      var sch = eduSchoolsInZone();
       f.schoolCount = sch.length;
       var stuTot = 0, stuN = 0;
       for (var k = 0; k < sch.length; k++) { var st2 = findSchoolStudent(sch[k].schoolNm, sch[k].schoolSe); if (st2 && st2.students != null) { stuTot += st2.students; stuN++; } }
@@ -18222,14 +18315,14 @@
     /* ② 학교 — 2곳 이상이면 '학교' 세로 병합 · 학생수 없으면 거리 */
     var ed = layerState.data.edu;
     if (layers.edu && ed && ed.ok) {
-      var sc = (ed.schools && ed.schools.ok && ed.schools.items) || [];
+      var sc = eduSchoolsInZone();
       var un = (ed.univ && ed.univ.ok && ed.univ.items) || [];
-      var sList = sc.slice().sort(function (a, b) { return (a.dist || 0) - (b.dist || 0); });
+      var sList = sc.slice().sort(function (a, b) { return ((a._zd != null ? a._zd : (a.dist || 0)) - (b._zd != null ? b._zd : (b.dist || 0))); });
       var uList = un.slice().sort(function (a, b) { return (a.dist || 0) - (b.dist || 0); });
       var rows = [];
       for (var i = 0; i < sList.length && rows.length < 3; i++) {
         var s = sList[i], stu = findSchoolStudent(s.schoolNm, s.schoolSe);
-        rows.push({ k: s.schoolNm, v: (stu && stu.students != null) ? (fmt(stu.students) + '명') : (fmt(s.dist) + 'm') });
+        rows.push({ k: s.schoolNm, v: (stu && stu.students != null) ? (fmt(stu.students) + '명') : (fmt(s._zd != null ? s._zd : s.dist) + 'm') });
       }
       for (var j = 0; j < uList.length && rows.length < 5; j++) {
         var u = uList[j];
@@ -19176,9 +19269,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.3.4';
+  var APP_VERSION = '2026.12.28-v21.3.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.3.5 — 노은고 버그 3종 + 도보 경쟁점 +50m + 1~2세대 숫자 원 원복: ① 과밀 모드(body.dense-zone)에서도 기본 줌부터 1~2세대(.bdot.s12) 숫자 원 정상 표시 — 7px 반투명 점 축소 CSS 제거 · z-index 보호 유지(경쟁점 900 > 마트 890 > 업종 경쟁점 880 > N업소 800 > 대형 주거 600 > 세대 원 150) ② 과밀 배너 깜빡임 방지(f_02) — 로딩·소나 중(zone-scanning·summary-loading·sonar-on·summaryLoading)에는 판정 동결, ZONE_SCAN.onSonarEnd·레이어 적용 완료 시 재평가 + 히스테리시스(80 ON / 60 OFF) ③ (#68830) 도보(분) 권역 경쟁점 +50m — 다각형(+350m)처럼 도보 권역도 경계 밖 +50m까지 경쟁점(competitors·singleStoreIsCompetitorBadge) 표시(확장 반경 +50m 조회 · 세대·일반 업소 통계·표시 경계는 그대로) ④ 학교 부지 내 매점(노은고매점·scls 슈퍼마켓·bldNm 대전노은고등학교) 단독 1곳 상가 보라 「1」 링 제외 + 새 분석 시작 시 이전 레이어 마커 잔상 즉시 제거 + 비광역 싱글·업소 마커 조회 원 안전 필터 ⑤ 학교 조회 반경 +400m 여유 수신 후 네이버 보정이 끝난 실제 좌표 기준 권역(+50m) 필터 — 대전노은고등학교가 권역 안에 있을 때 학생 647명 배지 정상 표시(보정 전 오좌표 ~350m 누락 반전 수정) · ?v=2135 캐시 갱신',
     'v21.3.4 — 공단·기업 레이어 + 직접검색 F&B 인허가 3종 전수 검색: ① 지도 우측 [레이어] › 세부 레이어 · 범례에 「공단·기업」 ON/OFF 토글 + 슬레이트 「공단」 스와치 추가 (기본 OFF · 배지 #334155 · 도트 #475569) ② 켜면 현재 권역의 시도·시군구·법정동(adresCode) 기준으로 Worker /api/factories(한국산업단지공단 팩토리온 15087615 · 7일 엣지 캐시) 온디맨드 호출 + 세션 캐시 + 502 시 1회 자동 재시도 · 원본에 좌표가 없어 도로명주소를 온디맨드 지오코딩(세션 캐시 · 동시 3개 · 상위 80곳) ③ 권역 안 + 경계 200m 이내 공장을 「공단」 배지(줌 17+ 기업명 · 아래 슬레이트 도트)로 표시 · ENGINE.addMarker 경유(소나 핑 호환) · declutter · 경쟁점 보기 연동 ④ 탭하면 상세 카드 — 기업명·산업단지명(induty)·용도지역(zone)·건축면적(area ㎡)·대표자·전화(tel:)·주소 (직원수는 팩토리온 원천에 없어 미표시) ⑤ 직접검색(업종 › 직접 검색)에 행안부 F&B 인허가 3종(/api/fb-licenses?type=all&sido=…&sggu=…&dong=…&q=… · 15154916·15154921·15155252)을 병렬 조회(세션 캐시 · 502 시 1회 재시도)해 기존 네이버 5건 한계를 깨고 권역 내 영업중 경쟁점을 전수 표시 ⑥ 상세 카드에 공식 개업일(openDate)·시설 면적(area ㎡)·업태(bizType)·전화(tel:) 표시 + 「인허가 데이터 기준 (약 2일 지연)」 안내 ⑦ 환경설정 › 출처 표에 「공단·기업 | 한국산업단지공단 팩토리온 (15087615)」·「음식점 인허가 | 행안부 일반·휴게·제과 인허가 (15154916·15154921·15155252)」 2행 추가 ⑧ (#68742) 학원·교습소 마커 간소화 — 긴 학원명이 지도에서 서로 겹치던 배지를 숙박 배지처럼 「학원」/「교습소」 라벨만 표시(흰 바탕 + 인디고 테두리·글자) · 전체 이름·분야·교습과정·수강료·일시수용능력·주소는 마커 클릭 상세 카드에서 확인 · ?v=2134 캐시 갱신',
     'v21.3.3 — 도서관 레이어: ① 행안부 전국도서관표준데이터(15013109) 전국 3,548곳(좌표 보유 3,441곳) 정적 스냅샷 data/libraries.json(gzip 약 212KB) 탑재 — 제공기관별 중복은 (이름 정규화, 좌표≈100m) 기준 최신 referenceDate 1건으로 압축(원본 3,627행 → 정확 중복 제거 3,595 → 3,548 · 대전 유성구 노은↔원신흥 좌표 뒤바뀜 옛 레코드 2건 보정 · 좌표 없는 107곳은 지도 표시 스킵) ② 지도 우측 [레이어] › 세부 레이어 · 범례에 「도서관」 ON/OFF 토글 + 에메랄드 「도서」 스와치 추가 (기본 OFF · 공공도서관 딥그린 #047857 · 어린이도서관 틸 #0D9488 · 작은도서관 에메랄드 #059669) ③ 처음 켤 때 1회 온디맨드 로드 + 세션 캐시 · 권역 안 + 경계 300m 이내 도서관을 「책」 배지(줌 17+ 도서관명 · 아래 도트)로 표시 · ENGINE.addMarker 경유(소나 핑 호환) · declutter · 경쟁점 보기 연동 ④ 탭하면 상세 카드 — 도서관명·유형·직선거리·도보분·열람좌석수·평일/토요일/공휴일 운영시간·휴관일·장서수(도서·연속간행물·비도서)·대출·전화(tel:)·홈페이지·주소·기준일·제공기관 (일평균 방문수·성인/학생 좌석 구분은 원천에 없어 미표시) ⑤ 환경설정 › 출처 표에 「도서관 | 행안부 전국도서관표준데이터 (15013109)」 1행 추가 · ?v=2133 캐시 갱신',
     'v21.3.2 — 학원·교습소 레이어: ① 지도 우측 [레이어] › 세부 레이어 · 범례에 「학원·교습소」 ON/OFF 토글 + 인디고 「학원」 스와치 추가 (기본 OFF) ② 켜면 현재 권역의 시도·시군구·법정동 기준으로 나이스(NEIS) 학원교습소정보 /api/academies 온디맨드 호출 + 세션 캐시(시군구 7일 엣지 캐시) ③ 주소 → 네이버 지오코딩(세션 캐시)으로 좌표를 잡아 권역 안 + 경계 200m 이내 학원은 진한 인디고 「학」 배지 · 교습소는 밝은 인디고 「교」 배지(줌 17+ 학원명 · 아래 인디고 도트)로 표시 ④ 원격·통신 학원 제외(건수 안내) · 좌표를 못 찾은 학원은 스킵 + 안내 · 학원이 많으면 정원 상위 150곳만 조회 ⑤ 탭하면 상세 카드 — 구분(학원/교습소)·분야·교습과정·교습과목·정원·일시수용능력·수강료·전화(tel:)·설립일·직선거리·도보분·주소 ⑥ 경쟁점 보기 연동 · 겹침 회피(declutter) · 줌 단계 재렌더 자동 반영 ⑦ 환경설정 › 출처 표에 「학원·교습소 | 교육부 나이스(NEIS) 학원교습소정보」 1행 추가 ⑧ Worker /api/academies 전남광주통합특별시교육청 매핑 수정(광주 5개 자치구 F10 · 전남 시군 Q10) · ?v=2132 캐시 갱신',
