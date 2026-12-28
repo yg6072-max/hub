@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2141">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2141">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2141">
+<link rel="manifest" href="./manifest.json?v=2142">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2142">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2142">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -232,6 +232,94 @@
   .brand .bword-en { font-size: 14.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1; color: #0F2A52; }
   .brand .bword-en b { color: var(--key2); font-weight: 900; }
   /* v17.3 — 상단 우측 상태 배지(.srcpill 「건축물대장 · ○○」) 제거로 헤더 단순화 */
+
+  /* ---------- v21.4.2 (#69489·IMG_9957) — 헤더 돋보기 마스코트(초록 모자 · assets/mascot-*.webp 투명 포즈 4종) ----------
+     · 로고 오른쪽 ~ 검색창 위 빈 레인(바닥선 정렬 · 헤더 높이 26→30px만 늘림) · 터치는 캐릭터 이미지 본체만(레인·버튼 pointer-events none → img만 auto)
+     · 평소: 천천히 좌→우 산책 → 잠깐 멈춤(think 포즈 · 고개 갸웃) → 좌우 반전 → 우→좌 복귀 + 통통 바운스
+     · body.zone-scanning / body.summary-loading(조사 중): 1.8배속 질주(run 포즈 · 10.8s→6s) + 경쾌한 통통
+     · 조사 완료(.is-joy): 제자리 폴짝 점프 + ✦ 반짝 1회 · 탭(.is-tap): 톡 점프 + 기울기 1회
+     · transform·opacity만 사용(GPU 60fps) · prefers-reduced-motion 에서는 정지 · 색상은 :root --ms-filter(hue-rotate) */
+  .apphead { min-height: 30px; pointer-events: none; }
+  .apphead .brand { pointer-events: auto; }
+  .mascot-lane { position: relative; flex: 1 1 auto; min-width: 0; height: 30px; margin-left: 4px; pointer-events: none; --ms-h: 34px; --ms-range: 200px; --ms-walk: 10.8s; --ms-bob: 0.43s; }
+  .mascot { position: absolute; left: 0; bottom: -3px; width: calc(var(--ms-h) * 1.075); height: var(--ms-h); margin: 0; padding: 0; border: 0; background: none; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+  .ms-travel { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; will-change: transform; animation: msTravel var(--ms-walk) linear infinite; }
+  .ms-bob { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 100%; will-change: transform; animation: msBob var(--ms-bob) ease-in-out infinite; }
+  .ms-img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: auto; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; filter: var(--ms-filter, none); transition: opacity 0.16s ease; }
+  .ms-idle { opacity: 1; }
+  .ms-think { animation: msThink var(--ms-walk) linear infinite; }
+  .ms-spark { position: absolute; top: 2px; pointer-events: none; font-style: normal; font-size: 9px; line-height: 1; color: #F59E0B; opacity: 0; text-shadow: 0 0 3px rgba(255, 255, 255, 0.95); }
+  .ms-sp1 { right: 1px; top: 1px; }
+  .ms-sp2 { left: 0; top: 6px; font-size: 7px; color: #FBBF24; }
+  .ms-sp3 { right: 11px; top: 0; font-size: 6px; color: #FCD34D; }
+  @keyframes msTravel {
+    0% { transform: translateX(0) scaleX(1); }
+    41% { transform: translateX(var(--ms-range)) scaleX(1); }
+    46% { transform: translateX(var(--ms-range)) scaleX(1); }
+    46.01% { transform: translateX(var(--ms-range)) scaleX(-1); }
+    48% { transform: translateX(var(--ms-range)) scaleX(-1); }
+    89% { transform: translateX(0) scaleX(-1); }
+    94% { transform: translateX(0) scaleX(-1); }
+    94.01% { transform: translateX(0) scaleX(1); }
+    100% { transform: translateX(0) scaleX(1); }
+  }
+  @keyframes msBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-1.6px) rotate(-3deg); }
+    50% { transform: translateY(0) rotate(0deg); }
+    75% { transform: translateY(-1.6px) rotate(3deg); }
+  }
+  @keyframes msThink {
+    0%, 41.5% { opacity: 0; }
+    42%, 45.8% { opacity: 1; }
+    46.2%, 89.5% { opacity: 0; }
+    90%, 93.8% { opacity: 1; }
+    94.2%, 100% { opacity: 0; }
+  }
+  /* 조사 중 — 1.8배속(10.8s → 6s) 질주 + 빠른 통통 + run 포즈 */
+  body.zone-scanning .ms-travel, body.summary-loading .ms-travel { animation-duration: 6s; }
+  body.zone-scanning .ms-bob, body.summary-loading .ms-bob { animation-duration: 0.24s; }
+  body.zone-scanning .ms-idle, body.summary-loading .ms-idle,
+  body.zone-scanning .ms-think, body.summary-loading .ms-think { opacity: 0; animation: none; }
+  body.zone-scanning .ms-scan, body.summary-loading .ms-scan { opacity: 1; }
+  /* 조사 완료 — 제자리 폴짝 + 반짝 (1회) */
+  .mascot.is-joy .ms-travel { animation-play-state: paused; }
+  .mascot.is-joy .ms-bob { animation: msJoy 1.2s cubic-bezier(0.3, 0.9, 0.4, 1) 1 both; }
+  .mascot.is-joy .ms-img { opacity: 0; }
+  .mascot.is-joy .ms-joy { opacity: 1; }
+  .mascot.is-joy .ms-spark { animation: msSpark 1.15s ease-out 1 both; }
+  .mascot.is-joy .ms-sp2 { animation-delay: 0.12s; }
+  .mascot.is-joy .ms-sp3 { animation-delay: 0.24s; }
+  /* 탭 이스터에그 — 톡 점프 + 살짝 기울기 (1회) */
+  .mascot.is-tap .ms-bob { animation: msTap 0.62s cubic-bezier(0.3, 1.3, 0.5, 1) 1; }
+  @keyframes msJoy {
+    0% { transform: translateY(0) scale(1, 1); }
+    14% { transform: translateY(0) scale(1.08, 0.88); }
+    38% { transform: translateY(-7px) scale(0.94, 1.08) rotate(-4deg); }
+    56% { transform: translateY(0) scale(1.08, 0.9); }
+    70% { transform: translateY(-3px) scale(0.98, 1.03) rotate(2deg); }
+    84% { transform: translateY(0) scale(1.03, 0.96); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+  @keyframes msTap {
+    0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+    28% { transform: translateY(-6px) rotate(-8deg) scale(1.05, 0.95); }
+    58% { transform: translateY(0) rotate(5deg) scale(1.05, 0.93); }
+    78% { transform: translateY(-2px) rotate(-2deg) scale(1, 1); }
+    100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  }
+  @keyframes msSpark {
+    0% { opacity: 0; transform: scale(0.4) translateY(2px); }
+    30% { opacity: 1; transform: scale(1.15) translateY(-2px); }
+    70% { opacity: 0.95; transform: scale(1) translateY(-4px); }
+    100% { opacity: 0; transform: scale(0.7) translateY(-7px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ms-travel, .ms-bob, .ms-think, .ms-spark { animation: none !important; }
+    .ms-think, .ms-scan, .ms-joy { opacity: 0 !important; animation: none !important; }
+    .ms-idle { opacity: 1 !important; }
+    .ms-img { transition: none; }
+  }
 
   .searchrow { display: flex; gap: 8px; align-items: stretch; }
   .searchbox { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; border-radius: 14px; padding: 0 4px 0 11px; }
@@ -1509,6 +1597,16 @@
   .cfg-cache .cfg-hid-det > summary { padding: 4px 0; font-size: 10.5px; }
   .cfg-cache .cfg-sub { margin-top: 4px; gap: 5px; }
   .cfg-cache .cfg-linkbtn { height: 24px; padding: 0 8px; border-radius: 7px; font-size: 10px; }
+  /* ---------- v21.4.2 (#69489) — 환경설정 › 마스코트 컬러: 7색 원형 스와치(선택 시 파란 링) ---------- */
+  .msc-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 4px 4px; }
+  .msc-sw { position: relative; flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; display: flex; align-items: center; justify-content: center; }
+  .msc-sw i { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.2); transition: transform 0.15s ease; }
+  .msc-sw:active i { transform: scale(0.9); }
+  .msc-sw.on { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--key2); }
+  .msc-sw.on::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 4.5px; margin: -3px 0 0 -5.5px; border-left: 2.4px solid #FFFFFF; border-bottom: 2.4px solid #FFFFFF; transform: rotate(-45deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+  .msc-names { display: flex; justify-content: space-between; gap: 6px; padding: 0 4px; }
+  .msc-names span { flex: 0 0 auto; width: 34px; text-align: center; font-size: 9.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.02em; }
+  .msc-names span.on { color: var(--key); font-weight: 800; }
   .pw-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #F8FAFC; border: 1px solid rgba(15, 23, 42, 0.08); }
   .app-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(15, 23, 42, 0.08); text-align: center; font-size: 10.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; line-height: 1.6; }
 
@@ -1910,6 +2008,22 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg>
         </span>
         <span class="bword"><span class="bword-en">SITE<b>:ON</b></span></span>
+      </div>
+      <!-- v21.4.2 (#69489·IMG_9957) — 헤더 돋보기 마스코트: 로고 오른쪽 ~ 검색창 위 빈 레인(바닥선 정렬) · 상태 기반 산책·질주·폴짝·탭 반응 -->
+      <div class="mascot-lane" id="mascotLane">
+        <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
+          <span class="ms-travel">
+            <span class="ms-bob">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2142" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2142" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2142" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2142" width="172" height="160" alt="" draggable="false">
+              <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
+              <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
+              <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
+            </span>
+          </span>
+        </button>
       </div>
     </div>
 
@@ -19327,6 +19441,13 @@
         '<div class="tp-note" style="padding:2px 2px 8px;">세대수·경쟁점·업소수·버스·지하철·학교·숙박·종합병원·유치원·도서관·공단·기업·유동 히트맵 ON/OFF는 지도 오른쪽 <b>[레이어]</b> 버튼에서 켜고 끌 수 있습니다. 아이콘·배지 설명은 <b>[범례]</b>에서 볼 수 있습니다.</div>' +
         '<div class="tp-actions"><button type="button" class="tp-btn" data-act="openLegend" style="min-height:34px;font-size:11.5px;">지도 레이어 열기</button></div>' +
       '</div>' +
+      /* ①-2 v21.4.2 (#69489) — 마스코트 모자·포인트 컬러: 7색 원형 스와치(선택 시 파란 링 · localStorage · 헤더 마스코트 hue-rotate) */
+      '<div class="tp-card" id="cfgMascot">' +
+        '<div class="tp-cap">마스코트 컬러</div>' +
+        '<div class="msc-row" role="radiogroup" aria-label="마스코트 모자 색상">' + mascotSwatchHtml() + '</div>' +
+        '<div class="msc-names" aria-hidden="true">' + mascotSwatchNamesHtml() + '</div>' +
+        '<div class="tp-note" style="padding:6px 2px 0;">헤더 돋보기 마스코트의 모자 · 클로버 · 넥스트랩 색을 바꿉니다. 선택한 색은 이 기기에 저장됩니다.</div>' +
+      '</div>' +
       /* ② 데이터 · 캐시 */
       '<div class="tp-card" id="cfgData">' +
         '<div class="tp-cap">데이터 · 캐시</div>' +
@@ -19400,6 +19521,7 @@
           setTimeout(function () { var sc = $('cfgSources'); if (sc && sc.scrollIntoView) { try { sc.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} } }, 80);
         }
         else if (act === 'openLegend') { setTab('map'); setLayerPopOpen(true); }
+        else if (act === 'msColor') { var mcd = MASCOT.setColor(el.getAttribute('data-cid') || 'green'); renderTabPanel(); toast('마스코트 컬러 · ' + mcd.name, 1800); }
         else if (act === 'aiTop') { aiTopOpen = !aiTopOpen; renderTabPanel(); }
         else if (act === 'cpFilter') { var cf = el.getAttribute('data-f'), cv2 = el.getAttribute('data-v'); if (cpFilter[cf] === cv2) cpFilter[cf] = ''; else { cpFilter[cf] = cv2; if (cf === 'kind' && cv2 === 'mart') cpFilter.brand = ''; if (cf === 'brand') cpFilter.kind = ''; } renderTabPanel(); }
         else if (act === 'cpFilterClear') { cpFilter.kind = ''; cpFilter.brand = ''; renderTabPanel(); }
@@ -20031,9 +20153,118 @@
      SITE:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.4.1';
+  /* =========================================================
+     v21.4.2 (#69489·IMG_9957) — 헤더 돋보기 마스코트(MASCOT) 상태 제어 + 모자 컬러
+     · 산책·조사 중 질주는 CSS(@keyframes msTravel/msBob)가 body.zone-scanning · body.summary-loading 만 보고 자동 전환
+     · JS 담당: ① 레인 폭 → --ms-range(좌우 산책 거리) ② 조사 완료 1회 폴짝(ZONE_SCAN.onSonarEnd · summary-loading 해제)
+                ③ 탭 이스터에그 ④ 모자 컬러(:root --ms-filter · localStorage spoton_mascot_color_v1)
+     ========================================================= */
+  var MASCOT_COLOR_LS = 'spoton_mascot_color_v1';
+  var MASCOT_COLORS = [
+    /* 모자·클로버·넥스트랩 녹색(#358F50)에 CSS filter(hue-rotate)만 적용 — 에셋 추가 0바이트 · 무채색 몸체(흰/회색)는 그대로 */
+    { id: 'green', name: '그린', filter: 'none', chip: '#358F50' },
+    { id: 'blue', name: '블루', filter: 'hue-rotate(88deg) saturate(1.18) brightness(1.03)', chip: '#358F50' },
+    { id: 'teal', name: '청록', filter: 'hue-rotate(42deg) saturate(1.08)', chip: '#358F50' },
+    { id: 'purple', name: '퍼플', filter: 'hue-rotate(150deg) saturate(1.08)', chip: '#358F50' },
+    { id: 'pink', name: '핑크', filter: 'hue-rotate(212deg) saturate(1.18) brightness(1.02)', chip: '#358F50' },
+    { id: 'yellow', name: '옐로', filter: 'hue-rotate(-80deg) saturate(1.25) brightness(1.08)', chip: '#358F50' },
+    { id: 'charcoal', name: '차콜', filter: 'saturate(0) brightness(0.95)', chip: '#358F50' }
+  ];
+  var MASCOT = (function () {
+    var lane = document.getElementById('mascotLane');
+    var el = document.getElementById('mascot');
+    var joyTimer = 0, tapTimer = 0, lastJoyAt = 0;
+    function colorDef(id) {
+      for (var i = 0; i < MASCOT_COLORS.length; i++) if (MASCOT_COLORS[i].id === id) return MASCOT_COLORS[i];
+      return MASCOT_COLORS[0];
+    }
+    function colorId() {
+      var v = '';
+      try { v = localStorage.getItem(MASCOT_COLOR_LS) || ''; } catch (e) {}
+      return colorDef(v).id;
+    }
+    function applyColor(id) {
+      var d = colorDef(id);
+      try { document.documentElement.style.setProperty('--ms-filter', d.filter); } catch (e) {}
+      return d;
+    }
+    function setColor(id) {
+      var d = colorDef(id);
+      try { localStorage.setItem(MASCOT_COLOR_LS, d.id); } catch (e) {}
+      applyColor(d.id);
+      return d;
+    }
+    function fit() {
+      if (!lane || !el) return;
+      var w = lane.clientWidth - el.offsetWidth;
+      lane.style.setProperty('--ms-range', Math.max(0, Math.round(w)) + 'px');
+    }
+    function reduced() {
+      try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    }
+    function joy() {
+      if (!el || reduced()) return;
+      var t = Date.now();
+      if (t - lastJoyAt < 900) return;   /* zone-scanning 해제와 onSonarEnd 가 겹쳐도 폴짝은 1회만 */
+      lastJoyAt = t;
+      el.classList.remove('is-joy');
+      try { void el.offsetWidth; } catch (e) {}
+      el.classList.add('is-joy');
+      clearTimeout(joyTimer);
+      joyTimer = setTimeout(function () { el.classList.remove('is-joy'); }, 1250);
+    }
+    function tap() {
+      if (!el || reduced()) return;
+      el.classList.remove('is-tap');
+      try { void el.offsetWidth; } catch (e) {}
+      el.classList.add('is-tap');
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function () { el.classList.remove('is-tap'); }, 660);
+    }
+    function init() {
+      applyColor(colorId());
+      fit();
+      if (el) el.addEventListener('click', function (e) { e.preventDefault(); tap(); });
+      window.addEventListener('resize', fit);
+      window.addEventListener('orientationchange', function () { setTimeout(fit, 120); });
+      if (typeof ResizeObserver !== 'undefined' && lane) {
+        try { new ResizeObserver(function () { fit(); }).observe(lane); } catch (e) {}
+      }
+      /* 조사 완료 ① — ZONE_SCAN 360° 소나 1바퀴 종료 순간 */
+      try { if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.onSonarEnd) ZONE_SCAN.onSonarEnd(function () { setTimeout(joy, 0); }); } catch (e) {}
+      /* 조사 완료 ② — 요약 로딩 해제 순간(zone-scanning 이 함께 켜져 있으면 그쪽 onSonarEnd 가 담당) */
+      if (typeof MutationObserver !== 'undefined' && document.body) {
+        var wasSum = document.body.classList.contains('summary-loading');
+        try {
+          new MutationObserver(function () {
+            var nowSum = document.body.classList.contains('summary-loading');
+            if (wasSum && !nowSum && !document.body.classList.contains('zone-scanning')) joy();
+            wasSum = nowSum;
+          }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        } catch (e) {}
+      }
+    }
+    return { init: init, fit: fit, joy: joy, tap: tap, setColor: setColor, colorId: colorId, colors: MASCOT_COLORS };
+  })();
+  function mascotSwatchHtml() {
+    var cur = 'green';
+    try { cur = MASCOT.colorId(); } catch (e) {}
+    return MASCOT.colors.map(function (c) {
+      return '<button type="button" class="msc-sw' + (c.id === cur ? ' on' : '') + '" data-act="msColor" data-cid="' + c.id + '" role="radio" aria-checked="' + (c.id === cur ? 'true' : 'false') + '" aria-label="' + c.name + ' 컬러" title="' + c.name + '">' +
+        '<i style="background:' + c.chip + ';' + (c.filter === 'none' ? '' : 'filter:' + c.filter) + '"></i></button>';
+    }).join('');
+  }
+  function mascotSwatchNamesHtml() {
+    var cur = 'green';
+    try { cur = MASCOT.colorId(); } catch (e) {}
+    return MASCOT.colors.map(function (c) { return '<span' + (c.id === cur ? ' class="on"' : '') + '>' + c.name + '</span>'; }).join('');
+  }
+  try { MASCOT.init(); } catch (e) {}
+
+  var APP_VERSION = '2026.12.28-v21.4.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.4.2 — (#69489·IMG_9957) 헤더 돋보기 마스코트 + 모자 컬러: ① 초록 모자 돋보기 마스코트 GIF(9포즈 · 444×395 · 흰 배경)에서 GrabCut 외곽 플러드필 + 화이트 디프린지 페더링으로 투명 배경을 뽑아 4포즈(idle·think·scan·joy · 172×160 WebP 4종 합 약 26KB) 생성 — 흰 몸체·하이라이트 무손상 ② 상단 헤더(SITE:ON 로고 오른쪽 ~ 검색창 위 빈 레인 · 바닥선 정렬 · 높이 34px · 헤더 26→30px만)에 배치, 터치는 캐릭터 이미지 본체만(헤더 레인·버튼 pointer-events none → img만 auto) ③ 상태 기반 GPU transform 애니메이션 — 평소 좌→우 산책(10.8s) → 고개 갸웃 멈춤(think 포즈) → 좌우 반전 → 우→좌 복귀 + 통통 바운스 · body.zone-scanning/summary-loading 조사 중 1.8배속 질주(scan 포즈) + 경쾌한 통통 · 조사 완료(ZONE_SCAN.onSonarEnd · summary-loading 해제) 제자리 폴짝 점프 + ✦ 반짝 1회 · 탭 이스터에그 톡 점프 + 살짝 기울기 · prefers-reduced-motion 정지 ④ 환경설정 › 마스코트 컬러 — 7색 원형 스와치(그린·블루·청록·퍼플·핑크·옐로·차콜) CSS hue-rotate 필터(에셋 추가 0바이트 · 흰 몸체는 그대로 · 선택 시 파란 링) · localStorage 저장 · ?v=2142 캐시 갱신',
     'v21.4.1 — (#69379·#69251·IMG_9954) 전국 국민연금(업종·사원수) 카드 연결 + 헤더 간소화: ① 기업·업체 상세 카드에서 「대표자」·「전화」 칩 완전 삭제 → 국민연금 가입 사업장 공개자료(15083277 · 2026-11 기준) 「사원수」(예: 285명) · 「업종」(분야) 칩 표시(2026-11 기준은 툴팁·하단 1줄 안내) ② 전국 data/nps/ 시군구(5자리) 샤드 271개 · 등록 사업장 552,744곳을 카드가 필요할 때 온디맨드 로드 + 메모리 캐시(대전 유성구 30200.json 80.6KB gzip · 0.2초급) · data/nps/index.json byName(도로명주소 접두 → 시군구)으로 주소 접두를 코드로 변환 ③ 매칭 규칙 — 사업장명 정규화(NFKC·소문자·구두점/공백 제거·(주)/주식회사/유한회사/재단법인 등 법인표기 제거·ASCII 괄호 별칭 제거) 후 이름 + 도로명 완전 동시 일치만 채택(같은 시군구의 다른 도로 동명 사업장·타 지역 동명 사업장 오매칭 금지) ④ 매칭 안 되는 사업장((주)스마텍 등 미수록)은 사원수·업종 칩을 아예 숨김(빈 칸·정보없음·가짜 값 없음) · 동일 건물 통합 목록 카드 행도 대표·전화 대신 매칭된 경우만 사원수·업종 간략 표시 ⑤ 환경설정 출처 표에 「사원수·업종 | 국민연금공단 국민연금 가입 사업장 내역 (15083277)」 행 추가 ⑥ (#69379) 헤더 로고 옆 어두운 「상권」 미니 뱃지(.bword-k) 제거 → (로고) SITE:ON 만 깔끔하게(manifest name 등은 유지) · ?v=2141 캐시 갱신',
     'v21.4.0 — (#69310·#69295·#69251) 상권 SITE:ON 리브랜딩 + 업종별 레일 바로가기 + 동적 수축 + 기업 배지 설명선: ① 브랜드 리브랜딩 SPOT:ON → 상권 SITE:ON — 헤더 「상권」 미니 배지 + SITE:ON 워드마크(줄바꿈 0 · 자간·크기 모바일 390px·PC 1280px 검증) · <title>상권 SITE:ON — 전국 상권조사 · manifest name 상권 SITE:ON / short_name SITE:ON · 홈 화면 아이콘(apple-touch-icon 180 · icon-192 · icon-512) SITE:ON 글자 선명·균형 재렌더 · 스플래시·로그인·환경설정·푸터·버전 안내 표시명 SITE:ON 통일 ② 업종별 우측 레일 전용 버튼 — 편의점 선택 시 「편의점」 타일 바로 아래 「담배공고」(담배소매인 공고 알리미 hub/) + 「노유자」 · 커피·베이커리 선택 시 「노유자」(노유자시설 분석 = 유치원·어린이집 전환 레이더 hub/kinder/)만 · 치킨·직접검색은 숨김 · 새 탭 오픈 · 업종 팝오버에 「노유자시설 분석 = 유치원·어린이집 분석」 안내 ③ 검색창·진행률 바 동적 우아한 수축 — 평소(레일 윗끝이 상단 바 +8px 아래로 32px 이상 여유 있을 때)에는 화면 오른쪽 10px까지 시원한 전체 폭, 화면이 짧아지거나 시트가 올라와 레일 윗끝이 상단 바에 맞닿을 때(body.rail-near-top · 간격 32px 미만)에만 0.25s cubic-bezier(0.22, 1, 0.36, 1)로 우측 60px 라인으로 수축 ④ 기업/업체 배지(.lyfact) 겹침 회피 — CU·GS25·SE·E24·세대수 원·아파트 이름표와 겹치면 8방향 빈 자리로 부드럽게 비켜서고 원래 건물 좌표까지 기존 .nlead-line 얇은 설명선(점 없음)으로 연결 · 겹침이 없으면 제자리 · 확대 시 자동 해제 · ?v=2140 캐시 갱신',
     'v21.3.8 — (IMG_9953) 인앱 검색창·진행률 바·우측 레일 겹침 해결: ① 모바일(≤899px) 진행률 바(#surveyAnim)를 슬림 컴팩트(40→34px · % 숫자 잘림 0)로 줄이고 오른쪽 여백을 60px로 맞춤(복합상권 접유 배너 .dnotice·우측 레일과 같은 라인) ② 모바일 주소 검색창 44→40px 슬림 + 우측 60px 라인 정렬(진행률 바·배너와 좌우 딱 맞춤) ③ 우측 슬림 레일 세로 컴팩트 3단계(rail-fit-1 368px · rail-fit-2 308px · rail-fit-3 255px)를 JS fitRail()이 가용 높이에 맞춰 자동 선택 — 어떤 짧은 화면(390×660 인앱 · 390×844 PWA)에서도 레일 윗끝이 상단 검색창·진행률 바(--top-h + 8px)를 넘지 않고 하단 시트·아일랜드 위에 머무름(겹침 0px) · ?v=2138 캐시 갱신',
@@ -20303,6 +20534,7 @@
     focusInfraItem: focusInfraItem,
     clearFocusPulse: clearFocusPulse,
     APP_VERSION: APP_VERSION,
+    mascot: MASCOT,
     hospitals: function () { return hospitalsState; },
     showHospitalDetail: showHospitalDetail,
     renderHospitalMarkers: renderHospitalMarkers,
