@@ -8,14 +8,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="SPOT:ON">
-<meta name="application-name" content="SPOT:ON">
+<meta name="apple-mobile-web-app-title" content="SITE:ON">
+<meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
-<meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2138">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2138">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2138">
-<title>SPOT:ON</title>
+<meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
+<link rel="manifest" href="./manifest.json?v=2140">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2140">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2140">
+<title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
     --ground: #F5F5F7;
@@ -227,6 +227,11 @@
   .apphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; min-height: 26px; }
   .brand { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; text-shadow: 0 1px 6px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.9); white-space: nowrap; }
   .brand .logo { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(140deg, #0B3B8C, #2E7CF6); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); }
+  /* v21.4.0 (#69310) — 상권 SITE:ON 워드마크: 「상권」 미니 뱃지 + SITE:ON 타이포(줄바꿈 0 · 자간·크기 모바일 390px·PC 1280px 공통 검증) */
+  .brand .bword { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+  .brand .bword-k { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; border-radius: 5px; background: #0F2A52; color: #FFFFFF; font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; line-height: 1; text-shadow: none; }
+  .brand .bword-en { font-size: 14.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1; color: #0F2A52; }
+  .brand .bword-en b { color: var(--key2); font-weight: 900; }
   /* v17.3 — 상단 우측 상태 배지(.srcpill 「건축물대장 · ○○」) 제거로 헤더 단순화 */
 
   .searchrow { display: flex; gap: 8px; align-items: stretch; }
@@ -322,6 +327,16 @@
   .railitem:active { transform: scale(0.94); }
   .railitem.active, .railitem[aria-expanded="true"], .railitem[aria-pressed="true"], .railitem.sectoritem { background: var(--key2); color: #FFFFFF; box-shadow: 0 4px 12px rgba(29, 111, 232, 0.32); }
   .railitem.active .rlab, .railitem[aria-expanded="true"] .rlab, .railitem[aria-pressed="true"] .rlab, .railitem.sectoritem .rlab { opacity: 0.95; }
+  /* v21.4.0 (#69310) — 업종별 전용 바로가기 타일(담배공고 · 노유자): 편의점=둘 다 · 커피·베이커리=노유자만 · 치킨·직접검색=숨김 */
+  .railitem.railx { display: none; text-decoration: none; }
+  .railitem.railx.rx-tobacco { color: #0D2B52; }
+  .railitem.railx.rx-tobacco:active { background: rgba(13, 43, 82, 0.08); }
+  .railitem.railx.rx-kinder { color: #B45309; }
+  .railitem.railx.rx-kinder:active { background: rgba(180, 83, 9, 0.10); }
+  body[data-sector="cv"] .railitem.railx.rx-tobacco { display: flex; }
+  body[data-sector="cv"] .railitem.railx.rx-kinder,
+  body[data-sector="coffee"] .railitem.railx.rx-kinder,
+  body[data-sector="bakery"] .railitem.railx.rx-kinder { display: flex; }
   .rrail .rdiv { display: block; width: 26px; height: 1px; margin: 3px 0; background: rgba(15, 23, 42, 0.10); flex: none; }
   .rzoom { display: flex; flex-direction: column; }
   .rzoom button { width: 44px; height: 38px; border: 0; background: transparent; font-size: 22px; font-weight: 500; line-height: 1; color: #1B1F24; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -1259,7 +1274,7 @@
   .brand .bword { color: #0F2A52; }
   .brand .bword b { color: var(--key2); font-weight: 800; }
 
-  /* ---------- SPOT:ON 스플래시 로딩 (퓨어 화이트 · 미니멀 오리지널) ---------- */
+  /* ---------- SITE:ON 스플래시 로딩 (퓨어 화이트 · 미니멀 오리지널) ---------- */
   @keyframes ssSpin { to { transform: rotate(360deg); } }
   @keyframes ssHint { 0%, 42% { opacity: 0; } 100% { opacity: 1; } }
   .spotsplash { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1278,7 +1293,7 @@
   .ss-taphint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 60px); text-align: center; font-size: 11.5px; font-weight: 600; color: #B6BECB; letter-spacing: 0.02em; animation: ssHint 1.8s ease both; }
   .ss-foot { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 24px); text-align: center; font-size: 10.5px; font-weight: 600; color: #B0B8C4; letter-spacing: 0.01em; }
 
-  /* ---------- SPOT:ON 로그인 (서버 검증) ---------- */
+  /* ---------- SITE:ON 로그인 (서버 검증) ---------- */
   .spotlogin { position: fixed; inset: 0; z-index: 1900; background: #ffffff; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
     padding: max(env(safe-area-inset-top), 16px) 0 max(env(safe-area-inset-bottom), 8px); }
   .sl-panel { width: 100%; max-width: 420px; margin: auto; padding: 20px 26px 12px; display: flex; flex-direction: column; }
@@ -1381,6 +1396,10 @@
   .lymk.lyfact.sme { --lc: #0F766E; }
   .lymk.lyfact.mix { --lc: #334155; background: linear-gradient(90deg, #1E3A5F 0%, #1E3A5F 50%, #0F766E 50%, #0F766E 100%); }
   .lymk.lyfact b { color: #FFFFFF; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  /* v21.4.0 (#69251·IMG_9954) — 기업/업체 배지(.lyfact) 겹침 회피: 제자리 중심(-50%,-50%) + --ndx/--ndy 이동량 · 0.2s 부드러운 이동 */
+  .lymk.lyfact { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .lymk.lyfact.nld-moved { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-50% + var(--ndy, 0px))); }
+  @media (prefers-reduced-motion: reduce) { .lymk.lyfact { transition: none; } }
   .lyfactdot { width: 10px; height: 10px; background: #1E3A5F; }
   .lyfactdot.sme { background: #0F766E; }
   .lyfactdot.mix { background: linear-gradient(90deg, #1E3A5F 50%, #0F766E 50%); }
@@ -1527,6 +1546,9 @@
   .secopt.on { background: var(--keysoft); color: var(--key); }
   .secopt.on::after { content: '✓'; flex: none; font-size: 12.5px; font-weight: 900; color: var(--key); }
   .secopt:active { background: rgba(15, 23, 42, 0.06); }
+  /* v21.4.0 (#69310) — 업종 팝오버 안내: 「커피」(=카페) 표시명은 그대로, 노유자 타일의 뜻은 「노유자시설 분석」으로 명확히 */
+  .secnote { margin-top: 7px; padding: 7px 10px; border-radius: 10px; background: rgba(180, 83, 9, 0.08); color: #92400E; font-size: 10.5px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; word-break: keep-all; }
+  .secnote b { font-weight: 800; }
   /* v15: 업종 배지 마커 */
   .seccustom { display: flex; gap: 5px; align-items: center; }
   .seccustom.hidden { display: none !important; }
@@ -1720,13 +1742,21 @@
     /* ===== v21.3.8 (IMG_9953) — 인앱 브라우저 등 짧은 화면: 검색창·진행률 바 슬림 컴팩트 + 우측 레일 라인(오른쪽 60px) 정렬
        · 검색창 · 진행률 바(#surveyAnim) · 복합상권 배너(.dnotice) 모두 오른쪽 여백 60px(= 레일 44 + 좌우 8 + 8)로 맞춰 시각적으로 한 줄
        · 검색창 44→40px · 진행률 바 40→34px(% 숫자 잘림 없음 · flex:none 유지) · 레일과 가로 겹침 자체가 0 */
-    .searchrow { margin-right: calc(50px + env(safe-area-inset-right, 0px)); }
+    /* v21.4.0 (#69295) — 검색창·진행률 바 동적 우아한 수축:
+       · 평소(레일 윗끝이 상단 바 아래로 여유 있을 때) = 화면 오른쪽 10px까지 시원한 전체 폭
+       · 화면이 짧아지거나 시트가 올라와 레일 윗끝이 상단 바와 맞닿을 때(body.rail-near-top)에만
+         0.25s cubic-bezier(0.22, 1, 0.36, 1)로 우측 60px 라인(= 레일 44 + 좌우 8 + 8)으로 우아하게 수축 */
+    .searchrow { margin-right: 0; transition: margin-right 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
     .searchbox { height: 40px; border-radius: 13px; padding: 0 3px 0 10px; }
     .searchbox .mag svg { width: 17px; height: 17px; }
     .sgo, .sclear { width: 34px; height: 34px; border-radius: 9px; }
     .sgo svg { width: 17px; height: 17px; }
-    #suggest { right: calc(50px + env(safe-area-inset-right, 0px)); }
-    .top-inner > #surveyAnim.sva { width: auto; max-width: none; align-self: stretch; margin-right: calc(50px + env(safe-area-inset-right, 0px)); padding: 4px 10px 5px; border-radius: 12px; }
+    #suggest { right: 0; transition: right 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .top-inner > #surveyAnim.sva { width: auto; max-width: none; align-self: stretch; margin-right: 0; padding: 4px 10px 5px; border-radius: 12px; transition: opacity 0.24s ease, transform 0.24s ease, margin-right 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    body.rail-near-top .searchrow { margin-right: calc(50px + env(safe-area-inset-right, 0px)); }
+    body.rail-near-top #suggest { right: calc(50px + env(safe-area-inset-right, 0px)); }
+    body.rail-near-top .top-inner > #surveyAnim.sva { margin-right: calc(50px + env(safe-area-inset-right, 0px)); }
+    @media (prefers-reduced-motion: reduce) { .searchrow, #suggest, .top-inner > #surveyAnim.sva { transition: none; } }
     .sva .sva-row { height: 16px; gap: 5px; }
     .sva .sva-step { height: 16px; padding: 0 5px; font-size: 9px; }
     .sva .sva-label { font-size: 10px; }
@@ -1813,34 +1843,34 @@
   }
 </style>
 </head>
-<body class="mm-idle">
-<!-- ===== SPOT:ON 스플래시 로딩 ===== -->
-<!-- ===== SPOT:ON 스플래시 로딩 (퓨어 화이트 · 미니멀) ===== -->
-<div id="spotSplash" class="spotsplash" role="status" aria-label="SPOT:ON 불러오는 중">
+<body class="mm-idle" data-sector="cv">
+<!-- ===== SITE:ON 스플래시 로딩 ===== -->
+<!-- ===== SITE:ON 스플래시 로딩 (퓨어 화이트 · 미니멀) ===== -->
+<div id="spotSplash" class="spotsplash" role="status" aria-label="SITE:ON 불러오는 중">
   <div class="ss-center">
     <div class="ss-mark" aria-hidden="true">
       <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#0064FF" stroke-width="3"/><circle cx="24" cy="24" r="8.6" stroke="#0F2A52" stroke-width="2.6"/><circle cx="24" cy="24" r="3.4" fill="#0064FF"/></svg>
     </div>
     <div class="ss-eyebrow">Market Map</div>
-    <div class="ss-word">SPOT<b>:ON</b></div>
-    <div class="ss-copy">한눈에 보는 상권 데이터,<br>SPOT:ON으로 시작해 보세요.</div>
+    <div class="ss-word">SITE<b>:ON</b></div>
+    <div class="ss-copy">한눈에 보는 상권 데이터,<br>상권 SITE:ON으로 시작해 보세요.</div>
     <div class="ss-spinner" aria-hidden="true"></div>
   </div>
   <div class="ss-taphint" id="ssTapHint" aria-hidden="true">탭하여 시작</div>
   <div class="ss-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
 </div>
 
-<!-- ===== SPOT:ON 로그인 (서버 검증) ===== -->
-<div id="spotLogin" class="spotlogin hidden" role="dialog" aria-modal="true" aria-label="SPOT:ON 로그인">
+<!-- ===== SITE:ON 로그인 (서버 검증) ===== -->
+<div id="spotLogin" class="spotlogin hidden" role="dialog" aria-modal="true" aria-label="SITE:ON 로그인">
   <form id="slForm" class="sl-panel" autocomplete="on" novalidate>
     <div class="sl-brand">
       <div class="sl-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#0064FF" stroke-width="3"/><circle cx="24" cy="24" r="8.6" stroke="#0F2A52" stroke-width="2.6"/><circle cx="24" cy="24" r="3.4" fill="#0064FF"/></svg>
       </div>
       <div class="sl-eyebrow">Market Map</div>
-      <div class="sl-word">SPOT<b>:ON</b></div>
+      <div class="sl-word">SITE<b>:ON</b></div>
     </div>
-    <p class="sl-copy">한눈에 보는 상권 데이터,<br>SPOT:ON으로 시작해 보세요.</p>
+    <p class="sl-copy">한눈에 보는 상권 데이터,<br>상권 SITE:ON으로 시작해 보세요.</p>
     <div class="sl-fields">
       <label class="sl-field">
         <span class="sl-lab">아이디</span>
@@ -1880,7 +1910,7 @@
         <span class="logo" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg>
         </span>
-        <span class="bword">SPOT<b>:ON</b></span>
+        <span class="bword"><span class="bword-k">상권</span><span class="bword-en">SITE<b>:ON</b></span></span>
       </div>
     </div>
 
@@ -2080,10 +2110,10 @@
 </div>
 
 <!-- ===== 업데이트 안내 모달 ===== -->
-<div id="verModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="SPOT:ON 업데이트 안내">
+<div id="verModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="SITE:ON 업데이트 안내">
   <div class="mback" id="verBack"></div>
   <div class="vcard">
-    <div class="vhead"><span class="vbadge">UPDATE</span><strong>SPOT:ON 새 버전 안내</strong><em id="verDate"></em></div>
+    <div class="vhead"><span class="vbadge">UPDATE</span><strong>SITE:ON 새 버전 안내</strong><em id="verDate"></em></div>
     <ul class="vlist" id="verList"></ul>
     <button type="button" class="vok" id="verOk">확인</button>
   </div>
@@ -2256,6 +2286,15 @@
       <svg class="sec-ico sic-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
       <span class="rlab" id="btnSectorName">편의점</span>
     </button>
+    <!-- v21.4.0 (#69310) — 업종별 전용 바로가기: 편의점 → 담배공고 / 편의점·커피·베이커리 → 노유자(유치원·어린이집 분석) · 새 탭 오픈 · 치킨·직접검색은 숨김 -->
+    <a id="railTobacco" class="railitem railx rx-tobacco" href="https://yg6072-max.github.io/hub/" target="_blank" rel="noopener noreferrer" aria-label="담배공고 (담배소매인 공고 알리미) — 새 탭에서 열기" title="담배공고 — 담배소매인 공고 알리미 · 새 탭에서 열기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h4.5"/></svg>
+      <span class="rlab">담배공고</span>
+    </a>
+    <a id="railKinder" class="railitem railx rx-kinder" href="https://yg6072-max.github.io/hub/kinder/" target="_blank" rel="noopener noreferrer" aria-label="노유자시설 분석 (유치원·어린이집)" title="노유자시설 분석 (유치원·어린이집) — 새 탭에서 열기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.3v8.2A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-8.2"/><path d="M12 16.8s-2.7-1.7-2.7-3.5a1.55 1.55 0 0 1 2.7-1 1.55 1.55 0 0 1 2.7 1c0 1.8-2.7 3.5-2.7 3.5z"/></svg>
+      <span class="rlab">노유자</span>
+    </a>
     <i class="rdiv" aria-hidden="true"></i>
     <button type="button" id="btnCenter" class="railitem" aria-label="내 현 위치로 이동 (GPS)" title="내 위치 (GPS)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
@@ -2396,6 +2435,7 @@
           <button type="button" class="secopt" data-sector="chicken" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-chicken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/></svg><span>치킨</span></button>
           <button type="button" class="secopt" data-sector="custom" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span>직접 검색</span></button>
         </div>
+        <div class="secnote"><b>노유자시설 분석</b> = 유치원·어린이집 분석</div>
         <form id="sectorCustomForm" class="seccustom hidden" autocomplete="off">
           <input id="sectorCustomInput" type="search" enterkeyhint="search" placeholder="키워드 입력 (예: 다이소, 올리브영, 약국)" aria-label="업종·브랜드 직접 검색">
           <button type="submit">조회</button>
@@ -3400,7 +3440,7 @@
   function layoutOverlayWide() {
     if (!ENGINE) return;
     /* v21.1 — 광역 모드에서는 숫자 배지 이동·점-설명선을 쓰지 않는다(이전 근거리 배치의 이동량 자동 해제) */
-    Array.prototype.forEach.call(document.querySelectorAll('.aname.nld-moved, .bdot'), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.aname.nld-moved, .bdot, .lymk.lyfact'), function (el) {
       nleadClear(el, el.parentNode);
     });
     var vp = visibleRect();
@@ -3615,6 +3655,75 @@
     });
   }
   /* =========================================================
+     v21.4.0 (#69251·IMG_9954) — 기업/업체 배지(.lymk.lyfact) 겹침 회피
+     · CU·GS25·SE·E24·업종 배지·세대수 원·아파트 이름표 등 이미 자리잡은 주요 마커(placed)와 겹치면
+       8방향 빈 자리 탐색으로 부드럽게 비켜서고, 원래 건물 좌표(앵커) ↔ 이동한 배지의 가장 가까운 점까지
+       기존 .nlead-line 과 같은 얇은 설명선(중심 점 없음 · 1.4px)만 표시한다.
+     · 겹침이 없으면 제자리 그대로(이동 0 · 설명선 0) → 확대해서 충돌이 사라지면 자동으로 제자리 복귀
+     ========================================================= */
+  var FAC_LEAD_DIRS = [0, 180, 270, 90, 225, 315, 45, 135];   /* 우·좌 → 상·하 → 대각선 */
+  var FAC_LEAD_STEP = 8, FAC_LEAD_RING_MAX = 12;
+  function layoutFactoryBadges(vp, placed) {
+    var els = document.querySelectorAll('.lymk.lyfact');
+    if (!els.length) return;
+    function ovl(a, b) {
+      var ow = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+      var oh = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+      return (ow > 0 && oh > 0) ? ow * oh : 0;
+    }
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], wrap = el.parentNode;
+      nleadClear(el, wrap);
+      if (el.offsetParent === null) continue;
+      var wr = wrap ? wrap.getBoundingClientRect() : el.getBoundingClientRect();
+      var ax = wr.left, ay = wr.top;   /* 앵커 = 실제 건물 좌표(래퍼는 이동하지 않음) */
+      if (ax < vp.x0 - 80 || ax > vp.x1 + 80 || ay < vp.y0 - 80 || ay > vp.y1 + 80) continue;
+      var w = el.offsetWidth, h = el.offsetHeight;
+      if (w < 1 || h < 1) continue;
+      var nat = { x1: ax - w / 2, y1: ay - h / 2, x2: ax + w / 2, y2: ay + h / 2 };
+      var natHit = 0;
+      for (var k = 0; k < placed.length; k++) natHit += ovl(nat, placed[k]);
+      var pick = { dx: 0, dy: 0, box: nat };
+      if (natHit > 4) {
+        var best = null;
+        for (var di = 0; di < FAC_LEAD_DIRS.length; di++) {
+          var rad = FAC_LEAD_DIRS[di] * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+          for (var ri = 1; ri <= FAC_LEAD_RING_MAX; ri++) {
+            var d = ri * FAC_LEAD_STEP;
+            var dx = Math.round(c * d), dy = Math.round(s * d);
+            var box = { x1: nat.x1 + dx, y1: nat.y1 + dy, x2: nat.x2 + dx, y2: nat.y2 + dy };
+            var sc = ri * 8 + di * 2;
+            if (box.x1 < vp.x0 + 2 || box.x2 > vp.x1 - 2 || box.y1 < vp.y0 + 2 || box.y2 > vp.y1 - 2) sc += 3000;
+            for (var oi = 0; oi < placed.length; oi++) sc += ovl(box, placed[oi]) * 40;
+            /* 앵커(원래 건물 좌표)를 배지가 덮으면 어디서 왔는지 안 보이므로 회피 */
+            if (ax > box.x1 - 4 && ax < box.x2 + 4 && ay > box.y1 - 4 && ay < box.y2 + 4) sc += 260;
+            if (!best || sc < best.sc) best = { sc: sc, dx: dx, dy: dy, box: box };
+          }
+        }
+        if (best && best.sc < natHit * 40) pick = best;
+      }
+      if (pick.dx || pick.dy) {
+        el.style.setProperty('--ndx', pick.dx + 'px');
+        el.style.setProperty('--ndy', pick.dy + 'px');
+        el.classList.add('nld-moved');
+        var p = nleadPair(wrap), col = '';
+        try { col = String(getComputedStyle(el).getPropertyValue('--lc') || '').trim(); } catch (e) {}
+        p.line.style.background = col || '#1E3A5F';
+        /* 원래 건물 자리(앵커)에서 이동한 배지 박스의 가장 가까운 점까지 얇은 설명선만(중심 점 없음) */
+        var bx = Math.max(pick.box.x1, Math.min(pick.box.x2, ax));
+        var by = Math.max(pick.box.y1, Math.min(pick.box.y2, ay));
+        var vx = bx - ax, vy = by - ay, len = Math.sqrt(vx * vx + vy * vy);
+        if (len > 2.5) {
+          p.line.style.left = '0px'; p.line.style.top = '0px';
+          p.line.style.width = Math.max(2, len - 4).toFixed(1) + 'px';
+          p.line.style.transform = 'rotate(' + (Math.atan2(vy, vx) * 180 / Math.PI).toFixed(1) + 'deg)';
+          p.line.style.opacity = '0.5';
+        } else { p.line.style.opacity = '0'; }
+      }
+      placed.push(pick.box);
+    }
+  }
+  /* =========================================================
      v17.1 (#60027) — 라벨 통합 충돌 회피 (화면 px 좌표 하나의 루프)
      우선순위: 경쟁점 배지(고정) > 동별 X-ray 칩 > 버스·학교 > 「N 업소」 알약
      · 앞 순위가 뒤 순위를 밀어내고, 밀려난 라벨은 얇은 리더 라인으로 원래 좌표와 연결한다.
@@ -3672,7 +3781,8 @@
     })();
     /* 1) 고정 — 경쟁점 배지 · 숙박/지하철/학교뱃지 · 중심점
        v19.1 — 기업 핀(.lymk.lyco)은 고정 목록에서 빼고 5)단계에서 기존 배지를 피해 이동 배치 */
-    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lylib, .lymk.lyfact, .lymk.lyacad, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
+    /* v21.4.0 (#69251) — 기업/업체 배지(.lyfact)는 고정 목록에서 빼고 1-2단계에서 다른 주요 마커를 피해 설명선으로 비켜 배치 */
+    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lylib, .lymk.lyacad, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
     var solidBoxes = [];
     var bdotMap = {};   // v18 — data-bid → 세대수 원(.bdot) DOM (같은 건물 2곳+ 알약 설명선 출발점·중복 도트 제거)
     var bdotGeom = {};  // v21.1 — data-bid → { cx, cy, r } 세대수 원의 화면 중심·반지름(v21.1.1부터 원은 제자리 고정 · 실제 DOM 박스 기준)
@@ -3682,6 +3792,8 @@
     });
     /* 1-0) v21.1.1 (#66698·#66719) — 아파트 이름표(.aname) 겹침: 큰 이름표는 원래 자리 고정, 겹치는 작은 이름표만 설명선(점 없음)으로 비켜섬(확대 시 자동 해제) · 세대수 원(.bdot)은 v21.0.9 처럼 제자리 고정 */
     layoutNumberBadges(vp, uiBoxes, placed, solidBoxes, bdotMap, bdotGeom);
+    /* 1-2) v21.4.0 (#69251·IMG_9954) — 기업/업체 배지(.lyfact) 겹침 회피: CU·GS25·SE·E24·세대수 원·아파트 이름표와 겹치면 빈 자리로 비켜서고 얇은 설명선(.nlead-line)으로 연결 */
+    layoutFactoryBadges(vp, placed);
     /* 1-1) v17.4 — 1곳 미니 배지(.st1/.st1w): 다른 라벨·다른 1곳 배지와 크게 겹치면 숨기고(줌 인하면 다시 표시) 겹치지 않는 것만 표시 */
     var singleEls = Array.prototype.slice.call(document.querySelectorAll('.lymk.lystore.st1, .lymk.lystore.st1w'));
     for (var s0 = 0; s0 < singleEls.length; s0++) singleEls[s0].classList.remove('sc-hide');
@@ -5912,6 +6024,8 @@
     });
   }
   function syncSectorChips() {
+    /* v21.4.0 (#69310) — 업종별 레일 전용 버튼(담배공고 · 노유자) 표시 전환용: body[data-sector] 에 현재 업종을 반영 */
+    try { document.body.setAttribute('data-sector', sectorState.active || 'cv'); } catch (e) {}
     var chips = document.querySelectorAll('.secopt');
     for (var i = 0; i < chips.length; i++) {
       var on = chips[i].getAttribute('data-sector') === sectorState.active;
@@ -9652,11 +9766,12 @@
      · PC(≥900px)에서는 적용하지 않는다(기존 배치 유지).
      ========================================================= */
   var railFitRaf = 0;
+  var RAIL_NEAR_TOP_GAP = 32;   /* v21.4.0 (#69295) — 레일 윗끝과 상단 바(+8px) 사이 간격이 32px 미만으로 맞닿으면 검색창·진행률 바를 60px 라인으로 수축 */
   function fitRailNow() {
     var rail = document.getElementById('mapRail');
     if (!rail) return;
     if ((window.innerWidth || 0) >= 900) {
-      document.body.classList.remove('rail-fit-1', 'rail-fit-2', 'rail-fit-3');
+      document.body.classList.remove('rail-fit-1', 'rail-fit-2', 'rail-fit-3', 'rail-near-top');
       return;
     }
     var col = rail.querySelector('.rrail-col');
@@ -9665,13 +9780,19 @@
     var topBottom = topEl2 ? topEl2.getBoundingClientRect().bottom : 0;
     var needTop = topBottom + 8;
     var tiers = ['', 'rail-fit-1', 'rail-fit-2', 'rail-fit-3'];
+    var chosen = null;
     for (var i = 0; i < tiers.length; i++) {
       document.body.classList.remove('rail-fit-1', 'rail-fit-2', 'rail-fit-3');
       if (tiers[i]) document.body.classList.add(tiers[i]);
       var r = col.getBoundingClientRect();
-      if (r.height <= 0 || r.top >= needTop - 0.5) return;
+      if (r.height <= 0) return;
+      chosen = r;
+      if (r.top >= needTop - 0.5) break;
     }
     /* 3단계(최소 255px)에서도 화면이 너무 낮은 극단적 경우: 레일을 하단 시트 위에 최대한 붙여 겹침을 줄인다 */
+    /* v21.4.0 (#69295) — 레일 윗끝이 상단 바와 맞닿을 만큼 올라온 경우에만 body.rail-near-top → 검색창·진행률 바가 우아하게 60px 라인으로 수축 */
+    var near = !!chosen && (chosen.top - needTop) < RAIL_NEAR_TOP_GAP;
+    document.body.classList.toggle('rail-near-top', near);
   }
   function fitRail() {
     if (railFitRaf) return;
@@ -19120,13 +19241,13 @@
       /* ④ 앱 정보 */
       '<div class="tp-card" id="cfgAbout">' +
         '<div class="tp-cap">앱 정보</div>' +
-        '<div class="tp-info"><span class="k">버전</span><span class="v">SPOT:ON ' + esc(APP_VERSION) + '</span></div>' +
+        '<div class="tp-info"><span class="k">버전</span><span class="v">SITE:ON ' + esc(APP_VERSION) + '</span></div>' +
         '<div class="tp-actions"><button type="button" class="tp-btn" data-act="verInfo" style="min-height:34px;font-size:11.5px;">업데이트 내역 보기</button></div>' +
         '<div class="tp-actions">' + (pcPreviewOn()
           ? '<button type="button" class="tp-btn" data-act="pcExit" style="min-height:34px;font-size:11.5px;">📱 모바일 화면으로 돌아가기</button>'
           : '<button type="button" class="tp-btn" data-act="pcView" style="min-height:34px;font-size:11.5px;">🖥️ PC 화면으로 보기</button>') + '</div>' +
         '<div class="tp-note" style="padding:6px 0 0;">PC 화면으로 보기: 휴대폰에서도 데스크톱(1280px) 레이아웃을 미리 봅니다 · 메인 지도는 그대로예요.</div>' +
-        '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기 · SPOT:ON ' + esc(APP_VERSION) + '</div>' +
+        '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기 · SITE:ON ' + esc(APP_VERSION) + '</div>' +
       '</div>';
   }
   function bindTabPanel() {
@@ -19514,7 +19635,7 @@
     });
   }
 
-  /* ---------- SPOT:ON 스플래시 (퓨어 화이트 · 1초 최소 표시 · 탭하면 즉시 닫기) ---------- */
+  /* ---------- SITE:ON 스플래시 (퓨어 화이트 · 1초 최소 표시 · 탭하면 즉시 닫기) ---------- */
   var SPLASH_MIN_MS = 1000;
   var SPLASH_BOOT_TIMEOUT_MS = 5500;
   var splashEl = document.getElementById('spotSplash');
@@ -19583,7 +19704,7 @@
   boot();
 
   /* =========================================================
-     SPOT:ON 서버 검증 로그인 (Cloudflare Worker /api/auth/*)
+     SITE:ON 서버 검증 로그인 (Cloudflare Worker /api/auth/*)
      · 아이디 저장 → localStorage 에 아이디 문자열만 저장
      · 자동 로그인 → localStorage 에 서버 발급 세션 토큰 (미체크 시 sessionStorage)
      ========================================================= */
@@ -19784,12 +19905,13 @@
   }
 
   /* =========================================================
-     SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
+     SITE:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.3.8';
+  var APP_VERSION = '2026.12.28-v21.4.0';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.4.0 — (#69310·#69295·#69251) 상권 SITE:ON 리브랜딩 + 업종별 레일 바로가기 + 동적 수축 + 기업 배지 설명선: ① 브랜드 리브랜딩 SPOT:ON → 상권 SITE:ON — 헤더 「상권」 미니 배지 + SITE:ON 워드마크(줄바꿈 0 · 자간·크기 모바일 390px·PC 1280px 검증) · <title>상권 SITE:ON — 전국 상권조사 · manifest name 상권 SITE:ON / short_name SITE:ON · 홈 화면 아이콘(apple-touch-icon 180 · icon-192 · icon-512) SITE:ON 글자 선명·균형 재렌더 · 스플래시·로그인·환경설정·푸터·버전 안내 표시명 SITE:ON 통일 ② 업종별 우측 레일 전용 버튼 — 편의점 선택 시 「편의점」 타일 바로 아래 「담배공고」(담배소매인 공고 알리미 hub/) + 「노유자」 · 커피·베이커리 선택 시 「노유자」(노유자시설 분석 = 유치원·어린이집 전환 레이더 hub/kinder/)만 · 치킨·직접검색은 숨김 · 새 탭 오픈 · 업종 팝오버에 「노유자시설 분석 = 유치원·어린이집 분석」 안내 ③ 검색창·진행률 바 동적 우아한 수축 — 평소(레일 윗끝이 상단 바 +8px 아래로 32px 이상 여유 있을 때)에는 화면 오른쪽 10px까지 시원한 전체 폭, 화면이 짧아지거나 시트가 올라와 레일 윗끝이 상단 바에 맞닿을 때(body.rail-near-top · 간격 32px 미만)에만 0.25s cubic-bezier(0.22, 1, 0.36, 1)로 우측 60px 라인으로 수축 ④ 기업/업체 배지(.lyfact) 겹침 회피 — CU·GS25·SE·E24·세대수 원·아파트 이름표와 겹치면 8방향 빈 자리로 부드럽게 비켜서고 원래 건물 좌표까지 기존 .nlead-line 얇은 설명선(점 없음)으로 연결 · 겹침이 없으면 제자리 · 확대 시 자동 해제 · ?v=2140 캐시 갱신',
     'v21.3.8 — (IMG_9953) 인앱 검색창·진행률 바·우측 레일 겹침 해결: ① 모바일(≤899px) 진행률 바(#surveyAnim)를 슬림 컴팩트(40→34px · % 숫자 잘림 0)로 줄이고 오른쪽 여백을 60px로 맞춤(복합상권 접유 배너 .dnotice·우측 레일과 같은 라인) ② 모바일 주소 검색창 44→40px 슬림 + 우측 60px 라인 정렬(진행률 바·배너와 좌우 딱 맞춤) ③ 우측 슬림 레일 세로 컴팩트 3단계(rail-fit-1 368px · rail-fit-2 308px · rail-fit-3 255px)를 JS fitRail()이 가용 높이에 맞춰 자동 선택 — 어떤 짧은 화면(390×660 인앱 · 390×844 PWA)에서도 레일 윗끝이 상단 검색창·진행률 바(--top-h + 8px)를 넘지 않고 하단 시트·아일랜드 위에 머무름(겹침 0px) · ?v=2138 캐시 갱신',
     'v21.3.7 — (#69141·#69157·IMG_9950~IMG_9952·#69017~#69130) 우선호출 + 100m 밖 숨김 + 공단·기업 개편: ① 「세대수 · 경쟁점」 1순위 우선 호출 — syncArea 시작과 동시에 세대수(건축물대장)와 /api/stores 경쟁점을 병렬 호출하고, 레이더 완료·소나 핑 공개(lpFinish)도 1순위 도착 기준으로 선행 · 2순위(학교·유치원·학원·도서관·공단·숙박·버스·지하철 등 보조 레이어)는 1순위 응답 도착 직후 백그라운드 호출(최대 8초 대기 안전장치) ② 모든 권역(원형·다각형·도보) 경계 밖 +100m 초과 마커는 투명 숨김(opacity 0 · pointer-events none), 0~100m는 연한 회색 참고 표시(기존 집계 숫자는 그대로) ③ 「공단·기업」 전면 개편 — 숙박·학원처럼 짧은 2색 배지 「기업」(진한 네이비 #1E3A5F · (주)/주식회사/(유)/㈜ 또는 건축면적 ≥ 1,000㎡) / 「업체」(청록 #0F766E) · 동일 건물(좌표 15m 이내) 2곳 이상은 「기업 N」·「업체 N」·「기업·업체 N」 1개 통합 배지로 묶고 탭 시 건물 내 전체 입주 기업 목록 카드 · 공단·기업 레이어 ON 시 같은 도로명주소·업체명의 단독 「1업소」 보라 원 「1」 중복 숨김 · 상세 카드 초간결(1줄 배지+업체명 / 2줄 직선거리·도보 / 칩 주소·건축면적·대표자·전화·산업단지명 — API 번호·각주·중복 칩 삭제) · 범례 공단·기업 2색 스와치 · ?v=2137 캐시 갱신',
     'v21.3.6 — (#68899·IMG_9947·IMG_9948·#68992) 복합상권 배너 겹침·레이어/범례 분리·레이더 연속 회전: ① 복합상권 과밀 안내 배너 문구를 「표시를 일부 축소했습니다.」 뒤에서 2줄로 줄바꿈(복합상권은 레이어가 많아 표시를 일부 축소했습니다. / 필요한 항목은 레이어에서 선택해 활용하세요.) + 모바일에서 우측 슬림 레일(편의점 타일 44px + 여백)을 피해 right 여백 확보 → 「닫기」 버튼이 레일 뒤로 가리지 않고 겹침 0px ② 우측 레일 [레이어] 버튼을 「레이어」(지도 레이어 ON/OFF 체크박스 13개 2열 전용 팝업)와 「범례」(아이콘 · 배지 범례 14종 전용 팝업) 2버튼으로 분리 — 상호 배타(하나를 열면 다른 하나는 닫힘) · 지도 드래그 시 레일 자동 숨김·sheet-tall 숨김 유지 · 환경설정 문구도 [레이어]/[범례]로 정리 ③ 레일이 1칸(46px) 높아진 만큼 시트가 올라와 레일 윗끝이 상단 바(--top-h)를 침범하는 높이부터 레일을 숨기도록 sheet-tall 기준 보정 ④ 비샤드 실시간 조회 대기 중 데이터가 도착할 때까지 360° 레이더를 끊김 없이 연속 회전(zrLoop · linear infinite) → 데이터 도착 시 마지막 1.0초 12시→12시 1바퀴 소나 핑(atan2 순차 등장)으로 부드럽게 마무리(마커·히트맵·요약 수치 동시 공개) · 취소·오류·타임아웃·리셋 시 즉시 stop(안전장치: 대기 상태 종료 1.2초 후 자동 정지 + 2분 하드 상한) · 캐시/샤드 즉시 완료 지역은 기존과 동일 · ?v=2136 캐시 갱신',
@@ -19816,7 +19938,7 @@
     'v21.0.7 — (#65588·#65594·#65614·#65664·#65687) 깔끔 마감: ① 상단 큰 흰색 미니 SVG 조사 카드를 초슬림 한 줄 진행 막대([상태 점] [단계 칩 범위 확인·자료 수집·분석 정리·조사 완료] [동 이름] … [%] + 3px 진행 막대)로 축소 — 위쪽 지도 시야 ~165px 추가 확보 · 캐시 즉시 완료는 「저장된 최신 자료 · 즉시 반영」 미니 배지 그대로 ② 실제 지도 위 권역 도형(반경 원·도보/차량 자율형 다각형·직접 그린 다각형) 내부를 SVG clipPath 로 정확히 잘라 좌→우로 훑는 반투명 파란 레이더 스캔 빔 추가(pointer-events none · GPU transform · 지도 이동/줌 실시간 동기화 · 완료 즉시 0.3s 페이드 아웃 · prefers-reduced-motion 존중) ③ 아파트 정문·후문·쪽문(⋈) 마커·Overpass 표시 로직 완전 제거 ④ 「세부 레이어 · 범례」 배지 스와치 5개 안 글자를 모두 N 으로 통일(1·10+ → N) ⑤ 우측 레일 맨 위 업종 타일·업종 선택 팝오버의 컬러 점 제거 → 다른 레일 버튼과 같은 단색 슬림 라인 SVG 아이콘(편의점=스토어 · 커피=커피컵 · 베이커리=크루아상 · 치킨=드럼스틱 · 직접검색=돋보기) + 44px 폭 여유 정렬 · ?v=2107 캐시 갱신',
     'v21.0.6 — (#65505·#65510·#65525·#65530·#65538·#65543·#65561·#65567) 지도 화면 시야 극대화: ① 지도 드래그·줌 중 우측 슬림 레일이 부드럽게 자동 숨김(opacity 0 · 오른쪽으로 16px · 0.22s) → 조작을 멈추면 0.4초 뒤 스르륵 복귀 — 권역·레이어·업종 팝오버가 열려 있는 동안, 레일 자체 버튼(＋·−·내위치·업종) 탭, 다각형 완료/취소 창, prefers-reduced-motion 에서는 숨기지 않음 ② 상단 가로 업종 칩 줄(편의점·커피·베이커리·치킨·직접검색)을 거두어 상단 여백 48~52px 절약 → 우측 슬림 레일 맨 위에 컴팩트 「업종」 타일(작은 라벨 「업종」 + 현재 업종 색 점 + 이름) 추가 · 탭 시 레일 왼쪽에 「업종 선택」 팝오버(5개 항목 + 직접 검색 입력창) · 선택 즉시 업종 전환 + 팝오버 자동 닫힘 · sector 상태 전환·body.sector-noncv·경쟁점 배지 연동 그대로 · ?v=2105 캐시 갱신',
     'v21.0.4 — (#65465) 가운데 빨간 중심 핀(.cmark) 위에 겹쳐 돌던 파란색 회전 로딩 링(.cmark::after · .cmark.loading::after) 완전 제거 — 빨간 중심 핀과 동심원 빨간 펄스 타깃 링(.cpulse 2겹)만 그대로 유지 · ?v=2104 캐시 갱신',
-    'v21.0.3 — (#65308·#65344·#65364·#65400·#65409·#65424) 완성도 폭발 UI·브랜딩 개편: ① 가운데 빨간 중심 핀(.cmark · 다각형 후보 물건 핀 포함) 뒤에 동심원 펄스 타깃 링 2겹 추가 — 은은하게 퍼지며 사라지는 빨간 반투명 링(순수 CSS @keyframes · transform·opacity만 사용 · pointer-events none · 줌·드래그에도 그대로 따라다님 · prefers-reduced-motion 존중) ② 우측·중앙에 흔어져 지도 시야를 가리던 반경·다각형·지적도·위성·범례 플로팅 바를 「우측 단일 슬림 수직 유리 레일」(폭 44px · 내위치 → 권역 → 다각형 → 레이어 → 지적도/위성 → + / − · 구분선) 하나로 통합 — 왼쪽 + 가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전체 조작 · 권역 팝오버의 명시적 「적용」 버튼·다각형 그리기/수정 창 동작 그대로 · 레이어 타일은 「세부 레이어 · 범례」 팝오버(세대수·이름표·경쟁점·업소수·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵 체크박스 + 배지 색상 범례 통합) · 지적도/위성은 탭 시 일반 → 지적도 → 위성 순환 전환 ③ 왼쪽 아래 시그니처 「지도 레이어」 부채꼴(전체·세대·업소·경쟁점)은 그대로 유지(PC는 왼쪽 아래로 옮기고 상세 카드가 열리면 오른쪽으로 비켜 겹침 0px) ④ 홈 화면 추가 아이콘·제목 SPOT:ON 통일 — apple-touch-icon 180×180 · icon-192 · icon-512 를 파란 그라데이션(#1D4ED8 → #2563EB) + 흰색 동심원 타깃 마크로 새로 생성 · <title>SPOT:ON</title> · manifest name/short_name SPOT:ON · ?v=2103 캐시 갱신',
+    'v21.0.3 — (#65308·#65344·#65364·#65400·#65409·#65424) 완성도 폭발 UI·브랜딩 개편: ① 가운데 빨간 중심 핀(.cmark · 다각형 후보 물건 핀 포함) 뒤에 동심원 펄스 타깃 링 2겹 추가 — 은은하게 퍼지며 사라지는 빨간 반투명 링(순수 CSS @keyframes · transform·opacity만 사용 · pointer-events none · 줌·드래그에도 그대로 따라다님 · prefers-reduced-motion 존중) ② 우측·중앙에 흔어져 지도 시야를 가리던 반경·다각형·지적도·위성·범례 플로팅 바를 「우측 단일 슬림 수직 유리 레일」(폭 44px · 내위치 → 권역 → 다각형 → 레이어 → 지적도/위성 → + / − · 구분선) 하나로 통합 — 왼쪽 + 가운데 지도 85% 이상 확보 · 오른손 엄지 하나로 전체 조작 · 권역 팝오버의 명시적 「적용」 버튼·다각형 그리기/수정 창 동작 그대로 · 레이어 타일은 「세부 레이어 · 범례」 팝오버(세대수·이름표·경쟁점·업소수·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵 체크박스 + 배지 색상 범례 통합) · 지적도/위성은 탭 시 일반 → 지적도 → 위성 순환 전환 ③ 왼쪽 아래 시그니처 「지도 레이어」 부채꼴(전체·세대·업소·경쟁점)은 그대로 유지(PC는 왼쪽 아래로 옮기고 상세 카드가 열리면 오른쪽으로 비켜 겹침 0px) ④ 홈 화면 추가 아이콘·제목 SITE:ON 통일 — apple-touch-icon 180×180 · icon-192 · icon-512 를 파란 그라데이션(#1D4ED8 → #2563EB) + 흰색 동심원 타깃 마크로 새로 생성 · <title>SITE:ON</title> · manifest name/short_name SITE:ON · ?v=2103 캐시 갱신',
     'v21.0.2 — (#65262·#65267·#65275) 정리 패치: 간편비밀번호(PIN) 잠금 화면을 완전히 제거해 스플래시 뒤 바로 기존 로그인 세션으로 진입합니다(이전 기기에 남은 PIN 해시는 조용히 정리 · 다른 인증 흐름은 그대로). 국민연금 사업장(기업·직원수) 데이터도 완전히 제거했습니다 — 지도 레이어·범례 체크박스·환경설정 토글·상권 인프라 행·지도 기업 핀·상세 카드·유동인구 히트맵 기여·상권 유형 점수·AI분석 요약표의 기업 행·출처 표의 기업 행을 모두 삭제하고 정적 스냅샷 파일(data/companies-sample.json 등)도 지웠습니다. 출처 표는 실제 사용 중인 6행만 표시합니다.',
     'v21.0.1 — (#65244) 상권조사 로딩 애니메이션 정리: 실제 권역 도형 안의 동그라미 확산 파동(2겹)을 제거하고, 도형 클리핑 안에서 왼쪽→오른쪽으로 부드럽게 훑고 지나가는 그라데이션 스캔 빔 1개만 깔끔하게 루프하도록 다듬었습니다(3.4초 고정 호흡 · 진행률 %·3단계 라벨·완료 배지·캐시 배지는 그대로).',
     'v21.0 — ① 상권조사 애니메이션을 C안 하이브리드(미니멀 스캔/리포트)로 개편: 실제 선택 권역 도형(원형 · 도보/차량 자율형 다각형 · 직접 그린 다각형) 내부를 시간 기준 고정 호흡(스캔 3.4초 · 파동 3.2초)으로 진행률 %와 무관하게 끊김 없이 스캔(빠른 캐시·느린 대형 동 어디서도 멈춰 서지 않음) · 하단 3단계 라벨 「범위 확인 → 자료 수집 → 분석 정리」 · 헤더 %·진행 바는 실제 진행률(lp.pct · rAF 보간)만 정직 표시 · 캐시 즉시 완료(≤1.2초 · 네트워크 조회 없음)는 큰 카드 없이 「저장된 최신 자료 · 즉시 반영」 배지 + 1초 스캔 펄스로 마무리 · transform·opacity·stroke-dashoffset만 사용 · prefers-reduced-motion 존중 · 완료/중단 후 rAF·타이머 즉시 정리 ② 환경설정 > 출처 카드 신설 — 「데이터 | 출처」 2열 출처 표(마이프차 레퍼런스 IMG_9845·IMG_9846 스타일): 실제 앱이 사용하는 7종 데이터만 수록(건축물대장 · VWorld/OSM/NAVER · 소상공인/NAVER · TAGO · 학교알리미/대학알리미 · 국민연금 스냅샷 · 행정안전부 숙박업) · 기준월은 응답·스냅샷에서 받은 실제 값만 기록(하드코딩 없음 · 미수신 시 「실시간 조회」) · 하단 오차 안내 박스 · AI분석 「출처 보기」도 같은 2열 표로 연결 ③ 하단 [ 전체 | 세대 | 업소 | 경쟁점 ] 가로 세그먼트를 「지도 레이어」 원형 유리 플로팅 버튼 1개 + 현재 모드 소형 배지로 접고, 탭하면 엄지 반경 부채꼴 아크로 4개 모드가 매끄럽게 펼쳐짐(바깥 스크림 탭 시 닫힘 · 항목 선택 시 즉시 전환+접힘 · 토스트 없음 · state.compOnly/compPrev 복원·setMarkersOn·setLayerOn 로직 그대로) ④ AI분석 상권 정보 요약표 정돈: 표 외곽 라운드 컨테이너(border-radius+overflow hidden) + 왼쪽 카테고리 칸 마감 통일(병합 행만 둥근 모서리·경계선 있던 불일치 제거) + 긴 값 줄바꿈 정돈',
@@ -19865,7 +19987,7 @@
     'v16 — 아파트 동별 X-ray: 표제부 동별 세대수(dongNm·hhldCnt)와 OSM 건물 외곽 좌표를 매칭해 반경 원·다각형 안에 실제로 들어온 개별 동만 합산(일부 동만 걸친 단지는 지도에 「105동 · 64세대」 동별 칩 + 상세 카드 「포함 동 X / 전체 Y동 · N세대 / 전체 M세대」, 전체가 들어온 단지는 기존 단지 이름표 유지) · 세종 소담동 새샘마을5단지 +2세대 원인(소담동 9-40번지 총괄표제부 단독 단독주택 2가구 · 사용승인일·도로명주소·대지면적·층수 없음)을 미말소 구 대장 필터로 제외 · AI분석 「경쟁점 현황」 카드를 선택 업종(커피·베이커리·치킨·직접 검색) 실시간 연동(제목·총 N곳·브랜드 칩·최인접 매장·목록) · 올리브영·다이소·롭스·랄라블라를 편의점 오분류에서 제외.',
     'v15 — 상단 업종 선택 칩 1줄(편의점·커피·베이커리·치킨·직접 검색 · 네이버 지역 검색 실좌표 배지 마커 · 탭 시 상세 카드+빨간 점선 반경 교집합 원) · GS더프레시/GS THE FRESH를 업종코드와 무관하게 SSM으로 분류 · 히트맵 선을 반경 원 경계까지 선분↔원 교차 클리핑해 원 테두리까지 꽉 차게(줌 연속 두께 보정) · 버스 알약 8방향 충돌 회피+리더 라인 · 학교/대학 이름표 충돌 회피+리더 라인 · 지도 12시 반경 라벨 제거 · 아파트 2단 이름표 밑 세모 꼬리를 타입 컬러 테두리·흰 내부 원형 점으로 교체.',
     'v14 — 주거 7종 원형 뱃지 복귀 · 오리지널 신규 아이콘 적용(진한 컬러 원형 뱃지 + 흰색 전용 라인 SVG · 아파트=계단식 트윈 타워+스카이브리지 · 주상복합=하단 상가 어닝 3칸+수직 레지던스 타워 · 도시형생활주택=L자 콤팩트 블록+루프톱 데크 · 오피스텔=사선 루프 글래스 타워+세로 커튼월 · 연립·빌라=3연속 계단식 타운하우스 · 다가구=3단 발코니 슬래브 큐브+외부 계단 · 단독주택=평지붕 모던 주택+굴뚝·나무+마당 라인) · 지도 2단 이름표 아이콘도 흰 원형 칩으로 통일.',
-    'v13 — 주거 7종 아이콘을 「B안 · 틴트형 둥근 사각형」으로 교체(연한 틴트 배경 + 1.5px 컬러 테두리 + 전용 라인 SVG · 아파트 #DC2626 · 주상복합 #0D7A67 · 도시형생활주택 #DB2777 · 오피스텔 #D97706 · 연립·빌라 #7C3AED · 다가구 #2563EB · 단독주택 #16A34A) · 하단 시트 「더보기(상세) ›」를 단독주택 바로 아래로 이동하고 「터치해 표시」 안내를 상단 조회 법정동 옆 1회로 통일 · 환경설정 하단 중복 저작권 푸터를 1개(만든이 전영기)로 정리 · 「N 업소」 알약 8방향(360°) 분산·바운딩 박스 충돌 회피 + 얇은 리더 라인 + 선택 시 비선택 알약 디밍 · 경쟁점 상세에 빨간 점선 「반경 교집합 원」 토글 · 반경 원 정북단에 「200m」 라벨 · 후보지 중심 점 빨간색(#EF4444)으로 구분 · 학교 2단 이름표 z-index 상향 · 홈 화면 추가 아이콘을 SPOT:ON 파란 타깃으로 통일.',
+    'v13 — 주거 7종 아이콘을 「B안 · 틴트형 둥근 사각형」으로 교체(연한 틴트 배경 + 1.5px 컬러 테두리 + 전용 라인 SVG · 아파트 #DC2626 · 주상복합 #0D7A67 · 도시형생활주택 #DB2777 · 오피스텔 #D97706 · 연립·빌라 #7C3AED · 다가구 #2563EB · 단독주택 #16A34A) · 하단 시트 「더보기(상세) ›」를 단독주택 바로 아래로 이동하고 「터치해 표시」 안내를 상단 조회 법정동 옆 1회로 통일 · 환경설정 하단 중복 저작권 푸터를 1개(만든이 전영기)로 정리 · 「N 업소」 알약 8방향(360°) 분산·바운딩 박스 충돌 회피 + 얇은 리더 라인 + 선택 시 비선택 알약 디밍 · 경쟁점 상세에 빨간 점선 「반경 교집합 원」 토글 · 반경 원 정북단에 「200m」 라벨 · 후보지 중심 점 빨간색(#EF4444)으로 구분 · 학교 2단 이름표 z-index 상향 · 홈 화면 추가 아이콘을 SITE:ON 파란 타깃으로 통일.',
     'v12 Pro — 하나로마트 전용 NH 블루(#0052A4) 배지 · 학교·대학 2단 이름표(학교알리미 공시 학생 N명 · 대학 입학정원 N명) · 버스 정류장 상세 카드(직선 거리·도보·일 승차/하차/합계·경유 노선) · 숙박 핀 상세 카드(업태·거리·한실/양실/총 객실수·주소) · 「N 업소」 알약 리더 라인(건물 좌표 점+표시선)과 1층 우선 정렬 · 하단 요약 더보기(상세)/AI분석 동선 · 환경설정 > 계정·보안 자동 로그인 해제 토글 · 빈 회색 행 숨김 · 줌 17+ 상세 마커 노출 · 지도 경계선(path) 수정.',
     '경쟁점을 네이버 지도 실제 상가 좌표·상호로 보강했습니다. 조회된 법정동마다 /api/naver-comps를 1회(24시간 캐시) 불러 소상공인 경쟁점과 병합해, 같은 점포는 실제 상가동 좌표·깔끔한 네이버 상호로 교체하고 누락된 편의점·SSM·마트는 추가합니다(비소매 오탐·제외 목록은 최우선 제외, 상세 카드에 출처 표기). 히트맵은 원 수백 개 대신 대로변 좌·우 인도 2줄 + 골목 1줄의 반투명 직선(폴리라인)으로 이어 신호등/혼잡도처럼 한눈에 보이도록 단순화했습니다.',
     '유동 히트맵 정밀화 — 원을 약 50% 더 작게(줌 17 5.5px·18 6.2px·16 4.2px) 줄이고 골목 안쪽까지 촘촘히(최대 480개) 배치했습니다. 대로변(primary·secondary·tertiary·lanes≥4)은 도로 중심선에서 양쪽 인도 2줄로 오프셋하고 oneway 이중화 도로는 바깥쪽 1줄만 씁니다. 범례는 모바일 한 줄 알약+ⓘ, 데스크톱 우측 상단 2줄 이하로 슬림하게 정리했습니다. 지도 「N 업소」 알약을 누르면 입점 업소 목록 상세 카드가 열리고, 경쟁점 카드의 「폐업 · 오류 제외」로 뺀 경쟁점은 지도·최인접·AI분석에서 빠지며 환경설정 > 데이터·캐시에서 복원할 수 있습니다.',
