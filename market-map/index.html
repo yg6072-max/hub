@@ -12,9 +12,9 @@
 <meta name="application-name" content="SPOT:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수를 집계하는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2127">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2127">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2127">
+<link rel="manifest" href="./manifest.json?v=2130">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2130">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2130">
 <title>SPOT:ON</title>
 <style>
   :root {
@@ -795,6 +795,23 @@
   .d-spec .sp .v.na { color: var(--faint); font-weight: 600; font-size: 10px; }
   .d-spec .sp.wide { grid-column: 1 / -1; }
   .d-spec .sp.wide .v { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
+  /* v21.3.0 — 종합병원 상세 카드: 전화·홈페이지 링크 + 심평원 병상·기타인력 상세 블록 */
+  .d-spec .sp a.hptel { color: #BE123C; text-decoration: none; }
+  .d-spec .sp a.hptel:hover { text-decoration: underline; }
+  .d-spec .sp.hp-row { display: block; padding: 6px 7px; }
+  .hp-blk { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .hp-load { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--quiet); }
+  .hp-load::before { content: ''; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(190, 18, 60, 0.22); border-top-color: #BE123C; animation: hpSpin 0.8s linear infinite; }
+  @keyframes hpSpin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .hp-load::before { animation: none; } }
+  .hp-sec { display: flex; align-items: baseline; gap: 5px; font-size: 9.5px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; margin-top: 1px; }
+  .hp-sec b { color: #9F1239; font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .hp-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .hp-chip { display: inline-flex; align-items: baseline; gap: 3px; padding: 2px 6px; border-radius: 999px; background: rgba(190, 18, 60, 0.075); font-size: 10px; font-weight: 700; color: #4C0519; white-space: nowrap; }
+  .hp-chip i { font-style: normal; font-size: 9px; font-weight: 700; color: #9F1239; opacity: 0.85; }
+  .hp-chip b { font-size: 10.5px; font-weight: 900; color: #9F1239; font-variant-numeric: tabular-nums; }
+  .hp-err { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; color: #B45309; line-height: 1.35; }
+  .hp-retry { flex: none; border: 1px solid rgba(190, 18, 60, 0.35); background: #FFFFFF; color: #9F1239; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 3px 9px; cursor: pointer; }
   /* 경쟁점 상세 — 리포트 스타일 (2칸 거리 카드 · 담배 배지 · key–value 표) */
   .cpr { margin-top: 9px; }
   .cpr.hidden { display: none !important; }
@@ -1312,6 +1329,13 @@
   .lymk.lysub { --lc: #0F8A5F; gap: 4px; padding: 0 8px 0 3px; height: 22px; border: 1.5px solid #FFFFFF; background: #0F8A5F; color: #FFFFFF; box-shadow: 0 1px 4px rgba(6, 78, 59, 0.4); font-size: 10px; font-weight: 800; }
   .lymk.lysub .lyb { background: #FFFFFF; color: #0F8A5F; }
   .lymk.lysub b { color: #D1FAE5; font-size: 9.5px; }
+  /* v21.3.0 — 종합병원 레이어: 크림슨 병원 배지 (종합병원 #BE123C · 상급종합 #9F1239 진한 테두리) + 흰 십자 */
+  .lymk.lyhosp { --lc: #BE123C; gap: 4px; padding: 0 8px 0 5px; height: 22px; border: 1.5px solid #FFFFFF; background: var(--lc); color: #FFFFFF; box-shadow: 0 1px 4px rgba(136, 19, 55, 0.42); font-size: 10px; font-weight: 800; }
+  .lymk.lyhosp.upper { --lc: #9F1239; border-color: #FFFFFF; box-shadow: 0 0 0 1.5px #FB7185, 0 1px 4px rgba(136, 19, 55, 0.48); }
+  .lymk.lyhosp .hx { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF; color: var(--lc); flex: none; }
+  .lymk.lyhosp .hx svg { width: 10px; height: 10px; display: block; }
+  .lymk.lyhosp b { color: #FFFFFF; font-size: 10px; font-weight: 800; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lyhospdot { width: 10px; height: 10px; background: #BE123C; }
   /* ---------- v12: N 업소 리더 라인 · 학교/대학 2단 이름표 · 버스/숙박 상세 · 더보기(상세) ---------- */
   .lylead { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; }
   .lylead-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: #6D28D9; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.42); pointer-events: none; }
@@ -2230,6 +2254,7 @@
           <span class="lg-i"><i class="lg-badge" style="--c:#0E7490">버스</i><span>버스정류장</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#B45309">숙박</i><span>숙박업</span></span>
           <span class="lg-i"><i class="lg-badge" style="--c:#0F8A5F">역</i><span>지하철역</span></span>
+          <span class="lg-i"><i class="lg-badge" style="--c:#BE123C">병원</i><span>종합·상급종합</span></span>
         </div>
         <div class="lg-sep">지도 레이어 ON / OFF</div>
         <div class="lg-togs">
@@ -2240,6 +2265,7 @@
           <label class="lg-tog"><input type="checkbox" data-lg="subway"><span>지하철역</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="edu"><span>학교·대학</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="lodging"><span>숙박업</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="hospitals"><span>종합병원</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="heat"><span>유동 히트맵</span></label>
         </div>
       </div>
@@ -3284,7 +3310,7 @@
       if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return;
       placed.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, #mapRail .railitem, #mapRail .rzoom, #mapRail .rdiv, #viewSeg, #heatLegend'), addBox);
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .aname, .cmark, .sname, #mapRail .railitem, #mapRail .rzoom, #mapRail .rdiv, #viewSeg, #heatLegend'), addBox);
     function ovl(a, b) {
       var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       var h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
@@ -3528,7 +3554,7 @@
     })();
     /* 1) 고정 — 경쟁점 배지 · 숙박/지하철/학교뱃지 · 중심점
        v19.1 — 기업 핀(.lymk.lyco)은 고정 목록에서 빼고 5)단계에서 기존 배지를 피해 이동 배치 */
-    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
+    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
     var solidBoxes = [];
     var bdotMap = {};   // v18 — data-bid → 세대수 원(.bdot) DOM (같은 건물 2곳+ 알약 설명선 출발점·중복 도트 제거)
     var bdotGeom = {};  // v21.1 — data-bid → { cx, cy, r } 세대수 원의 화면 중심·반지름(v21.1.1부터 원은 제자리 고정 · 실제 DOM 박스 기준)
@@ -3837,7 +3863,7 @@
       if (r.right < vp.x0 - 50 || r.left > vp.x1 + 50 || r.bottom < vp.y0 - 50 || r.top > vp.y1 + 50) return;
       obstacles.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lylodging, .sname, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .lymk.lystore.st1, .lymk.lystore.st1w, .cmark';
+    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lyhosp, .sname, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .lymk.lystore.st1, .lymk.lystore.st1w, .cmark';
     Array.prototype.forEach.call(document.querySelectorAll(obsSel), addObs);
     Array.prototype.forEach.call(document.querySelectorAll('.lylead-dot'), addObs);
     var items = [];
@@ -3909,7 +3935,7 @@
       if (r.right < vp.x0 - 60 || r.left > vp.x1 + 60 || r.bottom < vp.y0 - 60 || r.top > vp.y1 + 60) return;
       obstacles.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lybus, .lymk.lylodging, .lymk.lystore.leadpill, .lymk.lystore.st1, .lymk.lystore.st1w, .lymk.lysud, .lymk.lysub, .lymk.lyco, .cmark';
+    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lybus, .lymk.lylodging, .lymk.lyhosp, .lymk.lystore.leadpill, .lymk.lystore.st1, .lymk.lystore.st1w, .lymk.lysud, .lymk.lysub, .lymk.lyco, .cmark';
     Array.prototype.forEach.call(document.querySelectorAll(obsSel), function (el) {
       if (el.closest && el.closest('.schlead')) return;
       addObs(el);
@@ -10844,8 +10870,8 @@
      · 세대와 겹치는 상가 건물(같은 자리 세대수 원)은 3규칙(1업종 링 / 2곳+ 원 바깥 설명선·좌우 열)
      · 세대가 없는 순수 상가 건물은 제자리 슬림 알약(1곳은 보라 원 1)
      버스·지하철·학교·기업·숙박·히트맵은 기본 OFF(환경설정 또는 지도 「범례」에서 켠다). */
-  var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false };
-  var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false };
+  var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false };
+  var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false };
   try {
     var _ly = JSON.parse(localStorage.getItem(LS_LAYERS) || '{}');
     if (_ly && typeof _ly === 'object') {
@@ -10895,7 +10921,7 @@
   }
   function layerBusy(n) { var ph = layerPhase[n]; return ph === 'loading' || ph === 'retrying'; }
   function layerBusyText() { return '자료 정리 중…'; }
-  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], sector: [], dongchips: [] };
+  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], sector: [], dongchips: [], hospitals: [] };
   /* 3차 보조 상태: 상가 드릴다운 필터 · 경쟁점 필터 · 히트맵 계산 결과 */
   var storeFilter = { type: '', value: '' };
   var cpFilter = { kind: '', brand: '' };
@@ -13956,6 +13982,209 @@
     });
   }
   /* =========================================================
+     v21.3.0 — 종합병원 레이어 (건강보험심사평가원 병원정보 15001698 · 전국 385곳 = 상급종합 47 · 종합병원 338)
+     · data/hospitals.json 정적 스냅샷(0ms · 무료 · Worker 의존 없음) — 레이어를 켰을 때 1회 로드
+     · 권역 안 + 경계 200m 이내 상급종합·종합병원만 크림슨 병원 배지로 표시 (기본 OFF)
+     · 탭하면 상세 카드 즉시 표시 + Worker /api/hospital-detail?ykiho=... 온디맨드 조회 (15001699 병상·기타인력·진료과목)
+     ========================================================= */
+  var HOSP_DATA_URL = './data/hospitals.json?v=2130';
+  var HOSP_NEAR_BUFFER_M = 200;
+  var HOSP_COLOR = '#BE123C', HOSP_COLOR_UPPER = '#9F1239';
+  var HOSP_DETAIL_TIMEOUT_MS = 25000;
+  var hospitalsState = { loading: false, err: '', data: null, byYkiho: {}, promise: null };
+  var hospDetailState = { seq: 0, cache: {}, ykiho: '' };
+  var HP_BED_DEFS = [['general', '일반'], ['higher', '상급'], ['adultIcu', '성인 ICU'], ['newbornIcu', '신생아 ICU'], ['emergency', '응급'], ['operating', '수술'], ['delivery', '분만']];
+  function hospClFull(clCd) { return clCd === '01' ? '상급종합병원' : (clCd === '11' ? '종합병원' : '병원'); }
+  function hospYmd(v) { var t = String(v || '').replace(/\D/g, ''); return t.length >= 8 ? (t.slice(0, 4) + '.' + t.slice(4, 6) + '.' + t.slice(6, 8)) : ''; }
+  function ensureHospitalsLoad() {
+    if (hospitalsState.data && hospitalsState.data.items) return Promise.resolve(hospitalsState.data);
+    if (hospitalsState.promise) return hospitalsState.promise;
+    hospitalsState.loading = true; hospitalsState.err = '';
+    hospitalsState.promise = fetch(HOSP_DATA_URL, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.ok || !d.items || !d.items.length) throw new Error('empty');
+      hospitalsState.data = d; hospitalsState.loading = false; hospitalsState.promise = null;
+      hospitalsState.byYkiho = {};
+      for (var i = 0; i < d.items.length; i++) { var h = d.items[i]; if (h && h.ykiho) hospitalsState.byYkiho[h.ykiho] = h; }
+      if (d.generatedAt) { try { srcMetaSet('hospDate', d.generatedAt); } catch (e) {} }
+      if (layers.hospitals) renderHospitalMarkers();
+      if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e2) {} }
+      return d;
+    }).catch(function (e) {
+      hospitalsState.loading = false; hospitalsState.promise = null;
+      hospitalsState.err = (e && e.message) ? e.message : 'network';
+      if (layers.hospitals) { try { toast('종합병원 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 3200); } catch (e3) {} }
+      if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e4) {} }
+      return null;
+    });
+    return hospitalsState.promise;
+  }
+  function hospitalInArea(h) {
+    if (!state || !state.active) return false;
+    if (zoneInside(h.lat, h.lng)) return true;
+    var dout = distOutsideZone(h.lat, h.lng);
+    return isFinite(dout) && dout <= HOSP_NEAR_BUFFER_M;
+  }
+  function renderHospitalMarkers() {
+    clearLayerMarkers('hospitals');
+    if (!ENGINE || !state.active || !layers.hospitals) return;
+    var d = hospitalsState.data;
+    if (!d || !d.items || !d.items.length) return;
+    var ref = polyRefPoint();
+    if (!ref || !isFinite(ref.lat) || !isFinite(ref.lng)) return;
+    var detailZ = detailZoomVisible();
+    var list = [];
+    for (var i = 0; i < d.items.length; i++) {
+      var h = d.items[i];
+      if (!h || !isFinite(Number(h.lat)) || !isFinite(Number(h.lng))) continue;
+      if (!hospitalInArea(h)) continue;
+      list.push({ h: h, dist: Math.round(haversine(ref.lat, ref.lng, Number(h.lat), Number(h.lng))) });
+    }
+    list.sort(function (a, b) { return a.dist - b.dist; });
+    if (list.length > 40) list = list.slice(0, 40);
+    var arr = [];
+    for (var j = 0; j < list.length; j++) {
+      (function (ent) {
+        var h = ent.h, cd = ent.dist, upper = h.clCd === '01';
+        var ttl = h.name + ' · ' + hospClFull(h.clCd) + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분' + (h.tel ? ' · 전화 ' + h.tel : '');
+        var html = detailZ
+          ? '<div class="lymk lyhosp' + (upper ? ' upper' : '') + '" title="' + esc(ttl) + '"><i class="hx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><b>' + esc(h.name) + '</b></div>'
+          : '<div class="lydot lyhospdot" style="background:' + (upper ? HOSP_COLOR_UPPER : HOSP_COLOR) + '" title="' + esc(ttl) + '"></div>';
+        arr.push(ENGINE.addMarker({
+          lat: Number(h.lat), lng: Number(h.lng), html: html, wrapClass: 'ly-wrap', zIndex: 455,
+          onClick: function () { showHospitalDetail(h); }
+        }));
+      })(list[j]);
+    }
+    layerMarkers.hospitals = arr;
+    scheduleDeclutter();
+    scheduleDensityNotice();
+  }
+  function refreshHospitalLayer() {
+    if (!layers.hospitals) { clearLayerMarkers('hospitals'); return; }
+    if (hospitalsState.data && hospitalsState.data.items) renderHospitalMarkers();
+    else ensureHospitalsLoad();
+  }
+  function hpChipsHtml(pairs) {
+    var out = '';
+    for (var i = 0; i < pairs.length; i++) out += '<span class="hp-chip"><i>' + esc(pairs[i][0]) + '</i><b>' + fmt(pairs[i][1]) + '</b></span>';
+    return out;
+  }
+  function hpDetailHtml(res) {
+    var beds = res && res.beds, staff = res && res.staff;
+    var deptN = (res && res.counts && res.counts.departments != null) ? res.counts.departments : null;
+    var html = '';
+    if (beds) {
+      var bp = [];
+      for (var i = 0; i < HP_BED_DEFS.length; i++) {
+        var v = beds[HP_BED_DEFS[i][0]];
+        if (v !== null && v !== undefined && v !== '') bp.push([HP_BED_DEFS[i][1], v]);
+      }
+      if (beds.permitted != null || bp.length) {
+        html += '<div class="hp-sec"><span>허가병상</span>' + (beds.permitted != null ? '<b>' + fmt(beds.permitted) + '병상</b>' : '') + '</div>';
+        if (bp.length) html += '<div class="hp-chips">' + hpChipsHtml(bp) + '</div>';
+      }
+    }
+    if (staff && staff.items && staff.items.length) {
+      var sp = [];
+      for (var j = 0; j < staff.items.length; j++) { var it = staff.items[j]; if (it && it.name != null) sp.push([it.name, it.count]); }
+      if (sp.length) {
+        html += '<div class="hp-sec"><span>기타인력</span>' + (staff.total != null ? '<b>' + fmt(staff.total) + '명</b>' : '') + '</div>';
+        html += '<div class="hp-chips">' + hpChipsHtml(sp) + '</div>';
+      }
+    }
+    if (deptN != null) html += '<div class="hp-sec"><span>진료과목</span><b>' + fmt(deptN) + '개</b></div>';
+    if (!html) return '<div class="hp-err"><span>심평원에 등록된 병상 · 기타인력 상세 자료가 없습니다.</span></div>';
+    return html;
+  }
+  function hpErrHtml(ykiho, msg) {
+    return '<div class="hp-err"><span>병상 · 인력 상세를 불러오지 못했습니다' + (msg ? ' (' + esc(msg) + ')' : '') + '</span><button type="button" class="hp-retry" data-hp-retry="' + esc(ykiho) + '">다시 시도</button></div>';
+  }
+  function fetchHospitalDetailOnce(ykiho, only, timeoutMs) {
+    var ctl = null;
+    try { if (typeof AbortController === 'function') ctl = new AbortController(); } catch (e) { ctl = null; }
+    var tmo = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, timeoutMs || HOSP_DETAIL_TIMEOUT_MS);
+    var url = WORKER_BASE + '/api/hospital-detail?ykiho=' + encodeURIComponent(ykiho) + (only ? ('&only=' + encodeURIComponent(only)) : '');
+    var opts = { headers: { 'Accept': 'application/json' } };
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) {
+      return r.json().catch(function () { return { ok: false, error: 'bad_response', message: 'HTTP ' + r.status }; }).then(function (d) {
+        clearTimeout(tmo);
+        return { ok: !!(r.ok && d && d.ok), status: r.status, data: d };
+      });
+    }, function (err) {
+      clearTimeout(tmo);
+      return { ok: false, status: 0, data: null, error: (err && err.name === 'AbortError') ? 'timeout' : 'network' };
+    });
+  }
+  function loadHospitalDetail(h) {
+    if (!h || !h.ykiho) return;
+    var ykiho = h.ykiho;
+    hospDetailState.ykiho = ykiho;
+    var seq = ++hospDetailState.seq;
+    function paint(html) { if (seq !== hospDetailState.seq) return; var el = $('hpLive'); if (el) el.innerHTML = html; }
+    var cached = hospDetailState.cache[ykiho];
+    if (cached) { paint(hpDetailHtml(cached)); return; }
+    paint('<span class="hp-load">심평원 병원 상세정보(병상 · 기타인력) 불러오는 중…</span>');
+    fetchHospitalDetailOnce(ykiho, '', HOSP_DETAIL_TIMEOUT_MS).then(function (r) {
+      if (seq !== hospDetailState.seq) return;
+      if (r.ok) { hospDetailState.cache[ykiho] = r.data; paint(hpDetailHtml(r.data)); return; }
+      /* 502·타임아웃 등 1차 실패 시 폴백: 전문과목 조회를 뺀 3종(병상·기타인력·진료과목)만 한 번 더 시도 */
+      return fetchHospitalDetailOnce(ykiho, 'eqp,etc,dgsbjt', HOSP_DETAIL_TIMEOUT_MS).then(function (r2) {
+        if (seq !== hospDetailState.seq) return;
+        if (r2.ok) { hospDetailState.cache[ykiho] = r2.data; paint(hpDetailHtml(r2.data)); return; }
+        var d2 = r2.data || r.data;
+        var msg = (d2 && (d2.message || d2.error)) || ((r.error === 'timeout' || r2.error === 'timeout') ? '응답 시간 초과' : ('HTTP ' + (r2.status || r.status || 0)));
+        paint(hpErrHtml(ykiho, msg));
+      });
+    });
+  }
+  function showHospitalDetail(h) {
+    if (!h) return;
+    var ref = polyRefPoint();
+    var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng)) ? Math.round(haversine(ref.lat, ref.lng, Number(h.lat), Number(h.lng))) : null;
+    var clFull = hospClFull(h.clCd);
+    var color = h.clCd === '01' ? HOSP_COLOR_UPPER : HOSP_COLOR;
+    var genDay = srcDayText((hospitalsState.data && hospitalsState.data.generatedAt) || srcMeta.hospDate);
+    var telRaw = String(h.tel || '').replace(/[^0-9+]/g, '');
+    var spec = [
+      ['종별', '<span class="v">' + esc(clFull) + '</span>'],
+      (dist != null) ? ['후보지 거리', '<span class="v">직선 ' + fmt(dist) + 'm</span>'] : null,
+      h.tel ? ['전화', '<span class="v"><a class="hptel" href="tel:' + esc(telRaw) + '">' + esc(h.tel) + '</a></span>'] : null,
+      (h.doctors != null) ? ['의사수', '<span class="v">' + fmt(h.doctors) + '명</span>'] : null,
+      (h.specialists != null) ? ['전문의수', '<span class="v">' + fmt(h.specialists) + '명</span>'] : null,
+      h.estbDd ? ['개설일자', '<span class="v">' + esc(hospYmd(h.estbDd)) + '</span>'] : null,
+      h.url ? ['홈페이지', '<span class="v"><a class="hptel" href="' + esc(/^https?:\/\//i.test(h.url) ? h.url : ('http://' + h.url)) + '" target="_blank" rel="noopener">' + esc(String(h.url).replace(/^https?:\/\//i, '').replace(/\/$/, '')) + '</a></span>', 'wide'] : null,
+      h.addr ? ['주소', '<span class="v">' + esc(h.addr) + '</span>', 'wide'] : null
+    ].filter(Boolean);
+    openLayerDetail({
+      badge: clFull, color: color, name: h.name,
+      line: clFull + (dist != null ? ' · 직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분' : ''),
+      meta: [h.addr, '건강보험심사평가원 병원정보서비스 (15001698)' + (genDay ? ' · 기준일 ' + genDay : '')].filter(Boolean).join(' · '),
+      spec: spec,
+      note: '값이 없는 항목은 표시하지 않습니다(가짜 수치 없음). 병원 상세는 건강보험심사평가원 의료기관별상세정보서비스 (15001699)에서 클릭 시 실시간 조회합니다.'
+    });
+    if (dSpec) {
+      dSpec.insertAdjacentHTML('beforeend', '<div class="sp wide hp-row" id="hpLive"><span class="hp-load">심평원 병원 상세정보(병상 · 기타인력) 불러오는 중…</span></div>');
+      dSpec.classList.remove('hidden');
+    }
+    if (h.ykiho) loadHospitalDetail(h);
+    else { var hl0 = $('hpLive'); if (hl0) hl0.innerHTML = hpErrHtml('', '요양기호 없음'); }
+  }
+  (function bindHospitalDetailRetry() {
+    var card = $('detail');
+    if (!card) return;
+    card.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-hp-retry]') : null;
+      if (!b) return;
+      var yk = b.getAttribute('data-hp-retry');
+      var h = (yk && hospitalsState.byYkiho[yk]) || null;
+      if (h) { delete hospDetailState.cache[yk]; loadHospitalDetail(h); }
+    });
+  })();
+  /* =========================================================
      v19.1 — 네이버 지역 검색(/api/naver-local)으로 초·중·고 학교 좌표를 실제 캠퍼스 정중앙으로 보정
      · 초·중·고 원본(교육부 위치표준데이터)도 실제 캠퍼스와 오차 → 네이버 지역 검색 좌표로 보정
      · localStorage 장기 캐시(성공 30일 · 실패 3일) · 동시 3건 + 90ms 간격 버스트 제한
@@ -14491,6 +14720,11 @@
     } else if (name === 'edu') {
       layers.edu = on; saveLayers(); refreshLayers();
       if (!layers.edu) clearLayerMarkers('edu');
+    } else if (name === 'hospitals') {
+      /* v21.3.0 — 종합병원 레이어: 정적 스냅샷(data/hospitals.json) 로드 후 권역 내/근처 마커 표시 (기본 OFF) */
+      layers.hospitals = on; saveLayers();
+      if (on) { ensureHospitalsLoad(); renderHospitalMarkers(); }
+      else { clearLayerMarkers('hospitals'); }
     } else if (name === 'storePills') {
       layers.storePills = on; saveLayers();
       if (state.active && (layers.stores || layers.storePills)) {
@@ -14512,7 +14746,7 @@
      세대수 마커 · 보라 「N 업소」 알약 · 버스/지하철/학교/기업/숙박/히트맵 마커를 숨긴다(중심 핀·권역 경계선은 유지).
      기존 setMarkersOn / setLayerOn 경로를 그대로 써서 범례 체크박스와 실시간 동기화된다. */
   var compPrev = null;   /* v20.12.3 — 경쟁점 보기 진입 직전에 켜져 있던 기타 레이어 스냅샷(다른 모드로 나가면 복원) */
-  var COMP_OTHER_LAYERS = ['bus', 'subway', 'edu', 'lodging', 'heat'];
+  var COMP_OTHER_LAYERS = ['bus', 'subway', 'edu', 'lodging', 'heat', 'hospitals'];
   function exitCompMode() {
     if (!state.compOnly) return;
     state.compOnly = false;
@@ -14840,6 +15074,7 @@
       for (var z = 0; z < names.length; z++) { layerSeq[names[z]]++; layerCancelWork(names[z]); clearLayerMarkers(names[z]); layerPhase[names[z]] = ''; }
       clearLayerMarkers('subway'); layerPhase.subway = ''; layerPhase.transit = '';
       if (typeof clearLayerMarkers === 'function') clearLayerMarkers('heat');
+      clearLayerMarkers('hospitals');
       hideHeatLegend(); heatInfo = null;
       layerState.data.transit = null; layerKeys.transit = '';
       if (polyCompState.key) resetPolyCompState();   // v20.7 — 다각형 확장 경쟁점 조회도 초기화
@@ -15002,6 +15237,7 @@
     /* v21.1 — 새 영역 조회가 시작되면 AI분석 탭의 이전 지역 숫자가 남지 않도록 즉시 「자료 정리 중…」으로 다시 그린다 */
     if (anyReset && (state.tab === 'ai' || state.tab === 'cfg')) { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); }
     refreshTransitLayer(force, q, reg);
+    refreshHospitalLayer();
     if (layers.heat) scheduleHeatRender();
     refreshSector(!!force);
     updateInfra();
@@ -16672,6 +16908,7 @@
     var shardDay = srcDayText(srcMeta.shardBuilt || (typeof shardBuiltUsed !== 'undefined' ? shardBuiltUsed : ''));
     var schRef = srcDayText((ed && ed.ok && ed.schools && ed.schools.referenceDate) || srcMeta.schoolRef);
     var uniRef = srcDayText((ed && ed.ok && ed.univ && ed.univ.referenceDate) || srcMeta.univRef);
+    var hospDay = srcDayText((typeof hospitalsState !== 'undefined' && hospitalsState && hospitalsState.data && hospitalsState.data.generatedAt) || srcMeta.hospDate);
     var schoolParts = [];
     if (pbanYr) schoolParts.push('학생수 공시 ' + pbanYr + '년');
     if (schRef) schoolParts.push('초·중·고 ' + schRef);
@@ -16682,7 +16919,8 @@
       { k: '상가 · 경쟁점 업소', s: '소상공인시장진흥공단 · NAVER 지역 검색', d: storesYm ? (storesYm + ' 기준') : '지도 조회 시 기준월 반영' },
       { k: '지하철역 · 버스정류장', s: '국토교통부 TAGO', d: transitDay ? ('일 승하차 ' + transitDay + ' 기준') : '실시간 조회' },
       { k: '초 · 중 · 고 · 대학교', s: '학교알리미 · 대학알리미', d: schoolParts.length ? schoolParts.join(' · ') : '실시간 조회' },
-      { k: '숙박업 (영업 중)', s: '행정안전부 문화_숙박업', d: '실시간 조회' }
+      { k: '숙박업 (영업 중)', s: '행정안전부 문화_숙박업', d: '실시간 조회' },
+      { k: '종합병원 · 병상 · 기타인력', s: '건강보험심사평가원 병원정보·상세정보 (15001698·15001699)', d: hospDay ? ('병원정보 ' + hospDay + ' 기준 · 병상·인력 클릭 시 조회') : '실시간 조회' }
     ];
   }
   function srcTableHtml() {
@@ -16980,7 +17218,7 @@
       /* ① 지도 레이어 — v21.1.3 (IMG_9908) 중복 정리: 레이어 ON/OFF 토글·설명은 지도 우측 [레이어](세부 레이어 · 범례) 한 곳으로 통합 */
       '<div class="tp-card" id="cfgLayers">' +
         '<div class="tp-cap">지도 레이어</div>' +
-        '<div class="tp-note" style="padding:2px 2px 8px;">세대수·경쟁점·업소수·버스·지하철·학교·숙박·유동 히트맵 ON/OFF는 지도 오른쪽 <b>[레이어]</b> 버튼(세부 레이어 · 범례)에서 켜고 끌 수 있습니다.</div>' +
+        '<div class="tp-note" style="padding:2px 2px 8px;">세대수·경쟁점·업소수·버스·지하철·학교·숙박·종합병원·유동 히트맵 ON/OFF는 지도 오른쪽 <b>[레이어]</b> 버튼(세부 레이어 · 범례)에서 켜고 끌 수 있습니다.</div>' +
         '<div class="tp-actions"><button type="button" class="tp-btn" data-act="openLegend" style="min-height:34px;font-size:11.5px;">세부 레이어 · 범례 열기</button></div>' +
       '</div>' +
       /* ② 데이터 · 캐시 */
@@ -17274,6 +17512,7 @@
           if (layers.lodging) renderLayerMarkers('lodging');
           if (layers.edu) renderLayerMarkers('edu');
           renderSubwayMarkers();
+          if (layers.hospitals) renderHospitalMarkers();
         }
       }
       if (ENGINE.getZoom() !== state._clusterZoom) {
@@ -17683,9 +17922,10 @@
      SPOT:ON 버전 업데이트 안내 — 새 버전 배포 시 1회(로그인·스플래시 종료 후) 표시
      localStorage('spoton_last_seen_ver') 와 APP_VERSION 비교 · 환경설정 > 앱 정보에서 다시 보기
      ========================================================= */
-  var APP_VERSION = '2026.12.28-v21.2.7';
+  var APP_VERSION = '2026.12.28-v21.3.0';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    'v21.3.0 — 종합병원 레이어: ① 전국 상급종합 47곳·종합병원 338곳(총 385곳) 정적 스냅샷 data/hospitals.json 탑재 (좌표·종별·이름·주소·전화·의사수·전문의수·ykiho · 심평원 병원정보 15001698 기준일 2026.12.28) ② 지도 우측 [레이어] › 세부 레이어 · 범례에 「종합병원」 ON/OFF 토글 + 크림슨 「병원」 스와치 추가 (기본 OFF · 상급종합은 진한 크림슨 테두리) ③ 켜면 권역 안 + 경계 200m 이내 병원을 크림슨 병원 배지(줌 17+ 병원명 · 그 아래 십자 도트)로 표시하고 탭하면 상세 카드 — 종별·거리·전화(tel:)·의사수·전문의수·개설일자·홈페이지·주소 즉시 표시 ④ 상세 카드에서 심평원 의료기관별상세정보(15001699) /api/hospital-detail 온디맨드 조회 — 허가병상(일반·상급·성인ICU·신생아ICU·응급·수술·분만) · 기타인력(약사·물리치료사·작업치료사·사회복지사 등) · 진료과목수 (로딩 표시 · 502/오류 시 3종 폴백 재시도 + 다시 시도 버튼) ⑤ 환경설정 › 출처 표에 「건강보험심사평가원 병원정보·상세정보 (15001698·15001699)」 1행 추가 · ?v=2130 캐시 갱신',
     'v21.2.7 — (#68261·#68279·#68291·#68359·#68400·#68441·ScreenRecording 12-28 14:03·14:08) 복합상권 우선순위·히트맵 소나 동기화: ① 복합상권 과밀 모드(body.dense-zone · 배너 기준 80개+ 연동) — 1~2세대 소규모 세대수 원(.bdot.s12 = 1~2세대)을 7px 반투명 점으로 축소(숫자 숨김 · z-index 최하단 90)하고 경쟁점 배지(900·890 · 업종 경쟁점 880) · N업소 알약(800) · 대형 주거 이름표(600)를 최상단으로 보호 · 줌 19+ 또는 세대 단독 탭(hh)에서는 원래 숫자 원 복원 ② 배너 문구를 실제 동작과 일치하게 「복합상권은 레이어가 많아 표시를 일부 축소했습니다. 필요한 항목은 레이어에서 선택해 활용하세요.」로 변경 ③ 마커 + 유동 히트맵 소나 핑 동시 등장 — 소나 핑 진행 중 히트맵 폴리라인도 opacity 0 보류 → 레이더 1바퀴 종료 시점에 마커 최종 상태와 동시에 0→1(약 0.36s) 공개 · 레이더 종료 뒤 도착한 실시간 조사 데이터는 도착 즉시 1회만 페이드인 ④ 권역 밖 회색 참고 이름표(.aname.out) 완충 버퍼 — 경계 +50m(반경 200→250m · 다각형 경계 +50m)까지는 상시 표시, 그 바깥은 100세대 미만 소규모 회색 이름표 숨김 ⑤ 건축물대장 총괄표제부 접미 정제(「극동늘푸른아파트 총괄동」 → 「극동늘푸른아파트」) ⑥ 하단 플로팅 아일랜드 탭바를 안전영역에서 20px 내려 좌우 간격과 균형 · ?v=2127 캐시 갱신',
     'v21.2.6 — (#68190·#68197·#68234·IMG_9932·IMG_9933·IMG_9934·IMG_9935·IMG_9936) 초고속 UI 정리: ① 추가 상권 정보 › 안의 중복 「포함된 건물 N개 · N세대」 목록 삭제 — 하단 시트 주거 7종 아코디언과 겹치던 건물 리스트 블록을 제거하고 「조회 정보: 실시간 건축물대장 · 조회 법정동 · 조회 시각」 출처 메타 1줄은 그대로 유지 ② 주거 유형 아코디언(아파트·주상복합·도시형생활주택·오피스텔·연립·빌라·다가구·단독주택) 목록 정렬을 세대수순 → 거리순(중심 핀 기준 오름차순 · 거리가 같을 때만 세대수 내림차순)으로 변경 · 더 보기(+N곳)도 같은 거리순 ③ AI분석 하단 버튼을 하단 시트 「추가 상권 정보 ›」와 동일한 연한 파란 스타일(#EEF5FF · 파란 테두리 · 파란 글씨)로 통일 — 접힘 「추가 상권 정보 ›」 · 펼침 「추가 상권 정보 접기 ^」 ④ AI분석 펼침 안 「세대수 상위 건물」 카드 · 「유동 수요 추정치 (자체 모델)」 카드 삭제(SWOT · 특이사항 · 데이터 출처 버튼은 유지) · ?v=2126 캐시 갱신',
     'v21.2.5 — (#67976·#67981·#68026·#68037) 1.0초 360° 소나 핑 마커 순차 등장 + 미니 조사원 제거: ① 12시(0°) → 시계 방향 360° 등속(linear) 1.0초 레이더 빔이 각 마커(세대·이름표·업소·경쟁점·학교·대학·지하철·기업 등)의 중심 핀 기준 방위각을 통과하는 순간 그 자리에서 opacity 0→1 · scale 0.82→1 「탁!」 하고 작게 튀며 페이드인(t=0 12시 · 250ms 3시 · 500ms 6시 · 750ms 9시 · 1000ms 12시 완료 — conic-gradient 선두 엣지가 t=0에 정확히 12시 · 마커 atan2 방위각과 100% 동기) ② 마커 위치 transform(Naver·Leaflet)은 건드리지 않고 opacity는 래퍼, scale은 자식에만 적용 · 1.0초 직후 모든 보류 100% 해제(opacity 1 · 클릭 정상) · prefers-reduced-motion 즉시 표시 ③ 미니 조사원 아이콘·파란 도로 순회 투어 제거(캐시 레이더 위·실시간 조사 모두) → 순수 레이더 스캔 하나로 통일 · ?v=2125 캐시 갱신',
@@ -17943,7 +18183,10 @@
     syncInfraDetail: syncInfraDetail,
     focusInfraItem: focusInfraItem,
     clearFocusPulse: clearFocusPulse,
-    APP_VERSION: APP_VERSION
+    APP_VERSION: APP_VERSION,
+    hospitals: function () { return hospitalsState; },
+    showHospitalDetail: showHospitalDetail,
+    renderHospitalMarkers: renderHospitalMarkers
   };
 })();
 
