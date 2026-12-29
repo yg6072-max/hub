@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2168">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2168">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2168">
+<link rel="manifest" href="./manifest.json?v=2169">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2169">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2169">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -150,6 +150,7 @@
     box-shadow: 0 1px 5px rgba(239, 68, 68, 0.42), 0 1px 3px rgba(15, 23, 42, 0.28);
     display: flex; align-items: center; justify-content: center;
     cursor: grab; touch-action: none;
+    transition: border-color 0.42s ease, box-shadow 0.42s ease;
   }
   /* 드래그 터치 히트영역 44px (투명, 장식 없음) */
   .cmark::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; background: transparent; }
@@ -164,11 +165,18 @@
   .cmark .cpulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; border: 1.5px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.07); opacity: 0; transform: scale(1); will-change: transform, opacity; animation: cmPulse 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
   .cmark .cpulse.cpulse-b { animation-delay: 1.4s; }
   @keyframes cmPulse {
-    0% { transform: scale(1); opacity: 0.7; }
+    0% { transform: scale(1); opacity: 0; }
+    8% { opacity: 0.7; }
     55% { opacity: 0.26; }
     100% { transform: scale(4.6); opacity: 0; }
   }
+  /* v21.6.9 (#72731·#72736·#72746) — 반경·도보·차량·다각형 모든 모드: 레이더 스캔 중(body.zone-scanning · sonar-on)에는
+     중심 빨간 핀의 흰색 테두리·파장 링(.cpulse)을 숨겨 스캔 부채꼴 한가운데가 뚫린 구멍처럼 보이지 않게 한다(작은 빨간 점만 유지)
+     · 스캔이 끝나 클래스가 빠지면 테두리·파장 링이 부드럽게 복귀(cmPulse 0%→8% 페이드인 + border/shadow 전환) */
+  body.zone-scanning .cmark, body.sonar-on .cmark, body.radar-hold .cmark, body.scan-hold .cmark, body.sonar-hold .cmark { border-color: transparent; box-shadow: 0 1px 4px rgba(239, 68, 68, 0.36); }
+  body.zone-scanning .cmark .cpulse, body.sonar-on .cmark .cpulse, body.radar-hold .cmark .cpulse, body.scan-hold .cmark .cpulse, body.sonar-hold .cmark .cpulse { animation: none !important; opacity: 0 !important; transform: scale(1); }
   @media (prefers-reduced-motion: reduce) {
+    .cmark { transition: none; }
     .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
     .cmark .cpulse.cpulse-b { display: none; }
   }
@@ -402,7 +410,15 @@
   @media (max-width: 384px) { .pp-btns .pbtn { font-size: 11.5px; padding: 0 4px; } }
   /* v21.2 (#67402·IMG_9921·IMG_9922·#67489) — 다각형 1단계: 버튼 없이 안내 문구 + 우측 슬림 X 닫기만 → 상단 카드 높이 대폭 슬림화
      · 2단계 카드는 취소 제거 → 중심 재지정 · 되돌리기 · 완료 3버튼 · 완료 후 카드는 꼭짓점 추가 · 닫기(기존) 유지 */
-  #panelPoly { position: relative; }
+  /* v21.6.9 (#72752) — 다각형 1·2단계 안내 배너를 지도 상단 중앙 알약 카드로(PC·모바일 공통) + 은은한 숨쉬기(ppBreath) */
+  #panelPoly { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px); z-index: 632; border-radius: 18px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08); animation: ppBreath 2.6s ease-in-out infinite; }
+  @keyframes ppBreath {
+    0%, 100% { box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 0 rgba(29, 111, 232, 0.24); }
+    50% { box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18), 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 7px rgba(29, 111, 232, 0.0), 0 0 22px 3px rgba(29, 111, 232, 0.32); }
+  }
+  @media (prefers-reduced-motion: reduce) { #panelPoly { animation: none; } }
+  /* v21.6.9 (#72752) — 모바일은 상단 검색창·진행률 바(--top-h) 바로 아래 중앙에 */
+  @media (max-width: 899px) { #panelPoly { top: calc(var(--top-h, 86px) + 8px); max-width: calc(100vw - 110px); } }
   #panelPoly.pp-step1 { padding: 8px 8px 8px 12px; gap: 0; }
   #panelPoly.pp-step1 .pp-row { padding: 0 30px 0 0; }
   #panelPoly .pp-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(15, 23, 42, 0.05); color: #64748B; font: inherit; font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -642,9 +658,13 @@
   .infrarow.planned .iicon { background: #EEF2F7; }
   .infrarow.planned .iname { color: #94A3B8; }
   .infrarow.planned .ival { font-size: 11px; font-weight: 700; color: #A3AFBF; }
-  .infrarow.onlay { cursor: default; }
+  .infrarow.onlay { cursor: pointer; }
   .infrarow.onlay .ival { font-size: 13px; }
   .infrarow.onlay .ival b { font-size: 14.5px; }
+  /* v21.6.9 (#72719) — 상권 인프라 · 켜진 레이어 행 아코디언 화살표(›) */
+  .infrarow .irchev { flex: none; width: 13px; height: 13px; margin-left: 1px; color: #94A3B8; transition: transform 0.2s ease, color 0.2s ease; }
+  .infrarow[aria-expanded="true"] .irchev { transform: rotate(90deg); color: var(--key2); }
+  @media (prefers-reduced-motion: reduce) { .infrarow .irchev { transition: none; } }
   /* v21.0.9 (#66090) — 상권 인프라 거리순 상세 목록 아코디언 */
   .infradetail { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
   .infradetail.open { grid-template-rows: 1fr; opacity: 1; }
@@ -1992,7 +2012,7 @@
      · prefers-reduced-motion 시 애니메이션 없이 즉시 닫힘
      ========================================================= */
   @keyframes rpopDropOut { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(12px); } }
-  @keyframes polyPanelDropOut { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(16px); } }
+  @keyframes polyPanelDropOut { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 16px); } }
   .rpop.rpop-out { animation: rpopDropOut 0.17s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
   #panelPoly.pp-out { animation: polyPanelDropOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .rpop.rpop-out, #panelPoly.pp-out { animation: none; } }
@@ -2456,10 +2476,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2168" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2168" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2168" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2168" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2169" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2169" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2169" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2169" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -2620,17 +2640,17 @@
         <div class="f-title">상권 인프라</div>
         <div class="infrarows" id="infraRows">
           <div class="infracap">상권 · 숙박</div>
-          <button type="button" class="infrarow" data-layer="stores" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="ival" id="infra-stores">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="stores" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="ival" id="infra-stores">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-stores" data-detail="stores" aria-hidden="true"><div class="idd-in"></div></div>
-          <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-lodging" data-detail="lodging" aria-hidden="true"><div class="idd-in"></div></div>
           <div class="infracap">교통</div>
-          <button type="button" class="infrarow" data-layer="bus" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="13.5" rx="3"/><path d="M5 11h14"/><path d="M8.5 17.5L7 20.5M15.5 17.5L17 20.5"/><circle cx="8.6" cy="14.3" r="0.9" fill="#fff" stroke="none"/><circle cx="15.4" cy="14.3" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">버스정류장</span><span class="ival" id="infra-bus">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="bus" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="13.5" rx="3"/><path d="M5 11h14"/><path d="M8.5 17.5L7 20.5M15.5 17.5L17 20.5"/><circle cx="8.6" cy="14.3" r="0.9" fill="#fff" stroke="none"/><circle cx="15.4" cy="14.3" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">버스정류장</span><span class="ival" id="infra-bus">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-bus" data-detail="bus" aria-hidden="true"><div class="idd-in"></div></div>
-          <button type="button" class="infrarow" data-layer="subway" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="13" rx="3"/><path d="M5.5 11.5h13"/><path d="M9.5 17l-1.5 3.5M14.5 17l1.5 3.5"/><circle cx="8.8" cy="14.2" r="0.9" fill="#fff" stroke="none"/><circle cx="15.2" cy="14.2" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">지하철역</span><span class="ival" id="infra-subway">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="subway" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="13" rx="3"/><path d="M5.5 11.5h13"/><path d="M9.5 17l-1.5 3.5M14.5 17l1.5 3.5"/><circle cx="8.8" cy="14.2" r="0.9" fill="#fff" stroke="none"/><circle cx="15.2" cy="14.2" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">지하철역</span><span class="ival" id="infra-subway">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-subway" data-detail="subway" aria-hidden="true"><div class="idd-in"></div></div>
           <div class="infracap">교육</div>
-          <button type="button" class="infrarow" data-layer="edu" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.2"/><path d="M21 9.5V15"/></svg></i><span class="iname">학교 · 대학</span><span class="ival" id="infra-edu">켜서 조회</span></button>
+          <button type="button" class="infrarow" data-layer="edu" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.2"/><path d="M21 9.5V15"/></svg></i><span class="iname">학교 · 대학</span><span class="ival" id="infra-edu">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-edu" data-detail="edu" aria-hidden="true"><div class="idd-in"></div></div>
         </div>
       </div>
@@ -15609,6 +15629,7 @@
     var arr = layerMarkers[name] || [];
     for (var i = 0; i < arr.length; i++) { try { arr[i].remove(); } catch (e) {} }
     layerMarkers[name] = [];
+    try { if (typeof ON_LAYER_ITEMS !== 'undefined' && ON_LAYER_ITEMS && Object.prototype.hasOwnProperty.call(ON_LAYER_ITEMS, name)) ON_LAYER_ITEMS[name] = []; } catch (eOL0) {}   /* v21.6.9 — 켜진 레이어 목록도 같이 비움 */
     scheduleDensityNotice();
     if (name === 'stores' && markers && markers.length) {   // v18 — 상가 레이어 꺼지면 1업종 통합 링도 같이 제거
       for (var mi = 0; mi < markers.length; mi++) {
@@ -16034,8 +16055,8 @@
      · 권역 안 + 경계 200m 이내 상급종합·종합병원만 크림슨 병원 배지로 표시 (기본 OFF)
      · 탭하면 상세 카드 즉시 표시 + Worker /api/hospital-detail?ykiho=... 온디맨드 조회 (15001699 병상·기타인력·진료과목)
      ========================================================= */
-  var HOSP_DATA_URL = './data/hospitals.json?v=2168';
-  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2168';
+  var HOSP_DATA_URL = './data/hospitals.json?v=2169';
+  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2169';
   var HOSP_NEAR_BUFFER_M = 200;
   var HOSP_COLOR = '#E11D48', HOSP_COLOR_UPPER = '#BE123C';
   var HOSP_DETAIL_TIMEOUT_MS = 25000;
@@ -16141,6 +16162,11 @@
       })(list[j]);
     }
     layerMarkers.hospitals = arr;
+    ON_LAYER_ITEMS.hospitals = list.map(function (ent) {
+      var h = ent.h;
+      return { name: hospShortName(h), sub: [hospClFull(h.clCd), hospScaleTxt(h)].filter(Boolean).join(' · '), lat: Number(h.lat), lng: Number(h.lng), dist: ent.dist,
+        open: (function (hh) { return function () { showHospitalDetail(hh); }; })(h) };
+    });
     scheduleDeclutter();
     scheduleDensityNotice();
   }
@@ -16398,6 +16424,11 @@
       })(list[j]);
     }
     layerMarkers.kinder = arr;
+    ON_LAYER_ITEMS.kinder = list.map(function (ent) {
+      var r = ent.r, cap = Number(r[11]) || 0, enr = Number(r[12]) || 0, krate = kinderRate(cap, enr);
+      return { name: String(r[0] || '유치원'), sub: (r[1] || '유치원') + ' · 정원 ' + fmt(cap) + ' / 현원 ' + fmt(enr) + (krate != null ? ' (' + krate + '%)' : ''), lat: Number(r[15]), lng: Number(r[16]), dist: ent.dist,
+        open: (function (rr) { return function () { showKinderDetail(rr); }; })(r) };
+    });
     scheduleDeclutter();
     scheduleDensityNotice();
   }
@@ -16639,6 +16670,7 @@
     for (var i = 0; i < ks.length; i++) { try { m[ks[i]].remove(); } catch (e) {} }
     acadRendered.map = {}; acadRendered.key = '';
     layerMarkers.academy = [];
+    try { ON_LAYER_ITEMS.academy = []; } catch (eOLa) {}
     scheduleDensityNotice();
   }
   function refreshAcademyLayer() {
@@ -16719,6 +16751,11 @@
     var areaSig = (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
     var sig = sido + '|' + sggu + '|' + R.dongs.join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (detailZ ? 1 : 0) + '|' + areaSig;
     if (acadRendered.key !== sig) { acadClearRendered(); acadRendered.key = sig; }
+    ON_LAYER_ITEMS.academy = shownList.map(function (en) {
+      var it2 = en.it, kind2 = it2.kind === '교습소' ? '교습소' : '학원';
+      return { name: it2.name, sub: [kind2, it2.realm, it2.leCrse].filter(Boolean).join(' · '), lat: Number(en.g.lat), lng: Number(en.g.lng), dist: en.dist,
+        open: (function (e2) { return function () { showAcademyDetail(e2); }; })(en) };
+    });
     var wanted = {}, order = [];
     for (var n = 0; n < shownList.length; n++) {
       var ent2 = shownList[n];
@@ -16879,6 +16916,11 @@
       })(list[j]);
     }
     layerMarkers.library = arr;
+    ON_LAYER_ITEMS.library = list.map(function (ent) {
+      var lib = ent.lib;
+      return { name: lib.name, sub: [lib.type, (Number(lib.seats) > 0 ? '열람좌석 ' + fmt(lib.seats) + '석' : '')].filter(Boolean).join(' · '), lat: Number(lib.lat), lng: Number(lib.lng), dist: ent.dist,
+        open: (function (l2) { return function () { showLibraryDetail(l2); }; })(lib) };
+    });
     scheduleDeclutter();
     scheduleDensityNotice();
   }
@@ -16943,7 +16985,7 @@
      · 보라(분양)·청록(임대) 핀 — 얇은 설명선(.nap-stem) + 숨쉬는 좌표 점(.nap-dot) + 이름·예정 세대수
      · 탭하면 상세 카드 — 사업유형 · 입주예정월 · 예정 세대수 · 주소 (입주예정은 추정치)
      ========================================================= */
-  var NEWAPT_DATA_URL = './data/new-apt.json?v=2168';
+  var NEWAPT_DATA_URL = './data/new-apt.json?v=2169';
   var NEWAPT_NEAR_BUFFER_M = 500;
   var NEWAPT_COLOR_SALE = '#7C3AED', NEWAPT_COLOR_RENT = '#0E7490', NEWAPT_COLOR_MIX = '#5B21B6';
   var NEWAPT_MAX = 80;
@@ -17055,6 +17097,11 @@
       })(list[j]);
     }
     layerMarkers.newapt = arr;
+    ON_LAYER_ITEMS.newapt = list.map(function (ent) {
+      var it = ent.it;
+      return { name: it.name, sub: newAptTagOf(it.type) + ' · ' + newAptYmTxt(it.ym) + ' 입주예정 · ' + fmt(it.households) + '세대', lat: Number(it.lat), lng: Number(it.lng), dist: ent.dist,
+        open: (function (r2) { return function () { showNewAptDetail(r2); }; })(it) };
+    });
     scheduleDeclutter();
     scheduleDensityNotice();
   }
@@ -17099,8 +17146,8 @@
      · 탭하면 상세 카드 — 분류 · 현원/정원 · 직선거리·도보 · 주소 · 참고 1줄 (출처·API 번호는 환경설정 › 출처 표에만)
      ========================================================= */
   /* v21.6.6 — 공공기관 2차 확장 656곳(경찰청·경찰서 281 · 세무서 133 · 고용노동청/지청 49 · 교육청/교육지원청 193)을 병렬 로드해 총 1,093곳으로 통합 */
-  var PUBS_DATA_URL = './data/public-orgs.json?v=2168';
-  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2168';
+  var PUBS_DATA_URL = './data/public-orgs.json?v=2169';
+  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2169';
   var PUBS_NEAR_BUFFER_M = 300;
   var PUBS_MAX = 60, PUBS_MAX_WIDE = 30;
   var PUB_CATS = {
@@ -17282,6 +17329,11 @@
       })(list[j]);
     }
     layerMarkers.pubs = arr;
+    ON_LAYER_ITEMS.pubs = list.map(function (ent) {
+      var it = ent.it, pcat = pubCat(it), pext = pubIsExt(it);
+      return { name: it.name, sub: (pext ? (it.badgeLabel || pcat.label) : pcat.label) + ' · ' + (pext ? pubExtSubTxt(it) : pubStaffTxt(it)), lat: Number(it.lat), lng: Number(it.lng), dist: ent.dist,
+        open: (function (r2) { return function () { showPublicOrgDetail(r2); }; })(it) };
+    });
     scheduleDeclutter();
     scheduleDensityNotice();
   }
@@ -17331,7 +17383,7 @@
        (현재 925건은 전부 polygon: null → 아무것도 그리지 않음)
      · 탭하면 초간결 상세 카드 — 구역명 · 사업유형 배지(재개발/재건축/주거환경개선) · 추진단계 · 예정 세대수 · 사업시행자 · 직선거리·도보 · 최신 변경 1줄
      ========================================================= */
-  var RDV_DATA_URL = './data/redev-zones.json?v=2168';
+  var RDV_DATA_URL = './data/redev-zones.json?v=2169';
   var RDV_NEAR_BUFFER_M = 500;
   var RDV_MAX = 60, RDV_MAX_WIDE = 40;
   var RDV_COLOR = '#0EA5E9', RDV_POLY_STROKE = '#0284C7', RDV_POLY_FILL = '#0EA5E9', RDV_POLY_OPACITY = 0.18;
@@ -17477,6 +17529,11 @@
       })(list[j]);
     }
     layerMarkers.redev = arr;
+    ON_LAYER_ITEMS.redev = list.map(function (ent) {
+      var it = ent.it, rty = rdvTypeOf(it), runits = rdvUnits(it);
+      return { name: it.name, sub: [it.type || rty.label, it.stage || '단계 미상', (runits ? fmt(runits) + '세대' : '')].filter(Boolean).join(' · '), lat: Number(it.lat), lng: Number(it.lng), dist: ent.dist,
+        open: (function (r2) { return function () { showRedevDetail(r2); }; })(it) };
+    });
     scheduleDeclutter();
     scheduleDensityNotice();
   }
@@ -17800,6 +17857,7 @@
     for (var i = 0; i < ks.length; i++) { try { m[ks[i]].remove(); } catch (e) {} }
     facRendered.map = {}; facRendered.key = '';
     layerMarkers.factory = [];
+    try { ON_LAYER_ITEMS.factory = []; } catch (eOLf) {}
     if (typeof facStoreSuppress !== 'undefined' && facStoreSuppress) { facStoreSuppress = null; try { applyFacStoreSuppressDom(); } catch (e2) {} }
     scheduleDensityNotice();
   }
@@ -17963,6 +18021,15 @@
     var areaSig = (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
     var sig = R.sido + '|' + R.sggu + '|' + R.list.map(function (x) { return x.dong + ':' + x.code; }).join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (detailZ ? 1 : 0) + '|' + areaSig;
     if (facRendered.key !== sig) { facClearRendered(); facRendered.key = sig; }
+    ON_LAYER_ITEMS.factory = clusters.map(function (c) {
+      var cnt = c.items.length, kind2 = (c.corpCount && c.smeCount) ? 'mix' : (c.corpCount ? 'corp' : 'sme');
+      var kindTxt = kind2 === 'mix' ? '기업·업체' : (kind2 === 'corp' ? '기업' : '업체');
+      var it0 = c.items[0].it;
+      var nm = cnt > 1 ? facClusterLabel(c) + ' · ' + kindTxt + ' ' + fmt(cnt) + '곳' : it0.name;
+      var sub = cnt > 1 ? [kindTxt + ' ' + fmt(cnt) + '곳', (it0.q || '')].filter(Boolean).join(' · ') : [it0.induty || '', (Number(it0.area) > 0 ? '건축면적 ' + fmt(it0.area) + '㎡' : '')].filter(Boolean).join(' · ');
+      return { name: nm, sub: sub, lat: c.lat, lng: c.lng, dist: c.dist,
+        open: (function (cc) { return function () { if (cc.items.length > 1) showFactoryGroupDetail(cc); else showFactoryDetail(cc.items[0]); }; })(c) };
+    });
     var wanted = {}, order = [];
     for (var n = 0; n < clusters.length; n++) {
       var cl = clusters[n];
@@ -18622,20 +18689,138 @@
     ['redev', '정비구역', '#1E3A5F'],
     ['heat', '유동 수요 히트맵', '#E11D48']
   ];
+  /* v21.6.9 (#72719) — 「켜진 레이어」도 상권 인프라처럼 눌러서 권역 내 실제 목록을 펼치는 아코디언
+     · 항목 탭: 시트 축소 → 해당 마커로 지도 이동 + 숨쉬기 펄스 → 상세 카드 오픈 */
+  var ON_LAYER_ITEMS = { hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [], pubs: [], redev: [] };
+  var onLayerOpen = {};
+  var onLayerLimit = {};
+  function onLayerItemsSorted(k) {
+    var arr = (ON_LAYER_ITEMS[k] || []).slice();
+    arr.sort(function (a, b) { return (a.dist || 0) - (b.dist || 0) || String(a.name).localeCompare(String(b.name), 'ko'); });
+    return arr;
+  }
+  function onLayerDetailHtml(k) {
+    var items = onLayerItemsSorted(k);
+    if (!items.length) return '<div class="idd-note">현재 권역 내 없음</div>';
+    var lim = Math.min(items.length, onLayerLimit[k] || INFRA_DETAIL_STEP);
+    var rows = '';
+    for (var i = 0; i < lim; i++) {
+      var it = items[i];
+      rows += '<button type="button" class="idrow" data-i="' + i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist || 0)) + ' · 지도에서 보기') + '">' +
+        '<span class="idname">' + esc(it.name) + '</span>' +
+        (it.sub ? '<span class="idsub">' + esc(it.sub) + '</span>' : '') +
+        '<span class="iddist">' + compDistTxt(Math.round(it.dist || 0)) + '</span>' +
+        '<svg class="idgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' +
+        '</button>';
+    }
+    var html = '<div class="idd-box">' + rows;
+    if (items.length > lim) html += '<button type="button" class="idd-more" data-onmore="' + k + '">더 보기 (+' + fmt(Math.min(INFRA_DETAIL_STEP, items.length - lim)) + '곳)</button>';
+    html += '</div>';
+    return html;
+  }
+  function renderOnLayerDetail(k) {
+    var panel = document.getElementById('onLayerDetail-' + k);
+    if (!panel) return;
+    var inner = panel.querySelector('.idd-in');
+    if (inner) inner.innerHTML = onLayerDetailHtml(k);
+  }
+  function closeOnLayerDetail(k) {
+    onLayerOpen[k] = false;
+    var panel = document.getElementById('onLayerDetail-' + k);
+    var row = document.querySelector('.infrarow[data-onlayer="' + k + '"]');
+    if (row) row.setAttribute('aria-expanded', 'false');
+    if (panel) { panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); }
+  }
+  function openOnLayerDetail(k) {
+    var keys = Object.keys(ON_LAYER_ITEMS);
+    for (var i = 0; i < keys.length; i++) if (keys[i] !== k && onLayerOpen[keys[i]]) closeOnLayerDetail(keys[i]);
+    onLayerOpen[k] = true;
+    var panel = document.getElementById('onLayerDetail-' + k);
+    var row = document.querySelector('.infrarow[data-onlayer="' + k + '"]');
+    if (row) row.setAttribute('aria-expanded', 'true');
+    renderOnLayerDetail(k);
+    if (panel) { panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); }
+    setTimeout(function () {
+      if (!panel || !onLayerOpen[k]) return;
+      try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }, 240);
+  }
+  function focusOnLayerItem(k, item) {
+    if (!item || !ENGINE) return;
+    clearFocusPulse();
+    if (state.sheetOpen) setSheet(false);
+    if (!state.sheetCollapsed) setCollapsed(true);
+    var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
+    if (!isFinite(z) || z < 16) z = 16;
+    if (isFinite(item.lat) && isFinite(item.lng)) {
+      try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (e1) {}
+      showFocusPulse(item.lat, item.lng);
+    }
+    if (typeof item.open === 'function') setTimeout(function () { try { item.open(); } catch (e2) {} }, 80);
+  }
+  (function bindOnLayerRows() {
+    var wrap = document.getElementById('onLayerRows');
+    if (!wrap) return;
+    wrap.addEventListener('click', function (e) {
+      var t = e.target;
+      var row = t && t.closest ? t.closest('.infrarow[data-onlayer]') : null;
+      if (row) {
+        var k = row.getAttribute('data-onlayer');
+        if (!ON_LAYER_ITEMS[k]) return;   /* 유동 히트맵 등 목록 없는 행 */
+        if (onLayerOpen[k]) closeOnLayerDetail(k); else openOnLayerDetail(k);
+        return;
+      }
+      var more = t && t.closest ? t.closest('.idd-more[data-onmore]') : null;
+      if (more) {
+        var mk = more.getAttribute('data-onmore');
+        onLayerLimit[mk] = (onLayerLimit[mk] || INFRA_DETAIL_STEP) + INFRA_DETAIL_STEP;
+        renderOnLayerDetail(mk);
+        return;
+      }
+      var itemBtn = t && t.closest ? t.closest('.idrow') : null;
+      if (!itemBtn) return;
+      var panel = t.closest('.infradetail');
+      var kk = panel ? panel.getAttribute('data-ondetail') : '';
+      var idx = Number(itemBtn.getAttribute('data-i'));
+      var arr = onLayerItemsSorted(kk);
+      var it = arr[idx];
+      if (it) focusOnLayerItem(kk, it);
+    });
+  })();
   function updateOnLayers() {
     var sec = document.getElementById('onLayersSec'), wrap = document.getElementById('onLayerRows');
     if (!sec || !wrap) return;
     var html = '';
     for (var i = 0; i < ON_LAYER_DEFS.length; i++) {
       var k = ON_LAYER_DEFS[i][0];
-      if (!layers[k]) continue;
+      if (!layers[k]) { if (onLayerOpen[k]) closeOnLayerDetail(k); continue; }
       var n = (layerMarkers[k] && layerMarkers[k].length) || 0;
       var val = (k === 'heat') ? '표시 중' : (n > 0 ? '<b>' + fmt(n) + '</b>곳' : '표시 중');
-      html += '<div class="infrarow onlay" data-onlayer="' + k + '"><i class="iicon" style="background:' + ON_LAYER_DEFS[i][2] + '"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>' +
-        '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="ival">' + val + '</span></div>';
+      var icon = '<i class="iicon" style="background:' + ON_LAYER_DEFS[i][2] + '"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>';
+      if (ON_LAYER_ITEMS[k]) {
+        html += '<button type="button" class="infrarow onlay" data-onlayer="' + k + '" aria-expanded="' + (onLayerOpen[k] ? 'true' : 'false') + '" title="눌러서 거리순 목록 보기">' + icon +
+          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="ival">' + val + '</span>' +
+          '<svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
+          '<div class="infradetail" id="onLayerDetail-' + k + '" data-ondetail="' + k + '" aria-hidden="' + (onLayerOpen[k] ? 'false' : 'true') + '"><div class="idd-in"></div></div>';
+      } else {
+        html += '<div class="infrarow onlay" data-onlayer="' + k + '">' + icon +
+          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="ival">' + val + '</span></div>';
+      }
     }
-    wrap.innerHTML = html;
     sec.classList.toggle('hidden', !html);
+    /* 같은 내용이면 DOM 을 다시 그리지 않는다(열린 아코디언 깜빡임 방지) */
+    if (updateOnLayers.lastHtml === html && wrap.getAttribute('data-built') === '1') return;
+    updateOnLayers.lastHtml = html;
+    wrap.innerHTML = html;
+    wrap.setAttribute('data-built', '1');
+    for (var j = 0; j < ON_LAYER_DEFS.length; j++) {
+      var kk2 = ON_LAYER_DEFS[j][0];
+      if (onLayerOpen[kk2] && layers[kk2] && ON_LAYER_ITEMS[kk2]) {
+        var pn = document.getElementById('onLayerDetail-' + kk2);
+        if (pn) pn.classList.add('open');
+        renderOnLayerDetail(kk2);
+      }
+    }
   }
   function updateInfra() {
     var names = ['stores', 'lodging', 'bus', 'subway', 'edu'];
@@ -24204,10 +24389,11 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.29-v21.6.8';
+  var APP_VERSION = '2026.12.29-v21.6.9';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    '2026.12.29-v21.6.8 — (#72680·#72683·#72689·#72698·#72708·IMG_0030~IMG_0032) PC 좌측 칼각 단일 컬럼 + 지도보기 시트 상권 인프라·켜진 레이어 노출: ① PC(≥900px) 검색창(.top 16px·404px)과 요약 시트·AI분석/환경설정 탭 패널·상세 카드(.detail)·담배공고/노유자 목록 시트(.dedsheet)·전용 상단 바(.dedbar) 모두 left 16px·width 404px 로 통일(상세 카드 436px·320px 제거, 담배공고 와이드 시트 가운데 760px 제거, 전용 모드 상세 카드도 좌측 컬럼) ② PC 펼침 시트·탭 패널·전용 시트 상단을 검색창 바로 아래(+10px, 전용 모드는 전용 바 아래 60px)까지 최대 높이로 올려 세대수 7줄 + 상권 인프라(상가·숙박·버스·지하철·학교)가 한 화면에 보이게(넘치면 내부 스크롤 · 1440×900 은 전체 한 화면) ③ 펼칠 때 sBody.scrollTop=0 초기화로 총 세대수(778 세대) 상단 잘림 0px + 라벨·값 수평 정렬 실측 오차 0px ④ 상권 인프라 아래 「켜진 레이어」 섹션 추가 — 종합병원·유치원·학원·도서관·공단·신축·공공기관·정비구역·유동 히트맵 ON 시 건수 표시 · ?v=2168',
+    '2026.12.29-v21.6.9 — (#72719·#72731·#72736·#72746·#72752) ① 지도보기 요약 시트의 상권 인프라(상가 업소·숙박업·버스정류장·지하철역·학교·대학)와 켜진 레이어(종합병원·유치원·학원·도서관·공단·신축·공공기관·정비구역) 행에 › 화살표를 달고, 켜진 레이어도 눌러서 권역 안 실제 목록(이름·요약·거리순·더 보기)을 펼치는 아코디언으로 업그레이드 — 목록 항목을 탭하면 시트 축소 + 해당 마커로 지도 이동 + 펄스 + 상세 카드 오픈, 0건이면 「현재 권역 내 없음」 1줄 ② 레이더 스캔 중(body.zone-scanning·sonar-on) 반경·도보·차량·다각형 모든 모드에서 중심 빨간 핀의 흰색 테두리·빨간 파장 링(cpulse)을 숨겨 뚫린 구멍처럼 보이지 않게 하고(작은 빨간 점만 유지), 스캔이 끝나면 부드럽게 복귀 ③ 다각형 1·2단계 안내 배너를 PC·모바일 모두 지도 상단 중앙 알약 카드로 옮기고 은은한 숨쉬기(ppBreath) 적용(PC 검색창·우측 레일과 겹침 0px · 모바일은 --top-h 아래 중앙) · ?v=2169',
+    '2026.12.29-v21.6.8 — (#72680·#72683·#72689·#72698·#72708·IMG_0030~IMG_0032) PC 좌측 칼각 단일 컬럼 + 지도보기 시트 상권 인프라·켜진 레이어 노출: ① PC(≥900px) 검색창(.top 16px·404px)과 요약 시트·AI분석/환경설정 탭 패널·상세 카드(.detail)·담배공고/노유자 목록 시트(.dedsheet)·전용 상단 바(.dedbar) 모두 left 16px·width 404px 로 통일(상세 카드 436px·320px 제거, 담배공고 와이드 시트 가운데 760px 제거, 전용 모드 상세 카드도 좌측 컬럼) ② PC 펼침 시트·탭 패널·전용 시트 상단을 검색창 바로 아래(+10px, 전용 모드는 전용 바 아래 60px)까지 최대 높이로 올려 세대수 7줄 + 상권 인프라(상가·숙박·버스·지하철·학교)가 한 화면에 보이게(넘치면 내부 스크롤 · 1440×900 은 전체 한 화면) ③ 펼칠 때 sBody.scrollTop=0 초기화로 총 세대수(778 세대) 상단 잘림 0px + 라벨·값 수평 정렬 실측 오차 0px ④ 상권 인프라 아래 「켜진 레이어」 섹션 추가 — 종합병원·유치원·학원·도서관·공단·신축·공공기관·정비구역·유동 히트맵 ON 시 건수 표시 · ?v=2169',
     '2026.12.29-v21.6.7 — 12/29 정오 전국 자동점검에서 찾은 버그 2건 수정: ① 학원·교습소 — 구가 있는 13개 시(39개 구)에서 /api/academies 0건: 프런트 acadRegionNow()가 NEIS 행정구역명으로 정규화(수원시 권선구→수원시 · 청주시 흥덕구→흥덕구 · 세종특별자치시)하고 Worker /api/academies 도 같은 정규화 적용(원문은 query.sgguInput 보존) — F&B 인허가·공단 레이어는 원문 시군구명(sgguRaw) 유지 ② 읍/면 단독 건축물대장 0건(정읍 정우면·삼척 근덕면 등): Worker /api/ledger 가 읍/면 코드(끝 00) 단독 조회 0건이면 DONG_RAW의 실제 리(里) 코드 목록(1,409개 읍·면 · 15,182개 리)으로 병렬 재조회·병합(Free 서브리퀘스트 50 한도 안 44건 예산 · 429 시 중단 · 응답 riMerge 메타) · ?v=2167',
     '2026.12.29-v21.6.6 — 공공기관 레이어 2차 확장 통합(총 1,093곳): ① data/public-orgs.json(437곳) + data/public-orgs-ext.json(656곳: 경찰청·경찰서 281 · 세무서 133 · 고용노동청/지청 49 · 시도교육청/교육지원청 193)을 병렬 로드해 캐시 통합 · ext 필드는 address = addr 로 매핑하고 badgeLabel 유지 ② 2차 확장 카테고리 컬러 — 경찰청·시도청 #1E3A8A / 경찰서 #1D4ED8 · 세무서 #0369A1 · 고용노동 #0F766E · 교육청 #4338CA ③ 2줄 흰 카드 유지 — 1줄 [badgeLabel(경찰서·시도청·세무서·고용노동청·지청·시도교육청·교육지원청) + 기관명] / 2줄 [정원 있으면 「정원 N명」(대전유성경찰서 정원 493명 · 대전광역시교육청 정원 2,195명 · 대전광역시경찰청 정원 3,303명), 없으면 orgType 1단어(세무서·고용노동청·교육지원청 — 빈칸·가짜 숫자 0)] ④ 상세 카드 초간결 — badgeLabel + 기관명 · 직선 Nm · 도보 약 N분 · 인원(정원 N명 또는 개별 정원 비공개) · 주소 · note 1줄(세무서 「대전청 관할 세무서 합계 1,548명」 · 대전중부경찰서 「2025.9.22 나라키움 대전통합청사(9층) 이전」) ⑤ 환경설정 › 출처 표 「공공기관」 행에 경찰청 · 고용노동부 · 교육부 추가 ⑥ 대표 배지 자동 회피(.pub-pin) · 전용 모드 숨김 · 0곳 토스트 무음 유지 · ?v=2167 캐시 갱신',
     '2026.12.29-v21.6.5 — (IMG_0026) 종합병원 마커를 지자체 핀과 같은 결의 2줄 흰 카드로 업그레이드: ① 지자체·공공기관 핀(.pub-wrap)과 동일한 2줄 컴팩트 카드 — 1줄 [병원](상급종합은 [상급] · #BE123C) 작은 로즈 배지 + shortName(법인·재단 접두어 제거: 학교법인 을지학원 대전을지대학교병원 → 대전을지대학교병원) / 2줄 직원 N명 · N병상 (국민연금 직원수 미수록 대학·국립병원은 의사 N명 · N병상 — 예: 대전을지대학교병원 의사 236명 · 734병상, 유성선병원 직원 1,071명 · 386병상) · 얇은 설명선(.hp-stem) + 은은한 위치 점(.hp-dot · #E11D48) ② hospitals.json 과 data/hospitals-stats.json(전국 385곳 · 직원 244 · 병상 385)을 함께 캐시 로드 ③ 대표 배지 자동 회피(layoutRepBadges)에 병원 핀(.hp-pin) 편입 — CU·「N 업소」·지자체 핀과 겹치지 않게 설명선으로 자동 배치 ④ 상세 카드 초간결 — 분류 배지(종합병원/상급종합) + shortName · 병상 N병상 · 의사 N명 (전문의 N) · 직원 N명(미수록 시 사학·공무원연금 대상 등 1줄 사유) · 거리·전화·홈페이지·주소 · 병상 구성·기타인력·진료과목 상세는 클릭 시 조회 ⑤ 환경설정 › 출처 표 「종합병원 (직원 · 병상) | 심평원(허가병상·의사) · 국민연금(직원수)」 1행 · 담배공고·노유자 전용 모드 숨김 유지 · ?v=2165 캐시 갱신',
