@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2170">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2170">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2170">
+<link rel="manifest" href="./manifest.json?v=2171">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2171">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2171">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -2413,6 +2413,40 @@
   .tob-links a { flex: 1; display: inline-flex; align-items: center; justify-content: center; height: 33px; padding: 0 8px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.12); background: #FFFFFF; color: #334155; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
   .tob-links a.primary { border-color: #1D4ED8; background: #1D4ED8; color: #FFFFFF; }
   @media (prefers-reduced-motion: reduce) { .dedsheet, .detail.tob-detail, .detail.tob-closing, .tob-calwrap, .tcb-chev, .tcal-grid.swap, .tob-abtn { transition: none !important; animation: none !important; } }
+  /* v21.7.1 — 담배소매인 지정일·5년 추정 잔여일 블록 + 순간 보기 토글 */
+  .railitem.rx-tobpeek[aria-pressed="false"] { color: #92400E; }
+  .railitem.rx-tobpeek .rlab { font-size: 7.6px; letter-spacing: -0.055em; }
+  .railitem.rx-tobpeek[aria-pressed="false"]:active { background: rgba(146, 64, 14, 0.08); }
+  body.mode-tobacco #railTobacPeek, body.mode-kinder #railTobacPeek { display: none !important; }
+  /* 순간 보기 ON: 기존 상권 마커는 DOM·상태 그대로 visibility:hidden (레이아웃·충돌회피 측정 유지 → OFF 즉시 100% 원복) */
+  body.tobacco-peek-on .bm-wrap, body.tobacco-peek-on .ly-wrap, body.tobacco-peek-on .pm-wrap, body.tobacco-peek-on .dm-wrap,
+  body.tobacco-peek-on .fp-wrap, body.tobacco-peek-on .nap-wrap, body.tobacco-peek-on .vm-wrap, body.tobacco-peek-on .cm-wrap,
+  body.tobacco-peek-on .cpin-wrap, body.tobacco-peek-on .gps-wrap, body.tobacco-peek-on .ppv-wrap { visibility: hidden !important; pointer-events: none !important; }
+  body.tobacco-peek-on .bm-wrap *, body.tobacco-peek-on .ly-wrap *, body.tobacco-peek-on .pm-wrap *, body.tobacco-peek-on .dm-wrap *,
+  body.tobacco-peek-on .fp-wrap *, body.tobacco-peek-on .nap-wrap *, body.tobacco-peek-on .vm-wrap *, body.tobacco-peek-on .cm-wrap *,
+  body.tobacco-peek-on .cpin-wrap *, body.tobacco-peek-on .gps-wrap *, body.tobacco-peek-on .ppv-wrap * { pointer-events: none !important; }
+  .tb-wrap { overflow: visible; background: transparent; border: 0; }
+  .tbpin { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--lc, #92400E); color: #0F172A; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.32); cursor: pointer; }
+  .tbpin b { font-size: 10px; font-weight: 900; color: var(--lc, #92400E); }
+  .tbpin.tb-cv { height: 21px; padding: 0 7px; border: 2px solid #FFFFFF; background: var(--lc, #475569); color: #FFFFFF; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); }
+  .tbpin.tb-cv b { color: #FFFFFF; font-size: 10px; letter-spacing: -0.01em; }
+  .tbpin.tb-other { height: 19px; padding: 0 6px; border: 1.5px solid #FFFFFF; background: #8A5A2B; color: #FFFFFF; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.34); }
+  .tbpin.tb-other b { color: #FFFFFF; font-size: 9.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .tbpin.tb-sel { outline: 2px solid #1D6FE8; outline-offset: 1px; }
+  .tbb { margin-top: 8px; border: 1px solid #EADFCB; border-radius: 12px; background: #FFFCF5; padding: 9px 11px 9px; }
+  .tbb.tbb-load { background: #FFFFFF; }
+  .tbb-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .tbb-k { font-size: 10px; font-weight: 800; color: #92400E; letter-spacing: -0.01em; }
+  .tbb-badge { font-size: 11.5px; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .tbb-loadtxt { font-size: 10.5px; font-weight: 700; color: #94A3B8; }
+  .tbb-row { display: flex; align-items: baseline; gap: 7px; margin-top: 4px; flex-wrap: wrap; }
+  .tbb-cycle { font-size: 12.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; }
+  .tbb-exp { font-size: 11px; font-weight: 700; color: #64748B; font-variant-numeric: tabular-nums; }
+  .tbb-d { margin-left: auto; font-size: 12px; font-weight: 900; color: #047857; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .tbb-d.warn { color: #C2410C; }
+  .tbb-d.risk { color: #DC2626; }
+  .tbb-sub { margin-top: 3px; font-size: 10px; font-weight: 600; color: #94A3B8; letter-spacing: -0.01em; }
+  .tbb-none { font-size: 11px; font-weight: 700; color: #94A3B8; letter-spacing: -0.01em; }
 </style>
 </head>
 <body class="mm-idle" data-sector="cv">
@@ -2489,10 +2523,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2170" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2170" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2170" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2170" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2171" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2171" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2171" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2171" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -2589,6 +2623,7 @@
   <div id="dXray" class="dxray hidden"></div>
   <div id="cpReport" class="cpr hidden"></div>
   <div id="stReport" class="cpr hidden"></div>
+  <div id="tbReport" class="cpr hidden"></div>
   <div class="d-spec" id="dSpec"></div>
   <div class="d-specnote hidden" id="dSpecNote"></div>
   <div class="d-land" id="dLand">
@@ -2889,6 +2924,11 @@
     <button type="button" id="railKinder" class="railitem railx rx-kinder" aria-pressed="false" aria-label="노유자 — 지도에서 전용 모드 열기" title="노유자(어린이집·유치원) — 폐업 가능성 진단 지도">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.3v8.2A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-8.2"/><path d="M12 16.8s-2.7-1.7-2.7-3.5a1.55 1.55 0 0 1 2.7-1 1.55 1.55 0 0 1 2.7 1c0 1.8-2.7 3.5-2.7 3.5z"/></svg>
       <span class="rlab">노유자</span>
+    </button>
+    <!-- v21.7.1 (#73079) — 담배소매인 순간 보기 토글: ON 동안 기존 상권 마커를 잠시 숨기고(GPS 점 포함) 주변 담배소매인(편의점·일반)만 표시 · OFF 즉시 원복 -->
+    <button type="button" id="railTobacPeek" class="railitem rx-tobpeek" aria-pressed="false" aria-label="담배소매인 — 잠시 상권 마커 숨기고 주변 담배소매인 보기" title="담배소매인 — 잠시 상권 마커를 숨기고 주변 담배소매인(편의점·일반 소매점)을 표시">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h13v4H3z"/><path d="M16 14h3v4h-3"/><path d="M17 10c0-1.2 1.2-1.4 1.2-2.6"/><path d="M13 10c0-1.2 1.2-1.4 1.2-2.6"/></svg>
+      <span class="rlab">담배소매인</span>
     </button>
     <i class="rdiv" aria-hidden="true"></i>
     <button type="button" id="btnCenter" class="railitem" aria-label="내 현 위치로 이동 (GPS)" title="내 위치 (GPS)">
@@ -5154,6 +5194,7 @@
     $('dMeta').textContent = p.address || '';
     var _cprp = $('cpReport'); if (_cprp) _cprp.classList.add('hidden');
     var _strp = $('stReport'); if (_strp) _strp.classList.add('hidden');
+    var _tbp = $('tbReport'); if (_tbp) _tbp.classList.add('hidden');
     if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
   }
   /* 점포 반경 radius 내 배후 세대수 + 후보지와의 경합(중첩) 세대 — 현재 로드된 건물 메모리 계산(추가 API 0) */
@@ -5244,6 +5285,7 @@
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.remove('hidden');
     var _str0 = $('stReport'); if (_str0) _str0.classList.add('hidden');
+    var _tb0 = $('tbReport'); if (_tb0) _tb0.classList.add('hidden');
     var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건(빨간 중심 핀) 기준
     var dist = Math.round(haversine(cp.lat, cp.lng, Number(c.lat), Number(c.lng)));
     var dt = $('dType');
@@ -5284,10 +5326,12 @@
     var srcIsNaver = c.source === 'naver';
     var srcLine = '';
     /* v21.5.1 (#70815) — 상단 출처 줄·최초 오픈일 미연동 안내·하단 참고 각주 삭제 */
+    var tobBlockHtml = (c.kind === 'cv') ? '<div class="tbb tbb-load" id="cpTob"><span class="tbb-k">담배소매인</span> <span class="tbb-loadtxt">확인 중…</span></div>' : '';
     var html = srcLine + '<div class="cpr-grid2">' +
       '<div class="cpr-card"><div class="cpr-k">후보지 거리</div><div class="cpr-v">' + distVal + '</div><div class="cpr-s">도보 약 ' + compWalkMin(dist) + '분</div></div>' +
       '<div class="cpr-card"><div class="cpr-k">인접 편의점</div><div class="cpr-v">' + nearVal + '</div><div class="cpr-s">' + esc(nearSub) + '</div></div>' +
       '</div>' +
+      tobBlockHtml +
       '<div class="cpr-grid2 cpr-tob">' +
       '<div class="cpr-badge ' + (tob50 ? 'ok' : 'warn') + '"><span class="bk">50m 기준</span><b>' + (tob50 ? '여유' : '주의') + '</b></div>' +
       '<div class="cpr-badge ' + (tob100 ? 'ok' : 'warn') + '"><span class="bk">100m 기준</span><b>' + (tob100 ? '여유' : '주의') + '</b></div>' +
@@ -5347,6 +5391,7 @@
         if (el2.parentNode && el2.parentNode.className.indexOf('cpr-row') < 0) el2.parentNode.className = 'v';
       }).catch(function () { setFlr1('', true); });
     } else setFlr1('', true);
+    if (c.kind === 'cv') { try { tbFillCompTobacco(c, seq); } catch (eTB) {} }
   }
   function resDiffSign(v) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v)); }
   /* ── 상가 업소 리스트 상세 카드 (지도 「N 업소」 알약 탭) — AI분석 > 상가 업소수 건물 필터와 같은 기준 ── */
@@ -5582,6 +5627,7 @@
     clearCompCircle();
     setStorePillFocus(storeKeyOfBuilding(b));
     var _cpr = $('cpReport'); if (_cpr) _cpr.classList.add('hidden');
+    var _tb = $('tbReport'); if (_tb) _tb.classList.add('hidden');
     var n = Number(b.count) || 0;
     var list = storeItemsForBuilding(b).slice().sort(function (x, y) {
       return storeFloorRank(x.flrNo) - storeFloorRank(y.flrNo) || String(x.name || '').localeCompare(String(y.name || ''), 'ko');
@@ -6715,7 +6761,8 @@
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.remove('hidden');
     var _str0 = $('stReport'); if (_str0) _str0.classList.add('hidden');
-    var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
+    var _tb0 = $('tbReport'); if (_tb0) _tb0.classList.add('hidden');
+    var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건(빨간 중심 핀) 기준
     var dist = Math.round(haversine(cp.lat, cp.lng, Number(it.lat), Number(it.lng)));
     var dt = $('dType');
     dt.textContent = bm.code || def.label; dt.style.background = bm.color || def.color; dt.style.color = bm.ink || '#FFFFFF';
@@ -8048,6 +8095,7 @@
     clearCompCircle(); setStorePillFocus('');
     var _cpr = $('cpReport'); if (_cpr) _cpr.classList.add('hidden');
     var _str = $('stReport'); if (_str) _str.classList.add('hidden');
+    var _tb = $('tbReport'); if (_tb) _tb.classList.add('hidden');
     detailEl.classList.remove('hidden');
     dNum.classList.remove('hidden');
     dPoi.classList.add('hidden');
@@ -8249,6 +8297,8 @@
     detailEl.classList.add('hidden');
     var _cprh = $('cpReport'); if (_cprh) _cprh.classList.add('hidden');
     var _strh = $('stReport'); if (_strh) _strh.classList.add('hidden');
+    var _tbh = $('tbReport'); if (_tbh) _tbh.classList.add('hidden');
+    if (tbPeek) tbPeek.detailOpen = false;
     try { syncDetailOpenClass(); } catch (eDE2) {}
   }
   function selectCluster(c) {
@@ -8261,6 +8311,7 @@
     dPoi.classList.add('hidden');
     var _cprc = $('cpReport'); if (_cprc) _cprc.classList.add('hidden');
     var _strc = $('stReport'); if (_strc) _strc.classList.add('hidden');
+    var _tbc = $('tbReport'); if (_tbc) _tbc.classList.add('hidden');
     if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
     var t = typeOf(c.type);
     var dt = $('dType');
@@ -15881,6 +15932,7 @@
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     var _cpr0 = $('cpReport'); if (_cpr0) _cpr0.classList.add('hidden');
     var _str0 = $('stReport'); if (_str0) _str0.classList.add('hidden');
+    var _tb0 = $('tbReport'); if (_tb0) _tb0.classList.add('hidden');
     cpDetailSeq += 1;
     stDetailSeq += 1;
     detailEl.classList.remove('hidden');
@@ -16063,8 +16115,8 @@
      · 권역 안 + 경계 200m 이내 상급종합·종합병원만 크림슨 병원 배지로 표시 (기본 OFF)
      · 탭하면 상세 카드 즉시 표시 + Worker /api/hospital-detail?ykiho=... 온디맨드 조회 (15001699 병상·기타인력·진료과목)
      ========================================================= */
-  var HOSP_DATA_URL = './data/hospitals.json?v=2170';
-  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2170';
+  var HOSP_DATA_URL = './data/hospitals.json?v=2171';
+  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2171';
   var HOSP_NEAR_BUFFER_M = 200;
   var HOSP_COLOR = '#E11D48', HOSP_COLOR_UPPER = '#BE123C';
   var HOSP_DETAIL_TIMEOUT_MS = 25000;
@@ -16993,7 +17045,7 @@
      · 보라(분양)·청록(임대) 핀 — 얇은 설명선(.nap-stem) + 숨쉬는 좌표 점(.nap-dot) + 이름·예정 세대수
      · 탭하면 상세 카드 — 사업유형 · 입주예정월 · 예정 세대수 · 주소 (입주예정은 추정치)
      ========================================================= */
-  var NEWAPT_DATA_URL = './data/new-apt.json?v=2170';
+  var NEWAPT_DATA_URL = './data/new-apt.json?v=2171';
   var NEWAPT_NEAR_BUFFER_M = 500;
   var NEWAPT_COLOR_SALE = '#7C3AED', NEWAPT_COLOR_RENT = '#0E7490', NEWAPT_COLOR_MIX = '#5B21B6';
   var NEWAPT_MAX = 80;
@@ -17154,8 +17206,8 @@
      · 탭하면 상세 카드 — 분류 · 현원/정원 · 직선거리·도보 · 주소 · 참고 1줄 (출처·API 번호는 환경설정 › 출처 표에만)
      ========================================================= */
   /* v21.6.6 — 공공기관 2차 확장 656곳(경찰청·경찰서 281 · 세무서 133 · 고용노동청/지청 49 · 교육청/교육지원청 193)을 병렬 로드해 총 1,093곳으로 통합 */
-  var PUBS_DATA_URL = './data/public-orgs.json?v=2170';
-  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2170';
+  var PUBS_DATA_URL = './data/public-orgs.json?v=2171';
+  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2171';
   var PUBS_NEAR_BUFFER_M = 300;
   var PUBS_MAX = 60, PUBS_MAX_WIDE = 30;
   var PUB_CATS = {
@@ -17391,7 +17443,7 @@
        (현재 925건은 전부 polygon: null → 아무것도 그리지 않음)
      · 탭하면 초간결 상세 카드 — 구역명 · 사업유형 배지(재개발/재건축/주거환경개선) · 추진단계 · 예정 세대수 · 사업시행자 · 직선거리·도보 · 최신 변경 1줄
      ========================================================= */
-  var RDV_DATA_URL = './data/redev-zones.json?v=2170';
+  var RDV_DATA_URL = './data/redev-zones.json?v=2171';
   var RDV_NEAR_BUFFER_M = 500;
   var RDV_MAX = 60, RDV_MAX_WIDE = 40;
   var RDV_COLOR = '#0EA5E9', RDV_POLY_STROKE = '#0284C7', RDV_POLY_FILL = '#0EA5E9', RDV_POLY_OPACITY = 0.18;
@@ -22035,6 +22087,7 @@
         if (hz !== state._heatZoom) { state._heatZoom = hz; scheduleHeatRender(); }
       }
       try { syncGpsMarkerDup(); } catch (eG5) {}   /* v21.4.3 (#69709) — 줌 변경 후 현위치 점 · 분석 중심 겹침 재판정 */
+      try { tbPeekOnIdle(); } catch (eTB0) {}
     });
     ENGINE.onClick(function (p) {
       if (dedActive()) return;   /* v21.4.4 — 전용 모드에서는 지도 탭으로 상권 기준점을 옮기지 않는다 */
@@ -24238,6 +24291,7 @@
     if (mode !== 'tobacco' && mode !== 'kinder') return;
     if (DED.mode === mode) { exitDedicated(); return; }
     if (!ENGINE) { try { toast('지도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.'); } catch (e0) {} return; }
+    try { if (tbPeek && tbPeek.on) tbPeekSet(false); } catch (eTB1) {}
     if (!DED.mode) {
       try { DED.savedView = { center: ENGINE.getCenter(), zoom: ENGINE.getZoom() }; } catch (e0a) {}
       try { closeRailPops(); } catch (e1) {}
@@ -24487,9 +24541,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.29-v21.7.0';
+  var APP_VERSION = '2026.12.29-v21.7.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.29-v21.7.1 — (#73025·#73033·#73079) 담배소매인 데이터(전국 영업/정상 133,972곳 · 시·도 .json.gz 샤드) 연동: ① 편의점 경쟁점 상세 카드에 「담배소매인」 블록 — 정규화 상호·좌표(≤60m)·도로명+건물번호(≤150m) 매칭으로 지정일 · 5년 주기 추정 차수(1차/2차 재계약 …) · 만료 추정일 · D-잔여일(365일 미만 주황 · 90일 미만 빨강) · 「일반/구내 미확인」 표시(원천에 구분 컬럼 없음 · 추측 금지), 1900-01-01 자리표시값은 「지정일 미확인」, 미매칭은 「담배소매인 미확인」 1줄 ② 상권조사 중 우측 레일 「담배소매인」 순간 보기 토글 — ON 이면 기존 상권 마커(주거·단지배지·동칩·경쟁점·업소·켜진 레이어 핀·중심점)를 DOM·상태 그대로 visibility:hidden 하고 현재 뷰포트와 겹치는 시·도 샤드만 지연 로드(대전 174KB gz · DecompressionStream + 메모리 캐시 · 평문 폴백)해 주변 전체 담배소매인(편의점 브랜드 배지 + 일반 소매점 단색 「담배」 배지) 핀 표시 · 핀 탭 시 상호·주소·지정일·차수·만료·D-day 상세 카드 · 뷰포트 이동/줌 시 갱신 ③ OFF 즉시 담배 핀 제거 + 숨겨 둔 기존 마커 100% 원복(재스캔·재API 0) · ?v=2171',
 '2026.12.29-v21.7.0 — (#72760·IMG_0035) 우측 레일 좌측 슬라이드 확장형 알약 메뉴: ① 우측 레일의 선택형 버튼을 누르면 버튼 왼쪽으로 흰색 글래스 알약이 부드럽게 늘어나 펼쳐지고(max-width·translateX·opacity 220ms cubic-bezier(0.22,1,0.36,1)), 옵션을 1번 탭하면 택1 후 자동으로 접힌다 — 「지도 종류」 = 일반·위성·지적도(기존 순환 토글 대체 · 현재 선택은 시그니처 블루) / 「권역」 = 반경(m)·도보(분)·차량(분)(택1 후 해당 모드의 프리셋·직접입력·적용 카드가 열림) ② 확장 알약은 항상 1개만 펼침(상호 배타) · 지도 빈 곳 탭·ESC·휠 스크롤·지도 드래그 시 자동 닫힘 ③ 업종·레이어·범례·권역처럼 목록이 긴 팝오버 카드는 그대로 두고 레일 바로 왼쪽에 붙는 같은 글래스·모서리(18px)·등장 모션(rpopIn)·접힘 모션(rpopOut)으로 통일 ④ 권역 팝오버 안 3단 탭(.zseg) 제거 → 알약으로 이동 · ?v=2170',
     '2026.12.29-v21.6.9 — (#72719·#72731·#72736·#72746·#72752) ① 지도보기 요약 시트의 상권 인프라(상가 업소·숙박업·버스정류장·지하철역·학교·대학)와 켜진 레이어(종합병원·유치원·학원·도서관·공단·신축·공공기관·정비구역) 행에 › 화살표를 달고, 켜진 레이어도 눌러서 권역 안 실제 목록(이름·요약·거리순·더 보기)을 펼치는 아코디언으로 업그레이드 — 목록 항목을 탭하면 시트 축소 + 해당 마커로 지도 이동 + 펄스 + 상세 카드 오픈, 0건이면 「현재 권역 내 없음」 1줄 ② 레이더 스캔 중(body.zone-scanning·sonar-on) 반경·도보·차량·다각형 모든 모드에서 중심 빨간 핀의 흰색 테두리·빨간 파장 링(cpulse)을 숨겨 뚫린 구멍처럼 보이지 않게 하고(작은 빨간 점만 유지), 스캔이 끝나면 부드럽게 복귀 ③ 다각형 1·2단계 안내 배너를 PC·모바일 모두 지도 상단 중앙 알약 카드로 옮기고 은은한 숨쉬기(ppBreath) 적용(PC 검색창·우측 레일과 겹침 0px · 모바일은 --top-h 아래 중앙) · ?v=2169',
     '2026.12.29-v21.6.8 — (#72680·#72683·#72689·#72698·#72708·IMG_0030~IMG_0032) PC 좌측 칼각 단일 컬럼 + 지도보기 시트 상권 인프라·켜진 레이어 노출: ① PC(≥900px) 검색창(.top 16px·404px)과 요약 시트·AI분석/환경설정 탭 패널·상세 카드(.detail)·담배공고/노유자 목록 시트(.dedsheet)·전용 상단 바(.dedbar) 모두 left 16px·width 404px 로 통일(상세 카드 436px·320px 제거, 담배공고 와이드 시트 가운데 760px 제거, 전용 모드 상세 카드도 좌측 컬럼) ② PC 펼침 시트·탭 패널·전용 시트 상단을 검색창 바로 아래(+10px, 전용 모드는 전용 바 아래 60px)까지 최대 높이로 올려 세대수 7줄 + 상권 인프라(상가·숙박·버스·지하철·학교)가 한 화면에 보이게(넘치면 내부 스크롤 · 1440×900 은 전체 한 화면) ③ 펼칠 때 sBody.scrollTop=0 초기화로 총 세대수(778 세대) 상단 잘림 0px + 라벨·값 수평 정렬 실측 오차 0px ④ 상권 인프라 아래 「켜진 레이어」 섹션 추가 — 종합병원·유치원·학원·도서관·공단·신축·공공기관·정비구역·유동 히트맵 ON 시 건수 표시 · ?v=2169',
@@ -24641,6 +24696,434 @@
   try { localStorage.removeItem('spoton_pin_hash_v1'); localStorage.removeItem('spoton_pin_hash_v2'); } catch (e) {}
   bootAuth();
 
+
+  /* =========================================================
+     v21.7.1 — 담배소매인(전국 영업/정상 133,972곳 · 시·도 샤드) 연동
+     ① 편의점 경쟁점 상세 카드: 담배소매인 지정일 · 5년 추정 잔여일 · 일반/구내 미확인
+     ② 상권조사 중 「담배소매인」 순간 보기 토글(기존 마커 DOM·상태 보존 · 주변 소매인 핀)
+     ========================================================= */
+  var TB_DATA_BASE = './data/tobacco-all/';
+  var tbManifest = null, tbManifestP = null;
+  var tbShards = {};        // sido → shard JSON (메모리 캐시 · 세션 내 재요청 없음)
+  var tbShardP = {};        // sido → 로딩 Promise
+  var tbShardFail = {};     // sido → 마지막 실패 시각
+  var tbPeek = { on: false, pins: [], timer: 0, renderKey: '', detailOpen: false, lastItems: 0 };
+
+  function tbNormKey(str) {
+    var t = String(str == null ? '' : str);
+    try { if (t.normalize) t = t.normalize('NFKC'); } catch (e) {}
+    t = t.toLowerCase();
+    return t.replace(/[\s\(\)\[\]\{\}·・.,\-_'"]/g, '');
+  }
+  var TB_BRAND_TOKENS = ['이마트24', 'emart24', 'gs25', '지에스25', '지에스', '씨유', 'cu', '세븐일레븐', '7eleven', '미니스톱', 'ministop', '바이더웨이', '스토리웨이', 'storyway', '씨스페이스', 'cspace', '위드미', 'withme'];
+  function tbBranchKey(name) {
+    var t = tbNormKey(name), changed = true, guard = 0;
+    while (changed && guard++ < 6) {
+      changed = false;
+      for (var i = 0; i < TB_BRAND_TOKENS.length; i++) {
+        var tok = TB_BRAND_TOKENS[i];
+        if (t.indexOf(tok) === 0 && t.length > tok.length) { t = t.slice(tok.length); changed = true; break; }
+      }
+    }
+    return t;
+  }
+  function tbRoadBase(addr) {
+    var m = String(addr || '').match(/([가-힣A-Za-z0-9·]+(?:로|길)(?:\s*\d+번길)?)\s*(\d+(?:-\d+)?)/);
+    return m ? ((m[1] + m[2]).replace(/\s+/g, '')) : '';
+  }
+  function tbBrandMeta(brand) {
+    var b = String(brand || '');
+    if (b === 'CU') return { code: 'CU', color: '#6B21A8' };
+    if (b === 'GS25') return { code: 'GS25', color: '#0066CC' };
+    if (b === '세븐일레븐') return { code: 'SE', color: '#007A53' };
+    if (b === '이마트24') return { code: 'E24', color: '#EA580C' };
+    return { code: '편', color: '#475569' };
+  }
+  function tbCompBrandName(c) {
+    if (!c) return '';
+    if (c.brand === 'CU') return 'CU';
+    if (c.brand === 'GS') return 'GS25';
+    if (c.brand === 'E24') return '이마트24';
+    if (c.brand === 'SE') return '세븐일레븐';
+    return '';
+  }
+  function tbCompBrandCompat(c, srcBrand) {
+    var bn = tbCompBrandName(c);
+    return !bn || String(srcBrand || '') === bn;
+  }
+
+  /* 5년 주기 추정 — 접속일 기준 동적 계산 */
+  function tbAddYearsYMD(ymd, years) {
+    var p = String(ymd).split('-').map(Number);
+    var dt = new Date(p[0] + years, p[1] - 1, p[2]);
+    if (dt.getMonth() !== p[1] - 1) dt.setDate(0);   // 2/29 → 2/28
+    return dt;
+  }
+  function tbPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function tbFmtYMD(dt) { return dt.getFullYear() + '-' + tbPad2(dt.getMonth() + 1) + '-' + tbPad2(dt.getDate()); }
+  function tbCycle(licenseDate, today) {
+    if (!licenseDate || !/^\d{4}-\d{2}-\d{2}$/.test(licenseDate)) return null;
+    var y0 = Number(licenseDate.slice(0, 4));
+    if (y0 < 1950) return { invalid: true };   /* 1900-01-01 자리표시값 가드 */
+    today = today || new Date();
+    var p = licenseDate.split('-').map(Number);
+    var lic = new Date(p[0], p[1] - 1, p[2]);
+    var t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    var diffDays = (t0 - lic) / 86400000;
+    var elapsedYears = diffDays / 365.25;
+    var cycleIndex = diffDays < 0 ? 1 : Math.floor(elapsedYears / 5) + 1;
+    var exp = tbAddYearsYMD(licenseDate, 5 * cycleIndex);
+    var remainDays = Math.ceil((exp - t0) / 86400000);
+    return { elapsedYears: elapsedYears, cycleIndex: cycleIndex, isRenewal: cycleIndex > 1, nextExpiry: tbFmtYMD(exp), nextExpiryDt: exp, remainDays: remainDays };
+  }
+  function tbCycleLabel(cy) {
+    if (!cy) return '';
+    if (cy.cycleIndex <= 1) return '1차 (추정)';
+    return cy.cycleIndex + '차 재계약 (추정)';
+  }
+
+  /* 시·도 샤드 로딩 — gzip(DecompressionStream) + 메모리 캐시 · 미지원/실패 시 평문(대전) 폴백 */
+  function tbFetchManifest() {
+    if (tbManifest) return Promise.resolve(tbManifest);
+    if (tbManifestP) return tbManifestP;
+    tbManifestP = fetch(TB_DATA_BASE + 'manifest.json?v=2171', { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('manifest ' + r.status);
+      return r.json();
+    }).then(function (d) { tbManifest = d; return d; }, function (e) { tbManifestP = null; throw e; });
+    return tbManifestP;
+  }
+  function tbLoadShard(sido) {
+    if (tbShards[sido]) return Promise.resolve(tbShards[sido]);
+    if (tbShardP[sido]) return tbShardP[sido];
+    var m = tbManifest && tbManifest.shards && tbManifest.shards[sido];
+    if (!m) return Promise.reject(new Error('no_shard'));
+    function loadPlain() {
+      if (!m.plain) return Promise.reject(new Error('no_plain'));
+      return fetch(TB_DATA_BASE + m.plain + '?v=2171', { cache: 'force-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('plain ' + r.status);
+        return r.json();
+      });
+    }
+    var p;
+    if (typeof DecompressionStream === 'function') {
+      p = fetch(TB_DATA_BASE + m.file + '?v=2171', { cache: 'force-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('gz ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).text();
+      }).then(function (txt) { return JSON.parse(txt); })
+        .catch(function () { return loadPlain(); });
+    } else {
+      p = loadPlain();
+    }
+    p = p.then(function (d) {
+      if (!d || !d.items) throw new Error('bad_shard');
+      tbShards[sido] = d;
+      try { delete tbShardP[sido]; } catch (e1) {}
+      return d;
+    }, function (e) { try { delete tbShardP[sido]; } catch (e2) {} throw e; });
+    tbShardP[sido] = p;
+    return p;
+  }
+  function tbShardsForPoint(lat, lng) {
+    /* bbox가 겹치는 시·도(대전 ↔ 충남·충북 등)는 면적이 작은 시·도부터 순차 조회 — 대전 점포는 대전 샤드 1개만으로 매칭 */
+    var out = [];
+    var sh = (tbManifest && tbManifest.shards) || {};
+    for (var k in sh) {
+      if (!Object.prototype.hasOwnProperty.call(sh, k)) continue;
+      var bb = sh[k].bbox; if (!bb) continue;
+      if (lng >= bb[0] - 0.02 && lng <= bb[2] + 0.02 && lat >= bb[1] - 0.02 && lat <= bb[3] + 0.02) {
+        out.push({ sido: k, area: Math.max(1e-9, (bb[2] - bb[0]) * (bb[3] - bb[1])) });
+      }
+    }
+    out.sort(function (a, b) { return a.area - b.area; });
+    return out.map(function (x) { return x.sido; });
+  }
+
+  /* 경쟁점(편의점) ↔ 담배소매인 매칭 (audit §7: ① 좌표 ≤60m+상호 완전일치 ② 상호+도로명·건물번호 ≤150m ③ 부분일치+≤60m 후보 1건만) */
+  function tbMatchComp(c, items) {
+    if (!c || !items || !items.length) return null;
+    var lat = Number(c.lat), lng = Number(c.lng);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    var kc = tbBranchKey(compTitle(c));
+    if (!kc) {
+      var bl = compBrand(c.brand) ? compBrand(c.brand).label : '';
+      kc = tbBranchKey((bl || '') + ' ' + (c.name || ''));
+    }
+    var rc = tbRoadBase(c.addr || '');
+    var near = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || it.cat !== 'cvs' || it.lat == null || it.lng == null) continue;
+      var d = haversine(lat, lng, Number(it.lat), Number(it.lng));
+      if (d <= 150) near.push({ it: it, d: d, k: tbBranchKey(it.name), r: tbRoadBase(it.addr || '') });
+    }
+    if (!near.length) return null;
+    var exact60 = near.filter(function (x) { return x.d <= 60 && x.k && kc && x.k === kc; });
+    if (exact60.length === 1) return exact60[0].it;
+    if (exact60.length > 1) return null;
+    var exactRoad = near.filter(function (x) { return x.k && kc && x.k === kc && rc && x.r && x.r === rc; });
+    if (exactRoad.length === 1) return exactRoad[0].it;
+    if (exactRoad.length > 1) return null;
+    var part = near.filter(function (x) {
+      if (x.d > 60 || !x.k || !kc || x.k.length < 3 || kc.length < 3) return false;
+      if (!tbCompBrandCompat(c, x.it.brand)) return false;
+      return x.k.indexOf(kc) >= 0 || kc.indexOf(x.k) >= 0;
+    });
+    if (part.length === 1) return part[0].it;
+    return null;
+  }
+
+  function tbBlockInner(item) {
+    var cy = tbCycle(item.licenseDate);
+    if (!cy || cy.invalid) {
+      return '<div class="tbb-h"><span class="tbb-k">담배소매인</span><span class="tbb-badge">지정일 미확인</span></div>' +
+        '<div class="tbb-sub">일반/구내 미확인</div>';
+    }
+    var dcls = cy.remainDays < 90 ? ' risk' : (cy.remainDays < 365 ? ' warn' : '');
+    return '<div class="tbb-h"><span class="tbb-k">담배소매인</span><span class="tbb-badge">지정일 ' + esc(item.licenseDate) + '</span></div>' +
+      '<div class="tbb-row"><span class="tbb-cycle">' + esc(tbCycleLabel(cy)) + '</span><span class="tbb-exp">만료 ' + esc(cy.nextExpiry) + '</span><span class="tbb-d' + dcls + '">D-' + cy.remainDays + '</span></div>' +
+      '<div class="tbb-sub">일반/구내 미확인</div>';
+  }
+  function tbNoneInner() { return '<div class="tbb-none">담배소매인 미확인</div>'; }
+
+  function tbFillCompTobacco(c, seq) {
+    if (!c) return;
+    var lat = Number(c.lat), lng = Number(c.lng);
+    function apply(matched) {
+      if (seq !== cpDetailSeq) return;
+      var el = $('cpTob'); if (!el) return;
+      el.classList.remove('tbb-load');
+      el.innerHTML = matched ? tbBlockInner(matched) : tbNoneInner();
+    }
+    tbFetchManifest().then(function () {
+      var ids = tbShardsForPoint(lat, lng);
+      if (!ids.length) { apply(null); return; }
+      var idx = 0;
+      function next() {
+        if (idx >= ids.length) { apply(null); return; }
+        var sid = ids[idx++];
+        tbLoadShard(sid).then(function (d) {
+          var m = (d && d.items) ? tbMatchComp(c, d.items) : null;
+          if (m) apply(m); else next();
+        }, function () { next(); });
+      }
+      next();
+    }).catch(function () { apply(null); });
+  }
+
+  /* ---------- 순간 보기 토글 (담배소매인) ---------- */
+  function tbViewportBox() {
+    if (!ENGINE) return null;
+    var z = Number(ENGINE.getZoom()), c = ENGINE.getCenter();
+    if (!isFinite(z) || !c) return null;
+    var W = window.innerWidth || 390, H = window.innerHeight || 844;
+    var wx = lngToWorldX(c.lng, z), wy = latToWorldY(c.lat, z);
+    var pad = 60;
+    var x0 = wx - W / 2 - pad, x1 = wx + W / 2 + pad, y0 = wy - H / 2 - pad, y1 = wy + H / 2 + pad;
+    return {
+      zoom: z, cx: c.lng, cy: c.lat, wx: wx, wy: wy, W: W, H: H,
+      minLng: worldXToLng(x0, z), maxLng: worldXToLng(x1, z),
+      maxLat: worldYToLat(y0, z), minLat: worldYToLat(y1, z)
+    };
+  }
+  function tbShardsForBox(box) {
+    var out = [];
+    var sh = (tbManifest && tbManifest.shards) || {};
+    for (var k in sh) {
+      if (!Object.prototype.hasOwnProperty.call(sh, k)) continue;
+      var bb = sh[k].bbox; if (!bb) continue;
+      var ix = Math.min(box.maxLng, bb[2]) - Math.max(box.minLng, bb[0]);
+      var iy = Math.min(box.maxLat, bb[3]) - Math.max(box.minLat, bb[1]);
+      if (ix > 0 && iy > 0) {
+        var w = Math.max(1e-9, bb[2] - bb[0]), h = Math.max(1e-9, bb[3] - bb[1]);
+        var containing = (box.cx >= bb[0] && box.cx <= bb[2] && box.cy >= bb[1] && box.cy <= bb[3]);
+        var score = containing ? Math.max(Math.abs(box.cx - (bb[0] + bb[2]) / 2) / w, Math.abs(box.cy - (bb[1] + bb[3]) / 2) / h) : 9;
+        out.push({ sido: k, area: ix * iy, bboxArea: w * h, containing: containing, score: score, bb: bb, sh: sh[k] });
+      }
+    }
+    if (!out.length) return out;
+    /* 뷰포트 중심을 품는 시·도 중 가장 작은(면적×중심편차) 샤드를 주 샤드로 선택 —
+       대전처럼 다른 시·도 bbox 안에 들어앉은 경우에도 대전 사용자는 대전 샤드 1개만 로드 */
+    var prim = null;
+    for (var i = 0; i < out.length; i++) {
+      var x = out[i]; if (!x.containing) continue;
+      if (!prim || x.bboxArea * x.score < prim.bboxArea * prim.score) prim = x;
+    }
+    if (!prim) { out.sort(function (a, b) { return b.area - a.area; }); return out; }
+    var pbb = prim.bb;
+    var boxInside = (box.minLng >= pbb[0] && box.maxLng <= pbb[2] && box.minLat >= pbb[1] && box.maxLat <= pbb[3]);
+    if (boxInside) return [prim];
+    var rest = out.filter(function (y) { return y.sido !== prim.sido; }).sort(function (a, b) { return b.area - a.area; });
+    return [prim].concat(rest);
+  }
+  function tbPeekClearPins() {
+    for (var i = 0; i < tbPeek.pins.length; i++) { try { tbPeek.pins[i].remove(); } catch (e) {} }
+    tbPeek.pins = [];
+  }
+  function tbSchedulePeek(ms) {
+    if (tbPeek.timer) clearTimeout(tbPeek.timer);
+    tbPeek.timer = setTimeout(function () { tbPeek.timer = 0; tbPeekRender(); }, ms == null ? 140 : ms);
+  }
+  function tbPeekOnIdle() {
+    if (!tbPeek.on) return;
+    tbSchedulePeek(140);
+  }
+  function tbPickPins(items, box) {
+    var CAP = 220;
+    if (items.length <= CAP) return items;
+    var cvs = [], oth = [];
+    for (var i = 0; i < items.length; i++) (items[i].cat === 'cvs' ? cvs : oth).push(items[i]);
+    var minPx = 22, out = [];
+    for (var iter = 0; iter < 10; iter++) {
+      out = []; var seen = {};
+      var lists = [cvs, oth];
+      for (var l = 0; l < 2; l++) {
+        var list = lists[l];
+        for (var j = 0; j < list.length; j++) {
+          var it = list[j];
+          var sx = (lngToWorldX(Number(it.lng), box.zoom) - box.wx) + box.W / 2;
+          var sy = (latToWorldY(Number(it.lat), box.zoom) - box.wy) + box.H / 2;
+          var kk = Math.floor(sx / minPx) + '_' + Math.floor(sy / minPx);
+          if (seen[kk]) continue;
+          seen[kk] = 1; out.push(it);
+        }
+      }
+      if (out.length <= CAP) break;
+      minPx *= 1.4;
+    }
+    return out.length > CAP ? out.slice(0, CAP) : out;
+  }
+  function tbPinTitle(it) {
+    var cy = tbCycle(it.licenseDate);
+    var tail = (!cy || cy.invalid) ? '지정일 미확인' : ('지정 ' + it.licenseDate + ' · ' + tbCycleLabel(cy) + ' · D-' + cy.remainDays);
+    return (it.name || '') + ' · ' + (it.addr || '') + ' · ' + tail;
+  }
+  function tbPinHtml(it) {
+    if (it.cat === 'cvs') {
+      var b = tbBrandMeta(it.brand);
+      return '<div class="tbpin tb-cv" style="--lc:' + b.color + '" title="' + esc(tbPinTitle(it)) + '"><b>' + esc(b.code) + '</b></div>';
+    }
+    return '<div class="tbpin tb-other" title="' + esc(tbPinTitle(it)) + '"><b>담배</b></div>';
+  }
+  function tbPeekPaint(items) {
+    tbPeekClearPins();
+    if (!tbPeek.on || !ENGINE) return;
+    for (var i = 0; i < items.length; i++) {
+      (function (it) {
+        var mh = ENGINE.addMarker({
+          lat: Number(it.lat), lng: Number(it.lng), html: tbPinHtml(it), wrapClass: 'tb-wrap', zIndex: it.cat === 'cvs' ? 960 : 950,
+          onClick: function () { lastOverlayClick = Date.now(); tbShowDetail(it); }
+        });
+        tbPeek.pins.push(mh);
+      })(items[i]);
+    }
+    tbPeek.lastItems = tbPeek.pins.length;
+    document.body.classList.toggle('tb-peek-empty', tbPeek.pins.length === 0);
+  }
+  function tbPeekRender() {
+    if (!tbPeek.on || !ENGINE) return;
+    var box = tbViewportBox(); if (!box) return;
+    if (!tbManifest) {
+      if (!tbManifestP) tbFetchManifest().then(function () { if (tbPeek.on) tbSchedulePeek(0); }, function () {});
+      return;
+    }
+    var key = [Math.round(box.cx * 1e4), Math.round(box.cy * 1e4), box.zoom, box.W, box.H].join('|');
+    var inter = tbShardsForBox(box);
+    if (box.zoom >= 12) {
+      var now = Date.now();
+      var missing = inter.filter(function (x) {
+        return !tbShards[x.sido] && !tbShardP[x.sido] && !(tbShardFail[x.sido] && now - tbShardFail[x.sido] < 15000);
+      }).slice(0, 3);
+      for (var mi = 0; mi < missing.length; mi++) {
+        (function (x) {
+          tbLoadShard(x.sido).then(function () { if (tbPeek.on) tbSchedulePeek(0); }, function () { tbShardFail[x.sido] = Date.now(); });
+        })(missing[mi]);
+      }
+    }
+    var loadedIds = [];
+    for (var ii = 0; ii < inter.length; ii++) if (tbShards[inter[ii].sido]) loadedIds.push(inter[ii].sido);
+    var rkey = key + '|' + loadedIds.join(',');
+    if (rkey === tbPeek.renderKey) return;
+    tbPeek.renderKey = rkey;
+    var items = [];
+    for (var li = 0; li < loadedIds.length; li++) {
+      var d = tbShards[loadedIds[li]];
+      var arr = (d && d.items) || [];
+      for (var j = 0; j < arr.length; j++) {
+        var it = arr[j];
+        if (!it || it.lat == null || it.lng == null) continue;
+        var la = Number(it.lat), ln = Number(it.lng);
+        if (!isFinite(la) || !isFinite(ln)) continue;
+        if (la < box.minLat || la > box.maxLat || ln < box.minLng || ln > box.maxLng) continue;
+        items.push(it);
+      }
+    }
+    tbPeekPaint(tbPickPins(items, box));
+  }
+  function tbShowDetail(it) {
+    if (!detailEl || !it) return;
+    cpDetailSeq++; stDetailSeq++;
+    state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
+    try { clearCompCircle(); setStorePillFocus(''); } catch (e0) {}
+    detailEl.classList.remove('hidden');
+    detailEl.classList.remove('tob-detail', 'tob-closing');
+    var dt = $('dType');
+    if (it.cat === 'cvs') { var b = tbBrandMeta(it.brand); dt.textContent = b.code; dt.style.background = b.color; dt.style.color = '#FFFFFF'; }
+    else { dt.textContent = '담배'; dt.style.background = '#8A5A2B'; dt.style.color = '#FFFFFF'; }
+    $('dName').textContent = it.name || (it.cat === 'cvs' ? '편의점' : '담배소매점');
+    $('dMeta').textContent = it.addr || '';
+    var dn = $('dNum'); if (dn) dn.classList.add('hidden');
+    var dp = $('dPoi'); if (dp) dp.classList.add('hidden');
+    var ds = $('dSpec'); if (ds) ds.classList.add('hidden');
+    var dsn = $('dSpecNote'); if (dsn) dsn.classList.add('hidden');
+    var dl = $('dLand'); if (dl) dl.classList.add('hidden');
+    var dx = $('dXray'); if (dx) dx.classList.add('hidden');
+    var cpr = $('cpReport'); if (cpr) cpr.classList.add('hidden');
+    var stR = $('stReport'); if (stR) stR.classList.add('hidden');
+    var tbR = $('tbReport');
+    if (tbR) { tbR.innerHTML = tbBlockInner(it); tbR.classList.remove('hidden'); }
+    tbPeek.detailOpen = true;
+    try { syncDetailOpenClass(); } catch (e1) {}
+  }
+  function tbPeekSet(on) {
+    on = !!on;
+    if (on === tbPeek.on) return;
+    var btn = $('railTobacPeek');
+    if (on) {
+      tbPeek.on = true;
+      tbPeek.renderKey = '';
+      document.body.classList.add('tobacco-peek-on');
+      if (btn) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
+      try { closeRailPops(); } catch (e1) {}
+      tbPeekRender();
+    } else {
+      tbPeek.on = false;
+      if (tbPeek.timer) { clearTimeout(tbPeek.timer); tbPeek.timer = 0; }
+      tbPeekClearPins();
+      tbPeek.renderKey = '';
+      tbPeek.lastItems = 0;
+      document.body.classList.remove('tobacco-peek-on', 'tb-peek-empty');
+      if (btn) { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); }
+      if (tbPeek.detailOpen && detailEl && !detailEl.classList.contains('hidden')) { try { hideDetail(); } catch (e2) {} }
+      tbPeek.detailOpen = false;
+      try { scheduleDeclutter(); } catch (e3) {}
+    }
+  }
+  function tbPeekDebug() {
+    var ws = document.querySelectorAll('#map .ly-wrap, #map .bm-wrap, #map .pm-wrap, #map .dm-wrap, #map .fp-wrap, #map .nap-wrap, #map .vm-wrap');
+    var visHidden = 0;
+    for (var i = 0; i < ws.length; i++) { try { if (getComputedStyle(ws[i]).visibility === 'hidden') visHidden++; } catch (e) {} }
+    var cv = 0, ot = 0;
+    var pins = document.querySelectorAll('.tb-wrap .tbpin');
+    for (var j = 0; j < pins.length; j++) { if (pins[j].classList.contains('tb-cv')) cv++; else ot++; }
+    return { on: tbPeek.on, pins: tbPeek.pins.length, domPins: pins.length, cv: cv, other: ot, hiddenExisting: visHidden, existingWraps: ws.length, renderKey: tbPeek.renderKey, shards: Object.keys(tbShards), manifest: !!tbManifest, detailOpen: tbPeek.detailOpen };
+  }
+  (function initTobaccoPeek() {
+    var btn = $('railTobacPeek');
+    if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tbPeekSet(!tbPeek.on); });
+  })();
 
   /* 테스트·디버그용 핸들 */
   window.MM = {
@@ -24872,7 +25355,12 @@
     showFactoryDetail: showFactoryDetail,
     showFactoryGroupDetail: showFactoryGroupDetail,
     setLayerOn: setLayerOn,
-    npsState: function () { return npsState; }
+    npsState: function () { return npsState; },
+    tobaccoPeek: tbPeekDebug,
+    setTobaccoPeek: tbPeekSet,
+    tobaccoCycle: tbCycle,
+    tobaccoMatch: tbMatchComp,
+    tobaccoShards: function () { return tbShards; }
   };
 })();
 
