@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2166">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2166">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2166">
+<link rel="manifest" href="./manifest.json?v=2167">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2167">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2167">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -2439,10 +2439,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2166" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2166" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2166" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2166" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2167" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2167" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2167" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2167" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -6352,7 +6352,7 @@
       if (n && dongs.indexOf(n) < 0) dongs.push(n);
     }
     if ((!R.sido && !R.sggu) || !dongs.length) return null;
-    return { sido: R.sido || '', sggu: R.sggu || '', dongs: dongs };
+    return { sido: R.sido || '', sggu: R.sgguRaw || R.sggu || '', dongs: dongs };
   }
   function fbLicUrl(sido, sggu, dong, q) {
     var u = WORKER_BASE + '/api/fb-licenses?type=all';
@@ -15995,8 +15995,8 @@
      · 권역 안 + 경계 200m 이내 상급종합·종합병원만 크림슨 병원 배지로 표시 (기본 OFF)
      · 탭하면 상세 카드 즉시 표시 + Worker /api/hospital-detail?ykiho=... 온디맨드 조회 (15001699 병상·기타인력·진료과목)
      ========================================================= */
-  var HOSP_DATA_URL = './data/hospitals.json?v=2166';
-  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2166';
+  var HOSP_DATA_URL = './data/hospitals.json?v=2167';
+  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2167';
   var HOSP_NEAR_BUFFER_M = 200;
   var HOSP_COLOR = '#E11D48', HOSP_COLOR_UPPER = '#BE123C';
   var HOSP_DETAIL_TIMEOUT_MS = 25000;
@@ -16501,7 +16501,8 @@
       if (!sido && reg.sido) sido = reg.sido;
       if (!sgg && reg.sgg) { var rk = String(reg.sgg).split(/\s+/); sgg = rk.length > 1 ? rk.slice(1).join(' ') : rk[0]; }
     }
-    return { sido: sido, sggu: sgg, dongs: dongs };
+    /* v21.6.7 — sggu 는 NEIS 행정구역명으로 정규화(수원시 권선구→수원시 · 청주시 흥덕구→흥덕구 · 세종특별자치시), 원문은 sgguRaw 에 보존(F&B 인허가·공단 레이어용) */
+    return { sido: sido, sggu: acadSgguName(sido, sgg), sgguRaw: sgg, dongs: dongs };
   }
   function ensureAcademiesFetch(sido, sggu, dong) {
     var k = acadCacheKey(sido, sggu, dong);
@@ -16903,7 +16904,7 @@
      · 보라(분양)·청록(임대) 핀 — 얇은 설명선(.nap-stem) + 숨쉬는 좌표 점(.nap-dot) + 이름·예정 세대수
      · 탭하면 상세 카드 — 사업유형 · 입주예정월 · 예정 세대수 · 주소 (입주예정은 추정치)
      ========================================================= */
-  var NEWAPT_DATA_URL = './data/new-apt.json?v=2166';
+  var NEWAPT_DATA_URL = './data/new-apt.json?v=2167';
   var NEWAPT_NEAR_BUFFER_M = 500;
   var NEWAPT_COLOR_SALE = '#7C3AED', NEWAPT_COLOR_RENT = '#0E7490', NEWAPT_COLOR_MIX = '#5B21B6';
   var NEWAPT_MAX = 80;
@@ -17059,8 +17060,8 @@
      · 탭하면 상세 카드 — 분류 · 현원/정원 · 직선거리·도보 · 주소 · 참고 1줄 (출처·API 번호는 환경설정 › 출처 표에만)
      ========================================================= */
   /* v21.6.6 — 공공기관 2차 확장 656곳(경찰청·경찰서 281 · 세무서 133 · 고용노동청/지청 49 · 교육청/교육지원청 193)을 병렬 로드해 총 1,093곳으로 통합 */
-  var PUBS_DATA_URL = './data/public-orgs.json?v=2166';
-  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2166';
+  var PUBS_DATA_URL = './data/public-orgs.json?v=2167';
+  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2167';
   var PUBS_NEAR_BUFFER_M = 300;
   var PUBS_MAX = 60, PUBS_MAX_WIDE = 30;
   var PUB_CATS = {
@@ -17291,7 +17292,7 @@
        (현재 925건은 전부 polygon: null → 아무것도 그리지 않음)
      · 탭하면 초간결 상세 카드 — 구역명 · 사업유형 배지(재개발/재건축/주거환경개선) · 추진단계 · 예정 세대수 · 사업시행자 · 직선거리·도보 · 최신 변경 1줄
      ========================================================= */
-  var RDV_DATA_URL = './data/redev-zones.json?v=2166';
+  var RDV_DATA_URL = './data/redev-zones.json?v=2167';
   var RDV_NEAR_BUFFER_M = 500;
   var RDV_MAX = 60, RDV_MAX_WIDE = 40;
   var RDV_COLOR = '#0EA5E9', RDV_POLY_STROKE = '#0284C7', RDV_POLY_FILL = '#0EA5E9', RDV_POLY_OPACITY = 0.18;
@@ -17633,7 +17634,7 @@
       seen[n] = 1;
       list.push({ dong: n, code: codeByDong[n] || '' });
     }
-    return { sido: R.sido || '', sggu: R.sggu || '', list: list };
+    return { sido: R.sido || '', sggu: R.sgguRaw || R.sggu || '', list: list };
   }
   function facUrlOf(sido, sggu, dong, code) {
     var p = [];
@@ -24136,10 +24137,11 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.29-v21.6.6';
+  var APP_VERSION = '2026.12.29-v21.6.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    '2026.12.29-v21.6.6 — 공공기관 레이어 2차 확장 통합(총 1,093곳): ① data/public-orgs.json(437곳) + data/public-orgs-ext.json(656곳: 경찰청·경찰서 281 · 세무서 133 · 고용노동청/지청 49 · 시도교육청/교육지원청 193)을 병렬 로드해 캐시 통합 · ext 필드는 address = addr 로 매핑하고 badgeLabel 유지 ② 2차 확장 카테고리 컬러 — 경찰청·시도청 #1E3A8A / 경찰서 #1D4ED8 · 세무서 #0369A1 · 고용노동 #0F766E · 교육청 #4338CA ③ 2줄 흰 카드 유지 — 1줄 [badgeLabel(경찰서·시도청·세무서·고용노동청·지청·시도교육청·교육지원청) + 기관명] / 2줄 [정원 있으면 「정원 N명」(대전유성경찰서 정원 493명 · 대전광역시교육청 정원 2,195명 · 대전광역시경찰청 정원 3,303명), 없으면 orgType 1단어(세무서·고용노동청·교육지원청 — 빈칸·가짜 숫자 0)] ④ 상세 카드 초간결 — badgeLabel + 기관명 · 직선 Nm · 도보 약 N분 · 인원(정원 N명 또는 개별 정원 비공개) · 주소 · note 1줄(세무서 「대전청 관할 세무서 합계 1,548명」 · 대전중부경찰서 「2025.9.22 나라키움 대전통합청사(9층) 이전」) ⑤ 환경설정 › 출처 표 「공공기관」 행에 경찰청 · 고용노동부 · 교육부 추가 ⑥ 대표 배지 자동 회피(.pub-pin) · 전용 모드 숨김 · 0곳 토스트 무음 유지 · ?v=2166 캐시 갱신',
+    '2026.12.29-v21.6.7 — 12/29 정오 전국 자동점검에서 찾은 버그 2건 수정: ① 학원·교습소 — 구가 있는 13개 시(39개 구)에서 /api/academies 0건: 프런트 acadRegionNow()가 NEIS 행정구역명으로 정규화(수원시 권선구→수원시 · 청주시 흥덕구→흥덕구 · 세종특별자치시)하고 Worker /api/academies 도 같은 정규화 적용(원문은 query.sgguInput 보존) — F&B 인허가·공단 레이어는 원문 시군구명(sgguRaw) 유지 ② 읍/면 단독 건축물대장 0건(정읍 정우면·삼척 근덕면 등): Worker /api/ledger 가 읍/면 코드(끝 00) 단독 조회 0건이면 DONG_RAW의 실제 리(里) 코드 목록(1,409개 읍·면 · 15,182개 리)으로 병렬 재조회·병합(Free 서브리퀘스트 50 한도 안 44건 예산 · 429 시 중단 · 응답 riMerge 메타) · ?v=2167',
+    '2026.12.29-v21.6.6 — 공공기관 레이어 2차 확장 통합(총 1,093곳): ① data/public-orgs.json(437곳) + data/public-orgs-ext.json(656곳: 경찰청·경찰서 281 · 세무서 133 · 고용노동청/지청 49 · 시도교육청/교육지원청 193)을 병렬 로드해 캐시 통합 · ext 필드는 address = addr 로 매핑하고 badgeLabel 유지 ② 2차 확장 카테고리 컬러 — 경찰청·시도청 #1E3A8A / 경찰서 #1D4ED8 · 세무서 #0369A1 · 고용노동 #0F766E · 교육청 #4338CA ③ 2줄 흰 카드 유지 — 1줄 [badgeLabel(경찰서·시도청·세무서·고용노동청·지청·시도교육청·교육지원청) + 기관명] / 2줄 [정원 있으면 「정원 N명」(대전유성경찰서 정원 493명 · 대전광역시교육청 정원 2,195명 · 대전광역시경찰청 정원 3,303명), 없으면 orgType 1단어(세무서·고용노동청·교육지원청 — 빈칸·가짜 숫자 0)] ④ 상세 카드 초간결 — badgeLabel + 기관명 · 직선 Nm · 도보 약 N분 · 인원(정원 N명 또는 개별 정원 비공개) · 주소 · note 1줄(세무서 「대전청 관할 세무서 합계 1,548명」 · 대전중부경찰서 「2025.9.22 나라키움 대전통합청사(9층) 이전」) ⑤ 환경설정 › 출처 표 「공공기관」 행에 경찰청 · 고용노동부 · 교육부 추가 ⑥ 대표 배지 자동 회피(.pub-pin) · 전용 모드 숨김 · 0곳 토스트 무음 유지 · ?v=2167 캐시 갱신',
     '2026.12.29-v21.6.5 — (IMG_0026) 종합병원 마커를 지자체 핀과 같은 결의 2줄 흰 카드로 업그레이드: ① 지자체·공공기관 핀(.pub-wrap)과 동일한 2줄 컴팩트 카드 — 1줄 [병원](상급종합은 [상급] · #BE123C) 작은 로즈 배지 + shortName(법인·재단 접두어 제거: 학교법인 을지학원 대전을지대학교병원 → 대전을지대학교병원) / 2줄 직원 N명 · N병상 (국민연금 직원수 미수록 대학·국립병원은 의사 N명 · N병상 — 예: 대전을지대학교병원 의사 236명 · 734병상, 유성선병원 직원 1,071명 · 386병상) · 얇은 설명선(.hp-stem) + 은은한 위치 점(.hp-dot · #E11D48) ② hospitals.json 과 data/hospitals-stats.json(전국 385곳 · 직원 244 · 병상 385)을 함께 캐시 로드 ③ 대표 배지 자동 회피(layoutRepBadges)에 병원 핀(.hp-pin) 편입 — CU·「N 업소」·지자체 핀과 겹치지 않게 설명선으로 자동 배치 ④ 상세 카드 초간결 — 분류 배지(종합병원/상급종합) + shortName · 병상 N병상 · 의사 N명 (전문의 N) · 직원 N명(미수록 시 사학·공무원연금 대상 등 1줄 사유) · 거리·전화·홈페이지·주소 · 병상 구성·기타인력·진료과목 상세는 클릭 시 조회 ⑤ 환경설정 › 출처 표 「종합병원 (직원 · 병상) | 심평원(허가병상·의사) · 국민연금(직원수)」 1행 · 담배공고·노유자 전용 모드 숨김 유지 · ?v=2165 캐시 갱신',
     '2026.12.29-v21.6.4 — 정비구역(재개발·재건축) 레이어 연결: ① 우측 [레이어]에 「정비구역」 독립 토글(기본 OFF) + 범례 「정비」 스와치 추가 — 켜면 data/redev-zones.json(전국 1,566건 중 좌표 확보 925건 · polygon 전부 null)을 1회 온디맨드 로드 + 세션 캐시 ② 권역 안 + 경계 500m 이내 구역을 2단 플로팅 배지 [상단 네이비(#1E3A5F~#1E293B) + 흰 글씨 = 구역명] / [하단 흰 배경 + 진한 글씨 = 현 사업 추진단계]로 표시 — 얇은 설명선(.rdv-stem) + 은은한 위치 점(.rdv-dot · #0EA5E9) · 일반 최대 60 · 광역 최대 40(예정 세대수 큰 순) · 대표 배지 자동 회피(layoutRepBadges) 대상 포함 · item.polygon 배열이 생기면 반투명 하늘색 폴리곤(fill #0EA5E9 0.18 · stroke #0284C7)을 자동으로 함께 그리는 훅 준비(현재 가짜 폴리곤 0) ③ 탭하면 초간결 상세 카드 — 구역명 · 사업유형 배지(재개발/재건축/주거환경개선) · 추진단계 · 예정 세대수 · 사업시행자 · 직선거리·도보 · 최신 변경 1줄(예: 장대B 2,703→2,588세대 변경인가 · 이주·철거 중) · 보조 좌표는 1줄로 (조합 사무실 기준)/(동명 단지 기준) ④ 담배공고·노유자 전용 모드 숨김 · 복귀 시 복원 · 조회/0곳 토스트 없음 ⑤ 환경설정 › 출처 표에 「정비구역 (재개발·재건축) | 국토부 전국 도시정비사업 통합데이터 · 서울시 도시정비사업 통계 | 2026.05.18 기준 · 레이어 켤 때 로드」 1행 추가 · ?v=2164 캐시 갱신',
     '2026.12.29-v21.6.3 — 공공기관(근무 인원) 레이어 연결: ① 우측 [레이어]에 「공공기관」 독립 토글(기본 OFF) + 범례 「청사」 스와치 추가 — 켜면 data/public-orgs.json(전국 437곳: ALIO 353 · 정부청사 16 · 중앙부처 34 · 국세청 11 · 지자체 23)을 1회 온디맨드 로드 + 세션 캐시 ② 권역 안 + 경계 300m 이내 기관을 2줄 컴팩트 핀 [분류 뱃지(공공·청사·부처·국세·지자체) + 기관명] / [현원(없으면 정원) 명]으로 표시 — 딥 슬레이트·네이비·블루 계열 카테고리 컬러 · 얇은 설명선(.pub-stem) + 숨쉬는 좌표 점(.pub-dot) · 대표 배지 자동 회피(layoutRepBadges) 대상 포함 ③ 탭하면 초간결 상세 카드 — 기관명 · 분류 배지(공공기관/정부청사/중앙부처/국세청/지자체) · 현원/정원 · 직선거리·도보 · 도로명 주소 · 참고 1줄(조직개편·증원·정원외 등 — 출처·API 번호 각주 제외) ④ 담배공고·노유자 전용 모드 숨김 · 복귀 시 복원 · 조회/0곳 토스트 없음 ⑤ 환경설정 › 출처 표에 「공공기관 (근무 인원) | ALIO · 행안부 정부청사관리본부 · 국세청 · 내고장알리미」 1행 추가 · 지도보기 추가 상권 정보 버튼 없음 유지(상권 인프라·CSV·설정은 펼친 요약 시트 안 흐름 그대로) · ?v=2163 캐시 갱신',
