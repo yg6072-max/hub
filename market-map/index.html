@@ -1216,29 +1216,30 @@
   .sva .sva-track { position: relative; height: 3px; margin-top: 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
   .sva .sva-fill { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(90deg, #1D6FE8 0%, #2563EB 100%); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
   /* v21.2.2 (#67661·#67670·#67700·#67758·#67764) — 2단 시그니처 상권조사 애니메이션 (#zoneScan · 독립 컴포넌트 SPOTON_ZONE_SCAN)
-     · ① 캐시 즉시 완료: 중심 빨간 핀·펄스 링과 절대 겹치지 않는 내경 24px 여백을 둔 360° 레이더 1바퀴(1.0초 · 등속 linear · conic-gradient · GPU rotate/opacity) + 빔이 지나가는 각도부터 마커 소나 핑 순차 등장(v21.2.5)
+     · ① 캐시 즉시 완료: 중심 빨간원(.cmark) 실측 중심 기준 360° 무테(borderless) 그라데이션 레이더 1바퀴(1.0초 · 등속 linear · conic-gradient + radial 마스크 · GPU rotate/opacity — v21.7.6 #73616: 내경 24px 여백·바깥 테두리 링 제거) + 빔이 지나가는 각도부터 마커 소나 핑 순차 등장(v21.2.5)
      · ② 신규 실시간 조사: 권역 도형 안 미니 조사원이 실제 도로망 조각 10~16개를 4방위·중심→외곽으로 고르게 순회(v21.2.4 · 왕복 없음) — 안 간 길은 옅은 점선(.zw-base) · 걸은 길은 파란 음영(.zw-shade)+굵은 선(.zw-line) stroke-dashoffset (가로세로 격자 제거)
      · pointer-events: none · GPU transform/opacity/stroke-dashoffset 만 사용 · prefers-reduced-motion 에서는 표시하지 않음 */
   #zoneScan { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; will-change: opacity; }
   #zoneScan.on { opacity: 1; }
   #zoneScan.out { opacity: 0; }
   #zoneScan svg { display: none; width: 100%; height: 100%; }   /* v21.2.5 (#68037) — 미니 조사원·파란 도로 투어(SVG) 숨김 · 순수 360° 레이더 스캔만 */
-  /* ① 360° 레이더 1바퀴 (캐시 즉시 완료) */
+  /* ① 360° 레이더 1바퀴 (캐시 즉시 완료) — v21.7.6 (#73616): 중심 빨간원(.cmark) 기준 · 테두리 없는(borderless) 그라데이션 레이더
+     · 원점(.zr-wrap) = 중심 빨간원의 실측 픽셀 중심(오차 0px) · 내경은 빨간원 지름(16px) 가장자리(7px)부터 부드럽게 페이드인, 바깥은 권역 반경에서 투명하게 사라진다(외곽선·링 테두리·그림자 0)
+     · .zr-rim 은 border·box-shadow 없이 속이 빈 무테 확산 파장(radial-gradient) — 중심에서 바깥으로 번지며 투명하게 사라진다 */
   #zoneScan .zr-wrap { position: absolute; left: 0; top: 0; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: opacity 0.26s ease; will-change: transform, opacity; }
   #zoneScan.radar-mode .zr-wrap.in { opacity: 1; }
-  #zoneScan .zr-disc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg at 50% 50%, rgba(37,99,235,0) 0deg, rgba(37,99,235,0) 132deg, rgba(37,99,235,0.08) 196deg, rgba(37,99,235,0.18) 248deg, rgba(37,99,235,0.32) 296deg, rgba(59,130,246,0.52) 330deg, rgba(59,130,246,0.8) 349deg, rgba(96,165,250,0.97) 357.5deg, rgba(219,234,254,1) 359.4deg, rgba(37,99,235,0) 360deg); -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 23px, #000 24.5px); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 23px, #000 24.5px); opacity: 0; transform: rotate(0deg); will-change: transform, opacity; }
+  #zoneScan .zr-disc { position: absolute; inset: 0; border-radius: 50%; border: 0; outline: 0; box-shadow: none; background: conic-gradient(from 0deg at 50% 50%, rgba(37,99,235,0) 0deg, rgba(37,99,235,0) 132deg, rgba(37,99,235,0.10) 196deg, rgba(37,99,235,0.22) 248deg, rgba(37,99,235,0.38) 296deg, rgba(59,130,246,0.60) 330deg, rgba(59,130,246,0.86) 349deg, rgba(96,165,250,0.98) 357.5deg, rgba(219,234,254,1) 359.4deg, rgba(37,99,235,0) 360deg); -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 7px, rgba(0,0,0,0.42) 16px, rgba(0,0,0,0.96) 36%, rgba(0,0,0,0.80) 56%, rgba(0,0,0,0.42) 78%, rgba(0,0,0,0) 98%); mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 7px, rgba(0,0,0,0.42) 16px, rgba(0,0,0,0.96) 36%, rgba(0,0,0,0.80) 56%, rgba(0,0,0,0.42) 78%, rgba(0,0,0,0) 98%); opacity: 0; transform: rotate(0deg); will-change: transform, opacity; }
   #zoneScan .zr-wrap.in .zr-disc { animation: zrSweep 1s linear 1 both; }   /* v21.2.5 (#68026) — 등속(linear) 1.0초: t=0 12시(0°) → 250ms 3시 → 500ms 6시 → 750ms 9시 → 1000ms 12시 완료 · conic-gradient 선두 엣지(359.4°→360° 컷)가 rotate(0)에서 정확히 12시를 가리킴 */
   @keyframes zrSweep { 0% { transform: rotate(0deg); opacity: 0; } 9% { transform: rotate(32.4deg); opacity: 1; } 80% { transform: rotate(288deg); opacity: 1; } 100% { transform: rotate(360deg); opacity: 0; } }
-  #zoneScan .zr-rim { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(37,99,235,0.58); box-shadow: 0 0 12px rgba(37,99,235,0.3), inset 0 0 0 1px rgba(255,255,255,0.55); opacity: 0; transform: scale(0.94); will-change: transform, opacity; }
-  #zoneScan .zr-wrap.in .zr-rim { animation: zrRim 1s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
-  @keyframes zrRim { 0% { opacity: 0; transform: scale(0.94); } 24% { opacity: 0.9; transform: scale(1); } 68% { opacity: 0.45; transform: scale(1.004); } 100% { opacity: 0; transform: scale(1.012); } }
+  #zoneScan .zr-rim { position: absolute; inset: 0; border-radius: 50%; border: 0; outline: 0; box-shadow: none; background: radial-gradient(circle closest-side at 50% 50%, rgba(59,130,246,0) 0%, rgba(59,130,246,0) 34%, rgba(59,130,246,0.12) 58%, rgba(96,165,250,0.28) 80%, rgba(59,130,246,0.10) 93%, rgba(59,130,246,0) 100%); opacity: 0; transform: scale(0.14); transform-origin: 50% 50%; will-change: transform, opacity; }
+  #zoneScan .zr-wrap.in .zr-rim { animation: zrWave 1s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
+  @keyframes zrWave { 0% { opacity: 0; transform: scale(0.14); } 22% { opacity: 1; } 64% { opacity: 0.55; } 100% { opacity: 0; transform: scale(1); } }
   /* v21.3.6 (#68992) — 비샤드 실시간 조회 대기 중: 데이터가 도착할 때까지 12시→12시 360° 레이더를 끊김 없이 연속 회전(linear infinite) · 도착하면 .loop 를 빼고 위 1.0초 zrSweep(12시 출발)으로 마무리 */
   #zoneScan .zr-wrap.in.loop .zr-disc { animation: zrLoop 1s linear infinite; }
   @keyframes zrLoop { 0% { transform: rotate(0deg); opacity: 1; } 100% { transform: rotate(360deg); opacity: 1; } }
-  #zoneScan .zr-wrap.in.loop .zr-rim { animation: zrRimLoop 1.2s ease-in-out infinite; }
-  @keyframes zrRimLoop { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.92; transform: scale(1.008); } }
-  /* v21.4.3 (#69691) — 도보·차량·다각형 권역(poly-clip): 바깥 원형 레이더 테두리 링을 숨기고, 회전하는 스캔 부채꼴은 권역 폴리곤(clip-path: polygon) 안쪽에서만 회전 */
-  #zoneScan.poly-clip .zr-rim { display: none !important; }
+  #zoneScan .zr-wrap.in.loop .zr-rim { animation: zrWaveLoop 1.5s cubic-bezier(0.33, 0, 0.67, 1) infinite; }
+  @keyframes zrWaveLoop { 0% { opacity: 0; transform: scale(0.14); } 28% { opacity: 0.72; } 72% { opacity: 0.28; } 100% { opacity: 0; transform: scale(1); } }
+  /* v21.4.3 (#69691) · v21.7.6 (#73616) — 도보·차량·다각형 권역(poly-clip): 회전하는 스캔 부채꼴과 무테 확산 파장(테두리 없음) 모두 권역 폴리곤(clip-path: polygon) 안쪽에서만 퍼진다 */
   /* ② 미니 조사원 탐색 (신규 실시간 조사) */
   #zoneScan .zw-base { fill: none; stroke: rgba(37,99,235,0.36); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 0.5 6; }
   #zoneScan .zw-shade { fill: none; stroke: rgba(37,99,235,0.13); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
@@ -2546,7 +2547,7 @@
 </div>
 
 <div id="mapWrap"><div id="map" aria-label="지도"></div><div id="map3d" class="hidden" aria-label="3D 입체 지도"></div><!-- v21.7.2 — 3D 입체(구글어스식) 모드 전용 MapLibre 컨테이너 · 선택 시에만 지연 생성 --><!-- v21.2 (#66269·#66279) — 2단 시그니처 상권조사 애니메이션 오버레이 (SVG clipPath · pointer-events none · JS ZONE_SCAN 이 지도 이동/줌에 동기화)
-     ① 캐시 즉시 완료 = 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴(#zrWrap · 1.0초) + 같은 1.0초 동안 실제 도로 4~6구간을 훑는 미니 조사원(레이더 동안 마커·요약 숨김 → 끝나면 페이드인) · ② 신규 실시간 조사 = 미니 조사원이 실제 도로망 10~16구간을 4방위·중심→외곽 순회(#zwWorld · 걸은 길 stroke-dashoffset 파란 채움) -->
+     ① 캐시 즉시 완료 = 중심 빨간원(.cmark) 실측 중심에서 퍼지는 테두리 없는 360° 그라데이션 레이더 1바퀴(#zrWrap · 1.0초 — v21.7.6 #73616) + 같은 1.0초 동안 실제 도로 4~6구간을 훑는 미니 조사원(레이더 동안 마커·요약 숨김 → 끝나면 페이드인) · ② 신규 실시간 조사 = 미니 조사원이 실제 도로망 10~16구간을 4방위·중심→외곽 순회(#zwWorld · 걸은 길 stroke-dashoffset 파란 채움) -->
 <div id="zoneScan" aria-hidden="true"><div id="zrWrap" class="zr-wrap"><div id="zrRim" class="zr-rim"></div><div id="zrDisc" class="zr-disc"></div></div><svg id="zsSvg" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="zscanClip"><path id="zscanPath" d=""/></clipPath></defs><g id="zwClip" clip-path="url(#zscanClip)"><g id="zwWorld"><path id="zwBase" class="zw-base" d=""/><g id="zwShadeG"></g><g id="zwLineG"></g><g id="zwWalker" class="zw-walker"><circle class="zw-walker-halo" r="13" fill="rgba(37,99,235,0.16)"/><g class="zw-walker-body"><circle r="8.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><circle cy="-2.6" r="2.05" fill="#2563EB"/><path d="M-3 4.1 C-3 1.4 -1.6 0.3 0 0.3 C1.6 0.3 3 1.4 3 4.1 Z" fill="#2563EB"/></g></g></g></g></svg></div></div>
 
 
@@ -13864,7 +13865,7 @@
     var PACE_PX = 95;           // 미니 조사원 이동 속도(기준 화면 px / 초)
     var HOP_PX = 240;           // v21.2.4 — 구간 사이 홉(연결 트레이스 없음) 이동 속도(기준 화면 px / 초)
     var WALK_MIN = 9000, WALK_MAX = 28000;   // v21.2.4 — 권역 전체 도로 순회 코스 길이 기준(실시간 조사)
-    var HOLE_R = 24;            // 레이더 내경 여백(px) — 빨간 핀·펄스 링과 겹치지 않음
+    var RADAR_MIN_SIZE = 28;    // v21.7.6 (#73616) — 레이더 최소 지름(px): 내경 24px 여백(HOLE_R) 제거 · 크기는 권역 반지름×2 그대로, 낮은 줌에서도 0px 로 붕괴하지 않게만 보정
 
     var root = null, svg = null, clipEl = null;
     var baseEl = null, shadeG = null, lineG = null, walkerEl = null, worldEl = null;
@@ -14527,11 +14528,25 @@
       }, 320);
     }
 
-    /* ① 캐시/샤드 즉시 완료 — 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴 (v21.2.4: 1.0초) */
+    /* ① 캐시/샤드 즉시 완료 — 중심 빨간원 기준 360° 무테 그라데이션 레이더 1바퀴 (v21.2.4: 1.0초 · v21.7.6 #73616 재구성) */
+    /* v21.7.6 (#73616) — 중심 빨간원(.cmark)의 실제 렌더 픽셀 중심.
+       · 네이버 지도 마커는 정수 픽셀에 스냅되어 project() 좌표와 최대 ~0.3px 어긋난다 → DOM 실측(getBoundingClientRect)으로
+         레이더 원점을 중심 빨간원 정중앙에 오차 0px 로 맞춘다 (줌·패닝·모바일/PC 뷰포트 불문)
+       · 다각형 모드는 기준이 되는 후보 물건 빨간 핀(.cpin-wrap .cmark)을 실측 */
+    function pinCenterScreen() {
+      try {
+        var el = document.querySelector(state.mode === 'polygon' ? '.cpin-wrap .cmark' : '.cm-wrap:not(.cpin-wrap) .cmark');
+        if (el) {
+          var r = el.getBoundingClientRect();
+          if (r && r.width > 0.5 && r.height > 0.5) return [r.left + r.width / 2, r.top + r.height / 2];
+        }
+      } catch (e) {}
+      return null;
+    }
     function updateRadar() {
       var sh = (typeof SURVEY_ANIM !== 'undefined' && SURVEY_ANIM.currentShape) ? SURVEY_ANIM.currentShape() : null;
       var pin = pinLatLng();
-      var cpx = pin ? project(pin.lat, pin.lng) : null;
+      var cpx = pinCenterScreen() || (pin ? project(pin.lat, pin.lng) : null);
       if (!cpx) return;
       var scr = shapeScreen(sh);
       /* v21.4.3 (#69691) — 도보·차량·다각형 권역(poly)은 원형 테두리 링을 숨기고 스캔 부채꼴을 실제 권역 폴리곤 안쪽으로 클리핑 */
@@ -14548,7 +14563,7 @@
         R = mx + 2;   /* 폴리곤 전체를 덮는 크기(바깥은 clip-path: polygon 이 잘라낸다) */
       }
       if (!(R > 0)) R = 90;
-      var size = Math.max(HOLE_R * 2 + 26, R * 2);
+      var size = Math.max(RADAR_MIN_SIZE, R * 2);   /* v21.7.6 (#73616) — 무테 그라데이션 레이더: 내경 여백 없이 중심 빨간원 중심에서 권역 반경까지 정확히 */
       if (zrWrap) {
         zrWrap.style.width = size.toFixed(1) + 'px';
         zrWrap.style.height = size.toFixed(1) + 'px';
@@ -14802,7 +14817,10 @@
           polyClip: root ? root.classList.contains('poly-clip') : false,
           zrClipPath: zrWrap ? String(zrWrap.style.clipPath || '') : '',
           zrRimDisplay: zrRim ? (function () { try { return getComputedStyle(zrRim).display; } catch (e) { return ''; } })() : '',
-          radarRect: zrWrap ? (function () { var r = zrWrap.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; })() : null
+          radarRect: zrWrap ? (function () { var r = zrWrap.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; })() : null,
+          /* v21.7.6 (#73616) — 중심 빨간원 중심 vs 레이더 원점 중심(실측, 검증용) */
+          pinCenter: pinCenterScreen(),
+          radarCenter: zrWrap ? (function () { var r = zrWrap.getBoundingClientRect(); return { x: +(r.x + r.width / 2).toFixed(2), y: +(r.y + r.height / 2).toFixed(2) }; })() : null
         };
       }
     };
@@ -24924,9 +24942,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.7.5';
+  var APP_VERSION = '2026.12.30-v21.7.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.7.6 — (#73616) 상권조사 레이더를 중심 빨간원(.cmark) 기준 · 테두리 없는(borderless) 그라데이션으로 재구성: ① 레이더 원점(.zr-wrap)을 project() 좌표 대신 중심 빨간원 DOM 실측(getBoundingClientRect) 중심에 맞춰 네이버 마커 정수 픽셀 스냅(최대 ~0.3px) 오차 제거 → 반경·도보·차량·다각형 전 모드·전 뷰포트 오차 0px ② 내경 24px 구멍 제거 — 빨간원 지름(16px) 가장자리(7px)부터 부드럽게 페이드인, 바깥은 권역 반경(98%)에서 투명하게 사라지는 radial 마스크로 외곽 절단면 제거 ③ 바깥 레이더 테두리 링(.zr-rim border 2px+글로우+흰 인셋) 제거 → border·box-shadow·outline 0 의 무테 확산 파장(radial-gradient)이 중심에서 바깥으로 번지며 사라짐 ④ 스캔 완료 후 기존처럼 즉시 사라지고 중심 빨간원(+펄스 링)만 복귀 · 담배소매인 일반/구내·금년 만료 강조 유지 · ?v=2176',
     '2026.12.30-v21.7.5 — (#73516·#73538·#73558·#73593) 담배소매인 「일반/구내」 공식 데이터 표시 + 금년 만료 핀 구분: ① data.go.kr 지자체 파일데이터 64개(소매인구분·민원구분 일반/구내)를 상호(브랜드 제거)+도로명건물번호 매칭으로 전국 133,972곳 중 28,057곳에 retailerType 채움(일반 25,067 · 구내 2,971 · 자동판매기 19 · 폐업·취소·휴업 행 제외 · 미수록 지역은 null) ② 담배소매인 상세 카드 「일반」 블루 / 「구내」 앰버 배지, 미확인은 기존 「일반/구내 미확인」 ③ 5년 주기 추정 만료 연도가 올해인 소매인은 지도 핀에 레드 테두리 + 빨간 숨쉬는 점 + 「만료」 코너 태그(.is-exp-yr)로 즉시 구분(핀 폭 유지) + 카드에 「금년 만료(추정)」 배지 ④ 핀 툴팁에 일반/구내·금년 만료 표기 · ?v=2175',
     '2026.12.29-v21.7.4 — 「3D 입체」 네이버 지도 3D 입체도 톤 리스타일: ① 3D 건물(building-3d) 파란 그라데이션 제거 → 밝은 화이트~쿨그레이(#F4F5F7→#EEF0F3→#E6E9EE→#DDE1E7) 높이별 미세 명암 + fill-extrusion-opacity 0.82 반투명 유리 느낌 + fill-extrusion-vertical-gradient 켜고 방향광 setLight(anchor viewport·color #FFFFFF·intensity 0.35·position [1.2, 210, 35]) ② 바닥 building 폴리곤 밝은 쿨그레이 + 연한 #D8DCE3 테두리 ③ 배경 땅 #F6F7F8 · 공원/녹지 #DFF0D8·#E4F2DD · 물 #AAD3F5 · 도로 흰 면 + #E2E5E9 케이싱 ④ 지연 로드·2D↔3D 승계·추가 API 0건·담배소매인 핀·클러스터 100% 유지 · ?v=2175',
     '2026.12.29-v21.7.3 — (#73179·#73194) 담배소매인 순간 보기 정밀 위치 보정 + 담배공고 스타일 핀·클러스터: ① 편의점(cat:"cvs") 담배소매인 핀 좌표를 메모리에 이미 로드된 네이버 실제 점포 좌표로 스냅 — 경쟁점 목록(source:"naver") + 법정동 naver-comps 메모리(호출 수 그대로, 응답 반경만 +300m로 넓혀 권역 밖 아파트 상가동 좌표도 풀에 포함 · 경쟁점 병합은 기존 권역 필터 그대로) · 기존 tbMatchComp(이름+주소+≤150m) 매칭에 브랜드 불일치 가드(CU↔GS25 방지) · 추가 API 호출 0건 ② 상세 카드 좌표 기준 1줄 — 보정된 항목은 「상가동 실위치」, 아파트·단지 주소인데 미보정(일반 소매점·권역 밖)은 「단지 대표좌표」 ③ 핀을 담배공고와 동일 구조로 — 실제 좌표 점(.tp-dot · 숨쉬는 pulse) + 얇은 설명선(.tp-stem) + 그 위 브랜드 배지(CU·GS25·SE·E24·편 / 일반 「담배」) ④ 지도 축소(zoom ≤ 15 · 12곳 초과) 시 담배공고와 같은 그리드 숫자 클러스터 원(.dmcl)으로 묶고(밀집 시 셀 자동 확장) 클릭 시 해당 중심으로 확대(개별 핀 전개) · ?v=2175',
