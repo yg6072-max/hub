@@ -12,9 +12,9 @@
 <meta name="application-name" content="상권 SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2171">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2171">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2171">
+<link rel="manifest" href="./manifest.json?v=2172">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2172">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2172">
 <title>상권 SITE:ON — 전국 상권조사</title>
 <style>
   :root {
@@ -93,6 +93,25 @@
   .leaflet-control-attribution a { color: #5E6570 !important; }
   .leaflet-tile-pane { filter: grayscale(0.34) saturate(0.66) brightness(1.045) contrast(0.92); }
   .leaflet-pane { z-index: 1; }
+  /* ---------- v21.7.2 — 「3D 입체」 지도 모드 (MapLibre GL JS · 지연 로드 · 2D 위 풀스크린) ---------- */
+  #map3d { position: absolute; inset: 0; z-index: 5; background: #E9ECEF; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #map3d .maplibregl-canvas { outline: none; }
+  #map3d .m3d-load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16); font-size: 12px; font-weight: 800; color: #1B1F24; z-index: 6; white-space: nowrap; }
+  #map3d .m3d-load i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(29, 111, 232, 0.25); border-top-color: #1D6FE8; animation: m3dSpin 0.7s linear infinite; }
+  @keyframes m3dSpin { to { transform: rotate(360deg); } }
+  #map3d .m3d-attr { position: absolute; left: 12px; bottom: calc(var(--sheet-h, 0px) + var(--tab-h, 0px) + 8px); z-index: 5; font-size: 9px; font-weight: 600; color: #64748B; background: rgba(255, 255, 255, 0.72); padding: 2px 7px; border-radius: 7px; pointer-events: none; white-space: nowrap; }
+  #map3d .m3d-hint { position: absolute; left: 50%; top: calc(var(--top-h, 86px) + 10px); transform: translateX(-50%); z-index: 5; padding: 6px 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.72); color: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: -0.02em; pointer-events: none; white-space: nowrap; max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis; opacity: 0; animation: m3dHintIn 0.3s ease 0.15s both, m3dHintOut 0.5s ease 4.6s both; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  @keyframes m3dHintIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes m3dHintOut { from { opacity: 1; } to { opacity: 0; } }
+  @media (min-width: 900px) { #map3d .m3d-attr { left: 436px; bottom: 10px; } }
+  /* 3D 마커 — 핵심 위치만 간결하게(2D 겹침 회피 없음 · 지도 조작 통과) */
+  .m3d-mk { pointer-events: none; font-family: inherit; }
+  .m3d-pin { width: 18px; height: 18px; border-radius: 50%; background: #EF4444; border: 3px solid #FFFFFF; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.45), 0 0 0 6px rgba(239, 68, 68, 0.18); }
+  .m3d-apt { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(37, 99, 235, 0.35); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22); font-size: 10.5px; font-weight: 800; color: #1E3A8A; letter-spacing: -0.03em; white-space: nowrap; }
+  .m3d-apt i { width: 6px; height: 6px; border-radius: 50%; background: #2563EB; flex: none; }
+  .m3d-apt small { font-size: 9.5px; font-weight: 800; color: #5B7BC0; margin-left: 2px; }
+  .m3d-cp { display: inline-flex; align-items: center; justify-content: center; height: 19px; padding: 0 6px; border-radius: 999px; border: 1.5px solid #FFFFFF; box-shadow: 0 2px 6px rgba(9, 14, 24, 0.35); font-size: 10px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; white-space: nowrap; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); }
+  @media (prefers-reduced-motion: reduce) { #map3d .m3d-hint { animation: none; opacity: 1; } #map3d .m3d-load i { animation: none; } }
   .bm-wrap, .cm-wrap, .vm-wrap, .pm-wrap { overflow: visible; }
   .mapnotice { position: fixed; z-index: 585; left: 50%; transform: translateX(-50%); top: calc(var(--top-h, 220px) + 14px); width: calc(100% - 20px); max-width: var(--col); display: flex; align-items: center; gap: 8px; padding: 9px 10px 9px 13px; border-radius: 14px; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(15, 23, 42, 0.12); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18); font-size: 11.5px; font-weight: 700; color: #7A2E0E; line-height: 1.35; }
   .mapnotice span { flex: 1; min-width: 0; }
@@ -462,6 +481,10 @@
   .mapkind[data-kind="cad"] { background: var(--key2); color: #FFFFFF; box-shadow: 0 4px 12px rgba(29, 111, 232, 0.32); }
   .mapkind[data-kind="sat"] { background: #0E7490; color: #FFFFFF; box-shadow: 0 4px 12px rgba(14, 116, 144, 0.34); }
   .mapkind[data-kind="cad"] .rlab, .mapkind[data-kind="sat"] .rlab { opacity: 0.95; }
+  /* v21.7.2 — 3D 입체 지도 모드 타일: 인디고→시그니처 블루 그라데이션 + 큐브 아이콘 */
+  .mapkind[data-kind="3d"] .mk-3d { opacity: 1; }
+  .mapkind[data-kind="3d"] { background: linear-gradient(135deg, #4F46E5 0%, #1D6FE8 100%); color: #FFFFFF; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.34); }
+  .mapkind[data-kind="3d"] .rlab { opacity: 0.95; }
   /* 팝오버(권역 · 세부 레이어/범례): 레일 왼쪽 위에 떠서 레일·지도와 겹치지 않음 */
   .rrail .rpop, .rrail .legendpop { position: fixed; pointer-events: auto; right: calc(8px + 44px + 8px + env(safe-area-inset-right, 0px)); left: auto; top: calc(var(--top-h, 190px) + 10px); width: min(320px, calc(100vw - 72px)); max-width: none; transform: none; z-index: 700; max-height: calc(100dvh - var(--top-h, 190px) - 10px - var(--tab-h, 56px) - var(--sheet-h, 54px) - 22px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08); animation: rpopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
   #radiusPop { min-width: 0; }
@@ -476,8 +499,9 @@
   .rexopt:active { background: rgba(15, 23, 42, 0.06); }
   .rexopt.on { background: var(--key2); color: #FFFFFF; box-shadow: 0 3px 10px rgba(29, 111, 232, 0.30); }
   .rexopt.on:active { background: var(--key2); }
-  #baseMapExp { --rexp-w: 168px; }
+  #baseMapExp { --rexp-w: 252px; }   /* v21.7.2 — 4옵션(일반·위성·지적도·3D 입체) 수용 */
   #zoneExp { --rexp-w: 212px; }
+  @media (max-width: 899px) { #baseMapExp { --rexp-w: 206px; } #baseMapExp .rex-long { display: none; } }   /* 모바일 390px — 좌측 잘림 0px 위해 「3D」로 축약 */
   @media (prefers-reduced-motion: reduce) { .rexp { transition: none; } }
   @media (max-width: 899px) { .rexopt { height: 36px; } }
   /* v21.0.8 (#65789·#65810·#65816) — AI분석/환경설정 패널 · 상세 카드가 열리면 우측 레일은 제자리에서 빠르게 페이드아웃(슬라이드 없음 · 0.14s), 닫히면 .rail-return 애니메이션으로 오른쪽→왼쪽 슬라이드 인(translateX 28px→0 · 0.28s cubic-bezier(0.22,1,0.36,1)) */
@@ -2497,7 +2521,7 @@
   <div class="sl-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
 </div>
 
-<div id="mapWrap"><div id="map" aria-label="지도"></div><!-- v21.2 (#66269·#66279) — 2단 시그니처 상권조사 애니메이션 오버레이 (SVG clipPath · pointer-events none · JS ZONE_SCAN 이 지도 이동/줌에 동기화)
+<div id="mapWrap"><div id="map" aria-label="지도"></div><div id="map3d" class="hidden" aria-label="3D 입체 지도"></div><!-- v21.7.2 — 3D 입체(구글어스식) 모드 전용 MapLibre 컨테이너 · 선택 시에만 지연 생성 --><!-- v21.2 (#66269·#66279) — 2단 시그니처 상권조사 애니메이션 오버레이 (SVG clipPath · pointer-events none · JS ZONE_SCAN 이 지도 이동/줌에 동기화)
      ① 캐시 즉시 완료 = 중심 빨간 핀과 내경 24px 여백을 둔 360° 레이더 1바퀴(#zrWrap · 1.0초) + 같은 1.0초 동안 실제 도로 4~6구간을 훑는 미니 조사원(레이더 동안 마커·요약 숨김 → 끝나면 페이드인) · ② 신규 실시간 조사 = 미니 조사원이 실제 도로망 10~16구간을 4방위·중심→외곽 순회(#zwWorld · 걸은 길 stroke-dashoffset 파란 채움) -->
 <div id="zoneScan" aria-hidden="true"><div id="zrWrap" class="zr-wrap"><div id="zrRim" class="zr-rim"></div><div id="zrDisc" class="zr-disc"></div></div><svg id="zsSvg" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="zscanClip"><path id="zscanPath" d=""/></clipPath></defs><g id="zwClip" clip-path="url(#zscanClip)"><g id="zwWorld"><path id="zwBase" class="zw-base" d=""/><g id="zwShadeG"></g><g id="zwLineG"></g><g id="zwWalker" class="zw-walker"><circle class="zw-walker-halo" r="13" fill="rgba(37,99,235,0.16)"/><g class="zw-walker-body"><circle r="8.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><circle cy="-2.6" r="2.05" fill="#2563EB"/><path d="M-3 4.1 C-3 1.4 -1.6 0.3 0 0.3 C1.6 0.3 3 1.4 3 4.1 Z" fill="#2563EB"/></g></g></g></g></svg></div></div>
 
@@ -2523,10 +2547,10 @@
         <button type="button" class="mascot" id="mascot" aria-label="SITE:ON 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
           <span class="ms-travel">
             <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2171" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2171" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2171" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2171" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2172" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2172" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2172" width="172" height="160" alt="" draggable="false">
+              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2172" width="172" height="160" alt="" draggable="false">
               <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
               <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
@@ -2965,19 +2989,22 @@
     </div>
     <i class="rdiv" aria-hidden="true"></i>
     <div class="rbtnwrap">
-      <button type="button" id="btnBaseMap" class="railitem mapkind" data-kind="normal" aria-pressed="false" aria-expanded="false" aria-haspopup="menu" aria-controls="baseMapExp" aria-label="지도 종류: 일반" title="지도 종류 — 일반 · 위성 · 지적도">
+      <button type="button" id="btnBaseMap" class="railitem mapkind" data-kind="normal" aria-pressed="false" aria-expanded="false" aria-haspopup="menu" aria-controls="baseMapExp" aria-label="지도 종류: 일반" title="지도 종류 — 일반 · 위성 · 지적도 · 3D 입체">
         <span class="mk-ico" aria-hidden="true">
           <svg class="mk-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5l6-2 6 2 6-2v13l-6 2-6-2-6 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>
           <svg class="mk-cad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>
           <svg class="mk-sat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M3.7 12h16.6"/><path d="M12 3.7c2.5 2.3 3.9 5.1 3.9 8.3s-1.4 6-3.9 8.3c-2.5-2.3-3.9-5.1-3.9-8.3s1.4-6 3.9-8.3z"/></svg>
+          <svg class="mk-3d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg>
         </span>
         <span class="rlab" id="btnBaseMapLab">일반</span>
       </button>
       <!-- v21.7.0 (#72760·IMG_0035) — 지도 종류 버튼을 누르면 왼쪽으로 슬라이드 확장되는 알약: 일반 · 위성 · 지적도 중 택1(순환 토글 대체) -->
+      <!-- v21.7.2 — 4번째 옵션 「3D 입체」 추가(모바일은 「3D」로 축약) -->
       <div class="rexp glass" id="baseMapExp" role="menu" aria-label="지도 종류 선택">
         <button type="button" class="rexopt on" role="menuitemradio" aria-checked="true" data-kind="normal">일반</button>
         <button type="button" class="rexopt" role="menuitemradio" aria-checked="false" data-kind="sat">위성</button>
         <button type="button" class="rexopt" role="menuitemradio" aria-checked="false" data-kind="cad">지적도</button>
+        <button type="button" class="rexopt" role="menuitemradio" aria-checked="false" data-kind="3d" aria-label="3D 입체">3D<span class="rex-long"> 입체</span></button>
       </div>
     </div>
     <i class="rdiv" aria-hidden="true"></i>
@@ -3296,6 +3323,7 @@
     gps: null,               // 마지막으로 확인한 현재 위치(GPS 빨간 점)
     cadastralOn: false,      // 지적편집도 ON/OFF (네이버 CadastralLayer)
     satelliteOn: false,      // v19.1 — 위성사진 ON/OFF (네이버 HYBRID · Leaflet Esri 폴백)
+    mode3d: false,           // v21.7.2 — 「3D 입체」 모드 ON/OFF (MapLibre GL JS · #map3d 오버레이 · 2D 상태는 그대로 보존)
     tab: 'map',              // 하단 탭: 'map' | 'ai' | 'cfg'
     lastTextHint: '',        // 마지막 주소검색 텍스트(법정동 판별 힌트)
     areaDongs: [],           // 현재 병합 조회된 법정동 목록 [{code,name,label,...}]
@@ -3375,14 +3403,15 @@
   var livePill = $('livePill'), livePillText = $('livePillText');
   var btnBaseMap = $('btnBaseMap'), btnBaseMapLab = $('btnBaseMapLab');
   /* v21.0.3 — 지도 종류 타일(일반 → 지적도 → 위성 순환): 현재 상태에 맞춰 아이콘·라벨·색 동기화 */
-  function baseMapKind() { return state.satelliteOn ? 'sat' : (state.cadastralOn ? 'cad' : 'normal'); }
+  /* v21.7.2 — 4번째 종류 '3d'(3D 입체) 추가: state.mode3d 가 켜져 있으면 최우선 */
+  function baseMapKind() { return state.mode3d ? '3d' : (state.satelliteOn ? 'sat' : (state.cadastralOn ? 'cad' : 'normal')); }
   function baseMapBtnSync() {
     if (!btnBaseMap) return;
     var k = baseMapKind();
-    var lab = k === 'sat' ? '위성' : (k === 'cad' ? '지적도' : '일반');
+    var lab = k === '3d' ? '3D' : (k === 'sat' ? '위성' : (k === 'cad' ? '지적도' : '일반'));
     btnBaseMap.setAttribute('data-kind', k);
     btnBaseMap.setAttribute('aria-pressed', k !== 'normal' ? 'true' : 'false');
-    btnBaseMap.setAttribute('aria-label', '지도 종류: ' + lab);
+    btnBaseMap.setAttribute('aria-label', '지도 종류: ' + (k === '3d' ? '3D 입체' : lab));
     if (btnBaseMapLab) btnBaseMapLab.textContent = lab;
     try { railExpSyncSel($('baseMapExp')); } catch (eBM) {}   /* v21.7.0 — 확장 알약의 현재 선택 옵션 하이라이트 동기화 */
   }
@@ -8052,6 +8081,7 @@
     scheduleDensityNotice();
     scheduleZoneVisualSweep();
     try { syncExcludeBar(); } catch (eEB) {}
+    try { if (state.mode3d) schedule3DSync(160); } catch (e3Dr) {}   /* v21.7.2 — 3D 모드면 경계·핵심 핀 동기화 */
   }
   /* v16 — 부분 포함 단지: 영역 안에 들어온 개별 동 위치에 작은 동별 칩(「105동 · 64세대」) 표시 */
   function renderDongChips() {
@@ -9912,6 +9942,7 @@
 
   function setMode(m) {
     if (m !== 'radius' && m !== 'polygon') return;
+    if (m === 'polygon' && state.mode3d) { try { exit3D(true); } catch (e3Dm) {} }   /* v21.7.2 — 3D 중 다각형 그리기 시작 시 자동 2D 복귀 */
     var prevMode = state.mode;
     state.mode = m;
     clearPolyPreview();   /* v21.6.0 (#71862) — 모드 전환 시 미리보기 전용 핀 즉시 정리(아래에서 필요 시 재조회) */
@@ -10519,6 +10550,7 @@
   function moveToGpsLocation(lat, lng) {
     lat = Number(lat); lng = Number(lng);
     if (!isFinite(lat) || !isFinite(lng)) return;
+    if (state.mode3d) { try { exit3D(true); } catch (e3Dg) {} }   /* v21.7.2 — 내 위치 이동 시 자동 2D 복귀 */
     saveLastGps(lat, lng);
     state.userStarted = true;
     state.koreaFallback = false;
@@ -10961,8 +10993,8 @@
     }
   }
 
-  $('zIn').addEventListener('click', function () { ENGINE.zoomBy(1); });
-  $('zOut').addEventListener('click', function () { ENGINE.zoomBy(-1); });
+  $('zIn').addEventListener('click', function () { if (state.mode3d && M3D.map && M3D.ready) { try { M3D.map.zoomIn(1); } catch (e) {} return; } ENGINE.zoomBy(1); });
+  $('zOut').addEventListener('click', function () { if (state.mode3d && M3D.map && M3D.ready) { try { M3D.map.zoomOut(1); } catch (e) {} return; } ENGINE.zoomBy(-1); });
 
   function shortAddr(s) {
     return String(s || '').replace(/^대한민국\s*/, '').replace(/^대전광역시/, '대전').replace(/\s+/g, ' ').trim();
@@ -15477,6 +15509,7 @@
   function syncArea(opts) {
     opts = opts || {};
     if (!state.active) return Promise.resolve(null);
+    if (state.mode3d) { try { exit3D(true); } catch (e3Da) {} }   /* v21.7.2 — 새 영역 조사·검색·권역 적용 시 자동 2D 복귀 */
     var seq = ++areaSeq;
     setCenterLoading(true);
     setSummaryLoading(true);
@@ -15688,6 +15721,7 @@
     var arr = layerMarkers[name] || [];
     for (var i = 0; i < arr.length; i++) { try { arr[i].remove(); } catch (e) {} }
     layerMarkers[name] = [];
+    try { if (state.mode3d) schedule3DSync(420); } catch (e3Dc) {}   /* v21.7.2 — 레이어 마커 갱신 시 3D 핀도 따라 동기화 */
     try { if (typeof ON_LAYER_ITEMS !== 'undefined' && ON_LAYER_ITEMS && Object.prototype.hasOwnProperty.call(ON_LAYER_ITEMS, name)) ON_LAYER_ITEMS[name] = []; } catch (eOL0) {}   /* v21.6.9 — 켜진 레이어 목록도 같이 비움 */
     scheduleDensityNotice();
     if (name === 'stores' && markers && markers.length) {   // v18 — 상가 레이어 꺼지면 1업종 통합 링도 같이 제거
@@ -16115,8 +16149,8 @@
      · 권역 안 + 경계 200m 이내 상급종합·종합병원만 크림슨 병원 배지로 표시 (기본 OFF)
      · 탭하면 상세 카드 즉시 표시 + Worker /api/hospital-detail?ykiho=... 온디맨드 조회 (15001699 병상·기타인력·진료과목)
      ========================================================= */
-  var HOSP_DATA_URL = './data/hospitals.json?v=2171';
-  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2171';
+  var HOSP_DATA_URL = './data/hospitals.json?v=2172';
+  var HOSP_STATS_URL = './data/hospitals-stats.json?v=2172';
   var HOSP_NEAR_BUFFER_M = 200;
   var HOSP_COLOR = '#E11D48', HOSP_COLOR_UPPER = '#BE123C';
   var HOSP_DETAIL_TIMEOUT_MS = 25000;
@@ -17045,7 +17079,7 @@
      · 보라(분양)·청록(임대) 핀 — 얇은 설명선(.nap-stem) + 숨쉬는 좌표 점(.nap-dot) + 이름·예정 세대수
      · 탭하면 상세 카드 — 사업유형 · 입주예정월 · 예정 세대수 · 주소 (입주예정은 추정치)
      ========================================================= */
-  var NEWAPT_DATA_URL = './data/new-apt.json?v=2171';
+  var NEWAPT_DATA_URL = './data/new-apt.json?v=2172';
   var NEWAPT_NEAR_BUFFER_M = 500;
   var NEWAPT_COLOR_SALE = '#7C3AED', NEWAPT_COLOR_RENT = '#0E7490', NEWAPT_COLOR_MIX = '#5B21B6';
   var NEWAPT_MAX = 80;
@@ -17206,8 +17240,8 @@
      · 탭하면 상세 카드 — 분류 · 현원/정원 · 직선거리·도보 · 주소 · 참고 1줄 (출처·API 번호는 환경설정 › 출처 표에만)
      ========================================================= */
   /* v21.6.6 — 공공기관 2차 확장 656곳(경찰청·경찰서 281 · 세무서 133 · 고용노동청/지청 49 · 교육청/교육지원청 193)을 병렬 로드해 총 1,093곳으로 통합 */
-  var PUBS_DATA_URL = './data/public-orgs.json?v=2171';
-  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2171';
+  var PUBS_DATA_URL = './data/public-orgs.json?v=2172';
+  var PUBS_EXT_DATA_URL = './data/public-orgs-ext.json?v=2172';
   var PUBS_NEAR_BUFFER_M = 300;
   var PUBS_MAX = 60, PUBS_MAX_WIDE = 30;
   var PUB_CATS = {
@@ -17443,7 +17477,7 @@
        (현재 925건은 전부 polygon: null → 아무것도 그리지 않음)
      · 탭하면 초간결 상세 카드 — 구역명 · 사업유형 배지(재개발/재건축/주거환경개선) · 추진단계 · 예정 세대수 · 사업시행자 · 직선거리·도보 · 최신 변경 1줄
      ========================================================= */
-  var RDV_DATA_URL = './data/redev-zones.json?v=2171';
+  var RDV_DATA_URL = './data/redev-zones.json?v=2172';
   var RDV_NEAR_BUFFER_M = 500;
   var RDV_MAX = 60, RDV_MAX_WIDE = 40;
   var RDV_COLOR = '#0EA5E9', RDV_POLY_STROKE = '#0284C7', RDV_POLY_FILL = '#0EA5E9', RDV_POLY_OPACITY = 0.18;
@@ -20423,6 +20457,7 @@
      ========================================================= */
   function setCadastral(on) {
     on = !!on;
+    if (on && state.mode3d) { try { exit3D(true); } catch (e3Dc) {} }   /* v21.7.2 — 3D 중 지적도 켜면 자동 2D 복귀 */
     var supported = !!(ENGINE && ENGINE.kind === 'naver' && ENGINE.setCadastral);
     if (on && !supported) { toast('지적편집도는 네이버 지도에서만 표시됩니다.'); on = false; }
     var ok = supported && ENGINE.setCadastral(on);
@@ -20434,7 +20469,16 @@
   }
   function setBaseMapKind(k) {
     /* v21.7.0 (#72760·IMG_0035) — 지도 종류 알약에서 택1: 일반 · 위성 · 지적도 (서로 배타) · 전환 안내 토스트 무음화(v21.5.4) */
-    if (k !== 'normal' && k !== 'cad' && k !== 'sat') k = 'normal';
+    /* v21.7.2 — 「3D 입체」 4번째 옵션: 2D 위성·지적도는 끄고 MapLibre 3D 오버레이로 전환 · 2D 종류를 고르면 3D 현재 시점을 2D로 동기화하고 즉시 복귀 */
+    if (k !== 'normal' && k !== 'cad' && k !== 'sat' && k !== '3d') k = 'normal';
+    if (k === '3d') {
+      if (state.satelliteOn) setSatellite(false);
+      if (state.cadastralOn) setCadastral(false);
+      enter3D();
+      baseMapBtnSync();
+      return;
+    }
+    if (state.mode3d) exit3D(true);
     if (k === 'cad') { setSatellite(false); setCadastral(true); }
     else if (k === 'sat') { setCadastral(false); setSatellite(true); }
     else { setCadastral(false); setSatellite(false); }
@@ -20539,6 +20583,7 @@
      ========================================================= */
   function setSatellite(on) {
     on = !!on;
+    if (on && state.mode3d) { try { exit3D(true); } catch (e3Ds) {} }   /* v21.7.2 — 3D 중 위성 켜면 자동 2D 복귀 */
     var supported = !!(ENGINE && ENGINE.setSatellite);
     if (on && !supported) { toast('위성사진은 지도를 불러온 뒤 사용할 수 있습니다.'); on = false; }
     var ok = supported && ENGINE.setSatellite(on);
@@ -20548,6 +20593,282 @@
     return state.satelliteOn;
   }
   baseMapBtnSync();
+
+  /* =========================================================
+     v21.7.2 — 「3D 입체」 지도 모드 (MapLibre GL JS + OpenFreeMap 벡터 타일 · 무료 · 무키 · 지연 로드)
+     · 2D 네이버 지도(일반·위성·지적도)는 그대로 두고, 3D 선택 시에만 풀스크린 #map3d 로 덮는다 (평상시 2D 진입 속도 영향 0)
+     · 2D 의 현재 중심 좌표·줌을 이어받아 pitch 55 · bearing -18 로 열고, 2D로 돌아올 때 3D 의 현재 중심·줌을 네이버 지도에 그대로 동기화
+     · 건물: OpenFreeMap OpenMapTiles building 레이어의 render_height (한국 아파트·상가 높이 실측 포함) → 없으면 12m 폴백
+     · 핵심만 가볍게 동기화 — 중심 빨간 핀 · 권역 경계(반경 원/도보·차량 다각형/직접 그린 다각형) · 대형 주거 이름표 · 경쟁점 배지
+     ========================================================= */
+  var M3D = { on: false, ready: false, loading: false, map: null, libCbs: null, syncTimer: 0, overlays: [] };
+  var M3D_LIB_URL = 'https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js';
+  var M3D_CSS_URL = 'https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css';
+  var M3D_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+
+  function m3dEl() { return document.getElementById('map3d'); }
+  function m3dLoadLib(cb) {
+    if (window.maplibregl) { cb(null); return; }
+    if (M3D.libCbs) { M3D.libCbs.push(cb); return; }
+    M3D.libCbs = [cb];
+    var settled = false;
+    function done(err) {
+      if (settled) return; settled = true;
+      var cbs = M3D.libCbs || []; M3D.libCbs = null;
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](err); } catch (e) {} }
+    }
+    try {
+      if (!document.getElementById('m3dCss')) {
+        var lk = document.createElement('link'); lk.id = 'm3dCss'; lk.rel = 'stylesheet'; lk.href = M3D_CSS_URL;
+        document.head.appendChild(lk);
+      }
+      var sc = document.getElementById('m3dJs');
+      if (!sc) {
+        sc = document.createElement('script'); sc.id = 'm3dJs'; sc.async = true; sc.src = M3D_LIB_URL;
+        sc.onload = function () { if (window.maplibregl) done(null); else done(new Error('maplibre unavailable')); };
+        sc.onerror = function () { done(new Error('maplibre load failed')); };
+        document.head.appendChild(sc);
+      } else if (window.maplibregl) { done(null); }
+      else {
+        sc.addEventListener('load', function () { if (window.maplibregl) done(null); else done(new Error('maplibre unavailable')); });
+        sc.addEventListener('error', function () { done(new Error('maplibre load failed')); });
+      }
+    } catch (e) { done(e); return; }
+    setTimeout(function () { if (!window.maplibregl) done(new Error('maplibre timeout')); }, 12000);
+  }
+  function m3dFail(msg) {
+    M3D.on = false; M3D.loading = false; M3D.ready = false;
+    state.mode3d = false;
+    try { document.body.classList.remove('mode-3d'); } catch (e0) {}
+    var el = m3dEl(); if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
+    baseMapBtnSync();
+    try { toast(msg || '3D 입체 지도를 불러오지 못했습니다.'); } catch (e1) {}
+  }
+  function enter3D() {
+    if (!ENGINE) return false;
+    if (state.mode3d) return true;
+    var c = null, z = 16;
+    try { c = ENGINE.getCenter(); z = Number(ENGINE.getZoom()); } catch (e) {}
+    if (!c || !isFinite(c.lat) || !isFinite(c.lng)) c = { lat: state.center.lat, lng: state.center.lng };
+    if (!isFinite(z) || !(z > 0)) z = 16;
+    state.mode3d = true; M3D.on = true;
+    document.body.classList.add('mode-3d');
+    var el = m3dEl();
+    if (el) el.classList.remove('hidden');
+    baseMapBtnSync();
+    if (M3D.map) {
+      try { M3D.map.jumpTo({ center: [c.lng, c.lat], zoom: z, pitch: 55, bearing: -18 }); } catch (e2) {}
+      try { M3D.map.resize(); } catch (e3) {}
+      m3dHint();
+      sync3DOverlays(true);
+      return true;
+    }
+    if (M3D.loading) return true;
+    M3D.loading = true;
+    if (el) el.innerHTML = '<div class="m3d-load"><i></i>3D 입체 지도 불러오는 중…</div>';
+    m3dLoadLib(function (err) {
+      if (!state.mode3d) { M3D.loading = false; return; }
+      if (err) { m3dFail('3D 입체 지도를 불러오지 못했습니다.'); return; }
+      try { m3dCreate(c, z); } catch (e3) { m3dFail('이 기기에서는 3D 입체 지도를 표시할 수 없습니다.'); }
+    });
+    return true;
+  }
+  function exit3D(syncBack) {
+    if (!state.mode3d) return;
+    var c = null, z = null;
+    if (syncBack && M3D.map) {
+      try { var cc = M3D.map.getCenter(); c = { lat: cc.lat, lng: cc.lng }; z = Number(M3D.map.getZoom()); } catch (e) {}
+    }
+    state.mode3d = false; M3D.on = false; M3D.loading = false;
+    try { document.body.classList.remove('mode-3d'); } catch (e1) {}
+    var el = m3dEl(); if (el) el.classList.add('hidden');
+    baseMapBtnSync();
+    if (c && isFinite(c.lat) && isFinite(c.lng) && isFinite(z) && z > 0) {
+      try {
+        var zc = Math.max(7, Math.min(19, Math.round(z * 4) / 4));
+        if (ENGINE && ENGINE.setView) ENGINE.setView(c.lat, c.lng, zc, false);
+      } catch (e2) {}
+    }
+  }
+  function m3dHint() {
+    var el = m3dEl(); if (!el) return;
+    var h = el.querySelector('.m3d-hint');
+    if (!h) return;
+    var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    h.textContent = coarse ? '두 손가락으로 회전 · 기울이기 · 우측 지도 종류에서 2D 복귀' : '드래그 회전 · 우클릭 드래그 기울이기 · 우측 지도 종류에서 2D 복귀';
+    h.style.display = 'none';
+    void h.offsetWidth;
+    h.style.display = '';
+  }
+  function m3dTuneStyle(map) {
+    try {
+      if (map.getLayer('building-3d')) {
+        /* render_height / render_min_height 가 null 인 건물 경고 방지 + 누락 건물은 12m 폴백 · 높이별 브랜드 블루 그라데이션 */
+        map.setPaintProperty('building-3d', 'fill-extrusion-height', ['coalesce', ['get', 'render_height'], 12]);
+        map.setPaintProperty('building-3d', 'fill-extrusion-base', ['coalesce', ['get', 'render_min_height'], 0]);
+        map.setPaintProperty('building-3d', 'fill-extrusion-color', ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 12], 0, '#E4ECF9', 20, '#CCDDF7', 60, '#9FBFF1', 120, '#5B93E8']);
+        map.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.94);
+      }
+    } catch (e) {}
+    try {
+      /* 권역 경계 — 라벨(symbol) 아래에 깔아 이름표를 가리지 않는다 */
+      var layers = (map.getStyle().layers || []);
+      var firstSym = null;
+      for (var i = 0; i < layers.length; i++) { if (layers[i].type === 'symbol') { firstSym = layers[i].id; break; } }
+      if (!map.getSource('m3d-zone')) {
+        map.addSource('m3d-zone', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        map.addLayer({ id: 'm3d-zone-fill', type: 'fill', source: 'm3d-zone', paint: { 'fill-color': '#2563EB', 'fill-opacity': 0.12 } }, firstSym || undefined);
+        map.addLayer({ id: 'm3d-zone-line', type: 'line', source: 'm3d-zone', paint: { 'line-color': '#2563EB', 'line-width': 2, 'line-opacity': 0.95 } }, firstSym || undefined);
+      }
+    } catch (e2) {}
+  }
+  function m3dCreate(c, z) {
+    var el = m3dEl();
+    if (!el || !window.maplibregl) throw new Error('maplibre missing');
+    el.innerHTML = '';
+    var map = new maplibregl.Map({
+      container: el, style: M3D_STYLE_URL,
+      center: [c.lng, c.lat], zoom: z, pitch: 55, bearing: -18,
+      minZoom: 3, maxZoom: 19, maxPitch: 70,
+      attributionControl: false, fadeDuration: 120
+    });
+    M3D.map = map; M3D.ready = false;
+    map.on('error', function () {});   /* 오프라인·타일 오류는 콘솔 에러 없이 무시(로드 실패는 아래 타임아웃이 처리) */
+    map.on('dragstart', function () { try { railInteractStart(true); } catch (e) {} });
+    map.on('rotatestart', function () { try { railInteractStart(true); } catch (e2) {} });
+    map.on('pitchstart', function () { try { railInteractStart(true); } catch (e3) {} });
+    map.on('zoomstart', function () { try { railInteractStart(true); } catch (e4) {} });
+    map.on('move', function () { try { railKeepHidden(); } catch (e5) {} });
+    map.on('moveend', function () { try { railInteractEnd(); } catch (e6) {} });
+    map.on('click', function () { try { closeRailPops(); } catch (e7) {} });
+    var loadTimer = setTimeout(function () {
+      if (M3D.map === map && !M3D.ready && state.mode3d) m3dFail('3D 입체 지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    }, 15000);
+    map.on('load', function () {
+      clearTimeout(loadTimer);
+      if (M3D.map !== map) return;
+      M3D.ready = true; M3D.loading = false;
+      m3dTuneStyle(map);
+      try {
+        var at = document.createElement('div'); at.className = 'm3d-attr'; at.textContent = '© OpenStreetMap · OpenFreeMap'; el.appendChild(at);
+        var hn = document.createElement('div'); hn.className = 'm3d-hint'; hn.setAttribute('aria-hidden', 'true'); el.appendChild(hn);
+      } catch (e8) {}
+      m3dHint();
+      try { map.resize(); } catch (e9) {}
+      sync3DOverlays(true);
+    });
+    requestAnimationFrame(function () { try { if (M3D.map === map) map.resize(); } catch (e10) {} });
+  }
+  function m3dCirclePoly(lat, lng, r, n) {
+    var out = [];
+    var dLat = r / 111320;
+    var dLng = r / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+    for (var i = 0; i <= n; i++) { var a = i / n * Math.PI * 2; out.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)]); }
+    return out;
+  }
+  function m3dZoneFeature() {
+    if (!state.active) return null;
+    var ring = null;
+    if (state.mode === 'radius') {
+      if (typeof zonePolyActive === 'function' && zonePolyActive() && state.zonePoly && state.zonePoly.length >= 3) {
+        ring = state.zonePoly.map(function (p) { return [Number(p[1]), Number(p[0])]; });
+      } else {
+        var cp = polyRefPoint();
+        ring = m3dCirclePoly(Number(cp.lat), Number(cp.lng), Number(state.radius) || 200, 96);
+      }
+    } else if (state.mode === 'polygon' && state.poly && state.poly.length >= 3) {
+      ring = state.poly.map(function (p) { return [Number(p[1]), Number(p[0])]; });
+    } else if (state.mode === 'polygon' && state.poly && state.poly.length >= 2) {
+      return { type: 'Feature', properties: { kind: 'line' }, geometry: { type: 'LineString', coordinates: state.poly.map(function (p) { return [Number(p[1]), Number(p[0])]; }) } };
+    }
+    if (!ring || ring.length < 3) return null;
+    var a0 = ring[0], a1 = ring[ring.length - 1];
+    if (a0[0] !== a1[0] || a0[1] !== a1[1]) ring = ring.concat([[a0[0], a0[1]]]);
+    return { type: 'Feature', properties: { kind: 'zone' }, geometry: { type: 'Polygon', coordinates: [ring] } };
+  }
+  function sync3DOverlays(force) {
+    if (!state.mode3d || !M3D.map || !M3D.ready) return;
+    var map = M3D.map;
+    /* 1) 권역 경계 */
+    try {
+      var src = map.getSource('m3d-zone');
+      if (src) {
+        var f = m3dZoneFeature();
+        src.setData({ type: 'FeatureCollection', features: f ? [f] : [] });
+      }
+    } catch (eZ) {}
+    /* 2) DOM 핀 — 깔끔하게 다시 그린다 (권역 안 핵심만) */
+    for (var i = 0; i < M3D.overlays.length; i++) { try { M3D.overlays[i].remove(); } catch (e0) {} }
+    M3D.overlays = [];
+    if (!state.active) return;
+    var ctr = polyRefPoint();
+    function addMk(lat, lng, cls, html, anchor) {
+      try {
+        var d = document.createElement('div');
+        d.className = 'm3d-mk ' + cls;
+        d.innerHTML = html;
+        var mk = new maplibregl.Marker({ element: d, anchor: anchor || 'center' }).setLngLat([lng, lat]).addTo(map);
+        M3D.overlays.push(mk);
+      } catch (eM) {}
+    }
+    /* 2D 마커의 권역 밖 투명 숨김(zone-far)과 같은 기준으로 3D 에도 권역 안·근처(zone-near)만 표시 */
+    function m3dWrapIn(wrap, lat, lng) {
+      if (wrap && wrap.classList) return !wrap.classList.contains('zone-far');
+      return (typeof zoneInside === 'function') ? zoneInside(lat, lng) : true;
+    }
+    addMk(Number(ctr.lat), Number(ctr.lng), 'm3d-mk-pin', '<div class="m3d-pin"></div>', 'center');
+    /* 대형 주거 이름표 — 권역 안(2D와 같은 기준) · 세대수 큰 순 8곳 */
+    try {
+      var apts = [];
+      for (var mi = 0; mi < markers.length; mi++) {
+        var x = markers[mi];
+        if (!x || !x.big || !x.b || !x.b.lat || !x.b.lng) continue;
+        var hh = Math.round(Number(xrayEffHh(x.b)) || Number(x.b.households) || 0);
+        if (hh <= 0) continue;
+        if (!m3dWrapIn(x.wrap, Number(x.b.lat), Number(x.b.lng))) continue;
+        apts.push({ lat: Number(x.b.lat), lng: Number(x.b.lng), name: shortComplexName(x.b) || x.b.name || '', hh: hh });
+      }
+      apts.sort(function (a, b) { return b.hh - a.hh; });
+      apts = apts.slice(0, 8);
+      for (var ai = 0; ai < apts.length; ai++) {
+        var ap = apts[ai];
+        addMk(ap.lat, ap.lng, 'm3d-mk-apt', '<div class="m3d-apt"><i></i>' + esc(ap.name) + '<small>' + fmt(ap.hh) + '세대</small></div>', 'center');
+      }
+    } catch (eA) {}
+    /* 경쟁점 배지 — stores · sector 레이어의 경쟁점 마커 중 권역 안 · 가까운 순 36곳 */
+    try {
+      var cps = [], seen = {};
+      ['stores', 'sector'].forEach(function (nm) {
+        var arr = layerMarkers[nm] || [];
+        for (var k = 0; k < arr.length; k++) {
+          var h = arr[k]; if (!h || !h.wrap || !h.el || !h.el.classList) continue;
+          if (!(h.el.classList.contains('lycv') || h.el.classList.contains('lysec'))) continue;
+          var la = parseFloat(h.wrap.getAttribute('data-lat')), ln = parseFloat(h.wrap.getAttribute('data-lng'));
+          if (!isFinite(la) || !isFinite(ln)) continue;
+          if (!m3dWrapIn(h.wrap, la, ln)) continue;
+          var txt = String(h.el.textContent || '').trim().slice(0, 4);
+          var key = la.toFixed(5) + ',' + ln.toFixed(5) + ',' + txt;
+          if (seen[key]) continue; seen[key] = 1;
+          var col = '', ink = '';
+          try { col = h.el.style.getPropertyValue('--lc') || ''; } catch (eC) {}
+          try { ink = h.el.style.getPropertyValue('--ink') || ''; } catch (eC2) {}
+          var dist = 0; try { dist = haversine(ctr.lat, ctr.lng, la, ln); } catch (eC3) {}
+          cps.push({ lat: la, lng: ln, txt: txt, col: col || '#1D6FE8', ink: ink || '#FFFFFF', dist: dist });
+        }
+      });
+      cps.sort(function (a, b) { return a.dist - b.dist; });
+      cps = cps.slice(0, 36);
+      for (var ci = 0; ci < cps.length; ci++) {
+        var c = cps[ci];
+        addMk(c.lat, c.lng, 'm3d-mk-cp', '<div class="m3d-cp" style="background:' + esc(c.col) + ';color:' + esc(c.ink) + '">' + esc(c.txt) + '</div>', 'center');
+      }
+    } catch (eC4) {}
+  }
+  function schedule3DSync(delay) {
+    if (!state.mode3d) return;
+    clearTimeout(M3D.syncTimer);
+    M3D.syncTimer = setTimeout(function () { try { sync3DOverlays(); } catch (e) {} }, delay == null ? 140 : delay);
+  }
 
   /* =========================================================
      하단 3탭 바 — 지도보기 · AI분석 · 환경설정
@@ -24291,6 +24612,7 @@
     if (mode !== 'tobacco' && mode !== 'kinder') return;
     if (DED.mode === mode) { exitDedicated(); return; }
     if (!ENGINE) { try { toast('지도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.'); } catch (e0) {} return; }
+    if (state.mode3d) { try { exit3D(true); } catch (e3Dd) {} }   /* v21.7.2 — 담배공고·노유자 전용 모드 진입 시 자동 2D 복귀 */
     try { if (tbPeek && tbPeek.on) tbPeekSet(false); } catch (eTB1) {}
     if (!DED.mode) {
       try { DED.savedView = { center: ENGINE.getCenter(), zoom: ENGINE.getZoom() }; } catch (e0a) {}
@@ -24541,10 +24863,11 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.29-v21.7.1';
+  var APP_VERSION = '2026.12.29-v21.7.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    '2026.12.29-v21.7.1 — (#73025·#73033·#73079) 담배소매인 데이터(전국 영업/정상 133,972곳 · 시·도 .json.gz 샤드) 연동: ① 편의점 경쟁점 상세 카드에 「담배소매인」 블록 — 정규화 상호·좌표(≤60m)·도로명+건물번호(≤150m) 매칭으로 지정일 · 5년 주기 추정 차수(1차/2차 재계약 …) · 만료 추정일 · D-잔여일(365일 미만 주황 · 90일 미만 빨강) · 「일반/구내 미확인」 표시(원천에 구분 컬럼 없음 · 추측 금지), 1900-01-01 자리표시값은 「지정일 미확인」, 미매칭은 「담배소매인 미확인」 1줄 ② 상권조사 중 우측 레일 「담배소매인」 순간 보기 토글 — ON 이면 기존 상권 마커(주거·단지배지·동칩·경쟁점·업소·켜진 레이어 핀·중심점)를 DOM·상태 그대로 visibility:hidden 하고 현재 뷰포트와 겹치는 시·도 샤드만 지연 로드(대전 174KB gz · DecompressionStream + 메모리 캐시 · 평문 폴백)해 주변 전체 담배소매인(편의점 브랜드 배지 + 일반 소매점 단색 「담배」 배지) 핀 표시 · 핀 탭 시 상호·주소·지정일·차수·만료·D-day 상세 카드 · 뷰포트 이동/줌 시 갱신 ③ OFF 즉시 담배 핀 제거 + 숨겨 둔 기존 마커 100% 원복(재스캔·재API 0) · ?v=2171',
+    '2026.12.29-v21.7.2 — 「3D 입체」 지도 모드(무료·무키·지연 로드): ① 우측 레일 「지도 종류」 확장 알약에 4번째 옵션 「3D 입체」 추가 — 일반·위성·지적도는 기존 네이버 2D 100% 그대로, 3D 선택 시에만 MapLibre GL JS + OpenFreeMap 벡터 타일을 그때 불러와 풀스크린 #map3d 로 표시(2D 진입 속도 영향 0 · API 키 0 · 모바일은 「3D」 라벨 축약) ② 2D의 현재 중심 좌표·줌을 이어받아 기울기 55°·방위 -18°로 열고 드래그 회전·우클릭/두 손가락 기울기·휠/핀치 줌 자유 — 2D로 돌아올 때 3D 현재 중심·줌을 네이버 지도에 그대로 동기화 ③ 한국 건물 높이(OSM render_height)로 실제 입체 건물 — 높이 누락 건물은 12m 폴백 · 높이별 브랜드 블루 그라데이션 ④ 중심 빨간 핀·권역 경계(반경 원·도보/차량 권역·직접 그린 다각형)·대형 주거 이름표(권역 안 세대수 상위 8)·경쟁점 배지(권역 안 가까운 36곳)를 3D 마커로 가볍게 동기화 ⑤ 일반·위성·지적도 선택 즉시 #map3d 숨김 + 네이버 2D 마커·분석 상태 100% 보존(추가 /api/ 재호출 0) · 담배공고·노유자 전용 모드·다각형 그리기·새 영역 조사·내 위치 이동 시 자동 2D 복귀 · 3D에서도 레일 +/− 확대·축소 동작 · ?v=2172',
+    '2026.12.29-v21.7.1 — (#73025·#73033·#73079) 담배소매인 데이터(전국 영업/정상 133,972곳 · 시·도 .json.gz 샤드) 연동: ① 편의점 경쟁점 상세 카드에 「담배소매인」 블록 — 정규화 상호·좌표(≤60m)·도로명+건물번호(≤150m) 매칭으로 지정일 · 5년 주기 추정 차수(1차/2차 재계약 …) · 만료 추정일 · D-잔여일(365일 미만 주황 · 90일 미만 빨강) · 「일반/구내 미확인」 표시(원천에 구분 컬럼 없음 · 추측 금지), 1900-01-01 자리표시값은 「지정일 미확인」, 미매칭은 「담배소매인 미확인」 1줄 ② 상권조사 중 우측 레일 「담배소매인」 순간 보기 토글 — ON 이면 기존 상권 마커(주거·단지배지·동칩·경쟁점·업소·켜진 레이어 핀·중심점)를 DOM·상태 그대로 visibility:hidden 하고 현재 뷰포트와 겹치는 시·도 샤드만 지연 로드(대전 174KB gz · DecompressionStream + 메모리 캐시 · 평문 폴백)해 주변 전체 담배소매인(편의점 브랜드 배지 + 일반 소매점 단색 「담배」 배지) 핀 표시 · 핀 탭 시 상호·주소·지정일·차수·만료·D-day 상세 카드 · 뷰포트 이동/줌 시 갱신 ③ OFF 즉시 담배 핀 제거 + 숨겨 둔 기존 마커 100% 원복(재스캔·재API 0) · ?v=2172',
 '2026.12.29-v21.7.0 — (#72760·IMG_0035) 우측 레일 좌측 슬라이드 확장형 알약 메뉴: ① 우측 레일의 선택형 버튼을 누르면 버튼 왼쪽으로 흰색 글래스 알약이 부드럽게 늘어나 펼쳐지고(max-width·translateX·opacity 220ms cubic-bezier(0.22,1,0.36,1)), 옵션을 1번 탭하면 택1 후 자동으로 접힌다 — 「지도 종류」 = 일반·위성·지적도(기존 순환 토글 대체 · 현재 선택은 시그니처 블루) / 「권역」 = 반경(m)·도보(분)·차량(분)(택1 후 해당 모드의 프리셋·직접입력·적용 카드가 열림) ② 확장 알약은 항상 1개만 펼침(상호 배타) · 지도 빈 곳 탭·ESC·휠 스크롤·지도 드래그 시 자동 닫힘 ③ 업종·레이어·범례·권역처럼 목록이 긴 팝오버 카드는 그대로 두고 레일 바로 왼쪽에 붙는 같은 글래스·모서리(18px)·등장 모션(rpopIn)·접힘 모션(rpopOut)으로 통일 ④ 권역 팝오버 안 3단 탭(.zseg) 제거 → 알약으로 이동 · ?v=2170',
     '2026.12.29-v21.6.9 — (#72719·#72731·#72736·#72746·#72752) ① 지도보기 요약 시트의 상권 인프라(상가 업소·숙박업·버스정류장·지하철역·학교·대학)와 켜진 레이어(종합병원·유치원·학원·도서관·공단·신축·공공기관·정비구역) 행에 › 화살표를 달고, 켜진 레이어도 눌러서 권역 안 실제 목록(이름·요약·거리순·더 보기)을 펼치는 아코디언으로 업그레이드 — 목록 항목을 탭하면 시트 축소 + 해당 마커로 지도 이동 + 펄스 + 상세 카드 오픈, 0건이면 「현재 권역 내 없음」 1줄 ② 레이더 스캔 중(body.zone-scanning·sonar-on) 반경·도보·차량·다각형 모든 모드에서 중심 빨간 핀의 흰색 테두리·빨간 파장 링(cpulse)을 숨겨 뚫린 구멍처럼 보이지 않게 하고(작은 빨간 점만 유지), 스캔이 끝나면 부드럽게 복귀 ③ 다각형 1·2단계 안내 배너를 PC·모바일 모두 지도 상단 중앙 알약 카드로 옮기고 은은한 숨쉬기(ppBreath) 적용(PC 검색창·우측 레일과 겹침 0px · 모바일은 --top-h 아래 중앙) · ?v=2169',
     '2026.12.29-v21.6.8 — (#72680·#72683·#72689·#72698·#72708·IMG_0030~IMG_0032) PC 좌측 칼각 단일 컬럼 + 지도보기 시트 상권 인프라·켜진 레이어 노출: ① PC(≥900px) 검색창(.top 16px·404px)과 요약 시트·AI분석/환경설정 탭 패널·상세 카드(.detail)·담배공고/노유자 목록 시트(.dedsheet)·전용 상단 바(.dedbar) 모두 left 16px·width 404px 로 통일(상세 카드 436px·320px 제거, 담배공고 와이드 시트 가운데 760px 제거, 전용 모드 상세 카드도 좌측 컬럼) ② PC 펼침 시트·탭 패널·전용 시트 상단을 검색창 바로 아래(+10px, 전용 모드는 전용 바 아래 60px)까지 최대 높이로 올려 세대수 7줄 + 상권 인프라(상가·숙박·버스·지하철·학교)가 한 화면에 보이게(넘치면 내부 스크롤 · 1440×900 은 전체 한 화면) ③ 펼칠 때 sBody.scrollTop=0 초기화로 총 세대수(778 세대) 상단 잘림 0px + 라벨·값 수평 정렬 실측 오차 0px ④ 상권 인프라 아래 「켜진 레이어」 섹션 추가 — 종합병원·유치원·학원·도서관·공단·신축·공공기관·정비구역·유동 히트맵 ON 시 건수 표시 · ?v=2169',
@@ -24786,7 +25109,7 @@
   function tbFetchManifest() {
     if (tbManifest) return Promise.resolve(tbManifest);
     if (tbManifestP) return tbManifestP;
-    tbManifestP = fetch(TB_DATA_BASE + 'manifest.json?v=2171', { cache: 'force-cache' }).then(function (r) {
+    tbManifestP = fetch(TB_DATA_BASE + 'manifest.json?v=2172', { cache: 'force-cache' }).then(function (r) {
       if (!r.ok) throw new Error('manifest ' + r.status);
       return r.json();
     }).then(function (d) { tbManifest = d; return d; }, function (e) { tbManifestP = null; throw e; });
@@ -24799,14 +25122,14 @@
     if (!m) return Promise.reject(new Error('no_shard'));
     function loadPlain() {
       if (!m.plain) return Promise.reject(new Error('no_plain'));
-      return fetch(TB_DATA_BASE + m.plain + '?v=2171', { cache: 'force-cache' }).then(function (r) {
+      return fetch(TB_DATA_BASE + m.plain + '?v=2172', { cache: 'force-cache' }).then(function (r) {
         if (!r.ok) throw new Error('plain ' + r.status);
         return r.json();
       });
     }
     var p;
     if (typeof DecompressionStream === 'function') {
-      p = fetch(TB_DATA_BASE + m.file + '?v=2171', { cache: 'force-cache' }).then(function (r) {
+      p = fetch(TB_DATA_BASE + m.file + '?v=2172', { cache: 'force-cache' }).then(function (r) {
         if (!r.ok) throw new Error('gz ' + r.status);
         return r.arrayBuffer();
       }).then(function (buf) {
@@ -25176,6 +25499,10 @@
     findDongByCode: findDongByCode,
     setCadastral: setCadastral,
     setSatellite: setSatellite,
+    setBaseMapKind: setBaseMapKind,
+    enter3D: enter3D,
+    exit3D: exit3D,
+    M3D: M3D,
     setViewMode: setViewMode,
     placeGeo: placeGeoLoad,
     setTab: setTab,
