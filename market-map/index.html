@@ -2533,6 +2533,47 @@
   .smxlead .lymk.smxpill b { font-size: 10px; }
 
   /* =========================================================
+     v21.8.6 (#74655) — 모바일 업종 칩 바 (지도 위 가로 1줄 플로팅)
+     · 모바일(≤899px)에서 펼친 시트의 업종 칩/막대를 탭하면 시트가 접힘 미니바(54px)로 내려와 지도가 100% 보임
+     · 접힘 미니바 바로 위 · 우측 레일 왼쪽에 글래스 가로 1줄 칩 바(전체(해제) + 업종 칩)를 띄워
+       시트를 다시 열지 않고 지도를 보며 업종을 바로 전환
+     · PC(≥900px) · 전용 모드 · 담배소매인 순간 보기 · 시트 펼침 · 상세 카드 · 탭 패널 · 키보드 열림에서는 숨김
+     ========================================================= */
+  .smx-dock { display: none; }
+  @media (max-width: 899px) {
+    .smx-dock {
+      display: flex; align-items: center; gap: 5px; position: fixed; z-index: 635;
+      left: 10px; right: 60px; bottom: calc(var(--tab-h, 56px) + var(--sheet-collapsed-h, 54px) + 12px);
+      height: 44px; padding: 4px 5px;
+      flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08);
+      -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px);
+      -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x;
+      scrollbar-width: none; -ms-overflow-style: none;
+      opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.2s;
+    }
+    .smx-dock::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    .smx-dock.on { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+    body.heat-on .smx-dock { bottom: calc(var(--tab-h, 56px) + var(--sheet-collapsed-h, 54px) + 12px + 38px); }
+    .smx-dock .smx-chip { flex: none; height: 34px; padding: 0 10px 0 8px; font-size: 11.5px; }
+    .smx-dock .smx-chip b { font-size: 11.5px; }
+    .smx-dall { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 34px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, 0.14); background: #FFFFFF; color: #0F172A; font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .smx-dall:active { background: #EEF2F7; }
+    /* 칩 바가 뜨면 같은 줄의 좌하단 지도 레이어 부채꼴은 잠시 비켜(겹침 0px) */
+    body.smx-dock-on .viewseg { opacity: 0 !important; pointer-events: none !important; }
+    body.smx-dock-on .viewseg .vfan-fab, body.smx-dock-on .viewseg .vsegbtn, body.smx-dock-on .viewseg .vfan-scrim { pointer-events: none !important; }
+  }
+  body.sheet-open .smx-dock, body.tab-panel-open .smx-dock, body.detail-open .smx-dock, body.kb-open .smx-dock { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  body.mode-tobacco .smx-dock, body.mode-kinder .smx-dock, body.mode-newapt .smx-dock, body.tobacco-peek-on .smx-dock { display: none !important; }
+  /* 업종 순간 보기 핀(.smx-wrap)도 전용 모드·담배소매인 순간 보기에서는 잠시 숨김(상태 유지 · 복귀 시 그대로 복원) */
+  body.mode-tobacco .smx-wrap, body.mode-kinder .smx-wrap, body.mode-newapt .smx-wrap, body.tobacco-peek-on .smx-wrap { display: none !important; }
+  @media (min-width: 900px) { .smx-dock { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .smx-dock { transition: none !important; } }
+
+  /* =========================================================
      v21.8.0 (#73971·#73985) — 신축APT 전용 모드 (body.mode-newapt)
      · 담배소매인 바로 아래 「신축APT」 타일 → 기존 상권 마커·레이더·시트 100% 숨김 (복귀 시 원복)
      · 핀: .tp-dot + .tp-stem + 세대수 알약 배지(4단계 컬러) · z ≤ 15 광역은 .dmcl 숫자 클러스터
@@ -2892,6 +2933,9 @@
     </div>
   </div>
 </section>
+
+<!-- v21.8.6 (#74655) — 모바일 업종 칩 바: 시트가 접힌 동안 지도 위(접힘 미니바 바로 위)에 가로 1줄로 뜨는 업종 전환 칩 바 -->
+<div id="storeMixDock" class="smx-dock" role="group" aria-label="업종 칩 바 — 지도에서 업종 전환"></div>
 
 <!-- ===== 진행 / 오류 ===== -->
 <div id="progress" class="progress hidden" role="alertdialog" aria-label="불러오는 중">
@@ -8714,6 +8758,7 @@
       applySheetH(peekH);
       try { var sbPk = document.getElementById('sBody'); if (sbPk) sbPk.scrollTop = 0; } catch (eSbPk) {}   /* v21.7.9 (#74121) — 상단 숫자 잘림 방지 */
     }
+    try { updateStoreMixDock(); } catch (eSMdC) {}   /* v21.8.6 — 접힘 상태에 맞춰 모바일 업종 칩 바 표시/숨김 */
     setTimeout(declutter, 300);
   }
   /* v17.1 (#59775) — 메인 지도 탭 시 하단 시트·탭 패널 자동 접기 */
@@ -8756,6 +8801,7 @@
     }
     document.body.classList.toggle('sheet-open', state.sheetOpen);
     if (state.sheetOpen) setViewSegOpen(false);
+    try { updateStoreMixDock(); } catch (eSMdS) {}   /* v21.8.6 — 시트 펼침/접힘에 맞춰 모바일 업종 칩 바 표시/숨김 */
     setTimeout(declutter, 300);
   }
   sHead.addEventListener('click', function (e) {
@@ -19025,12 +19071,13 @@
     try { if (detailEl && !detailEl.classList.contains('hidden')) hideDetail(); } catch (eH) {}
     if (state.active) { try { renderLayerMarkers('stores'); } catch (e1) {} }
     try { updateStoreMixBar(); } catch (e2) {}
+    try { updateStoreMixDock(); } catch (e3) {}
   }
   function updateStoreMixBar() {
     var sec = document.getElementById('storeMixSec');
     if (!sec) return;
     var calc = storeMixCalc();
-    if (!calc) { sec.classList.add('hidden'); return; }
+    if (!calc) { sec.classList.add('hidden'); try { updateStoreMixDock(null); } catch (eSMd0) {} return; }
     sec.classList.remove('hidden');
     var totalEl = document.getElementById('storeMixTotal');
     var barEl = document.getElementById('storeMixBar');
@@ -19052,6 +19099,7 @@
       barEl.innerHTML = ''; chipsEl.innerHTML = '';
       barEl.classList.add('hidden'); chipsEl.classList.add('hidden'); actEl.classList.add('hidden');
       if (emptyEl) emptyEl.classList.remove('hidden');
+      try { updateStoreMixDock(calc); } catch (eSMd1) {}
       return;
     }
     if (emptyEl) emptyEl.classList.add('hidden');
@@ -19067,6 +19115,7 @@
     }
     barEl.innerHTML = segs;
     chipsEl.innerHTML = chips;
+    try { updateStoreMixDock(calc); } catch (eSMd2) {}   /* v21.8.6 — 모바일 지도 위 가로 1줄 칩 바 동기화 */
     if (!state.storeMixFilter) { actEl.classList.add('hidden'); actEl.innerHTML = ''; return; }
     var ab = null;
     for (var a = 0; a < calc.buckets.length; a++) if (calc.buckets[a].key === state.storeMixFilter) ab = calc.buckets[a];
@@ -19090,6 +19139,71 @@
       if (!hit) return;
       var k = hit.getAttribute('data-mix') || '';
       setStoreMixFilter(k === state.storeMixFilter ? '' : k);
+      /* v21.8.6 (#74655) — 모바일: 업종을 고르면 펼친 시트를 접힘 미니바로 쏙 내려 지도가 즉시 100% 보이게 (PC는 시트 열림 유지) */
+      if (state.storeMixFilter && isMobileViewport()) { try { setCollapsed(true); } catch (eSMC) {} }
+    });
+  })();
+  /* v21.8.6 (#74655) — 모바일(≤899px) 전용 지도 위 가로 1줄 업종 칩 바:
+     · body.store-mix-on + 모바일 + 접힌 시트(isCollapsed)일 때만 표시
+     · 전체(해제) + 현재 권역 업종 칩 전부(각 색 점 · 활성 칩 강조) — 가로 스와이프 1줄 스크롤
+     · PC(≥900px)는 좌측 시트 안 칩을 그대로 사용하므로 숨김 · 전용 모드·담배소매인 순간 보기에서도 숨김 */
+  function isMobileViewport() {
+    try { return window.innerWidth < 900; } catch (e) { return false; }
+  }
+  function updateStoreMixDock(calcArg) {
+    var dock = document.getElementById('storeMixDock');
+    if (!dock) return;
+    if (!calcArg) calcArg = storeMixCalc();
+    var bc = document.body.classList;
+    var special = bc.contains('mode-tobacco') || bc.contains('mode-kinder') || bc.contains('mode-newapt') || bc.contains('tobacco-peek-on');
+    var active = !!(state.storeMixFilter && state.active && (layers.stores || layers.storePills) && calcArg && calcArg.total);
+    var show = !!(isMobileViewport() && active && !special && state.sheetCollapsed && !state.sheetOpen);
+    if (active && calcArg) {
+      var bsig = (calcArg.buckets || []).map(function (x) { return x.key + ':' + x.count; }).join(',');
+      if (dock.getAttribute('data-bsig') !== bsig) {
+        var html = '<button type="button" class="smx-dall" data-mix="" aria-label="업종 필터 전체 해제">전체(해제)</button>';
+        for (var i = 0; i < calcArg.buckets.length; i++) {
+          var x = calcArg.buckets[i];
+          var aria = x.label + ' ' + fmt(x.count) + '곳';
+          html += '<button type="button" class="smx-chip smx-dchip" data-mix="' + x.key + '" aria-pressed="false" aria-label="' + esc(aria + ' — 지도에서 보기') + '">' +
+            '<i aria-hidden="true"></i><span>' + esc(x.label) + '</span><b>' + fmt(x.count) + '</b></button>';
+        }
+        dock.innerHTML = html;
+        dock.setAttribute('data-bsig', bsig);
+        dock.scrollLeft = 0;
+      }
+      var chips = dock.querySelectorAll('.smx-chip');
+      var onEl = null;
+      for (var c = 0; c < chips.length; c++) {
+        var on = chips[c].getAttribute('data-mix') === state.storeMixFilter;
+        chips[c].classList.toggle('on', on);
+        chips[c].setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) onEl = chips[c];
+      }
+      if (show && onEl && dock._onKey !== state.storeMixFilter) {
+        /* 활성 칩이 화면 밖(오른쪽)에 있으면 보이도록 가로 스크롤만 이동 */
+        try {
+          var r1 = dock.getBoundingClientRect(), r2 = onEl.getBoundingClientRect();
+          if (r2.left < r1.left + 4 || r2.right > r1.right - 4) dock.scrollLeft += (r2.left - r1.left) - 12;
+        } catch (eSc) {}
+      }
+      dock._onKey = show ? state.storeMixFilter : '';
+    }
+    dock.classList.toggle('on', show);
+    bc.toggle('smx-dock-on', show);
+  }
+  (function bindStoreMixDockUI() {
+    var dock = document.getElementById('storeMixDock');
+    if (!dock) return;
+    dock.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var hit = t.closest('[data-mix]');
+      if (!hit || !dock.contains(hit)) return;
+      var k = hit.getAttribute('data-mix') || '';
+      /* 전체(해제) → 필터 해제(바 숨김 + 평상시 지도 100% 복원) · 업종 칩 → 시트를 열지 않고 지도 위에서 즉시 전환 */
+      if (!k) { setStoreMixFilter(''); return; }
+      setStoreMixFilter(k);
     });
   })();
   function infraDetailHtml(n) {
@@ -23130,6 +23244,7 @@
       else if (state.sheetCollapsed) { sheetEl.style.height = COLLAPSED_H + 'px'; applySheetH(COLLAPSED_H); }
       else if (state.active) { peekH = Math.ceil(sheetEl.getBoundingClientRect().height); sheetEl.style.height = peekH + 'px'; applySheetH(peekH); }
       else applySheetH(0);
+      try { updateStoreMixDock(); } catch (eSMdR) {}   /* v21.8.6 — 모바일 ↔ PC 폭 변경 시 업종 칩 바 재계산 */
       declutter();
     }, 200));
     window.addEventListener('orientationchange', function () {
@@ -26002,9 +26117,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.5';
+  var APP_VERSION = '2026.12.30-v21.8.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.8.6 — (#74655·ScreenRecording_14-06-21) 모바일 업종 구성 칩 탭 → 시트 자동 접힘 + 지도 위 가로 1줄 업종 칩 바: ① 모바일(≤899px)에서 펼친 시트의 업종 구성 칩/막대 세그먼트를 탭하면(state.storeMixFilter 활성) 펼친 시트가 접힘 미니바(54px)로 쏙 내려와 지도가 즉시 100% 보임 — PC(≥900px)는 좌측 컬럼 시트 열림 그대로 유지 ② 접힘 미니바 바로 위·우측 레일 왼쪽에 글래스 가로 1줄 플로팅 칩 바(#storeMixDock · overflow-x:auto · nowrap) 노출 — 첫 버튼 「전체(해제)」(탭 시 필터 해제 → 바 숨김 + 평상시 지도 100% 복원) + 현재 권역 업종 칩 전부(색 점 · 활성 칩 컬러 테두리·배경 강조) · 칩을 탭할 때마다 시트를 다시 열지 않고 지도 위에서 즉시 해당 업종 핀 전환(같은 칩 재탭 시 유지) · 가로 스와이프 스크롤 · 활성 칩이 화면 밖이면 자동으로 보이게 스크롤 ③ 바가 뜨면 같은 줄의 좌하단 지도 레이어 부채꼴(#viewSeg)은 잠시 비켜 겹침 0px · 유동 추정치(heat-on)가 켜지면 바도 38px 위로 ④ 복귀·안전: 전체(해제)·권역 재조사·전용 모드(담배공고·노유자·신축APT) 진입·담배소매인 순간 보기 ON·시트 펼침·상세 카드·탭 패널·키보드 열림 시 자동 숨김 · 전용 모드·담배소매인 순간 보기에서는 업종 핀(.smx-wrap)도 잠시 숨김 · 담배소매인 순간 보기 ON 시 업종 순간 보기 자동 해제 · 시트 안 기존 칩/막대 그대로 동작 · MM.storeMixDebug 추가 · ?v=2186',
     '2026.12.30-v21.8.5 — (#74604·#74633) SWOT 삭제 · 가까운 경쟁점 반짝임 제거 · 지도보기 아파트 선택 강조 전환: ① AI분석 「추가 상권 정보」 안 SWOT 자동 분석 카드(강점·약점·기회·위협 4칸)와 생성 로직(aiSwot·aiSectorSwot·swotCardHtml)·전용 CSS 완전 삭제 — 특이사항·출처 보기·상권 유형·요약표·경쟁점 현황은 그대로 ② 최인접 1순위 경쟁점 배지(.lymk.near1)의 반짝임 애니메이션(mmNearPulse 1.9s 무한 반복) 삭제 → 숨쉬지 않는 정적 빨간 강조 링(animation: none · opacity 0.88)으로 고정 표시 ③ 지도보기에서 아파트 선택 시 주황 점(.fpulse) 대신 기존 아파트 마커(.aname/.bdot)에 경쟁점과 같은 빨간 강조 링(.aptfocus · 정적) + 중심 빨간 핀(.cmark)→선택 아파트 얇은 빨간 점선 방향선·화살표(16px 뒤 · 아파트를 가리키는 방향 · 5초 후 자동 해제) — 세대수·이름표 목록·주거 유형 아코디언 공통, 버스·지하철·학교·상가 업소 등 다른 항목은 기존 앰버 강조 링 유지 · ?v=2185',
     '2026.12.30-v21.8.4 — (#74555·#74564·#74569·IMG_0062) 중복 밀집 핀 기본 OFF + 업종 구성 가로 막대 + 칩 순간 보기: ① 기본 레이어 정리 — 최초·깨끗한 진입은 세대수·이름표(markers)·경쟁점(stores)·업소수(storePills)만 ON, 학원·교습소·공단·기업·숙박·도서관·공공기관·정비구역·종합병원·유치원·신축·입주예정·학교·버스·지하철·히트맵은 기본 OFF(불필요한 초기 호출·렌더 0) · 옛 저장값(spoton_layers_v1에 「전체 켜기」로 굳은 값)은 __v=2184 1회 마이그레이션으로 보조 레이어 기본값(OFF) 정리(사용자가 직접 끈 핵심 stores·storePills는 존중) · 이후 레이어 팝업에서 직접 켠 값은 그대로 저장 · 레이어 팝업에 「기본값」 버튼 추가(깔끔한 기본 상태로 한 번에 복원) ② 지도보기 펼친 시트 「전체 세대수」 바로 아래 · 「상권 인프라」 위에 「업종 구성」 가로 막대 — 이미 불러온 상가 업소 데이터(추가 API 0건)의 대분류를 음식·카페 / 소매·생활 / 학원·교습 / 병원·의원 / 서비스·기타 5버킷으로 집계, 세그먼트 폭 = 실제 비율(최대잔여법 정수 % 합계 100), 칩에 건수·% 표시, 0곳은 「반경 내 상가 업소가 없습니다」 ③ 칩/막대 탭 = 그 업종만 순간 보기 — body.store-mix-on으로 업소수 파란 숫자·경쟁점·세대수·다른 핀을 숨기고 선택 업종 업소만 해당 색 핀(건물별 「학원 2」 알약 · 단일은 업종명, 탭 시 그 건물의 해당 업종만 상세 카드) · 시트에 선택 업종 건수·해제 버튼 미니 요약 · 같은 칩 다시 탭·해제·권역 재조사 시 평상시 100% 복원 · ?v=2184',
     '2026.12.30-v21.8.3 — (#74532) 선택 강조 핀 숨쉬기(펄스) 애니메이션 전역 제거: v21.8.1에서 도입한 선택 위치 강조 링의 앰버 물결(@keyframes fpBreath · 2.1s 무한 반복)을 삭제 → 선택된 위치는 숨쉬지 않는 정적 앰버/오렌지(#F97316) 얇은 1겹 링(animation: none · 고정 opacity 0.92 · scale(1)) + 중앙 점 .fpdot(scale(1.1) · 그림자 0 6px 18px rgba(15,23,42,0.2))으로 한눈에 구분 유지 · 상권 인프라 목록(버스·지하철·학교·숙박·상가 업소)·켜진 레이어 목록(공공기관 북대전세무서 포함 · 경쟁점·신축APT·정비구역·종합병원·유치원·학원·도서관·공단·세대수 등) 클릭 시 모두 동일 적용 · 중심 빨간 핀(.cmark)·전용 모드 핀 기본 규칙은 그대로 · ?v=2183',
@@ -26881,6 +26997,7 @@
     if (on) {
       tbPeek.on = true;
       tbPeek.renderKey = '';
+      try { if (state.storeMixFilter) resetStoreMixFilter(true); } catch (eSMtb) {}   /* v21.8.6 — 담배소매인 순간 보기 ON 시 업종 순간 보기·칩 바 자동 해제 */
       document.body.classList.add('tobacco-peek-on');
       if (btn) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
       try { closeRailPops(); } catch (e1) {}
@@ -27088,6 +27205,36 @@
       };
     },
     APP_VERSION: APP_VERSION,
+    /* v21.8.6 검증용 — 모바일 업종 칩 바 · 시트 자동 접힘 상태 */
+    storeMixDebug: function () {
+      var dock = document.getElementById('storeMixDock');
+      var sec = document.getElementById('storeMixSec');
+      var r = function (el) { if (!el) return null; var b = el.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), b: Math.round(b.bottom), r: Math.round(b.right) }; };
+      var cs = dock ? getComputedStyle(dock) : null;
+      var ps = document.querySelectorAll('.smx-wrap'), shown = 0;
+      for (var i = 0; i < ps.length; i++) { var pc = getComputedStyle(ps[i]); if (pc.display !== 'none' && pc.visibility !== 'hidden' && Number(pc.opacity) > 0.01) shown++; }
+      var chips = dock ? dock.querySelectorAll('.smx-chip') : [];
+      var onEl = dock ? dock.querySelector('.smx-chip.on') : null;
+      return {
+        filter: state.storeMixFilter, mobile: isMobileViewport(),
+        sheetOpen: !!state.sheetOpen, sheetCollapsed: !!state.sheetCollapsed,
+        sheetH: Math.round(sheetEl.getBoundingClientRect().height),
+        sheetTop: Math.round(sheetEl.getBoundingClientRect().top),
+        dockOn: !!(dock && dock.classList.contains('on')),
+        dockVisible: !!(dock && cs && cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05),
+        dockRect: r(dock), dockClear: !!(dock && dock.querySelector('.smx-dall')),
+        dockClearText: dock && dock.querySelector('.smx-dall') ? dock.querySelector('.smx-dall').textContent : '',
+        dockChips: chips.length,
+        dockChipKeys: Array.prototype.map.call(chips, function (c) { return c.getAttribute('data-mix'); }),
+        dockActive: onEl ? onEl.getAttribute('data-mix') : '',
+        dockBodyCls: document.body.classList.contains('smx-dock-on'),
+        sheetRect: r(sheetEl), railRect: r(document.querySelector('#mapRail .rrail-col')), viewSegRect: r(document.getElementById('viewSeg')),
+        viewSegOp: (function () { var v = document.getElementById('viewSeg'); return v ? Number(getComputedStyle(v).opacity) : null; })(),
+        pins: ps.length, pinsShown: shown,
+        secShown: !!(sec && !sec.classList.contains('hidden')),
+        buckets: (function () { var c = storeMixCalc(); return c ? c.buckets.map(function (x) { return x.key + ':' + x.count; }) : []; })()
+      };
+    },
     /* v21.4.3 검증용 디버그 핸들 */
     compCircleDebug: function () { return { on: compCircleOn, has: !!compCircle, point: compCirclePoint, areaKey: compCircleAreaKey, radius: (compCircle && compCircle.ov && compCircle.ov.getRadius) ? Number(compCircle.ov.getRadius()) : null, btn: (function () { var b = $('cprCircleBtn'); return b ? b.getAttribute('aria-pressed') : null; })() }; },
     gpsDebug: function () { var w = gpsMarker ? gpsMarker.wrap : null; return gpsMarker ? { dup: !!(w && w.classList.contains('gps-dup')), disp: w ? getComputedStyle(w).display : '', pxDist: gpsCenterPxDist() } : null; },
