@@ -14801,6 +14801,8 @@
     var diff = lp.target - lp.pct;
     if (lpReducedMotion() || Math.abs(diff) < 0.04) lp.pct = lp.target;
     else { lp.pct += Math.max(diff * 0.12, 0.05); if (lp.pct > lp.target) lp.pct = lp.target; }   /* 프레임마다 목표를 향해 지수 감쇠 — 200ms 계단 없이 매끄럽게 */
+    /* v21.9.30 (#80861) — 완료(finishing·100%) 순간에는 마지막 1% 보간을 건너뛰고 즉시 100%로 스냅(레이더 종료·survey-busy 해제와 같은 틱) */
+    if (lp.finishing && lp.target >= 100) lp.pct = 100;
     lpBarApply(lp.pct);
     if (SURVEY_ANIM) SURVEY_ANIM.onPaint(lp.pct);
     lpLabel(lpCurLabel(lp.pct));
