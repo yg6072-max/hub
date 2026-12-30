@@ -279,92 +279,38 @@
   .brand .bword-en b { color: #2563EB; }
   /* v17.3 — 상단 우측 상태 배지(.srcpill 「건축물대장 · ○○」) 제거로 헤더 단순화 */
 
-  /* ---------- v21.4.2 (#69489·IMG_9957) — 헤더 돋보기 마스코트(초록 모자 · assets/mascot-*.webp 투명 포즈 4종) ----------
-     · 로고 오른쪽 ~ 검색창 위 빈 레인(바닥선 정렬 · 헤더 높이 26→30px만 늘림) · 터치는 캐릭터 이미지 본체만(레인·버튼 pointer-events none → img만 auto)
-     · 평소: 천천히 좌→우 산책 → 잠깐 멈춤(think 포즈 · 고개 갸웃) → 좌우 반전 → 우→좌 복귀 + 통통 바운스
-     · body.zone-scanning / body.summary-loading(조사 중): 1.8배속 질주(run 포즈 · 10.8s→6s) + 경쾌한 통통
-     · 조사 완료(.is-joy): 제자리 폴짝 점프 + ✦ 반짝 1회 · 탭(.is-tap): 톡 점프 + 기울기 1회
-     · transform·opacity만 사용(GPU 60fps) · prefers-reduced-motion 에서는 정지 · 색상은 :root --ms-filter(hue-rotate) */
+  /* ---------- v21.9.16 (#77256·#77274·#77289) — 지도 우상단 마스코트 → 편의점 4사 BI 차분한 롤링 배지 ----------
+     · 기존 로봇 캐릭터(assets/mascot-*.webp) 표시 제거 · 헤더 우측 끝 36×36 콤팩트 라운드 사각 배지
+     · CU → GS25 → 7-ELEVEN → emart24 가 3초 간격으로 세로로 차분하게 굴러 내려가는 롤링
+       (12s 주기 = 4사 × 3초 · 2.4s 정지 + 0.6s 슬라이드 · 트랙 끝 CU 복제 1장으로 끊김 0)
+     · 브랜드 BI는 앱 내 컬러·텍스트만 재사용(새 이미지 0개 · 용량 증가 0) · transform만 사용(GPU 60fps)
+     · prefers-reduced-motion: reduce → 롤링 정지 · 첫 브랜드 CU 정적 노출
+     · 레인 높이 30px 유지(헤더 높이·--top-h 불변) · 배지는 우측 정렬 absolute → 상단 타이틀·검색창과 겹침 0px² */
   .apphead { min-height: 30px; pointer-events: none; }
   .apphead .brand { pointer-events: auto; }
-  .mascot-lane { position: relative; flex: 1 1 auto; min-width: 0; height: 30px; margin-left: 4px; pointer-events: none; --ms-h: 34px; --ms-range: 200px; --ms-walk: 10.8s; --ms-bob: 0.43s; }
-  .mascot { position: absolute; left: 0; bottom: -3px; width: calc(var(--ms-h) * 1.075); height: var(--ms-h); margin: 0; padding: 0; border: 0; background: none; pointer-events: none; -webkit-tap-highlight-color: transparent; }
-  .ms-travel { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; will-change: transform; animation: msTravel var(--ms-walk) linear infinite; }
-  .ms-bob { position: relative; display: block; width: 100%; height: 100%; transform-origin: 50% 100%; will-change: transform; animation: msBob var(--ms-bob) ease-in-out infinite; }
-  .ms-img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: auto; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; filter: var(--ms-filter, none); transition: opacity 0.16s ease; }
-  .ms-idle { opacity: 1; }
-  .ms-think { animation: msThink var(--ms-walk) linear infinite; }
-  .ms-spark { position: absolute; top: 2px; pointer-events: none; font-style: normal; font-size: 9px; line-height: 1; color: #F59E0B; opacity: 0; text-shadow: 0 0 3px rgba(255, 255, 255, 0.95); }
-  .ms-sp1 { right: 1px; top: 1px; }
-  .ms-sp2 { left: 0; top: 6px; font-size: 7px; color: #FBBF24; }
-  .ms-sp3 { right: 11px; top: 0; font-size: 6px; color: #FCD34D; }
-  @keyframes msTravel {
-    0% { transform: translateX(0) scaleX(1); }
-    41% { transform: translateX(var(--ms-range)) scaleX(1); }
-    46% { transform: translateX(var(--ms-range)) scaleX(1); }
-    46.01% { transform: translateX(var(--ms-range)) scaleX(-1); }
-    48% { transform: translateX(var(--ms-range)) scaleX(-1); }
-    89% { transform: translateX(0) scaleX(-1); }
-    94% { transform: translateX(0) scaleX(-1); }
-    94.01% { transform: translateX(0) scaleX(1); }
-    100% { transform: translateX(0) scaleX(1); }
-  }
-  @keyframes msBob {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    25% { transform: translateY(-1.6px) rotate(-3deg); }
-    50% { transform: translateY(0) rotate(0deg); }
-    75% { transform: translateY(-1.6px) rotate(3deg); }
-  }
-  @keyframes msThink {
-    0%, 41.5% { opacity: 0; }
-    42%, 45.8% { opacity: 1; }
-    46.2%, 89.5% { opacity: 0; }
-    90%, 93.8% { opacity: 1; }
-    94.2%, 100% { opacity: 0; }
-  }
-  /* 조사 중 — 1.8배속(10.8s → 6s) 질주 + 빠른 통통 + run 포즈 */
-  body.zone-scanning .ms-travel, body.summary-loading .ms-travel { animation-duration: 6s; }
-  body.zone-scanning .ms-bob, body.summary-loading .ms-bob { animation-duration: 0.24s; }
-  body.zone-scanning .ms-idle, body.summary-loading .ms-idle,
-  body.zone-scanning .ms-think, body.summary-loading .ms-think { opacity: 0; animation: none; }
-  body.zone-scanning .ms-scan, body.summary-loading .ms-scan { opacity: 1; }
-  /* 조사 완료 — 제자리 폴짝 + 반짝 (1회) */
-  .mascot.is-joy .ms-travel { animation-play-state: paused; }
-  .mascot.is-joy .ms-bob { animation: msJoy 1.2s cubic-bezier(0.3, 0.9, 0.4, 1) 1 both; }
-  .mascot.is-joy .ms-img { opacity: 0; }
-  .mascot.is-joy .ms-joy { opacity: 1; }
-  .mascot.is-joy .ms-spark { animation: msSpark 1.15s ease-out 1 both; }
-  .mascot.is-joy .ms-sp2 { animation-delay: 0.12s; }
-  .mascot.is-joy .ms-sp3 { animation-delay: 0.24s; }
-  /* 탭 이스터에그 — 톡 점프 + 살짝 기울기 (1회) */
-  .mascot.is-tap .ms-bob { animation: msTap 0.62s cubic-bezier(0.3, 1.3, 0.5, 1) 1; }
-  @keyframes msJoy {
-    0% { transform: translateY(0) scale(1, 1); }
-    14% { transform: translateY(0) scale(1.08, 0.88); }
-    38% { transform: translateY(-7px) scale(0.94, 1.08) rotate(-4deg); }
-    56% { transform: translateY(0) scale(1.08, 0.9); }
-    70% { transform: translateY(-3px) scale(0.98, 1.03) rotate(2deg); }
-    84% { transform: translateY(0) scale(1.03, 0.96); }
-    100% { transform: translateY(0) scale(1, 1); }
-  }
-  @keyframes msTap {
-    0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-    28% { transform: translateY(-6px) rotate(-8deg) scale(1.05, 0.95); }
-    58% { transform: translateY(0) rotate(5deg) scale(1.05, 0.93); }
-    78% { transform: translateY(-2px) rotate(-2deg) scale(1, 1); }
-    100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  }
-  @keyframes msSpark {
-    0% { opacity: 0; transform: scale(0.4) translateY(2px); }
-    30% { opacity: 1; transform: scale(1.15) translateY(-2px); }
-    70% { opacity: 0.95; transform: scale(1) translateY(-4px); }
-    100% { opacity: 0; transform: scale(0.7) translateY(-7px); }
+  .mascot-lane { position: relative; flex: 1 1 auto; min-width: 0; height: 30px; margin-left: 4px; pointer-events: none; }
+  .biroll { position: absolute; right: 2px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 11px; background: #FFFFFF; overflow: hidden; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.96), 0 2px 7px rgba(15, 23, 42, 0.26); }
+  .biroll-track { display: block; width: 100%; animation: biRoll 12s cubic-bezier(0.65, 0, 0.35, 1) infinite; will-change: transform; }
+  .bi-face { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 36px; height: 36px; overflow: hidden; font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1; letter-spacing: -0.02em; -webkit-user-select: none; user-select: none; }
+  .bi-cu { background: #652D90; color: #FFFFFF; font-size: 13.5px; font-weight: 900; letter-spacing: -0.05em; }
+  .bi-cu-word { display: block; }
+  .bi-cu i { font-style: normal; color: #B7E64A; }
+  .bi-gs25 { background: #007CFF; color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.045em; }
+  .bi-seven { background: #FFFFFF; color: #008061; box-shadow: inset 0 0 0 1.5px #DCE3EC; }
+  .bi-seven b { font-size: 16px; font-weight: 900; color: #F58220; line-height: 0.86; letter-spacing: -0.05em; }
+  .bi-seven i { font-style: normal; margin-top: 1.5px; font-size: 5.5px; font-weight: 900; letter-spacing: 0.02em; }
+  .bi-emart { background: #FFB81C; color: #13294B; }
+  .bi-emart i { font-style: normal; font-size: 6px; font-weight: 800; letter-spacing: 0.01em; line-height: 1; }
+  .bi-emart b { margin-top: 1.5px; font-size: 15px; font-weight: 900; line-height: 0.9; letter-spacing: -0.03em; }
+  @keyframes biRoll {
+    0%, 20% { transform: translateY(0); }
+    25%, 45% { transform: translateY(-36px); }
+    50%, 70% { transform: translateY(-72px); }
+    75%, 95% { transform: translateY(-108px); }
+    100% { transform: translateY(-144px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ms-travel, .ms-bob, .ms-think, .ms-spark { animation: none !important; }
-    .ms-think, .ms-scan, .ms-joy { opacity: 0 !important; animation: none !important; }
-    .ms-idle { opacity: 1 !important; }
-    .ms-img { transition: none; }
+    .biroll-track { animation: none !important; transform: none !important; }
   }
 
   .searchrow { display: flex; gap: 8px; align-items: stretch; }
@@ -3072,21 +3018,17 @@
         </span>
         <span class="bword"><span class="bword-en">CVS SITE<b>:MAP</b></span></span>
       </div>
-      <!-- v21.4.2 (#69489·IMG_9957) — 헤더 돋보기 마스코트: 로고 오른쪽 ~ 검색창 위 빈 레인(바닥선 정렬) · 상태 기반 산책·질주·폴짝·탭 반응 -->
+      <!-- v21.9.16 (#77256·#77274·#77289) — 우상단 마스코트 → 편의점 4사 BI 차분한 롤링 배지 (3초 간격 · CU → GS25 → 7-ELEVEN → emart24) -->
       <div class="mascot-lane" id="mascotLane">
-        <button type="button" class="mascot" id="mascot" aria-label="SITE:MAP 돋보기 마스코트 — 톡 치면 깡충 뛰어요">
-          <span class="ms-travel">
-            <span class="ms-bob">
-              <img class="ms-img ms-idle" src="./assets/mascot-idle.webp?v=2175" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-think" src="./assets/mascot-think.webp?v=2175" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-scan" src="./assets/mascot-scan.webp?v=2175" width="172" height="160" alt="" draggable="false">
-              <img class="ms-img ms-joy" src="./assets/mascot-joy.webp?v=2175" width="172" height="160" alt="" draggable="false">
-              <i class="ms-spark ms-sp1" aria-hidden="true">✦</i>
-              <i class="ms-spark ms-sp2" aria-hidden="true">✦</i>
-              <i class="ms-spark ms-sp3" aria-hidden="true">✦</i>
-            </span>
-          </span>
-        </button>
+        <div class="biroll" id="biRoll" role="img" aria-label="편의점 4사 브랜드 배지 — CU · GS25 · 7-ELEVEN · emart24">
+          <div class="biroll-track" aria-hidden="true">
+            <span class="bi-face bi-cu"><span class="bi-cu-word">C<i>U</i></span></span>
+            <span class="bi-face bi-gs25">GS25</span>
+            <span class="bi-face bi-seven"><b>7</b><i>ELEVEN</i></span>
+            <span class="bi-face bi-emart"><i>emart</i><b>24</b></span>
+            <span class="bi-face bi-cu"><span class="bi-cu-word">C<i>U</i></span></span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -3192,9 +3134,9 @@
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.2v2.6l1.8 1.1"/></svg>
       <span class="tmlab">만료점검</span>
     </button>
-    <button type="button" id="railKinder" class="tmchip" style="--c:#D97706" aria-pressed="false" aria-label="노유자체크 — 지도에서 전용 모드 열기" title="노유자체크(어린이집·유치원) — 폐업 가능성 진단 지도">
+    <button type="button" id="railKinder" class="tmchip" style="--c:#D97706" aria-pressed="false" aria-label="노유자시설(점검) — 지도에서 전용 모드 열기" title="노유자시설(점검)(어린이집·유치원) — 폐업 가능성 진단 지도">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.3v8.2A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-8.2"/><path d="M12 16.8s-2.7-1.7-2.7-3.5a1.55 1.55 0 0 1 2.7-1 1.55 1.55 0 0 1 2.7 1c0 1.8-2.7 3.5-2.7 3.5z"/></svg>
-      <span class="tmlab">노유자체크</span>
+      <span class="tmlab">노유자시설(점검)</span>
     </button>
 </div>
 
@@ -10494,7 +10436,10 @@
     gpsIntro.done = false;
     /* v21.9.0 (#74909) — 스플래시가 완전히 걷힌 뒤 0.8초 동안 전국 지도를 깔끔하게 보여 주고 나서 현 위치로 이동 */
     var extra = 0;
-    try { if (!splashDone) extra = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashStart)) + 520; } catch (eSp) {}
+    try {
+      if (splashHideAt) extra = Math.max(0, splashHideAt - Date.now()) + 520;
+      else if (!splashDone) extra = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashStart)) + 520;
+    } catch (eSp) {}
     gpsIntro.delay = 800 + extra;
     gpsIntro.timer = setTimeout(function () {
       gpsIntro.timer = null;
@@ -22630,12 +22575,7 @@
           '<button type="button" class="tp-btn" data-act="logout">로그아웃</button>' +
         '</div>');
     return '' +
-      /* ①-2 v21.4.2 (#69489) — 마스코트 모자·포인트 컬러: 7색 원형 스와치(선택 시 파란 링 · localStorage · 헤더 마스코트 hue-rotate) */
-      '<div class="tp-card" id="cfgMascot">' +
-        '<div class="tp-cap">마스코트 컬러</div>' +
-        '<div class="msc-row" role="radiogroup" aria-label="마스코트 모자 색상">' + mascotSwatchHtml() + '</div>' +
-        '<div class="msc-names" aria-hidden="true">' + mascotSwatchNamesHtml() + '</div>' +
-      '</div>' +
+      /* v21.9.16 (#77256·#77274·#77289) — 헤더 마스코트가 4사 BI 롤링 배지로 바뀌어 「마스코트 컬러」(#cfgMascot) 카드 제거(효과 없는 설정 방치 방지 · MASCOT 스와치 코드는 오류 없이 유지) */
       /* ② 데이터 · 캐시 */
       '<div class="tp-card" id="cfgData">' +
         '<div class="tp-cap">데이터 · 캐시</div>' +
@@ -23229,17 +23169,28 @@
     })();
   }
 
-  /* ---------- SITE:ON 스플래시 (퓨어 화이트 · 1초 최소 표시 · 탭하면 즉시 닫기) ---------- */
-  var SPLASH_MIN_MS = 1000;
+  /* ---------- SITE:ON 스플래시 (퓨어 화이트 · 최소 1.3초 표시 · 탭하면 즉시 닫기) ----------
+     v21.9.16 (#77298·#77307) — 로딩이 너무 빨리 사라지던 문제: 시작 시각(splashStart) 기준 1,300ms 를 채우지 못하면
+     남은 시간만큼 지연한 뒤 부드럽게 페이드아웃 · 스플래시를 직접 탭하면 즉시 닫기 유지 · prefers-reduced-motion 은 최소 대기 0 */
+  var SPLASH_MIN_MS = 1300;
   var SPLASH_BOOT_TIMEOUT_MS = 5500;
   var splashEl = document.getElementById('spotSplash');
   var splashStart = Date.now();
   var splashDone = false;
+  var splashHideAt = 0;
+  var splashTimer = 0;
+  function splashReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
   function hideSplash(immediate) {
     if (splashDone) return;
     splashDone = true;
-    var wait = immediate === true ? 0 : Math.max(0, SPLASH_MIN_MS - (Date.now() - splashStart));
-    setTimeout(function () {
+    var minMs = splashReducedMotion() ? 0 : SPLASH_MIN_MS;
+    var wait = immediate === true ? 0 : Math.max(0, minMs - (Date.now() - splashStart));
+    splashHideAt = Date.now() + wait;
+    splashTimer = setTimeout(function () {
+      splashTimer = 0;
+      splashHideAt = Date.now();
       if (splashEl) {
         splashEl.classList.add('ss-hide');
         splashEl.style.pointerEvents = 'none';
@@ -23256,8 +23207,11 @@
     }, wait);
   }
   function onSplashTap(ev) {
-    if (splashDone) return;
     if (ev && ev.cancelable) ev.preventDefault();
+    if (!splashEl || splashEl.classList.contains('ss-hide') || splashEl.classList.contains('ss-gone')) return;
+    /* v21.9.16 (#77298·#77307) — 자동 닫힘 예약(splashTimer)이 걸려 있어도 탭하면 예약을 취소하고 즉시 닫기 */
+    if (splashTimer) { clearTimeout(splashTimer); splashTimer = 0; splashDone = false; }
+    if (splashDone) return;
     hideSplash(true);
   }
   if (splashEl) {
@@ -27457,6 +27411,8 @@
      · 산책·조사 중 질주는 CSS(@keyframes msTravel/msBob)가 body.zone-scanning · body.summary-loading 만 보고 자동 전환
      · JS 담당: ① 레인 폭 → --ms-range(좌우 산책 거리) ② 조사 완료 1회 폴짝(ZONE_SCAN.onSonarEnd · summary-loading 해제)
                 ③ 탭 이스터에그 ④ 모자 컬러(:root --ms-filter · localStorage spoton_mascot_color_v1)
+     v21.9.16 (#77256·#77274·#77289) — 헤더 마스코트를 편의점 4사 BI 롤링 배지(#biRoll)로 교체: #mascot DOM 제거.
+     아래 MASCOT 핸들은 호환·오류 없음(no-op) 용도로 그대로 유지(#mascot·#mascotLane 없으면 각 함수가 조용히 반환).
      ========================================================= */
   var MASCOT_COLOR_LS = 'spoton_mascot_color_v1';
   var MASCOT_COLORS = [
@@ -27560,11 +27516,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.15';
+  var APP_VERSION = '2026.12.30-v21.9.16';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.30-v21.9.16 — (#77256·#77274·#77289·#77298·#77307) 우상단 마스코트 → 4사 BI 롤링 배지 + 스플래시 최소 1.3초: ① (#77256·#77274·#77289) 헤더 로봇 마스코트(assets/mascot-*.webp 4종·걷기 애니메이션) 제거 → 지도 우상단 36×36 콤팩트 라운드 사각 배지로 교체 — 편의점 4사 BI(CU #652D90 보라+라임 · GS25 #007CFF 파랑 · 7-ELEVEN 흰 배경+오렌지 7/그린 ELEVEN · emart24 #FFB81C 옐로우)가 CU → GS25 → 7-ELEVEN → emart24 순서로 3초 간격(2.4초 정지 + 0.6초 슬라이드 · 12초 주기) 세로 롤링 · 새 이미지 0개(인라인 텍스트/CSS만 · 용량 증가 0) · prefers-reduced-motion 에서는 첫 브랜드 CU 정적 노출 · 기존 마스코트 컬러(#cfgMascot) 카드는 효과가 없어져 제거(스와치 코드는 오류 없이 유지) ② (#77298·#77307) 스플래시 최소 노출 1.0초 → 1.3초(SPLASH_MIN_MS 1300 · 시작 시각 기준 남은 시간만큼 지연 후 페이드아웃 · 탭하면 즉시 닫기 유지 · prefers-reduced-motion 은 최소 대기 0 · 현 위치 줌인 시작 시각도 남은 스플래시 시간에 맞춰 보정) ③ (#77342) 상단 7칩 바 마지막 칩 라벨 「노유자체크」 → 「노유자시설(점검)」(aria-label·title 포함)',
     '2026.12.30-v21.9.15 — (#77249) 블루 핀 3D 미니 상권 지도 cvs-4brands.png(640×488) 교체 + 홈 아이콘 3종 교체: ① 시작(스플래시)·로그인 화면 4사 로고 히어로를 블루 핀 3D 미니 상권 지도(640×488 · 순백 배경 multiply 합성)로 교체 — 가로가 넓은 구도에 맞춰 크기 비율 다듬기(스플래시 clamp(200px, 58vw, 280px) · 로그인 clamp(160px, 42vw, 220px) · 짧은 화면은 max-height 740px 컴팩트(히어로 92~136px)로 스크롤 0 유지) ② 홈 아이콘 3종(icon-512.png 512×512 · icon-192.png 192×192 · apple-touch-icon.png 180×180)을 정사각 흰 배경에 블루 핀 3D 미니 상권 지도를 미세 여백으로 중앙 배치해 새로 생성·교체 ③ 홈 아이콘·manifest 캐시 버스터 ?v=21915',
     '2026.12.30-v21.9.14 — (#77099·#77101) 시작(스플래시)·로그인 화면 상단 4사 편의점 로고 클러스터 히어로: ① 4사 로고 이미지 cvs-4brands.png(520×520 · 노란 // 기호 제거판 · 순백 배경)를 시작 화면 CVS SITE:MAP 타이틀 위 중앙에 clamp(112px, 28vw, 152px)로 배치 — mix-blend-mode: multiply로 흰 배경 경계 없이 자연 합성(그림자·로고는 이미지 그대로) ② 로그인 화면(#spotLogin) 카드 상단 CVS SITE:MAP 브랜드 위에 clamp(88px, 20vw, 120px)로 조금 더 콤팩트하게 배치 — 로그인 폼과 한눈에 들어오고 모바일·PC 모두 스크롤 없이 표시 ③ 하단 Crafted by yg6072@gmail.com · 세로 중앙 균형 유지 · ?v=21914',
     '2026.12.30-v21.9.13 — (#76874·#76888·#76897·#76961·#76972·#77007) 전국→현 위치 빨려 들어가는 줌인 복원 + 로그인/시작 화면 제작자 Credit + 공단·기업 2줄 네이비 카드 마커 + 활성 탭/버튼 시그니처 블루(#2563EB) 통일: ① (#76874) 앱 시작 전국 지도→현 위치 줌인 복원 — 중간 줌 타일 재요청 0(하얀 번쩍임 0) 그대로 #map 컨테이너를 GPS 목표 좌표(transform-origin) 기준 CSS scale(1)→scale(3) 0.6초 확대 → 확대 끝 순간 이미 z=16으로 바꾼 현 위치 지도를 scale(1.12)→scale(1) 미세 착지 + 0.3초 베일 페이드 → 종료 후 transform none 초기화(Naver 지도 클릭·좌표 어긋남 방지) · prefers-reduced-motion은 애니메이션 없이 1회 페이드 · 지도 조작 시 즉시 취소 ② (#76888·#76897) 로그인 화면·시작(스플래시) 화면 하단에 「Crafted by yg6072@gmail.com」(mailto:yg6072@gmail.com · 11px #64748B · hover #2563EB · 밑줄 없음 · letter-spacing 0.02em) 제작자 Credit 추가 ③ (#76961·#76972) 공단·기업 마커 2줄 네이비 카드 — 윗줄(기존 다크 네이비 #1E3A5F 헤더·흰 글씨) = 대표 상호(단일 업체명 / 묶음은 인원수 최대 업체 「○○테크 외 3」·상호 없을 때만 짧은 주소 폴백) · 아랫줄(흰 배경·짙은 글씨) = 인원·곳수만(단일 「159명」·묶음 「4곳 · 110명」·미공개 「기업」/「4곳」) · border-radius 6px · 아래 얇은 줄기+꼭짓점으로 실제 좌표에 정확히 꽂힘 · 가로 폭 축소(말줄임)로 밀집 구간 겹침 감소 ④ (#77007) 활성 필터 탭·진한 버튼·테이블 헤더를 시그니처 블루(#2563EB · hover #1D4ED8 · 연한 배경 #EFF6FF)로 통일 — 신축APT·만료점검·폐점점검 연도/유형 탭(.ds-exptabs button.on) · 담배공고/노유자/담배소매인 필터 칩(.ds-chip.on) · 유동 추정치 안내 버튼 · PC 「모바일로 돌아가기」 · 전용 시트 헤더 점 · 신축APT·만료점검·폐점점검 표 헤더(na-thead·ex-thead·cl-thead) · 폐점점검 선택 행 · 지도 마커/브랜드 색과 본문 제목 텍스트는 유지 · ?v=21913',
