@@ -184,6 +184,18 @@
     .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
     .cmark .cpulse.cpulse-b { display: none; }
   }
+  /* v21.9.1 (#75309·IMG_0078) — 중심 빨간 핀(.cmark) 바로 아래 「SITE」 라벨: 빨간 굵은 글씨 + 흰 외곽선 · 근거리(줌 ≥15)에서만 표시(광역 줌 ≤14 자동 숨김 · body.cmark-site-on) */
+  .cmark .csite {
+    position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%);
+    display: block; padding-left: 0.04em;
+    font-size: 11px; font-weight: 800; line-height: 1; letter-spacing: 0.04em;
+    color: #EF4444; -webkit-text-stroke: 2.5px #FFFFFF; paint-order: stroke fill;
+    text-shadow: -1.5px -1.5px 0 #FFFFFF, 1.5px -1.5px 0 #FFFFFF, -1.5px 1.5px 0 #FFFFFF, 1.5px 1.5px 0 #FFFFFF, 0 1.5px 0 #FFFFFF, 0 -1.5px 0 #FFFFFF, 1.5px 0 0 #FFFFFF, -1.5px 0 0 #FFFFFF;
+    white-space: nowrap; pointer-events: none; user-select: none; -webkit-user-select: none;
+    opacity: 0; transition: opacity 0.18s ease;
+  }
+  body.cmark-site-on .cmark .csite { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .cmark .csite { transition: none; } }
   /* v21.8.8 (#74796·#74812) — 전 레이어 선택 강조 통일: 주황 점(.fpulse · #F97316) CSS 완전 삭제 → 기존 마커에 빨간 강조 링(.aptfocus · 정적 · animation 0) + 중심 핀→대상 점선·화살표 (5초 후 자동 해제) · 마커 DOM을 못 찾았을 때만 작은 빨간 정적 링(.aptfocus-ring · 투명 배경) */
   .aptfocus-ring-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
   .aptfocus-ring { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin-left: -20px; margin-top: -20px; border-radius: 50%; border: 2px solid rgba(239, 68, 68, 0.62); background: transparent; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); pointer-events: none; opacity: 1; transform: none; animation: none; }
@@ -1631,6 +1643,11 @@
   .lymk.lyfact.sme { --lc: #0F766E; }
   .lymk.lyfact.mix { --lc: #334155; background: linear-gradient(90deg, #1E3A5F 0%, #1E3A5F 50%, #0F766E 50%, #0F766E 100%); }
   .lymk.lyfact b { color: #FFFFFF; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  /* v21.9.1 (#75269·IMG_0077) — 근거리(줌 ≥16) 공단·기업 알약: 「업체명 · N명」 (긴 이름은 말줄임 · 사원수 없으면 이름만) */
+  .lymk.lyfact.lyfact-lb { gap: 0; padding: 0 8px; }
+  .lymk.lyfact .fn { display: block; max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; }
+  .lymk.lyfact .fs { flex: none; white-space: nowrap; }
+  .lymk.lyfact .fq { display: inline-block; margin-left: 2px; padding: 0 3px; border-radius: 4px; background: rgba(255,255,255,0.22); font-style: normal; font-size: 8px; font-weight: 800; line-height: 12px; letter-spacing: 0; vertical-align: 1px; }
   /* v21.4.0 (#69251·IMG_9954) — 기업/업체 배지(.lyfact) 겹침 회피: 제자리 중심(-50%,-50%) + --ndx/--ndy 이동량 · 0.2s 부드러운 이동 */
   .lymk.lyfact { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .lymk.lyfact.nld-moved { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-50% + var(--ndy, 0px))); }
@@ -3701,7 +3718,7 @@
       wrap.className = 'cm-wrap';
       cmWrap = wrap;
       var PULSE_HTML = '<span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span>';
-      var CM_INNER_HTML = '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i>' + PULSE_HTML + '</div>';
+      var CM_INNER_HTML = '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i>' + PULSE_HTML + '<span class="csite" aria-hidden="true">SITE</span></div>';
       wrap.innerHTML = CM_INNER_HTML;
       cmMk = new naver.maps.Marker({
         position: new naver.maps.LatLng(state.center.lat, state.center.lng),
@@ -3939,7 +3956,7 @@
     var cmMarker = null, cmDrag = null, cmDragEnd = null;
     function ensureCenterMarker() {
       if (cmMarker) return;
-      var icon = L.divIcon({ className: 'cm-wrap', html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span></div>', iconSize: null });
+      var icon = L.divIcon({ className: 'cm-wrap', html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span><span class="csite" aria-hidden="true">SITE</span></div>', iconSize: null });
       cmMarker = L.marker([state.center.lat, state.center.lng], { icon: icon, draggable: true, keyboard: false, zIndexOffset: 200 });   /* v17.2 — 라벨(300+) 아래 */
       cmMarker.on('drag', function (e) { var p = e.target.getLatLng(); if (cmDrag) cmDrag({ lat: p.lat, lng: p.lng }); });
       cmMarker.on('dragend', function (e) { var p = e.target.getLatLng(); if (cmDragEnd) cmDragEnd({ lat: p.lat, lng: p.lng }); });
@@ -10882,16 +10899,18 @@
       var pinClosed = !!(state.polyClosed && state.poly.length >= 3);
       polyCenterMarker = ENGINE.addMarker({
         lat: state.polyCenter[0], lng: state.polyCenter[1], wrapClass: 'cm-wrap cpin-wrap',
-        html: '<div class="cmark cpin" title="후보 물건 (빨간 중심 · 경쟁점 거리 기준점)" aria-label="후보 물건"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span></div>',
+        html: '<div class="cmark cpin" title="후보 물건 (빨간 중심 · 경쟁점 거리 기준점)" aria-label="후보 물건"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span><span class="csite" aria-hidden="true">SITE</span></div>',
         zIndex: pinClosed ? 250 : 1150, clickable: false
       });
     }
     if (!state.poly.length) return;
-    /* v21.9.0 (#75108) — 완료된 다각형 경계: 굵은 파랑(#1D6FE8) 점선(weight 4 · dash) · 그리는 중은 얇은 파랑 shortdash 유지 */
+    /* v21.9.1 (#75238·IMG_0075) — 완료된 다각형 경계: 더 촘촘한 파랑(#1D6FE8) 점선(weight 4 · [7,5] → stroke-dasharray:7,5) · 그리는 중은 얇은 파랑 shortdash 유지 */
     polyPath = ENGINE.addPath(state.poly, state.polyClosed, state.polyClosed
-      ? { color: '#1D6FE8', weight: 4, strokeStyle: 'dash', dashArray: '8 6', fillColor: '#1D6FE8', fillOpacity: 0.10 }
+      ? { color: '#1D6FE8', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#1D6FE8', fillOpacity: 0.10 }
       : { color: '#2563EB', weight: 2, strokeStyle: 'shortdash', dashArray: '5 6', dash: true });
 
+    /* v21.9.1 (#75238·IMG_0076) — 완료된 다각형은 꼭짓점 원(.vmark) 숨김 · 그리는 중·다시 편집(꼭짓점 추가)·중심 재지정 때만 표시 */
+    if (state.polyClosed) return;
     state.poly.forEach(function (p, i) {
       var h = ENGINE.addMarker({
         lat: p[0], lng: p[1], wrapClass: 'vm-wrap',
@@ -10945,7 +10964,7 @@
     } else {
       showBtn(polyAdd, true);
       var a = polyAreaM2(state.poly);
-      polyInfo.innerHTML = '면적 ' + fmt(a) + '㎡ (' + fmt(a / PY) + '평) · 꼭짓점 ' + n + '개<small>점을 끌어 모양을 수정할 수 있어요 · 거리 기준: 후보 물건(빨간 핀)</small>';
+      polyInfo.innerHTML = '면적 ' + fmt(a) + '㎡ (' + fmt(a / PY) + '평) · 꼭짓점 ' + n + '개<small>「꼭짓점 추가」를 누르면 점을 끌어 모양을 수정할 수 있어요 · 거리 기준: 후보 물건(빨간 핀)</small>';
     }
     updateTopVar();
   }
@@ -18144,6 +18163,7 @@
   var FAC_COLOR_SME = '#0F766E';    /* v21.3.7 — 「업체」 차분한 청록 */
   var FAC_COLOR_MIX = '#334155';    /* 기업·업체 혼합(카드 배지 보조색 · 마커는 네이비↔청록 그라데이션) */
   var FAC_DOT_COLOR = '#475569';
+  var FAC_LABEL_ZOOM = 16;          /* v21.9.1 (#75269·IMG_0077) — z≥16 근거리에서 「업체명 · N명」 알약 · z≤15 광역은 기존 점(.lydot) */
   var FAC_GROUP_M = 15;             /* v21.3.7 — 동일 건물(좌표 15m 이내) 2곳 이상 통합 */
   var FAC_CORP_AREA = 1000;         /* 건축면적 ≥ 1,000㎡ → 기업 */
   var FAC_MAX = 40;
@@ -18377,6 +18397,32 @@
     if (best && bc >= 2) return best;
     return facShortRoad(cl.items[0].q || cl.items[0].it.addr);
   }
+  /* v21.9.1 (#75269·IMG_0077) — 공단·기업 근거리 알약 HTML: 단일 「업체명 · N명」 · 동일 건물 통합 「건물/도로명 · N곳 · 총M명」 (사원수 없으면 이름만 / 이름은 CSS 말줄임) */
+  function facStaffOf(it) {
+    var n = it && it.nps;
+    if (!n || !(Number(n.c) > 0)) return null;
+    return { c: Number(n.c), guess: n.match === 'sgg' };
+  }
+  function facBadgeHtml(c, kind, ttl) {
+    var cnt = c.items.length, nm = '', cntTxt = '', stTotal = 0, anyGuess = false, has = false;
+    if (cnt > 1) {
+      nm = facClusterLabel(c);
+      for (var i = 0; i < c.items.length; i++) {
+        var s0 = facStaffOf(c.items[i].it);
+        if (s0) { stTotal += s0.c; has = true; if (s0.guess) anyGuess = true; }
+      }
+      cntTxt = ' · ' + fmt(cnt) + '곳';
+    } else {
+      nm = String((c.items[0].it && c.items[0].it.name) || '');
+      var s1 = facStaffOf(c.items[0].it);
+      if (s1) { stTotal = s1.c; has = true; anyGuess = s1.guess; }
+    }
+    var meta = cntTxt + (has ? (' · ' + fmt(stTotal) + '명') : '');
+    var metaHtml = (cntTxt || has)
+      ? ('<b class="fs">' + esc(meta) + (has && anyGuess ? '<i class="fq" title="같은 시군구 내 동일 이름 1곳만 존재해 시군구 일치 추정">추정</i>' : '') + '</b>')
+      : '';
+    return '<div class="lymk lyfact lyfact-lb ' + kind + '" title="' + esc(ttl) + '"><span class="fn">' + esc(nm) + '</span>' + metaHtml + '</div>';
+  }
   /* 공단·기업 레이어 ON 시 같은 도로명주소·같은 업체명의 단독 1업소(보라 원 「1」) 숨김용 색인 */
   var facStoreSuppress = null;
   function facSuppressStoreSingle(b) {
@@ -18467,8 +18513,9 @@
     var showCos = 0;
     for (var cc0 = 0; cc0 < clusters.length; cc0++) showCos += clusters[cc0].items.length;
     var detailZ = detailZoomVisible();
+    var facLabelZ = (function () { var zf = (ENGINE && typeof ENGINE.getZoom === 'function') ? Number(ENGINE.getZoom()) : NaN; return isFinite(zf) ? (zf >= FAC_LABEL_ZOOM) : detailZ; })();
     var areaSig = (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
-    var sig = R.sido + '|' + R.sggu + '|' + R.list.map(function (x) { return x.dong + ':' + x.code; }).join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (detailZ ? 1 : 0) + '|' + areaSig;
+    var sig = R.sido + '|' + R.sggu + '|' + R.list.map(function (x) { return x.dong + ':' + x.code; }).join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (facLabelZ ? 1 : 0) + '|' + areaSig;
     if (facRendered.key !== sig) { facClearRendered(); facRendered.key = sig; }
     ON_LAYER_ITEMS.factory = clusters.map(function (c) {
       var cnt = c.items.length, kind2 = (c.corpCount && c.smeCount) ? 'mix' : (c.corpCount ? 'corp' : 'sme');
@@ -18502,8 +18549,8 @@
         var ttl = cnt > 1
           ? (label + ' · ' + kindTxt + ' ' + cnt + '곳 · ' + namesPrev + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분')
           : (c.items[0].it.name + (c.items[0].it.induty ? ' · ' + c.items[0].it.induty : '') + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분' + (Number(c.items[0].it.area) > 0 ? ' · 건축면적 ' + fmt(c.items[0].it.area) + '㎡' : ''));
-        var html = detailZ
-          ? ('<div class="lymk lyfact ' + kind + '" title="' + esc(ttl) + '">' + esc(cnt > 1 ? kindTxt : (kind === 'corp' ? '기업' : '업체')) + (cnt > 1 ? '<b>' + fmt(cnt) + '</b>' : '') + '</div>')
+        var html = facLabelZ
+          ? facBadgeHtml(c, kind, ttl)
           : ('<div class="lydot lyfactdot ' + kind + '" title="' + esc(ttl) + '"></div>');
         var mk = ENGINE.addMarker({
           lat: c.lat, lng: c.lng, html: html, wrapClass: 'ly-wrap', zIndex: 453,
@@ -22811,7 +22858,16 @@
         mel.addEventListener(n, function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
       });
     })();
+    /* v21.9.1 (#75309·IMG_0078) — 중심 빨간 핀(.cmark) 아래 「SITE」 라벨: 근거리(줌 ≥15)에서만 표시 · 광역/와이드 줌(≤14)에서는 자동 숨김 */
+    function syncCenterSiteZoom() {
+      if (!ENGINE || typeof ENGINE.getZoom !== 'function') return;
+      var zs = Number(ENGINE.getZoom());
+      var show = isFinite(zs) && zs >= 15;
+      if (document.body.classList.contains('cmark-site-on') !== show) document.body.classList.toggle('cmark-site-on', show);
+    }
+    try { syncCenterSiteZoom(); } catch (eCS1) {}
     ENGINE.onIdle(function () {
+      try { syncCenterSiteZoom(); } catch (eCS0) {}
       if (dedActive()) { dedOnIdle(); return; }   /* v21.4.4 — 전용 모드(담배공고·노유자)에서는 상권 재렌더 없이 전용 핀 클러스터만 갱신 */
       /* v12 — 줌 단계(≤16 / ≥17)가 바뀌면 레이어 마커를 다시 그려 세부 알약을 단계적으로 보이거나 숨긴다 */
       var zNow = ENGINE.getZoom();
@@ -22843,6 +22899,9 @@
         var hz = ENGINE.getZoom();
         if (hz !== state._heatZoom) { state._heatZoom = hz; scheduleHeatRender(); }
       }
+      /* v21.9.1 (#75269·IMG_0077) — 공단·기업 라벨 알약(줌 ≥16) ↔ 점(줌 ≤15) 전환 시 재렌더 */
+      var zfNow = Number(ENGINE.getZoom());
+      if (layers.factory && state._facZoom !== zfNow) { state._facZoom = zfNow; scheduleFactoryRender(20); }
       try { syncGpsMarkerDup(); } catch (eG5) {}   /* v21.4.3 (#69709) — 줌 변경 후 현위치 점 · 분석 중심 겹침 재판정 */
       try { tbPeekOnIdle(); } catch (eTB0) {}
     });
@@ -25936,9 +25995,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.0';
+  var APP_VERSION = '2026.12.30-v21.9.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.9.1 — (#75238·#75269·#75309·IMG_0075~0078) 다각형 점선·꼭짓점 정리 + 공단·기업 이름표 + 중심 핀 SITE 라벨: ① (#75238·IMG_0075) 완료된 다각형 파란 경계 점선을 더 촘촘하게 — #1D6FE8 · weight 4 · [7,5](Naver strokeStyle 배열 → stroke-dasharray:7,5 / Leaflet dashArray "7 5", 기존 12,24보다 간격 3분의 1) ② (#75238·IMG_0076) 다각형 완료(polyClosed) 시 꼭짓점 흰 원(.vmark) 전부 숨김 · 그리는 중·「꼭짓점 추가」 재편집·중심 재지정 때만 표시 · 완료 패널 안내 문구도 「꼭짓점 추가」 기준으로 수정 ③ (#75269·IMG_0077) 공단·기업 레이어 — 근거리(줌 ≥16)에서 검은 점(.lydot) 대신 「업체명 · N명」 작은 알약(.lymk.lyfact · 긴 이름은 말줄임 · 사원수 없으면 이름만 · 시군구 일치 추정은 작은 「추정」 태그) · 동일 건물 통합은 「건물/도로명 · N곳 · 총M명」 · 광역(줌 ≤15)은 기존 점 유지 · 줌 전환 시 자동 재렌더 ④ (#75309·IMG_0078) 중심 빨간 핀(.cmark · 다각형 후보 물건 핀 포함) 바로 아래 「SITE」 라벨 — 빨간 굵은 글씨(#EF4444 · 11px · 800) + 흰 외곽선(2.5px stroke + 흰 헤일로) · 줌 ≥15에서 표시, 줌 ≤14 광역에서는 자동 숨김 · pointer-events none · ?v=2191',
     '2026.12.30-v21.9.0 — (#74880·#74909·#75032·#75077·#75079·#75093·#75108) 앱 실행·로딩 깔끔 정리 + 3D 제거 + AI분석 토글·안내줄 정리 + 다각형 꼭짓점·점선: ① (#74909) 앱 시작 흐름 — 스플래시가 완전히 걷힌 뒤 0.8초 동안 전국 지도를 깔끔하게 보여 주고, 맑은 베일(#mapVeil · 0.2s)이 덮인 사이 현 위치 지도로 한 번에 전환(중간 줌 스텝·rAF 줌 모프로 지도가 하얗게 번쩍이던 문제 제거 · 0.3s 뒤 베일 걷힘) · 실시간 GPS 가 같은 자리면 이중 이동 안 함 · 지도 조작 시 베일 즉시 해제 ② (#74880) 최종 분석 완료 전 중간 기본값 UI 미리보기 차단(body.survey-busy) — 분석 시작부터 100% + 마지막 1초 소나 핑 종료까지 미확정 레이어 핀·세대/이름표 마커·유동 추정치 범례·세대 칩(#viewSeg)·우측 레일·요약 시트 본문을 가리고, 진행 중에는 검색창 + 상단 진행률 바 + 하단 「반경 N m · 조사 중…」 미니바만 표시 → 완료 순간 한 번에 부드럽게 공개(히트맵도 함께) · 진행 중 검색창 수축(rail-near-top) 깜빡임 0 ③ (#75032) 「3D 입체」 지도 모드 완전 제거 — 지도 종류 확장 알약 일반·위성·지적도 3택1 복원 · #map3d·MapLibre/OpenFreeMap 로더·M3D 코드·CSS·마커 제거 · localStorage mapKind 3d→normal 폴백 ④ (#75077·#75079·IMG_0071) AI분석 「추가 상권 정보 접기/펼치기」 토글 제거 → 특이사항·데이터 출처 보기가 경쟁점 현황 바로 아래 상시 노출 ⑤ (#75093·IMG_0072) 업종 선택 팝업 「노유자시설 분석 = 유치원·어린이집 분석」 안내 박스 삭제 ⑥ (#75108·IMG_0073) 다각형 첫 번째 꼭짓점 원 크기 통일(22→18px) + 완료된 다각형 경계는 굵은 파랑(#1D6FE8 · weight 4) 점선(dash) · ?v=2190',
     '2026.12.30-v21.8.9 — (#74866·IMG_0066) 지도 레이어 기본값 7개 · 옵션값 9개 확정 및 팝업 분리: ① 기본값(기본 ON 7개) — 세대수·이름표(markers) · 경쟁점(stores) · 버스정류장(bus) · 지하철역(subway) · 학교·대학(edu) · 숙박업(lodging) · 유동 히트맵(heat) ② 옵션값(기본 OFF 9개) — 업소수(storePills) · 종합병원(hospitals) · 유치원(kinder) · 학원·교습소(academy) · 도서관(library) · 공단·기업(factory) · 신축·입주예정(newapt) · 공공기관(pubs) · 정비구역(redev) ③ 지도 레이어 팝업을 「기본값 (7개 · 기본 ON)」 / 「옵션값 (9개 · 기본 OFF)」 두 섹션으로 분리(얇은 구분선 + 작은 섹션 라벨 · 기존 2열 체크박스 그리드 유지) ④ 「기본값」 버튼 = 이 7개 ON / 9개 OFF 복원 · 「전체 켜기」(16/16) · 「전체 끄기」(0/16) 그대로 ⑤ localStorage spoton_layers_v1 옛 스키마(__v≠2189)는 __v=2189 1회 마이그레이션으로 새 기본값 반영(이후 직접 토글한 값은 그대로 유지) · ?v=2189',
     '2026.12.30-v21.8.8 — (#74796·#74812·IMG_0065) 전 레이어 선택 강조 빨간 링·방향선 통일: ① 항목 선택 시 뜨던 주황색 원+점(.fpulse · #F97316) HTML·CSS 완전 삭제 ② 아파트뿐 아니라 버스정류장·지하철역·학교·상가 업소·공공기관·정비구역·종합병원·유치원·학원·도서관·공단·기업·경쟁점·신축APT 등 모든 레이어에서 — 해당 좌표의 기존 마커(.lymk 등)에 아파트와 같은 정적 빨간 강조 링(.aptfocus · 2px solid rgba(239,68,68,0.62) + 은은한 빨간 box-shadow · animation none)을 붙이고, 마커 DOM을 못 찾은 경우에만 작고 깔끔한 빨간 정적 링(.aptfocus-ring · 투명 배경 · 주황색 0%) 표시 ③ 중심 핀(.cmark) 기준 — 반경 모드=state.center · 다각형 모드=state.polyCenter → 대상 좌표까지 얇은 빨간 점선(#EF4444 · ENGINE.addPath) + 16px 뒤 방위각 화살표(.aptdir-arrow)를 전 레이어에 동일 적용(너무 가깝거나 중심 없으면 생략) ④ 기존과 동일 5초(FOCUS_PULSE_MS) 후 링·선·화살표·클래스 자동 해제 ⑤ v21.8.5 SWOT 삭제 · v21.8.6 모바일 업종 칩 바 · v21.8.7 최인접 경쟁점 흰 2px 테두리 유지 · MM.aptFocusDebug에 ringDom·targetCls 추가 · ?v=2188',
