@@ -26608,7 +26608,7 @@
       try { DED.savedView = { center: ENGINE.getCenter(), zoom: ENGINE.getZoom() }; } catch (e0a) {}
       try { closeRailPops(); } catch (e1) {}
       try { hideSuggest(); } catch (e2) {}
-      try { if (state.sheetOpen) setSheet(false); } catch (e3) {}
+      try { DED.sheetWasOpen = !!state.sheetOpen; if (state.sheetOpen) setSheet(false); } catch (e3) {}   /* v21.9.8 (#76101) — 복귀 시 지도보기 시트 복원용 기록 */
       try { document.body.classList.remove('sheet-open', 'tab-panel-open', 'sector-pop-open', 'radius-pop-open', 'legend-open'); } catch (e4) {}
     } else {
       dedClearPins();
@@ -26708,6 +26708,8 @@
       /* v21.9.8 (#76101) — 상단 칩 전환은 현재 보고 있던 지도 중심·줌을 그대로 유지한다 (진입 전 시점으로 되돌리는 setView 복원 제거 · 지역 필터 직접 변경 시에만 fitBounds) */
     } catch (e1) {}
     DED.savedView = null;
+    /* v21.9.8 (#76101) — 전용 모드 진입 전 펼쳐 둔 「지도보기」 시트가 있었으면 그대로 복원(PC 자동 펼침 상태 포함) */
+    if (DED.sheetWasOpen) { DED.sheetWasOpen = false; try { if (!state.sheetOpen && state.active) setSheet(true); } catch (eSh) {} }
     try { updateTopVar(); } catch (e2) {}
     /* v21.4.7 (#70393) — 2단 재계산: 다음 프레임 + 전환(0.25s) 종료 뒤 380ms */
     try { requestAnimationFrame(function () { try { fitRail(); } catch (e3) {} }); } catch (e3a) {}
@@ -26893,7 +26895,7 @@
   var APP_VERSION = '2026.12.30-v21.9.8';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    '2026.12.30-v21.9.8 — (#76106·#76101·#76126) 상단 모드 칩 순서·라벨 확정 + 칩 전환 시 현재 지도 뷰포트 유지 + 분석지도↔담배소매인↔폐점점검 권역 그리드 공유: ① (#76106) 상단 가로 모드 칩 바 순서 확정 — 분석지도 / 담배소매인 / 폐점점검 / 담배공고 / 신축APT / 만료점검 / 노유자체크 · 7번째 칩 라벨 「노유자」 → 「노유자체크」 · PC 1280×720·1440×900 7칩 한 줄 · #heatLegend 겹침 0px · 모바일 가로 스크롤 유지 ② (#76101) 상단 칩으로 모드를 전환할 때는 강제 fitBounds·시·도 중심 점프 없이 지금 보고 있던 지도 중심·줌을 그대로 유지하고 해당 모드 핀만 교체 — 담배공고(진입 fitKey 고정·유형 필터로는 fit 안 함) · 노유자체크(viewInit 유지) · 신축APT(_viewInit 유지) · 만료점검(_viewInit 유지) · 폐점점검(fitNext=false) · 분석지도 복귀 시 진입 전 시점으로 되돌리던 savedView 복원 제거 · 모드 안에서 지역 필터(시·도/시·군·구/동)를 직접 선택·변경할 때만 기존처럼 fitBounds ③ (#76126) 분석지도 ↔ 담배소매인 ↔ 폐점점검은 같은 지도 뷰포트 + 같은 권역 그리드(반경 원·도보/차량 권역 다각형·완료 다각형 점선 테두리)만 그대로 유지(sharedGridOn·syncSharedZoneGrid) + 분석 마커(.bm-wrap/.aname/.bdot 등)·중심 핀·guidePill 숨김 + 담배소매인 핀만 / 폐점점검 핀만 표시 · 분석 전(state.active=false)이면 테두리 없음 ④ (#76126) 폐점점검 핀을 현재 지도 뷰포트 기준으로 렌더 — 지도 이동(팬·줌) 시 현재 뷰포트 시·도 샤드(data/tobacco-closed) 자동 로드·표시(담배소매인 순간 보기와 동일) · 시·도만 선택 상태에서 뷰포트가 다른 시·도로 가면 목록 지역도 현재 뷰포트 시·도로 자동 동기화 · 연도 탭·유형 필터는 그대로 반영 · 연도 탭 변경은 fit 없음 · CLOSED-MODE START/END 격리 유지 · ?v=2198',
+    '2026.12.30-v21.9.8 — (#76106·#76101·#76126) 상단 모드 칩 순서·라벨 확정 + 칩 전환 시 현재 지도 뷰포트 유지 + 분석지도↔담배소매인↔폐점점검 권역 그리드 공유: ① (#76106) 상단 가로 모드 칩 바 순서 확정 — 분석지도 / 담배소매인 / 폐점점검 / 담배공고 / 신축APT / 만료점검 / 노유자체크 · 7번째 칩 라벨 「노유자」 → 「노유자체크」 · PC 1280×720·1440×900 7칩 한 줄 · #heatLegend 겹침 0px · 모바일 가로 스크롤 유지 ② (#76101) 상단 칩으로 모드를 전환할 때는 강제 fitBounds·시·도 중심 점프 없이 지금 보고 있던 지도 중심·줌을 그대로 유지하고 해당 모드 핀만 교체 — 담배공고(진입 fitKey 고정·유형 필터로는 fit 안 함) · 노유자체크(viewInit 유지) · 신축APT(_viewInit 유지) · 만료점검(_viewInit 유지) · 폐점점검(fitNext=false) · 분석지도 복귀 시 진입 전 시점으로 되돌리던 savedView 복원 제거 · 진입 전 펼쳐 둔 「지도보기」 시트는 복귀 시 그대로 복원 · 모드 안에서 지역 필터(시·도/시·군·구/동)를 직접 선택·변경할 때만 기존처럼 fitBounds ③ (#76126) 분석지도 ↔ 담배소매인 ↔ 폐점점검은 같은 지도 뷰포트 + 같은 권역 그리드(반경 원·도보/차량 권역 다각형·완료 다각형 점선 테두리)만 그대로 유지(sharedGridOn·syncSharedZoneGrid) + 분석 마커(.bm-wrap/.aname/.bdot 등)·중심 핀·guidePill 숨김 + 담배소매인 핀만 / 폐점점검 핀만 표시 · 분석 전(state.active=false)이면 테두리 없음 ④ (#76126) 폐점점검 핀을 현재 지도 뷰포트 기준으로 렌더 — 지도 이동(팬·줌) 시 현재 뷰포트 시·도 샤드(data/tobacco-closed) 자동 로드·표시(담배소매인 순간 보기와 동일) · 시·도만 선택 상태에서 뷰포트가 다른 시·도로 가면 목록 지역도 현재 뷰포트 시·도로 자동 동기화 · 연도 탭·유형 필터는 그대로 반영 · 연도 탭 변경은 fit 없음 · CLOSED-MODE START/END 격리 유지 · ?v=2198',
     '2026.12.30-v21.9.7 — (#76041·#76052) PC 시트 자동 펼침 + 전용 모드 복귀 알약 정리: ① (#76041) PC(≥900px) 「분석지도」 모드에서 세대 분석이 완료될 때마다(검색·더블탭·중심 핀 드래그·반경/권역 변경) 좌측 「지도보기」 시트가 자동으로 펼쳐짐 — 사용자가 미니바로 접어 둔 상태에서도 새 분석 완료 시 다시 펼침 · 분석 진행 중에는 완료 순간까지 재확인 · 전용 모드(담배공고·노유자·담배소매인·신축APT·만료점검·폐점점검)에서는 절대 자동 열림 안 함 · 모바일(≤899px)은 기존 접힘 미니바(54px) 유지 ② (#76052) 모든 전용 모드 좌측 상단 「< 상권분석으로 돌아가기」 플로팅 알약(#dedBack) 제거 — 상단 모드 칩 바 맨 왼쪽 「분석지도」 칩이 복귀 역할(전용 모드 여는 중복 버튼·링크 없음 확인) · ?v=2197',
     '2026.12.30-v21.9.6 — (#76007·#76019·#76030) 지도보기 시트 간소화: ① (#76007) 「경쟁점 현황」 브랜드 칩 — 개수 0개인 브랜드 칩(CU·GS25·E24·SE·개인·SSM·NH) 숨김 · 1개 이상인 브랜드 칩만 표시 · 전부 0개면 칩 줄 자체 제거 · 상단 「편의점 총 N곳 · 슈퍼·마트 총 M곳」 요약 유지 · 해당 브랜드가 0곳이 되면 걸려 있던 브랜드 필터 자동 해제 ② (#76019) 「상권 정보 요약표」 카드(헤더 · 표 복사 버튼 · 세대/업소수/교통 표) 삭제 — 상권 유형 · 경쟁점 현황 · 특이사항 · 출처 보기는 유지 ③ (#76030) 「상권 유형」 카드 — 「1순위 + 2순위 보조 태그」 덧붙임 삭제 → 「대표 상권」 라벨 + 대표 상권 1개 파란 알약 배지만 표시(근거 1줄 유지) · ?v=2196',
     '2026.12.30-v21.9.5 — (#75682) 폐점점검 전용 모드 — 상단 가로 모드 칩 바 7번째 칩 「폐점점검」(슬레이트 #334155 · 단색 SVG · 이모지 0) · 격리 데이터 data/tobacco-closed/ (2022~2026 편의점 과거 폐업 이력 29,226건 · 17개 시·도 샤드) · 지역 시·도 → 시·군·구 → 동 3단계 + 연도 탭 전체/26년~22년 · 유형 필터: 실제 폐점 + 브랜드 전환(교차) 기본 ON / 동일 브랜드 재지정(행정) 기본 OFF(체크 시 포함) · 요약(총 건수·실제 폐점·브랜드 전환) + 표(위치/점포명/브랜드/폐업 연월/유형 · 최신 폐업순) · 지도 핀·광역 클러스터·가시 영역 fitBounds(실제 폐점 빨강 / 브랜드 전환 청록 / 재지정 회색 · 좌표 누락은 표에만) · 행·핀 클릭 상세 카드(유형·영업기간·전환 브랜드·주소·폐업 구분) · 전용 모드 격리(분석지도 마커·권역·현 위치 분석 시작 버튼 숨김, 「분석지도」 칩 복귀 시 원복) · 코드/데이터 CLOSED-MODE START/END 마커로 격리(추후 폐기 용이) · PC 7칩 1280×720 #heatLegend 겹침 0px 간격 조정 · ?v=2195',
@@ -27082,7 +27084,7 @@
   var tbShards = {};        // sido → shard JSON (메모리 캐시 · 세션 내 재요청 없음)
   var tbShardP = {};        // sido → 로딩 Promise
   var tbShardFail = {};     // sido → 마지막 실패 시각
-  var tbPeek = { on: false, pins: [], timer: 0, renderKey: '', detailOpen: false, lastItems: 0, snapped: 0, clusters: 0 };
+  var tbPeek = { on: false, pins: [], timer: 0, renderKey: '', detailOpen: false, lastItems: 0, snapped: 0, clusters: 0, sheetWasOpen: false };
 
   function tbNormKey(str) {
     var t = String(str == null ? '' : str);
@@ -27796,6 +27798,7 @@
         if (typeof clearFocusPulse === 'function') clearFocusPulse();
         hideDetail();
         if (state.tab && state.tab !== 'map') setTab('map');
+        tbPeek.sheetWasOpen = !!state.sheetOpen;   /* v21.9.8 (#76101) — 복귀 시 지도보기 시트 복원용 기록 */
         if (state.sheetOpen) setSheet(false);
       } catch (eP) {}
       try { syncSharedZoneGrid(); } catch (ePZ) {}
@@ -27832,6 +27835,8 @@
         scheduleDeclutter();
         if (typeof syncGuidePill === 'function') syncGuidePill();
       } catch (eP5) {}
+      /* v21.9.8 (#76101) — 순간 보기 진입 전 펼쳐 둔 「지도보기」 시트 복원 */
+      if (tbPeek.sheetWasOpen) { tbPeek.sheetWasOpen = false; try { if (!state.sheetOpen && state.active) setSheet(true); } catch (eSh2) {} }
       try { scheduleDeclutter(); } catch (e3) {}
     }
   }
