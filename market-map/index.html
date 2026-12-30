@@ -8459,6 +8459,20 @@
     var _tbh = $('tbReport'); if (_tbh) _tbh.classList.add('hidden');
     if (tbPeek) tbPeek.detailOpen = false;
     try { syncDetailOpenClass(); } catch (eDE2) {}
+    try { syncDedDetailSide(); } catch (eDDS0) {}
+  }
+  /* v21.9.22 (#78197·#78208·#78219) — 전용 모드 PC 상세 카드 옆 배치:
+     좌측 목록 시트(#dedSheet)가 보이면 상세 카드를 시트 옆(left 436px — 분석지도 경쟁점 상세와 동일)으로 · 시트가 없으면 맨 왼쪽(left 16px) */
+  function syncDedDetailSide() {
+    var on = false;
+    try {
+      var det = $('detail'), sh = $('dedSheet');
+      var ped = (typeof dedActive === 'function') && dedActive();
+      var pc = !(typeof isMobileViewport === 'function' ? isMobileViewport() : (window.innerWidth < 900));
+      var shVis = !!(sh && !sh.classList.contains('hidden') && !sh.classList.contains('dedaway'));
+      on = !!(ped && pc && det && !det.classList.contains('hidden') && shVis);
+    } catch (e0) {}
+    try { document.body.classList.toggle('ded-sheet-side', on); } catch (e1) {}
   }
   function selectCluster(c) {
     state.selectedId = null;
@@ -10227,17 +10241,19 @@
   function polyPanelShown() { return !!(panelPoly && !panelPoly.classList.contains('hidden') && !panelPoly.classList.contains('pp-out')); }
   function syncPolyModeHint() {
     if (!modePolyBtn) return;
+    /* v21.9.22 (#78320) — 레일 툴팁은 data-tip 만 사용(브라우저 기본 title 재생성 금지) */
     var closed = !!(state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3);
+    modePolyBtn.removeAttribute('title');
     if (closed) {
       var shown = polyPanelShown();
       modePolyBtn.setAttribute('aria-label', shown ? '다각형 영역 수정 닫기' : '다각형 영역 수정 열기');
-      modePolyBtn.setAttribute('title', shown ? '다각형 — 수정 창 닫기' : '다각형 — 눌러서 영역 수정');
+      modePolyBtn.setAttribute('data-tip', shown ? '다각형 — 수정 창 닫기' : '다각형 — 눌러서 영역 수정');
     } else if (state.mode === 'polygon') {
       modePolyBtn.setAttribute('aria-label', '다각형 그리기 닫기');
-      modePolyBtn.setAttribute('title', '다각형 — 다시 누르면 그리기 닫기');
+      modePolyBtn.setAttribute('data-tip', '다각형 — 다시 누르면 그리기 닫기');
     } else {
       modePolyBtn.setAttribute('aria-label', '영역 (다각형) 모드');
-      modePolyBtn.setAttribute('title', '영역 (다각형) — 후보 물건 먼저 찍기');
+      modePolyBtn.setAttribute('data-tip', '영역 (다각형) — 후보 물건 먼저 찍기');
     }
   }
   function setPolyPanelVisible(on, opts) {
@@ -29953,6 +29969,7 @@
     toastState: function () { return { cls: toastEl.className, html: toastEl.innerHTML }; },
     railTips: function () { return { tips: document.querySelectorAll('#mapRail .rrail-col [data-tip]').length, titles: document.querySelectorAll('#mapRail .rrail-col [title]').length }; },
     updateInfra: updateInfra,
+    toast: toast,   /* v21.9.22 검증용 */
     /* v21.8.6 검증용 — 모바일 업종 칩 바 · 시트 자동 접힘 상태 */
     storeMixDebug: function () {
       var dock = document.getElementById('storeMixDock');
