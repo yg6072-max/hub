@@ -13023,6 +13023,7 @@
      · layerDataCache — 최근 200 OK 응답(key→data) 캐시: 동일 좌표로 돌아오면 재요청 없이 즉시 재렌더(st1ring 포함)
      · 실패(502·타임아웃·네트워크) 시 짧은 백오프 2회 + 잠시 뒤 자동 복구 재시도(6s·15s) → 성공할 때까지 방치하지 않음 */
   var LAYER_FETCH_TIMEOUT_MS = 12000;
+  var TRANSIT_FETCH_TIMEOUT_MS = 25000;   /* v21.9.0 (#74880 보너스) — /api/transit-usage 콜드 스타트(약 19초) 대응 · 유동 히트맵 기본 ON */
   var LAYER_CACHE_MAX = 6;
   var layerSeq = { stores: 0, bus: 0, lodging: 0, edu: 0, transit: 0 };
   var layerAbort = {};
@@ -20174,7 +20175,7 @@
     var ctl = null;
     try { if (typeof AbortController === 'function') ctl = new AbortController(); } catch (eTr) { ctl = null; }
     var tmo = null;
-    if (ctl) tmo = setTimeout(function () { try { ctl.abort(); } catch (eTr2) {} }, LAYER_FETCH_TIMEOUT_MS);
+    if (ctl) tmo = setTimeout(function () { try { ctl.abort(); } catch (eTr2) {} }, TRANSIT_FETCH_TIMEOUT_MS);
     var tOpts = { headers: { 'Accept': 'application/json' } };
     if (ctl) tOpts.signal = ctl.signal;
     fetch(url, tOpts).then(function (r) {
