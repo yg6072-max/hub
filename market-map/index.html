@@ -25733,8 +25733,12 @@
       clFetchManifest().then(function () { if (DED.mode === 'closed') dedClosedRenderPins(); }, function () {});
       return;
     }
-    /* 시·도만 선택된 상태(시·군·구·동 미선택)면 현재 뷰포트 시·도로 목록 지역 자동 동기화 (fit 없음) */
-    if (!E.region.sg && !E.region.dg) {
+    /* 지역 필터(시·도/시·군·구/동) 직접 선택 직후에는 그 지역으로 fitBounds (v21.9.8 #76101) */
+    var didFit = false;
+    if (E.fitNext) { E.fitNext = false; didFit = true; dedClosedFitView(false); }
+    /* 시·도만 선택된 상태(시·군·구·동 미선택)면 현재 뷰포트 시·도로 목록 지역 자동 동기화 (fit 없음)
+       · 방금 지역 필터로 fit 한 경우(또는 fit 애니메이션 중)에는 건너뛴다 — 선택 지역이 뷰포트로 덮이지 않게 */
+    if (!didFit && !E.region.sg && !E.region.dg) {
       var vs = clSidoShortAt(box.cy, box.cx);
       if (vs && vs !== E.region.sido) {
         E.region = { sido: vs, sg: '', dg: '' };
@@ -25744,7 +25748,6 @@
         return;
       }
     }
-    if (E.fitNext) { E.fitNext = false; dedClosedFitView(false); }   /* 지역 필터 직접 선택 때만 fitBounds */
     var keys = clShardsForBox(box);
     var now = Date.now();
     /* v21.9.8 — 전국 뷰(줌<12)에서는 17개 시·도 전체를 미리 받지 않는다(담배소매인 순간 보기와 동일 기준) */
