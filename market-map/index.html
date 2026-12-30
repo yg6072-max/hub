@@ -25698,6 +25698,17 @@
     var short = exSidoShort(best);
     return EXP_SIDO_BY_SHORT[short] ? short : '';
   }
+  function clIntersectSidos(box) {
+    var out = [], sh = (clManifest && clManifest.shards) || {};
+    for (var k in sh) {
+      if (!Object.prototype.hasOwnProperty.call(sh, k)) continue;
+      var bb = sh[k] && sh[k].bbox; if (!bb) continue;
+      var ix = Math.min(box.maxLng, bb[2]) - Math.max(box.minLng, bb[0]);
+      var iy = Math.min(box.maxLat, bb[3]) - Math.max(box.minLat, bb[1]);
+      if (ix > 0 && iy > 0) out.push({ sido: k, area: ix * iy });
+    }
+    return out;
+  }
   function clShardsForBox(box) {
     var out = [];
     var sh = (clManifest && clManifest.shards) || {};
@@ -25739,13 +25750,23 @@
     /* 시·도만 선택된 상태(시·군·구·동 미선택)면 현재 뷰포트 시·도로 목록 지역 자동 동기화 (fit 없음)
        · 방금 지역 필터로 fit 한 경우(또는 fit 애니메이션 중)에는 건너뛴다 — 선택 지역이 뷰포트로 덮이지 않게 */
     if (!didFit && !E.region.sg && !E.region.dg) {
-      var vs = clSidoShortAt(box.cy, box.cx);
-      if (vs && vs !== E.region.sido) {
-        E.region = { sido: vs, sg: '', dg: '' };
-        clSaveRegion(E);
-        var pkx = $('dsPicker'); if (pkx && !pkx.classList.contains('hidden')) dedRenderPicker();
-        dedClosedLoadRegion();
-        return;
+      var inter = clIntersectSidos(box), curKey = exSidoKey(E.region.sido), curInter = false;
+      for (var si = 0; si < inter.length; si++) if (inter[si].sido === curKey) { curInter = true; break; }
+      /* 현재 목록 지역(시·도)이 아직 화면에 걸쳐 있으면 그대로 둔다 — PC 좌측 시트만큼 가시 영역 중심이 치우쳐도 fit 결과가 덮이지 않는다 */
+      if (!curInter) {
+        var vs = clSidoShortAt(box.cy, box.cx);
+        if (!vs && inter.length) {
+          inter.sort(function (a, b) { return b.area - a.area; });
+          vs = exSidoShort(inter[0].sido);
+          if (!EXP_SIDO_BY_SHORT[vs]) vs = '';
+        }
+        if (vs && vs !== E.region.sido) {
+          E.region = { sido: vs, sg: '', dg: '' };
+          clSaveRegion(E);
+          var pkx = $('dsPicker'); if (pkx && !pkx.classList.contains('hidden')) dedRenderPicker();
+          dedClosedLoadRegion();
+          return;
+        }
       }
     }
     var keys = clShardsForBox(box);
