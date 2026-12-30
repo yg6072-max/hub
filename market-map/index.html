@@ -2493,6 +2493,51 @@
   .tbb-eflag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; }
 
   /* =========================================================
+     v21.8.4 (#74555·#74564·#74569) — 업종 구성 가로 막대 + 칩 순간 보기
+     · 지도보기 펼친 시트의 「전체 세대수」 아래 · 「상권 인프라」 위에 1줄 비중 바(stacked bar)
+     · 칩/막대 탭 → body.store-mix-on: 업소수·경쟁점·다른 핀은 잠시 숨기고 선택 업종 핀만 표시
+     ========================================================= */
+  .smx-sec { margin-top: 8px; }
+  .smx-bar { display: flex; align-items: stretch; width: 100%; height: 12px; border-radius: 999px; overflow: hidden; background: #EEF2F7; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06); }
+  .smx-seg { flex: 1 1 0%; min-width: 3px; height: 100%; padding: 0; border: 0; background: var(--c, #94A3B8); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 0.16s ease, transform 0.16s ease; }
+  .smx-seg + .smx-seg { box-shadow: -1.5px 0 0 rgba(255, 255, 255, 0.95); }
+  body.store-mix-on .smx-seg:not(.on) { opacity: 0.28; }
+  .smx-chip[data-mix="food"], .smx-seg[data-mix="food"] { --c: #F97316; --soft: #FFF3E8; }
+  .smx-chip[data-mix="retail"], .smx-seg[data-mix="retail"] { --c: #10B981; --soft: #E7F8F1; }
+  .smx-chip[data-mix="edu"], .smx-seg[data-mix="edu"] { --c: #7C3AED; --soft: #F1EBFF; }
+  .smx-chip[data-mix="medical"], .smx-seg[data-mix="medical"] { --c: #E11D48; --soft: #FDEAEF; }
+  .smx-chip[data-mix="etc"], .smx-seg[data-mix="etc"] { --c: #64748B; --soft: #EEF2F7; }
+  .smx-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .smx-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 7px; border-radius: 999px; border: 1px solid #E2E8F0; background: #FFFFFF; font: inherit; font-size: 11px; font-weight: 700; color: #334155; letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+  .smx-chip i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #94A3B8); }
+  .smx-chip span { font-weight: 800; color: #0F172A; }
+  .smx-chip b { font-weight: 900; color: var(--c, #334155); font-variant-numeric: tabular-nums; }
+  .smx-chip em { font-style: normal; font-size: 10px; font-weight: 700; color: #64748B; font-variant-numeric: tabular-nums; }
+  .smx-chip:active { background: #F8FAFC; }
+  .smx-chip.on { border-color: var(--c); background: var(--soft); box-shadow: 0 0 0 1px var(--c); }
+  .smx-chip.on em { color: #334155; }
+  .smx-active { display: flex; align-items: center; gap: 5px; margin-top: 7px; padding: 4px 5px 4px 10px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 11px; font-weight: 700; color: #334155; letter-spacing: -0.02em; min-width: 0; }
+  .smx-active.hidden { display: none !important; }
+  .smx-active i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #64748B); }
+  .smx-active span { font-weight: 800; color: #0F172A; white-space: nowrap; }
+  .smx-active .smx-act-n { font-weight: 900; color: var(--c, #334155); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .smx-active .smx-act-go { flex: 1 1 auto; min-width: 0; font-style: normal; font-size: 10px; font-weight: 700; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .smx-active .smx-clear { flex: none; height: 26px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.14); background: #FFFFFF; color: #0F172A; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .smx-active .smx-clear:active { background: #EEF2F7; }
+  .smx-empty { padding: 4px 2px 2px; font-size: 11px; font-weight: 600; color: #94A3B8; letter-spacing: -0.02em; }
+  .smx-empty.hidden { display: none !important; }
+  /* 순간 보기 ON: 기존 상권 마커·다른 핀은 잠시 숨기고(body.store-mix-on) 선택 업종 핀(.smx-wrap)만 표시 */
+  body.store-mix-on .bm-wrap, body.store-mix-on .ly-wrap, body.store-mix-on .pm-wrap, body.store-mix-on .dm-wrap,
+  body.store-mix-on .fp-wrap, body.store-mix-on .nap-wrap, body.store-mix-on .vm-wrap, body.store-mix-on .cm-wrap,
+  body.store-mix-on .cpin-wrap, body.store-mix-on .gps-wrap, body.store-mix-on .ppv-wrap, body.store-mix-on .tb-wrap { display: none !important; }
+  .smx-wrap { overflow: visible; background: transparent; border: 0; }
+  .smxlead .lylead-dot { width: 10px; height: 10px; border-width: 2px; background: var(--smxc, #64748B); }
+  .smxlead .lylead-line { background: var(--smxc, #64748B); opacity: 0.55; }
+  .smxlead .lymk.smxpill { --lc: var(--smxc, #64748B); height: 19px; padding: 0 6px; gap: 3px; font-size: 9.8px; z-index: 6; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28); }
+  .smxlead .lymk.smxpill span { font-weight: 800; color: #0F172A; max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .smxlead .lymk.smxpill b { font-size: 10px; }
+
+  /* =========================================================
      v21.8.0 (#73971·#73985) — 신축APT 전용 모드 (body.mode-newapt)
      · 담배소매인 바로 아래 「신축APT」 타일 → 기존 상권 마커·레이더·시트 100% 숨김 (복귀 시 원복)
      · 핀: .tp-dot + .tp-stem + 세대수 알약 배지(4단계 컬러) · z ≤ 15 광역은 .dmcl 숫자 클러스터
@@ -2802,6 +2847,14 @@
       <div class="tydetail" id="typeDetail-house" data-type="house" aria-hidden="true"><div class="tyd-in"></div></div>
     </div>
     <div class="full-only">
+      <!-- v21.8.4 (#74555·#74564·#74569) — 업종 구성 가로 막대 + 칩 순간 보기 (이미 불러온 상가 업소 데이터만 · 추가 API 0건) -->
+      <div class="f-sec smx-sec hidden" id="storeMixSec">
+        <div class="f-title">업종 구성 <span id="storeMixTotal"></span></div>
+        <div class="smx-bar" id="storeMixBar" role="group" aria-label="업종 구성 비율 막대"></div>
+        <div class="smx-chips" id="storeMixChips" role="group" aria-label="업종별 칩 — 누르면 지도에서 그 업종만 보기"></div>
+        <div class="smx-active hidden" id="storeMixActive" aria-live="polite"></div>
+        <div class="smx-empty hidden" id="storeMixEmpty">반경 내 상가 업소가 없습니다.</div>
+      </div>
       <div class="f-sec">
         <div class="f-title">상권 인프라</div>
         <div class="infrarows" id="infraRows">
@@ -3181,7 +3234,7 @@
       </div>
 <!-- v21.3.6 (#68899·IMG_9948) — 우측 레일 「레이어」 버튼 전용: 지도 레이어 ON / OFF 체크박스 팝업 -->
 <div id="layerPop" class="legendpop glass hidden" role="dialog" aria-label="지도 레이어">
-        <div class="lg-head"><strong>지도 레이어</strong><div class="lg-allbtns"><button type="button" id="layerAllOn" class="lg-allbtn">전체 켜기</button><button type="button" id="layerAllOff" class="lg-allbtn">전체 끄기</button></div><button type="button" id="layerClose" class="lg-close" aria-label="지도 레이어 닫기">×</button></div>
+        <div class="lg-head"><strong>지도 레이어</strong><div class="lg-allbtns"><button type="button" id="layerDefault" class="lg-allbtn" title="기본값 — 세대수·이름표·경쟁점·업소수만 켜고 나머지는 끔">기본값</button><button type="button" id="layerAllOn" class="lg-allbtn">전체 켜기</button><button type="button" id="layerAllOff" class="lg-allbtn">전체 끄기</button></div><button type="button" id="layerClose" class="lg-close" aria-label="지도 레이어 닫기">×</button></div>
         <div class="lg-togs">
           <label class="lg-tog"><input type="checkbox" data-lg="markers" checked><span>세대수·이름표</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="competitors" checked><span>경쟁점</span></label>
@@ -3420,6 +3473,7 @@
     gpsPending: false,       // v21.4.5 (#70134) — 내위치 이동만 하고 아직 적용(✓) 전인 상태
     markersOn: true,         // 지도 위 건물 마커(이름표+점) ON/OFF
     compOnly: false,         // v20.12.3 — 경쟁점 탭 보기 중: 현재 선택 업종의 경쟁점 배지만 표시(세대수·업소수·기타 레이어 숨김)
+    storeMixFilter: '',      // v21.8.4 — 업종 구성 칩 순간 보기: 선택한 대분류 버킷 키('' 없음 · 'food'·'retail'·'edu'·'medical'·'etc')
     gps: null,               // 마지막으로 확인한 현재 위치(GPS 빨간 점)
     cadastralOn: false,      // 지적편집도 ON/OFF (네이버 CadastralLayer)
     satelliteOn: false,      // v19.1 — 위성사진 ON/OFF (네이버 HYBRID · Leaflet Esri 폴백)
@@ -5778,8 +5832,10 @@
     setStorePillFocus(storeKeyOfBuilding(b));
     var _cpr = $('cpReport'); if (_cpr) _cpr.classList.add('hidden');
     var _tb = $('tbReport'); if (_tb) _tb.classList.add('hidden');
+    var list = storeItemsForBuilding(b).slice();
+    if (b._mixOnly && state.storeMixFilter) list = list.filter(function (x) { return storeMixBucketKeyOf(x) === state.storeMixFilter; });   /* v21.8.4 — 업종 구성 순간 보기 핀에서 열면 선택 업종만 */
     var n = Number(b.count) || 0;
-    var list = storeItemsForBuilding(b).slice().sort(function (x, y) {
+    list.sort(function (x, y) {
       return storeFloorRank(x.flrNo) - storeFloorRank(y.flrNo) || String(x.name || '').localeCompare(String(y.name || ''), 'ko');
     });
     var dt = $('dType');
@@ -12850,13 +12906,30 @@
      버스·지하철·학교·기업·숙박·히트맵은 기본 OFF(환경설정 또는 지도 「범례」에서 켠다). */
   var LAYER_DEFAULTS = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false, library: false, factory: false, newapt: false, pubs: false, redev: false };
   var layers = { stores: true, storePills: true, bus: false, lodging: false, edu: false, subway: false, heat: false, hospitals: false, kinder: false, academy: false, library: false, factory: false, newapt: false, pubs: false, redev: false };
+  /* v21.8.4 (#74555·#74564·#74569) — 기본 레이어 설정 스키마 버전
+     · 최초 진입·깨끗한 저장소 = 핵심만 ON(세대수·이름표·경쟁점·업소수), 밀집/중복 보조 레이어 9종+교통·히트맵은 OFF
+     · v21.8.3 이하의 옛 저장값(예: 「전체 켜기」로 학원·교습소·공단·공공기관까지 켜둔 상태)은 1회 기본값으로 정리한다
+       — 이때 사용자가 직접 끈 핵심(stores·storePills)만 존중하고 보조 레이어는 새 기본값(OFF)으로 되돌림
+     · 이후 사용자가 레이어 팝업에서 직접 켜고 끈 값은 __v 와 함께 저장되어 그대로 존중 */
+  var LAYER_SCHEMA_V = '2184';
   try {
     var _ly = JSON.parse(localStorage.getItem(LS_LAYERS) || '{}');
     if (_ly && typeof _ly === 'object') {
-      Object.keys(LAYER_DEFAULTS).forEach(function (k) { if (typeof _ly[k] === 'boolean') layers[k] = _ly[k]; });
+      if (_ly.__v === LAYER_SCHEMA_V) {
+        Object.keys(LAYER_DEFAULTS).forEach(function (k) { if (typeof _ly[k] === 'boolean') layers[k] = _ly[k]; });
+      } else {
+        if (typeof _ly.stores === 'boolean') layers.stores = _ly.stores;
+        if (typeof _ly.storePills === 'boolean') layers.storePills = _ly.storePills;
+        try { localStorage.setItem(LS_LAYERS, JSON.stringify(layersSaveObj())); } catch (eM) {}
+      }
     }
   } catch (e) { /* ignore */ }
-  function saveLayers() { if (state.compOnly) return; /* v20.12.3 — 경쟁점 보기는 임시: 켜 둔 레이어를 끈 것으로 저장하지 않는다(다른 모드로 나가면 복원) */ try { localStorage.setItem(LS_LAYERS, JSON.stringify(layers)); } catch (e) {} }
+  function layersSaveObj() {
+    var o = { __v: LAYER_SCHEMA_V };
+    Object.keys(LAYER_DEFAULTS).forEach(function (k) { o[k] = !!layers[k]; });
+    return o;
+  }
+  function saveLayers() { if (state.compOnly) return; /* v20.12.3 — 경쟁점 보기는 임시: 켜 둔 레이어를 끈 것으로 저장하지 않는다(다른 모드로 나가면 복원) */ try { localStorage.setItem(LS_LAYERS, JSON.stringify(layersSaveObj())); } catch (e) {} }
   function emptyLayerStatus() { return { ok: false, msg: '', at: 0 }; }
   var layerState = {
     data: { stores: null, bus: null, lodging: null, edu: null, transit: null },
@@ -15646,6 +15719,7 @@
   /* v21.3.5 — 새 분석 시작 시 이전 지역 레이어 마커(상가·학교·버스·숙박·히트맵 등) 잔상 제거
      (f_03: 새 위치로 옮긴 직후 새 데이터 도착 전까지 권역 밖에 남던 노은고매점 보라 「1」·옛 상가 마커) */
   function clearAreaLayerMarkers() {
+    try { resetStoreMixFilter(false); } catch (eSM0) {}   /* v21.8.4 — 새 권역 재조사 시 업종 구성 순간 보기 해제 */
     var names = ['stores', 'bus', 'lodging', 'edu', 'subway', 'heat', 'hospitals', 'kinder', 'library', 'sector'];
     for (var i = 0; i < names.length; i++) { try { clearLayerMarkers(names[i]); } catch (e) {} }
     try { acadClearRendered(); } catch (e) {}
@@ -15910,6 +15984,13 @@
     var arr = [];
     var detailZ = detailZoomVisible();
     if (name === 'stores') {
+      /* v21.8.4 (#74555·#74564·#74569) — 업종 구성 칩 순간 보기: 업소수·경쟁점·다른 핀 대신 선택 업종 핀만 표시.
+         해제(setStoreMixFilter(''))되면 이 분기를 벗어나 기존 업소수·경쟁점 렌더가 100% 그대로 복원된다. */
+      if (state.storeMixFilter) {
+        var mixB = storeMixBucketByKey(state.storeMixFilter);
+        if (mixB) { layerMarkers[name] = storeMixPinMarkers(d, mixB); scheduleDeclutter(); }
+        return;
+      }
       /* v17.1 — 상가주택 LOD(줌 ≤17: 세대 점 보라 링·알약 숨김 / 줌 ≥18: 세대 점과 분리 배치) + 단지내 상가 좌표 보정
          v17.4 — 상가 업소 3단 위계 + 와이드 줌아웃 유지:
            10곳+ 대형 상가 = 진보라(#5B21B6) 굵은 알약 · 2~9곳 = 보라 「N 업소」 알약 · 1곳 = 연보라 미니 「1」 배지
@@ -18802,6 +18883,220 @@
       '<div class="idd-stsum-h"><b>상가 업소수</b><span>' + fmt(d.totalCount) + '곳' + (d.truncated ? ' (일부만 집계)' : '') + '</span></div>' +
       '<div class="tp-cats">' + cats + '</div>' + flt + '</div>';
   }
+  /* =========================================================
+     v21.8.4 (#74555·#74564·#74569) — 업종 구성 가로 막대 + 칩 순간 보기
+     · 이미 불러온 /api/stores 응답(layerState.data.stores)만 사용 — 추가 API 0건
+     · 대분류(byLarge·lcls)를 직관적인 5버킷으로 묶어 스택 막대 + 칩 + 비율 표시(합계 100% 보장)
+     · 칩/막대 탭 → state.storeMixFilter: 업소수·경쟁점·다른 핀은 잠시 숨기고 선택 업종 핀만 깔끔히 표시
+     ========================================================= */
+  var STORE_MIX_BUCKETS = [
+    { key: 'food', label: '음식·카페', short: '음식', color: '#F97316', match: ['음식'] },
+    { key: 'retail', label: '소매·생활', short: '소매', color: '#10B981', match: ['소매'] },
+    { key: 'edu', label: '학원·교습', short: '학원', color: '#7C3AED', match: ['교육'] },
+    { key: 'medical', label: '병원·의원', short: '병원', color: '#E11D48', match: ['보건의료'] },
+    { key: 'etc', label: '서비스·기타', short: '기타', color: '#64748B', match: [] }
+  ];
+  function storeMixBucketByKey(key) {
+    for (var i = 0; i < STORE_MIX_BUCKETS.length; i++) if (STORE_MIX_BUCKETS[i].key === key) return STORE_MIX_BUCKETS[i];
+    return null;
+  }
+  function storeMixBucketKeyOf(st) {
+    var l = String((st && st.lcls) || '').trim();
+    for (var i = 0; i < STORE_MIX_BUCKETS.length; i++) {
+      var b = STORE_MIX_BUCKETS[i];
+      if (b.match.length && b.match.indexOf(l) >= 0) return b.key;
+    }
+    return 'etc';
+  }
+  function storeMixCalc() {
+    var d = layerState.data.stores;
+    if (!d || !d.ok) return null;
+    var counts = {}, total = 0, i;
+    var bl = d.byLarge || [];
+    for (i = 0; i < bl.length; i++) {
+      var c = Number(bl[i] && bl[i].count) || 0;
+      if (!(c > 0)) continue;
+      var k = storeMixBucketKeyOf({ lcls: bl[i].name });
+      counts[k] = (counts[k] || 0) + c; total += c;
+    }
+    if (!total) {   /* byLarge 가 없으면 업소 배열을 직접 집계 */
+      var sts0 = d.stores || [];
+      for (i = 0; i < sts0.length; i++) {
+        var k0 = storeMixBucketKeyOf(sts0[i]);
+        counts[k0] = (counts[k0] || 0) + 1; total++;
+      }
+    }
+    var out = [], j;
+    for (j = 0; j < STORE_MIX_BUCKETS.length; j++) {
+      var B = STORE_MIX_BUCKETS[j], n = counts[B.key] || 0;
+      if (!n) continue;
+      out.push({ key: B.key, label: B.label, short: B.short, color: B.color, count: n, pct: 0 });
+    }
+    if (total > 0 && out.length) {   /* 최대잔여법 — 정수 % 합계 100 보장 */
+      var rem = [], floorSum = 0, q;
+      for (q = 0; q < out.length; q++) {
+        var raw = out[q].count * 100 / total;
+        out[q].pct = Math.floor(raw);
+        floorSum += out[q].pct;
+        rem.push({ i: q, r: raw - out[q].pct });
+      }
+      rem.sort(function (a, b) { return b.r - a.r || out[b.i].count - out[a.i].count; });
+      var need = 100 - floorSum;
+      for (q = 0; q < need && q < rem.length; q++) out[rem[q].i].pct++;
+    }
+    var tc = Number(d.totalCount) || total;
+    return { total: total, buckets: out, truncated: !!d.truncated && tc > total, totalCount: tc };
+  }
+  function storeMixShortLabel(st) {
+    var s = String((st && st.scls) || '').trim();
+    if (!s) s = String((st && st.mcls) || '').trim();
+    if (!s) s = String((st && st.lcls) || '').trim();
+    if (!s) s = '업소';
+    if (s.length > 8) s = String(s.split(/[\s/·]/)[0] || s.slice(0, 7));
+    return s.length > 8 ? s.slice(0, 7) + '…' : s;
+  }
+  /* 선택 업종의 업소를 도로명주소(같은 건물)로 묶어 핀 목록으로 — 다수 건물은 「학원 2」 알약, 단일은 업종 짧은 이름 */
+  function storeMixGroups(d, bkey) {
+    var list = (d && d.stores) || [];
+    var by = {}, order = [], i;
+    for (i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (!s || !isFinite(s.lat) || !isFinite(s.lng) || !s.lat || !s.lng) continue;
+      if (storeMixBucketKeyOf(s) !== bkey) continue;
+      var ad = String(s.addr || '').trim() || (Number(s.lat).toFixed(5) + ',' + Number(s.lng).toFixed(5));
+      if (!by[ad]) { by[ad] = []; order.push(ad); }
+      by[ad].push(s);
+    }
+    var out = [];
+    for (var g = 0; g < order.length; g++) {
+      var arr = by[order[g]], n = arr.length, la = 0, ln = 0, nmCnt = {}, nm = '';
+      for (var j = 0; j < n; j++) {
+        la += Number(arr[j].lat); ln += Number(arr[j].lng);
+        var bn = String(arr[j].bldNm || '').trim();
+        if (bn) { nmCnt[bn] = (nmCnt[bn] || 0) + 1; if (!nm || nmCnt[bn] > (nmCnt[nm] || 0)) nm = bn; }
+      }
+      out.push({ addr: order[g], bldNm: nm, name: nm || order[g], count: n, lat: la / n, lng: ln / n, stores: arr });
+    }
+    out.sort(function (a, b) { return (b.count - a.count) || String(a.addr).localeCompare(String(b.addr), 'ko'); });
+    return out;
+  }
+  function storeMixPinMarkers(d, bucket) {
+    var groups = storeMixGroups(d, bucket.key);
+    var arr = [];
+    for (var i = 0; i < groups.length; i++) {
+      (function (gr) {
+        var b = { name: gr.name, addr: gr.addr, count: gr.count, lat: gr.lat, lng: gr.lng, _mixOnly: true };
+        var label = gr.count > 1
+          ? '<span>' + esc(bucket.short) + '</span><b>' + fmt(gr.count) + '</b>'
+          : '<span>' + esc(storeMixShortLabel(gr.stores[0])) + '</span>';
+        var ttl = (gr.name || gr.addr) + ' · ' + bucket.label + ' ' + fmt(gr.count) + '곳 · ' +
+          gr.stores.map(function (s) { return String(s.name || '업소') + (s.flrNo ? ' ' + storeFloorLabel(s.flrNo) : ''); }).join(', ');
+        var cnt = Number(gr.count) || 0;
+        var html = '<div class="lylead smxlead" data-count="' + cnt + '" style="--smxc:' + bucket.color + ';--lc:' + bucket.color + '">' +
+          '<i class="lylead-dot"></i><i class="lylead-line"></i>' +
+          '<div class="lymk leadpill smxpill" data-count="' + cnt + '" data-mix="' + bucket.key + '" title="' + esc(ttl) + '">' + label + '</div></div>';
+        arr.push(ENGINE.addMarker({
+          lat: gr.lat, lng: gr.lng, html: html, wrapClass: 'smx-wrap', zIndex: 860,
+          onClick: function () { showStoreListDetail(b); }
+        }));
+      })(groups[i]);
+    }
+    return arr;
+  }
+  function storeMixMappedCount(d, key) {
+    var sts = (d && d.stores) || [], n = 0;
+    for (var i = 0; i < sts.length; i++) {
+      var s = sts[i];
+      if (!s || !isFinite(s.lat) || !isFinite(s.lng) || !s.lat || !s.lng) continue;
+      if (storeMixBucketKeyOf(s) === key) n++;
+    }
+    return n;
+  }
+  function resetStoreMixFilter(reRender) {
+    var had = !!state.storeMixFilter;
+    state.storeMixFilter = '';
+    document.body.classList.remove('store-mix-on');
+    if (had && reRender && state.active && (layers.stores || layers.storePills)) {
+      try { renderLayerMarkers('stores'); } catch (e) {}
+    }
+    try { updateStoreMixBar(); } catch (e2) {}
+  }
+  function setStoreMixFilter(key) {
+    key = String(key || '');
+    if (key && !storeMixBucketByKey(key)) key = '';
+    if (key === state.storeMixFilter) return;
+    state.storeMixFilter = key;
+    document.body.classList.toggle('store-mix-on', !!key);
+    try { if (detailEl && !detailEl.classList.contains('hidden')) hideDetail(); } catch (eH) {}
+    if (state.active) { try { renderLayerMarkers('stores'); } catch (e1) {} }
+    try { updateStoreMixBar(); } catch (e2) {}
+  }
+  function updateStoreMixBar() {
+    var sec = document.getElementById('storeMixSec');
+    if (!sec) return;
+    var calc = storeMixCalc();
+    if (!calc) { sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+    var totalEl = document.getElementById('storeMixTotal');
+    var barEl = document.getElementById('storeMixBar');
+    var chipsEl = document.getElementById('storeMixChips');
+    var actEl = document.getElementById('storeMixActive');
+    var emptyEl = document.getElementById('storeMixEmpty');
+    var valid = false;
+    for (var v = 0; v < calc.buckets.length; v++) if (calc.buckets[v].key === state.storeMixFilter) valid = true;
+    if (state.storeMixFilter && (!valid || !(layers.stores || layers.storePills))) {
+      state.storeMixFilter = '';
+      document.body.classList.remove('store-mix-on');
+    }
+    if (totalEl) {
+      totalEl.textContent = calc.total ? ('총 ' + fmt(calc.total) + '곳' + (calc.truncated ? ' · 일부 집계' : '')) : '';
+      totalEl.title = calc.truncated ? ('전체 ' + fmt(calc.totalCount) + '곳 중 ' + fmt(calc.total) + '곳 집계') : '';
+    }
+    if (!barEl || !chipsEl || !actEl) return;
+    if (!calc.total) {
+      barEl.innerHTML = ''; chipsEl.innerHTML = '';
+      barEl.classList.add('hidden'); chipsEl.classList.add('hidden'); actEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      return;
+    }
+    if (emptyEl) emptyEl.classList.add('hidden');
+    barEl.classList.remove('hidden'); chipsEl.classList.remove('hidden');
+    var segs = '', chips = '';
+    for (var i = 0; i < calc.buckets.length; i++) {
+      var x = calc.buckets[i];
+      var on = state.storeMixFilter === x.key;
+      var aria = x.label + ' ' + fmt(x.count) + '곳 · ' + x.pct + '%';
+      segs += '<button type="button" class="smx-seg' + (on ? ' on' : '') + '" data-mix="' + x.key + '" style="flex-grow:' + x.count + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(aria) + '" title="' + esc(aria) + '"></button>';
+      chips += '<button type="button" class="smx-chip' + (on ? ' on' : '') + '" data-mix="' + x.key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(aria + ' — 지도에서 보기') + '">' +
+        '<i aria-hidden="true"></i><span>' + esc(x.label) + '</span><b>' + fmt(x.count) + '</b><em>' + x.pct + '%</em></button>';
+    }
+    barEl.innerHTML = segs;
+    chipsEl.innerHTML = chips;
+    if (!state.storeMixFilter) { actEl.classList.add('hidden'); actEl.innerHTML = ''; return; }
+    var ab = null;
+    for (var a = 0; a < calc.buckets.length; a++) if (calc.buckets[a].key === state.storeMixFilter) ab = calc.buckets[a];
+    if (!ab) { actEl.classList.add('hidden'); return; }
+    var mapped = storeMixMappedCount(layerState.data.stores, ab.key);
+    var goTxt = (mapped && mapped !== ab.count) ? ('지도에 ' + fmt(mapped) + '곳 표시 중') : '지도에 표시 중';
+    actEl.className = 'smx-active';
+    actEl.style.setProperty('--c', ab.color);
+    actEl.innerHTML = '<i aria-hidden="true"></i><span>' + esc(ab.label) + '</span><b class="smx-act-n">' + fmt(ab.count) + '곳</b>' +
+      '<em class="smx-act-go">' + esc(goTxt) + '</em>' +
+      '<button type="button" id="storeMixClear" class="smx-clear">해제</button>';
+  }
+  (function bindStoreMixUI() {
+    var sec = document.getElementById('storeMixSec');
+    if (!sec) return;
+    sec.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#storeMixClear')) { setStoreMixFilter(''); return; }
+      var hit = t.closest('[data-mix]');
+      if (!hit) return;
+      var k = hit.getAttribute('data-mix') || '';
+      setStoreMixFilter(k === state.storeMixFilter ? '' : k);
+    });
+  })();
   function infraDetailHtml(n) {
     var items = infraDetailItems(n);
     var pre = (n === 'stores') ? infraStoreSummaryHtml() : '';
@@ -19244,6 +19539,7 @@
       })(names[i]);
     }
     try { updateOnLayers(); } catch (eOL1) {}
+    try { updateStoreMixBar(); } catch (eSM1) {}
     updateConvLine();
   }
   /* ---------- v19: 접이식 「범례」 — 업소수 시각 범례 + 레이어 ON/OFF ---------- */
@@ -19509,6 +19805,22 @@
     }
     if (layerAllOn) layerAllOn.addEventListener('click', function (e) { e.stopPropagation(); layerAllSet(true); });
     if (layerAllOff) layerAllOff.addEventListener('click', function (e) { e.stopPropagation(); layerAllSet(false); });
+    /* v21.8.4 (#74555·#74564) — 「기본값」: 최초 진입과 같은 깔끔한 기본 상태(세대수·이름표·경쟁점·업소수만 ON · 보조 레이어 전부 OFF)로 한 번에 복원 */
+    var layerDefault = $('layerDefault');
+    function layerDefaultSet() {
+      var togs = layerRoot.querySelectorAll('input[data-lg]');
+      for (var i = 0; i < togs.length; i++) {
+        var k = togs[i].getAttribute('data-lg');
+        if (!k) continue;
+        var want = k === 'markers' ? true : (k === 'competitors' ? !!LAYER_DEFAULTS.stores : (k === 'storePills' ? !!LAYER_DEFAULTS.storePills : !!LAYER_DEFAULTS[k]));
+        if (layerAllCurOn(k) === want) continue;
+        if (k === 'markers') setMarkersOn(want);
+        else setLayerOn(k === 'competitors' ? 'stores' : k, want);
+      }
+      mapLegendBtnSync();
+      try { if (typeof updateOnLayers === 'function') updateOnLayers(); } catch (eDefOL) {}
+    }
+    if (layerDefault) layerDefault.addEventListener('click', function (e) { e.stopPropagation(); layerDefaultSet(); });
     layerRoot.addEventListener('change', function (e) {
       var t = e.target;
       if (!t || t.type !== 'checkbox') return;
@@ -25839,9 +26151,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.3';
+  var APP_VERSION = '2026.12.30-v21.8.4';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.8.4 — (#74555·#74564·#74569·IMG_0062) 중복 밀집 핀 기본 OFF + 업종 구성 가로 막대 + 칩 순간 보기: ① 기본 레이어 정리 — 최초·깨끗한 진입은 세대수·이름표(markers)·경쟁점(stores)·업소수(storePills)만 ON, 학원·교습소·공단·기업·숙박·도서관·공공기관·정비구역·종합병원·유치원·신축·입주예정·학교·버스·지하철·히트맵은 기본 OFF(불필요한 초기 호출·렌더 0) · 옛 저장값(spoton_layers_v1에 「전체 켜기」로 굳은 값)은 __v=2184 1회 마이그레이션으로 보조 레이어 기본값(OFF) 정리(사용자가 직접 끈 핵심 stores·storePills는 존중) · 이후 레이어 팝업에서 직접 켠 값은 그대로 저장 · 레이어 팝업에 「기본값」 버튼 추가(깔끔한 기본 상태로 한 번에 복원) ② 지도보기 펼친 시트 「전체 세대수」 바로 아래 · 「상권 인프라」 위에 「업종 구성」 가로 막대 — 이미 불러온 상가 업소 데이터(추가 API 0건)의 대분류를 음식·카페 / 소매·생활 / 학원·교습 / 병원·의원 / 서비스·기타 5버킷으로 집계, 세그먼트 폭 = 실제 비율(최대잔여법 정수 % 합계 100), 칩에 건수·% 표시, 0곳은 「반경 내 상가 업소가 없습니다」 ③ 칩/막대 탭 = 그 업종만 순간 보기 — body.store-mix-on으로 업소수 파란 숫자·경쟁점·세대수·다른 핀을 숨기고 선택 업종 업소만 해당 색 핀(건물별 「학원 2」 알약 · 단일은 업종명, 탭 시 그 건물의 해당 업종만 상세 카드) · 시트에 선택 업종 건수·해제 버튼 미니 요약 · 같은 칩 다시 탭·해제·권역 재조사 시 평상시 100% 복원 · ?v=2184',
     '2026.12.30-v21.8.3 — (#74532) 선택 강조 핀 숨쉬기(펄스) 애니메이션 전역 제거: v21.8.1에서 도입한 선택 위치 강조 링의 앰버 물결(@keyframes fpBreath · 2.1s 무한 반복)을 삭제 → 선택된 위치는 숨쉬지 않는 정적 앰버/오렌지(#F97316) 얇은 1겹 링(animation: none · 고정 opacity 0.92 · scale(1)) + 중앙 점 .fpdot(scale(1.1) · 그림자 0 6px 18px rgba(15,23,42,0.2))으로 한눈에 구분 유지 · 상권 인프라 목록(버스·지하철·학교·숙박·상가 업소)·켜진 레이어 목록(공공기관 북대전세무서 포함 · 경쟁점·신축APT·정비구역·종합병원·유치원·학원·도서관·공단·세대수 등) 클릭 시 모두 동일 적용 · 중심 빨간 핀(.cmark)·전용 모드 핀 기본 규칙은 그대로 · ?v=2183',
     '2026.12.30-v21.8.2 — (#74465·IMG_0005) 신축APT 3건 개선: ① 현재 날짜 기준 과거 입주 단지 자동 제외 — 런타임 new Date()로 현재 연월(curYM) 계산(하드코딩 0 · 1일이 지나면 자동으로 다음 달 기준) → 이번 달 이전 입주 단지는 목록표·헤더 건수/합계·세대수 4단계 칩 카운트·관심 지역 피커 카운트·지도 핀/클러스터·연월 드롭다운 선택지에서 전부 자동 제외(오늘 2026-12 기준 전국 703→561곳·142곳 제외 · 대전 27→22곳·5곳 제외) · 기본 시작 연월 = 현재 연월 · 데이터 최대 연월이 지나면 0건 안내 ② 신축APT 개별 핀을 2줄 카드로 — 상단 헤더 바(세대수 4단계 컬러 #94A3B8/#60A5FA/#2563EB/#1D4ED8) [입주예정 반투명 배지 + 단지명(말줄임 · 최대 140px)] / 하단 흰 본문 [1,213 세대(볼드) + 27년 2월(연회색)] → 기존 빨간 아파트 마커(#DC2626)와 한눈에 구분 · 좌표 점(.tp-dot)·설명선(.tp-stem)·z≤15 숫자 클러스터 유지 ③ 핀 위치 중심부 정렬 — 실제 DOM(상단 바·시트·상세 카드) 기준 가시 영역 정중앙에 배치(모바일 = 상단 60px~시트/상세 상단-16px · PC = 좌측 404px 컬럼 오른쪽 지도 영역) · 시트 높이 트랜지션 중에도 최종 위치로 계산 · 행/핀 클릭 시에도 가시 영역 정중앙으로 이동 · ?v=2182',    '2026.12.30-v21.8.1 — (#74243·#74267·#74304·#74315·#74346·#74410·#74422·IMG_0053·IMG_0055) 8건 폴리시 패치: ① 선택 위치 강조 펄스 — 파란 두꺼운 이중 원 → 선명한 앰버/오렌지(#F97316) 2px 얇은 1겹 물결 + 강조 핀 scale(1.1)·그림자 ② 공공기관 부제가 분류명과 같으면 중복 표기 제거 — 「정원 비공개」 1회(1,093곳 공통) ③ 「켜진 레이어」 0건 레이어 → 연회색(#94A3B8 · 500) 「0곳」, 로딩 중은 「로딩 중…」, 히트맵만 「표시 중」 ④ 요약 시트의 법정동 안내 줄 삭제(모바일·PC) ⑤ 조사·로딩 중(body.summary-loading) 빨간 중심원 파장(.cpulse) 숨김 보완(흰 테두리 2px 유지) ⑥ 빈 지도 1회 탭 중심 이동 제거 → 더블탭(320ms)·중심 핀 드래그로만 이동 + 더블클릭 줌 비활성 + placeholder 「주소 검색 또는 더블탭·핀 드래그」 ⑦ 신축APT 입주년월 2자리 연도(26년 10월 · 27년 2월)로 잘림 0 · 연도 드롭다운 26년·27년·28년 · 단지명 열 확대 ⑧ 신축APT 시트 입주 연월 아래 출처·기준 부제 삭제 · ?v=2181',
     '2026.12.30-v21.8.0 — (#73971·#73985·#73994·IMG_0046·IMG_0047) 담배소매인 바로 아래 「신축APT」 전용 모드 추가: ① 우측 레일 담배소매인 아래 아파트 타일 · 진입 시 상단 「< 상권분석으로 돌아가기」 + 기존 상권 마커·레이더·시트 100% 숨김(복귀 시 원복) ② 한국부동산원 입주예정물량정보(data/new-apt.json · 2026-06-30 기준 · 2026-07~2028-06 · 전국 703곳 · 대전 27곳 · 추가 API 0건) 지연 로드 ③ 핀 = 숨쉬는 좌표 점(.tp-dot) + 얇은 설명선(.tp-stem) + 세대수 알약(4단계 컬러 100세대↓ #94A3B8 · 500세대↓ #60A5FA · 1,000세대↓ #2563EB · 1,000세대↑ #1D4ED8) · 광역 z≤15 숫자 클러스터(클릭 확대) ④ 시트 헤더 「신축APT · N곳 · X,XXX세대 · 관심 지역(전체·대전·세종·충북·충남·서울·경기…)」 · 입주 연월 범위(기본 2026-07~2028-06 · 변경 즉시 핀·클러스터·표·합계 동시 갱신) · 세대수 4단계 칩 필터 · 정렬 표(위치/단지명/입주년월/총세대수) + 합계 행(총 N개 단지 · 총 XX,XXX세대) · 핀/행 탭 → 상세 카드(분양 구분·입주예정·총 세대수·주소·네이버 지도 보기) · ?v=2180 캐시 갱신 ⑤ PC v21.6.8 좌측 404px 컬럼 규칙 그대로 · ?v=2180',
