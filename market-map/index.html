@@ -2256,7 +2256,8 @@
   /* 1) 담배공고 전용 핀: [BI/유형 뱃지] + 짧은 상호명 (아담한 화이트 핀) */
   .dmpin.tp { height: 22px; min-width: 22px; padding: 1px 6px 1px 2px; gap: 3px; background: rgba(255, 255, 255, 0.97); color: #0F172A; border: 1px solid rgba(15, 23, 42, 0.14); box-shadow: 0 2px 8px rgba(9, 14, 24, 0.24); font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; }
   .dmpin.tp .tp-bi { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 16px; min-width: 16px; padding: 0 4px; border-radius: 5px; color: #FFFFFF; font-size: 8px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
-  .dmpin.tp .tp-nm { max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; line-height: 1; padding-right: 1px; }
+  /* v21.7.7 (#73811·#73840) — 앞머리 배지가 브랜드 로고(16px) → 공고 구분 헤드(폐업·신축·지정취소·위치이전)로 바뀌고 뒤쪽 상호명에 브랜드명(CU·GS25·E24·세븐일레븐…)을 포함하므로 폭을 78px → 132px 로 넓힘 */
+  .dmpin.tp .tp-nm { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; line-height: 1; padding-right: 1px; }
   .dmpin.tp.sel { background: #FFFFFF; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.32), 0 4px 14px rgba(9, 14, 24, 0.44); }
   /* v21.4.8 (#70446·#70455·#70472) — 담배공고 핀: v21.4.6의 1줄 컴팩트 알약([BI/유형 뱃지]+짧은 상호명)을
      실제 좌표 점(dot) 위로 살짝 띄워 얇은 설명선으로 연결 · 좌표 점에 은은한 숨쉬기 pulse */
@@ -23018,14 +23019,15 @@
     return '폐업';
   }
   function tobTypeDef(t) { return TOB_TYPES[tobTypeKey(t)] || TOB_TYPES['폐업']; }
-  /* v21.4.6 (#70187·IMG_9974) — 담배공고 핀: 상호명에서 편의점 브랜드를 감지해 브랜드 컬러 BI 뱃지, 일반 소매점은 유형 뱃지(폐업·취소·신축·이전) + 짧은 상호명 */
+  /* v21.4.6 (#70187·IMG_9974) — 담배공고 핀: 상호명에서 편의점 브랜드를 감지해 브랜드 컬러 BI 뱃지, 일반 소매점은 유형 뱃지(폐업·취소·신축·이전) + 짧은 상호명
+     v21.7.7 (#73811·#73840) — 브랜드 로고 배지(.tp-bi)를 없애고 공고 구분 헤드로 통일 → 브랜드 감지는 상호명 표기 통일(word: 씨유→CU · 지에스25→GS25 · 코리아세븐→세븐일레븐 · 이마트24→E24)에만 사용 */
   var TOB_BRANDS = [
-    { id: 'cu', label: 'CU', bg: '#6B21A8', fg: '#FFFFFF', find: /(씨유|\bCU\b)/i, strip: [/씨유/gi, /\bCU\b/gi] },
-    { id: 'gs25', label: 'GS25', bg: '#0066CC', fg: '#FFFFFF', find: /(GS\s*25|지에스\s*\(?\s*GS\s*\)?\s*25|지에스\s*25)/i, strip: [/GS\s*25/gi, /지에스\s*\(?\s*GS\s*\)?\s*25/gi, /지에스\s*25/gi] },
-    { id: 'se', label: 'SE', bg: '#007A53', fg: '#FFFFFF', find: /(세븐일레븐|코리아세븐|7\s*-?\s*11|7\s*-?eleven)/i, strip: [/세븐일레븐/gi, /코리아세븐/gi, /7\s*-?\s*11/gi, /7\s*-?eleven/gi] },
-    { id: 'e24', label: 'E24', bg: '#EA580C', fg: '#FFFFFF', find: /(이마트\s*24|emart\s*24|\bE24\b)/i, strip: [/이마트\s*24/gi, /emart\s*24/gi, /\bE24\b/gi] },
-    { id: 'ms', label: 'MS', bg: '#FACC15', fg: '#111827', find: /(미니스톱|mini\s*stop|ministop)/i, strip: [/미니스톱/gi, /mini\s*stop/gi, /ministop/gi] },
-    { id: 'cspace', label: 'CS', bg: '#0891B2', fg: '#FFFFFF', find: /(씨스페이스|c[\s·\-]?space)/i, strip: [/씨스페이스/gi, /c[\s·\-]?space/gi] }
+    { id: 'cu', label: 'CU', word: 'CU', bg: '#6B21A8', fg: '#FFFFFF', find: /(씨유|\bCU\b)/i, strip: [/씨유/gi, /\bCU\b/gi] },
+    { id: 'gs25', label: 'GS25', word: 'GS25', bg: '#0066CC', fg: '#FFFFFF', find: /(GS\s*25|지에스\s*\(?\s*GS\s*\)?\s*25|지에스\s*25)/i, strip: [/GS\s*25/gi, /지에스\s*\(?\s*GS\s*\)?\s*25/gi, /지에스\s*25/gi] },
+    { id: 'se', label: 'SE', word: '세븐일레븐', bg: '#007A53', fg: '#FFFFFF', find: /(세븐일레븐|코리아세븐|7\s*-?\s*11|7\s*-?eleven)/i, strip: [/세븐일레븐/gi, /코리아세븐/gi, /7\s*-?\s*11/gi, /7\s*-?eleven/gi] },
+    { id: 'e24', label: 'E24', word: 'E24', bg: '#EA580C', fg: '#FFFFFF', find: /(이마트\s*24|emart\s*24|\bE24\b)/i, strip: [/이마트\s*24/gi, /emart\s*24/gi, /\bE24\b/gi] },
+    { id: 'ms', label: 'MS', word: '미니스톱', bg: '#FACC15', fg: '#111827', find: /(미니스톱|mini\s*stop|ministop)/i, strip: [/미니스톱/gi, /mini\s*stop/gi, /ministop/gi] },
+    { id: 'cspace', label: 'CS', word: '씨스페이스', bg: '#0891B2', fg: '#FFFFFF', find: /(씨스페이스|c[\s·\-]?space)/i, strip: [/씨스페이스/gi, /c[\s·\-]?space/gi] }
   ];
   function tobBrandOf(storeName) {
     var s = String(storeName || '');
@@ -23037,21 +23039,33 @@
     }
     return best ? best.b : null;
   }
-  function tobShortStore(storeName, brand) {
+  /* v21.7.7 (#73811·#73840) — 담배공고 핀 뒤쪽 상호명: 브랜드 접두어를 자르지 않고 브랜드명을 포함해 그대로 남긴다
+     (예: 씨유 대전테크노센터점 → CU 대전테크노센터점 · 지에스25 금곡강남 → GS25 금곡강남 · ㈜코리아세븐 ○○점 → 세븐일레븐 ○○점)
+     글자 수 절단은 하지 않고 표시 폭은 .tp-nm max-width + CSS 말줄임(…)에 맡긴다 */
+  function tobStoreLabel(storeName, brand) {
     var raw = String(storeName || '').replace(/\s+/g, ' ').trim();
-    var s = raw;
+    var s = raw.replace(/^\s*㈜\s*/, '').replace(/^\s*\(주\)\s*/, '').replace(/^\s*주식회사\s*/, '');
     if (brand) {
-      for (var i = 0; i < brand.strip.length; i++) s = s.replace(brand.strip[i], ' ');
-      s = s.replace(/^\s*\([^)]*\)\s*/, '');
-      s = s.replace(/^\s*㈜\s*|^\s*\(주\)\s*/, '');
-      s = s.replace(/\s+/g, ' ').trim();
+      /* 상호 안의 브랜드 표기를 모두 대표 표기(word)로 통일 — 씨유→CU · 지에스25→GS25 · 코리아세븐→세븐일레븐 · 이마트24→E24 */
+      for (var bi2 = 0; bi2 < TOB_BRANDS.length; bi2++) {
+        var bd = TOB_BRANDS[bi2], wd = bd.word || bd.label, guard = 0, pos = 0;
+        while (guard++ < 6) {
+          var sub = s.slice(pos);
+          var m = sub.match(bd.find);
+          if (!m || m.index == null) break;
+          var at = pos + m.index, matched = m[0];
+          if (matched === wd) { pos = at + matched.length; continue; }
+          s = s.slice(0, at) + wd + s.slice(at + matched.length);
+          pos = at + wd.length;
+        }
+      }
+      /* 씨유(CU) · 지에스25(GS25) 처럼 한글·영문 병기 뒤 중복 괄호 제거 → CU 화성백리점 · GS25 세종새로점 */
+      s = s.replace(/(CU|GS25|E24|세븐일레븐|미니스톱|씨스페이스)\s*\(\s*(?:CU|GS25|E24|SE|세븐일레븐|미니스톱|씨스페이스)\s*\)/gi, '$1');
+      /* 지에스(GS25) 처럼 닫는 괄호가 남은 경우만 정리(GS25) 미사르보아 → GS25 미사르보아 · (GS25) 는 유지) */
+      s = s.replace(/(CU|GS25|E24|세븐일레븐|미니스톱|씨스페이스)\s*\)/g, function (mm, w2, off, str) { return (off > 0 && str.charAt(off - 1) === '(') ? mm : w2; });
     }
-    s = s.replace(/^[\-·\/\s]+|[\-·\/\s]+$/g, '');
-    if (!s) s = raw;
-    var arr = Array.from(s);
-    var max = brand ? 11 : 10;
-    if (arr.length > max) s = arr.slice(0, max - 1).join('') + '…';
-    return s;
+    s = s.replace(/\s+/g, ' ').replace(/^[\-·\/\s]+|[\-·\/\s]+$/g, '').trim();
+    return s || raw;
   }
   function tobDaySpan(start, end) {
     var a = dedDateOf(start), b = dedDateOf(end);
@@ -23472,7 +23486,9 @@
         if (!g) continue;
         var sn = stores[j] || n.storeName || n.title || '';
         var bi = tobBrandOf(sn);
-        out.push({ kind: 'tobacco', id: n.id, idx: j, lat: g[0], lng: g[1], color: td.color, pinText: td.pin, bi: bi, shortName: tobShortStore(sn, bi), rank: 1,
+        /* v21.7.7 (#73811·#73840) — 앞머리 .tp-bi 는 항상 공고 구분 헤드(폐업·신축·지정취소·위치이전 = td.short) + 구분 색상(td.color)
+           브랜드 로고(it0.bi)는 더 이상 .tp-bi 를 덮지 않는다(null) · 브랜드명은 뒤쪽 상호명에 포함(예: CU 대전테크노센터점) */
+        out.push({ kind: 'tobacco', id: n.id, idx: j, lat: g[0], lng: g[1], color: td.color, pinText: td.short, bi: null, shortName: tobStoreLabel(sn, bi), rank: 1,
           title: sn + ' · ' + n.type + ' · ' + (n.noticeNo || '') + ' · ' + addrs[j] });
       }
     }
@@ -24416,11 +24432,12 @@
           if (it0.kind === 'tobacco') {
             /* v21.4.8 (#70446·#70455·#70472) — v21.4.6의 1줄 컴팩트 핀([BI/유형 뱃지] + 짧은 상호명)에
                실제 좌표 점(.tp-dot · 은은한 숨쉬기 pulse)과 얇은 설명선(.tp-stem)을 연결 */
-            var bi = it0.bi;
+            /* v21.7.7 (#73811·#73840) — 앞머리 .tp-bi 는 브랜드 로고(CU·GS25·SE·E24) 대신 항상 공고 구분 헤드 텍스트(it0.pinText: 폐업·신축·지정취소·위치이전) +
+               해당 구분 색상(it0.color)으로 표시 — 보라색 CU 로고가 지정취소(보라)와 혼동되던 문제 해결 · 브랜드명은 뒤쪽 상호명(.tp-nm)에 포함 */
             html = '<span class="tp-dot" style="--c:' + it0.color + '" aria-hidden="true"></span>' +
               '<span class="tp-stem" style="background:' + it0.color + '" aria-hidden="true"></span>' +
               '<div class="dmpin tp' + (sel ? ' sel' : '') + '" style="--c:' + it0.color + '" title="' + esc(it0.title) + '">' +
-              '<span class="tp-bi" style="background:' + (bi ? bi.bg : it0.color) + ';color:' + (bi ? bi.fg : '#FFFFFF') + '">' + esc(bi ? bi.label : it0.pinText) + '</span>' +
+              '<span class="tp-bi" style="background:' + it0.color + ';color:#FFFFFF">' + esc(it0.pinText || '') + '</span>' +
               '<span class="tp-nm">' + esc(it0.shortName || '') + '</span></div>';
           } else {
             /* v21.4.9 (#70597) — 노유자 핀도 담배공고(v21.4.8 #70472)와 같은 얇은 설명선 + 정확한 위치 점(dot·숨쉬기 pulse)으로 통일
@@ -24942,9 +24959,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.7.6';
+  var APP_VERSION = '2026.12.30-v21.7.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.7.7 — (#73811·#73840·IMG_0041·IMG_0042) 담배공고 전용 모드 핀 앞머리 배지를 공고 구분 헤드로 통일: ① 편의점 공고 핀의 앞머리 .tp-bi 를 브랜드 로고(CU·GS25·SE·E24 — 보라색 CU 가 지정취소 보라와 혼동) 대신 항상 공고 구분 헤드 텍스트(폐업·신축·지정취소·위치이전 = td.short) + 구분 색상(폐업 빨강 #D92D20 · 신축 파랑 #2563EB · 지정취소 보라 #7C3AED · 위치이전 청록 #0D9488 — 상단 필터 헤드와 동일)으로 표시 ② 브랜드명은 뒤쪽 상호명(.tp-nm)에 포함해 표시 — 씨유 대전테크노센터점 → 「CU 대전테크노센터점」, 씨유 대전대 서문점 → 「CU 대전대 서문점」, 지에스25 → GS25, 이마트24 → E24, 코리아세븐 → 세븐일레븐 표기 통일(㈜·(주) 접두어 제거) ③ .tp-nm 폭 78px → 132px 확대(긴 상호명은 CSS 말줄임) ④ 담배공고 전용 핀(.dmpin.tp)만 변경 — 일반 상권조사 경쟁점 배지·담배소매인 순간 보기(.tbpin)는 그대로 · ?v=2175',
     '2026.12.30-v21.7.6 — (#73616) 상권조사 레이더를 중심 빨간원(.cmark) 기준 · 테두리 없는(borderless) 그라데이션으로 재구성: ① 레이더 원점(.zr-wrap)을 project() 좌표 대신 중심 빨간원 DOM 실측(getBoundingClientRect) 중심에 맞춰 네이버 마커 정수 픽셀 스냅(최대 ~0.3px) 오차 제거 → 반경·도보·차량·다각형 전 모드·전 뷰포트 오차 0px ② 내경 24px 구멍 제거 — 빨간원 지름(16px) 가장자리(7px)부터 부드럽게 페이드인, 바깥은 권역 반경(98%)에서 투명하게 사라지는 radial 마스크로 외곽 절단면 제거 ③ 바깥 레이더 테두리 링(.zr-rim border 2px+글로우+흰 인셋) 제거 → border·box-shadow·outline 0 의 무테 확산 파장(radial-gradient)이 중심에서 바깥으로 번지며 사라짐 ④ 스캔 완료 후 기존처럼 즉시 사라지고 중심 빨간원(+펄스 링)만 복귀 · 담배소매인 일반/구내·금년 만료 강조 유지 · ?v=2176',
     '2026.12.30-v21.7.5 — (#73516·#73538·#73558·#73593) 담배소매인 「일반/구내」 공식 데이터 표시 + 금년 만료 핀 구분: ① data.go.kr 지자체 파일데이터 64개(소매인구분·민원구분 일반/구내)를 상호(브랜드 제거)+도로명건물번호 매칭으로 전국 133,972곳 중 28,057곳에 retailerType 채움(일반 25,067 · 구내 2,971 · 자동판매기 19 · 폐업·취소·휴업 행 제외 · 미수록 지역은 null) ② 담배소매인 상세 카드 「일반」 블루 / 「구내」 앰버 배지, 미확인은 기존 「일반/구내 미확인」 ③ 5년 주기 추정 만료 연도가 올해인 소매인은 지도 핀에 레드 테두리 + 빨간 숨쉬는 점 + 「만료」 코너 태그(.is-exp-yr)로 즉시 구분(핀 폭 유지) + 카드에 「금년 만료(추정)」 배지 ④ 핀 툴팁에 일반/구내·금년 만료 표기 · ?v=2175',
     '2026.12.29-v21.7.4 — 「3D 입체」 네이버 지도 3D 입체도 톤 리스타일: ① 3D 건물(building-3d) 파란 그라데이션 제거 → 밝은 화이트~쿨그레이(#F4F5F7→#EEF0F3→#E6E9EE→#DDE1E7) 높이별 미세 명암 + fill-extrusion-opacity 0.82 반투명 유리 느낌 + fill-extrusion-vertical-gradient 켜고 방향광 setLight(anchor viewport·color #FFFFFF·intensity 0.35·position [1.2, 210, 35]) ② 바닥 building 폴리곤 밝은 쿨그레이 + 연한 #D8DCE3 테두리 ③ 배경 땅 #F6F7F8 · 공원/녹지 #DFF0D8·#E4F2DD · 물 #AAD3F5 · 도로 흰 면 + #E2E5E9 케이싱 ④ 지연 로드·2D↔3D 승계·추가 API 0건·담배소매인 핀·클러스터 100% 유지 · ?v=2175',
