@@ -366,7 +366,7 @@
 <script>
 (function () {
   'use strict';
-  var APP_VERSION = 'v1.0.3-20261228-1';
+  var APP_VERSION = 'v1.0.4-20261230-1';
   var DATA_V = APP_VERSION;
   var BASE = 'data/';
 
@@ -423,21 +423,28 @@
   var APT_EST_RE = /아파트|관리동|주상복합|근린생활|상가|단지(?=[)\s,]|$)/;
   function aptEstAddr(addr) { return APT_EST_RE.test(String(addr || '')); }
   function isByeongseol(name, est) { return String(name || '').indexOf('병설') >= 0 || String(est || '') === '공립(병설)'; }
-  function kBy(r) { return isByeongseol(r[0], r[1]); }
+  /* v1.0.4 (#74024) — 학교 안 유치원(부설·부속·대학·교내) 기본 제외: 이름·설립유형·주소 키워드 + 데이터 [24] '학교 내' 플래그(우송·혜천·갈마 등 이름에 단서 없는 캠퍼스 유치원) */
+  var K_SCHOOL_IN_RE = /부설|부속|대학교|대학원|캠퍼스|초등학교|중학교|고등학교/;
+  function kSchoolIn(r) {
+    if (r[24] === '학교 내') return true;
+    if (isByeongseol(r[0], r[1])) return false;
+    return K_SCHOOL_IN_RE.test(String(r[0] || '') + ' ' + String(r[1] || '') + ' ' + String(r[3] || ''));
+  }
+  function kBy(r) { return isByeongseol(r[0], r[1]) || kSchoolIn(r); }
   function kAptKind(r) { if (r[20]) return 'apt'; if (aptEstAddr(r[3])) return 'est'; return ''; }
   function kAptRank(r) { var k = kAptKind(r); return k === 'apt' ? 0 : k === 'est' ? 1 : 2; }
-  function cBy(c) { return isByeongseol(c[0], c[1]); }
+  function cBy(c) { return isByeongseol(c[0], c[1]) || c[8] === '학교 내' || K_SCHOOL_IN_RE.test(String(c[0] || '') + ' ' + String(c[1] || '') + ' ' + String(c[2] || '')); }
   function cAptEst(c) { return aptEstAddr(c[2]); }
-  function nBy(c) { return isByeongseol(c[0], c[1]); }
+  function nBy(c) { return isByeongseol(c[0], c[1]) || K_SCHOOL_IN_RE.test(String(c[0] || '') + ' ' + String(c[1] || '') + ' ' + String(c[2] || '')); }
   // 어린이집: 가정어린이집 / 아파트 동·호수(세대 내) / 학교 내
   var D_UNIT_DH = /\d+\s*동[\s,]*\d+\s*호/;
   var D_UNIT_DASH = /(?:로|길|번길)\s*\d+(?:-\d+)?\s+\d{2,4}\s*-\s*\d{2,4}/;
-  var D_SCHOOL_RE = /초등학교|중학교|고등학교|학교|캠퍼스|병설/;
+  var D_SCHOOL_RE = /초등학교|중학교|고등학교|학교|캠퍼스|병설|부설|부속|대학교|대학원|과학기술원|KAIST/;
   function dExclReason(r) {
     if (String(r[1] || '').indexOf('가정') >= 0) return '가정어린이집';
     var a = String(r[4] || '');
     if (D_UNIT_DH.test(a) || D_UNIT_DASH.test(a)) return '아파트 세대 내';
-    if (D_SCHOOL_RE.test(String(r[0] || '') + ' ' + a)) return '학교 내';
+    if (r[18] === '학교 내' || D_SCHOOL_RE.test(String(r[0] || '') + ' ' + a)) return '학교 내';
     return '';
   }
   function dAptKind(r) { if (r[13]) return 'apt'; if (aptEstAddr(r[4])) return 'est'; return ''; }
@@ -497,9 +504,9 @@
     var dAct = d.activeCount != null ? d.activeCount : d.count;
     var dExc = d.excluded != null ? d.excluded : 0;
     $('hdr-pills').innerHTML =
-      '<span class="hdr-pill">전국 유치원 ' + fmt(kAct) + '곳 · 병설 ' + fmt(kBye) + '곳 제외</span>' +
+      '<span class="hdr-pill">전국 유치원 ' + fmt(kAct) + '곳 · 병설·학교내 ' + fmt(kBye) + '곳 제외</span>' +
       '<span class="hdr-pill">어린이집 ' + fmt(dAct) + '곳 · 시범 수록' + (dExc ? ' (제외 ' + fmt(dExc) + ')' : '') + '</span>' +
-      '<span class="hdr-pill">폐원·명단제외 추정 ' + fmt(kClosedAct) + '곳(최근 1년·병설 제외)</span>';
+      '<span class="hdr-pill">폐원·명단제외 추정 ' + fmt(kClosedAct) + '곳(최근 1년·병설·학교내 제외)</span>';
     $('app-ver').textContent = APP_VERSION;
     $('foot-basis').textContent = meta.builtAt;
   }
@@ -532,10 +539,10 @@
       var list = kBase(), s = kStats(list);
       var closedCnt = closedList ? kClosedSido().length : 0;
       el.innerHTML = tiles([
-        { key: 'all', cls: '', label: '전체 유치원', val: fmt(s.n), unit: '곳', sub: sidoShort(state.sido) + ' · 원아 ' + fmt(s.enr) + '명 · ' + (state.includeByeongseol ? '병설 포함' : '병설 제외') },
+        { key: 'all', cls: '', label: '전체 유치원', val: fmt(s.n), unit: '곳', sub: sidoShort(state.sido) + ' · 원아 ' + fmt(s.enr) + '명 · ' + (state.includeByeongseol ? '병설·학교내 포함' : '병설·학교내 제외') },
         { key: 'low50', cls: 'amber', label: '충원율 50% 미만', val: fmt(s.low50), unit: '곳', sub: '정원 대비 원아 ' + (s.n ? Math.round(s.low50 / s.n * 100) : 0) + '%' },
         { key: 'low30', cls: 'red', label: '충원율 30% 미만', val: fmt(s.low30), unit: '곳', sub: '원아 0명 ' + fmt(s.zero) + '곳 포함' },
-        { key: 'closed', cls: 'purple', label: '폐원·명단제외(추정)', val: fmt(closedCnt), unit: '곳', sub: '25.2차 → 26.2차 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') }
+        { key: 'closed', cls: 'purple', label: '폐원·명단제외(추정)', val: fmt(closedCnt), unit: '곳', sub: '25.2차 → 26.2차 · ' + (state.includeByeongseol ? '병설·학교내 포함' : '병설·학교 내 유치원 제외') }
       ]);
     } else if (state.tab === 'd' && dList) {
       var s2 = dStats(dBase());
@@ -735,7 +742,7 @@
       var aptN = allK.filter(function (r) { return (state.includeByeongseol || !kBy(r)) && kAptKind(r); }).length;
       tg.innerHTML =
         '<button type="button" class="chip blue toggle' + (state.onlyApt ? ' on' : '') + '" data-tg="apt" aria-pressed="' + state.onlyApt + '">🏘 단지내·상가<span class="cnt">' + fmt(aptN) + '</span></button>' +
-        '<button type="button" class="chip purple toggle' + (state.includeByeongseol ? ' on' : '') + '" data-tg="by" aria-pressed="' + state.includeByeongseol + '">병설 포함<span class="cnt">' + fmt(byN) + '</span></button>';
+        '<button type="button" class="chip purple toggle' + (state.includeByeongseol ? ' on' : '') + '" data-tg="by" aria-pressed="' + state.includeByeongseol + '">병설·학교내 포함<span class="cnt">' + fmt(byN) + '</span></button>';
     } else if (dList) {
       var excN = dList.filter(function (r) { return !!dExclReason(r); }).length;
       var dAptN = dList.filter(function (r) { return (state.includeExcludedD || !dExclReason(r)) && dAptKind(r); }).length;
@@ -873,7 +880,7 @@
     var d0 = hist && hist[0] ? hist[0][0] : null;
     var delta = d0 != null ? r[12] - d0 : null;
     var badges = '<span class="bd ' + (r[1].indexOf('공립') === 0 ? 'blue' : r[1].indexOf('국립') === 0 ? 'purple' : '') + '">' + esc(r[1]) + '</span>';
-    if (kBy(r)) badges += '<span class="bd purple">병설 · 전환 불가</span>';
+    if (kBy(r)) badges += '<span class="bd purple">학교 내 · 전환 불가</span>';
     if (kAptKind(r)) badges += '<span class="bd blue">🏘 단지내·상가' + (kAptKind(r) === 'est' ? ' 추정' : '') + '</span>';
     if (rate != null && rate < 30) badges += '<span class="bd red">충원율 30% 미만</span>';
     else if (rate != null && rate < 50) badges += '<span class="bd amber">충원율 50% 미만</span>';
@@ -955,8 +962,8 @@
     $('lh-count').innerHTML = '조건에 맞는 <b>' + fmt(total) + '</b>곳';
     $('lh-note').textContent = state.tab === 'k'
       ? (isClosed
-        ? (sidoShort(state.sido) + ' · 25.2차→26.2차 폐원 추정 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') + (state.onlyApt ? ' · 단지내·상가만' : ''))
-        : (sidoShort(state.sido) + ' · 2026년 2차 공시 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') + (state.onlyApt ? ' · 단지내·상가만' : '')))
+        ? (sidoShort(state.sido) + ' · 25.2차→26.2차 폐원 추정 · ' + (state.includeByeongseol ? '병설·학교내 포함' : '병설·학교 내 유치원 제외') + (state.onlyApt ? ' · 단지내·상가만' : ''))
+        : (sidoShort(state.sido) + ' · 2026년 2차 공시 · ' + (state.includeByeongseol ? '병설·학교내 포함' : '병설·학교 내 유치원 제외') + (state.onlyApt ? ' · 단지내·상가만' : '')))
       : ('시범 수록(대전광역시) · 2026-11-30 · ' + (state.includeExcludedD ? '제외 시설 포함' : '가정·세대내·학교내 제외') + (state.onlyApt ? ' · 단지내·상가만' : ''));
 
     if (!total) {
@@ -1061,11 +1068,11 @@
       var bld = r[17], room = r[18], apt = r[20];
       var html = '';
       html += '<div class="badges" style="margin-bottom:10px"><span class="bd blue">' + esc(r[1]) + '</span>' +
-        (kBy(r) ? '<span class="bd purple">초등학교 병설 · 편의점·카페 전환 불가</span>' : (r[1].indexOf('공립') === 0 ? '<span class="bd">공립 단설</span>' : '')) +
+        (kBy(r) ? '<span class="bd purple">학교 내(병설·부속 등) · 편의점·카페 전환 불가</span>' : (r[1].indexOf('공립') === 0 ? '<span class="bd">공립 단설</span>' : '')) +
         (kAptKind(r) ? '<span class="bd blue">🏘 단지내·상가' + (kAptKind(r) === 'est' ? ' 추정' : '') + '</span>' : '') +
         (r[9] ? '<span class="bd">개원 ' + esc(r[9]) + '</span>' : '') +
         '<span class="bd">' + esc(sidoShort(state.sido)) + ' ' + esc(r[21]) + (r[22] ? ' ' + esc(r[22]) : '') + '</span></div>';
-      if (kBy(r)) html += '<div class="m-note" style="margin:-4px 0 10px">초등학교 병설유치원은 초등학교 부지 내 시설이라 편의점·카페 전환이 어려워 기본 목록·카운트에서 제외됩니다(상단 「병설 포함」 토글로 다시 볼 수 있음).</div>';
+      if (kBy(r)) html += '<div class="m-note" style="margin:-4px 0 10px">초등학교 병설유치원·학교 내 유치원(부속·부설·대학 캠퍼스·교내)은 학교 부지 내 시설이라 편의점·카페 전환이 어려워 기본 목록·카운트에서 제외됩니다(상단 「병설·학교내 포함」 토글로 다시 볼 수 있음).</div>';
       html += '<div class="m-stat-grid"><div class="m-stat"><span>정원</span><b>' + fmt(r[11]) + '<small>명</small></b></div>' +
         '<div class="m-stat"><span>원아</span><b>' + fmt(r[12]) + '<small>명</small></b></div>' +
         '<div class="m-stat"><span>충원율</span><b style="color:' + (rate < 30 ? 'var(--red)' : rate < 50 ? 'var(--amber)' : 'var(--green)') + '">' + rateText(rate) + '</b></div>' +
@@ -1310,10 +1317,10 @@
       '<div class="m-note">2010년 대비 현원 ' + (denr[0] ? ((denr[dLast] - denr[0] >= 0 ? '+' : '') + Math.round((denr[dLast] - denr[0]) / denr[0] * 1000) / 10 + '%') : '–') + ' · ' + dc.years[dPrev] + '→' + dc.years[dLast] + ' ' + (denr[dPrev] ? ((denr[dLast] - denr[dPrev] >= 0 ? '+' : '') + Math.round((denr[dLast] - denr[dPrev]) / denr[dPrev] * 1000) / 10 + '%') : '–') + '</div></div>' +
 
       '<div class="panel-card"><h3>🚪 최근 1년 사이 공시 명단에서 빠진 유치원 · ' + esc(sname) + ' (' + fmt(closedSido.length) + '곳)</h3>' +
-      '<p class="pc-sub">2025년 2차 공시에는 있었으나 2026년 2차 명단에 없는 곳(주소가 같은 명칭변경은 제외 · ' + (state.includeByeongseol ? '병설 포함' : '초등학교 병설유치원 제외') + ') — 폐원·휴원 추정</p>' +
+      '<p class="pc-sub">2025년 2차 공시에는 있었으나 2026년 2차 명단에 없는 곳(주소가 같은 명칭변경은 제외 · ' + (state.includeByeongseol ? '병설·학교내 포함' : '병설·학교 내 유치원 제외') + ') — 폐원·휴원 추정</p>' +
       '<div class="closed-list">' + closedHtml + '</div>' +
       (closedSido.length > 12 ? '<div class="m-note">+ ' + fmt(closedSido.length - 12) + '곳 더 (목록은 상위 원아수 순)</div>' : '') +
-      '<div class="m-note">신규 등장(신설·개원 등): ' + fmt(newSido.length) + '곳 · 전국 ' + fmt((newList || []).filter(function (c) { return state.includeByeongseol || !nBy(c); }).length) + '곳 (' + (state.includeByeongseol ? '병설 포함' : '병설 제외') + ')</div></div>' +
+      '<div class="m-note">신규 등장(신설·개원 등): ' + fmt(newSido.length) + '곳 · 전국 ' + fmt((newList || []).filter(function (c) { return state.includeByeongseol || !nBy(c); }).length) + '곳 (' + (state.includeByeongseol ? '병설·학교내 포함' : '병설·학교내 제외') + ')</div></div>' +
 
       '<div class="panel-card span2"><h3>📊 시도별 한눈에 비교</h3><p class="pc-sub">유치원은 2026년 2차 공시, 어린이집은 2025년 시도별 정현원 · 행을 누르면 해당 시도로 전환됩니다</p>' +
       '<div class="tbl-wrap"><table class="k"><thead><tr><th>시도</th><th>유치원</th><th>원아</th><th>충원율</th><th>원아 변화(24.2차→26.2차)</th><th>어린이집(2025)</th><th>어린이집 충원율(2025)</th></tr></thead><tbody>' + tblRows + '</tbody></table></div></div>' +

@@ -16444,6 +16444,7 @@
      · 탭하면 상세 카드 — 설립유형·거리·정원·현원·충원율·반기 추이·아파트 단지 추정·건물규모·원장명·전화(tel:)·주소·전환 레이더 링크
      ========================================================= */
   var KINDER_DATA_BASE = '../kinder/data/k_';
+  var KIN_DATA_V = '20261230a';   /* v21.7.8 (#73881·#74024) — 노유자 데이터 캐시버스팅: 대전 좌표 보정·학교 내 제외 반영 */
   var KINDER_NEAR_BUFFER_M = 200;
   var KINDER_COLOR = '#D97706';
   var KINDER_MAX = 80;
@@ -16496,7 +16497,7 @@
     if (kinderState.sido[code]) return Promise.resolve(kinderState.sido[code]);
     if (kinderState.promise[code]) return kinderState.promise[code];
     kinderState.loading[code] = true; kinderState.err[code] = '';
-    var url = KINDER_DATA_BASE + code + '.json';
+    var url = KINDER_DATA_BASE + code + '.json?v=' + KIN_DATA_V;
     kinderState.promise[code] = fetch(url).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
@@ -22995,7 +22996,7 @@
   var TOB_FAV_LS = 'siteon_tobacco_favs_v1';
   var TOB_GEO_LS = 'siteon_tobacco_geo_v1';
   var KIN_FAV_LS = 'siteon_kinder_favs_v1';
-  var KIN_GEO_LS = 'siteon_kinder_geo_v1';
+  var KIN_GEO_LS = 'siteon_kinder_geo_v2';   /* v21.7.8 — 주소 지오코딩 오이동 캐시(v1) 무효화 */
   var KIN_BASE = '../kinder/data/';
   var TOB_SIDO_ORDER = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
   var SIDO_CENTER = {
@@ -23102,14 +23103,22 @@
   var KIN_APT_EST_RE = /아파트|관리동|주상복합|근린생활|상가|단지(?=[)\s,]|$)/;
   function kinAptEstAddr(addr) { return KIN_APT_EST_RE.test(String(addr || '')); }
   function kinIsByeongseol(name, est) { return String(name || '').indexOf('병설') >= 0 || String(est || '') === '공립(병설)'; }
+  /* v21.7.8 (#74024) — 학교 안 유치원(부설·부속·대학·교내) 기본 제외: 이름·설립유형·주소 키워드 + 데이터 [24] '학교 내' 플래그(우송·혜천·갈마 등 이름에 단서 없는 캠퍼스 유치원) */
+  var KIN_SCHOOL_IN_RE = /부설|부속|대학교|대학원|캠퍼스|초등학교|중학교|고등학교/;
+  function kinIsSchoolIn(r) {
+    if (!r) return false;
+    if (r[24] === '학교 내') return true;
+    if (kinIsByeongseol(r[0], r[1])) return false;
+    return KIN_SCHOOL_IN_RE.test(String(r[0] || '') + ' ' + String(r[1] || '') + ' ' + String(r[3] || ''));
+  }
   var KIN_D_UNIT_DH = /\d+\s*동[\s,]*\d+\s*호/;
   var KIN_D_UNIT_DASH = /(?:로|길|번길)\s*\d+(?:-\d+)?\s+\d{2,4}\s*-\s*\d{2,4}/;
-  var KIN_D_SCHOOL_RE = /초등학교|중학교|고등학교|학교|캠퍼스|병설/;
-  function kinDaycareExclReason(name, type, addr) {
+  var KIN_D_SCHOOL_RE = /초등학교|중학교|고등학교|학교|캠퍼스|병설|부설|부속|대학교|대학원|과학기술원|KAIST/;
+  function kinDaycareExclReason(name, type, addr, schoolFlag) {
     if (String(type || '').indexOf('가정') >= 0) return '가정어린이집';
     var a = String(addr || '');
     if (KIN_D_UNIT_DH.test(a) || KIN_D_UNIT_DASH.test(a)) return '아파트 세대 내';
-    if (KIN_D_SCHOOL_RE.test(String(name || '') + ' ' + a)) return '학교 내';
+    if (schoolFlag === '학교 내' || KIN_D_SCHOOL_RE.test(String(name || '') + ' ' + a)) return '학교 내';
     return '';
   }
   function kinExclLabel(reason) { return reason === '병설유치원' ? '초등학교 병설' : reason; }
@@ -23796,7 +23805,7 @@
   function dedKinEnsureSido(K, code) {
     if (K.cache[code]) return Promise.resolve(K.cache[code]);
     if (K.loading[code]) return K.loading[code];
-    K.loading[code] = fetch(KIN_BASE + 'k_' + code + '.json').then(function (r) {
+    K.loading[code] = fetch(KIN_BASE + 'k_' + code + '.json?v=' + KIN_DATA_V).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) {
@@ -23810,7 +23819,7 @@
     if (K.closed) return Promise.resolve(K.closed);
     if (K.closedLoading) return K.closedLoading;
     K.closedErr = '';
-    K.closedLoading = fetch(KIN_BASE + 'k_closed.json').then(function (r) {
+    K.closedLoading = fetch(KIN_BASE + 'k_closed.json?v=' + KIN_DATA_V).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) { K.closed = (d && d.list) || []; K.closedLoading = null; return K.closed; })
@@ -23821,7 +23830,7 @@
     if (K.daycare) return Promise.resolve(K.daycare);
     if (K.daycareLoading) return K.daycareLoading;
     K.daycareErr = '';
-    K.daycareLoading = fetch(KIN_BASE + 'd_daejeon.json').then(function (r) {
+    K.daycareLoading = fetch(KIN_BASE + 'd_daejeon.json?v=' + KIN_DATA_V).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (d) { K.daycare = (d && d.list) || []; K.daycareLoading = null; return K.daycare; })
@@ -23854,9 +23863,10 @@
     var rk = KIN_RISK[risk];
     var lat = Number(r[15]), lng = Number(r[16]);
     var bye = kinIsByeongseol(r[0], r[1]);
+    var schin = !bye && kinIsSchoolIn(r);
     var aptKind = r[20] ? 'apt' : (kinAptEstAddr(r[3]) ? 'est' : '');
     var rawLat = (isFinite(lat) && lat) ? lat : null, rawLng = (isFinite(lng) && lng) ? lng : null;
-    return { kind: 'kinder', key: 'k:' + sd.code + ':' + r[0] + ':' + (isFinite(lat) ? lat.toFixed(4) : '') + ',' + (isFinite(lng) ? lng.toFixed(4) : ''), name: r[0], typeLabel: '유치원', 구분: r[1] || '유치원', sidoShort: sd.short, district: r[21] || '', addr: r[3] || '', tel: r[4] || '', director: r[7] || '', openDate: r[9] || '', classes: r[10], cap: cap, enr: enr, rate: rate, hist: hist, rec: rec, deltaAll: deltaAll, bld: r[17], room: r[18], apt: r[20], lat: rawLat, lng: rawLng, rawLat: rawLat, rawLng: rawLng, exclReason: bye ? '병설유치원' : '', aptKind: aptKind, geoPrecise: false, geoChecked: false, geoMove: 0, risk: risk, riskLabel: rk.label, color: rk.color, rank: rk.rank };
+    return { kind: 'kinder', key: 'k:' + sd.code + ':' + r[0] + ':' + (isFinite(lat) ? lat.toFixed(4) : '') + ',' + (isFinite(lng) ? lng.toFixed(4) : ''), name: r[0], typeLabel: '유치원', 구분: r[1] || '유치원', sidoShort: sd.short, district: r[21] || '', addr: r[3] || '', tel: r[4] || '', director: r[7] || '', openDate: r[9] || '', classes: r[10], cap: cap, enr: enr, rate: rate, hist: hist, rec: rec, deltaAll: deltaAll, bld: r[17], room: r[18], apt: r[20], lat: rawLat, lng: rawLng, rawLat: rawLat, rawLng: rawLng, exclReason: bye ? '병설유치원' : (schin ? '학교 내' : ''), aptKind: aptKind, geoPrecise: false, geoChecked: false, geoMove: 0, risk: risk, riskLabel: rk.label, color: rk.color, rank: rk.rank };
   }
   function dedKinDaycareRow(r, K) {
     var cap = Number(r[5]) || 0, enr = Number(r[6]) || 0;
@@ -23864,10 +23874,13 @@
     var risk = (enr === 0 || (rate != null && rate < 30)) ? 'red' : ((rate != null && rate < 50) ? 'amber' : 'green');
     var rk = KIN_RISK[risk];
     var key = 'd:' + r[0] + ':' + (r[4] || '');
-    var g = K && K.geo ? K.geo[key] : null;
-    var ex = kinDaycareExclReason(r[0], r[1], r[4]);
+    /* v21.7.8 (#73881) — 어린이집 좌표를 데이터에 구워 넣음(d[16]위도·d[17]경도, 네이버 POI 또는 주소 지오코딩 대표점) → 런타임 지오코딩 없이 즉시 핀 표시·흔들림 없음 */
+    var bLat = (r[16] != null && r[16] !== '') ? Number(r[16]) : NaN, bLng = (r[17] != null && r[17] !== '') ? Number(r[17]) : NaN;
+    var hasBaked = isFinite(bLat) && isFinite(bLng) && !!bLat && !!bLng;
+    var g = (!hasBaked && K && K.geo) ? K.geo[key] : null;
+    var ex = kinDaycareExclReason(r[0], r[1], r[4], r[18]);
     var aptKind = r[13] ? 'apt' : (kinAptEstAddr(r[4]) ? 'est' : '');
-    return { kind: 'daycare', key: key, name: r[0], typeLabel: '어린이집', 구분: r[1] || '어린이집', sidoShort: '대전', district: r[2] || '', dong: r[3] || '', addr: r[4] || '', tel: '', director: '', openDate: '', classes: r[12], cap: cap, enr: enr, rate: rate, hist: null, rec: null, deltaAll: null, bld: null, room: null, apt: r[13], lat: g ? g[0] : null, lng: g ? g[1] : null, rawLat: null, rawLng: null, exclReason: ex, aptKind: aptKind, geoPrecise: false, geoChecked: false, geoMove: 0, risk: risk, riskLabel: rk.label, color: rk.color, rank: rk.rank, staff: r[9], cert: r[10] === 'Y', pub: r[15] === 'Y', spec: r[11] || [] };
+    return { kind: 'daycare', key: key, name: r[0], typeLabel: '어린이집', 구분: r[1] || '어린이집', sidoShort: '대전', district: r[2] || '', dong: r[3] || '', addr: r[4] || '', tel: '', director: '', openDate: '', classes: r[12], cap: cap, enr: enr, rate: rate, hist: null, rec: null, deltaAll: null, bld: null, room: null, apt: r[13], lat: hasBaked ? bLat : (g ? g[0] : null), lng: hasBaked ? bLng : (g ? g[1] : null), rawLat: hasBaked ? bLat : null, rawLng: hasBaked ? bLng : null, exclReason: ex, aptKind: aptKind, geoPrecise: false, geoChecked: hasBaked, geoMove: 0, risk: risk, riskLabel: rk.label, color: rk.color, rank: rk.rank, staff: r[9], cert: r[10] === 'Y', pub: r[15] === 'Y', spec: r[11] || [] };
   }
   function dedKinClosedRow(r, sd) {
     var cap = Number(r[5]) || 0, enr = Number(r[6]) || 0;
@@ -23875,8 +23888,9 @@
     var lat = Number(r[10]), lng = Number(r[11]);
     var rk = KIN_RISK.red;
     var bye = kinIsByeongseol(r[0], r[1]);
+    var csch = !bye && (r[8] === '학교 내' || KIN_SCHOOL_IN_RE.test(String(r[0] || '') + ' ' + String(r[1] || '') + ' ' + String(r[2] || '')));
     var rawLat = (isFinite(lat) && lat) ? lat : null, rawLng = (isFinite(lng) && lng) ? lng : null;
-    return { kind: 'closed', key: 'x:' + r[0] + ':' + (isFinite(lat) ? lat.toFixed(4) : '') + ',' + (isFinite(lng) ? lng.toFixed(4) : ''), name: r[0], typeLabel: '유치원', 구분: r[1] || '유치원', sidoShort: sd.short, district: r[8] || '', addr: r[2] || '', tel: r[3] || '', director: r[4] || '', openDate: '', classes: null, cap: cap, enr: enr, rate: rate, hist: null, rec: null, deltaAll: null, bld: null, room: null, apt: null, lat: rawLat, lng: rawLng, rawLat: rawLat, rawLng: rawLng, exclReason: bye ? '병설유치원' : '', aptKind: kinAptEstAddr(r[2]) ? 'est' : '', geoPrecise: false, geoChecked: false, geoMove: 0, risk: 'red', riskLabel: '폐원 추정', color: rk.color, rank: rk.rank, lastLabel: r[12] || '25.2차' };
+    return { kind: 'closed', key: 'x:' + r[0] + ':' + (isFinite(lat) ? lat.toFixed(4) : '') + ',' + (isFinite(lng) ? lng.toFixed(4) : ''), name: r[0], typeLabel: '유치원', 구분: r[1] || '유치원', sidoShort: sd.short, district: r[8] || '', addr: r[2] || '', tel: r[3] || '', director: r[4] || '', openDate: '', classes: null, cap: cap, enr: enr, rate: rate, hist: null, rec: null, deltaAll: null, bld: null, room: null, apt: null, lat: rawLat, lng: rawLng, rawLat: rawLat, rawLng: rawLng, exclReason: bye ? '병설유치원' : (csch ? '학교 내' : ''), aptKind: kinAptEstAddr(r[2]) ? 'est' : '', geoPrecise: false, geoChecked: false, geoMove: 0, risk: 'red', riskLabel: '폐원 추정', color: rk.color, rank: rk.rank, lastLabel: r[12] || '25.2차' };
   }
   function dedKinBuildRows(K) {
     var favs = K.favs || [];
@@ -24153,26 +24167,38 @@
     var rk = dedKinAddrKey(road), nk = dedKinAddrKey(num);
     return !!(rk && nk && g.indexOf(rk) >= 0 && g.indexOf(nk) >= 0);
   }
-  /* 도로명주소 지오코딩 → (실패 시) 시설명 네이버 지역검색(주소 일치 항목만) → 시설명 포함 지오코딩 */
+  /* v21.7.8 (#73881) — 핀셋 좌표 보정 순서 재정비:
+     · ① 시설명 네이버 지역검색(이름 일치 + 도로명주소 일치 또는 350m 이내)을 먼저 — 실제 건물 POI
+     · ② 아파트·단지 시설은 도로명주소 지오코딩을 건너뜀 — 단지 주소는 단지 대표점으로 지오코딩돼 핀을 단지 중심으로 끌고 간다(한울유치원 58m 오이동의 원인)
+     · ③ 단독 건물 시설만 도로명주소 지오코딩 폴백 */
   function dedKinFindGeo(rec) {
     return new Promise(function (resolve) {
+      var nm = dedKinNameClean(rec);
       var addr = dedKinAddrClean(rec);
-      if (!addr) return resolve(null);
-      dedGeocodeOne(addr).then(function (pt) {
-        if (pt) return resolve(pt);
-        var nm = dedKinNameClean(rec);
-        if (!nm || typeof naverLocalSearch !== 'function') return resolve(null);
-        var q = nm + ' ' + (rec.sidoShort || '대전') + ' ' + (rec.district || '');
-        naverLocalSearch(q, 5).then(function (items) {
-          var arr = items || [];
-          for (var i = 0; i < arr.length; i++) {
-            var it = arr[i];
-            if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
-            if (dedKinAddrMatch(it.road || '', addr)) return resolve({ lat: Number(it.lat), lng: Number(it.lng) });
-          }
-          dedGeocodeOne(nm + ' ' + addr).then(function (pt2) { resolve(pt2 || null); });
-        }).catch(function () { dedGeocodeOne(nm + ' ' + addr).then(function (pt2) { resolve(pt2 || null); }); });
-      }).catch(function () { resolve(null); });
+      function tryAddress() {
+        if (!addr) return resolve(null);
+        if (rec.aptKind) return resolve(null);
+        dedGeocodeOne(addr).then(function (pt) { resolve(pt || null); }).catch(function () { resolve(null); });
+      }
+      if (!nm || typeof naverLocalSearch !== 'function') return tryAddress();
+      var q = nm + ' ' + (rec.sidoShort || '대전') + ' ' + (rec.district || '');
+      naverLocalSearch(q, 5).then(function (items) {
+        var arr = items || [];
+        var want = String(nm || '').replace(/\s+/g, '').toLowerCase();
+        for (var i = 0; i < arr.length; i++) {
+          var it = arr[i];
+          if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
+          var tn = String(it.name || '').replace(/<[^>]*>/g, '').replace(/\s+/g, '').toLowerCase();
+          if (!tn) continue;
+          var roadOk = dedKinAddrMatch(it.road || '', addr);
+          var nameOk = (tn === want) || (roadOk && (tn.indexOf(want) >= 0 || want.indexOf(tn) >= 0));
+          if (!nameOk) continue;
+          var dist = (rec.rawLat != null && rec.rawLng != null) ? haversine(rec.rawLat, rec.rawLng, Number(it.lat), Number(it.lng)) : 0;
+          if (!roadOk && !(isFinite(dist) && dist <= 350)) continue;
+          return resolve({ lat: Number(it.lat), lng: Number(it.lng) });
+        }
+        tryAddress();
+      }).catch(function () { tryAddress(); });
     });
   }
   function dedKinApplyCachedGeo(K, rec) {
@@ -24226,8 +24252,10 @@
     }
     if (rec.lat == null || rec.lng == null) return '위치 미정';
     var coord = esc(Number(rec.lat).toFixed(5) + ', ' + Number(rec.lng).toFixed(5));
-    if (rec.geoPrecise) return '정밀 보정됨 <em class="kgeo">원자료 대비 ' + fmt(rec.geoMove) + 'm 이동 · 도로명주소 지오코딩</em>';
-    if (rec.rawLat != null && rec.geoChecked) return '<span title="' + coord + '">지도 핀 표시됨</span> <em class="kgeo" style="background:#DCFCE7;color:#166534">원자료 좌표 유지</em>';
+    if (rec.geoPrecise) return '정밀 보정됨 <em class="kgeo">원자료 대비 ' + fmt(rec.geoMove) + 'm 이동 · 시설명 지역검색 좌표</em>';
+    if (rec.rawLat != null && rec.geoChecked) return rec.kind === 'daycare'
+      ? '<span title="' + coord + '">지도 핀 표시됨</span> <em class="kgeo" style="background:#DCFCE7;color:#166534">실제 위치 좌표 반영</em>'
+      : '<span title="' + coord + '">지도 핀 표시됨</span> <em class="kgeo" style="background:#DCFCE7;color:#166534">원자료 좌표 유지</em>';
     if (rec.rawLat != null) return '<span title="' + coord + '">지도 핀 표시됨</span> <em class="kgeo" style="background:#F1F5F9;color:#64748B">좌표 정밀 확인 중…</em>';
     return '<span title="' + coord + '">지도 핀 표시됨</span> <em class="kgeo" style="background:#E0F2FE;color:#0369A1">주소 지오코딩</em>';
   }
@@ -24959,9 +24987,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.7.7';
+  var APP_VERSION = '2026.12.30-v21.7.8';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.7.8 — (#73881·IMG_0043·#74024) 노유자 핀 위치 보정 + 학교 안 유치원·어린이집 기본 제외: ① 한울유치원 핀이 아파트 중심(삼성한울아파트 814세대)에 꽂히던 원인은 상세를 열 때 도로명주소(가정로 43)를 지오코딩해 단지 대표점(58m 이동)으로 핀을 덮어쓰는 런타임 정밀 보정 → 보정 순서를 「시설명 네이버 지역검색(실제 건물 POI) 우선, 아파트·단지 주소는 지오코딩 건너뜀, 단독 건물만 주소 지오코딩」으로 수정하고 캐시 키를 siteon_kinder_geo_v2로 올려 오이동 캐시 무효화 ② 대전 유치원 113곳(비병설 63)·어린이집 790곳 좌표를 실제 건물 좌표로 데이터에 반영(네이버 지역검색 POI 759곳 · 주소 지오코딩 대표점 31곳 · 유치원은 원자료 대비 20m 이상 어긋난 곳만) → 어린이집 핀은 런타임 지오코딩 없이 즉시 표시 ③ 초등학교 병설유치원 외에 학교 안 유치원(부속·부설·대학·교내: 대전보건대부속·우송·건양대부속·대덕대부속·배재대부속·침례신학대부속·혜천·대전갈마)과 학교 안 어린이집(건양·KAIST 등)을 기본 제외(제외 시설 포함 토글로 복원) · 대전 추적 558곳 중 10곳 제외(548곳) ④ ../kinder/data/ fetch에 ?v=20261230a 캐시버스팅 추가 · ?v=2178',
     '2026.12.30-v21.7.7 — (#73811·#73840·IMG_0041·IMG_0042) 담배공고 전용 모드 핀 앞머리 배지를 공고 구분 헤드로 통일: ① 편의점 공고 핀의 앞머리 .tp-bi 를 브랜드 로고(CU·GS25·SE·E24 — 보라색 CU 가 지정취소 보라와 혼동) 대신 항상 공고 구분 헤드 텍스트(폐업·신축·지정취소·위치이전 = td.short) + 구분 색상(폐업 빨강 #D92D20 · 신축 파랑 #2563EB · 지정취소 보라 #7C3AED · 위치이전 청록 #0D9488 — 상단 필터 헤드와 동일)으로 표시 ② 브랜드명은 뒤쪽 상호명(.tp-nm)에 포함해 표시 — 씨유 대전테크노센터점 → 「CU 대전테크노센터점」, 씨유 대전대 서문점 → 「CU 대전대 서문점」, 지에스25 → GS25, 이마트24 → E24, 코리아세븐 → 세븐일레븐 표기 통일(㈜·(주) 접두어 제거) ③ .tp-nm 폭 78px → 132px 확대(긴 상호명은 CSS 말줄임) ④ 담배공고 전용 핀(.dmpin.tp)만 변경 — 일반 상권조사 경쟁점 배지·담배소매인 순간 보기(.tbpin)는 그대로 · ?v=2175',
     '2026.12.30-v21.7.6 — (#73616) 상권조사 레이더를 중심 빨간원(.cmark) 기준 · 테두리 없는(borderless) 그라데이션으로 재구성: ① 레이더 원점(.zr-wrap)을 project() 좌표 대신 중심 빨간원 DOM 실측(getBoundingClientRect) 중심에 맞춰 네이버 마커 정수 픽셀 스냅(최대 ~0.3px) 오차 제거 → 반경·도보·차량·다각형 전 모드·전 뷰포트 오차 0px ② 내경 24px 구멍 제거 — 빨간원 지름(16px) 가장자리(7px)부터 부드럽게 페이드인, 바깥은 권역 반경(98%)에서 투명하게 사라지는 radial 마스크로 외곽 절단면 제거 ③ 바깥 레이더 테두리 링(.zr-rim border 2px+글로우+흰 인셋) 제거 → border·box-shadow·outline 0 의 무테 확산 파장(radial-gradient)이 중심에서 바깥으로 번지며 사라짐 ④ 스캔 완료 후 기존처럼 즉시 사라지고 중심 빨간원(+펄스 링)만 복귀 · 담배소매인 일반/구내·금년 만료 강조 유지 · ?v=2176',
     '2026.12.30-v21.7.5 — (#73516·#73538·#73558·#73593) 담배소매인 「일반/구내」 공식 데이터 표시 + 금년 만료 핀 구분: ① data.go.kr 지자체 파일데이터 64개(소매인구분·민원구분 일반/구내)를 상호(브랜드 제거)+도로명건물번호 매칭으로 전국 133,972곳 중 28,057곳에 retailerType 채움(일반 25,067 · 구내 2,971 · 자동판매기 19 · 폐업·취소·휴업 행 제외 · 미수록 지역은 null) ② 담배소매인 상세 카드 「일반」 블루 / 「구내」 앰버 배지, 미확인은 기존 「일반/구내 미확인」 ③ 5년 주기 추정 만료 연도가 올해인 소매인은 지도 핀에 레드 테두리 + 빨간 숨쉬는 점 + 「만료」 코너 태그(.is-exp-yr)로 즉시 구분(핀 폭 유지) + 카드에 「금년 만료(추정)」 배지 ④ 핀 툴팁에 일반/구내·금년 만료 표기 · ?v=2175',
