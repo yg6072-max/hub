@@ -30640,7 +30640,7 @@
   }
   function dedClosedFlipLabels() {
     if (DED.mode !== 'closed') return;
-    var pins = [], i;
+    var pins = [], i, j;
     for (i = 0; i < DED.pins.length; i++) {
       var p = DED.pins[i];
       if (!p || p.kind !== 'closed' || !p.handle || !p.handle.wrap || !p.handle.wrap.isConnected) continue;
@@ -30648,29 +30648,46 @@
     }
     for (i = 0; i < pins.length; i++) pins[i].classList.remove('cl-flip');
     if (!pins.length) return;
-    void document.body.offsetWidth;
     var centerBox = null;
     try {
       var ce = document.querySelector('.cm-wrap:not(.cpin-wrap)');
-      if (ce) { var cr = ce.getBoundingClientRect(); if (cr.width > 0 && cr.height > 0) centerBox = { l: cr.left - 6, t: cr.top - 6, r: cr.right + 6, b: cr.bottom + 6 }; }
+      if (ce) { var cr = ce.getBoundingClientRect(); if (cr.width > 0 && cr.height > 0) centerBox = { l: cr.left - 8, t: cr.top - 8, r: cr.right + 8, b: cr.bottom + 8 }; }
     } catch (eC) {}
     function rectOf(wrap) {
       var b = wrap.querySelector('.dmpin'); if (!b) return null;
       var r = b.getBoundingClientRect();
-      return { l: r.left - 3, t: r.top - 3, r: r.right + 3, b: r.bottom + 3 };
+      return { l: r.left - 2, t: r.top - 2, r: r.right + 2, b: r.bottom + 2 };
     }
     function hits(a, b) { return !!(a && b && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t); }
-    var arr = pins.map(function (w) { var r = w.getBoundingClientRect(); return { w: w, y: r.top, x: r.left }; });
-    arr.sort(function (a, b) { return (a.y - b.y) || (a.x - b.x); });
-    var boxes = [];
-    for (i = 0; i < arr.length; i++) {
-      var w = arr[i].w;
-      var rect = rectOf(w);
-      var conflict = hits(rect, centerBox);
-      if (!conflict) { for (var j = 0; j < boxes.length; j++) if (hits(rect, boxes[j])) { conflict = true; break; } }
-      if (conflict) { w.classList.add('cl-flip'); rect = rectOf(w); }
-      boxes.push(rect);
+    /* v21.9.30 (#81122) — 각 핀의 위(기본)·아래(반전) 말풍선 사각형을 미리 재두고, 반전 상태를 반복 완화(좌표 하강)로 고른다:
+       점(.tp-dot)은 실제 좌표 그대로 · 막대·말풍선만 위/아래로 뒤집어 SITE 핀·다른 말풍선과의 겹침을 최소화 */
+    var items = pins.map(function (w) {
+      w.classList.remove('cl-flip'); var up = rectOf(w);
+      w.classList.add('cl-flip'); var dn = rectOf(w);
+      w.classList.remove('cl-flip');
+      return { w: w, up: up, dn: dn, flip: false };
+    });
+    function rOf(it) { return it.flip ? it.dn : it.up; }
+    function cost(idx) {
+      var it = items[idx], r = rOf(it), c = 0;
+      if (centerBox && hits(r, centerBox)) c += 3;
+      for (var k = 0; k < items.length; k++) { if (k === idx) continue; if (hits(r, rOf(items[k]))) c++; }
+      return c;
     }
+    for (var pass = 0; pass < 14; pass++) {
+      var changed = false, worst = 0, worstI = -1;
+      for (i = 0; i < items.length; i++) {
+        var c0 = cost(i);
+        if (!c0) continue;
+        items[i].flip = !items[i].flip;
+        var c1 = cost(i);
+        items[i].flip = !items[i].flip;
+        if (c1 < c0) { items[i].flip = !items[i].flip; changed = true; }
+        else if (c0 > worst) { worst = c0; worstI = i; }
+      }
+      if (!changed) break;
+    }
+    for (i = 0; i < items.length; i++) items[i].w.classList.toggle('cl-flip', items[i].flip);
   }
   function dedScrollRowSel() {
     if (!DED.selId) return;
