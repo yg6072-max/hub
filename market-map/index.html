@@ -1670,9 +1670,11 @@
   .lymk.lyfact { --lc: #1E3A5F; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; height: auto; min-height: 0; padding: 0; border-radius: 6px; border: 1.5px solid var(--lc); background: #FFFFFF; color: #0F172A; font-size: 10px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; max-width: 126px; box-shadow: 0 2px 7px rgba(9, 14, 24, 0.28); transform: translate(-50%, calc(-100% - 12px)); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .lymk.lyfact.sme { --lc: #0F766E; }
   .lymk.lyfact.mix { --lc: #334155; }
-  .lymk.lyfact .fc-top { display: flex; align-items: center; justify-content: center; padding: 2.5px 6px 2px; border-radius: 4.5px 4.5px 0 0; background: var(--lc); color: #FFFFFF; }
+  .lymk.lyfact .fc-top { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 2.5px 6px 2px; border-radius: 4.5px 4.5px 0 0; background: var(--lc); color: #FFFFFF; }
   .lymk.lyfact.mix .fc-top { background: linear-gradient(90deg, #1E3A5F 0%, #1E3A5F 50%, #0F766E 50%, #0F766E 100%); }
   .lymk.lyfact .fc-nm { display: block; min-width: 0; max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .lymk.lyfact.grp .fc-nm { max-width: 86px; }   /* v21.9.13 — 묶음은 「외 N」 자리를 남겨 두고 말줄임 */
+  .lymk.lyfact .fc-more { flex: none; white-space: nowrap; font-size: 9px; font-weight: 700; color: #DBEAFE; letter-spacing: -0.02em; line-height: 1.25; }
   .lymk.lyfact .fc-bot { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 1.5px 6px 2px; border-radius: 0 0 4.5px 4.5px; background: #FFFFFF; }
   .lymk.lyfact .fc-bot b { color: #0F172A; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; }
   .lymk.lyfact .fq { display: inline-block; margin-left: 1px; padding: 0 3px; border-radius: 3px; background: rgba(15, 23, 42, 0.08); color: #475569; font-style: normal; font-size: 7.5px; font-weight: 800; line-height: 11px; letter-spacing: 0; vertical-align: 1px; }
@@ -18346,9 +18348,10 @@
     return facShortRoad((it && (it.q || (it.it && it.it.addr))) || '');
   }
   function facBadgeHtml(c, kind, ttl) {
-    var cnt = c.items.length, nm = '', botTxt = '', stTotal = 0, anyGuess = false, has = false;
+    var cnt = c.items.length, nm = '', more = '', botTxt = '', stTotal = 0, anyGuess = false, has = false;
     if (cnt > 1) {
-      nm = facRepNameOf(c) + ' 외 ' + fmt(cnt - 1);
+      nm = facRepNameOf(c);
+      more = '외 ' + fmt(cnt - 1);   /* v21.9.13 — 긴 상호도 「외 N」이 잘리지 않게 별도 스팬 */
       for (var i = 0; i < c.items.length; i++) {
         var s0 = facStaffOf(c.items[i].it);
         if (s0) { stTotal += s0.c; has = true; if (s0.guess) anyGuess = true; }
@@ -18362,8 +18365,8 @@
     }
     var dotCol = kind === 'sme' ? '#0F766E' : (kind === 'mix' ? 'linear-gradient(90deg,#1E3A5F 50%,#0F766E 50%)' : '#1E3A5F');
     var qHtml = (has && anyGuess) ? '<i class="fq" title="같은 시군구 내 동일 이름 1곳만 존재해 시군구 일치 추정">추정</i>' : '';
-    return '<div class="lymk lyfact ' + kind + '" title="' + esc(ttl) + '">' +
-        '<div class="fc-top"><span class="fc-nm">' + esc(nm) + '</span></div>' +
+    return '<div class="lymk lyfact ' + kind + (cnt > 1 ? ' grp' : '') + '" title="' + esc(ttl) + '">' +
+        '<div class="fc-top"><span class="fc-nm">' + esc(nm) + '</span>' + (more ? ('<span class="fc-more">' + esc(more) + '</span>') : '') + '</div>' +
         '<div class="fc-bot"><b>' + esc(botTxt) + '</b>' + qHtml + '</div>' +
       '</div>' +
       '<span class="lyfact-stem" style="background:' + dotCol + '" aria-hidden="true"></span>' +
