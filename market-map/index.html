@@ -22785,7 +22785,9 @@
     otcedu: '안전상비의약품 사전 4시간 교육 수료 확인',
     poaform: '위임장(law.go.kr 서식)',
     seal: '위임인(점주) 인감도장',
-    coid: '공동명의자 신분증 사본 · 위임장 공동 서명'
+    coid: '공동명의자 신분증 사본 · 위임장 공동 서명',
+    copactform: '공동사업 계약서 신청서(세무서 비치)',
+    copendform: '공동사업 계약 해지(탈퇴) 신청서(세무서 비치)'
   };
   var PM_FORMS = [
     { id: 'biz', short: '사업자등록', agency: '세무서', fee: 0, reco: ['new', 'fix'],
@@ -22794,6 +22796,15 @@
       metas: { new: '세무서 · 수수료 없음 · 즉시~3일 · 가매장(예: 00마트) 명의로 먼저 등록',
                fix: '세무서 · 수수료 없음 · 즉시~3일 · 가매장 → 정상 영업장(브랜드명 000점) 상호 정정' },
       docs: ['bizform', 'idcard', 'lease'] },
+    /* v21.9.19 (#77700) — 공동명의 ON 일 때만 노출되는 공동사업 서식 2종 (hidden when OFF) */
+    { id: 'copact', short: '공동사업 계약', agency: '세무서', fee: 0, jointOnly: true, reco: ['new'],
+      base: '공동사업 계약서 신청서',
+      metas: { new: '세무서 · 수수료 없음 · 공동사업자 지분율 기재 포함 · 공동명의 사업자등록 시 제출' },
+      docs: ['copactform'] },
+    { id: 'copend', short: '공동사업 해지', agency: '세무서', fee: 0, jointOnly: true, reco: ['fix', 're'],
+      base: '공동사업 계약 해지(탈퇴) 신청서',
+      metas: { new: '세무서 · 수수료 없음 · 공동사업 계약 해지(탈퇴) 신고 시 제출' },
+      docs: ['copendform'] },
     { id: 'tobacco', short: '담배소매인', agency: '시군구청', fee: 0, reco: ['new', 'fix', 'loc', 're'],
       base: '담배소매인 지정 신청',
       titles: { new: '담배소매인 지정 신청', fix: '담배소매인 정정(변경) 신청', loc: '담배소매인 위치 정정 신청', re: '담배소매인 지정 신청 (재신청)' },
@@ -22850,9 +22861,14 @@
     } catch (e) {}
     return null;
   }
-  function pmDefaultForms(type) {
+  function pmDefaultForms(type, joint) {
     var f = {};
-    for (var i = 0; i < PM_FORMS.length; i++) f[PM_FORMS[i].id] = PM_FORMS[i].reco.indexOf(type) >= 0;
+    for (var i = 0; i < PM_FORMS.length; i++) {
+      var d = PM_FORMS[i];
+      /* v21.9.19 (#77700) — 공동사업 서식 2종은 공동명의 ON 일 때만 기본 체크(신규→계약서 / 정정·재신청→해지) */
+      if (d.jointOnly) { f[d.id] = !!joint && d.reco.indexOf(type) >= 0; continue; }
+      f[d.id] = d.reco.indexOf(type) >= 0;
+    }
     return f;
   }
   function pmBlankPerson() { return { name: '', rrn: '', addr: '', phone: '' }; }
@@ -22984,9 +23000,10 @@
       '</div>' +
       '<div class="pm-agent-guide">법정 위임장에서는 신청자=위임인, 담당자=수임인(대리인)으로 자동 구분됩니다. · 위임자 이름·주소·연락처는 이 기기에만 고정 저장되며 [초기화]로 지워지지 않습니다. · 주민등록번호는 기기에 저장하지 않아 열 때마다 새로 입력합니다.</div>' +
       '</section>';
-    /* ④ 필요한 서식 선택 (6종 + 위임장) */
+    /* ④ 필요한 서식 선택 (6종 + 위임장 · 공동명의 ON 이면 공동사업 서식 2종 추가) */
+    var visForms = PM_FORMS.filter(function (d) { return !d.jointOnly || p.joint; });
     var cnt = 0;
-    var formsHtml = PM_FORMS.map(function (d) {
+    var formsHtml = visForms.map(function (d) {
       var on = !!p.forms[d.id], reco = d.reco.indexOf(type) >= 0;
       if (on) cnt++;
       var title = (d.titles && d.titles[type]) || d.base;
@@ -23002,7 +23019,7 @@
       '<span class="pm-tag gray" id="pmCntTag">' + cnt + '개 선택</span></div>' +
       '<div class="pm-forms">' + formsHtml + '</div></section>';
     /* ⑤ 선택 서식 요약 & 준비 체크리스트 */
-    var checked = PM_FORMS.filter(function (d) { return !!p.forms[d.id]; });
+    var checked = visForms.filter(function (d) { return !!p.forms[d.id]; });
     var docsList = [];
     checked.forEach(function (d) {
       d.docs.forEach(function (k) { if (docsList.indexOf(k) < 0) docsList.push(k); });
@@ -23021,7 +23038,7 @@
         }).join('')
       : '<div class="pm-empty">선택한 서식이 없습니다. 위에서 필요한 서식을 체크해 주세요.</div>';
     var visitDefs = [
-      { agency: '세무서', ids: ['biz'], where: '사업자등록' },
+      { agency: '세무서', ids: ['biz', 'copact', 'copend'], where: '사업자등록 · 공동사업 계약' },
       { agency: '시군구청', ids: ['tobacco', 'bag', 'food', 'hfs'], where: '담배소매인 · 종량제봉투 · 위생과 신고' },
       { agency: '보건소', ids: ['otc'], where: '안전상비의약품' }
     ];
@@ -23099,7 +23116,7 @@
           var t = el.getAttribute('data-v');
           if (t === p.type) return;
           p.type = t;
-          p.forms = pmDefaultForms(t);
+          p.forms = pmDefaultForms(t, p.joint);
           pmRender();
         } else if (act === 'form') {
           var id = el.getAttribute('data-id');
@@ -23110,9 +23127,16 @@
           p.docs[k] = !p.docs[k];
           pmRender();
         } else if (act === 'joint') {
-          /* v21.9.19 (#77642) — 공동명의 스위치: ON → 신청자 2 펼침 / OFF → 신청자 2 값 · 체크 정리 */
+          /* v21.9.19 (#77642·#77700) — 공동명의 스위치: ON → 신청자 2 펼침 + 공동사업 서식 2종 기본 체크 / OFF → 신청자 2·공동사업 서식 숨김 및 체크 해제 */
           p.joint = !p.joint;
-          if (!p.joint) { p.a2 = pmBlankPerson(); p.rrnShow.a2 = false; p.docs.coid = false; }
+          if (p.joint) {
+            p.forms.copact = (p.type === 'new');
+            p.forms.copend = (p.type === 'fix' || p.type === 're');
+          } else {
+            p.a2 = pmBlankPerson(); p.rrnShow.a2 = false; p.docs.coid = false;
+            p.forms.copact = false; p.forms.copend = false;
+            delete p.docs.copactform; delete p.docs.copendform;
+          }
           pmRender();
         } else if (act === 'eye') {
           /* 주민등록번호 보기/숨기기 (password ↔ text) */
@@ -23129,7 +23153,8 @@
           p.a1 = pmBlankPerson(); p.a2 = pmBlankPerson();
           p.joint = false; p.rrnShow.a1 = false; p.rrnShow.a2 = false;
           p.shop = { bizName: '', addr: '' };
-          p.docs.coid = false;
+          p.docs.coid = false; delete p.docs.copactform; delete p.docs.copendform;
+          p.forms.copact = false; p.forms.copend = false;
           pmRender();
           toast('신청자 정보를 초기화했어요');
         } else if (act === 'importAddr') {
@@ -28143,7 +28168,7 @@
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
-    '2026.12.31-v21.9.19 — (#77642·#77670) 「인허가」 탭 입력 폼 개편(신청자 / 공동명의 신청자 2 / 위임자) + 모바일 더블탭 감도 완화: ① (#77642) 신청자 정보 카드(#pmSecApplicant) — 이름 · 주민등록번호(password 기본 마스킹 + 우측 눈 보기/숨기기 토글 · 하이픈 자동 포맷 000000-0000000 · inputmode numeric · maxlength 14 · autocomplete off) · 주소 · 연락처(tel) 2×2 그리드(모바일 ≤479px 1컬럼 자동 전환) + 상단 우측 [공동명의] 스위치 · [초기화](신청자 1·2·사업장 정보 비움 · 토스트 「신청자 정보를 초기화했어요」 · 위임자 정보는 유지) ② 공동명의 ON → 바로 아래 「신청자 2 (공동명의)」 블록 펼침 · OFF 시 값 정리 ③ 구분선 아래 사업장 정보(상호 · 사업장 주소 + [현재 지도 주소 가져오기]) 유지 — 종량제봉투 29/32 자동 매칭 연결 유지 ④ 위임자 (대리인 · 담당자) 섹션(#pmSecAgent) — 이름 · 주민등록번호(마스킹+눈) · 주소 · 연락처 + [고정 저장]/[수정], 이름·주소·연락처만 localStorage(cvs_sitemap_permit_agent_v1 · 기존 소속/직급 org 값 호환) 저장, 주민등록번호는 기기에 저장하지 않음(안내 문구 명시) ⑤ 체크리스트: 공동명의 ON 시 「공동명의자 신분증 사본 · 위임장 공동 서명」 1줄 자동 추가 ⑥ (#77670) 모바일 더블탭 감도 완화 — 시간 창 320ms → 420ms(ENGINE.onClick · touchend) · touchmove 허용 오차 12px → 22px · 두 탭 거리 허용 오차 44px → 56px(mapTapNearPx · touchend), 1회 탭 이동 차단 · 60ms 중복 클릭 차단 · lastDoubleCenterAt 450ms 중복 발동 방지는 그대로 유지 ⑦ esprima 구문 오류 0',
+    '2026.12.31-v21.9.19 — (#77642·#77670) 「인허가」 탭 입력 폼 개편(신청자 / 공동명의 신청자 2 / 위임자) + 모바일 더블탭 감도 완화: ① (#77642) 신청자 정보 카드(#pmSecApplicant) — 이름 · 주민등록번호(password 기본 마스킹 + 우측 눈 보기/숨기기 토글 · 하이픈 자동 포맷 000000-0000000 · inputmode numeric · maxlength 14 · autocomplete off) · 주소 · 연락처(tel) 2×2 그리드(모바일 ≤479px 1컬럼 자동 전환) + 상단 우측 [공동명의] 스위치 · [초기화](신청자 1·2·사업장 정보 비움 · 토스트 「신청자 정보를 초기화했어요」 · 위임자 정보는 유지) ② 공동명의 ON → 바로 아래 「신청자 2 (공동명의)」 블록 펼침 · OFF 시 값 정리 ②-1 (#77700) 공동명의 시 공동사업 계약서/해지 신청서 2종 자동 노출 — 서식 목록에 「공동사업 계약서 신청서」(신규 기본 체크 · 세무서 · 지분율 기재) · 「공동사업 계약 해지(탈퇴) 신청서」(정정/변경·재신청 기본 체크 · 세무서) 추가, OFF 시 숨김·체크 해제, 체크리스트·세무서 방문 순서 자동 반영 ③ 구분선 아래 사업장 정보(상호 · 사업장 주소 + [현재 지도 주소 가져오기]) 유지 — 종량제봉투 29/32 자동 매칭 연결 유지 ④ 위임자 (대리인 · 담당자) 섹션(#pmSecAgent) — 이름 · 주민등록번호(마스킹+눈) · 주소 · 연락처 + [고정 저장]/[수정], 이름·주소·연락처만 localStorage(cvs_sitemap_permit_agent_v1 · 기존 소속/직급 org 값 호환) 저장, 주민등록번호는 기기에 저장하지 않음(안내 문구 명시) ⑤ 체크리스트: 공동명의 ON 시 「공동명의자 신분증 사본 · 위임장 공동 서명」 1줄 자동 추가 ⑥ (#77670) 모바일 더블탭 감도 완화 — 시간 창 320ms → 420ms(ENGINE.onClick · touchend) · touchmove 허용 오차 12px → 22px · 두 탭 거리 허용 오차 44px → 56px(mapTapNearPx · touchend), 1회 탭 이동 차단 · 60ms 중복 클릭 차단 · lastDoubleCenterAt 450ms 중복 발동 방지는 그대로 유지 ⑦ esprima 구문 오류 0',
     '2026.12.31-v21.9.18 — (#77535·#77546·#77561·#77056·#77061·#76779) cvs-4strip.png 진짜 투명 누끼(RGBA) + 「인허가」 탭 1단계 실무 화면: ① (#77535) 4사 가로 로고 스트립(cvs-4strip.png)을 원본 사진에서 바깥 흰 배경과 연한 회색 드롭섀도까지 제거한 투명 RGBA PNG(height 96px · 297×96 · 투명 모서리 alpha 0 · 7-ELEVEN 흰 몸체 100% 불투명 유지)로 재생성 → 헤더 .hdr-4strip 의 mix-blend-mode: multiply 제거 · 은은한 drop-shadow · ?v=21918 ② (#77546·#77561·#77056·#77061·#76779) 「인허가」 탭 빈 공란을 1단계 실무 화면으로 교체 — 시그니처 블루 #2563EB + 뉴트럴 슬레이트 단일 컬럼 카드(max-width 720px): ① 신청 유형 칩(신규 기본 · 정정/변경 · 위치정정 · 재신청 — 유형별 서식 추천·문구·안내 전환) ② 신청자(점주) 정보(성명·생년월일·연락처·상호·사업장 주소·사업자등록번호) + [초기화] 리셋(확인 토스트 「신청자 정보를 초기화했어요」) + [현재 지도 주소 가져오기](state.centerAddr 자동 채움) ③ 대리인(담당자 본인) 정보 + [고정 저장]/[수정] 토글 — localStorage(cvs_sitemap_permit_agent_v1) 고정 저장으로 [초기화]에도 유지 · 법정 위임장 위임인(점주)/수임인(대리인) 자동 구분 안내 ④ 필요 서식 6종 + 위임장 체크(사업자등록 신청 · 담배소매인 지정 신청[담배사업법 시행 2026.4.24.·재정경제부령 제27호·명의대여 금지 유의] · 종량제봉투 판매소 지정 신청[주소 시·군·구 자동 매칭 — 대전 5구·세종 1·충북 10·충남 13=29/32 확보, 미확보 충주시·부여군·태안군은 담당 부서 안내] · 영업신고(휴게음식점·식품자동판매기 · 수수료 28,000원) · 건강기능식품 일반판매업 신고 · 안전상비의약품 판매자 등록[약사법 제44조의2] · 위임장[law.go.kr 서식·기본 체크]) ⑤ 선택 서식 수·필수 준비 서류 체크리스트(탭 체크/해제)·예상 관공서 방문 순서(세무서→시군구청→보건소)·수수료 합계 자동 계산 + PDF 일괄 작성(준비 중 · 2단계 · pdf-lib 예정 · 개인정보 브라우저 내 처리 외부 전송 0 명시) ③ esprima 구문 오류 0',
     '2026.12.31-v21.9.17 — (#77368·#77424·#77436·#77459·#77483·#77486) 최초 로그인 첫 조사 「반경 200m 조사 중…」 멈춤 수정 + 우상단 #biRoll 배지 제거(헤더 심플화) → 4사 가로 로고 스트립(cvs-4strip.png) + 경쟁점 목록 배지 고정 폭(점포명 세로 정렬): ① (#77368) 최초 로그인 직후 첫 위치 조사가 상단 진행률 바·레이더 없이 「반경 200m 조사 중…」에서 멈추던 버그 — activate()·applyGpsLocation()·setCenterFromMap()·startAnalysisAtCenter() 의 각 단계를 try/catch 로 분리해 어느 한 단계가 실패해도 조사 시작(onAreaChanged→syncArea→lpBegin)까지 반드시 도달하게 하고, syncArea 준비 단계 보호 + 체인 예외 시 lpAbort·summary-loading 정리·안내 토스트, 그리고 조사 중 상태(body.survey-busy)에 진행률(lp.on)·레이더가 전혀 없이 summary-loading 만 0.9초 넘게 남으면 조사를 자동 재시작(최대 2회)·최종 강제 해제하는 워치독(surveyWatchCheck) + lp.on 90초 무변화 시 강제 종료 안전장치 추가 ② (#77424·#77436·#77483·#77486) 우상단 #biRoll(4사 BI 롤링 배지) HTML·CSS·@keyframes biRoll 완전 제거 → 헤더 우측에 cvs-4strip.png(268×96 · CU·GS25·7-ELEVEN·emart24 가로 스트립 · height 28px · multiply · 정적 노출 · 360px 미만 24px) 배치 — 헤더 좌측 CVS SITE:MAP 만 단정하게 ③ (#77459·IMG_0099) 경쟁점 목록(.cp-list) 브랜드 배지 컬럼 고정 폭 44px + 중앙 정렬 — CU·SE·SSM·GS25·마트 등 글자 수와 무관하게 점포명 시작 X 좌표 일직선 정렬 · ?v=21917',
     '2026.12.30-v21.9.16 — (#77256·#77274·#77289·#77298·#77307) 우상단 마스코트 → 4사 BI 롤링 배지 + 스플래시 최소 1.3초: ① (#77256·#77274·#77289) 헤더 로봇 마스코트(assets/mascot-*.webp 4종·걷기 애니메이션) 제거 → 지도 우상단 36×36 콤팩트 라운드 사각 배지로 교체 — 편의점 4사 BI(CU #652D90 보라+라임 · GS25 #007CFF 파랑 · 7-ELEVEN 흰 배경+오렌지 7/그린 ELEVEN · emart24 #FFB81C 옐로우)가 CU → GS25 → 7-ELEVEN → emart24 순서로 3초 간격(2.4초 정지 + 0.6초 슬라이드 · 12초 주기) 세로 롤링 · 새 이미지 0개(인라인 텍스트/CSS만 · 용량 증가 0) · prefers-reduced-motion 에서는 첫 브랜드 CU 정적 노출 · 기존 마스코트 컬러(#cfgMascot) 카드는 효과가 없어져 제거(스와치 코드는 오류 없이 유지) ② (#77298·#77307) 스플래시 최소 노출 1.0초 → 1.3초(SPLASH_MIN_MS 1300 · 시작 시각 기준 남은 시간만큼 지연 후 페이드아웃 · 탭하면 즉시 닫기 유지 · prefers-reduced-motion 은 최소 대기 0 · 현 위치 줌인 시작 시각도 남은 스플래시 시간에 맞춰 보정) ③ (#77342) 상단 7칩 바 마지막 칩 라벨 「노유자체크」 → 「노유자시설(점검)」(aria-label·title 포함)',
