@@ -1307,7 +1307,8 @@
   body.survey-busy .smx-wrap, body.survey-busy .ppv-wrap, body.survey-busy .dm-wrap, body.survey-busy .tb-wrap,
   body.survey-busy .vm-wrap, body.survey-busy .aptfocus-ring-wrap, body.survey-busy .aptdir-wrap,
   body.survey-busy .nlead-dot, body.survey-busy .nlead-line { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
-  body.survey-busy #sheet { height: var(--sheet-collapsed-h, 54px) !important; }
+  body.survey-busy #sheet { height: var(--sheet-collapsed-h, 54px) !important; transition: none !important; }
+  body.survey-busy.survey-measure #sheet { height: auto !important; }   /* measurePeek() 가 가려진 동안 실제 높이를 잴 때만 잠깐 해제 */
   body.survey-busy #sheet .s-grab, body.survey-busy #sheet .s-head, body.survey-busy #sheet .s-body { display: none !important; }
   body.survey-busy #sheet .s-mini { display: flex !important; }
   body.survey-busy #sheet .s-mini .sm-total { display: none !important; }
@@ -8693,10 +8694,14 @@
   }
   function measurePeek() {
     var wasOpen = state.sheetOpen, wasCol = state.sheetCollapsed;
+    /* v21.9.0 (#74880) — body.survey-busy 동안 시트 높이가 54px 로 잠겨 있으므로, 실제 peek 높이를 잴 때만 survey-measure 로 잠금을 잠깐 푼다 */
+    var wasBusy = false;
+    try { wasBusy = document.body.classList.contains('survey-busy'); if (wasBusy) document.body.classList.add('survey-measure'); } catch (eMP0) {}
     if (wasCol) sheetEl.classList.remove('isCollapsed');
     if (wasOpen) { sheetEl.classList.remove('open'); sheetEl.style.height = 'auto'; }
     sheetEl.style.height = '';
     peekH = Math.ceil(sheetEl.getBoundingClientRect().height);
+    try { if (wasBusy) document.body.classList.remove('survey-measure'); } catch (eMP1) {}
     if (wasCol) {
       sheetEl.classList.add('isCollapsed');
       sheetEl.style.height = COLLAPSED_H + 'px';
