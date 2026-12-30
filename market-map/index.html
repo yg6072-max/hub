@@ -1566,9 +1566,8 @@
   .lymk.lycv { --lc: #475569; height: 22px; padding: 0 8px; border: 2px solid #FFFFFF; background: var(--lc); color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); transform: translate(-50%, calc(-100% - 7px)); z-index: 60; }
   .lymk.lycv::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 0; height: 0; border-style: solid; border-width: 5px 4px 0 4px; border-color: var(--lc) transparent transparent transparent; }
   .lymk.lycv.mart { padding: 0 9px; letter-spacing: -0.03em; }
-  /* v21.8.5 (#74633) — 최인접 1순위 경쟁점 배지 반짝임(펄스) 삭제: mmNearPulse 애니메이션·키프레임 제거 → 숨쉬지 않는 정적 빨간 강조 링(animation: none · 고정 opacity 0.88)만 유지 */
+  /* v21.8.7 (#74758) — 최인접 1순위 경쟁점 배지(.near1) 추가 빨간 링(::before) 제거 → 일반 경쟁점 배지와 같은 기존 흰 테두리(2px)만 표시 · 겹칠 때 위로 올라오는 z-index만 유지 */
   .lymk.near1 { z-index: 75; }
-  .lymk.lycv.near1::before, .lymk.lysec.near1::before { content: ''; position: absolute; inset: -2px; border-radius: 999px; border: 2px solid rgba(239, 68, 68, 0.55); pointer-events: none; animation: none; opacity: 0.88; transform: none; }
   /* v17 — 경쟁점·업종 배지 길게 누르기(2초) 제스처용: 텍스트 선택·길게 누르기 메뉴 차단 */
   .lymk.lycv, .lymk.lysec { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .lydot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; background: #0E7490; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3); }
@@ -26117,9 +26116,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.6';
+  var APP_VERSION = '2026.12.30-v21.8.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.8.7 — (#74758) 최인접 경쟁점 배지 테두리 복원: ① v21.8.5에서 반짝임(펄스)을 지우며 배지 위에 고정해 둔 정적 빨간 링(.lymk.lycv.near1::before · .lymk.lysec.near1::before · inset -2px · border 2px solid rgba(239,68,68,0.55) · opacity 0.88)을 삭제 — 브랜드 배경색(CU 보라·GS25 파랑·SE 초록 등)과 흰 테두리·빨간 링이 겹쳐 무지개처럼 보이던 문제 해결 ② 이제 최인접 경쟁점 배지도 일반 경쟁점 배지와 똑같은 깔끔한 흰 2px 테두리만 표시 · 겹칠 때 위로 올라오는 .lymk.near1 z-index 75는 유지 ③ v21.8.5 아파트 선택 강조(.aptfocus · 방향 점선·화살표)·SWOT 삭제와 v21.8.6 모바일 업종 칩 바는 그대로 · ?v=2187',
     '2026.12.30-v21.8.6 — (#74655·ScreenRecording_14-06-21) 모바일 업종 구성 칩 탭 → 시트 자동 접힘 + 지도 위 가로 1줄 업종 칩 바: ① 모바일(≤899px)에서 펼친 시트의 업종 구성 칩/막대 세그먼트를 탭하면(state.storeMixFilter 활성) 펼친 시트가 접힘 미니바(54px)로 쏙 내려와 지도가 즉시 100% 보임 — PC(≥900px)는 좌측 컬럼 시트 열림 그대로 유지 ② 접힘 미니바 바로 위·우측 레일 왼쪽에 글래스 가로 1줄 플로팅 칩 바(#storeMixDock · overflow-x:auto · nowrap) 노출 — 첫 버튼 「전체(해제)」(탭 시 필터 해제 → 바 숨김 + 평상시 지도 100% 복원) + 현재 권역 업종 칩 전부(색 점 · 활성 칩 컬러 테두리·배경 강조) · 칩을 탭할 때마다 시트를 다시 열지 않고 지도 위에서 즉시 해당 업종 핀 전환(같은 칩 재탭 시 유지) · 가로 스와이프 스크롤 · 활성 칩이 화면 밖이면 자동으로 보이게 스크롤 ③ 바가 뜨면 같은 줄의 좌하단 지도 레이어 부채꼴(#viewSeg)은 잠시 비켜 겹침 0px · 유동 추정치(heat-on)가 켜지면 바도 38px 위로 ④ 복귀·안전: 전체(해제)·권역 재조사·전용 모드(담배공고·노유자·신축APT) 진입·담배소매인 순간 보기 ON·시트 펼침·상세 카드·탭 패널·키보드 열림 시 자동 숨김 · 전용 모드·담배소매인 순간 보기에서는 업종 핀(.smx-wrap)도 잠시 숨김 · 담배소매인 순간 보기 ON 시 업종 순간 보기 자동 해제 · 시트 안 기존 칩/막대 그대로 동작 · MM.storeMixDebug 추가 · ?v=2186',
     '2026.12.30-v21.8.5 — (#74604·#74633) SWOT 삭제 · 가까운 경쟁점 반짝임 제거 · 지도보기 아파트 선택 강조 전환: ① AI분석 「추가 상권 정보」 안 SWOT 자동 분석 카드(강점·약점·기회·위협 4칸)와 생성 로직(aiSwot·aiSectorSwot·swotCardHtml)·전용 CSS 완전 삭제 — 특이사항·출처 보기·상권 유형·요약표·경쟁점 현황은 그대로 ② 최인접 1순위 경쟁점 배지(.lymk.near1)의 반짝임 애니메이션(mmNearPulse 1.9s 무한 반복) 삭제 → 숨쉬지 않는 정적 빨간 강조 링(animation: none · opacity 0.88)으로 고정 표시 ③ 지도보기에서 아파트 선택 시 주황 점(.fpulse) 대신 기존 아파트 마커(.aname/.bdot)에 경쟁점과 같은 빨간 강조 링(.aptfocus · 정적) + 중심 빨간 핀(.cmark)→선택 아파트 얇은 빨간 점선 방향선·화살표(16px 뒤 · 아파트를 가리키는 방향 · 5초 후 자동 해제) — 세대수·이름표 목록·주거 유형 아코디언 공통, 버스·지하철·학교·상가 업소 등 다른 항목은 기존 앰버 강조 링 유지 · ?v=2185',
     '2026.12.30-v21.8.4 — (#74555·#74564·#74569·IMG_0062) 중복 밀집 핀 기본 OFF + 업종 구성 가로 막대 + 칩 순간 보기: ① 기본 레이어 정리 — 최초·깨끗한 진입은 세대수·이름표(markers)·경쟁점(stores)·업소수(storePills)만 ON, 학원·교습소·공단·기업·숙박·도서관·공공기관·정비구역·종합병원·유치원·신축·입주예정·학교·버스·지하철·히트맵은 기본 OFF(불필요한 초기 호출·렌더 0) · 옛 저장값(spoton_layers_v1에 「전체 켜기」로 굳은 값)은 __v=2184 1회 마이그레이션으로 보조 레이어 기본값(OFF) 정리(사용자가 직접 끈 핵심 stores·storePills는 존중) · 이후 레이어 팝업에서 직접 켠 값은 그대로 저장 · 레이어 팝업에 「기본값」 버튼 추가(깔끔한 기본 상태로 한 번에 복원) ② 지도보기 펼친 시트 「전체 세대수」 바로 아래 · 「상권 인프라」 위에 「업종 구성」 가로 막대 — 이미 불러온 상가 업소 데이터(추가 API 0건)의 대분류를 음식·카페 / 소매·생활 / 학원·교습 / 병원·의원 / 서비스·기타 5버킷으로 집계, 세그먼트 폭 = 실제 비율(최대잔여법 정수 % 합계 100), 칩에 건수·% 표시, 0곳은 「반경 내 상가 업소가 없습니다」 ③ 칩/막대 탭 = 그 업종만 순간 보기 — body.store-mix-on으로 업소수 파란 숫자·경쟁점·세대수·다른 핀을 숨기고 선택 업종 업소만 해당 색 핀(건물별 「학원 2」 알약 · 단일은 업종명, 탭 시 그 건물의 해당 업종만 상세 카드) · 시트에 선택 업종 건수·해제 버튼 미니 요약 · 같은 칩 다시 탭·해제·권역 재조사 시 평상시 100% 복원 · ?v=2184',
