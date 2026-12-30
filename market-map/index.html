@@ -2556,6 +2556,13 @@
   .tbpin.tb-cv.tb-cvb.is-exp-yr .cvbi { border-color: #DC2626 !important; box-shadow: 0 0 0 1.5px rgba(254, 226, 226, 0.95), 0 2px 8px rgba(220, 38, 38, 0.45) !important; }
   .tbpin.tb-other { height: 19px; padding: 0 6px; border: 1.5px solid #FFFFFF; background: #8A5A2B; color: #FFFFFF; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.34); }
   .tbpin.tb-other b { color: #FFFFFF; font-size: 9.5px; font-weight: 800; letter-spacing: -0.02em; }
+  /* v21.9.26 (#79495·#79505·#79521) — 담배소매인 7종 마커: 일반 담배소매인(슈퍼·마트·담배)도 4사 BI와 완전히 같은 24px 막대 핀(같은 테두리·그림자·stem/dot) */
+  .tbpin.tb-other.tb-cvb { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; box-shadow: none; overflow: visible; }
+  .tbpin.tb-other.tb-cvb .cvbi { display: block; width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; border: 1.5px solid #FFFFFF; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.26); object-fit: cover; background: var(--lc, #8A5A2B); pointer-events: none; }
+  .tbpin.tb-other.tb-cvb b { display: none; }
+  .tbpin.tb-other.tb-cvb.tb-cvb-fb { width: auto; height: 21px; padding: 0 7px; border: 2px solid #FFFFFF; border-radius: 999px; background: var(--lc, #8A5A2B); }
+  .tbpin.tb-other.tb-cvb.tb-cvb-fb b { display: inline-block; color: #FFFFFF; font-size: 10px; }
+  .tbpin.tb-other.tb-cvb.is-exp-yr .cvbi { border-color: #DC2626 !important; box-shadow: 0 0 0 1.5px rgba(254, 226, 226, 0.95), 0 2px 8px rgba(220, 38, 38, 0.45) !important; }
   .tbpin.tb-sel { outline: 2px solid #2563EB; outline-offset: 1px; }
   .tb-wrap .tbpin.tb-sel { transform: translate(-50%, calc(-100% - 12px)) scale(1.08); }
   /* v21.7.5 (#73558) — 금년 만료(추정) 담배소매인 핀 강조: 레드 테두리 + 코너 「만료」 태그(핀 폭 유지) */
@@ -8235,8 +8242,17 @@
      · 개인 편의점(ETC)·하나로마트(NH) 등 그 외 브랜드는 기존 컬러 텍스트 배지 유지 · 이미지 로드 실패 시 onerror 로 기존 텍스트 배지 자동 폴백(.cvb-fb)
      ========================================================= */
   var CV_BRAND_IMG = { cu: 'brand-cu.png?v=21923', gs25: 'brand-gs25.png?v=21923', se: 'brand-se.png?v=21923', e24: 'brand-e24.png?v=21923' };
-  /* v21.9.25 (#79359·#79206) — 일반슈퍼·마트 6종 마커 세트: 상호에 「슈퍼」→brand-super.png · 「마트」→brand-mart.png (그 외 SSM 등은 기존 슬레이트 유지) */
-  var CV_MART_IMG = { super: 'brand-super.png?v=21925', mart: 'brand-mart.png?v=21925' };
+  /* v21.9.25 (#79359·#79206) — 일반슈퍼·마트 6종 마커 세트: 상호에 「슈퍼」→brand-super.png · 「마트」→brand-mart.png (그 외 SSM 등은 기존 슬레이트 유지)
+     v21.9.26 (#79495·#79505·#79521) — 담배소매인 7종 마커 통일: 그 외 일반 담배소매인 → brand-tobacco.png (「담배」) */
+  var CV_MART_IMG = { super: 'brand-super.png?v=21926', mart: 'brand-mart.png?v=21926', tobacco: 'brand-tobacco.png?v=21926' };
+  /* v21.9.26 (#79495·#79505·#79521) — 비-4사 일반 담배소매인(주류·담배 소매점) 3분기: 상호에 「슈퍼」→super · 「마트」→mart · 그 외→tobacco */
+  function tbOtherImgKey(it) {
+    var nm = String((it && it.name) || '');
+    if (nm.indexOf('슈퍼') >= 0) return 'super';
+    if (nm.indexOf('마트') >= 0) return 'mart';
+    return 'tobacco';
+  }
+  function tbOtherImgAlt(k) { return k === 'super' ? '일반슈퍼' : (k === 'mart' ? '마트' : '담배'); }
   function cvMartImgKey(c) {
     if (!c || c.kind !== 'mart') return '';
     if (c.brand === 'NH') return '';   /* 하나로마트(NH)는 기존 브랜드 유지 */
@@ -8280,6 +8296,7 @@
     var key = cvBrandImgKey(badge);
     if (!key && (badge === '일반슈퍼' || badge === '슈퍼')) key = 'super';
     if (!key && badge === '마트') key = 'mart';
+    if (!key && badge === '담배') key = 'tobacco';   /* v21.9.26 (#79495·#79505·#79521) — 담배소매인 상세 카드 7종 BI */
     if (key) {
       var src = CV_BRAND_IMG[key] || CV_MART_IMG[key] || '';
       dt.classList.add('dtag-bi');
@@ -20747,6 +20764,10 @@
   function focusInfraItem(n, item) {
     if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
     clearFocusPulse();
+    /* v21.9.26 (#79474·#79477) — 경쟁점 #detail 카드가 열린 채 상권 인프라(상가 업소 등) 목록에서 다른 항목을 누르면 이전 상세 카드를 먼저 깔끔하게 닫고 새 항목을 강조한다 */
+    try {
+      if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) hideDetail();
+    } catch (eHdI) {}
     /* v21.9.12 (#76817) — 모바일만 시트를 접힘 미니바로 내려 지도 노출 · PC(≥900px)는 시트를 열린 채 유지(접혀 있었을 때만 펼침) */
     if (isMobileViewport()) {
       if (state.sheetOpen) setSheet(false);
@@ -29984,11 +30005,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.25';
+  var APP_VERSION = '2026.12.31-v21.9.26';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.26 — (#79495·#79505·#79521·#79474·#79477) 담배소매인 7종 마커 통일 + 상가 업소 클릭 시 이전 경쟁점 카드 자동 닫힘: ① (#79495·#79505·#79521) 담배소매인 순간 보기(tbPeek) 비-4사 일반 담배소매인(other) 3분기 — 상호에 「슈퍼」→brand-super.png(일반슈퍼) · 「마트」→brand-mart.png(마트) · 그 외→brand-tobacco.png(담배) · 모두 4사 BI와 완전히 동일한 24×24px 막대 핀(border-radius 6px · border 1.5px solid #FFFFFF · box-shadow 0 0 0 1px rgba(15,23,42,0.16), 0 2px 6px rgba(15,23,42,0.26) · tp-dot 9px · tp-stem 13px · 정적 · 로드 실패 시 텍스트 알약 폴백 · 금년 만료 레드 테두리 유지) · 4사(CU·GS25·SE·E24)와 구 체인·개인편의점(cat=cvs 비-4사 #475569)은 기존 그대로 ② (#79495·#79521) 담배소매인 상세 카드 dType img.cvbi20도 일반슈퍼·마트·담배 BI 반영(1px solid rgba(15,23,42,0.16) 테두리 유지) ③ (#79474·#79477) 분석지도에서 경쟁점 #detail 카드가 열려 있을 때 상권 인프라 → 상가 업소(건물별 입점 업소 목록)에서 아무 업소나 클릭하면 이전 경쟁점 상세 카드를 먼저 깔끔하게 닫고(hideDetail 우아한 닫힘) 해당 업소를 강조 표시 ④ ?v=21926',
     '2026.12.31-v21.9.25 — (#79127·#79176·#79181·#79184·#79206·#79226·#79228·#79242·#79254·#79266·#79278·#79294·#79296·#79298·#79320·#79327·#79336·#79359·#79376·#79388취소·#79402·#79416) 야간 감사 반영(교차 스냅 54곳·S4 유령 32곳 제거) + 일반슈퍼·마트 6종 마커 + UI 폴리시: ① (#79376) 폐점점검 단지형 교차 스냅 54곳 반영(E24 대전죽동예미지점 포함 · CL_MANIFEST_V 21925) · 담배소매인 S4 유령 32곳(폐업·지정취소 공고 확인) 제거(133,972→133,940 · cvs 52,426 · TB_MANIFEST_V) ② (#79359·#79206) 경쟁점 상호에 「슈퍼」→brand-super.png · 「마트」→brand-mart.png 24px 막대 핀(4사와 동일 테두리) + 목록 20px BI · 텍스트 폴백(마트·SSM·개편) 26×20 라운드 사각 배지 ③ (#79266·#79278·#79294·#79298) 담배소매인 개인편의점 「편」→「개편」 · 구 체인은 구: 없이 원래 이름(바이더웨이·미니스톱·훼미리마트·씨스페이스·365플러스 등) 다크 슬레이트 ④ (#79254) 담배소매인 상세 카드 7-ELEVEN BI 흰 테두리·흰 배경 보정 ⑤ (#79336·#79127) 신축APT PC 목록 유지 + 상세 카드 시트 옆 · 시트 접힘/숨김 시 left 16px ⑥ (#79176·#79181·#79184) 경쟁점 바닥 점(.lypin-dot)을 배너 장애물로 등록해 가장 가까운 빈 방향으로 살짝 회피 ⑦ (#79320·#79327) 폐점점검 거리뷰 모달에 「네이버 지도에서 과거 보기 ↗」 ⑧ (#79226·#79228·#79242) data/subway-stations.json(대전 1호선 22개역·출구 119개) 즉시 표시 — 교통→지하철역 유성온천역 · N번 출구 약 Nm + 승하차는 API 도착 후 보강 ⑨ (#79402) 직선 50m 이하 도보 「도보 1분 이내」 ⑩ (#79388 취소) 세대 점(bdot)과의 바닥 점 숨김은 사용자 정정으로 미적용 — 경쟁점 핀은 자기 좌표·자기 점 그대로',
     '2026.12.31-v21.9.24 — (#78768·#78777·#78794·#78806·#78809·#78813·#78828·#78833·#78845·#78856·#78861·#78934·#78961·#78970·#78979·#79006) 전 목록 BI 통일 + 경쟁점 막대 핀·화살표·카드 슬림화 + 환경설정 이동 + PC 1클릭 접기 + 우아한 접힘: ① (#78768·#78777) 폐점점검 표 브랜드 칸·경쟁점 목록·상세 카드·만료점검 핀의 CU·GS25·SE·E24 텍스트 배지 → 20×20px BI 아이콘(border-radius 5px · object-fit cover · box-shadow 0 0 0 1px rgba(15,23,42,0.14) · 로드 실패 시 기존 텍스트 배지 자동 폴백 · 마트/SSM #475569 유지) + 폐점점검 활성 파란 필터 칩 점 흰색 고대비 ② (#78806·#78809·#78813·#78828) 경쟁점 목록 클릭 → SITE 중심 → 경쟁점 실제 핀 좌표 흐르는 점선 화살표 + 빨간 링으로 약 1.2초 먼저 콕 짚기 → 모바일은 잠시 핀을 보여 준 뒤 상세 카드 · PC는 카드 left 436px 옆 가시 지도 중심으로 panBy(핀 안 가림) ③ (#78794) 경쟁점 상세 카드 슬림화 — [거리뷰] 버튼을 상단 우측 ✕ 바로 왼쪽으로 이동 · 초록 [네이버플레이스 바로가기] 삭제 ④ (#78833) 상권분석 시트 하단 [CSV 내보내기]·[데이터·API 설정] 제거 → 환경설정 탭 「내보내기 · 연동」 액션 행으로 이동(저작권 1줄만) ⑤ (#78845·#78856) PC(≥900px) 시트 상단 화살표 1클릭 전체 ↔ 1줄 주소바 토글(peek 건너뜀) · 모바일 2단 유지 ⑥ (#78861) 메인 시트·전용 시트·상세 카드·상권 인프라/주차 아코디언·추가 정보/건물별 상가 업소 아코디언·환경설정 › 출처·매뉴얼 서브페이지 전환에 0.34s cubic-bezier(0.22,1,0.36,1) + opacity/translate/grid-template-rows 우아한 접힘·펼침(▾/▴ 회전 동일 곡선 · prefers-reduced-motion 존중) ⑦ (#78934) 인허가 탭 주민등록번호 입력 기본 평문 표시(type=text · 자동 하이픈 000000-0000000 · 눈 토글 유지 · localStorage 미저장 원칙 유지) ⑧ (#78961·#78970·#78979·#79006) 분석지도 편의점 4사·마트·SSM·개인 마커를 담배소매인과 동일한 막대 핀(stem + dot + BI 24px · anchor 바닥 점 정중앙 · 정적 펄스 없음)으로 통일 · ?v=21924',
     '2026.12.31-v21.9.23 — (#78527·#78541·#78560·#78574·#78577·#78591·#78605·#78619·#78645·#78666·#78357·#78391·#78396·#78457·#78467·#78422·#78434·#78437·#78448) 「인허가」 2단계 PDF 자동 작성·2단 워크스페이스 + 정식 12행 체크리스트·반복 위임장 + 지도 폴리시: ① (#78457·#78467) 인허가 탭 서식 체크박스 1줄화 — 긴 회색 설명문 제거 · 안전상비의약품 판매자 등록(신규)은 「24시간 운영 기준 · 미운영 시 제외」 짧은 라벨 + 기본 체크 OFF ② (#78357) 사업장 정보 층/호 분리 · 사업장 현황(주업태 소매업·주종목 편의점·개업년월일·주류면허 면허신청 여/부 기본 여) · 임대인 정보(성명·사업자/주민등록번호 마스킹·미저장·계약기간·보증금·월세·임차면적) · 공동명의 지분율 기본 50/50 ③ (#78422·#78434·#78437·#78448) 신청자1·2·위임자·사업장 주소 [주소 찾기] — 이미 로드된 naver.maps.Service.geocode 인라인 후보 5개 팝업 1클릭 입력 ④ (#77985·#77929·#77940) PC 2단 워크스페이스(좌 44% 입력 / 우 56% 실시간 A4 미리보기 · 상단 헤더+하단 3탭만 유지, 지도·7칩·검색창·레일·범례 숨김) · 모바일 1단 + [미리보기 보기] 모달 ⑤ (#78391·#78396) pdf-lib+fontkit 로컬 vendor + Noto Sans KR 서브셋으로 브라우저 안 0토큰 PDF 생성(칸별 maxWidth 자동 축소·공동명의 「홍길동 외 1인」·매 쪽 우하단 워터마크) + 자동 스크롤 멀티 커서 6종(기입·주소매칭·임대인·위임장·검수·병합 · 클릭 펄스 → live 타이핑 → ✓ · 건너뛰기) → [PDF 다운로드]·[인쇄하기] ⑥ (#78527) 정식 12행 서식(휴게음식점/식품자동판매기 분리) — 선택 서식+유형 자동 조립 체크리스트(공통 준비물 1회·중복 제거) · 예상 수수료 합계 1줄(등록면허세 별도) · PDF 반복 출력(선택한 모든 신청서 바로 뒤에 위임장 1장 반복 부착 · 공식 PDF 있는 4종은 실제 병합, 미확보 8종은 위임장+제출 순서 목록) ⑦ (#78541·#78693·#78702·#78704·#78729) 편의점 4사 지도 마커 원형→둥근 사각형(squircle) 24px · border-radius 6px · 사용자 제공 정면 평면 원본 96×96 RGBA PNG(brand-cu/gs25/se/e24 · ?v=21923) · border 1.5px #FFFFFF + box-shadow 0 0 0 1px rgba(15,23,42,.16), 0 2px 6px rgba(15,23,42,.26) 시인성 보강(분석지도 · 담배소매인 공통) ⑧ (#78560) 경쟁점 현황 알약(편의점 총 N곳·슈퍼·마트 없음) inline-flex 세로 가운데 정렬 · (#78574·#78577) 중복 「CU 1 · GS25 1」 텍스트 줄 완전 삭제 ⑨ (#78591) 최인접 편의점 박스 제거 → 경쟁점 목록 통합(모든 행 「3m · 도보 약 1분」 · 최인접 1행 #EFF6FF 틴트 + 「최인접」 배지) ⑩ (#78605) 담배거리 주의 특이사항에 「전환 시 거리 제한 무관」 실무 단서 ⑪ (#78619) 지하철역 「자료 정리 중…」 영구 잔류 수정(응답 0곳·지연 중 행 숨김) ⑫ (#78645) 공단·기업 미체크 선제 안내(공단·기업은 원격 온디맨드 API라 추가 호출 0 · 세션 캐시·지오코딩이 이미 있을 때만 1줄 안내) ⑬ (#78666) SITE 핀 드래그·새 좌표 분석 시작 순간부터 완료까지 body.survey-busy 유지 → 이전/중간 세대수 미리보기 차단 · 완료 순간 방사형 와이프와 함께 최종 세대수 1회 공개 · ?v=21923',
@@ -30574,7 +30596,10 @@
       }
       return head + '<div class="tbpin tb-cv' + excls + '"' + rta + ' style="--lc:' + b.color + '" title="' + esc(tbPinTitle(it)) + '"><b>' + esc(b.code) + '</b></div>';
     }
-    return head + '<div class="tbpin tb-other' + excls + '"' + rta + ' title="' + esc(tbPinTitle(it)) + '"><b>담배</b></div>';
+    /* v21.9.26 (#79495·#79505·#79521) — 비-4사 일반 담배소매인도 4사 BI와 완전히 같은 24px 막대 핀: 슈퍼→brand-super · 마트→brand-mart · 그 외→brand-tobacco */
+    var ok = tbOtherImgKey(it);
+    var oAlt = tbOtherImgAlt(ok);
+    return head + '<div class="tbpin tb-other tb-cvb' + excls + '"' + rta + ' style="--lc:' + dot + '" title="' + esc(tbPinTitle(it)) + '"><img class="cvbi" src="' + CV_MART_IMG[ok] + '" alt="' + esc(oAlt) + '" width="24" height="24" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'tb-cvb-fb\');"><b>' + esc(oAlt) + '</b></div>';
   }
 
   /* =========================================================
@@ -30890,7 +30915,7 @@
     try { setDetailGeo(it.lat, it.lng, it.name || '', it.addr || ''); } catch (ePG5) {}
     var dt = $('dType');
     if (it.cat === 'cvs') { var b = tbBrandMeta(it.brand, it.name); setDetailBadge(dt, b.code, b.color); }
-    else { dt.textContent = '담배'; dt.style.background = '#8A5A2B'; dt.style.color = '#FFFFFF'; }
+    else { setDetailBadge(dt, tbOtherImgAlt(tbOtherImgKey(it)), '#8A5A2B'); }   /* v21.9.26 (#79495·#79505·#79521) — 상세 카드 dType 도 일반슈퍼·마트·담배 BI */
     $('dName').textContent = it.name || (it.cat === 'cvs' ? '편의점' : '담배소매점');
     $('dMeta').textContent = it.addr || '';
     var dn = $('dNum'); if (dn) dn.classList.add('hidden');
