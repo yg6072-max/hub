@@ -686,6 +686,11 @@
   .stb-body { display: none; padding: 0 0 4px 8px; }
   .stb.open .stb-body { display: block; }
   .stb-body .idrow { min-height: 32px; padding-left: 8px; }
+  /* v21.9.30.3 (#81992·#82004) — 시트 내 전 목록 공통 클릭 흔적(.sel-trace): 연한 블루 배경 #EFF6FF + 왼쪽 3px #2563EB 바 + 제목 볼드 · 다른 항목을 누르면 새 항목으로 이동 */
+  .sel-trace { background-color: #EFF6FF !important; box-shadow: inset 3px 0 0 0 #2563EB !important; }
+  .sel-trace .idname, .sel-trace .stb-nm, .sel-trace .nm, .sel-trace .tr-name, .sel-trace .kr-name,
+  .sel-trace .na-name, .sel-trace .ex-name, .sel-trace .cl-name, .sel-trace .fc-main .nm { font-weight: 900 !important; }
+  .trow.sel-trace, .krow.sel-trace { border-color: #BFDBFE !important; }
   @media (prefers-reduced-motion: reduce) { .stb-chev { transition: none; } }
 
   .f-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -1148,7 +1153,8 @@
     /* v20.2 — PC 우측 메뉴 재배치: 우상단(유동 추정치 배너 아래) = 모드(반경·영역·지적도·위성)+미니 범례, 우하단 = 확대/축소(+ −)+현위치(GPS)만 유지 */
     /* v21.0.3 — PC: 우측 단일 슬림 레일을 오른쪽 아래 모서리(tabbar 바로 위)에 고정 · 팝오버는 레일 왼쪽(상단 열기 배너 아래) */
     .rrail { right: 16px; top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
-    .rrail .rpop, .rrail .legendpop { right: calc(16px + 44px + 10px); top: 72px; width: 300px; max-width: 300px; max-height: calc(100dvh - 72px - var(--tab-h, 0px) - 24px); }
+    /* v21.9.30.3 (#82070·#82075) — PC(≥900px): 레일 팝업(권역·레이어·범례)을 우측 하단 구역으로 — bottom 기준 하단 정렬 · 우측 레일 왼쪽(분석 그리드 중앙을 가리지 않음) · 모바일 기존 위치 유지 */
+    .rrail .rpop, .rrail .legendpop { right: calc(16px + 44px + 10px); top: auto; bottom: calc(16px + var(--tab-h, 0px)); width: 300px; max-width: 300px; max-height: calc(100dvh - 96px - var(--tab-h, 0px)); }
     body.sheet-open .rrail, body.tab-panel-open .rrail, body.sheet-tall .rrail { opacity: 1; pointer-events: auto; transition: bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }   /* v21.5.8 (#71671) — 상세 카드 열림(#detail)은 이 복원 목록에서 제외: PC에서도 body.detail-open 이 레일을 페이드 숨김 */
     /* v20.2 — PC 검색 시작 시 좌측 하단 시트가 부드럽게 내려가고(검색 종료 시 원래 상태로 복귀)
        v20.3.1 (#62182) — 0.34s 휙 내려가던 궤도를 묵직하고 우아하게: Apple ease-out(cubic-bezier(0.22, 1, 0.36, 1)) 0.55s 슬라이드 + opacity 0.42s 페이드 */
@@ -1346,7 +1352,7 @@
   .viewseg.open .vfan-badge { opacity: 0; transform: translateY(-50%) scale(0.92); }
   .viewseg .vfan-items { position: absolute; left: 0; top: 0; width: 48px; height: 48px; z-index: 1; pointer-events: none; }
   /* v21.0.8 (#65866) — 중심 버튼 ↔ 4개 칩 연결 아크·스포크 선(SVG · 반투명 · pointer-events none · 열릴 때 페이드인) */
-  .viewseg .vfan-web { position: absolute; left: -106px; top: -106px; width: 260px; height: 260px; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; }
+  .viewseg .vfan-web { position: absolute; left: -146px; top: -146px; width: 340px; height: 340px; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; }
   .viewseg.open .vfan-web { opacity: 1; transition: opacity 0.24s ease 0.03s; }
   .viewseg .vfan-web .vw-halo { fill: none; stroke: rgba(255, 255, 255, 0.78); stroke-width: 3.4; stroke-linecap: round; }
   .viewseg .vfan-web .vw-line { fill: none; stroke: rgba(37, 99, 235, 0.36); stroke-width: 1.5; stroke-linecap: round; }
@@ -1355,29 +1361,40 @@
   .viewseg .vsegbtn[aria-pressed="true"] { background: var(--key2); border-color: var(--key2); color: #FFFFFF; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34), 0 1px 2px rgba(15, 23, 42, 0.1); }
   .viewseg .vsegbtn:active { filter: brightness(0.96); }
   /* v21.0.8 (#65866) — 부채꼴 반경 120px → 약 98px (약 18% 축소) + 각도 ±14° 넓혀 겹침 없이 쫀득하게 모음 (작은 칩부터 시계방향 33.3° 간격 — -100° → -66.7° → -33.3° → 0°) */
-  .viewseg .vsegbtn[data-vs="all"] { --tx: -17px; --ty: -97px; --i: 0; }
-  .viewseg .vsegbtn[data-vs="hh"] { --tx: 39px; --ty: -90px; --i: 1; }
-  .viewseg .vsegbtn[data-vs="shop"] { --tx: 82px; --ty: -54px; --i: 2; }
-  .viewseg .vsegbtn[data-vs="comp"] { --tx: 98px; --ty: 0px; --i: 3; }
+  /* v21.9.30.3 (#82122·#82128) — 5번째 버튼 「추가」: 발견된 추가 레이어 선택 팝업 · 5방향 부채꼴(위 → 오른쪽) */
+  .viewseg .vsegbtn[data-vs="all"] { --tx: 6px; --ty: -160px; --i: 0; }
+  .viewseg .vsegbtn[data-vs="hh"] { --tx: 66px; --ty: -146px; --i: 1; }
+  .viewseg .vsegbtn[data-vs="shop"] { --tx: 117px; --ty: -109px; --i: 2; }
+  .viewseg .vsegbtn[data-vs="comp"] { --tx: 150px; --ty: -56px; --i: 3; }
+  .viewseg .vsegbtn[data-vs="extra"] { --tx: 160px; --ty: -6px; --i: 4; }
+  /* v21.9.30.3 (#82122·#82128) — 「추가」 팝업: 현재 권역에서 발견된 추가 레이어 모음(0건 숨김 · 시트 카드와 1:1 동기화) */
+  .vfan-extra { position: absolute; left: 0; bottom: 58px; z-index: 4; width: min(292px, calc(100vw - 24px)); max-height: min(320px, calc(100dvh - 220px)); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 10px 9px; border-radius: 16px; border: 1px solid #E2E8F0; background: rgba(255, 255, 255, 0.98); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.20), 0 1px 3px rgba(15, 23, 42, 0.08); -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); pointer-events: auto; }
+  .vfan-extra.hidden { display: none !important; }
+  .vfan-extra-h { display: flex; align-items: baseline; gap: 5px; margin-bottom: 7px; }
+  .vfan-extra-h b { font-size: 12px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; }
+  .vfan-extra-h span { font-size: 10.5px; font-weight: 700; color: #64748B; letter-spacing: -0.02em; }
+  .vfan-extra-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vfan-extra-chips .xinfo-chip { height: 30px; }
+  .vfan-extra-empty { font-size: 11px; font-weight: 700; color: #64748B; padding: 2px 0 3px; }
   body.mm-idle .viewseg, body.poly-drawing .viewseg { display: none !important; }
   /* v21.5.5 (#71205·ScreenRecording_00-33-06) — 하단 요약 시트 펼침(sheet-open) 시 좌측 플로팅 메뉴(지도레이어·전체)도 AI분석·환경설정 패널처럼 부드럽게 페이드아웃(접으면 다시 페이드인) */
   body.sheet-open .viewseg { opacity: 0; pointer-events: none; }
   body.sheet-open .viewseg .vfan-fab, body.sheet-open .viewseg .vsegbtn, body.sheet-open .viewseg .vfan-scrim { pointer-events: none !important; }  @media (prefers-reduced-motion: reduce) { .viewseg { transition: bottom 0.25s, left 0.25s; } }
   /* v21.0.8 (#66026) — 유동 추정치 범례가 좌상단으로 이동해 body.heat-on 의 부채꼴 bottom 이동 규칙은 제거(부채꼴이 제자리 고정) */
   @media (min-width: 900px) {
-    /* v21.9.22 (#78075·#78078·#78080) — PC 와이드에서도 부채꼴(지도 레이어) 항상 표시:
-       하단 우측(우측 레일 왼쪽 72px · 탭바 위) 고정 · 좌측 시트 펼침(sheet-open)에도 숨김 해제 · 부채꼴은 왼쪽·위로 펼침(좌우 반전) */
-    .viewseg { left: auto; right: 84px; top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
+    /* v21.9.30.3 (#82094·#82108) — PC(≥900px): 부채꼴 버튼을 하단 왼쪽(시트 바로 옆)으로 이동
+       · 시트 펼침/기본(접힘 아님) = left: 420px (시트 16+404 오른쪽) · 시트 접힘/없음(탭 패널) = left: 16px
+       · 부채꼴 호는 위·오른쪽으로 펼침(좌우 반전 제거) · 접힌 현재 모드 알약(.vfan-badge)은 버튼 오른쪽 → 우측 레일·유동 범례와 겹침 0 */
+    .viewseg { left: 16px; right: auto; top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
+    #sheet:not(.isCollapsed) ~ #viewSeg { left: 420px; }
+    /* 시트 접힘(미니바) 시: 왼쪽 16px · 미니바 바로 위로 올려 겹침 0px² */
+    #sheet.isCollapsed ~ #viewSeg { left: 16px; bottom: calc(16px + var(--tab-h, 0px) + var(--sheet-collapsed-h, 54px) + 10px); }
+    body.tab-panel-open #viewSeg { left: 16px; bottom: calc(16px + var(--tab-h, 0px)); }
     body.heat-on .viewseg { top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
     body.sheet-open .viewseg, body.sheet-tall .viewseg, body.tab-panel-open .viewseg { opacity: 1; pointer-events: auto; }
     body.sheet-open .viewseg .vfan-fab, body.sheet-open .viewseg .vsegbtn,
     body.tab-panel-open .viewseg .vfan-fab, body.tab-panel-open .viewseg .vsegbtn { pointer-events: auto !important; }
     body.sheet-open .viewseg.open .vfan-scrim, body.tab-panel-open .viewseg.open .vfan-scrim { pointer-events: auto !important; }
-    .viewseg .vfan-web { transform: scaleX(-1); }
-    .viewseg .vsegbtn[data-vs="all"] { --tx: 17px; --ty: -97px; }
-    .viewseg .vsegbtn[data-vs="hh"] { --tx: -39px; --ty: -90px; }
-    .viewseg .vsegbtn[data-vs="shop"] { --tx: -82px; --ty: -54px; }
-    .viewseg .vsegbtn[data-vs="comp"] { --tx: -98px; --ty: 0px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .viewseg, .viewseg .vfan-scrim, .viewseg .vfan-badge, .viewseg .vsegbtn, .viewseg .vfan-fab, .viewseg .vfan-web { transition: none; }
@@ -1631,6 +1648,8 @@
   .lymk.lystore { --lc: #6D28D9; font-size: 10px; opacity: 0.9; }
   .lymk.lybus { --lc: #0E7490; }
   .lymk.lylodging { --lc: #B45309; }
+  /* v21.9.30.3 (#81969·#81980) — 숙박업 항목 클릭 시 포커스 핀은 일반 「숙박」 대신 실제 상호 · 객실 수(예: 허니 · 18실) */
+  .lymk.lylodging.lodfocus { --lc: #B45309; background: #FFF7ED; border-color: #B45309; font-weight: 900; padding: 0 8px; height: 22px; z-index: 7; box-shadow: 0 2px 7px rgba(180, 83, 9, 0.34); }
   .lymk.lycv { --lc: #475569; height: 22px; padding: 0 8px; border: 2px solid #FFFFFF; background: var(--lc); color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); transform: translate(-50%, calc(-100% - 7px)); z-index: 60; }
   .lymk.lycv::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 0; height: 0; border-style: solid; border-width: 5px 4px 0 4px; border-color: var(--lc) transparent transparent transparent; }
   .lymk.lycv.mart { padding: 0 9px; letter-spacing: -0.03em; }
@@ -1871,6 +1890,22 @@
   .tabpanel.tab-cfg:not(.tab-src) .cfg-cache .cfg-sub { margin-top: 6px; }
   .tabpanel.tab-cfg:not(.tab-src) .app-foot { margin-top: 12px; padding-top: 10px; }
 
+  /* ---------- v21.9.30.3 (#81900·#81903) — 「설치 모드」 담당지역 동 샤드 자동 설치 진행 바 ---------- */
+  #shardInstall { position: fixed; inset: 0; z-index: 1650; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, 0.34); }
+  #shardInstall.hidden { display: none !important; }
+  .si-card { width: min(360px, 100%); border-radius: 18px; background: #FFFFFF; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.10); padding: 16px 16px 14px; }
+  .si-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+  .si-badge { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #EFF6FF; color: #2563EB; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em; }
+  .si-title { font-size: 13px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; }
+  .si-line { font-size: 12px; font-weight: 700; color: #334155; line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
+  .si-track { height: 8px; margin: 10px 0 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+  .si-track.hidden { display: none !important; }
+  .si-track i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #60A5FA); transition: width 0.18s ease; }
+  .si-note { font-size: 10.5px; font-weight: 700; color: #64748B; line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; min-height: 0; }
+  .si-note:empty { display: none; }
+  .si-note b { color: #B45309; font-weight: 800; }
+  .si-btn { width: 100%; height: 42px; margin-top: 12px; border: 0; border-radius: 12px; background: #2563EB; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .si-btn:active { filter: brightness(0.94); }
   /* ---------- v6: 업데이트 안내 모달 · 반경 힌트 ---------- */
   #verModal { align-items: center; justify-content: center; padding: 20px; z-index: 1500; }
   #verModal .mback { background: rgba(15, 23, 42, 0.46); }
@@ -3322,9 +3357,13 @@
   .xinfo-sec { margin-top: 10px; }
   .xinfo-sec.hidden { display: none !important; }
   .xinfo-card { border-radius: 14px; border: 1px solid #E2E8F0; background: #F8FAFC; padding: 0 10px; }
-  .xinfo-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 8px 2px; border: 0; background: transparent; font: inherit; color: #0F172A; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
-  .xinfo-tt { font-size: 12px; font-weight: 800; letter-spacing: -0.02em; }
-  .xinfo-sub { font-size: 11px; font-weight: 700; color: #64748B; letter-spacing: -0.02em; }
+  /* v21.9.30.3 (#82019·#82021·#82023·#82048) — 헤더 2줄: ① 추가 레이어 · 발견된 레이어 · 눌러서 선택 활성화 ② 접힘 시 발견 항목 요약(발견된 레이어: 공공기관 6 · 종합병원 1 · …) */
+  .xinfo-head { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; min-height: 44px; padding: 8px 2px; border: 0; background: transparent; font: inherit; color: #0F172A; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+  .xinfo-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .xinfo-tt { flex: none; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; }
+  .xinfo-sub { min-width: 0; font-size: 11px; font-weight: 700; color: #64748B; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xinfo-sum { display: none; width: 100%; font-size: 11px; font-weight: 700; color: #1D4ED8; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xinfo-card:not(.open) .xinfo-sum { display: block; }
   .xinfo-chev { margin-left: auto; width: 16px; height: 16px; color: #64748B; flex: none; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   .xinfo-card.open .xinfo-chev { transform: rotate(180deg); }
   .xinfo-chips { display: none; flex-wrap: wrap; gap: 6px; padding: 0 0 10px; }
@@ -3859,10 +3898,13 @@
       <!-- v21.9.30.1 (#81310~#81356) — 지도보기 시트 맨 아래 「추가 레이어」 덩어리 카드 1개 · 눌러서 펼치면 현재 권역에 실제 있는 항목만 개수 칩(0건 숨김) · 칩 탭 = 해당 레이어만 즉시 ON/OFF (지도 기본 OFF 유지) -->
       <div class="f-sec xinfo-sec hidden" id="extraInfoSec">
         <div class="xinfo-card" id="extraInfoCard">
-          <button type="button" class="xinfo-head" id="extraInfoHead" aria-expanded="false" aria-controls="extraInfoChips">
-            <span class="xinfo-tt">추가 레이어</span>
-            <span class="xinfo-sub" id="extraInfoHint">눌러서 보기</span>
-            <svg class="xinfo-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          <button type="button" class="xinfo-head" id="extraInfoHead" aria-expanded="true" aria-controls="extraInfoChips">
+            <span class="xinfo-top">
+              <span class="xinfo-tt">추가 레이어</span>
+              <span class="xinfo-sub" id="extraInfoHint">발견된 레이어 · 눌러서 선택 활성화</span>
+              <svg class="xinfo-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+            <span class="xinfo-sum" id="extraInfoSum"></span>
           </button>
           <div class="xinfo-chips" id="extraInfoChips" role="group" aria-label="추가 레이어 — 개수 칩을 눌러 지도에 켜고 끄기"></div>
         </div>
@@ -3879,6 +3921,17 @@
 
 <!-- v21.8.6 (#74655) — 모바일 업종 칩 바: 시트가 접힌 동안 지도 위(접힘 미니바 바로 위)에 가로 1줄로 뜨는 업종 전환 칩 바 -->
 <div id="storeMixDock" class="smx-dock" role="group" aria-label="업종 칩 바 — 지도에서 업종 전환"></div>
+
+<!-- ===== v21.9.30.3 (#81900·#81903) — 「설치 모드」 담당지역 동 샤드 자동 설치 진행 바 (백그라운드로 계속 가능) ===== -->
+<div id="shardInstall" class="hidden" role="dialog" aria-modal="true" aria-label="설치 모드">
+  <div class="si-card">
+    <div class="si-head"><span class="si-badge">설치 모드</span><span class="si-title" id="siTitle">담당지역 데이터 설치</span></div>
+    <div class="si-line" id="siLine"></div>
+    <div class="si-track" id="siTrack"><i id="siBar"></i></div>
+    <div class="si-note" id="siNote"></div>
+    <button type="button" id="siBg" class="si-btn">백그라운드로 계속</button>
+  </div>
+</div>
 
 <!-- ===== 진행 / 오류 ===== -->
 <div id="progress" class="progress hidden" role="alertdialog" aria-label="불러오는 중">
@@ -4070,14 +4123,20 @@
   <div class="vfan-scrim" id="viewSegScrim" aria-hidden="true"></div>
   <div class="vfan-items" id="viewSegItems" aria-hidden="true">
     <!-- v21.0.8 (#65866) — 중심 버튼 ↔ 4개 칩 연결 아크·스포크 선 (좌표 원점 = 중심 버튼 중심 · 반투명 · pointer-events none) -->
-    <svg class="vfan-web" id="viewSegWeb" viewBox="-130 -130 260 260" aria-hidden="true" focusable="false">
-      <g class="vw-halo"><path d="M -12.2 -68.9 A 70 70 0 0 1 70 0"/><path d="M -4.7 -26.6 L -13.5 -76.8"/><path d="M 10.7 -24.8 L 30.9 -71.6"/><path d="M 22.6 -14.8 L 65.2 -42.9"/><path d="M 27 0 L 78 0"/></g>
-      <g class="vw-line"><path d="M -12.2 -68.9 A 70 70 0 0 1 70 0"/><path d="M -4.7 -26.6 L -13.5 -76.8"/><path d="M 10.7 -24.8 L 30.9 -71.6"/><path d="M 22.6 -14.8 L 65.2 -42.9"/><path d="M 27 0 L 78 0"/></g>
+    <svg class="vfan-web" id="viewSegWeb" viewBox="-170 -170 340 340" aria-hidden="true" focusable="false">
+      <g class="vw-halo"><path d="M 3.9 -111.9 A 112 112 0 0 1 111.9 3.9"/><path d="M 1.6 -44.8 L 4.4 -124.7"/><path d="M 18.6 -40.8 L 51.8 -113.5"/><path d="M 32.8 -30.6 L 91.3 -85.1"/><path d="M 42.0 -15.7 L 116.9 -43.7"/><path d="M 44.8 1.6 L 124.7 4.4"/></g>
+      <g class="vw-line"><path d="M 3.9 -111.9 A 112 112 0 0 1 111.9 3.9"/><path d="M 1.6 -44.8 L 4.4 -124.7"/><path d="M 18.6 -40.8 L 51.8 -113.5"/><path d="M 32.8 -30.6 L 91.3 -85.1"/><path d="M 42.0 -15.7 L 116.9 -43.7"/><path d="M 44.8 1.6 L 124.7 4.4"/></g>
     </svg>
     <button type="button" class="vsegbtn" data-vs="all" aria-pressed="true">전체</button>
     <button type="button" class="vsegbtn" data-vs="hh" aria-pressed="false">세대</button>
     <button type="button" class="vsegbtn" data-vs="shop" aria-pressed="false">업소</button>
     <button type="button" class="vsegbtn" data-vs="comp" aria-pressed="false">경쟁점</button>
+    <!-- v21.9.30.3 (#82122·#82128) — 5번째 버튼 「추가」: 현재 권역에서 발견된 추가 레이어 선택 팝업(1탭 ON/OFF · 시트 카드와 1:1 동기화) -->
+    <button type="button" class="vsegbtn" data-vs="extra" aria-pressed="false" aria-haspopup="dialog" aria-controls="viewSegExtra">추가</button>
+  </div>
+  <div class="vfan-extra hidden" id="viewSegExtra" role="dialog" aria-label="발견된 추가 레이어">
+    <div class="vfan-extra-h"><b>발견된 레이어</b><span>눌러서 선택 활성화</span></div>
+    <div class="vfan-extra-chips" id="viewSegExtraChips" role="group" aria-label="추가 레이어 — 누르면 지도에 켜고 끄기"></div>
   </div>
   <button type="button" id="viewSegFab" class="vfan-fab" aria-label="지도 레이어" aria-haspopup="true" aria-expanded="false" aria-controls="viewSegItems">
     <span class="vfan-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 12.4 L12 17.4 L21 12.4"/><path d="M3 16.4 L12 21.4 L21 16.4" opacity="0.5"/></svg></span>
@@ -16944,7 +17003,7 @@
       return shardRemoteMf.then(function (rmf) {
         var rent = rmf && rmf.dongs && rmf.dongs[code10];
         if (!rent || !rent.file) return null;
-        return shardFetchGz(SHARD_REMOTE_BASE, rent.file).then(function (rsh) {
+        return shardFetchGzCached(rent.file).then(function (rsh) {
           if (rsh && rsh.titles && rsh.cols) { shardRemoteUsed++; try { shardBuiltUsed = String(rsh.built || rent.built || shardBuiltUsed); } catch (eR0) {} }
           return rsh;
         });
@@ -16975,6 +17034,192 @@
     }
     return hit;
   }
+
+  /* =========================================================
+     v21.9.30.3 (#81900·#81903) — 「설치 모드」 담당지역 샤드 자동 설치(기기 캐시)
+     · 담당설정에서 담당 지역을 저장하면 siteon-shards manifest.json 과 대조해 그 시·군·구의 동 샤드(.json.gz)를
+       Cache API('siteon-shards-v1')에 내려받는다 · 이후 shardLoad 는 네트워크 대신 캐시를 먼저 읽는다.
+     · 진행 바 + [백그라운드로 계속] — 앱 조작이 막히지 않도록. 샤드 없는 지역은 즉시 「현재 샤드 미제공 지역 · 실시간 조회로 동작합니다」.
+     ========================================================= */
+  var SHARD_CACHE_NAME = 'siteon-shards-v1';
+  var shardCacheP = null;
+  function shardCacheOpen() {
+    if (shardCacheP) return shardCacheP;
+    if (typeof caches === 'undefined' || !caches.open) { shardCacheP = Promise.resolve(null); return shardCacheP; }
+    shardCacheP = caches.open(SHARD_CACHE_NAME).catch(function () { return null; });
+    return shardCacheP;
+  }
+  function shardGunzipJson(buf) {
+    if (!buf || !buf.byteLength) return Promise.resolve(null);
+    if (typeof DecompressionStream !== 'function' || typeof Response !== 'function') return Promise.resolve(null);
+    try {
+      var stream = new Response(buf).body.pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).text().then(function (t) { try { return JSON.parse(t); } catch (eP) { return null; } }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  /* 캐시(Cache API) 우선 → 없으면 네트워크(.json.gz) 에서 받아 캐시에 저장 */
+  function shardFetchGzCached(file) {
+    if (!file) return Promise.resolve(null);
+    var url = SHARD_REMOTE_BASE + file;
+    return shardCacheOpen().then(function (c) {
+      if (!c) return null;
+      return c.match(url).catch(function () { return null; });
+    }).then(function (hit) {
+      if (hit) return hit.arrayBuffer().then(shardGunzipJson, function () { return null; });
+      if (typeof DecompressionStream !== 'function' || typeof Response !== 'function') return null;
+      return fetch(url).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+        if (!buf || !buf.byteLength) return null;
+        try {
+          shardCacheOpen().then(function (c) { if (c) c.put(url, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(function () {}); });
+        } catch (eP0) {}
+        return shardGunzipJson(buf);
+      }).catch(function () { return null; });
+    });
+  }
+  var shardInstallState = { seq: 0, active: false, bg: false, total: 0, done: 0, ok: 0, fail: 0, jobs: [], next: 0, inflight: 0, names: '', missRegions: [], missNames: '', finished: false };
+  var shardInstallMfP = null;
+  function shardInstallMfFetch() {
+    if (!shardInstallMfP) {
+      shardInstallMfP = fetch(SHARD_REMOTE_BASE + 'manifest.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    }
+    return shardInstallMfP.then(function (mf) {
+      if (mf && mf.dongs) { try { shardRemoteMf = Promise.resolve(mf); } catch (e0) {} }
+      return mf;
+    });
+  }
+  function shardInstallMf() {
+    if (shardRemoteMf && typeof shardRemoteMf.then === 'function') {
+      return shardRemoteMf.then(function (mf) { return (mf && mf.dongs) ? mf : shardInstallMfFetch(); }, function () { return shardInstallMfFetch(); });
+    }
+    return shardInstallMfFetch();
+  }
+  function shardInstallRegionShort(r) {
+    var t = String(r || '');
+    try { if (typeof devRegionShort === 'function') t = devRegionShort(t); } catch (e0) {}
+    var parts = t.split(' ');
+    return parts[parts.length - 1] || t;
+  }
+  function shardInstallEls() {
+    return { wrap: document.getElementById('shardInstall'), title: document.getElementById('siTitle'), line: document.getElementById('siLine'), track: document.getElementById('siTrack'), bar: document.getElementById('siBar'), note: document.getElementById('siNote'), btn: document.getElementById('siBg') };
+  }
+  function shardInstallPaint(st) {
+    var E = shardInstallEls();
+    if (!E.wrap) return;
+    var pct = st.total > 0 ? Math.min(100, Math.round(st.done / st.total * 100)) : 0;
+    if (E.line) E.line.textContent = '담당지역 데이터 설치 중… ' + st.names + ' (' + st.done + '/' + st.total + '동 · ' + pct + '%)';
+    if (E.bar) E.bar.style.width = pct + '%';
+    if (E.track) E.track.classList.toggle('hidden', !(st.total > 0));
+    if (E.note) E.note.innerHTML = (st.missRegions && st.missRegions.length) ? ('<b>' + esc(st.missNames) + '</b> · 현재 샤드 미제공 지역 · 실시간 조회로 동작합니다') : '';
+    if (E.btn) E.btn.textContent = st.finished ? '닫기' : '백그라운드로 계속';
+  }
+  function shardInstallNoShard(missNames) {
+    var E = shardInstallEls();
+    if (!E.wrap) return;
+    var msg = missNames + ' · 현재 샤드 미제공 지역 · 실시간 조회로 동작합니다';
+    if (E.title) E.title.textContent = '담당지역 데이터 설치';
+    if (E.line) E.line.textContent = msg;
+    if (E.track) E.track.classList.add('hidden');
+    if (E.note) E.note.innerHTML = '';
+    if (E.btn) E.btn.textContent = '닫기';
+    E.wrap.classList.remove('hidden');
+    try { toast(msg, 3200); } catch (e0) {}
+  }
+  function shardInstallOne(jb) {
+    var url = SHARD_REMOTE_BASE + jb.file;
+    return shardCacheOpen().then(function (c) {
+      if (!c) return false;
+      return c.match(url).catch(function () { return null; }).then(function (hit) {
+        if (hit) return true;
+        if (typeof DecompressionStream !== 'function' || typeof Response !== 'function') return false;
+        return fetch(url).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+          if (!buf || !buf.byteLength) return false;
+          return c.put(url, new Response(buf, { headers: { 'Content-Type': 'application/octet-stream' } })).then(function () { return true; }, function () { return false; });
+        }).catch(function () { return false; });
+      });
+    }).catch(function () { return false; });
+  }
+  function shardInstallPump(st) {
+    if (!st.active || st.finished) return;
+    while (st.inflight < 3 && st.next < st.jobs.length) {
+      var jb = st.jobs[st.next++];
+      st.inflight++;
+      shardInstallOne(jb).then(function (ok) {
+        st.inflight--; st.done++; if (ok) st.ok++; else st.fail++;
+        if (!st.active || st.finished) return;
+        if (st.done >= st.total) { shardInstallFinish(st); return; }
+        shardInstallPaint(st);
+        shardInstallPump(st);
+      });
+    }
+  }
+  function shardInstallFinish(st) {
+    if (st.finished) return;
+    st.finished = true; st.active = false;
+    var E = shardInstallEls();
+    if (E.line) E.line.textContent = '담당지역 데이터 설치 완료 · ' + st.names + ' (' + st.total + '/' + st.total + '동 · 100%)';
+    if (E.bar) E.bar.style.width = '100%';
+    if (E.track) E.track.classList.toggle('hidden', false);
+    if (E.note) E.note.innerHTML = (st.missRegions && st.missRegions.length ? ('<b>' + esc(st.missNames) + '</b> · 현재 샤드 미제공 지역 · 실시간 조회로 동작합니다') : '') + (st.fail > 0 ? ((st.missRegions && st.missRegions.length ? '<br>' : '') + '일부 ' + st.fail + '동은 저장하지 못했습니다 · 실시간 조회로 동작합니다') : '');
+    if (E.btn) E.btn.textContent = '닫기';
+    if (st.bg) {
+      try { if (E.wrap) E.wrap.classList.add('hidden'); } catch (e0) {}
+      try { toast('담당지역 데이터 설치 완료 · ' + st.total + '동 캐시 저장', 2600); } catch (e1) {}
+    } else {
+      try {
+        setTimeout(function () {
+          if (st.seq === shardInstallState.seq && st.finished) { var w = document.getElementById('shardInstall'); if (w) w.classList.add('hidden'); }
+        }, 1200);
+      } catch (e2) {}
+    }
+  }
+  function shardInstallKick() {
+    var regions = [];
+    try { regions = (devProfile().regions || []).slice(); } catch (e0) { regions = []; }
+    var seq = ++shardInstallState.seq;
+    shardInstallState.active = false;   /* 이전 작업 취소(콜백은 seq 로 무시) */
+    if (!regions.length) return;
+    shardInstallMf().then(function (mf) {
+      if (seq !== shardInstallState.seq) return;
+      var dongs = (mf && mf.dongs) || null;
+      if (!dongs) { try { toast('설치 모드 · 샤드 목록을 확인하지 못했습니다.', 2600); } catch (e1) {} return; }
+      var codes = Object.keys(dongs), jobs = [], seen = {}, haveRegs = [], missRegs = [];
+      regions.forEach(function (r) {
+        var rk = String(r || '').replace(/\s+/g, '');
+        var got = false;
+        for (var i = 0; i < codes.length; i++) {
+          var en = dongs[codes[i]] || {};
+          if (String(en.sgg || '').replace(/\s+/g, '') !== rk) continue;
+          if (!en.file || seen[en.file]) continue;
+          seen[en.file] = 1; got = true;
+          jobs.push({ code: codes[i], file: en.file, name: en.name || codes[i] });
+        }
+        if (got) haveRegs.push(r); else missRegs.push(r);
+      });
+      var names = haveRegs.map(shardInstallRegionShort).join(' · ');
+      var missNames = missRegs.map(shardInstallRegionShort).join(' · ');
+      if (!jobs.length) { shardInstallNoShard(missNames || regions.map(shardInstallRegionShort).join(' · ')); return; }
+      var st = shardInstallState;
+      st.seq = seq; st.active = true; st.bg = false; st.finished = false;
+      st.total = jobs.length; st.done = 0; st.ok = 0; st.fail = 0; st.next = 0; st.inflight = 0;
+      st.jobs = jobs; st.names = names; st.missRegions = missRegs; st.missNames = missNames;
+      var E = shardInstallEls();
+      if (E.wrap) {
+        if (E.title) E.title.textContent = '담당지역 데이터 설치';
+        E.wrap.classList.remove('hidden');
+        shardInstallPaint(st);
+      }
+      shardInstallPump(st);
+    });
+  }
+  (function bindShardInstall() {
+    var btn = document.getElementById('siBg');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var st = shardInstallState, w = document.getElementById('shardInstall');
+      if (st.active && !st.finished) { st.bg = true; if (w) w.classList.add('hidden'); return; }
+      if (w) w.classList.add('hidden');
+    });
+  })();
 
   /* 네트워크에서 한 법정동의 건축물대장을 받아 주거용 후보 → (필요 시) 층별개요로 오피스텔 판별 →
      v21.1: 정적 샤드가 있으면 대장·좌표를 즉시 채우고(미매칭만 실시간 폴백), 없으면 기존 실시간 경로 그대로.
@@ -17388,6 +17633,7 @@
     /* v21.9.17 (#77368) — 최초 로그인 첫 조사 멈춤 재발 방지: 준비 단계가 하나라도 실패해도 lpBegin(진행률·레이더 시작)은 반드시 실행 */
     try { setCenterLoading(true); } catch (eSA0a) {}
     try { setSummaryLoading(true); } catch (eSA0b) {}
+    try { if (typeof mapTempHighlightsReset === 'function') mapTempHighlightsReset(); } catch (eSA0c2) {}   /* v21.9.30.3 — 숙박 임시 핀 · 업종 강조 · 클릭 흔적 초기화(재조회 전) */
     try { clearAreaLayerMarkers(); } catch (eSA0c) {}   /* v21.3.5 — 새 분석 시작 즉시 이전 레이어 잔상 제거 */
     lpBegin();
     /* v21.3.7 (#69141) — 1순위(세대수 + /api/stores 경쟁점)를 syncArea 시작과 동시에 최우선 병렬 호출.
@@ -17644,6 +17890,36 @@
     var z = Number(ENGINE.getZoom());
     return !isFinite(z) || z >= 17;
   }
+  /* =========================================================
+     v21.9.30.3 (#81969·#81980) — 기본 분석지도에서 흰 「숙박」 알약 핀 제외
+     · lodgingReveal.mode: ''(기본 숨김) | 'all-chip'(상가 업소 › 일반 숙박 칩) | 'one'(숙박업 목록 항목 클릭 — 상호 · 객실 수 포커스 핀)
+     · layers.lodging 데이터 · 목록 · 집계는 그대로 두고 지도 핀 노출만 제어한다.
+     ========================================================= */
+  var lodgingReveal = { mode: '', key: '' };
+  function lodgingItemKey(it) { return String((it && it.name) || '') + '|' + Number(it && it.lat).toFixed(5) + ',' + Number(it && it.lng).toFixed(5); }
+  function lodgingFindDataItem(item) {
+    var ld = layerState && layerState.data && layerState.data.lodging;
+    var items = (ld && ld.items) || [];
+    if (!item) return null;
+    var la = Number(item.lat), ln = Number(item.lng), nm = String(item.name || '');
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it) continue;
+      if (String(it.name || '') === nm && Math.abs(Number(it.lat) - la) < 1e-5 && Math.abs(Number(it.lng) - ln) < 1e-5) return it;
+    }
+    return null;
+  }
+  function lodgingRevealSet(mode, item) {
+    lodgingReveal.mode = mode || '';
+    lodgingReveal.key = (mode === 'one' && item) ? lodgingItemKey(item) : '';
+  }
+  function lodgingRevealReset() { lodgingReveal.mode = ''; lodgingReveal.key = ''; }
+  function mapTempHighlightsReset() {
+    try { storeCatClearMarkers(); } catch (e0) {}
+    try { lodgingRevealReset(); } catch (e1) {}
+    try { storeBldOpen = {}; } catch (e2) {}
+    try { if (typeof selTraceKeyReset === 'function') { selTraceKeyReset(); selTraceClear(); } } catch (e3) {}
+  }
   function renderLayerMarkers(name) {
     clearLayerMarkers(name);
     if (!ENGINE || !state.active) return;
@@ -17786,14 +18062,25 @@
       }
       if (busLeadN) { scheduleDeclutter(); }
     } else if (name === 'lodging') {
+      /* v21.9.30.3 (#81969·#81980) — 기본 숨김 · 숙박업 목록 항목 클릭(그 항목만 상호 · 객실 수 포커스 핀) / 상가 업소 › 일반 숙박 칩(전체 흰 숙박 알약)일 때만 표시 */
+      if (!lodgingReveal.mode) { layerMarkers[name] = arr; return; }
       var items = d.items || [];
       for (var k = 0; k < items.length; k++) {
         (function (it) {
-          var html = detailZ
-            ? '<div class="lymk lylodging" title="' + esc(it.name + ' · ' + (it.kind || '숙박업') + (it.rooms ? ' · 객실 ' + fmt(it.rooms) + '실' : '')) + '">숙박</div>'
-            : '<div class="lydot" style="background:#B45309" title="' + esc(it.name + ' · ' + (it.kind || '숙박업')) + '"></div>';
+          var focused = (lodgingReveal.mode === 'one' && lodgingReveal.key === lodgingItemKey(it));
+          if (lodgingReveal.mode === 'one' && !focused) return;
+          var roomsT = (Number(it.rooms) > 0) ? (fmt(it.rooms) + '실') : '';
+          var ttl = it.name + ' · ' + (it.kind || '숙박업') + (roomsT ? ' · 객실 ' + roomsT : '');
+          var html;
+          if (focused) {
+            html = '<div class="lymk lylodging lodfocus" title="' + esc(ttl) + '">' + esc(it.name || '숙박업') + (roomsT ? ' · ' + esc(roomsT) : '') + '</div>';
+          } else if (detailZ) {
+            html = '<div class="lymk lylodging" title="' + esc(ttl) + '">숙박</div>';
+          } else {
+            html = '<div class="lydot" style="background:#B45309" title="' + esc(it.name + ' · ' + (it.kind || '숙박업')) + '"></div>';
+          }
           arr.push(ENGINE.addMarker({
-            lat: it.lat, lng: it.lng, html: html, wrapClass: 'ly-wrap', zIndex: 440,
+            lat: it.lat, lng: it.lng, html: html, wrapClass: 'ly-wrap', zIndex: focused ? 470 : 440,
             onClick: function () { showLodgingDetail(it); }
           }));
         })(items[k]);
@@ -19851,8 +20138,7 @@
     factoryState.promise[k] = attempt(0).then(function (d) {
       factoryState.promise[k] = null;
       if (!d || !d.ok || !Array.isArray(d.items)) {
-        factoryState.failAt[k] = Date.now();
-        if (layers.factory) { try { toast('공단·기업 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 3000); } catch (e2) {} }
+        factoryState.failAt[k] = Date.now();   /* v21.9.30.3 (#82034) — 공단·기업 조회 실패는 조용히 숨김(토스트 · 빈 오류 줄 없음) */
         if ((state.tab === 'permit' || state.tab === 'cfg' || state.tab === 'src')) { try { renderTabPanel(); } catch (e3) {} }
         return null;
       }
@@ -20704,6 +20990,66 @@
     if (ad) return ad;
     return String((it && it.bld) || (it && it.name) || '건물');
   }
+  /* =========================================================
+     v21.9.30.3 (#81959) — 상가 업소 건물 줄 클릭 → 지도 건물 강조 · 상위 중분류 칩 → 해당 업종 핀 임시 강조(재클릭 해제)
+     ========================================================= */
+  var storeCatMarkers = [];
+  function storeCatClearMarkers() {
+    for (var i = 0; i < storeCatMarkers.length; i++) { try { storeCatMarkers[i].remove(); } catch (e) {} }
+    storeCatMarkers = [];
+  }
+  function storeCatPinMarkers(d, mcls) {
+    var list = (d && d.stores) || [], by = {}, order = [];
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (!s || !isFinite(s.lat) || !isFinite(s.lng) || !s.lat || !s.lng) continue;
+      if (String(s.mcls || '') !== mcls) continue;
+      var ad = String(s.addr || '').trim() || (Number(s.lat).toFixed(5) + ',' + Number(s.lng).toFixed(5));
+      if (!by[ad]) { by[ad] = []; order.push(ad); }
+      by[ad].push(s);
+    }
+    var arr = [];
+    for (var g = 0; g < order.length; g++) {
+      (function (gr, key) {
+        var n = gr.length, la = 0, ln = 0, nm = '';
+        for (var j = 0; j < n; j++) { la += Number(gr[j].lat); ln += Number(gr[j].lng); if (!nm && gr[j].bldNm) nm = String(gr[j].bldNm); }
+        la /= n; ln /= n;
+        var b = { name: nm || key, addr: key, count: n, lat: la, lng: ln, _mixOnly: true };
+        var label = n > 1 ? ('<span>' + esc(mcls) + '</span><b>' + fmt(n) + '</b>') : ('<span>' + esc(storeMixShortLabel(gr[0])) + '</span>');
+        var names = [];
+        for (var m = 0; m < gr.length; m++) names.push(String(gr[m].name || '업소') + (gr[m].flrNo ? ' ' + storeFloorLabel(gr[m].flrNo) : ''));
+        var ttl = (nm || key) + ' · ' + mcls + ' ' + fmt(n) + '곳 · ' + names.join(', ');
+        var html = '<div class="lylead smxlead" data-count="' + n + '" style="--smxc:#2563EB;--lc:#2563EB">' +
+          '<i class="lylead-dot"></i><i class="lylead-line"></i>' +
+          '<div class="lymk leadpill smxpill catlmk" data-count="' + n + '" title="' + esc(ttl) + '">' + label + '</div></div>';
+        arr.push(ENGINE.addMarker({ lat: la, lng: ln, html: html, wrapClass: 'smx-wrap', zIndex: 865, onClick: function () { showStoreListDetail(b); } }));
+      })(by[order[g]], order[g]);
+    }
+    return arr;
+  }
+  function storeChipMapHighlight() {
+    storeCatClearMarkers();
+    storeBldOpen = {};
+    try { if (typeof selTraceKeyReset === 'function') { selTraceKeyReset(); selTraceClear(); } } catch (eSR0) {}
+    var isMcls = !!(storeFilter.type === 'mcls' && storeFilter.value);
+    var mcls = isMcls ? storeFilter.value : '';
+    if (isMcls && /숙박/.test(mcls)) {
+      /* 상가 업소 › 일반 숙박 칩 → 숙박업 흰 「숙박」 알약 핀 표시(다시 누르면 해제) */
+      lodgingRevealSet('all-chip');
+      try { if (state.active && layers.lodging) renderLayerMarkers('lodging'); } catch (e0) {}
+      try { scheduleDeclutter(); } catch (eD0) {}
+      return;
+    }
+    if (lodgingReveal.mode === 'all-chip') {
+      lodgingRevealSet('');
+      try { if (state.active && layers.lodging) renderLayerMarkers('lodging'); } catch (e1) {}
+    }
+    if (!isMcls || !state.active) return;
+    var d = layerState.data.stores;
+    if (!d || !d.ok) return;
+    try { storeCatMarkers = storeCatPinMarkers(d, mcls); } catch (e2) { storeCatMarkers = []; }
+    try { scheduleDeclutter(); } catch (eD1) {}
+  }
   function infraStoreSummaryHtml() {
     var d = layerState.data.stores;
     if (!d || !d.ok) return '';
@@ -20723,6 +21069,7 @@
   }
   /* v21.9.20 (#77822·IMG_0106) — 건물별 묶음 아코디언: 입점 업소 수 내림차순(동률이면 가까운 순) · 헤더 1줄(이름·N곳·거리·▾) · 기본 전부 접힘 */
   var STORE_BLD_STEP = 10;
+  var storeBldOpen = {};   /* v21.9.30.3 (#81959) — 펼쳐 둔 건물 묶음(gi → true) · 지도 이동/재렌더에도 펼침 유지 */
   function storeBuildingGroups(items) {
     var groups = [], map = {};
     for (var i = 0; i < items.length; i++) {
@@ -20743,8 +21090,9 @@
     for (var gi = 0; gi < lim; gi++) {
       var g = groups[gi];
       var distTxt = compDistTxt(Math.round(g.dist));
-      html += '<div class="stb" data-bi="' + gi + '">' +
-        '<button type="button" class="stb-h" aria-expanded="false" aria-label="' + esc(g.label + ' ' + g.items.length + '곳 · ' + distTxt + ' — 눌러서 업소 펼치기') + '">' +
+      var isOpB = !!storeBldOpen[gi];
+      html += '<div class="stb' + (isOpB ? ' open' : '') + '" data-bi="' + gi + '">' +
+        '<button type="button" class="stb-h" aria-expanded="' + (isOpB ? 'true' : 'false') + '" data-trk="stb:' + gi + '" aria-label="' + esc(g.label + ' ' + g.items.length + '곳 · ' + distTxt + ' — 눌러서 업소 펼치기') + '">' +
           '<span class="stb-nm">' + esc(g.label) + '</span>' +
           '<span class="stb-cnt">' + fmt(g.items.length) + '곳</span>' +
           '<span class="stb-dist">' + esc(distTxt) + '</span>' +
@@ -20753,7 +21101,7 @@
         '<div class="stb-body"><div class="stb-in">';
       for (var k = 0; k < g.items.length; k++) {
         var x = g.items[k], it = x.it;
-        html += '<button type="button" class="idrow" data-i="' + x.i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist)) + ' · 지도에서 보기') + '">' +
+        html += '<button type="button" class="idrow" data-i="' + x.i + '" data-trk="row:stores:' + x.i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist)) + ' · 지도에서 보기') + '">' +
           '<span class="idname">' + esc(it.name) + '</span>' +
           (it.sub ? '<span class="idsub">' + esc(it.sub) + '</span>' : '') +
           '<span class="iddist">' + compDistTxt(Math.round(it.dist)) + '</span>' +
@@ -21095,7 +21443,7 @@
     var rows = '';
     for (var i = 0; i < lim; i++) {
       var it = items[i];
-      rows += '<button type="button" class="idrow" data-i="' + i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist)) + ' · 지도에서 보기') + '">' +
+      rows += '<button type="button" class="idrow" data-i="' + i + '" data-trk="row:' + n + ':' + i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist)) + ' · 지도에서 보기') + '">' +
         '<span class="idname">' + esc(it.name) + '</span>' +
         (it.sub ? '<span class="idsub">' + esc(it.sub) + '</span>' : '') +
         '<span class="iddist">' + compDistTxt(Math.round(it.dist)) + '</span>' +
@@ -21112,6 +21460,7 @@
     if (!panel) return;
     var inner = panel.querySelector('.idd-in');
     if (inner) inner.innerHTML = infraDetailHtml(n);
+    try { if (typeof selTraceRestore === 'function') selTraceRestore(); } catch (eStR) {}   /* v21.9.30.3 (#82004) — 재렌더 후에도 클릭 흔적 유지 */
     try { if (typeof initDragScrollAll === 'function') initDragScrollAll(); } catch (eDsR) {}   /* v21.9.22 (#78035) — 새로 그려진 .st-midline 도 마우스 드래그·휠 가로 스크롤 연결 */
   }
   function syncInfraDetail(n) {
@@ -21276,6 +21625,7 @@
     competitors: '.lymk.lycv, .lymk.lysec',
     storePills: '.lymk.lystore, .lydot',
     stores: '.lymk.lystore, .lymk.lycv, .lymk.lysec, .lydot',
+    storeBld: '.lymk.lystore',   /* v21.9.30.3 (#81959) — 상가 업소 건물 줄: 건물 업소 핀이 있으면 그 핀, 없으면 아파트 이름표 같은 큰 라벨에 붙지 않고 건물 점 기준 링 + 화살표 */
     bus: '.lymk.lybus, .lydot',
     subway: '.lymk.lysub, .lydot',
     edu: '.sname, .lymk',
@@ -21329,6 +21679,7 @@
     function attachTarget() {
       var el = aptMarkerElById(bid, lat, lng);
       if (!el) el = focusMarkerElAt(lat, lng, preferSel);
+      if (kind === 'storeBld' && el && !(el.matches && el.matches('.lymk.lystore'))) el = null;   /* 큰 라벨(.aname 등)에는 붙지 않음 → 건물 점 기준 링 */
       if (!el) return false;
       el.classList.add('aptfocus');
       st.el = el;
@@ -21404,6 +21755,12 @@
     var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
     if (!isFinite(z)) z = 16;
     if (z < 16) z = 16;
+    /* v21.9.30.3 (#81969·#81980) — 숙박업 항목 클릭: 그 항목만 상호 · 객실 수(예: 허니 · 18실) 포커스 핀으로 표시 */
+    if (n === 'lodging') {
+      var ldIt = lodgingFindDataItem(item) || item;
+      lodgingRevealSet('one', ldIt);
+      try { if (state.active) renderLayerMarkers('lodging'); } catch (eLdR) {}
+    }
     ENGINE.setView(Number(item.lat), Number(item.lng), z, true);   /* Naver map.morph(350ms) 부드러운 panTo */
     showTargetFocus(item.lat, item.lng, item.bid, n);
   }
@@ -21416,10 +21773,11 @@
         if (storeFilter.type === ft && storeFilter.value === fv) { storeFilter.type = ''; storeFilter.value = ''; }
         else { storeFilter.type = ft; storeFilter.value = fv; }
         renderInfraDetail(panel.getAttribute('data-detail') || 'stores');
+        try { storeChipMapHighlight(); } catch (eCH) {}   /* v21.9.30.3 (#81959) — 중분류 칩 → 해당 업종 핀 지도 강조 · 재클릭 해제 */
         return;
       }
       var stClear = t && t.closest ? t.closest('.st-flt-clear') : null;
-      if (stClear) { storeFilter.type = ''; storeFilter.value = ''; renderInfraDetail(panel.getAttribute('data-detail') || 'stores'); return; }
+      if (stClear) { storeFilter.type = ''; storeFilter.value = ''; renderInfraDetail(panel.getAttribute('data-detail') || 'stores'); try { storeChipMapHighlight(); } catch (eCH2) {} return; }
       var more = t && t.closest ? t.closest('.idd-more') : null;
       if (more) {
         var mn = more.getAttribute('data-more');
@@ -21432,6 +21790,25 @@
         var stb = stbH.parentNode;
         var opened = !!(stb && stb.classList.toggle('open'));
         stbH.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        var giOpen = Number(stb.getAttribute('data-bi')); storeBldOpen[giOpen] = opened;   /* 지도 이동/재렌더에도 펼침 유지 */
+        /* v21.9.30.3 (#81959) — 펼침과 동시에 지도에 해당 건물 위치 핀 + SITE → 건물 흐르는 점선 화살표 */
+        if (opened) {
+          try {
+            var giB = Number(stb.getAttribute('data-bi'));
+            var grpB = storeBuildingGroups(infraDetailData['stores'] || [])[giB];
+            var firstB = grpB && grpB.items && grpB.items.length ? grpB.items[0].it : null;
+            if (firstB && isFinite(Number(firstB.lat)) && isFinite(Number(firstB.lng))) {
+              clearFocusPulse();
+              if (isMobileViewport()) {
+                if (state.sheetOpen) setSheet(false);
+                if (!state.sheetCollapsed) setCollapsed(true);
+              } else if (state.sheetCollapsed) { try { setCollapsed(false); } catch (eFCb) {} }
+              var zB = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 17); if (!isFinite(zB) || zB < 17) zB = 17;   /* 건물이 SITE 가까이 있어도 화살표가 보이도록 최소 17 */
+              ENGINE.setView(Number(firstB.lat), Number(firstB.lng), zB, true);
+              showTargetFocus(Number(firstB.lat), Number(firstB.lng), '', 'storeBld');
+            }
+          } catch (eFB) {}
+        }
         return;
       }
       var rowBtn = t && t.closest ? t.closest('.idrow') : null;
@@ -21571,7 +21948,7 @@
     var rows = '';
     for (var i = 0; i < lim; i++) {
       var it = items[i];
-      rows += '<button type="button" class="idrow" data-i="' + i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist || 0)) + ' · 지도에서 보기') + '">' +
+      rows += '<button type="button" class="idrow" data-i="' + i + '" data-trk="row:on:' + k + ':' + i + '" aria-label="' + esc(it.name + (it.sub ? ' ' + it.sub : '') + ' ' + compDistTxt(Math.round(it.dist || 0)) + ' · 지도에서 보기') + '">' +
         '<span class="idname">' + esc(it.name) + '</span>' +
         (it.sub ? '<span class="idsub">' + esc(it.sub) + '</span>' : '') +
         '<span class="iddist">' + compDistTxt(Math.round(it.dist || 0)) + '</span>' +
@@ -21588,6 +21965,7 @@
     if (!panel) return;
     var inner = panel.querySelector('.idd-in');
     if (inner) inner.innerHTML = onLayerDetailHtml(k);
+    try { if (typeof selTraceRestore === 'function') selTraceRestore(); } catch (eStR2) {}
   }
   function closeOnLayerDetail(k) {
     onLayerOpen[k] = false;
@@ -21879,39 +22257,54 @@
       return cnt;
     } catch (e) { return 0; }
   }
-  var extraInfoOpen = false;   /* v21.9.30.1 (#81310~#81356) — 「추가 레이어」 카드 펼침 상태(세션 기억) */
-  function renderExtraInfoChips() {
-    var sec = document.getElementById('extraInfoSec'), wrap = document.getElementById('extraInfoChips');
-    if (!sec || !wrap) return;
-    if (!state || !state.active || extraInfoBusyNow()) {
-      if (wrap.getAttribute('data-sig') !== '') { wrap.innerHTML = ''; wrap.setAttribute('data-sig', ''); }
-      sec.classList.add('hidden');
-      return;
-    }
+  /* v21.9.30.3 (#82019·#82021·#82023·#82048) — 발견된 항목이 1건 이상이면 기본 펼침 · 헤더 요약(발견된 레이어: 공공기관 6 · 종합병원 1 · …) · 부채꼴 「추가」 팝업과 1:1 동기화 */
+  var extraInfoOpen = true;
+  var extraInfoUserCollapsed = false;
+  function extraInfoListNow() {
     var list = [];
+    if (!state || !state.active) return list;
     for (var i = 0; i < EXTRA_INFO_DEFS.length; i++) {
       var def = EXTRA_INFO_DEFS[i];
       var n = extraInfoCount(def.key);
-      if (n > 0) list.push({ key: def.key, label: def.label, n: n, on: !!layers[def.key] });   /* 0건은 숨김 · 켜진 레이어도 칩 유지(다시 누르면 OFF) */
+      if (n > 0) list.push({ key: def.key, label: def.label, n: n, on: !!layers[def.key] });
     }
-    /* v21.9.23 (#78645) — 공단·기업(캐시로 추가 호출 0일 때만) */
     var facN = extraInfoFactoryCachedCount();
     if (facN > 0) list.push({ key: 'factory', label: '공단·기업', n: facN, on: !!layers.factory });
-    if (!list.length) {
-      if (wrap.getAttribute('data-sig') !== '') { wrap.innerHTML = ''; wrap.setAttribute('data-sig', ''); }
-      sec.classList.add('hidden');
-      return;
-    }
-    var sig = list.map(function (x) { return x.key + ':' + x.n + ':' + (x.on ? 1 : 0); }).join(',');
-    sec.classList.remove('hidden');
-    if (wrap.getAttribute('data-sig') === sig) return;
+    return list;
+  }
+  function extraInfoChipsHtml(list) {
     var html = '';
     for (var j = 0; j < list.length; j++) {
       var x = list[j];
       var aLbl = x.label + ' ' + fmt(x.n) + '곳 — ' + (x.on ? '지도에서 끄기' : '지도에 켜기');
       html += '<button type="button" class="xinfo-chip' + (x.on ? ' on' : '') + '" data-xinfo="' + x.key + '" aria-pressed="' + (x.on ? 'true' : 'false') + '" aria-label="' + esc(aLbl) + '" title="' + esc(aLbl) + '"><span>' + esc(x.label) + '</span> <b>' + fmt(x.n) + '</b></button>';
     }
-    wrap.innerHTML = html;
+    return html;
+  }
+  function renderExtraInfoChips() {
+    var sec = document.getElementById('extraInfoSec'), wrap = document.getElementById('extraInfoChips');
+    if (!sec || !wrap) return;
+    var card = document.getElementById('extraInfoCard');
+    var head = document.getElementById('extraInfoHead');
+    var sumEl = document.getElementById('extraInfoSum');
+    var list = [];
+    if (state && state.active && !extraInfoBusyNow()) list = extraInfoListNow();
+    /* 부채꼴 「추가」 팝업과 1:1 동기화 (#82128) */
+    try { renderFanExtraList(list); } catch (eFE) {}
+    if (!list.length) {
+      if (wrap.getAttribute('data-sig') !== '') { wrap.innerHTML = ''; wrap.setAttribute('data-sig', ''); }
+      sec.classList.add('hidden');
+      if (sumEl) sumEl.textContent = '';
+      return;
+    }
+    sec.classList.remove('hidden');
+    if (!extraInfoUserCollapsed) extraInfoOpen = true;   /* #82048 — 발견 항목(1건 이상)이면 기본 펼침 */
+    if (card) card.classList.toggle('open', extraInfoOpen);
+    if (head) head.setAttribute('aria-expanded', extraInfoOpen ? 'true' : 'false');
+    if (sumEl) sumEl.textContent = '발견된 레이어: ' + list.map(function (x) { return x.label + ' ' + fmt(x.n); }).join(' · ');
+    var sig = list.map(function (x) { return x.key + ':' + x.n + ':' + (x.on ? 1 : 0); }).join(',');
+    if (wrap.getAttribute('data-sig') === sig) return;
+    wrap.innerHTML = extraInfoChipsHtml(list);
     wrap.setAttribute('data-sig', sig);
   }
   function updateExtraInfo() {
@@ -21942,12 +22335,13 @@
     function syncOpen() {
       if (card) card.classList.toggle('open', extraInfoOpen);
       if (head) head.setAttribute('aria-expanded', extraInfoOpen ? 'true' : 'false');
-      if (hint) hint.textContent = extraInfoOpen ? '접기' : '눌러서 보기';
+      if (hint) hint.textContent = '발견된 레이어 · 눌러서 선택 활성화';
     }
     syncOpen();
     if (head) head.addEventListener('click', function (e) {
       e.stopPropagation();
       extraInfoOpen = !extraInfoOpen;
+      extraInfoUserCollapsed = !extraInfoOpen;
       syncOpen();
       setTimeout(function () { try { declutter(); } catch (e0) {} }, 260);
     });
@@ -22112,6 +22506,23 @@
   }
   /* v21.0 (#65120 · IMG_9880) — 부채꼴 「지도 레이어」 펼침 상태 · 현재 선택 모드 소형 배지 */
   var viewSegOpen = false;
+  var fanExtraOpen = false;
+  /* v21.9.30.3 (#82122·#82128) — 부채꼴 「추가」 팝업: 발견된 추가 레이어(0건 숨김) 1탭 ON/OFF · 시트 카드와 1:1 동기화 */
+  function renderFanExtraList(list) {
+    var chips = document.getElementById('viewSegExtraChips');
+    if (!chips) return;
+    var arr = list || [];
+    if (!arr.length) { chips.innerHTML = '<div class="vfan-extra-empty">현재 권역에 발견된 추가 레이어가 없습니다.</div>'; return; }
+    chips.innerHTML = extraInfoChipsHtml(arr);
+  }
+  function setFanExtraOpen(on) {
+    fanExtraOpen = !!on;
+    var pop = document.getElementById('viewSegExtra');
+    if (pop) pop.classList.toggle('hidden', !fanExtraOpen);
+    var b = viewSegEl ? viewSegEl.querySelector('.vsegbtn[data-vs="extra"]') : null;
+    if (b) b.setAttribute('aria-pressed', fanExtraOpen ? 'true' : 'false');
+    if (fanExtraOpen) { try { renderFanExtraList(extraInfoListNow()); } catch (e0) {} }
+  }
   function setViewSegOpen(on) {
     if (!viewSegEl) return;
     viewSegOpen = !!on;
@@ -22120,6 +22531,7 @@
     if (fab) fab.setAttribute('aria-expanded', viewSegOpen ? 'true' : 'false');
     var items = $('viewSegItems');
     if (items) items.setAttribute('aria-hidden', viewSegOpen ? 'false' : 'true');
+    if (!viewSegOpen && fanExtraOpen) setFanExtraOpen(false);
   }
   function syncViewSeg() {
     if (!viewSegEl) return;
@@ -22173,12 +22585,28 @@
   if (viewSegEl) {
     viewSegEl.addEventListener('click', function (e) {
       /* v21.0 — 원형 「지도 레이어」 버튼 1개: 탭하면 부채꼴로 펼침 / 스크림(바깥 빈 곳) 탭이면 닫힘 */
-      var fab = e.target && e.target.closest ? e.target.closest('#viewSegFab') : null;
+      var t = e.target;
+      /* #82128 — 「추가」 팝업 안 개수 칩: 해당 레이어만 즉시 ON/OFF (setLayerOn → updateInfra → 카드·팝업 동시 갱신) */
+      var xc = t && t.closest ? t.closest('#viewSegExtraChips .xinfo-chip[data-xinfo]') : null;
+      if (xc) {
+        var xk = xc.getAttribute('data-xinfo');
+        if (xk) setLayerOn(xk, !layers[xk]);
+        return;
+      }
+      if (t && t.closest && t.closest('#viewSegExtra')) return;
+      var fab = t && t.closest ? t.closest('#viewSegFab') : null;
       if (fab) { setViewSegOpen(!viewSegOpen); return; }
-      if (e.target && e.target.id === 'viewSegScrim') { setViewSegOpen(false); return; }
-      var b = e.target && e.target.closest ? e.target.closest('.vsegbtn') : null;
+      if (t && t.id === 'viewSegScrim') { setViewSegOpen(false); return; }
+      var b = t && t.closest ? t.closest('.vsegbtn') : null;
       if (!b) return;
       var want = b.getAttribute('data-vs');
+      if (want === 'extra') {   /* v21.9.30.3 (#82128) — 추가 레이어 팝업: 부채꼴은 접고 팝업만 열기(다시 누르면 닫힘) */
+        var nextEx = !fanExtraOpen;
+        setViewSegOpen(false);
+        setFanExtraOpen(nextEx);
+        return;
+      }
+      if (fanExtraOpen) setFanExtraOpen(false);
       /* v20.2 — 연타 가드: DOM 클래스(.on)가 아니라 실제 state 기준으로 판정 → 어긋나면 클릭으로도 즉시 복구 */
       if (want && want === currentViewMode()) { syncViewSeg(); }
       else setViewMode(want);
@@ -22186,9 +22614,10 @@
     });
     /* 탭바 등 스크림 바깥을 누르면 펼침 닫힘 */
     document.addEventListener('pointerdown', function (e) {
-      if (!viewSegOpen) return;
+      if (!viewSegOpen && !fanExtraOpen) return;
       if (viewSegEl && e.target && viewSegEl.contains(e.target)) return;
-      setViewSegOpen(false);
+      if (viewSegOpen) setViewSegOpen(false);
+      if (fanExtraOpen) setFanExtraOpen(false);
     }, true);
   }
   (function bindMapLegend() {
@@ -24941,6 +25370,8 @@
       var i = d.regions.indexOf(v);
       if (i >= 0) d.regions.splice(i, 1); else d.regions.push(v);
       devSaveProfile(); renderTabPanel();
+      /* v21.9.30.3 (#81900·#81903) — 담당지역 저장(추가) → 설치 모드: 해당 시·군·구 샤드 자동 내려받기 */
+      try { if (i < 0 && typeof shardInstallKick === 'function') shardInstallKick(); } catch (eSI) {}
     } else if (act === 'radius') {
       devSetRadius(Number(v));
       toast('기본 분석 반경을 ' + clampRadius(Number(v)) + 'm로 설정했어요', 2000);
@@ -28173,7 +28604,7 @@
   }
   function dedTobMarkRows() {
     var rows = document.querySelectorAll('#dsBody .trow');
-    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('sel', rows[i].getAttribute('data-tid') === DED.selId);
+    for (var i = 0; i < rows.length; i++) { var _sT = rows[i].getAttribute('data-tid') === DED.selId; rows[i].classList.toggle('sel', _sT); rows[i].classList.toggle('sel-trace', _sT); }
   }
   function dedTobRender() {
     var T = dedTobState();
@@ -28837,7 +29268,7 @@
   }
   function dedKinMarkRows() {
     var rows = document.querySelectorAll('#dsBody .krow');
-    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('sel', rows[i].getAttribute('data-kk') === DED.selId);
+    for (var i = 0; i < rows.length; i++) { var _sK = rows[i].getAttribute('data-kk') === DED.selId; rows[i].classList.toggle('sel', _sK); rows[i].classList.toggle('sel-trace', _sK); }
   }
   function dedKinRender() {
     var K = dedKinState();
@@ -29619,7 +30050,7 @@
   }
   function dedNaMarkRows() {
     var rows = document.querySelectorAll('#dsBody .na-row');
-    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('sel', rows[i].getAttribute('data-naid') === String(DED.selId));
+    for (var i = 0; i < rows.length; i++) { var _sN = rows[i].getAttribute('data-naid') === String(DED.selId); rows[i].classList.toggle('sel', _sN); rows[i].classList.toggle('sel-trace', _sN); }
   }
   function dedNaSetSheetAway(on) {
     var sh = $('dedSheet');
@@ -30046,7 +30477,7 @@
   }
   function dedExpMarkRows() {
     var rows = document.querySelectorAll('#dsBody .ex-row');
-    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('sel', rows[i].getAttribute('data-exid') === String(DED.selId));
+    for (var i = 0; i < rows.length; i++) { var _sE = rows[i].getAttribute('data-exid') === String(DED.selId); rows[i].classList.toggle('sel', _sE); rows[i].classList.toggle('sel-trace', _sE); }
   }
   function dedExpSetSheetAway(on) {
     var sh = $('dedSheet');
@@ -30784,7 +31215,7 @@
   }
   function dedClosedMarkRows() {
     var rows = document.querySelectorAll('#dsBody .cl-row');
-    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('sel', rows[i].getAttribute('data-clid') === String(DED.selId));
+    for (var i = 0; i < rows.length; i++) { var _sC = rows[i].getAttribute('data-clid') === String(DED.selId); rows[i].classList.toggle('sel', _sC); rows[i].classList.toggle('sel-trace', _sC); }
   }
   function dedClosedFindRow(id) {
     var E = dedClosedState();
@@ -31926,11 +32357,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.2';
+  var APP_VERSION = '2026.12.31-v21.9.30.3';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.3 — (#81900·#81903·#81959·#81969·#81980·#81992·#82004·#82019·#82021·#82023·#82034·#82048·#82070·#82075·#82094·#82108·#82122·#82128) 설치 모드·상가핀·선택흔적: ① (#81900·#81903) 담당설정에서 담당지역을 저장하면 siteon-shards manifest 와 대조해 해당 시·군·구 동 샤드(.json.gz)를 Cache API(siteon-shards-v1)에 자동 설치 — 진행 바 + [백그라운드로 계속] · 샤드 없는 지역은 즉시 「현재 샤드 미제공 지역 · 실시간 조회로 동작합니다」 안내 ② (#81959) 상가 업소 건물 묶음 줄 클릭 → 아코디언 펼침과 동시에 지도에 건물 위치 핀 + SITE → 건물 흐르는 점선 화살표 · 상위 중분류 칩 클릭 → 해당 업종 핀 임시 강조(재클릭 해제) ③ (#81969·#81980) 기본 분석지도에서 흰 「숙박」 알약 핀 제외 — 숙박업 목록 항목 클릭 또는 상가 업소 › 일반 숙박 칩일 때만 표시 · 숙박업 항목 클릭 시 포커스 핀에 실제 상호 · 객실 수(예: 허니 · 18실) ④ (#81992·#82004) 시트 내 전 목록 공통 클릭 흔적 .sel-trace(#EFF6FF + 왼쪽 3px #2563EB + 제목 볼드 · 다른 항목 누르면 이동) ⑤ (#82019·#82021·#82023·#82048) 추가 레이어 카드 — 발견 항목 1건 이상이면 기본 펼침 · 헤더 「발견된 레이어 · 눌러서 선택 활성화」 + 접힘 요약 · 0건 숨김 · 지도 레이어 기본 OFF 유지 · (#82034) 공단·기업 조회 실패 토스트/빈 오류 줄 제거(조용히 숨김) ⑥ (#82070·#82075) PC 우측 레일 팝업(권역·레이어·범례) 우측 하단 하단 정렬(레일 왼쪽)으로 이동 · (#82094·#82108) PC 부채꼴 버튼을 시트 바로 옆(시트 열림 420px / 접힘·없음 16px)으로 이동하고 위·오른쪽으로 펼침 — 현재 모드 알약 겹침 0 ⑦ (#82122·#82128) 부채꼴 5번째 버튼 「추가」 — 발견된 추가 레이어 선택 팝업(0건 숨김 · 시트 카드와 1:1 동기화)',
     '2026.12.31-v21.9.30.2 — (#81715·#81722·IMG_0123·#81740·#81754·#81766·#81775·#81806·#81820·#81834·#81848·#81867·#81245) 인허가 공식 서식 5종 PDF 연결 + 준비물 첨부 A4 합본 + 동 검색 광역 보기: ① (#81715·#81722) 인허가 「사업장 정보」 순서 — 사업장 주소 + [지도 주소]·[주소 찾기] 위로, 층·호 아래로 · 모바일에서 두 버튼을 라벨 줄 우측으로 빼 사업장 주소 입력칸 전체 폭 100% ② (#81754) 「신청자(경영주) 정보」 — 신청자 1 (경영주) / 공동명의 시 신청자 2 (공동명의) · 위임장은 법정 표기(위임인·수임인) 유지 ③ (#81740·#81766) 공식 서식 5종 실제 앞장 PDF 연결 — 담배 소매인지정신청서(별지 제12호) · 식품 영업 신고서(별지 제37호 · 휴게음식점/식품자동판매기) · 건강기능식품 영업신고서(별지 제6호) · 안전상비의약품 판매자 등록신청서(별지 제9호) → 각각 [신청서 앞장 → 위임장 뒷장] · 식품 신고서 성명·주소 괄호 안내문 masks[] 흰색 마스킹 · (#81245) 식품용수 기본 수돗물 √ · 지하수 선택 가능(기본 미체크) · 서식에 필요한 사업자등록번호·전화·영업면적·이메일 조건부 입력 ④ (#81775·#81806·#81820·#81834·#81848) 준비물 [첨부] — 공통·서식별 준비물 각 줄 우측 [첨부](파일명·장수·× 삭제) · 이미지/PDF를 브라우저 메모리에서만 받아 A4 비율 유지 합본 · 체크박스 ON/OFF와 PDF 포함 1:1 연동(해제 시 실시간 미리보기 쪽수·PDF 즉시 제외) · 담당설정 5번 카드 제거 → 대리인 신분증 사본 업로드·안내(현재 기기 보관 · 모바일↔PC 연동 안 됨) · 포함/제외 토글을 인허가 「위임자 (대리인 · 담당자)」 섹션으로 통합(기본 ON) ⑤ (#81867) 메인 검색 자동완성 — 순수 동/읍/면/리 검색이면 맨 첫 줄 「OO동 전체 보기 (광역 지도)」 전용 항목 → 광역 줌(모바일 14·PC 15) 이동 · ?v=219302',
     '2026.12.31-v21.9.30.1 — (#81271·#81283·#81310~#81356·#81389·#81442·#81456·#81465·#81501·#81516·#81543·#81549·#81563·#81578·#81592·#81607·#81619·#81630) 마무리 폴리시: ① (#81271·#81283·IMG_0115) 특이사항 「학생 818명 배후」 → 학교명+학생수(대전죽동초 818명 배후) · 초·중 등 2곳 이상이면 「OO초 420명 / OO중 398명 배후」 ② (#81310~#81356) 상권분석 시트 학교·대학 아래 「추가 레이어 · 눌러서 보기」 덩어리 카드 복구 — 현재 권역에 실제 있는 항목만 개수 칩(공공기관 6 · 종합병원 1 · 공단·기업 12 · 도서관 1 · 정비구역 1 · 신축APT · 0건 숨김) · 칩 탭 = 해당 레이어만 즉시 ON/OFF 토글 · 지도 기본 OFF 유지 · 중복 「추가 정보」 바 대체 ③ (#81389·IMG_0117) 도보(분)·차량(분) 안내 박스 flex 열 쪼개짐(실시간 / 신호대기· / 경사 제외 3줄) → 단일 흐름 문단 ④ (#81442·#81456·#81465·IMG_0119) 특이사항 마트 분리 — 기업형 SSM(노브랜드·GS더프레시·이마트에브리데이·롯데슈퍼·홈플러스익스프레스·하나로마트 등)만 「SSM 인접 — 노브랜드 대전죽동점 197m」 · 로컬 마트/슈퍼는 「인근 마트 영향 — 예지마트 152m」 별도 줄 · 100m 이하는 「· 영향 큼」 강도 표기 · 둘 다 있으면 둘 다 표시 ⑤ (#81501·IMG_0120) 모바일 상권분석 시트 화살표 1탭 = 완전 접힘(54px) ↔ 완전 펼침(반 높이 단계 건너뜀 · 드래그 유지) ⑥ (#81516) 시트·헤더·화살표·우측 레일·상단 칩 바·하단 탭 바 UI 터치가 뒤쪽 지도 더블탭(SITE 이동)으로 새지 않게 가드(UI 터치 후 650ms 지도 탭은 더블탭 시작점으로 쓰지 않음) ⑦ (#81543·#81549·#81563·#81578·#81592) 권역 선택 적용 시 반경·도보·차량·다각형 모두 SITE(state.center) 좌표 고정 · 레이더 중심 = SITE 픽셀 중심 · 레이더 정지·페이드아웃 후에만 100% 완료 원형 와이프(숨쉬기)가 같은 SITE 중심에서 실행 ⑧ (#81607·#81619·IMG_0122) 만료점검 모바일 진입 기본 collapsed(56px 바) · 표 「지정일」 열 42→54px·nowrap로 「22.01.04」 전체 날짜 잘림 수정 ⑨ (#81630) 담배공고도 공유 분석 그리드 · SITE 핀 · 바깥 회색 마스크 유지 + 모바일 기본 collapsed · ?v=219301',
     '2026.12.31-v21.9.30 — (#80510·#80522·#80543·#80555·#80578·#80594·#80596·#80598·#80599·#80620·#80629·#80638·#80675·#80689·#80727) CVS SITE:MAP Beta 1.0 마감: ① 하단 4번째 탭 「담당설정」 신설 — 환경설정과 동일 카드 스타일 · 소속 브랜드(이마트24/GS25/CU/세븐일레븐/개인 · 기본 중립) · 개발 담당지역 시·도→시·군·구 복수 선택 · 기본 분석 반경(200/300/500m + 직접 입력 · 지도 반경과 실시간 동기화) · 담배소매인 거리 제한 조례 자동 매칭(확인된 지자체만 50/100m · 미확인은 「기본 50m (확인 필요)」) + 50/100m 수동 조정 · 대리인(수임인) 정보(인허가 위임자와 1:1 양방향 · 주민번호는 메모리 전용) + 신분증 사본 업로드(JPG/PNG/WEBP/PDF · IndexedDB 이 기기 보관 · 서버 전송 0건 · 미리보기·삭제·드래그앤드롭) + 「인허가 PDF 출력 시 위임장 뒤 자동 첨부」 토글 ② 인허가 Beta 1.0 — 중립 예시(OO편의점 OO점) · 상호 자동 조합(이마트24 유성점 / GS25 유성점 / CU 유성점 / 7-ELEVEN 유성점 · 띄어쓰기 1칸) · 휴게음식점 영업신고서 상호 한글 규칙(영문 시 경고 + 지에스25·씨유·세븐일레븐·이마트24 원클릭 치환 · 휴게음식점용 상호 별도 입력) · [가매장] 체크 + 4종 프리셋(중고전자/컨설팅/슈퍼·마트/전자담배) + 키워드 자동 매칭 · 주업태·주종목 [비워 놓음|자동기재|직접기재] 3단 · 임대인 정보 유지 ③ 공동명의 ON이면 각 신청서 뒤에 「공동사업자 위임장」 1장(위임인 신청자1·신청자2·수임인 3블록) · 단독은 기존 1인 위임장 · 신분증 사본은 위임장 세트 마지막에 1장만 첨부 ④ PDF 출력순서에 「안전상비의약품 판매자 등록신청서」 포함(신청서 → 위임장 · 공식 PDF 좌표 미연동 투명 표기)  ⑤ (#80861) 레이더·진행률 동기화 — 100% 완료 순간 레이더 즉시 종료 + survey-busy 해제 + 결과 원형 와이프(rAF clip-path · iOS 대응)를 같은 틱에 실행 · 세대 수치는 완료 시점에만 표시 · 드래그 시작 즉시 이전 마커·수치 숨김 ⑥ (#80906·#80911) 레이더 중심부 반지름 22px 투명 구멍 · (#80976) 순수 동/읍/면/리 검색은 광역 줌(모바일 14·PC 15) 유지 ⑦ (#80990) 모바일 폐점점검 목록 시트 기본 접힘(56px 바) ⑧ (#81019·#81060) 특이사항 — 로드된 폐점 이력 그리드 내 1건 이상 시 자사/경쟁점 구분 1줄 · (#81151) 만료 예정 점포 1줄 · 만료점검 공유 그리드(반경/다각형+SITE+회색 마스크) 통일 · (#81177·#81188) 자유 탐색 모드·그리드 바깥 선택 시 SITE 핀·마스크 해제 ⑨ (#81122) 폐점점검 말풍선 충돌 자동 반전(점 고정 · 막대·말풍선 아래로) ⑩ (#81209) 상단 7칩 순서 — 분석지도·담배소매인·폐점점검·만료점검·담배공고·신축APT·노유자시설(점검)· ?v=21930',
@@ -33066,7 +33498,7 @@
     try { setTimeout(syncTbPanelSide, 80); setTimeout(syncTbPanelSide, 260); } catch (e2b) {}
     try {
       var bs = document.querySelectorAll('#tbPanelBody .trow');
-      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('sel', bs[i].getAttribute('data-tbi') === String(idx));
+      for (var i = 0; i < bs.length; i++) { var _sP = bs[i].getAttribute('data-tbi') === String(idx); bs[i].classList.toggle('sel', _sP); bs[i].classList.toggle('sel-trace', _sP); }
       var sel = document.querySelector('#tbPanelBody .trow.sel');
       if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
     } catch (e3) {}
@@ -33374,6 +33806,39 @@
     window.addEventListener('resize', syncQPh);
     document.addEventListener('visibilitychange', syncQPh);
   })();
+  /* =========================================================
+     v21.9.30.3 (#81992·#82004) — 시트 내 전 목록 공통 클릭 흔적(.sel-trace)
+     · 연한 블루 배경 #EFF6FF + 왼쪽 3px #2563EB 바 + 제목 볼드 · 다른 항목을 누르면 새 항목으로 이동
+     · 전용 모드 목록(담배공매·폐점점검·만료점검·신축APT·노유자·담배소매인)은 각 MarkRows 가 sel 과 함께 sel-trace 를 토글한다
+     ========================================================= */
+  var SEL_TRACE_ROW_SEL = '.idrow, .stb-h, .cp-rowbtn, .fac-row, .trow, .krow, .na-row, .ex-row, .cl-row';
+  var selTraceKey = '';
+  function selTraceKeyReset() { selTraceKey = ''; }
+  function selTraceClear() {
+    var els = document.querySelectorAll('.sel-trace');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('sel-trace');
+  }
+  function selTraceMark(el) {
+    if (!el || !el.classList) return;
+    selTraceClear();
+    el.classList.add('sel-trace');
+    selTraceKey = (el.getAttribute && el.getAttribute('data-trk')) || '';
+  }
+  function selTraceRestore() {
+    if (!selTraceKey) return;
+    var el = null;
+    try { el = document.querySelector('[data-trk="' + String(selTraceKey).replace(/"/g, '\\"') + '"]'); } catch (e0) { el = null; }
+    if (!el) return;
+    var row = (el.closest && el.closest(SEL_TRACE_ROW_SEL)) || el;
+    if (!row.classList.contains('sel-trace')) { selTraceClear(); row.classList.add('sel-trace'); }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var row = t.closest(SEL_TRACE_ROW_SEL);
+    if (!row) return;
+    selTraceMark(row);
+  });
   window.MM = {
     state: state,
     surveyAnim: SURVEY_ANIM,
@@ -33414,6 +33879,8 @@
     pmGet: pmGet, pmSequence: pmSequence, pmSeqBlocks: pmSeqBlocks, pmBuildVals: pmBuildVals, pmBuildPdf: pmBuildPdf, pmRunPdf: pmRunPdf, pmSkipAnim: pmSkipAnim, pmCoords: function () { return PM_COORDS; }, pmChecklist: function () { return pmBuildChecklist(pmGet()); },
     /* v21.9.30 검증용 — 담당설정 · 공동사업자 위임장 · 신분증 IndexedDB */
     devProfile: function () { return devProfile(); }, devTobResolve: devTobResolve, devIdMeta: function () { return DEV_ID_META; }, devIdInit: devIdInit, devIdbGet: devIdbGet, devIdHandleFile: devIdHandleFile, devIdDelete: devIdDelete,
+    shardInstallState: function () { return shardInstallState; }, shardInstallKick: shardInstallKick, shardCacheName: SHARD_CACHE_NAME,
+    lodgingReveal: function () { return lodgingReveal; }, storeChipMapHighlight: storeChipMapHighlight, storeCatMarkers: function () { return storeCatMarkers; }, extraInfoListNow: extraInfoListNow, setFanExtraOpen: setFanExtraOpen, fanExtraOpen: function () { return fanExtraOpen; },
     pmShopBizName: pmShopBizName, pmIndustryVals: pmIndustryVals, pmShopHfsName: pmShopHfsName, pmKoName: pmKoName, pmComposeBizName: pmComposeBizName, pmJpoaGeom: function () { return PM_JPOA_GEOM; }, pmJpoaRows: pmJpoaRows,
     devSetRadius: devSetRadius, devSetTob: function (m, v) { var d = devProfile(); if (m) d.tobMode = m; if (v) d.tobManual = v; devSaveProfile(); if (state.tab === 'dev') renderTabPanel(); }, devIdAttachOn: devIdAttachOn,
     polyAreaM2: polyAreaM2,
