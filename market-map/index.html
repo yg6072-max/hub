@@ -4432,7 +4432,7 @@
       wrap.innerHTML = CM_INNER_HTML;
       cmMk = new naver.maps.Marker({
         position: new naver.maps.LatLng(state.center.lat, state.center.lng),
-        map: null, draggable: true, clickable: true, zIndex: 200,   /* v17.2 — 글자 라벨(.aname 600·.dchip 720·알약 300~800) 아래에 그려 이름표 글자를 가리지 않게 */
+        map: null, draggable: true, clickable: true, zIndex: 999,   /* v21.9.27 (#79579·#79582) — SITE 중심 핀은 경쟁점(900·890)·담배소매인(960·950)·레이어 마커(≤995)보다 항상 위(겹쳐도 SITE 핀+라벨이 앞) · 호버/선택 강조(1300·2000·3000)만 그 위 */
         icon: { content: wrap, anchor: new naver.maps.Point(0, 0) }
       });
       naver.maps.Event.addListener(cmMk, 'drag', function (e) {
@@ -4678,7 +4678,7 @@
     function ensureCenterMarker() {
       if (cmMarker) return;
       var icon = L.divIcon({ className: 'cm-wrap', html: '<div class="cmark" title="기준점 (드래그해서 이동)"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span><span class="csite" aria-hidden="true">SITE</span></div>', iconSize: null });
-      cmMarker = L.marker([state.center.lat, state.center.lng], { icon: icon, draggable: true, keyboard: false, zIndexOffset: 200 });   /* v17.2 — 라벨(300+) 아래 */
+      cmMarker = L.marker([state.center.lat, state.center.lng], { icon: icon, draggable: true, keyboard: false, zIndexOffset: 999 });   /* v21.9.27 (#79579·#79582) — 경쟁점·담배소매인·레이어 마커보다 항상 위 */
       cmMarker.on('drag', function (e) { var p = e.target.getLatLng(); if (cmDrag) cmDrag({ lat: p.lat, lng: p.lng }); });
       cmMarker.on('dragend', function (e) { var p = e.target.getLatLng(); if (cmDragEnd) cmDragEnd({ lat: p.lat, lng: p.lng }); });
     }
@@ -8243,8 +8243,22 @@
      ========================================================= */
   var CV_BRAND_IMG = { cu: 'brand-cu.png?v=21923', gs25: 'brand-gs25.png?v=21923', se: 'brand-se.png?v=21923', e24: 'brand-e24.png?v=21923' };
   /* v21.9.25 (#79359·#79206) — 일반슈퍼·마트 6종 마커 세트: 상호에 「슈퍼」→brand-super.png · 「마트」→brand-mart.png (그 외 SSM 등은 기존 슬레이트 유지)
-     v21.9.26 (#79495·#79505·#79521) — 담배소매인 7종 마커 통일: 그 외 일반 담배소매인 → brand-tobacco.png (「담배」) */
-  var CV_MART_IMG = { super: 'brand-super.png?v=21926', mart: 'brand-mart.png?v=21926', tobacco: 'brand-tobacco.png?v=21926' };
+     v21.9.26 (#79495·#79505·#79521) — 담배소매인 7종 마커 통일: 그 외 일반 담배소매인 → brand-tobacco.png (「담배」)
+     v21.9.27 (#79563) — 8종째 「개인 CVS」: CU·GS25·SE·E24 4사가 아닌 개인편의점·구 체인 → brand-etc-cvs.png (alt="개인 CVS") */
+  var CV_MART_IMG = { super: 'brand-super.png?v=21926', mart: 'brand-mart.png?v=21926', tobacco: 'brand-tobacco.png?v=21926', etcCvs: 'brand-etc-cvs.png?v=21927' };
+  /* v21.9.27 (#79563) — 개인 CVS(4사 외 개인편의점·구 체인) 판별: 개편·씨스페이스·바이더웨이·미니스톱·훼미리마트·365플러스·스토리웨이·위드미·로손 등 */
+  var CV_OLD_CHAINS = ['바이더웨이', '미니스톱', '훼미리마트', '씨스페이스', '365플러스', '스토리웨이', '위드미', '로손'];
+  function cvOldChainIn(s) {
+    var t = String(s == null ? '' : s);
+    for (var i = 0; i < CV_OLD_CHAINS.length; i++) if (t.indexOf(CV_OLD_CHAINS[i]) >= 0) return CV_OLD_CHAINS[i];
+    return '';
+  }
+  function isEtcCvsBadge(badge) {
+    var b = String(badge == null ? '' : badge).trim();
+    if (!b) return false;
+    if (b === '개편' || b === '개인 CVS' || b === '개인CVS' || b === '개인 편의점' || b === '개인편의점') return true;
+    return !!cvOldChainIn(b);
+  }
   /* v21.9.26 (#79495·#79505·#79521) — 비-4사 일반 담배소매인(주류·담배 소매점) 3분기: 상호에 「슈퍼」→super · 「마트」→mart · 그 외→tobacco */
   function tbOtherImgKey(it) {
     var nm = String((it && it.name) || '');
@@ -8280,9 +8294,14 @@
     var cd = code || brand || '';
     return '<img class="cvbi20" src="' + CV_BRAND_IMG[key] + '" alt="' + esc(cd) + '" width="20" height="20" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'cvbi-fb\');"><span class="cvbtx">' + esc(cd) + '</span>';
   }
+  /* v21.9.27 (#79563) — 개인 CVS 20px BI (목록·상세 공용 · 로드 실패 시 기존 「개편」 텍스트 폴백) */
+  function cvEtcCvsBadgeInner(txt) {
+    return '<img class="cvbi20" src="' + CV_MART_IMG.etcCvs + '" alt="개인 CVS" width="20" height="20" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'cvbi-fb\');"><span class="cvbtx">' + esc(txt || '개편') + '</span>';
+  }
   function cpBadgeHtml(c, bm) {
     var isCv = !(c.kind === 'mart');
     var inner = isCv ? cvBiBadgeInner(c.brand, bm.code) : null;
+    if (!inner && isCv && c.brand !== 'NH') inner = cvEtcCvsBadgeInner(bm.code);   /* v21.9.27 (#79563) — 4사 외 개인편의점·구 체인 20px BI */
     if (!inner && !isCv) {
       var mk = cvMartImgKey(c);
       if (mk) inner = cvMartBadgeInner(mk);   /* v21.9.25 (#79359·#79206) — 슈퍼·마트 20px BI 아이콘 */
@@ -8297,17 +8316,19 @@
     if (!key && (badge === '일반슈퍼' || badge === '슈퍼')) key = 'super';
     if (!key && badge === '마트') key = 'mart';
     if (!key && badge === '담배') key = 'tobacco';   /* v21.9.26 (#79495·#79505·#79521) — 담배소매인 상세 카드 7종 BI */
+    if (!key && isEtcCvsBadge(badge)) key = 'etcCvs';   /* v21.9.27 (#79563) — 개인 CVS(4사 외·구 체인·개편) 상세 BI */
     if (key) {
       var src = CV_BRAND_IMG[key] || CV_MART_IMG[key] || '';
+      var bAlt = key === 'etcCvs' ? '개인 CVS' : badge;
       dt.classList.add('dtag-bi');
       dt.style.background = '#FFFFFF';   /* v21.9.25 (#79254) — 흰 카드 위 흰 BI 투명 버그: 흰 배경 + 테두리 */
       dt.style.color = '#FFFFFF';
-      dt.innerHTML = '<img class="cvbi20" src="' + src + '" alt="' + esc(badge) + '" width="20" height="20" draggable="false">';
+      dt.innerHTML = '<img class="cvbi20" src="' + src + '" alt="' + esc(bAlt) + '" width="20" height="20" draggable="false">';
       var im = dt.querySelector('img.cvbi20');
       if (im) im.addEventListener('error', function () {
         dt.classList.remove('dtag-bi');
         dt.style.background = color || '#334155';
-        dt.textContent = badge;
+        dt.textContent = key === 'etcCvs' ? '개인 CVS' : badge;
       });
     } else {
       dt.classList.remove('dtag-bi');
@@ -8333,6 +8354,9 @@
     }
     if (imgKey) {
       return head + '<div class="' + cls + ' cvb" style="--lc:' + bm.color + '" title="' + title + '"><img class="cvbi" src="' + CV_BRAND_IMG[imgKey] + '" alt="' + esc(bm.code) + '" width="24" height="24" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'cvb-fb\');"><span class="cvbt">' + esc(bm.code) + '</span></div>';
+    }
+    if (isCv && c.brand !== 'NH') {   /* v21.9.27 (#79563) — 4사가 아닌 개인편의점·구 체인 → 개인 CVS 24px BI 막대 핀(4사와 같은 테두리·그림자·stem/dot) */
+      return head + '<div class="' + cls + ' cvb" style="--lc:' + bm.color + '" title="' + title + '"><img class="cvbi" src="' + CV_MART_IMG.etcCvs + '" alt="개인 CVS" width="24" height="24" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'cvb-fb\');"><span class="cvbt">개인 CVS</span></div>';
     }
     if (isTxtMart) {
       return head + '<div class="' + cls + ' cvb cvb-txt" style="--lc:#475569" title="' + title + '"><span class="cvbt">' + (c.brand === 'SSM' ? 'SSM' : '마트') + '</span></div>';
@@ -13810,6 +13834,20 @@
       if (k && a2.indexOf(k) >= 0) return true;
       if (al && al.length) for (var x = 0; x < al.length; x++) if (al[x] && a2.indexOf(al[x]) >= 0) return true;
     }
+    /* v21.9.27 (#79593) — 재분석·재이동 직후(네이버 상호·좌표 병합 전)에도 제외 유지:
+       상호 지점키 + 도로명 건물번호가 같으면 같은 점포로 본다 */
+    var ab0 = compAddrBase(c.addr || '').replace(/\s+/g, '');
+    if (ab0) {
+      var nk0 = compNameKey(c.name || c.bizesNm || '');
+      var bk0 = tbBranchKeys(c.name || c.bizesNm || '');
+      for (var j2 = 0; j2 < ek.length; j2++) {
+        var e3 = m[ek[j2]];
+        if (!e3 || compAddrBase(e3.addr || '').replace(/\s+/g, '') !== ab0) continue;
+        var enm0 = String(e3.name || String(ek[j2]).split('|')[0] || '');
+        if (nk0 && compNameKey(enm0) === nk0) return true;
+        if (bk0 && bk0.length && tbKeysSame(bk0, tbBranchKeys(enm0))) return true;
+      }
+    }
     return false;
   }
   function hiddenCompCount() { return Object.keys(hiddenCompLoad()).length; }
@@ -13819,7 +13857,7 @@
     if (!k || k === '|') return false;
     var m = hiddenCompLoad();
     var al = (c._aliasKeys || []).filter(function (x) { return x && x !== k; });
-    m[k] = { name: compTitle(c), addr: c.addr || '', kind: c.kind || '', brand: c.brand || '', at: Date.now() };
+    m[k] = { name: compTitle(c), addr: c.addr || '', kind: c.kind || '', brand: c.brand || '', lat: Number(c.lat) || 0, lng: Number(c.lng) || 0, at: Date.now() };   /* v21.9.27 (#79593) — 담배소매인 모드 좌표 근접(≤25m) 매칭용 좌표 저장 */
     if (al.length) m[k].alias = al;
     /* 같은 점포의 다른 키로 저장된 옛 제외 항목은 정리(중복 행 방지) */
     var ks = Object.keys(m);
@@ -13854,6 +13892,8 @@
       if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
     }
     try { if (typeof refreshSheetAi === 'function') refreshSheetAi(true); } catch (eAiC) {}
+    /* v21.9.27 (#79593) — 담배소매인 모드 핀에도 제외/복원 즉시 반영 */
+    try { if (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) { tbPeekClearPins(); tbPeek.renderKey = ''; tbSchedulePeek(0); } } catch (eTbC) {}
   }
   function excludeCompetitorFromDetail(c) {
     if (!c) return;
@@ -30005,11 +30045,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.26';
+  var APP_VERSION = '2026.12.31-v21.9.27';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.27 — (#79563·#79579·#79582·#79593) 개인 CVS 8종 마커 통일 + SITE 중심 핀 최상단 + 제외 경쟁점 담배소매인 모드 숨김: ① (#79563) 8번째 마커 「개인 CVS」 brand-etc-cvs.png — CU·GS25·SE·E24 4사가 아닌 개인편의점·구 체인(개편·씨스페이스·바이더웨이·미니스톱·훼미리마트·365플러스·스토리웨이·위드미·로손)을 분석지도 경쟁점 마커(24px 막대 핀)·목록 cp-badge(20px)·상세 dType(20px)와 담배소매인 모드 핀(tbPinHtml)·상세(tbShowDetail) 모두 개인 CVS BI로(alt=개인 CVS · 4사와 동일 크기·테두리·그림자·stem/dot · 슈퍼·마트·담배 기존 규칙 유지) ② (#79579·#79582) SITE 중심 빨간 과녁 핀 zIndex 200 → 999 — 경쟁점(900·890)·담배소매인(960·950)·레이어 마커(≤995)보다 항상 위(겹쳐도 SITE 핀 + 라벨 선명 · 좌표 이동 없음 · 호버/선택 강조만 그 위) ③ (#79593) 제외 경쟁점(폐업·오류 · spoton_hidden_competitors_v1) 즉시·지속 숨김 보강 — 담배소매인 모드 전환 시에도 상호+좌표 ≤25m 또는 동일 키/ID 일치하면 핀·클러스터에서 숨김(제외 항목에 좌표 저장 · 예전 항목은 상호+도로명 매칭) · 재분석·재이동 직후에도 상호+도로명 건물번호로 유지 · 환경설정에서 복원하면 즉시 재노출 · ?v=21927',
     '2026.12.31-v21.9.26 — (#79495·#79505·#79521·#79474·#79477) 담배소매인 7종 마커 통일 + 상가 업소 클릭 시 이전 경쟁점 카드 자동 닫힘: ① (#79495·#79505·#79521) 담배소매인 순간 보기(tbPeek) 비-4사 일반 담배소매인(other) 3분기 — 상호에 「슈퍼」→brand-super.png(일반슈퍼) · 「마트」→brand-mart.png(마트) · 그 외→brand-tobacco.png(담배) · 모두 4사 BI와 완전히 동일한 24×24px 막대 핀(border-radius 6px · border 1.5px solid #FFFFFF · box-shadow 0 0 0 1px rgba(15,23,42,0.16), 0 2px 6px rgba(15,23,42,0.26) · tp-dot 9px · tp-stem 13px · 정적 · 로드 실패 시 텍스트 알약 폴백 · 금년 만료 레드 테두리 유지) · 4사(CU·GS25·SE·E24)와 구 체인·개인편의점(cat=cvs 비-4사 #475569)은 기존 그대로 ② (#79495·#79521) 담배소매인 상세 카드 dType img.cvbi20도 일반슈퍼·마트·담배 BI 반영(1px solid rgba(15,23,42,0.16) 테두리 유지) ③ (#79474·#79477) 분석지도에서 경쟁점 #detail 카드가 열려 있을 때 상권 인프라 → 상가 업소(건물별 입점 업소 목록)에서 아무 업소나 클릭하면 이전 경쟁점 상세 카드를 먼저 깔끔하게 닫고(hideDetail 우아한 닫힘) 해당 업소를 강조 표시 ④ ?v=21926',
     '2026.12.31-v21.9.25 — (#79127·#79176·#79181·#79184·#79206·#79226·#79228·#79242·#79254·#79266·#79278·#79294·#79296·#79298·#79320·#79327·#79336·#79359·#79376·#79388취소·#79402·#79416) 야간 감사 반영(교차 스냅 54곳·S4 유령 32곳 제거) + 일반슈퍼·마트 6종 마커 + UI 폴리시: ① (#79376) 폐점점검 단지형 교차 스냅 54곳 반영(E24 대전죽동예미지점 포함 · CL_MANIFEST_V 21925) · 담배소매인 S4 유령 32곳(폐업·지정취소 공고 확인) 제거(133,972→133,940 · cvs 52,426 · TB_MANIFEST_V) ② (#79359·#79206) 경쟁점 상호에 「슈퍼」→brand-super.png · 「마트」→brand-mart.png 24px 막대 핀(4사와 동일 테두리) + 목록 20px BI · 텍스트 폴백(마트·SSM·개편) 26×20 라운드 사각 배지 ③ (#79266·#79278·#79294·#79298) 담배소매인 개인편의점 「편」→「개편」 · 구 체인은 구: 없이 원래 이름(바이더웨이·미니스톱·훼미리마트·씨스페이스·365플러스 등) 다크 슬레이트 ④ (#79254) 담배소매인 상세 카드 7-ELEVEN BI 흰 테두리·흰 배경 보정 ⑤ (#79336·#79127) 신축APT PC 목록 유지 + 상세 카드 시트 옆 · 시트 접힘/숨김 시 left 16px ⑥ (#79176·#79181·#79184) 경쟁점 바닥 점(.lypin-dot)을 배너 장애물로 등록해 가장 가까운 빈 방향으로 살짝 회피 ⑦ (#79320·#79327) 폐점점검 거리뷰 모달에 「네이버 지도에서 과거 보기 ↗」 ⑧ (#79226·#79228·#79242) data/subway-stations.json(대전 1호선 22개역·출구 119개) 즉시 표시 — 교통→지하철역 유성온천역 · N번 출구 약 Nm + 승하차는 API 도착 후 보강 ⑨ (#79402) 직선 50m 이하 도보 「도보 1분 이내」 ⑩ (#79388 취소) 세대 점(bdot)과의 바닥 점 숨김은 사용자 정정으로 미적용 — 경쟁점 핀은 자기 좌표·자기 점 그대로',
     '2026.12.31-v21.9.24 — (#78768·#78777·#78794·#78806·#78809·#78813·#78828·#78833·#78845·#78856·#78861·#78934·#78961·#78970·#78979·#79006) 전 목록 BI 통일 + 경쟁점 막대 핀·화살표·카드 슬림화 + 환경설정 이동 + PC 1클릭 접기 + 우아한 접힘: ① (#78768·#78777) 폐점점검 표 브랜드 칸·경쟁점 목록·상세 카드·만료점검 핀의 CU·GS25·SE·E24 텍스트 배지 → 20×20px BI 아이콘(border-radius 5px · object-fit cover · box-shadow 0 0 0 1px rgba(15,23,42,0.14) · 로드 실패 시 기존 텍스트 배지 자동 폴백 · 마트/SSM #475569 유지) + 폐점점검 활성 파란 필터 칩 점 흰색 고대비 ② (#78806·#78809·#78813·#78828) 경쟁점 목록 클릭 → SITE 중심 → 경쟁점 실제 핀 좌표 흐르는 점선 화살표 + 빨간 링으로 약 1.2초 먼저 콕 짚기 → 모바일은 잠시 핀을 보여 준 뒤 상세 카드 · PC는 카드 left 436px 옆 가시 지도 중심으로 panBy(핀 안 가림) ③ (#78794) 경쟁점 상세 카드 슬림화 — [거리뷰] 버튼을 상단 우측 ✕ 바로 왼쪽으로 이동 · 초록 [네이버플레이스 바로가기] 삭제 ④ (#78833) 상권분석 시트 하단 [CSV 내보내기]·[데이터·API 설정] 제거 → 환경설정 탭 「내보내기 · 연동」 액션 행으로 이동(저작권 1줄만) ⑤ (#78845·#78856) PC(≥900px) 시트 상단 화살표 1클릭 전체 ↔ 1줄 주소바 토글(peek 건너뜀) · 모바일 2단 유지 ⑥ (#78861) 메인 시트·전용 시트·상세 카드·상권 인프라/주차 아코디언·추가 정보/건물별 상가 업소 아코디언·환경설정 › 출처·매뉴얼 서브페이지 전환에 0.34s cubic-bezier(0.22,1,0.36,1) + opacity/translate/grid-template-rows 우아한 접힘·펼침(▾/▴ 회전 동일 곡선 · prefers-reduced-motion 존중) ⑦ (#78934) 인허가 탭 주민등록번호 입력 기본 평문 표시(type=text · 자동 하이픈 000000-0000000 · 눈 토글 유지 · localStorage 미저장 원칙 유지) ⑧ (#78961·#78970·#78979·#79006) 분석지도 편의점 4사·마트·SSM·개인 마커를 담배소매인과 동일한 막대 핀(stem + dot + BI 24px · anchor 바닥 점 정중앙 · 정적 펄스 없음)으로 통일 · ?v=21924',
@@ -30218,7 +30259,7 @@
   var tbShards = {};        // sido → shard JSON (메모리 캐시 · 세션 내 재요청 없음)
   var tbShardP = {};        // sido → 로딩 Promise
   var tbShardFail = {};     // sido → 마지막 실패 시각
-  var tbPeek = { on: false, pins: [], timer: 0, renderKey: '', detailOpen: false, lastItems: 0, snapped: 0, clusters: 0, sheetWasOpen: false };
+  var tbPeek = { on: false, pins: [], timer: 0, renderKey: '', detailOpen: false, lastItems: 0, snapped: 0, clusters: 0, hiddenComps: 0, sheetWasOpen: false };
 
   function tbNormKey(str) {
     var t = String(str == null ? '' : str);
@@ -30289,6 +30330,15 @@
     var oc = tbOldChainOf(b, name);
     if (oc) return { code: oc, color: '#475569' };
     return { code: '개편', color: '#475569' };
+  }
+  /* v21.9.27 (#79563) — 4사(CU·GS25·SE·E24)가 아닌 개인편의점·구 체인 CVS → 개인 CVS BI
+     · cat==='cvs' 비-4사(개편·씨스페이스·바이더웨이·미니스톱·위드미 등)는 물론 상호에 구 체인이 명확히 든 항목까지
+     · 마트·슈퍼 일반 소매점과 담배는 기존 규칙 유지 (false → tbOtherImgKey 3분기) */
+  function tbIsPersonalCvs(it) {
+    if (!it) return false;
+    if (it.cat === 'cvs') return !cvBrandImgKey(it.brand);
+    if (cvBrandImgKey(it.brand)) return false;   /* 4사 브랜드가 명시된 항목은 개인 CVS 아님(예: 이마트24 위드미○○점) */
+    return !!cvOldChainIn(it.name);
   }
   function tbCompBrandName(c) {
     if (!c) return '';
@@ -30578,7 +30628,11 @@
     var ey = tbIsExpYear(it) ? ' · 금년 만료(추정)' : '';
     return (it.name || '') + ' · ' + (it.addr || '') + ' · ' + tail + ' · ' + tm.label + ey + geo;
   }
-  function tbPinColor(it) { return it.cat === 'cvs' ? tbBrandMeta(it.brand, it.name).color : '#8A5A2B'; }
+  function tbPinColor(it) {
+    if (it.cat === 'cvs') return tbBrandMeta(it.brand, it.name).color;
+    if (tbIsPersonalCvs(it)) return '#475569';   /* v21.9.27 (#79563) — 상호에 구 체인이 든 일반 소매점도 개인 CVS 색 */
+    return '#8A5A2B';
+  }
   function tbPinHtml(it) {
     /* v21.7.3 (#73194) — 담배공고와 같은 핀 구조: 좌표 점(.tp-dot) + 얇은 설명선(.tp-stem) + 그 위 브랜드 배지(.tbpin)
        v21.7.5 (#73558) — 5년 주기 추정 만료 연도가 올해인 소매인은 레드 점 + .is-exp-yr(레드 테두리·「만료」 코너 태그) */
@@ -30588,18 +30642,100 @@
     var rta = ' data-rt="' + esc(String(it.retailerType || '')) + '"';
     var head = '<span class="tp-dot" style="--c:' + dot + '" aria-hidden="true"></span>' +
       '<span class="tp-stem" style="background:' + dot + '" aria-hidden="true"></span>';
-    if (it.cat === 'cvs') {
+    if (it.cat === 'cvs' || tbIsPersonalCvs(it)) {
       var b = tbBrandMeta(it.brand, it.name);
-      var ck = cvBrandImgKey(it.brand);
+      var ck = it.cat === 'cvs' ? cvBrandImgKey(it.brand) : '';
       if (ck) {
         return head + '<div class="tbpin tb-cv tb-cvb' + excls + '"' + rta + ' style="--lc:' + b.color + '" title="' + esc(tbPinTitle(it)) + '"><img class="cvbi" src="' + CV_BRAND_IMG[ck] + '" alt="' + esc(b.code) + '" width="24" height="24" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'tb-cvb-fb\');"><b>' + esc(b.code) + '</b></div>';
       }
-      return head + '<div class="tbpin tb-cv' + excls + '"' + rta + ' style="--lc:' + b.color + '" title="' + esc(tbPinTitle(it)) + '"><b>' + esc(b.code) + '</b></div>';
+      /* v21.9.27 (#79563) — 4사 외 개인편의점·구 체인 → brand-etc-cvs.png (개인 CVS · 4사와 같은 24px 막대 핀) */
+      return head + '<div class="tbpin tb-cv tb-cvb' + excls + '"' + rta + ' style="--lc:#475569" title="' + esc(tbPinTitle(it)) + '"><img class="cvbi" src="' + CV_MART_IMG.etcCvs + '" alt="개인 CVS" width="24" height="24" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'tb-cvb-fb\');"><b>개인 CVS</b></div>';
     }
     /* v21.9.26 (#79495·#79505·#79521) — 비-4사 일반 담배소매인도 4사 BI와 완전히 같은 24px 막대 핀: 슈퍼→brand-super · 마트→brand-mart · 그 외→brand-tobacco */
     var ok = tbOtherImgKey(it);
     var oAlt = tbOtherImgAlt(ok);
     return head + '<div class="tbpin tb-other tb-cvb' + excls + '"' + rta + ' style="--lc:' + dot + '" title="' + esc(tbPinTitle(it)) + '"><img class="cvbi" src="' + CV_MART_IMG[ok] + '" alt="' + esc(oAlt) + '" width="24" height="24" draggable="false" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'tb-cvb-fb\');"><b>' + esc(oAlt) + '</b></div>';
+  }
+
+  /* =========================================================
+     v21.9.27 (#79593) — 제외 경쟁점(폐업·오류 · spoton_hidden_competitors_v1)을 담배소매인 모드에서도 숨김
+     · 분석지도에서 제외한 경쟁점과 상호가 같고 좌표 ≤25m 이내이거나, 동일 키(상호|주소)·ID 가 일치하면 숨김
+     · 복원하면 즉시 다시 노출 (refreshCompetitorViews → tbSchedulePeek)
+     ========================================================= */
+  function hiddenCompTobaccoPool() {
+    var m = hiddenCompLoad(), ks = Object.keys(m);
+    if (!ks.length) return null;
+    var pts = [], legacy = [];
+    function pushPt(lat, lng, nm) {
+      var la = Number(lat), ln = Number(lng);
+      if (!isFinite(la) || !isFinite(ln) || !la || !ln) return;
+      pts.push({ lat: la, lng: ln, nm: String(nm || ''), nk: compNameKey(nm || ''), keys: tbBranchKeys(nm || '') });
+    }
+    /* ① 현재 경쟁점 데이터 중 제외된 항목(실좌표 보유) */
+    try {
+      var d = layerState && layerState.data && layerState.data.stores;
+      var raw = (d && d.competitors) || [];
+      for (var i = 0; i < raw.length; i++) {
+        var c = raw[i];
+        if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
+        if (!isCompHidden(c)) continue;
+        var cla = Number(c.gLat || c.lat), cln = Number(c.gLng || c.lng);
+        pushPt(cla, cln, c.name || '');
+        if (c.bizesNm && c.bizesNm !== c.name) pushPt(cla, cln, c.bizesNm);
+        var ct = compTitle(c);
+        if (ct && ct !== c.name) pushPt(cla, cln, ct);
+      }
+    } catch (e1) {}
+    /* ② 제외 항목 자체에 저장된 좌표(신규) — 좌표가 없는 예전 항목은 상호+도로명 건물번호로 보조 매칭 */
+    for (var j = 0; j < ks.length; j++) {
+      var e = m[ks[j]];
+      if (!e) continue;
+      var kp = String(ks[j]).split('|');
+      var en = String(e.name || kp[0] || '');
+      var ea = String(e.addr || kp.slice(1).join('|') || '');
+      var ela = Number(e.lat), eln = Number(e.lng);
+      if (isFinite(ela) && isFinite(eln) && ela && eln) pushPt(ela, eln, en);
+      else legacy.push({ nm: en, nk: compNameKey(en), keys: tbBranchKeys(en), rb: tbRoadBase(ea) });
+    }
+    return { pts: pts, legacy: legacy };
+  }
+  function tbItemHidden(it, pool) {
+    if (!it) return false;
+    if (!pool) pool = hiddenCompTobaccoPool();
+    if (!pool) return false;
+    var m = hiddenCompLoad(), ks = Object.keys(m);
+    var nm = String(it.name || '').replace(/\s+/g, ' ').trim();
+    var ad = String(it.addr || '').replace(/\s+/g, ' ').trim();
+    var tk = nm + '|' + ad;
+    if (m[tk]) return true;
+    for (var i = 0; i < ks.length; i++) {
+      var e = m[ks[i]];
+      if (!e) continue;
+      if (e.id && it.id && String(e.id) === String(it.id)) return true;
+      var al = e.alias;
+      if (al && al.length && al.indexOf(tk) >= 0) return true;
+    }
+    var tkeys = tbBranchKeys(nm), tkn = compNameKey(nm);
+    var lat = Number(it.lat), lng = Number(it.lng);
+    if (isFinite(lat) && isFinite(lng) && lat && lng) {
+      for (var p = 0; p < pool.pts.length; p++) {
+        var hp = pool.pts[p];
+        if (haversine(lat, lng, hp.lat, hp.lng) > 25) continue;
+        if (tkeys.length && hp.keys.length && tbKeysSame(tkeys, hp.keys)) return true;
+        if (tkn && hp.nk && tkn === hp.nk) return true;
+        if (compNameSimilar(nm, hp.nm)) return true;
+      }
+    }
+    var trb = tbRoadBase(ad);
+    if (trb) {
+      for (var q = 0; q < pool.legacy.length; q++) {
+        var lg = pool.legacy[q];
+        if (!lg.rb || lg.rb !== trb) continue;
+        if (tkeys.length && lg.keys.length && tbKeysSame(tkeys, lg.keys)) return true;
+        if (tkn && lg.nk && (tkn === lg.nk || compNameSimilar(nm, lg.nm))) return true;
+      }
+    }
+    return false;
   }
 
   /* =========================================================
@@ -30805,6 +30941,7 @@
     if (!isFinite(z)) z = 16;
     /* ① 좌표 보정(네이버 실제 점포 좌표 스냅) — 원본 shard item 은 건드리지 않고 보정본 복제본으로 그림 */
     var pool = tbSnapPool(), snapped = 0, list = [];
+    var hidPool = hiddenCompTobaccoPool(), hidN = 0;   /* v21.9.27 (#79593) — 제외 경쟁점(폐업·오류) 숨김 매칭 풀 */
     for (var i = 0; i < items.length; i++) {
       var it = items[i], o = null;
       if (it.cat === 'cvs') {
@@ -30820,9 +30957,12 @@
           snapped++;
         }
       }
-      list.push(o || it);
+      var pit = o || it;
+      if (hidPool && tbItemHidden(pit, hidPool)) { hidN++; continue; }   /* v21.9.27 (#79593) — 제외 경쟁점은 담배소매인 핀에서도 숨김(클러스터 카운트 포함) */
+      list.push(pit);
     }
     tbPeek.snapped = snapped;
+    tbPeek.hiddenComps = hidN;
     tbPeek.clusters = 0;
     /* ② 담배공고(dedRenderPins)와 같은 그리드 클러스터 — 축소(zoom ≤ 15) & 12곳 초과 시 동그란 숫자 원(.dmcl) + 클릭 확대
        담배소매인은 밀도가 높아(대전 4,298곳) 버블이 화면을 덮지 않도록 점유 셀이 24개를 넘으면 셀을 1.3배씩 키워 맞춘다 */
@@ -30914,7 +31054,8 @@
     detailEl.classList.remove('tob-detail', 'tob-closing');
     try { setDetailGeo(it.lat, it.lng, it.name || '', it.addr || ''); } catch (ePG5) {}
     var dt = $('dType');
-    if (it.cat === 'cvs') { var b = tbBrandMeta(it.brand, it.name); setDetailBadge(dt, b.code, b.color); }
+    if (tbIsPersonalCvs(it)) { setDetailBadge(dt, '개인 CVS', '#475569'); }   /* v21.9.27 (#79563) — 4사 외·구 체인 CVS 상세 BI */
+    else if (it.cat === 'cvs') { var b = tbBrandMeta(it.brand, it.name); setDetailBadge(dt, b.code, b.color); }
     else { setDetailBadge(dt, tbOtherImgAlt(tbOtherImgKey(it)), '#8A5A2B'); }   /* v21.9.26 (#79495·#79505·#79521) — 상세 카드 dType 도 일반슈퍼·마트·담배 BI */
     $('dName').textContent = it.name || (it.cat === 'cvs' ? '편의점' : '담배소매점');
     $('dMeta').textContent = it.addr || '';
@@ -30967,7 +31108,7 @@
       tbPeekClearPins();
       tbPeek.renderKey = '';
       tbPeek.lastItems = 0;
-      tbPeek.snapped = 0; tbPeek.clusters = 0;
+      tbPeek.snapped = 0; tbPeek.clusters = 0; tbPeek.hiddenComps = 0;
       document.body.classList.remove('tobacco-peek-on', 'tb-peek-empty');
       if (btn) { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); }
       try { syncTopModeBar(); } catch (eTmb3) {}
@@ -31013,7 +31154,7 @@
       var arr = (tbShards[sk] && tbShards[sk].items) || [];
       for (var qi = 0; qi < arr.length; qi++) { rtIds++; if (arr[qi] && arr[qi].retailerType) { rtCount[arr[qi].retailerType] = (rtCount[arr[qi].retailerType] || 0) + 1; } }
     }
-    return { on: tbPeek.on, pins: tbPeek.pins.length, domPins: pins.length, cv: cv, other: ot, clusters: cl, snapped: tbPeek.snapped || 0, zoom: z0, hiddenExisting: visHidden, existingWraps: ws.length, renderKey: tbPeek.renderKey, shards: Object.keys(tbShards), manifest: !!tbManifest, detailOpen: tbPeek.detailOpen, expYr: expYr, normalYr: normalYr, pinTypes: pinTypes, shardItems: rtIds, shardTypes: rtCount };
+    return { on: tbPeek.on, pins: tbPeek.pins.length, domPins: pins.length, cv: cv, other: ot, clusters: cl, snapped: tbPeek.snapped || 0, hiddenComps: tbPeek.hiddenComps || 0, zoom: z0, hiddenExisting: visHidden, existingWraps: ws.length, renderKey: tbPeek.renderKey, shards: Object.keys(tbShards), manifest: !!tbManifest, detailOpen: tbPeek.detailOpen, expYr: expYr, normalYr: normalYr, pinTypes: pinTypes, shardItems: rtIds, shardTypes: rtCount };
   }
   (function initTobaccoPeek() {
     var btn = $('railTobacPeek');
@@ -31344,6 +31485,10 @@
     tobaccoShards: function () { return tbShards; },
     tobaccoSnapPool: tbSnapPool,
     tobaccoSnapComp: function (it) { return tbSnapCompFor(it, tbSnapPool()); },
+    tobaccoHiddenCheck: function (it) { return tbItemHidden(it, hiddenCompTobaccoPool()); },   /* v21.9.27 (#79593) */
+    tobaccoPinHtml: tbPinHtml,
+    tobaccoPersonalCvs: tbIsPersonalCvs,
+    setDetailBadgeTest: function (badge, color) { var dt = document.getElementById('dType'); setDetailBadge(dt, badge, color); return { cls: dt.className, html: dt.innerHTML.slice(0, 400) }; },
     tobaccoComplex: tbIsComplexAddr,
     /* v21.9.9 검증용 핸들 — 출처·매뉴얼 · 폐점점검 스냅 */
     srcManualHtml: srcManualHtml,
