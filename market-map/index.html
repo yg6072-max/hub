@@ -199,15 +199,14 @@
     .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
     .cmark .cpulse.cpulse-b { display: none; }
   }
-  /* v21.0.9 (#66090) — 상권 인프라 목록 항목 클릭 시 지도 마커 「선택 위치 강조 링」 (5초 후 자동 해제 · v21.8.3부터 정적 링 · 숨쉬기 애니메이션 없음) */
-  .fp-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
-  .fpulse { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-  /* v21.8.3 (#74532) — 선택 위치 강조: v21.8.1의 앰버 물결(fpBreath 숨쉬기) 제거 → 숨쉬지 않는 정적 앰버/오렌지(#F97316) 얇은 1겹 링 + 강조 핀 scale(1.1)·은은한 그림자 (animation: none · 고정 opacity 0.92) */
-  .fpulse .fpr { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #F97316; background: rgba(249, 115, 22, 0.10); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); opacity: 0.92; transform: scale(1); animation: none; }
-  .fpulse .fpdot { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: #F97316; border: 3px solid #FFFFFF; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2), 0 0 0 2px rgba(249, 115, 22, 0.28); transform: scale(1.1); }
-  /* v21.8.5 (#74633) — 지도보기 아파트 선택 강조: 주황 점(.fpulse) 대신 기존 아파트 마커(.aname/.bdot)에 경쟁점 최인접 배지(.near1)와 같은 빨간 강조 링(정적 · 애니메이션 0) + 중심 핀(.cmark)→선택 아파트 얇은 점선 방향선·화살표 */
-  .aname.aptfocus { z-index: 80; }
-  .aname.aptfocus::before { content: ''; position: absolute; inset: -3.5px; border-radius: 10px; border: 2px solid rgba(239, 68, 68, 0.62); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); pointer-events: none; animation: none; }
+  /* v21.8.8 (#74796·#74812) — 전 레이어 선택 강조 통일: 주황 점(.fpulse · #F97316) CSS 완전 삭제 → 기존 마커에 빨간 강조 링(.aptfocus · 정적 · animation 0) + 중심 핀→대상 점선·화살표 (5초 후 자동 해제) · 마커 DOM을 못 찾았을 때만 작은 빨간 정적 링(.aptfocus-ring · 투명 배경) */
+  .aptfocus-ring-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
+  .aptfocus-ring { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin-left: -20px; margin-top: -20px; border-radius: 50%; border: 2px solid rgba(239, 68, 68, 0.62); background: transparent; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); pointer-events: none; opacity: 1; transform: none; animation: none; }
+  /* v21.8.5 (#74633) — 지도보기 아파트 선택 강조: 기존 아파트 마커(.aname/.bdot)에 빨간 강조 링(정적 · 애니메이션 0) + 중심 핀(.cmark)→선택 대상 얇은 점선 방향선·화살표 (v21.8.8부터 전 레이어 공통) */
+  .aptfocus { z-index: 80; }
+  .aptfocus::before { content: ''; position: absolute; inset: -3.5px; border-radius: 12px; border: 2px solid rgba(239, 68, 68, 0.62); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); pointer-events: none; animation: none; }
+  .aname.aptfocus::before { border-radius: 10px; }
+  .lymk.aptfocus::before, .lydot.aptfocus::before { border-radius: 999px; }
   .aname.sel.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.72), 0 6px 16px rgba(239, 68, 68, 0.26); }
   .bdot.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.68), 0 0 0 5px rgba(239, 68, 68, 0.16), 0 1px 4px rgba(9, 14, 24, 0.35); outline: 2px solid rgba(239, 68, 68, 0.62); outline-offset: 1px; }
   .bdot.sel.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.8), 0 0 0 5px rgba(239, 68, 68, 0.2), 0 2px 8px rgba(9, 14, 24, 0.45); }
@@ -2102,8 +2101,8 @@
   body.mode-tobacco #layerPop, body.mode-kinder #layerPop,
   body.mode-tobacco #mapLegend, body.mode-kinder #mapLegend,
   body.mode-tobacco #sectorPop, body.mode-kinder #sectorPop { display: none !important; }
-  body.mode-tobacco .bm-wrap, body.mode-tobacco .cm-wrap, body.mode-tobacco .vm-wrap, body.mode-tobacco .pm-wrap, body.mode-tobacco .ly-wrap, body.mode-tobacco .fp-wrap,
-  body.mode-kinder .bm-wrap, body.mode-kinder .cm-wrap, body.mode-kinder .vm-wrap, body.mode-kinder .pm-wrap, body.mode-kinder .ly-wrap, body.mode-kinder .fp-wrap { display: none !important; }
+  body.mode-tobacco .bm-wrap, body.mode-tobacco .cm-wrap, body.mode-tobacco .vm-wrap, body.mode-tobacco .pm-wrap, body.mode-tobacco .ly-wrap, body.mode-tobacco .aptfocus-ring-wrap,
+  body.mode-kinder .bm-wrap, body.mode-kinder .cm-wrap, body.mode-kinder .vm-wrap, body.mode-kinder .pm-wrap, body.mode-kinder .ly-wrap, body.mode-kinder .aptfocus-ring-wrap { display: none !important; }
   /* v21.4.8 (#70427) — 전용 모드에서도 현재 위치(파란 GPS 점)는 표시 유지 (겹침 숨김 .gps-dup 예외 포함) */
   body.mode-tobacco .gps-wrap, body.mode-kinder .gps-wrap,
   body.mode-tobacco .gps-wrap.gps-dup, body.mode-kinder .gps-wrap.gps-dup { display: block !important; visibility: visible !important; opacity: 1 !important; }
@@ -19278,15 +19277,18 @@
   function closeAllInfraDetails() {
     for (var i = 0; i < INFRA_LAYER_NAMES.length; i++) closeInfraDetail(INFRA_LAYER_NAMES[i]);
   }
-  /* 지도 선택 위치 강조 링 — 목록 항목 클릭 시 그 좌표에 5초간 정적 앰버 링(숨쉬기 애니메이션 없음 · v21.8.3 #74532) 표시 */
+  /* 지도 선택 위치 강조 — 목록 항목 클릭 시 5초간 정적 빨간 강조 링(숨쉬기 애니메이션 없음) + 중심 핀→대상 방향 점선·화살표
+     v21.8.8 (#74796·#74812) — 전 레이어 통일: 주황 점(.fpulse) 완전 삭제 → 아파트는 기존 bid 매칭(.aname/.bdot),
+     그 외 레이어는 좌표의 기존 마커 DOM(.lymk 등)에 같은 빨간 링(.aptfocus) · 마커를 못 찾으면 .aptfocus-ring만 표시 */
   var focusPulseMk = null, focusPulseTimer = 0;
   var FOCUS_PULSE_MS = 5000;
-  /* v21.8.5 (#74633) — 지도보기 아파트 선택 강조 상태: 기존 마커 빨간 링(.aptfocus) + 중심 핀→아파트 점선 방향선 + 화살표 */
+  /* v21.8.5 (#74633) → v21.8.8 전 레이어 공통 — 선택 강조 상태: 기존 마커 빨간 링(.aptfocus) 또는 빨간 정적 링(.aptfocus-ring) + 중심 핀→대상 점선 방향선 + 화살표 */
   var aptFocusState = null;
   function clearAptFocus() {
     var s = aptFocusState;
     if (!s) return;
     aptFocusState = null;
+    try { if (s.retry) clearTimeout(s.retry); } catch (eR) {}
     try { if (s.el) s.el.classList.remove('aptfocus'); } catch (e0) {}
     try { if (s.path) s.path.remove(); } catch (e1) {}
     try { if (s.arrow) s.arrow.remove(); } catch (e2) {}
@@ -19296,17 +19298,8 @@
     if (focusPulseMk) { try { focusPulseMk.remove(); } catch (e) {} focusPulseMk = null; }
     clearAptFocus();
   }
-  function showFocusPulse(lat, lng) {
-    if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
-    clearFocusPulse();
-    var html = '<div class="fpulse" aria-hidden="true"><span class="fpr"></span><span class="fpdot"></span></div>';
-    focusPulseMk = ENGINE.addMarker({ lat: Number(lat), lng: Number(lng), html: html, wrapClass: 'fp-wrap', zIndex: 990, clickable: false });
-    focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
-    return true;
-  }
   /* v21.8.5 (#74633) — 지도보기에서 선택한 아파트(세대수·이름표 목록 · 주거 유형 아코디언) 강조:
-     주황 점(.fpulse) 대신 ① 기존 아파트 마커(.aname/.bdot)에 경쟁점 최인접 배지와 같은 빨간 강조 링(.aptfocus · 정적)
-     ② 중심 핀(.cmark)→선택 아파트 방향의 얇은 빨간 점선 + 아파트를 가리키는 화살표 (정적 · 5초 후 자동 해제) */
+     ① 기존 아파트 마커(.aname/.bdot)에 빨간 강조 링(.aptfocus · 정적) ② 중심 핀(.cmark)→선택 아파트 방향의 얇은 빨간 점선 + 화살표 (5초 후 자동 해제) */
   function aptMarkerElById(bid, lat, lng) {
     for (var i = 0; i < markers.length; i++) {
       var x = markers[i], b = x && x.b;
@@ -19316,19 +19309,91 @@
     }
     return null;
   }
+  /* v21.8.8 (#74796·#74812) — 비아파트 항목(버스·지하철·학교·상가 업소·공공기관·경쟁점 등)의 좌표에 있는 기존 마커 DOM 찾기:
+     addMarker로 만든 모든 마커 wrap은 data-lat/data-lng를 갖고 있어 좌표(≈1.6m 이내)로 찾는다. kind별 preferSel이 있으면 그 레이어 마커를 우선한다 */
+  var FOCUS_PREF_SEL = {
+    markers: '.aname, .bdot, .lymk',
+    competitors: '.lymk.lycv, .lymk.lysec',
+    storePills: '.lymk.lystore, .lydot',
+    stores: '.lymk.lystore, .lymk.lycv, .lymk.lysec, .lydot',
+    bus: '.lymk.lybus, .lydot',
+    subway: '.lymk.lysub, .lydot',
+    edu: '.sname, .lymk',
+    lodging: '.lymk.lylodging, .lydot',
+    hospitals: '.hp-pin',
+    kinder: '.lymk.lykinder, .lydot',
+    academy: '.lymk.lyacad, .lydot',
+    library: '.lymk.lylib, .lydot',
+    factory: '.lymk.lyfact, .lydot',
+    newapt: '.nap-pin',
+    pubs: '.pub-pin',
+    redev: '.rdv-pin'
+  };
+  var FOCUS_GENERIC_SEL = '.lymk, .aname, .bdot, .sname, .hp-pin, .nap-pin, .pub-pin, .rdv-pin, .lydot';
+  function focusMarkerElAt(lat, lng, preferSel) {
+    lat = Number(lat); lng = Number(lng);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    var wraps = document.querySelectorAll('[data-lat][data-lng]');
+    var best = null, bestScore = 1e9;
+    for (var i = 0; i < wraps.length; i++) {
+      var w = wraps[i];
+      if (!w || !w.classList) continue;
+      if (w.classList.contains('aptdir-wrap') || w.classList.contains('aptfocus-ring-wrap')) continue;
+      var la = parseFloat(w.getAttribute('data-lat')), ln = parseFloat(w.getAttribute('data-lng'));
+      if (!isFinite(la) || !isFinite(ln)) continue;
+      var dLat = Math.abs(la - lat), dLng = Math.abs(ln - lng);
+      if (dLat > 1.5e-5 || dLng > 1.5e-5) continue;
+      if (w.classList.contains('zone-far')) continue;
+      var el = (preferSel && w.querySelector(preferSel)) || w.querySelector(FOCUS_GENERIC_SEL);
+      if (!el) continue;
+      var cs = null; try { cs = getComputedStyle(w); } catch (e0) {}
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05)) continue;
+      var pref = (preferSel && el.matches && el.matches(preferSel)) ? 0 : 1;
+      var score = pref * 100 + (dLat + dLng) * 1e6;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    return best;
+  }
   function aptBearingDeg(lat1, lng1, lat2, lng2) {
     var dx = (Number(lng2) - Number(lng1)) * Math.cos((Number(lat1) + Number(lat2)) * 0.5 * Math.PI / 180);
     var dy = (Number(lat2) - Number(lat1));
     return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
   }
-  function showApartmentFocus(lat, lng, bid) {
+  function showTargetFocus(lat, lng, bid, kind) {
     lat = Number(lat); lng = Number(lng);
     if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
     clearFocusPulse();
-    var st = { el: null, path: null, arrow: null, deg: null, distM: null };
+    var st = { el: null, ringMk: null, path: null, arrow: null, deg: null, distM: null, retry: 0 };
     aptFocusState = st;
-    var el = aptMarkerElById(bid, lat, lng);
-    if (el) { el.classList.add('aptfocus'); st.el = el; }
+    var preferSel = kind ? (FOCUS_PREF_SEL[kind] || '') : '';
+    function attachTarget() {
+      var el = aptMarkerElById(bid, lat, lng);
+      if (!el) el = focusMarkerElAt(lat, lng, preferSel);
+      if (!el) return false;
+      el.classList.add('aptfocus');
+      st.el = el;
+      if (st.ringMk) {
+        var rm = st.ringMk; st.ringMk = null;
+        try { rm.remove(); } catch (e0) {}
+        if (focusPulseMk === rm) focusPulseMk = null;
+      }
+      return true;
+    }
+    if (!attachTarget()) {
+      /* 기존 마커 DOM을 못 찾았을 때만 — 주황 점(.fpulse) 대신 작고 깔끔한 빨간 정적 링(투명 배경 · 주황색 0%) */
+      try {
+        focusPulseMk = ENGINE.addMarker({ lat: lat, lng: lng, html: '<div class="aptfocus-ring" aria-hidden="true"></div>', wrapClass: 'aptfocus-ring-wrap', zIndex: 995, clickable: false });
+        st.ringMk = focusPulseMk;
+      } catch (eM) { focusPulseMk = null; st.ringMk = null; }
+      /* 지도 이동(모프 350ms) 뒤 마커가 DOM에 나타나면 그 마커의 빨간 링(.aptfocus)으로 승격 */
+      try {
+        st.retry = setTimeout(function () {
+          st.retry = 0;
+          if (aptFocusState !== st || st.el) return;
+          attachTarget();
+        }, 460);
+      } catch (eT) {}
+    }
     /* 중심 핀 기준점: 반경 모드 = state.center · 다각형 모드 = 후보 물건 핀(state.polyCenter, 없으면 방향선 생략) */
     var ref = null;
     if (state.mode === 'polygon') {
@@ -19348,7 +19413,7 @@
           try {
             st.path = ENGINE.addPath([[ref.lat, ref.lng], [lat, lng]], false, { color: '#EF4444', weight: 2, zIndex: 590 });
           } catch (eP) { st.path = null; }
-          /* 화살표는 아파트 좌표에서 선을 따라 16px 뒤(중심 쪽)에 놓아 아파트를 가리키게 한다 */
+          /* 화살표는 대상 좌표에서 선을 따라 16px 뒤(중심 쪽)에 놓아 대상을 가리키게 한다 */
           var offM = Math.min(16 * mpp, distM * 0.45);
           try {
             var ap = bearingDest(lat, lng, offM, (brg + 180) % 360);
@@ -19361,7 +19426,7 @@
     focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
     return true;
   }
-  /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 강조(아파트는 기존 마커 빨간 링 + 방향선, 그 외는 정적 앰버 강조 링) */
+  /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 강조(전 레이어 공통: 기존 마커 빨간 링 + 중심 핀→대상 방향선·화살표, 마커 없으면 빨간 정적 링) */
   function focusInfraItem(n, item) {
     if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
     clearFocusPulse();
@@ -19371,8 +19436,7 @@
     if (!isFinite(z)) z = 16;
     if (z < 16) z = 16;
     ENGINE.setView(Number(item.lat), Number(item.lng), z, true);   /* Naver map.morph(350ms) 부드러운 panTo */
-    if (TYPE_KEYS.indexOf(n) >= 0) showApartmentFocus(item.lat, item.lng, item.bid);
-    else showFocusPulse(item.lat, item.lng);
+    showTargetFocus(item.lat, item.lng, item.bid, n);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.infradetail'), function (panel) {
     panel.addEventListener('click', function (e) {
@@ -19579,9 +19643,8 @@
     if (!isFinite(z) || z < 16) z = 16;
     if (isFinite(item.lat) && isFinite(item.lng)) {
       try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (e1) {}
-      /* v21.8.5 (#74633) — 세대수·이름표(아파트) 목록 항목은 주황 점 대신 기존 마커 강조 + 중심 핀→아파트 방향선 */
-      if (k === 'markers') showApartmentFocus(item.lat, item.lng, item.bid);
-      else showFocusPulse(item.lat, item.lng);
+      /* v21.8.8 (#74796·#74812) — 전 레이어 동일: 기존 마커 빨간 링(.aptfocus) + 중심 핀→대상 점선·화살표, 마커를 못 찾으면 빨간 정적 링(.aptfocus-ring) */
+      showTargetFocus(item.lat, item.lng, item.bid, k);
     }
     if (typeof item.open === 'function') setTimeout(function () { try { item.open(); } catch (e2) {} }, 80);
   }
@@ -26116,9 +26179,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.7';
+  var APP_VERSION = '2026.12.30-v21.8.8';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.8.8 — (#74796·#74812·IMG_0065) 전 레이어 선택 강조 빨간 링·방향선 통일: ① 항목 선택 시 뜨던 주황색 원+점(.fpulse · #F97316) HTML·CSS 완전 삭제 ② 아파트뿐 아니라 버스정류장·지하철역·학교·상가 업소·공공기관·정비구역·종합병원·유치원·학원·도서관·공단·기업·경쟁점·신축APT 등 모든 레이어에서 — 해당 좌표의 기존 마커(.lymk 등)에 아파트와 같은 정적 빨간 강조 링(.aptfocus · 2px solid rgba(239,68,68,0.62) + 은은한 빨간 box-shadow · animation none)을 붙이고, 마커 DOM을 못 찾은 경우에만 작고 깔끔한 빨간 정적 링(.aptfocus-ring · 투명 배경 · 주황색 0%) 표시 ③ 중심 핀(.cmark) 기준 — 반경 모드=state.center · 다각형 모드=state.polyCenter → 대상 좌표까지 얇은 빨간 점선(#EF4444 · ENGINE.addPath) + 16px 뒤 방위각 화살표(.aptdir-arrow)를 전 레이어에 동일 적용(너무 가깝거나 중심 없으면 생략) ④ 기존과 동일 5초(FOCUS_PULSE_MS) 후 링·선·화살표·클래스 자동 해제 ⑤ v21.8.5 SWOT 삭제 · v21.8.6 모바일 업종 칩 바 · v21.8.7 최인접 경쟁점 흰 2px 테두리 유지 · MM.aptFocusDebug에 ringDom·targetCls 추가 · ?v=2188',
     '2026.12.30-v21.8.7 — (#74758) 최인접 경쟁점 배지 테두리 복원: ① v21.8.5에서 반짝임(펄스)을 지우며 배지 위에 고정해 둔 정적 빨간 링(.lymk.lycv.near1::before · .lymk.lysec.near1::before · inset -2px · border 2px solid rgba(239,68,68,0.55) · opacity 0.88)을 삭제 — 브랜드 배경색(CU 보라·GS25 파랑·SE 초록 등)과 흰 테두리·빨간 링이 겹쳐 무지개처럼 보이던 문제 해결 ② 이제 최인접 경쟁점 배지도 일반 경쟁점 배지와 똑같은 깔끔한 흰 2px 테두리만 표시 · 겹칠 때 위로 올라오는 .lymk.near1 z-index 75는 유지 ③ v21.8.5 아파트 선택 강조(.aptfocus · 방향 점선·화살표)·SWOT 삭제와 v21.8.6 모바일 업종 칩 바는 그대로 · ?v=2187',
     '2026.12.30-v21.8.6 — (#74655·ScreenRecording_14-06-21) 모바일 업종 구성 칩 탭 → 시트 자동 접힘 + 지도 위 가로 1줄 업종 칩 바: ① 모바일(≤899px)에서 펼친 시트의 업종 구성 칩/막대 세그먼트를 탭하면(state.storeMixFilter 활성) 펼친 시트가 접힘 미니바(54px)로 쏙 내려와 지도가 즉시 100% 보임 — PC(≥900px)는 좌측 컬럼 시트 열림 그대로 유지 ② 접힘 미니바 바로 위·우측 레일 왼쪽에 글래스 가로 1줄 플로팅 칩 바(#storeMixDock · overflow-x:auto · nowrap) 노출 — 첫 버튼 「전체(해제)」(탭 시 필터 해제 → 바 숨김 + 평상시 지도 100% 복원) + 현재 권역 업종 칩 전부(색 점 · 활성 칩 컬러 테두리·배경 강조) · 칩을 탭할 때마다 시트를 다시 열지 않고 지도 위에서 즉시 해당 업종 핀 전환(같은 칩 재탭 시 유지) · 가로 스와이프 스크롤 · 활성 칩이 화면 밖이면 자동으로 보이게 스크롤 ③ 바가 뜨면 같은 줄의 좌하단 지도 레이어 부채꼴(#viewSeg)은 잠시 비켜 겹침 0px · 유동 추정치(heat-on)가 켜지면 바도 38px 위로 ④ 복귀·안전: 전체(해제)·권역 재조사·전용 모드(담배공고·노유자·신축APT) 진입·담배소매인 순간 보기 ON·시트 펼침·상세 카드·탭 패널·키보드 열림 시 자동 숨김 · 전용 모드·담배소매인 순간 보기에서는 업종 핀(.smx-wrap)도 잠시 숨김 · 담배소매인 순간 보기 ON 시 업종 순간 보기 자동 해제 · 시트 안 기존 칩/막대 그대로 동작 · MM.storeMixDebug 추가 · ?v=2186',
     '2026.12.30-v21.8.5 — (#74604·#74633) SWOT 삭제 · 가까운 경쟁점 반짝임 제거 · 지도보기 아파트 선택 강조 전환: ① AI분석 「추가 상권 정보」 안 SWOT 자동 분석 카드(강점·약점·기회·위협 4칸)와 생성 로직(aiSwot·aiSectorSwot·swotCardHtml)·전용 CSS 완전 삭제 — 특이사항·출처 보기·상권 유형·요약표·경쟁점 현황은 그대로 ② 최인접 1순위 경쟁점 배지(.lymk.near1)의 반짝임 애니메이션(mmNearPulse 1.9s 무한 반복) 삭제 → 숨쉬지 않는 정적 빨간 강조 링(animation: none · opacity 0.88)으로 고정 표시 ③ 지도보기에서 아파트 선택 시 주황 점(.fpulse) 대신 기존 아파트 마커(.aname/.bdot)에 경쟁점과 같은 빨간 강조 링(.aptfocus · 정적) + 중심 빨간 핀(.cmark)→선택 아파트 얇은 빨간 점선 방향선·화살표(16px 뒤 · 아파트를 가리키는 방향 · 5초 후 자동 해제) — 세대수·이름표 목록·주거 유형 아코디언 공통, 버스·지하철·학교·상가 업소 등 다른 항목은 기존 앰버 강조 링 유지 · ?v=2185',
@@ -27194,13 +27258,14 @@
     syncInfraDetail: syncInfraDetail,
     focusInfraItem: focusInfraItem,
     clearFocusPulse: clearFocusPulse,
-    /* v21.8.5 검증용 — 지도보기 아파트 선택 강조 상태 */
+    /* v21.8.5 → v21.8.8 검증용 — 지도보기 선택 대상 강조 상태 (전 레이어 공통) */
     aptFocusDebug: function () {
       var st = aptFocusState;
       return {
         active: !!st, clsOn: document.querySelectorAll('.aptfocus').length,
         path: !!(st && st.path), arrow: !!(st && st.arrow), deg: st ? st.deg : null, distM: st ? st.distM : null,
         fpulse: document.querySelectorAll('.fpulse').length, arrowDom: document.querySelectorAll('.aptdir-arrow').length,
+        ringDom: document.querySelectorAll('.aptfocus-ring').length, targetCls: (st && st.el) ? st.el.className : null,
         near1: document.querySelectorAll('.lymk.near1').length
       };
     },
