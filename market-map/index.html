@@ -2947,6 +2947,69 @@
   .pm-secdiv small { font-size: 9.5px; font-weight: 700; color: #94A3B8; margin-left: 2px; }
   @media (max-width: 479px) { .pm-grid.pm-pgrid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 359px) { .pm-sw { padding: 0 5px 0 8px; } .pm-hd-r { gap: 4px; } }
+  /* =========================================================
+     v21.9.21 (#77929·#77940) — 「인허가」 탭 풀스크린 전용 페이지
+     · 하단 3탭 「인허가」 활성 시 top:0 ~ 하단 탭바 위까지 전체 화면(지도 가림) · 지도와 무관한 상단 7칩 바·검색창·우측 레일·유동 범례·시트·상세 카드 숨김
+     · 별도 닫기·나가기·접기 버튼 없음 — 하단 3탭(상권분석/환경설정)을 눌러 바로 이동 · 상단 접기(×)·뒤로가기(‹) 숨김
+     · 상권분석 · 환경설정 탭으로 돌아가면 기존 레이아웃 100% 원복
+     ========================================================= */
+  body.tab-permit-open #top, body.tab-permit-open #topModeBar, body.tab-permit-open #mapRail,
+  body.tab-permit-open #heatLegend, body.tab-permit-open #viewSeg, body.tab-permit-open #sheet,
+  body.tab-permit-open #detail, body.tab-permit-open #densityNotice, body.tab-permit-open #zoneBadge,
+  body.tab-permit-open #mapNotice, body.tab-permit-open #pcBackPill, body.tab-permit-open #gpsConfirm { visibility: hidden !important; pointer-events: none !important; }
+  /* PC: 상세 카드가 열려 body.detail-open 이어도 「인허가」 풀스크린은 항상 보인다 */
+  body.tab-permit-open #tabPanel.tabpanel.tab-permit { visibility: visible !important; pointer-events: auto !important; }
+  .tabpanel.tab-permit { left: 0; right: 0; transform: none; width: 100%; max-width: none; top: 0; bottom: calc(var(--tab-h, 0px) + 6px); height: auto; max-height: none; border-radius: 0 0 22px 22px; border: 0; box-shadow: none; background: #F8FAFC; padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 18px; }
+  .tabpanel.tab-permit:not(.hidden) { animation: pmFullIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes pmFullIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .tabpanel.tab-permit:not(.hidden) { animation: none; } }
+  .tabpanel.tab-permit .tp-head { justify-content: flex-start; margin: 0 4px 10px; }
+  .tabpanel.tab-permit .tp-close, .tabpanel.tab-permit .tp-back { display: none !important; }
+  .tabpanel.tab-permit .tp-body { padding-bottom: 6px; }
+  @media (min-width: 900px) {
+    .tabpanel.tab-permit { padding: 18px 28px 18px; bottom: calc(var(--tab-h, 0px) + 6px); }
+    .tabpanel.tab-permit .tp-head { margin: 0 auto 10px; max-width: 820px; width: 100%; }
+    .tabpanel.tab-permit .pm-wrap { max-width: 820px; }
+  }
+
+  /* =========================================================
+     v21.9.21 (#77889·#77892·#77909) — 인앱 네이버 거리뷰(파노라마) 모달 (#panoModal)
+     · 모바일(≤899px): 하단 바텀시트 · PC(≥900px): 좌측 컬럼(404px) 오른쪽 지도 영역 중앙 카드(겹침 0)
+     ========================================================= */
+  .pano-modal { position: fixed; inset: 0; z-index: 800; display: flex; align-items: flex-end; justify-content: center; }
+  .pano-back { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.42); }
+  .pano-sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: var(--col); height: 72dvh; max-height: 80dvh; min-height: 0; background: #FFFFFF; border-radius: 20px 20px 0 0; box-shadow: var(--elev-3); overflow: hidden; animation: panoRise 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes panoRise { from { transform: translateY(22px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .pano-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+  .pano-ttl { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 5px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .pano-ttl b { flex: none; font-size: 15px; font-weight: 900; color: var(--key); letter-spacing: -0.03em; }
+  .pano-ttl span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--quiet); letter-spacing: -0.01em; }
+  .pano-nv { flex: none; height: 30px; padding: 0 11px; border-radius: 999px; background: var(--key); color: #FFFFFF; font-size: 11.5px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); }
+  .pano-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 16px; font-weight: 700; cursor: pointer; }
+  .pano-stage { position: relative; flex: 1 1 auto; min-height: 0; background: #0F172A; }
+  .pano-view { position: absolute; inset: 0; overflow: hidden; }
+  .pano-host { position: absolute; inset: 0; }
+  .pano-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #E2E8F0; background: #0F172A; }
+  .pano-loading.hidden { display: none !important; }
+  .pano-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; background: #F8FAFC; }
+  .pano-empty.hidden { display: none !important; }
+  .pano-empty svg { width: 42px; height: 42px; color: #94A3B8; }
+  .pano-empty-t { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.5; color: #334155; letter-spacing: -0.02em; word-break: keep-all; }
+  .pano-nvbtn { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 11px; background: var(--key); color: #fff; font-size: 12.5px; font-weight: 800; text-decoration: none; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.26); }
+  .pano-foot { flex: none; padding: 7px 14px calc(7px + env(safe-area-inset-bottom, 0px)); font-size: 10.5px; font-weight: 600; color: var(--quiet); text-align: center; letter-spacing: -0.01em; word-break: keep-all; }
+  @media (min-width: 900px) {
+    .pano-modal { align-items: center; justify-content: center; padding: 16px 72px 16px 436px; }
+    .pano-sheet { width: min(720px, 100%); max-width: none; height: min(560px, calc(100dvh - 32px)); max-height: none; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.72); animation: panoFade 0.22s ease; }
+    .pano-foot { padding-bottom: 7px; }
+  }
+  @keyframes panoFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .pano-sheet { animation: none !important; } }
+  /* 상세 카드 안 작은 [거리뷰] 버튼 */
+  .detail .d-pano { margin-top: 8px; display: flex; }
+  .detail .d-pano.hidden { display: none !important; }
+  .detail .dpanobtn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px 0 10px; border-radius: 999px; border: 1px solid rgba(37, 99, 235, 0.24); background: rgba(37, 99, 235, 0.07); color: var(--key); font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .detail .dpanobtn svg { width: 15px; height: 15px; flex: none; }
+  .detail .dpanobtn:active { transform: scale(0.96); background: rgba(37, 99, 235, 0.14); }
   /* 지도보기 시트 안으로 통합한 상권 분석 카드(상권 유형 · 요약표 · 경쟁점 현황 · 특이사항 · 출처 보기) */
   .sheet-ai { display: flex; flex-direction: column; gap: 8px; }
   /* 주거 유형: 0세대 항목 자동 숨김 + 전부 0이면 「해당 없음」 1줄 */
@@ -3260,6 +3323,8 @@
   <div class="d-num" id="dNum"><b id="dHh">0</b><span id="dHhUnit">세대</span><em id="dExtra"></em></div>
   <div class="d-poi hidden" id="dPoi"></div>
   <div class="d-meta" id="dMeta"></div>
+  <!-- v21.9.21 (#77889·#77892·#77909) — 상세 카드 대상 좌표로 바로 여는 작은 [거리뷰] 버튼 -->
+  <div class="d-pano hidden" id="dPanoRow"><button type="button" class="dpanobtn" id="btnDetailPano" aria-label="이 위치의 네이버 거리뷰 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12c2.7-4.2 5.8-6.3 9.2-6.3s6.5 2.1 9.2 6.3c-2.7 4.2-5.8 6.3-9.2 6.3S5.5 16.2 2.8 12z"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg><span>거리뷰</span></button></div>
   <div id="dXray" class="dxray hidden"></div>
   <div id="cpReport" class="cpr hidden"></div>
   <div id="stReport" class="cpr hidden"></div>
@@ -3506,6 +3571,28 @@
   </div>
 </div>
 
+<!-- ===== v21.9.21 (#77889·#77892·#77909) — 인앱 네이버 거리뷰(파노라마) 모달 ===== -->
+<div id="panoModal" class="pano-modal hidden" role="dialog" aria-modal="true" aria-label="네이버 거리뷰">
+  <div class="pano-back" id="panoBack"></div>
+  <section class="pano-sheet">
+    <div class="pano-head">
+      <div class="pano-ttl"><b>거리뷰</b><span id="panoTitle"></span></div>
+      <a id="panoNaver" class="pano-nv" href="https://map.naver.com/" target="_blank" rel="noopener">네이버 지도 열기</a>
+      <button type="button" id="panoClose" class="pano-x" aria-label="닫기">×</button>
+    </div>
+    <div class="pano-stage" id="panoStage">
+      <div id="panoView" class="pano-view"></div>
+      <div id="panoLoading" class="pano-loading hidden">거리뷰 불러오는 중…</div>
+      <div id="panoEmpty" class="pano-empty hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12c2.7-4.2 5.8-6.3 9.2-6.3s6.5 2.1 9.2 6.3c-2.7 4.2-5.8 6.3-9.2 6.3S5.5 16.2 2.8 12z"/><circle cx="12" cy="12" r="2.3"/><path d="M4 4l16 16"/></svg>
+        <p class="pano-empty-t">이 위치는 네이버 거리뷰가 없습니다<br>아래 버튼으로 네이버 지도에서 확인하세요</p>
+        <a id="panoNaver2" class="pano-nvbtn" href="https://map.naver.com/" target="_blank" rel="noopener">네이버 지도 열기</a>
+      </div>
+    </div>
+    <div class="pano-foot" id="panoFoot"></div>
+  </section>
+</div>
+
 <!-- ===== 하단 3탭 바 ===== -->
 <nav id="tabbar" class="tabbar" aria-label="주요 메뉴">
   <div class="tabbar-inner" role="tablist">
@@ -3595,6 +3682,13 @@
       <button type="button" id="btnMapBadge" class="railitem" aria-pressed="false" aria-expanded="false" aria-controls="mapLegend" aria-label="아이콘 · 배지 범례" title="아이콘 · 배지 범례">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.25" fill="currentColor" stroke="none"/><path d="M9 6.5h11M9 12h11M9 17.5h11"/></svg>
         <span class="rlab">범례</span>
+      </button>
+    </div>
+    <!-- v21.9.21 (#77889·#77892·#77909) — 네이버 거리뷰(파노라마) — 현재 SITE 좌표로 인앱 거리뷰 모달(#panoModal) -->
+    <div class="rbtnwrap">
+      <button type="button" id="btnPano" class="railitem" aria-label="네이버 거리뷰" title="거리뷰 — 현재 위치의 네이버 파노라마">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12c2.7-4.2 5.8-6.3 9.2-6.3s6.5 2.1 9.2 6.3c-2.7 4.2-5.8 6.3-9.2 6.3S5.5 16.2 2.8 12z"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg>
+        <span class="rlab">거리뷰</span>
       </button>
     </div>
     <i class="rdiv" aria-hidden="true"></i>
@@ -4224,7 +4318,7 @@
           clickable: opts.clickable !== false,
           draggable: !!opts.draggable
         });
-        if (opts.onClick) naver.maps.Event.addListener(mk, 'click', function () { lastOverlayClick = Date.now(); opts.onClick(); });
+        if (opts.onClick) naver.maps.Event.addListener(mk, 'click', function () { lastOverlayClick = Date.now(); _pendingDetailGeo = { lat: Number(opts.lat), lng: Number(opts.lng), t: Date.now() }; opts.onClick(); });
         return {
           mk: mk, wrap: wrap, el: wrap.firstChild,
           setZ: function (z) { mk.setZIndex(z); },
@@ -4445,7 +4539,7 @@
           interactive: opts.clickable !== false,
           draggable: !!opts.draggable, zIndexOffset: opts.zIndex || 0
         });
-        if (opts.onClick) mk.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); opts.onClick(); });
+        if (opts.onClick) mk.on('click', function (e) { if (e && e.originalEvent) L.DomEvent.stopPropagation(e); _pendingDetailGeo = { lat: Number(opts.lat), lng: Number(opts.lng), t: Date.now() }; opts.onClick(); });
         mk.addTo(map);
         var wrapEl = mk.getElement ? mk.getElement() : null;
         if (wrapEl) { try { wrapEl.setAttribute('data-lat', opts.lat); wrapEl.setAttribute('data-lng', opts.lng); } catch (e) {} }   // v21.2.5 — 소나 핑 방위각 계산용 좌표
@@ -4524,7 +4618,7 @@
     var done = false;
     function finish(ok) { if (done) return; done = true; cb(ok); }
     var s = document.createElement('script');
-    s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NAVER_CLIENT_ID + '&submodules=geocoder';
+    s.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=' + NAVER_CLIENT_ID + '&submodules=geocoder,panorama';
     s.onload = function () { finish(true); };
     s.onerror = function () { finish(false); };
     document.head.appendChild(s);
@@ -5862,6 +5956,7 @@
     var b = POI_BRAND[p.brand], c = POI_CAT[p.cat];
     clearCompCircle(); setStorePillFocus('');
     detailEl.classList.remove('hidden');
+    try { setDetailGeo(p.lat, p.lng, p.name, p.address); } catch (ePG1) {}
     var dt = $('dType');
     dt.textContent = b.label; dt.style.background = b.color; dt.style.color = b.ink || '#FFFFFF';
     $('dName').textContent = p.name;
@@ -5961,6 +6056,7 @@
     var bm = compBrand(c.brand);
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.remove('hidden');
+    try { setDetailGeo(c.lat, c.lng, compTitle(c), c.addr); } catch (ePG2) {}
     var _str0 = $('stReport'); if (_str0) _str0.classList.add('hidden');
     var _tb0 = $('tbReport'); if (_tb0) _tb0.classList.add('hidden');
     var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건(빨간 중심 핀) 기준
@@ -6301,6 +6397,7 @@
     cpDetailSeq++;
     state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
     detailEl.classList.remove('hidden');
+    try { setDetailGeo(b.lat, b.lng, b.name || b.addr || '', b.addr || ''); } catch (ePG3) {}
     clearCompCircle();
     setStorePillFocus(storeKeyOfBuilding(b));
     var _cpr = $('cpReport'); if (_cpr) _cpr.classList.add('hidden');
@@ -8061,6 +8158,7 @@
     var _str = $('stReport'); if (_str) _str.classList.add('hidden');
     var _tb = $('tbReport'); if (_tb) _tb.classList.add('hidden');
     detailEl.classList.remove('hidden');
+    try { setDetailGeo(b.lat, b.lng, cleanBldDisplayName(b.name) || b.name, b.address); } catch (ePG4) {}
     dNum.classList.remove('hidden');
     dPoi.classList.add('hidden');
     var dt = $('dType');
@@ -8253,6 +8351,7 @@
     state.selectedId = null;
     state.selectedPoiId = null;
     state.selectedClusterId = null;
+    try { detailGeo = null; _pendingDetailGeo = null; } catch (ePG0) {}
     /* v21.4.3 (#69640·#69614) — 카드 닫기는 「반경 교집합 원」을 해제하지 않는다(켜 둔 원은 지도에 계속 유지) */
     setStorePillFocus('');
     detailEl.classList.remove('tob-detail', 'tob-closing');   /* v21.4.6 — 담배공고 상세 카드 전환 클래스 정리 */
@@ -8395,6 +8494,168 @@
     } catch (e) { fallbackCopy(txt, done); }
   });
   $('regGo').addEventListener('click', function () { openExternal('https://www.iros.go.kr/PMainJ.jsp'); });
+
+  /* =========================================================
+     v21.9.21 (#77889·#77892·#77909) — 인앱 네이버 거리뷰(파노라마) 모달 (#panoModal)
+     · NCP 키(ncpKeyId)에 `panorama` 서브모듈 실측 확인 (init · pano_changed · getPanoId OK · 에러 0)
+     · 거리뷰 버튼: 우측 레일 「거리뷰」(현재 SITE 중심 좌표) · 상세 카드 [거리뷰](대상 마커 좌표)
+     · 파노라마가 없으면(panoId 없음 · ERROR · 타임아웃) 빈 화면 대신 안내 + [네이버 지도 열기]
+     · 헤더 [네이버 지도 열기] = https://map.naver.com/p/search/{주소(또는 이름·좌표)}
+     ========================================================= */
+  var panoModal = $('panoModal'), panoViewEl = $('panoView'), panoEmptyEl = $('panoEmpty'), panoLoadingEl = $('panoLoading');
+  var panoFootEl = $('panoFoot'), panoTitleEl = $('panoTitle'), panoNaverEl = $('panoNaver'), panoNaver2El = $('panoNaver2');
+  var panoSt = { pano: null, lat: 0, lng: 0, title: '', addr: '', seq: 0, ok: false, loadTimer: 0, waitTimer: 0, resizeT: 0 };
+  var detailGeo = null;          /* 현재 상세 카드 대상 좌표 {lat,lng,label,addr} — 상세 카드 [거리뷰] 버튼용 */
+  var _pendingDetailGeo = null;  /* 마커 탭 좌표 — 상세 카드를 여는 함수가 소비 */
+
+  function setDetailGeo(lat, lng, label, addr) {
+    _pendingDetailGeo = null;
+    var la = (lat === null || lat === undefined || lat === '') ? NaN : Number(lat);
+    var ln = (lng === null || lng === undefined || lng === '') ? NaN : Number(lng);
+    if (!isFinite(la) || !isFinite(ln) || (la === 0 && ln === 0)) detailGeo = null;
+    else detailGeo = { lat: la, lng: ln, label: String(label || '').trim(), addr: String(addr || '').trim() };
+    syncDetailPanoRow();
+  }
+  function syncDetailPanoRow() {
+    var row = $('dPanoRow'); if (!row) return;
+    var show = !!(detailGeo && detailEl && !detailEl.classList.contains('hidden'));
+    row.classList.toggle('hidden', !show);
+  }
+  function panoModalOpen() { return !!(panoModal && !panoModal.classList.contains('hidden')); }
+  function panoNaverUrl(title, addr, lat, lng) {
+    var t = String(title || '').replace(/\s+/g, ' ').trim(), a = String(addr || '').replace(/\s+/g, ' ').trim();
+    var q = (t && a && t !== a) ? (t + ' ' + a) : (a || t);
+    if (!q && isFinite(Number(lat)) && isFinite(Number(lng))) q = Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6);
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(q || '대한민국');
+  }
+  function panoDispose() {
+    if (panoSt.loadTimer) { clearTimeout(panoSt.loadTimer); panoSt.loadTimer = 0; }
+    if (panoSt.waitTimer) { clearTimeout(panoSt.waitTimer); panoSt.waitTimer = 0; }
+    if (panoSt.pano) { try { panoSt.pano.destroy(); } catch (ePD0) {} panoSt.pano = null; }
+    if (panoViewEl) { try { panoViewEl.innerHTML = ''; } catch (ePD1) {} }
+  }
+  function panoShowEmpty() {
+    panoSt.ok = false;
+    if (panoSt.loadTimer) { clearTimeout(panoSt.loadTimer); panoSt.loadTimer = 0; }
+    if (panoLoadingEl) panoLoadingEl.classList.add('hidden');
+    if (panoEmptyEl) panoEmptyEl.classList.remove('hidden');
+    if (panoSt.pano) { try { panoSt.pano.setVisible(false); } catch (ePE0) {} }
+    if (panoFootEl) panoFootEl.textContent = '';
+  }
+  function panoResize() {
+    try {
+      if (!panoSt.pano || !panoViewEl) return;
+      var w = panoViewEl.clientWidth, h = panoViewEl.clientHeight;
+      if (w > 0 && h > 0 && naver.maps && naver.maps.Size) panoSt.pano.setSize(new naver.maps.Size(w, h));
+    } catch (ePR0) {}
+  }
+  function panoOnReady(seq) {
+    if (seq !== panoSt.seq) return;
+    var pano = panoSt.pano; if (!pano) return;
+    var pid = null; try { pid = pano.getPanoId(); } catch (ePR1) {}
+    if (!pid) { panoShowEmpty(); return; }
+    panoSt.ok = true;
+    if (panoSt.loadTimer) { clearTimeout(panoSt.loadTimer); panoSt.loadTimer = 0; }
+    if (panoLoadingEl) panoLoadingEl.classList.add('hidden');
+    if (panoEmptyEl) panoEmptyEl.classList.add('hidden');
+    if (panoFootEl) {
+      var txt = '네이버 거리뷰 · 드래그로 둘러보기';
+      try {
+        var pos = pano.getPosition();
+        if (pos) {
+          var d = Math.round(haversine(Number(panoSt.lat), Number(panoSt.lng), pos.lat(), pos.lng()));
+          if (d >= 10) txt = '가장 가까운 거리뷰 · 약 ' + fmt(d) + 'm · 드래그로 둘러보기';
+        }
+        var loc = pano.getLocation && pano.getLocation();
+        var lnm = loc ? String(loc.address || loc.roadName || '').trim() : '';
+        if (lnm) txt += ' · ' + lnm;
+      } catch (ePR2) {}
+      panoFootEl.textContent = txt;
+    }
+    panoResize();
+  }
+  function panoStart(seq) {
+    if (seq !== panoSt.seq || !panoModalOpen()) return;
+    var N = window.naver && window.naver.maps;
+    if (!(N && N.Panorama)) { panoShowEmpty(); return; }
+    if (panoSt.waitTimer) { clearTimeout(panoSt.waitTimer); panoSt.waitTimer = 0; }
+    var host = document.createElement('div'); host.className = 'pano-host';
+    if (panoViewEl) panoViewEl.appendChild(host);
+    try {
+      var pano = new N.Panorama(host, {
+        position: new N.LatLng(panoSt.lat, panoSt.lng),
+        pov: { pan: -135, tilt: 0, fov: 100 }
+      });
+      panoSt.pano = pano;
+      pano.addListener('init', function () { if (seq !== panoSt.seq) return; panoResize(); });
+      pano.addListener('pano_changed', function () { panoOnReady(seq); });
+      pano.addListener('pano_status', function (st) {
+        if (seq !== panoSt.seq) return;
+        if (st === 'ERROR') panoShowEmpty(); else panoOnReady(seq);
+      });
+      panoSt.loadTimer = setTimeout(function () { if (seq === panoSt.seq && !panoSt.ok) panoShowEmpty(); }, 7000);
+    } catch (ePS0) { panoShowEmpty(); }
+  }
+  function openPanoModal(o) {
+    if (!panoModal) return;
+    o = o || {};
+    var lat = Number(o.lat), lng = Number(o.lng);
+    if (!isFinite(lat) || !isFinite(lng)) { try { toast('거리뷰를 열 좌표가 없습니다', 2200); } catch (ePO0) {} return; }
+    var seq = ++panoSt.seq;
+    panoSt.lat = lat; panoSt.lng = lng; panoSt.title = String(o.title || '').trim(); panoSt.addr = String(o.addr || '').trim(); panoSt.ok = false;
+    var sub = panoSt.title || panoSt.addr || '현재 SITE';
+    if (panoTitleEl) panoTitleEl.textContent = '· ' + sub;
+    var url = panoNaverUrl(panoSt.title, panoSt.addr, lat, lng);
+    if (panoNaverEl) panoNaverEl.href = url;
+    if (panoNaver2El) panoNaver2El.href = url;
+    if (panoFootEl) panoFootEl.textContent = '';
+    panoDispose();
+    if (panoEmptyEl) panoEmptyEl.classList.add('hidden');
+    if (panoLoadingEl) panoLoadingEl.classList.remove('hidden');
+    panoModal.classList.remove('hidden');
+    /* 파노라마 서브모듈(naver.maps.Panorama)은 maps.js 뒤에 비동기로 내려온다 — 최대 6초 기다렸다가 없으면 빈 안내 */
+    var waited = 0;
+    (function tryStart() {
+      if (seq !== panoSt.seq || !panoModalOpen()) return;
+      if (window.naver && naver.maps && naver.maps.Panorama) {
+        requestAnimationFrame(function () { if (seq === panoSt.seq) panoStart(seq); });
+        return;
+      }
+      if (waited >= 6000) { panoShowEmpty(); return; }
+      waited += 150;
+      panoSt.waitTimer = setTimeout(tryStart, 150);
+    })();
+  }
+  function closePanoModal() {
+    if (!panoModal) return;
+    panoSt.seq++;
+    panoDispose();
+    panoModal.classList.add('hidden');
+    panoSt.ok = false;
+  }
+  function openSitePano() {
+    if (!state || !state.center) return;
+    var addr = String(state.centerAddr || '').trim();
+    var nm = String(state.centerName || '').trim();
+    openPanoModal({ lat: state.center.lat, lng: state.center.lng, title: addr || nm || '현재 SITE', addr: addr });
+  }
+  function openDetailPano() {
+    if (!detailGeo) return;
+    openPanoModal({ lat: detailGeo.lat, lng: detailGeo.lng, title: detailGeo.label || '', addr: detailGeo.addr || '' });
+  }
+  (function bindPanoUI() {
+    var bp = $('btnPano'), dp = $('btnDetailPano'), px = $('panoClose'), pb = $('panoBack');
+    if (bp) bp.addEventListener('click', openSitePano);
+    if (dp) dp.addEventListener('click', openDetailPano);
+    if (px) px.addEventListener('click', closePanoModal);
+    if (pb) pb.addEventListener('click', closePanoModal);
+    document.addEventListener('keydown', function (e) { if (e && e.key === 'Escape' && panoModalOpen()) closePanoModal(); });
+    window.addEventListener('resize', function () {
+      if (!panoModalOpen()) return;
+      if (panoSt.resizeT) clearTimeout(panoSt.resizeT);
+      panoSt.resizeT = setTimeout(function () { panoSt.resizeT = 0; panoResize(); }, 120);
+    });
+  })();
 
   /* =========================================================
      하단 시트
@@ -13139,6 +13400,7 @@
     var open = !!(detailEl && !detailEl.classList.contains('hidden'));
     document.body.classList.toggle('detail-open', open);
     syncDetailExclBtn();
+    try { syncDetailPanoRow(); } catch (eP0) {}   /* v21.9.21 — 상세 카드 [거리뷰] 버튼 표시 동기화 */
   }
   var heatInfo = null;
   var heatRenderTimer = null;
@@ -16454,6 +16716,20 @@
     /* v21.5.1 (#70804·IMG_9989·#70815) — 카드 하단 회색 설명 각주 삭제 */
     if (dSpecNote) { dSpecNote.textContent = ''; dSpecNote.classList.add('hidden'); }
     if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
+    /* v21.9.21 (#77889·#77892·#77909) — 상세 카드 [거리뷰] 버튼용 좌표: o.lat/lng → 마커 탭 좌표(_pendingDetailGeo) → 없으면 숨김 */
+    try {
+      var _pg0 = _pendingDetailGeo; _pendingDetailGeo = null;
+      if (_pg0 && !(_pg0.t && (Date.now() - _pg0.t) < 2500)) _pg0 = null;   /* 오래된 마커 탭 좌표는 사용하지 않는다 */
+      var _gLa = (o.lat != null && o.lat !== '' && isFinite(Number(o.lat))) ? Number(o.lat) : (_pg0 && isFinite(_pg0.lat) ? Number(_pg0.lat) : null);
+      var _gLn = (o.lng != null && o.lng !== '' && isFinite(Number(o.lng))) ? Number(o.lng) : (_pg0 && isFinite(_pg0.lng) ? Number(_pg0.lng) : null);
+      var _gAddr = '';
+      var _spAll = dSpec ? dSpec.querySelectorAll('.sp') : [];
+      for (var _si = 0; _si < _spAll.length; _si++) {
+        var _sk = _spAll[_si].querySelector('.k');
+        if (_sk && String(_sk.textContent || '').replace(/\s+/g, '').indexOf('주소') === 0) { var _sv = _spAll[_si].querySelector('.v'); if (_sv) _gAddr = String(_sv.textContent || '').trim(); break; }
+      }
+      if (_gLa != null && _gLn != null) setDetailGeo(_gLa, _gLn, o.name || '', _gAddr); else setDetailGeo(null, null, '', '');
+    } catch (ePG6) { setDetailGeo(null, null, '', ''); }
   }
   function showSchoolDetail(sc) {
     var stu = findSchoolStudent(sc.schoolNm, sc.schoolSe);
@@ -22056,6 +22332,7 @@
     });
     if (!tabPanel) return;
     document.body.classList.toggle('tab-panel-open', name !== 'map');   // v20.3 — PC(≥900px)에서 같은 좌측 카드 공간 안에서 시트↔탭 패널 교체
+    document.body.classList.toggle('tab-permit-open', name === 'permit');   // v21.9.21 (#77929) — 「인허가」 탭 풀스크린 전용 페이지(지도·상단 칩·검색창·레일·범례 숨김)
     if (name === 'map') { tabPanel.classList.add('hidden'); scheduleDensityNotice(); return; }
     renderTabPanel();
     tabPanel.classList.remove('hidden');
@@ -25685,6 +25962,7 @@
     if (rec.addr) spec.push(['주소', '<span class="v">' + esc(rec.addr) + '</span>', 'wide']);
     spec.push(['지도 위치', '<span class="v" data-kgeo="1">' + dedKinGeoCellHtml(rec) + '</span>', 'wide']);
     var srcNote = rec.kind === 'closed' ? '유치원알리미 2025년 2차 → 2026년 2차 공시 명단 비교 · 폐원·명단제외 추정' : (rec.kind === 'daycare' ? '대전광역시 어린이집 일람표 (15075878) · 2026-11-30 기준 · 시범 수록' : '교육부 유치원알리미 공시 (15020786) · 2026년 2차 일반현황');
+    try { if (isFinite(Number(rec.lat)) && isFinite(Number(rec.lng))) _pendingDetailGeo = { lat: Number(rec.lat), lng: Number(rec.lng), t: Date.now() }; } catch (ePG10) {}
     openLayerDetail({
       badge: rec.typeLabel, color: rk.color, name: rec.name,
       line: '',
@@ -26102,6 +26380,7 @@
     dedNaSetSheetAway(true);
     var detEl = $('detail');
     if (detEl) detEl.classList.remove('tob-closing');
+    try { if (isFinite(Number(it.lat)) && isFinite(Number(it.lng))) _pendingDetailGeo = { lat: Number(it.lat), lng: Number(it.lng), t: Date.now() }; } catch (ePG9) {}
     openLayerDetail({
       badge: '신축', color: td.color, name: it.name,
       line: '',
@@ -26503,6 +26782,7 @@
     dedExpSetSheetAway(true);
     var detEl = $('detail');
     if (detEl) detEl.classList.remove('tob-closing');
+    try { if (isFinite(Number(P.lat)) && isFinite(Number(P.lng))) _pendingDetailGeo = { lat: Number(P.lat), lng: Number(P.lng), t: Date.now() }; } catch (ePG8) {}
     openLayerDetail({
       badge: P.code, color: P.color, name: P.disp,
       line: '',
@@ -27240,6 +27520,7 @@
     dedExpSetSheetAway(true);
     var detEl = $('detail');
     if (detEl) detEl.classList.remove('tob-closing');
+    try { if (P.hasCoord) { var _gd0 = clClosedGeoOf(P); if (_gd0 && isFinite(_gd0.lat) && isFinite(_gd0.lng)) _pendingDetailGeo = { lat: Number(_gd0.lat), lng: Number(_gd0.lng), t: Date.now() }; } } catch (ePG7) {}
     openLayerDetail({ badge: P.kindShort, color: P.color, name: P.disp, line: '', meta: '', spec: spec, note: '' });
     if (detEl) {
       detEl.classList.add('tob-detail');
@@ -28255,11 +28536,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.20';
+  var APP_VERSION = '2026.12.31-v21.9.21';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.21 — (#77889·#77892·#77909·#77929·#77940) 인앱 네이버 거리뷰(파노라마) 연결 + 「인허가」 탭 풀스크린 전용 페이지: ① (#77889·#77892·#77909) 네이버 지도 스크립트에 `submodules=geocoder,panorama` 추가 — NCP 키로 파노라마 실측 정상 동작(init · pano_changed · getPanoId · 에러 0) 확인 ② 우측 레일 단색 SVG 「거리뷰」 버튼 1개 추가 — 누르면 현재 SITE 좌표로 인앱 거리뷰 모달(#panoModal) 오픈 ③ 헤더 「거리뷰 · {주소/이름}」 + [네이버 지도 열기](https://map.naver.com/p/search/{주소·이름·좌표}) + [×] 닫기 · 모바일(≤899px)은 하단 바텀시트 · PC(≥900px)는 좌측 콜롬(404px) 오른쪽 지도 영역 중앙 카드(겹침 0) ④ 파노라마 없는 위치(panoId 없음 · ERROR · 타임아웃)는 빈 화면 대신 「이 위치는 네이버 거리뷰가 없습니다 · 아래 버튼으로 네이버 지도에서 확인하세요」 + [네이버 지도 열기] ⑤ 상세 카드(경쟁점·상가·아파트·POI·레이어·담배·폐점·만료·신축APT·노유자 등)에 작은 [거리뷰] 버튼 — 해당 마커 좌표로 바로 #panoModal 오픈 · 하단에는 가장 가까운 거리뷰 위치 거리 안내 ⑥ (#77929·#77940) 「인허가」 탭 활성 시 모바일·PC 모두 top:0 ~ 하단 탭바 위 전체 화면 풀스크린 페이지 — 지도·상단 7칩 바·검색창·우측 레일·유동 범례·시트·상세 카드 숨김 · 별도 닫기·나가기·접기 버튼 없음(하단 3탭으로 이동 · 상단 ×/‹ 숨김) · 상권분석·환경설정 전환 시 100% 원복 ⑦ esprima 구문 오류 0',
     '2026.12.31-v21.9.20 — (#77758·IMG_0103·#77781·IMG_0104·#77799·IMG_0105) 업종 구성 막대 % 전구간 표시 + 상권 유형 카드 1줄 초슬림화 + 특이사항 2줄 내려쓰기: ① (#77758·IMG_0103) 업종 구성 가로 막대 % 전구간 표시 — 좁은 구간(카페 9%·학원 5% 등 pct < 12)에서 % 라벨을 숨기던 .narrow display:none 제거 · count > 0인 모든 구간에 흰색 % 상시 표시 · 좁은 칸 최소 폭 24px(.smx-seg min-width) + .smx-narrow(9.5px · letter-spacing -0.04em · padding 0 2px) 콤팩트 중앙 정렬 · 12% 이상은 기존 10px 굵은 % 유지 · 막대·구간 overflow:hidden + 라벨 nowrap으로 8종이 모두 떠도 넘침 0 ② (#77781·IMG_0104) 상권 유형 카드 초슬림 1줄 — 「대표 상권」 캡션 삭제 · 파란 알약 배지(.trade-badge)를 위로 올려 「상권 유형」 라벨 옆 같은 1줄 가로 정렬(flex · gap 8px) · 근거 부제 줄(아파트 88% · 상가 44곳 · 버스 4곳) 삭제 · 카드 상하 패딩 슬림(5px 10px) ③ (#77799·IMG_0105) 특이사항 긴 문장 2줄 내려쓰기 — 「 — 」로 이어진 문장은 앞줄(본문) + 뒷줄(작은 보조 텍스트 10.5px · opacity 0.8)로 분리 표시, 구분 없는 짧은 항목은 기존 1줄 유지 ④ (#77822·IMG_0106) 상가 업소 건물별 아코디언·주소 축약 — 상권 인프라 › 상가 업소 안쪽에서 중복 「대분류」 칩 영역 제거 · 「상위 중분류」 칩은 1줄 가로 스크롤(.st-midline · 탭 시 해당 업종 필터)로만 슬림 유지 · 주소 축약(shortStoreAddr: 대전광역시 유성구 죽동로279번길 12 → 죽동로279번길 12 · 시/도·시/군/구 앞부분만 제거 · 실제 건물명 priority) · 기존 「건물별 업소수」 칩 + 거리순 전체 목록을 하나의 건물별 묶음 아코디언(.stb)으로 통합 — 입점 업소 수 내림차순(동률이면 중심에서 가까운 순) · 헤더 1줄(건물명/축약주소 · N곳 · 113m · ▾) · 기본 전부 접힘 + 탭 시 상호·업종·층 목록 펼침(업소 행 탭 시 기존 지도 강조 showTargetFocus 유지) · 건물 10개씩 더 보기 ⑤ esprima 구문 오류 0',
     '2026.12.31-v21.9.19 — (#77642·#77670) 「인허가」 탭 입력 폼 개편(신청자 / 공동명의 신청자 2 / 위임자) + 모바일 더블탭 감도 완화: ① (#77642) 신청자 정보 카드(#pmSecApplicant) — 이름 · 주민등록번호(password 기본 마스킹 + 우측 눈 보기/숨기기 토글 · 하이픈 자동 포맷 000000-0000000 · inputmode numeric · maxlength 14 · autocomplete off) · 주소 · 연락처(tel) 2×2 그리드(모바일 ≤479px 1컬럼 자동 전환) + 상단 우측 [공동명의] 스위치 · [초기화](신청자 1·2·사업장 정보 비움 · 토스트 「신청자 정보를 초기화했어요」 · 위임자 정보는 유지) ② 공동명의 ON → 바로 아래 「신청자 2 (공동명의)」 블록 펼침 · OFF 시 값 정리 ②-1 (#77700) 공동명의 시 공동사업 계약서/해지 신청서 2종 자동 노출 — 서식 목록에 「공동사업 계약서 신청서」(신규 기본 체크 · 세무서 · 지분율 기재) · 「공동사업 계약 해지(탈퇴) 신청서」(정정/변경·재신청 기본 체크 · 세무서) 추가, OFF 시 숨김·체크 해제, 체크리스트·세무서 방문 순서 자동 반영 ③ 구분선 아래 사업장 정보(상호 · 사업장 주소 + [현재 지도 주소 가져오기]) 유지 — 종량제봉투 29/32 자동 매칭 연결 유지 ④ 위임자 (대리인 · 담당자) 섹션(#pmSecAgent) — 이름 · 주민등록번호(마스킹+눈) · 주소 · 연락처 + [고정 저장]/[수정], 이름·주소·연락처만 localStorage(cvs_sitemap_permit_agent_v1 · 기존 소속/직급 org 값 호환) 저장, 주민등록번호는 기기에 저장하지 않음(안내 문구 명시) ⑤ 체크리스트: 공동명의 ON 시 「공동명의자 신분증 사본 · 위임장 공동 서명」 1줄 자동 추가 ⑥ (#77670) 모바일 더블탭 감도 완화 — 시간 창 320ms → 420ms(ENGINE.onClick · touchend) · touchmove 허용 오차 12px → 22px · 두 탭 거리 허용 오차 44px → 56px(mapTapNearPx · touchend), 1회 탭 이동 차단 · 60ms 중복 클릭 차단 · lastDoubleCenterAt 450ms 중복 발동 방지는 그대로 유지 ⑦ esprima 구문 오류 0',
     '2026.12.31-v21.9.18 — (#77535·#77546·#77561·#77056·#77061·#76779) cvs-4strip.png 진짜 투명 누끼(RGBA) + 「인허가」 탭 1단계 실무 화면: ① (#77535) 4사 가로 로고 스트립(cvs-4strip.png)을 원본 사진에서 바깥 흰 배경과 연한 회색 드롭섀도까지 제거한 투명 RGBA PNG(height 96px · 297×96 · 투명 모서리 alpha 0 · 7-ELEVEN 흰 몸체 100% 불투명 유지)로 재생성 → 헤더 .hdr-4strip 의 mix-blend-mode: multiply 제거 · 은은한 drop-shadow · ?v=21918 ② (#77546·#77561·#77056·#77061·#76779) 「인허가」 탭 빈 공란을 1단계 실무 화면으로 교체 — 시그니처 블루 #2563EB + 뉴트럴 슬레이트 단일 컬럼 카드(max-width 720px): ① 신청 유형 칩(신규 기본 · 정정/변경 · 위치정정 · 재신청 — 유형별 서식 추천·문구·안내 전환) ② 신청자(점주) 정보(성명·생년월일·연락처·상호·사업장 주소·사업자등록번호) + [초기화] 리셋(확인 토스트 「신청자 정보를 초기화했어요」) + [현재 지도 주소 가져오기](state.centerAddr 자동 채움) ③ 대리인(담당자 본인) 정보 + [고정 저장]/[수정] 토글 — localStorage(cvs_sitemap_permit_agent_v1) 고정 저장으로 [초기화]에도 유지 · 법정 위임장 위임인(점주)/수임인(대리인) 자동 구분 안내 ④ 필요 서식 6종 + 위임장 체크(사업자등록 신청 · 담배소매인 지정 신청[담배사업법 시행 2026.4.24.·재정경제부령 제27호·명의대여 금지 유의] · 종량제봉투 판매소 지정 신청[주소 시·군·구 자동 매칭 — 대전 5구·세종 1·충북 10·충남 13=29/32 확보, 미확보 충주시·부여군·태안군은 담당 부서 안내] · 영업신고(휴게음식점·식품자동판매기 · 수수료 28,000원) · 건강기능식품 일반판매업 신고 · 안전상비의약품 판매자 등록[약사법 제44조의2] · 위임장[law.go.kr 서식·기본 체크]) ⑤ 선택 서식 수·필수 준비 서류 체크리스트(탭 체크/해제)·예상 관공서 방문 순서(세무서→시군구청→보건소)·수수료 합계 자동 계산 + PDF 일괄 작성(준비 중 · 2단계 · pdf-lib 예정 · 개인정보 브라우저 내 처리 외부 전송 0 명시) ③ esprima 구문 오류 0',
@@ -29137,6 +29419,7 @@
     try { clearCompCircle(); setStorePillFocus(''); } catch (e0) {}
     detailEl.classList.remove('hidden');
     detailEl.classList.remove('tob-detail', 'tob-closing');
+    try { setDetailGeo(it.lat, it.lng, it.name || '', it.addr || ''); } catch (ePG5) {}
     var dt = $('dType');
     if (it.cat === 'cvs') { var b = tbBrandMeta(it.brand); dt.textContent = b.code; dt.style.background = b.color; dt.style.color = '#FFFFFF'; }
     else { dt.textContent = '담배'; dt.style.background = '#8A5A2B'; dt.style.color = '#FFFFFF'; }
@@ -29423,6 +29706,11 @@
       };
     },
     APP_VERSION: APP_VERSION,
+    /* v21.9.21 검증용 — 네이버 거리뷰(파노라마) 모달 · 상세 카드 거리뷰 버튼 상태 */
+    openPano: openPanoModal,
+    closePano: closePanoModal,
+    panoState: function () { return { open: panoModalOpen(), ok: panoSt.ok, lat: panoSt.lat, lng: panoSt.lng, title: panoSt.title, addr: panoSt.addr, hasPano: !!(panoSt.pano), pid: (function () { try { return panoSt.pano ? panoSt.pano.getPanoId() : null; } catch (e) { return null; } })() }; },
+    detailGeo: function () { return detailGeo; },
     /* v21.8.6 검증용 — 모바일 업종 칩 바 · 시트 자동 접힘 상태 */
     storeMixDebug: function () {
       var dock = document.getElementById('storeMixDock');
