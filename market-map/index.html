@@ -8,14 +8,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="SITE:ON">
-<meta name="application-name" content="상권 SITE:ON">
+<meta name="apple-mobile-web-app-title" content="CVS SITE:ON">
+<meta name="application-name" content="CVS SITE:ON">
 <meta name="theme-color" content="#F5F5F7">
-<meta name="description" content="상권 SITE:ON — 반경·영역으로 주변 아파트·오피스텔·다가구·주택 세대수와 상권 데이터를 한눈에 보는 상권조사 지도">
-<link rel="manifest" href="./manifest.json?v=2175">
+<meta name="description" content="CVS SITE:ON — 편의점 개설·점포개발을 위한 상권조사 지도. 반경·영역으로 배후세대·경쟁점·유동 수요를 한눈에.">
+<meta property="og:title" content="CVS SITE:ON — 편의점 상권조사">
+<meta property="og:site_name" content="CVS SITE:ON">
+<meta property="og:description" content="편의점 개설·점포개발을 위한 상권조사 지도">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.json?v=2194">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2175">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2175">
-<title>상권 SITE:ON — 전국 상권조사</title>
+<title>CVS SITE:ON — 편의점 상권조사</title>
 <style>
   :root {
     --ground: #F5F5F7;
@@ -189,8 +193,8 @@
     position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%);
     display: block; padding-left: 0.04em;
     font-size: 11px; font-weight: 800; line-height: 1; letter-spacing: 0.04em;
-    color: #EF4444; -webkit-text-stroke: 2.5px #FFFFFF; paint-order: stroke fill;
-    text-shadow: -1.5px -1.5px 0 #FFFFFF, 1.5px -1.5px 0 #FFFFFF, -1.5px 1.5px 0 #FFFFFF, 1.5px 1.5px 0 #FFFFFF, 0 1.5px 0 #FFFFFF, 0 -1.5px 0 #FFFFFF, 1.5px 0 0 #FFFFFF, -1.5px 0 0 #FFFFFF;
+    color: #EF4444; -webkit-text-stroke: 3px #FFFFFF; paint-order: stroke fill;
+    text-shadow: none;
     white-space: nowrap; pointer-events: none; user-select: none; -webkit-user-select: none;
     opacity: 0; transition: opacity 0.18s ease;
   }
@@ -255,6 +259,8 @@
   .brand .bword { display: inline-flex; align-items: center; gap: 5px; flex: none; }
   .brand .bword-en { font-size: 14.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1; color: #0F2A52; }
   .brand .bword-en b { color: var(--key2); font-weight: 900; }
+  /* v21.9.4 — CVS SITE:ON: 「CVS」 다크 네이비 미니 태그 + SITE:ON 워드마크 */
+  .brand .bword-cvs { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; border-radius: 5px; background: #0F2A52; color: #FFFFFF; font-size: 9.5px; font-weight: 900; letter-spacing: 0.06em; line-height: 1; text-shadow: none; }
   /* v17.3 — 상단 우측 상태 배지(.srcpill 「건축물대장 · ○○」) 제거로 헤더 단순화 */
 
   /* ---------- v21.4.2 (#69489·IMG_9957) — 헤더 돋보기 마스코트(초록 모자 · assets/mascot-*.webp 투명 포즈 4종) ----------
@@ -461,9 +467,7 @@
   .railitem.railx.rx-kinder { color: #B45309; }
   .railitem.railx.rx-kinder:active { background: rgba(180, 83, 9, 0.10); }
   body[data-sector="cv"] .railitem.railx.rx-tobacco { display: flex; }
-  body[data-sector="cv"] .railitem.railx.rx-kinder,
-  body[data-sector="coffee"] .railitem.railx.rx-kinder,
-  body[data-sector="bakery"] .railitem.railx.rx-kinder { display: flex; }
+  body[data-sector="cv"] .railitem.railx.rx-kinder { display: flex; }
   .rrail .rdiv { display: block; width: 26px; height: 1px; margin: 3px 0; background: rgba(15, 23, 42, 0.10); flex: none; }
   .rzoom { display: flex; flex-direction: column; }
   .rzoom button { width: 44px; height: 38px; border: 0; background: transparent; font-size: 22px; font-weight: 500; line-height: 1; color: #1B1F24; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -501,16 +505,6 @@
      (키보드 뒤로 레일이 반쯤 잘리거나 시트가 회색 키보드 툴바 위에 겹쳐 보이던 현상 제거 · 키보드가 닫히면 즉시 복원) */
   body.kb-open .rrail, body.kb-open #sheet, body.kb-open #tabbar { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.12s ease !important; }
   body.kb-open .rrail .rpop, body.kb-open .rrail .legendpop { opacity: 0 !important; pointer-events: none !important; }
-  /* v21.5.5 (#71310·f_03) — 직접 검색(업종 선택 팝오버 #sectorPop)이 열려 있으면 iOS 키보드가 열려도(body.kb-open) 팝오버는 절대 숨기지 않는다:
-     .rrail 자체의 투명도만 되살리고 레일 버튼(.rrail-col)과 다른 팝오버만 숨겨, 키보드 위에서도 직접 검색 입력·조회가 가능 */
-  body.kb-open.sector-pop-open .rrail { opacity: 1 !important; pointer-events: none !important; }
-  body.kb-open.sector-pop-open .rrail > .rrail-col,
-  body.kb-open.sector-pop-open .rrail > .rpop:not(#sectorPop),
-  body.kb-open.sector-pop-open .rrail > .legendpop { opacity: 0 !important; pointer-events: none !important; }
-  body.kb-open.sector-pop-open .rrail #sectorPop { opacity: 1 !important; pointer-events: auto !important; }
-  body.kb-open.sector-pop-open .rrail #sectorPop .secopt,
-  body.kb-open.sector-pop-open .rrail #sectorPop input,
-  body.kb-open.sector-pop-open .rrail #sectorPop button { pointer-events: auto !important; }
   @media (prefers-reduced-motion: reduce) { body.kb-open .rrail, body.kb-open #sheet, body.kb-open #tabbar { transition: none !important; } }
   .rpop-title { font-size: 11px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; }
   /* v21.7.9 (#73947·IMG_0044) — 「직접입력」 라벨·입력창·적용 버튼 세로 간격 정리: 라벨에 음수 마진(-3px/-4px)이 있어 입력창과 4px 겹쳤음 */
@@ -1533,13 +1527,11 @@
   .ss-center { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
   .ss-mark { width: 44px; height: 44px; margin-bottom: 16px; }
   .ss-mark svg { width: 100%; height: 100%; display: block; }
-  .ss-eyebrow { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #98A2B3; margin-bottom: 6px; }
-  .ss-word { font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(32px, 9.6vw, 42px); font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: #0F2A52; white-space: nowrap; }
+  .ss-word { font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, sans-serif; font-size: clamp(27px, 8.2vw, 36px); font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: #0F2A52; white-space: nowrap; }
   .ss-word b { font-weight: 900; color: #0064FF; }
-  .ss-copy { margin-top: 30px; font-size: clamp(19px, 5.4vw, 24px); font-weight: 800; line-height: 1.44; letter-spacing: -0.025em; color: #111827; }
+  .ss-cvs { display: inline-block; padding: 0.16em 0.3em 0.12em; margin-right: 0.02em; border-radius: 0.24em; background: #0F2A52; color: #FFFFFF; font-size: 0.56em; font-weight: 900; letter-spacing: 0.05em; line-height: 1; vertical-align: 0.12em; }
   .ss-spinner { width: 30px; height: 30px; margin-top: 32px; border-radius: 50%; border: 3px solid rgba(0, 100, 255, 0.16); border-top-color: #0064FF; animation: ssSpin 0.78s linear infinite; }
   .ss-taphint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 60px); text-align: center; font-size: 11.5px; font-weight: 600; color: #B6BECB; letter-spacing: 0.02em; animation: ssHint 1.8s ease both; }
-  .ss-foot { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 24px); text-align: center; font-size: 10.5px; font-weight: 600; color: #B0B8C4; letter-spacing: 0.01em; }
 
   /* ---------- SITE:ON 로그인 (서버 검증) ---------- */
   .spotlogin { position: fixed; inset: 0; z-index: 1900; background: #ffffff; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -1548,11 +1540,12 @@
   .sl-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .sl-mark { width: 40px; height: 40px; margin-bottom: 14px; }
   .sl-mark svg { width: 100%; height: 100%; display: block; }
-  .sl-eyebrow { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #98A2B3; margin-bottom: 5px; }
-  .sl-word { font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 30px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: #0F2A52; }
+  .sl-brand { padding-bottom: 22px; border-bottom: 1px solid #EEF0F3; }
+  .sl-word { font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 28px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: #0F2A52; }
   .sl-word b { font-weight: 900; color: #0064FF; }
-  .sl-copy { margin: 22px 0 28px; text-align: center; font-size: clamp(19px, 5.2vw, 22px); font-weight: 800; line-height: 1.44; letter-spacing: -0.025em; color: #111827; }
-  .sl-fields { display: flex; flex-direction: column; gap: 14px; }
+  .sl-cvs { display: inline-block; padding: 0.16em 0.3em 0.12em; margin-right: 0.02em; border-radius: 0.24em; background: #0F2A52; color: #FFFFFF; font-size: 0.56em; font-weight: 900; letter-spacing: 0.05em; line-height: 1; vertical-align: 0.12em; }
+  .sl-tag { margin-top: 11px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; color: #8A94A6; }
+  .sl-fields { display: flex; flex-direction: column; gap: 14px; margin-top: 26px; }
   .sl-field { display: flex; flex-direction: column; gap: 6px; }
   .sl-lab { font-size: 12px; font-weight: 700; color: #4B5563; letter-spacing: -0.01em; padding-left: 2px; }
   .sl-field input { width: 100%; height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid #E3E7EE; background: #FFFFFF; color: #111827; font-size: 16px; font-weight: 600; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
@@ -1794,32 +1787,7 @@
   /* v13 — 반경 원 정북단(12시) 반경 라벨 */
   .rlabel-wrap { background: transparent; border: 0; overflow: visible; pointer-events: none; }
   .rlabel { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 4px)); display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 999px; border: 1.5px solid #2563EB; background: #FFFFFF; color: #1D4ED8; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); pointer-events: none; }
-  /* ---------- v21.0.6 (#65525·#65530·#65538·#65543) — 상단 가로 업종 칩 줄 제거 → 우측 슬림 레일 맨 위 「업종」 타일 + 업종 선택 팝오버 ---------- */
-  /* v21.0.7 (#65687) — 업종 타일·업종 선택 팝오버: 컬러 점(●) 제거 → 다른 레일 버튼(내위치·권역·다각형·레이어·일반)과 같은 단색(currentColor) 슬림 라인 SVG 아이콘
-     · 편의점=스토어프론트 · 커피=커피컵 · 베이커리=크루아상 · 치킨=드럼스틱 · 직접검색=돋보기 · #btnSector 는 현재 업종에 맞는 아이콘 1개만 표시 + 현재 업종 이름 라벨 */
-  .sectoritem .sec-ico { display: none; flex: none; }
-  .sectoritem[data-sector="cv"] .sec-ico.sic-cv,
-  .sectoritem[data-sector="coffee"] .sec-ico.sic-coffee,
-  .sectoritem[data-sector="bakery"] .sec-ico.sic-bakery,
-  .sectoritem[data-sector="chicken"] .sec-ico.sic-chicken,
-  .sectoritem[data-sector="custom"] .sec-ico.sic-custom { display: block; }
-  .secopts { display: flex; flex-direction: column; gap: 3px; }
-  .secopt { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding: 0 11px; border: 0; border-radius: 11px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 800; color: #1F2937; letter-spacing: -0.02em; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.14s ease, color 0.14s ease; }
-  .secopt .sec-ico { width: 19px; height: 19px; flex: none; display: block; color: #64748B; }
-  .secopt.on .sec-ico { color: var(--key); }
-  .secopt span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .secopt.on { background: var(--keysoft); color: var(--key); }
-  .secopt.on::after { content: '✓'; flex: none; font-size: 12.5px; font-weight: 900; color: var(--key); }
-  .secopt:active { background: rgba(15, 23, 42, 0.06); }
-  /* v15: 업종 배지 마커 */
-  .seccustom { display: flex; gap: 5px; align-items: center; }
-  .seccustom.hidden { display: none !important; }
-  .seccustom input { flex: 1; min-width: 0; height: 34px; border-radius: 11px; border: 0; outline: none; padding: 0 11px; background: rgba(255, 255, 255, 0.97); box-shadow: var(--shadow-sm); font: inherit; font-size: 13px; font-weight: 700; color: var(--text); -webkit-user-select: text; user-select: text; }
-  .seccustom input::placeholder { color: var(--faint); font-weight: 500; }
-  .seccustom button { flex: none; height: 34px; padding: 0 13px; border-radius: 11px; border: 0; background: var(--key2); color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .lymk.lysec { --lc: #334155; --ink: #FFFFFF; height: 22px; padding: 0 8px; border: 2px solid #FFFFFF; background: var(--lc); color: var(--ink); font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); transform: translate(-50%, calc(-100% - 7px)); z-index: 60; }
-  .lymk.lysec::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 0; height: 0; border-style: solid; border-width: 5px 4px 0 4px; border-color: var(--lc) transparent transparent transparent; }
-  body.sector-noncv .lymk.lycv { display: none !important; }
+  /* v21.9.4 (#75651) — 편의점 전용 다이어트: 업종 선택 팝오버(.secopt·.seccustom·#sectorPop)·타 업종 배지(.lysec) CSS 제거 */
   /* v15: 버스 알약 · 학교 이름표 8방향 충돌 회피 + 리더 라인 */
   .buslead .lylead-dot { background: #0E7490; }
   .buslead .lylead-line { background: linear-gradient(90deg, rgba(14, 116, 144, 0.45), rgba(14, 116, 144, 0.95)); }
@@ -2137,8 +2105,7 @@
   body.mode-tobacco #suggest, body.mode-kinder #suggest,
   body.mode-tobacco #radiusPop, body.mode-kinder #radiusPop,
   body.mode-tobacco #layerPop, body.mode-kinder #layerPop,
-  body.mode-tobacco #mapLegend, body.mode-kinder #mapLegend,
-  body.mode-tobacco #sectorPop, body.mode-kinder #sectorPop { display: none !important; }
+  body.mode-tobacco #mapLegend, body.mode-kinder #mapLegend { display: none !important; }
   body.mode-tobacco .bm-wrap, body.mode-tobacco .cm-wrap, body.mode-tobacco .vm-wrap, body.mode-tobacco .pm-wrap, body.mode-tobacco .ly-wrap, body.mode-tobacco .aptfocus-ring-wrap,
   body.mode-kinder .bm-wrap, body.mode-kinder .cm-wrap, body.mode-kinder .vm-wrap, body.mode-kinder .pm-wrap, body.mode-kinder .ly-wrap, body.mode-kinder .aptfocus-ring-wrap { display: none !important; }
   /* v21.4.8 (#70427) — 전용 모드에서도 현재 위치(파란 GPS 점)는 표시 유지 (겹침 숨김 .gps-dup 예외 포함) */
@@ -2469,12 +2436,19 @@
   .railitem.rx-tobpeek .rlab { font-size: 7.6px; letter-spacing: -0.055em; }
   .railitem.rx-tobpeek[aria-pressed="false"]:active { background: rgba(146, 64, 14, 0.08); }
   /* 순간 보기 ON: 기존 상권 마커는 DOM·상태 그대로 visibility:hidden (레이아웃·충돌회피 측정 유지 → OFF 즉시 100% 원복) */
+  /* v21.9.4 (#75917) — 담배소매인 순간 보기 = 분석지도와 완전 분리(교체): 분석지도 마커·권역·중심 핀·안내 배지 숨김 · 현재 위치(GPS 점)는 전용 모드처럼 유지 */
   body.tobacco-peek-on .bm-wrap, body.tobacco-peek-on .ly-wrap, body.tobacco-peek-on .pm-wrap, body.tobacco-peek-on .dm-wrap,
   body.tobacco-peek-on .aptfocus-ring-wrap, body.tobacco-peek-on .nap-wrap, body.tobacco-peek-on .vm-wrap, body.tobacco-peek-on .cm-wrap,
-  body.tobacco-peek-on .cpin-wrap, body.tobacco-peek-on .gps-wrap, body.tobacco-peek-on .ppv-wrap { visibility: hidden !important; pointer-events: none !important; }
+  body.tobacco-peek-on .cpin-wrap, body.tobacco-peek-on .ppv-wrap { visibility: hidden !important; pointer-events: none !important; }
   body.tobacco-peek-on .bm-wrap *, body.tobacco-peek-on .ly-wrap *, body.tobacco-peek-on .pm-wrap *, body.tobacco-peek-on .dm-wrap *,
   body.tobacco-peek-on .aptfocus-ring-wrap *, body.tobacco-peek-on .nap-wrap *, body.tobacco-peek-on .vm-wrap *, body.tobacco-peek-on .cm-wrap *,
-  body.tobacco-peek-on .cpin-wrap *, body.tobacco-peek-on .gps-wrap *, body.tobacco-peek-on .ppv-wrap * { pointer-events: none !important; }
+  body.tobacco-peek-on .cpin-wrap *, body.tobacco-peek-on .ppv-wrap * { pointer-events: none !important; }
+  body.tobacco-peek-on #zoneBadge, body.tobacco-peek-on #densityNotice, body.tobacco-peek-on #zoneScan,
+  body.tobacco-peek-on #sheet, body.tobacco-peek-on #tabbar, body.tobacco-peek-on #heatLegend,
+  body.tobacco-peek-on #detail, body.tobacco-peek-on #panelPoly, body.tobacco-peek-on #livePill,
+  body.tobacco-peek-on .guidepill, body.tobacco-peek-on .smx-dock, body.tobacco-peek-on .smx-wrap,
+  body.tobacco-peek-on .gpsbar { display: none !important; }
+  body.tobacco-peek-on .gps-wrap, body.tobacco-peek-on .gps-wrap.gps-dup { visibility: visible !important; opacity: 1 !important; display: block !important; }
   .tb-wrap { overflow: visible; background: transparent; border: 0; }
   /* v21.7.3 (#73194) — 담배소매인 순간 보기 핀도 담배공고(.dm-wrap·.tp-dot·.tp-stem·tpDotPulse)와 동일한 구조:
      실제 좌표 점(.tp-dot · 숨쉬는 pulse) + 얇은 설명선(.tp-stem) + 그 위 브랜드 배지(.tbpin) */
@@ -2623,7 +2597,7 @@
   body.mode-newapt #zoneBadge, body.mode-newapt #densityNotice, body.mode-newapt #tabPanel,
   body.mode-newapt #guidePill, body.mode-newapt #panelPoly, body.mode-newapt #mapNotice,
   body.mode-newapt #pcBackPill, body.mode-newapt #suggest, body.mode-newapt #radiusPop,
-  body.mode-newapt #layerPop, body.mode-newapt #mapLegend, body.mode-newapt #sectorPop { display: none !important; }
+  body.mode-newapt #layerPop, body.mode-newapt #mapLegend { display: none !important; }
   body.mode-newapt .bm-wrap, body.mode-newapt .cm-wrap, body.mode-newapt .vm-wrap, body.mode-newapt .pm-wrap,
   body.mode-newapt .ly-wrap, body.mode-newapt .aptfocus-ring-wrap, body.mode-newapt .nap-wrap, body.mode-newapt .redev-wrap { display: none !important; }
   body.mode-newapt .gps-wrap, body.mode-newapt .gps-wrap.gps-dup { display: block !important; visibility: visible !important; opacity: 1 !important; }
@@ -2696,7 +2670,7 @@
   body.mode-exp #zoneBadge, body.mode-exp #densityNotice, body.mode-exp #tabPanel,
   body.mode-exp #guidePill, body.mode-exp #panelPoly, body.mode-exp #mapNotice,
   body.mode-exp #pcBackPill, body.mode-exp #suggest, body.mode-exp #radiusPop,
-  body.mode-exp #layerPop, body.mode-exp #mapLegend, body.mode-exp #sectorPop { display: none !important; }
+  body.mode-exp #layerPop, body.mode-exp #mapLegend { display: none !important; }
   body.mode-exp .bm-wrap, body.mode-exp .cm-wrap, body.mode-exp .vm-wrap, body.mode-exp .pm-wrap,
   body.mode-exp .ly-wrap, body.mode-exp .aptfocus-ring-wrap, body.mode-exp .nap-wrap, body.mode-exp .redev-wrap { display: none !important; }
   body.mode-exp .gps-wrap, body.mode-exp .gps-wrap.gps-dup { display: block !important; visibility: visible !important; opacity: 1 !important; }
@@ -2782,7 +2756,6 @@
   .topmodebar::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .tmchip { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 11px 0 8px; border-radius: 999px; border: 1.5px solid rgba(15, 23, 42, 0.09); background: rgba(255, 255, 255, 0.95); color: #1B1F24; font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.05); -webkit-backdrop-filter: saturate(160%) blur(12px); backdrop-filter: saturate(160%) blur(12px); transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease; }
   .tmchip svg { width: 15px; height: 15px; flex: none; display: block; }
-  .tmchip .sec-ico { width: 15px; height: 15px; }
   .tmchip svg[class] { color: var(--c, #2563EB); }
   .tmchip .tmlab { display: block; line-height: 1; color: #1B1F24; }
   .tmchip:active { transform: scale(0.96); }
@@ -2800,9 +2773,6 @@
     .topmodebar { left: 436px; right: auto; top: 54px; height: 44px; max-width: calc(100vw - 436px - 72px - 12px - var(--hl-w, 0px) - 12px); }
     .tmchip { height: 36px; font-size: 12px; padding: 0 12px 0 9px; }
   }
-  /* v21.9.3 — 업종 선택 팝오버(#sectorPop)는 상단 「편의점」 칩 아래 왼쪽 기준으로 연다 */
-  @media (max-width: 899px) { .rrail #sectorPop { left: 10px; right: auto; top: calc(var(--top-h, 126px) + 6px); width: min(320px, calc(100vw - 20px)); max-width: none; } }
-  @media (min-width: 900px) { .rrail #sectorPop { left: 436px; right: auto; top: 104px; width: 300px; } }
 
   /* =========================================================
      v21.9.3 (#75527·#75537) — 완료 순간 중심→바깥 원형 와이프 공개
@@ -2823,36 +2793,47 @@
   /* v21.9.3 (#75493) — PC/저정확도 위치 오차 안내(±Nm · 검색 권장) */
   .gpsbar-acc { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; color: #B45309; letter-spacing: -0.01em; line-height: 1.25; }
   .gpsbar-acc.hidden { display: none !important; }
+  /* ---------- v21.9.4 (#75903 · #75775 · #75789 · #75764) ---------- */
+  /* 담배소매인 순간 보기 중에는 중앙 「현 위치 상권분석 시작」 알약을 완전히 숨김 (전용 모드 4종은 기존 규칙으로 숨김) */
+  body.tobacco-peek-on #guidePill { display: none !important; }
+  /* AI분석 탭: 안내 문구 없이 완전 빈 공란 (추후 분석 툴 자리) */
+  .tabpanel.tab-blank { padding: 0; }
+  .tabpanel.tab-blank .tp-head, .tabpanel.tab-blank .tp-foot, .tabpanel.tab-blank .tp-body { display: none !important; }
+  /* 지도보기 시트 안으로 통합한 상권 분석 카드(상권 유형 · 요약표 · 경쟁점 현황 · 특이사항 · 출처 보기) */
+  .sheet-ai { display: flex; flex-direction: column; gap: 8px; }
+  /* 주거 유형: 0세대 항목 자동 숨김 + 전부 0이면 「해당 없음」 1줄 */
+  .typerow.zhide, .tydetail.zhide { display: none !important; }
+  .tyrempty { padding: 6px 2px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  /* 켜진 레이어: 카테고리 헤더 · 전부 0곳 안내 1줄 */
+  .infracap.onlcap { margin-top: 6px; }
+  .infracap.onlcap:first-child { margin-top: 0; }
+  .onl-empty { padding: 6px 2px; font-size: 12px; font-weight: 700; color: var(--quiet); }
 </style>
 </head>
 <body class="mm-idle" data-sector="cv">
 <!-- ===== SITE:ON 스플래시 로딩 ===== -->
 <!-- ===== SITE:ON 스플래시 로딩 (퓨어 화이트 · 미니멀) ===== -->
-<div id="spotSplash" class="spotsplash" role="status" aria-label="SITE:ON 불러오는 중">
+<div id="spotSplash" class="spotsplash" role="status" aria-label="CVS SITE:ON 불러오는 중">
   <div class="ss-center">
     <div class="ss-mark" aria-hidden="true">
       <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#0064FF" stroke-width="3"/><circle cx="24" cy="24" r="8.6" stroke="#0F2A52" stroke-width="2.6"/><circle cx="24" cy="24" r="3.4" fill="#0064FF"/></svg>
     </div>
-    <div class="ss-eyebrow">Market Map</div>
-    <div class="ss-word">SITE<b>:ON</b></div>
-    <div class="ss-copy">한눈에 보는 상권 데이터,<br>상권 SITE:ON으로 시작해 보세요.</div>
+    <div class="ss-word"><span class="ss-cvs">CVS</span> SITE<b>:ON</b></div>
     <div class="ss-spinner" aria-hidden="true"></div>
   </div>
   <div class="ss-taphint" id="ssTapHint" aria-hidden="true">탭하여 시작</div>
-  <div class="ss-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
 </div>
 
 <!-- ===== SITE:ON 로그인 (서버 검증) ===== -->
-<div id="spotLogin" class="spotlogin hidden" role="dialog" aria-modal="true" aria-label="SITE:ON 로그인">
+<div id="spotLogin" class="spotlogin hidden" role="dialog" aria-modal="true" aria-label="CVS SITE:ON 로그인">
   <form id="slForm" class="sl-panel" autocomplete="on" novalidate>
     <div class="sl-brand">
       <div class="sl-mark" aria-hidden="true">
         <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#0064FF" stroke-width="3"/><circle cx="24" cy="24" r="8.6" stroke="#0F2A52" stroke-width="2.6"/><circle cx="24" cy="24" r="3.4" fill="#0064FF"/></svg>
       </div>
-      <div class="sl-eyebrow">Market Map</div>
-      <div class="sl-word">SITE<b>:ON</b></div>
+      <div class="sl-word"><span class="sl-cvs">CVS</span> SITE<b>:ON</b></div>
+      <div class="sl-tag">편의점 상권조사</div>
     </div>
-    <p class="sl-copy">한눈에 보는 상권 데이터,<br>상권 SITE:ON으로 시작해 보세요.</p>
     <div class="sl-fields">
       <label class="sl-field">
         <span class="sl-lab">아이디</span>
@@ -2892,7 +2873,7 @@
         <span class="logo" aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/></svg>
         </span>
-        <span class="bword"><span class="bword-en">SITE<b>:ON</b></span></span>
+        <span class="bword"><span class="bword-cvs">CVS</span><span class="bword-en">SITE<b>:ON</b></span></span>
       </div>
       <!-- v21.4.2 (#69489·IMG_9957) — 헤더 돋보기 마스코트: 로고 오른쪽 ~ 검색창 위 빈 레인(바닥선 정렬) · 상태 기반 산책·질주·폴짝·탭 반응 -->
       <div class="mascot-lane" id="mascotLane">
@@ -2986,13 +2967,9 @@
 
 <!-- v21.9.3 (#75447) — 상단 가로 모드 칩 바: 전용 모드 6개(편의점·담배공고·노유자·담배소매인·신축APT·만료점검) · 이모지 0 · 단색 SVG + 모드 컬러 -->
 <div id="topModeBar" class="topmodebar" role="toolbar" aria-label="전용 모드">
-    <button type="button" id="btnSector" class="tmchip sectoritem" style="--c:#2563EB" data-sector="cv" aria-haspopup="dialog" aria-expanded="false" aria-controls="sectorPop" aria-pressed="true" aria-label="편의점 — 업종 선택" title="편의점 — 탭하면 업종 선택 (커피 · 베이커리 · 치킨 · 직접 검색)">
-      <svg class="sec-ico sic-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>
-      <svg class="sec-ico sic-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>
-      <svg class="sec-ico sic-bakery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"/><path d="M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"/><path d="M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"/><path d="M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"/><path d="M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/></svg>
-      <svg class="sec-ico sic-chicken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/></svg>
-      <svg class="sec-ico sic-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
-      <span class="tmlab" id="btnSectorName">편의점</span>
+    <button type="button" id="btnSector" class="tmchip" style="--c:#2563EB" data-sector="cv" aria-pressed="true" aria-label="분석지도 — 기본 상권분석 지도로 복귀" title="분석지도 — 기본 상권분석 지도로 복귀">
+      <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>
+      <span class="tmlab" id="btnSectorName">분석지도</span>
     </button>
     <button type="button" id="railTobacco" class="tmchip" style="--c:#0F766E" aria-pressed="false" aria-label="담배공고 — 지도에서 전용 모드 열기" title="담배공고 — 지도에서 전용 모드 (진행중 폐업·신축·지정취소·위치이전 공고)">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h4.5"/></svg>
@@ -3089,8 +3066,14 @@
       <div class="tydetail" id="typeDetail-daga" data-type="daga" aria-hidden="true"><div class="tyd-in"></div></div>
       <button type="button" class="typerow" data-type="house" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20.5h19"/><path d="M3.5 20.5V10.5h12v10"/><path d="M2.5 10.5h14"/><path d="M13 10.5V7h2.5v3.5"/><circle cx="18.8" cy="14.6" r="2.1"/><path d="M18.8 16.7v3.8"/><path d="M7 20.5v-3.2h3v3.2"/></svg></i><span class="tname">단독주택</span><span class="tval"><b id="sum-house">–</b><span>세대</span></span></button>
       <div class="tydetail" id="typeDetail-house" data-type="house" aria-hidden="true"><div class="tyd-in"></div></div>
+      <!-- v21.9.4 (#75764) — 전부 0세대일 때만 표시하는 1줄 -->
+      <div class="tyrempty hidden" id="typerowsEmpty">해당 없음</div>
     </div>
     <div class="full-only">
+      <!-- v21.9.4 (#75775) — 기존 AI분석 내용(상권 유형 · 상권 정보 요약표 · 경쟁점 현황 · 특이사항 · 출처 보기)을 지도보기 시트로 통합 -->
+      <div class="f-sec hidden" id="sheetAiSec">
+        <div class="sheet-ai" id="sheetAiBody"></div>
+      </div>
       <!-- v21.8.4 (#74555·#74564·#74569) — 업종 구성 가로 막대 + 칩 순간 보기 (이미 불러온 상가 업소 데이터만 · 추가 API 0건) -->
       <div class="f-sec smx-sec hidden" id="storeMixSec">
         <div class="f-title">업종 구성 <span id="storeMixTotal"></span></div>
@@ -3157,10 +3140,10 @@
 </div>
 
 <!-- ===== 업데이트 안내 모달 ===== -->
-<div id="verModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="SITE:ON 업데이트 안내">
+<div id="verModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="CVS SITE:ON 업데이트 안내">
   <div class="mback" id="verBack"></div>
   <div class="vcard">
-    <div class="vhead"><span class="vbadge">UPDATE</span><strong>SITE:ON 새 버전 안내</strong><em id="verDate"></em></div>
+    <div class="vhead"><span class="vbadge">UPDATE</span><strong>CVS SITE:ON 새 버전 안내</strong><em id="verDate"></em></div>
     <ul class="vlist" id="verList"></ul>
     <button type="button" class="vok" id="verOk">확인</button>
   </div>
@@ -3475,22 +3458,6 @@
         </div>
         <div class="lg-rule" id="newAptRuleNote"></div>
       </div>
-<!-- v21.0.6 (#65525·#65530·#65538·#65543) — 업종 선택 팝오버(레일 왼쪽 위) · 선택 즉시 전환 + 자동 닫힘 -->
-<div id="sectorPop" class="rpop glass hidden" role="dialog" aria-label="업종 선택">
-        <div class="rpop-title">업종 선택</div>
-        <div class="secopts" role="tablist" aria-label="업종">
-          <button type="button" class="secopt on" data-sector="cv" role="tab" aria-selected="true" aria-pressed="true"><svg class="sec-ico sic-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg><span>편의점</span></button>
-          <button type="button" class="secopt" data-sector="coffee" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span>커피</span></button>
-          <button type="button" class="secopt" data-sector="bakery" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-bakery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 18H4.774a1.5 1.5 0 0 1-1.352-.97 11 11 0 0 1 .132-6.487"/><path d="M18 10.2V4.774a1.5 1.5 0 0 0-.97-1.352 11 11 0 0 0-6.486.132"/><path d="M18 5a4 3 0 0 1 4 3 2 2 0 0 1-2 2 10 10 0 0 0-5.139 1.42"/><path d="M5 18a3 4 0 0 0 3 4 2 2 0 0 0 2-2 10 10 0 0 1 1.42-5.14"/><path d="M8.709 2.554a10 10 0 0 0-6.155 6.155 1.5 1.5 0 0 0 .676 1.626l9.807 5.42a2 2 0 0 0 2.718-2.718l-5.42-9.807a1.5 1.5 0 0 0-1.626-.676"/></svg><span>베이커리</span></button>
-          <button type="button" class="secopt" data-sector="chicken" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-chicken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/></svg><span>치킨</span></button>
-          <button type="button" class="secopt" data-sector="custom" role="tab" aria-selected="false" aria-pressed="false"><svg class="sec-ico sic-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span>직접 검색</span></button>
-        </div>
-        <form id="sectorCustomForm" class="seccustom hidden" autocomplete="off">
-          <input id="sectorCustomInput" type="search" enterkeyhint="search" placeholder="키워드 입력 (예: 다이소, 올리브영, 약국)" aria-label="업종·브랜드 직접 검색">
-          <button type="submit">조회</button>
-        </form>
-      </div>
-</div>
 <!-- ===== v21.4.4 (#69542·#69553·#69567) — 완전 분리 전용 모드(담배공고 · 노유자): 복귀 알약 + 와이드 시트 ===== -->
 <div id="dedBar" class="dedbar hidden" role="region" aria-label="전용 모드">
   <button type="button" id="dedBack" class="dedback" aria-label="상권분석으로 돌아가기">
@@ -6588,8 +6555,6 @@
       polyCompState.competitors = d.competitors || [];
       polyCompState.stores = (mode === 'poly') ? (d.stores || []) : [];   /* v21.3.5 — 도보 버퍼는 경쟁점만 확장 */
       if (layerState.data.stores && layerState.data.stores.ok) rebuildStoresCompetitors();
-      /* 개인 카페·베이커리·치킨점(소상공인 업종 데이터)도 확장 범위로 다시 집계 */
-      if (state.active && sectorState.active && sectorState.active !== 'cv') refreshSector(true);
       if (state.tab === 'ai' || state.tab === 'cfg') { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); }
     }).catch(function () {
       if (polyCompState.key !== ckey) return;
@@ -6597,149 +6562,11 @@
     });
   }
   /* =========================================================
-     v15: 상단 업종 선택 칩 — 편의점(기본 · 기존 경쟁점 핀 그대로) · 커피 · 베이커리 · 치킨 · 직접 검색
-     · 편의점 외 업종은 필요할 때만 /api/naver-local(지역 검색)로 조회 (Worker 24h 엣지 캐시 + 프런트 24h 캐시)
-     · 결과는 지도에 브랜드/키워드 배지 마커로 표시, 탭하면 상세 카드 + 빨간 점선 반경 교집합 원(반경 동일)
+     v21.9.4 (#75651) — 편의점 전용 코드 다이어트
+     · 업종 선택 팝오버 · 타 업종(커피·베이커리·치킨·직접 검색) 프리셋·브랜드 매칭·마커·캐시 로직 제거 → 편의점 상권분석 하나만
+     · 상단 「편의점」 칩: 전용 모드·담배소매인 순간 보기에서 편의점 상권분석으로 바로 복귀 (팝업 없음)
+     · 업소수 레이어·업종 구성 가로 막대(상가 업소 집계)는 그대로 유지
      ========================================================= */
-  var SECTOR_DEFS = {
-    cv: { id: 'cv', label: '편의점', color: '#6B21A8', ink: '#FFFFFF', native: true, terms: [] },
-    coffee: {
-      id: 'coffee', label: '커피', color: '#B45309', ink: '#FFFFFF',
-      catRe: /커피|카페|스무디|주스|디저트/,
-      storeCatRe: /커피|카페/,
-      genericTerms: ['커피', '카페'], genericRe: /커피|카페|COFFEE/i,
-      excludeRe: /학원|교육|부동산|공인중개/,
-      terms: ['메가커피', '컴포즈커피', '빽다방', '스타벅스', '투썸플레이스', '이디야커피', '할리스커피', '텐퍼센트', '커피', '카페'],
-      /* v19 — 각 브랜드 시그니처 컬러 (메가·컴포즈는 배경/글자색을 반대로 해 구분)
-         · 상호 매칭 키(빽다방·할리스·텐퍼센트)는 그대로 유지, 배지 표기만 변경
-         v20 — 개인카페는 기본 업종 컬러(#6B4226) 「카페」 배지(generic) */
-      brands: [
-        { key: '메가', keys: ['메가MGC', '메가커피', '메가'], code: '메가', label: '메가MGC커피', color: '#FFD400', ink: '#1A1A1A' },
-        { key: '컴포즈커피', code: '컴포즈', label: '컴포즈커피', color: '#18181B', ink: '#FACC15' },
-        { key: '빽다방', keys: ['빽다방', "Paik's 다방"], code: "Paik's", label: "Paik's 다방", color: '#0D2C6C', ink: '#FFE100' },
-        { key: '스타벅스', code: '스타벅스', label: '스타벅스', color: '#00704A', ink: '#FFFFFF' },
-        { key: '투썸플레이스', code: '투썸', label: '투썸플레이스', color: '#9B111E', ink: '#FFFFFF' },
-        { key: '이디야', code: '이디야', label: '이디야커피', color: '#1D357E', ink: '#FFFFFF' },
-        { key: '할리스', keys: ['할리스'], code: '할리스', label: '할리스커피', color: '#D62828', ink: '#FFFFFF' },
-        { key: '텐퍼센트', keys: ['텐퍼센트', 'TENPERCENT', '10%커피'], code: '텐퍼', label: '텐퍼센트', color: '#1F2937', ink: '#FFFFFF' },
-        { key: '카페', keys: ['카페', '커피'], code: '카페', label: '카페', color: '#6B4226', ink: '#FFFFFF', generic: true }
-      ]
-    },
-    bakery: {
-      id: 'bakery', label: '베이커리', color: '#C2410C', ink: '#FFFFFF',
-      catRe: /제과|베이커리|빵|도넛|디저트|케이크|제빵/,
-      storeCatRe: /제과|베이커리|제빵|빵|도넛|케이크/,
-      genericTerms: ['베이커리', '제과'], genericRe: /베이커리|제과|제빵|빵|도넛|케이크|브레드|베이크|bake|pastry/i,
-      excludeRe: /학원|교육|부동산|공인중개/,
-      terms: ['파리바게뜨', '뚜레쥬르', '던킨', '베이커리', '제과'],
-      brands: [
-        { key: '파리바게뜨', code: '파바', label: '파리바게뜨', color: '#0B4DA2', ink: '#FFFFFF' },
-        { key: '뚜레쥬르', code: '뚜레', label: '뚜레쥬르', color: '#15803D', ink: '#FFFFFF' },
-        { key: '던킨', code: '던킨', label: '던킨', color: '#DB2777', ink: '#FFFFFF' },
-        { key: '베이커리', code: '베이커리', label: '베이커리', color: '#92400E', ink: '#FFFFFF', generic: true },
-        { key: '제과', code: '제과점', label: '제과점', color: '#92400E', ink: '#FFFFFF', generic: true }
-      ]
-    },
-    chicken: {
-      /* v20 — 치킨 프랜차이즈 50개+ 키워드·시그니처 컬러 배지 + 개인 치킨점(기본 업종 컬러 「치킨」) */
-      id: 'chicken', label: '치킨', color: '#DC2626', ink: '#FFFFFF',
-      catRe: /치킨|닭|통닭|강정|호프|주점/,
-      storeCatRe: /치킨|닭|통닭|강정/,
-      genericTerms: ['치킨', '닭강정', '옛날통닭', '가마솥통닭', '통닭', '시장통닭', '동네통닭', '순살치킨'],
-      genericRe: /치킨|닭|통닭|강정|호프|주점/i,
-      excludeRe: /학원|교육|부동산|공인중개/,
-      terms: [],
-      brands: [
-        { key: '가마치통닭', keys: ['가마치통닭', '가마치'], code: '가마치', label: '가마치통닭', color: '#F59E0B', ink: '#1A1A1A' },
-        { key: '60계', keys: ['60계', '육십계'], code: '60계', label: '60계치킨', color: '#C2410C', ink: '#FFFFFF' },
-        { key: '자담', keys: ['자담치킨', '자담'], code: '자담', label: '자담치킨', color: '#15803D', ink: '#FFFFFF' },
-        { key: '노랑통닭', keys: ['노랑통닭', '노통'], code: '노랑', label: '노랑통닭', color: '#EAB308', ink: '#1A1A1A' },
-        { key: '바른치킨', keys: ['바른치킨'], code: '바른', label: '바른치킨', color: '#0E7490', ink: '#FFFFFF' },
-        { key: '호식이', keys: ['호식이두마리치킨', '호식이'], code: '호식이', label: '호식이두마리치킨', color: '#B91C1C', ink: '#FFFFFF' },
-        { key: '처갓집', keys: ['처갓집양념치킨', '처갓집'], code: '처갓집', label: '처갓집양념치킨', color: '#A16207', ink: '#FFFFFF' },
-        { key: '페리카나', keys: ['페리카나', '페리'], code: '페리', label: '페리카나', color: '#B45309', ink: '#FFFFFF' },
-        { key: '멕시카나', keys: ['멕시카나', '멕시칸'], code: '멕시카나', label: '멕시카나', color: '#E11D48', ink: '#FFFFFF' },
-        { key: '또래오래', keys: ['또래오래', '또래'], code: '또래오래', label: '또래오래', color: '#BE123C', ink: '#FFFFFF' },
-        { key: '지코바', keys: ['지코바'], code: '지코바', label: '지코바치킨', color: '#EA580C', ink: '#FFFFFF' },
-        { key: '깐부치킨', keys: ['깐부치킨', '깐부'], code: '깐부', label: '깐부치킨', color: '#7C3AED', ink: '#FFFFFF' },
-        { key: '또봉이', keys: ['또봉이통닭', '또봉이'], code: '또봉이', label: '또봉이통닭', color: '#CA8A04', ink: '#FFFFFF' },
-        { key: '후참잘', keys: ['후참잘'], code: '후참잘', label: '후참잘', color: '#DB2777', ink: '#FFFFFF' },
-        { key: '부어치킨', keys: ['부어치킨'], code: '부어', label: '부어치킨', color: '#0369A1', ink: '#FFFFFF' },
-        { key: '오꾸닭', keys: ['오꾸닭'], code: '오꾸닭', label: '오꾸닭', color: '#0F766E', ink: '#FFFFFF' },
-        { key: '보드람치킨', keys: ['보드람치킨', '보드람'], code: '보드람', label: '보드람치킨', color: '#854D0E', ink: '#FFFFFF' },
-        { key: '쌀통닭', keys: ['쌀통닭'], code: '쌀통닭', label: '쌀통닭', color: '#B45309', ink: '#FFFFFF' },
-        { key: '티바치킨', keys: ['티바치킨', '티바'], code: '티바', label: '티바치킨', color: '#1D4ED8', ink: '#FFFFFF' },
-        { key: '누구나홀딱반한닭', keys: ['누구나홀딱반한닭', '누나홀닭', '홀닭'], code: '홀닭', label: '누구나홀딱반한닭', color: '#9F1239', ink: '#FFFFFF' },
-        { key: '아웃닭', keys: ['아웃닭', 'OUTDARK'], code: '아웃닭', label: '아웃닭', color: '#111827', ink: '#FFFFFF' },
-        { key: '치킨신드롬', keys: ['치킨신드롬'], code: '신드롬', label: '치킨신드롬', color: '#6D28D9', ink: '#FFFFFF' },
-        { key: '컬투치킨', keys: ['컬투치킨', '컬투'], code: '컬투', label: '컬투치킨', color: '#D97706', ink: '#FFFFFF' },
-        { key: '치킨마루', keys: ['치킨마루'], code: '마루', label: '치킨마루', color: '#B91C1C', ink: '#FFFFFF' },
-        { key: '훌랄라', keys: ['훌랄라'], code: '훌랄라', label: '훌랄라참숯바베큐', color: '#92400E', ink: '#FFFFFF' },
-        { key: '디디치킨', keys: ['디디치킨'], code: '디디', label: '디디치킨', color: '#1E40AF', ink: '#FFFFFF' },
-        { key: '바르다치킨', keys: ['바르다치킨', '바르다'], code: '바르다', label: '바르다치킨', color: '#065F46', ink: '#FFFFFF' },
-        { key: '호치킨', keys: ['호치킨'], code: '호치킨', label: '호치킨', color: '#C2410C', ink: '#FFFFFF' },
-        { key: '이서방', keys: ['이서방치킨', '이서방'], code: '이서방', label: '이서방치킨', color: '#92400E', ink: '#FFFFFF' },
-        { key: '가마로', keys: ['가마로강정', '가마로'], code: '가마로', label: '가마로강정', color: '#15803D', ink: '#FFFFFF' },
-        { key: '자코', keys: ['자코치킨', '자코'], code: '자코', label: '자코치킨', color: '#BE123C', ink: '#FFFFFF' },
-        { key: '만석닭강정', keys: ['만석닭강정'], code: '만석', label: '만석닭강정', color: '#B45309', ink: '#FFFFFF' },
-        { key: '오븐에빠진닭', keys: ['오븐에빠진닭', '옵닭'], code: '옵닭', label: '오븐에빠진닭', color: '#C2410C', ink: '#FFFFFF' },
-        { key: '썬더치킨', keys: ['썬더치킨'], code: '썬더', label: '썬더치킨', color: '#CA8A04', ink: '#1A1A1A' },
-        { key: '치킨플러스', keys: ['치킨플러스'], code: '플러스', label: '치킨플러스', color: '#2563EB', ink: '#FFFFFF' },
-        { key: '치킨매니아', keys: ['치킨매니아'], code: '매니아', label: '치킨매니아', color: '#7C3AED', ink: '#FFFFFF' },
-        { key: '치킨뱅이', keys: ['치킨뱅이'], code: '뱅이', label: '치킨뱅이', color: '#0369A1', ink: '#FFFFFF' },
-        { key: '불로만', keys: ['불로만', '불로만숯불바베큐'], code: '불로만', label: '불로만숯불바베큐', color: '#991B1B', ink: '#FFFFFF' },
-        { key: '강정이기가막혀', keys: ['강정이기가막혀', '기가막혀'], code: '기가막', label: '강정이기가막혀', color: '#D97706', ink: '#FFFFFF' },
-        { key: '땅땅치킨', keys: ['땅땅치킨', '땅땅'], code: '땅땅', label: '땅땅치킨', color: '#DC2626', ink: '#FFFFFF' },
-        { key: 'BBQ', keys: ['BBQ', '비비큐'], code: 'BBQ', label: 'BBQ', color: '#CA8A04', ink: '#FFFFFF' },
-        { key: 'BHC', keys: ['BHC', '비에이치씨'], code: 'BHC', label: 'BHC', color: '#DC2626', ink: '#FFFFFF' },
-        { key: '교촌', keys: ['교촌치킨', '교촌'], code: '교촌', label: '교촌치킨', color: '#991B1B', ink: '#FFFFFF' },
-        { key: '굽네', keys: ['굽네치킨', '굽네'], code: '굽네', label: '굽네치킨', color: '#EA580C', ink: '#FFFFFF' },
-        { key: '푸라닭', keys: ['푸라닭'], code: '푸라닭', label: '푸라닭', color: '#1F2937', ink: '#FFFFFF' },
-        { key: '네네', keys: ['네네치킨', '네네'], code: '네네', label: '네네치킨', color: '#F97316', ink: '#FFFFFF' },
-        { key: '치킨', keys: ['치킨', '닭강정', '옛날통닭', '가마솥통닭', '통닭', '시장통닭', '동네통닭', '순살치킨', '닭'], code: '치킨', label: '치킨', color: '#DC2626', ink: '#FFFFFF', generic: true }
-      ]
-    },
-    custom: { id: 'custom', label: '직접 검색', color: '#334155', ink: '#FFFFFF', terms: [] }
-  };
-  /* v20 — 치킨 검색어 = 브랜드 46개 + 일반 키워드 8개(치킨·닭강정·옛날통닭·가마솥통닭·통닭·시장통닭·동네통닭·순살치킨) = 54개 */
-  SECTOR_DEFS.chicken.terms = SECTOR_DEFS.chicken.brands.filter(function (b) { return !b.generic; }).map(function (b) { return b.key; }).concat(SECTOR_DEFS.chicken.genericTerms.slice());
-  var SECTOR_CACHE_LS = 'spoton_sector_cache_v1';
-  var SECTOR_CACHE_TTL = 24 * 3600 * 1000;
-  var sectorCacheMem = null;
-  var sectorState = { active: 'cv', custom: '', key: '', loadingKey: '', loaded: false, items: [], token: 0, failed: 0, lastCount: 0, total: 0, done: 0, retrying: 0 };
-
-  function sectorCacheLoad() {
-    if (sectorCacheMem) return sectorCacheMem;
-    sectorCacheMem = {};
-    try {
-      var o = JSON.parse(localStorage.getItem(SECTOR_CACHE_LS) || '{}');
-      if (o && typeof o === 'object' && !Array.isArray(o)) sectorCacheMem = o;
-    } catch (e) { sectorCacheMem = {}; }
-    return sectorCacheMem;
-  }
-  function sectorCacheGet(k) {
-    var m = sectorCacheLoad(), it = m[k];
-    return (it && it.items && (Date.now() - (it.at || 0) < SECTOR_CACHE_TTL)) ? it.items : null;
-  }
-  function sectorCachePut(k, items) {
-    var m = sectorCacheLoad();
-    m[k] = { at: Date.now(), items: items };
-    var keys = Object.keys(m);
-    if (keys.length > 120) {
-      keys.sort(function (a, b) { return (m[a].at || 0) - (m[b].at || 0); });
-      for (var i = 0; i < keys.length - 120; i++) delete m[keys[i]];
-    }
-    try { localStorage.setItem(SECTOR_CACHE_LS, JSON.stringify(m)); } catch (e) { /* 저장공간 부족 등은 무시 */ }
-  }
-  function sectorDef() { return SECTOR_DEFS[sectorState.active] || SECTOR_DEFS.cv; }
-  function sectorTerms(def) {
-    if (!def) return [];
-    if (def.id === 'custom') {
-      var kw = String(sectorState.custom || '').replace(/\s+/g, ' ').trim();
-      return kw ? [kw.slice(0, 30)] : [];
-    }
-    return (def.terms || []).slice();
-  }
   function sectorDongPrefixes() {
     var dlist = (state.dataset && state.dataset.dongs) || [];
     var out = [], seen = {};
@@ -6759,654 +6586,26 @@
     }
     return out;
   }
-  function sectorMatchBrand(def, term, title) {
-    var tt = String(title || '').replace(/\s+/g, '').toLowerCase();
-    var list = (def && def.brands) || [];
-    var best = null;
-    for (var i = 0; i < list.length; i++) {
-      var keys = list[i].keys || [list[i].key];
-      for (var ki = 0; ki < keys.length; ki++) {
-        var k = String(keys[ki] || '').replace(/\s+/g, '').toLowerCase();
-        if (k && tt.indexOf(k) >= 0) { if (!best || k.length > best.klen) best = { b: list[i], klen: k.length }; }
-      }
-    }
-    if (best) return best.b;
-    var tk = String(term || '').replace(/\s+/g, '').toLowerCase();
-    for (var j = 0; j < list.length; j++) {
-      var k2s = list[j].keys || [list[j].key];
-      for (var jk = 0; jk < k2s.length; jk++) {
-        var k2 = String(k2s[jk] || '').replace(/\s+/g, '').toLowerCase();
-        if (k2 && (tk === k2 || tk.indexOf(k2) >= 0)) return list[j];
-      }
-    }
-    if (def && def.id === 'custom') {
-      var kw = String(term || '').trim();
-      return { key: kw, code: kw.length > 4 ? kw.slice(0, 4) : kw, label: kw, color: '#334155', ink: '#FFFFFF', generic: true };
-    }
-    return { key: '', code: def.label, label: def.label, color: def.color, ink: def.ink || '#FFFFFF', generic: true };
-  }
-  function sectorAreaKey(q, terms) {
-    return sectorState.active + ':' + (sectorState.active === 'custom' ? terms.join(',') : '') + '|' + q.lat.toFixed(4) + ',' + q.lng.toFixed(4) + ':' + q.radius + '|' + sectorDongPrefixes().join('|');
-  }
-  function sectorRunQueue(list, limit, worker, done) {
-    var i = 0, active = 0, finished = 0;
-    if (!list.length) { done(); return; }
-    function step() {
-      if (finished >= list.length) { done(); return; }
-      while (active < limit && i < list.length) {
-        (function (job) {
-          active++;
-          worker(job, function () {
-            active--; finished++;
-            setTimeout(step, 0);
-          });
-        })(list[i++]);
-      }
-    }
-    step();
-  }
-  /* v20 — 선택 업종(커피·베이커리·치킨) 개인·프랜차이즈 점포를 이미 받은 소상공인 상가(상권)정보(d.stores) 업종 데이터에서도 보텁 */
-  function sectorStoreItems(def, q) {
-    var sd = layerState && layerState.data && layerState.data.stores;
-    if (!def.storeCatRe) return [];
-    /* v20.7 — 다각형 모드: 경계 +350m까지 받아 둔 확장 업소 목록(polyCompState.stores)까지 합산 */
-    var lists = [];
-    if (sd && sd.ok && sd.stores && sd.stores.length) lists.push(sd.stores);
-    if (polyAreaClosed() && polyCompState.ok && polyCompState.stores && polyCompState.stores.length) lists.push(polyCompState.stores);
-    if (!lists.length) return [];
-    var out = [], seen = {};
-    for (var li = 0; li < lists.length; li++) {
-      var stArr = lists[li];
-      for (var i = 0; i < stArr.length; i++) {
-        var s = stArr[i];
-        if (!s || !isFinite(s.lat) || !isFinite(s.lng) || !s.lat || !s.lng) continue;
-        if (!pointInCompArea(Number(s.lat), Number(s.lng))) continue;   // v20.7 — 다각형 경계 +350m 이내
-        var cat = [s.scls, s.mcls, s.lcls].filter(Boolean).join(' ');
-        if (!cat) continue;
-        if (def.excludeRe && def.excludeRe.test(cat)) continue;
-        if (!def.storeCatRe.test(cat)) continue;
-        var nm = String(s.name || ((s.bizesNm || '') + ' ' + (s.brchNm || ''))).replace(/\s+/g, ' ').trim();
-        if (!nm) continue;
-        var k = nm.replace(/\s+/g, '').toLowerCase() + '|' + Math.round(Number(s.lat) * 1e4) + ',' + Math.round(Number(s.lng) * 1e4);
-        if (seen[k]) continue; seen[k] = 1;
-        out.push({
-          term: '', generic: false, name: nm, addr: s.addr || '', cat: s.scls || s.mcls || s.lcls || s.cat || '',
-          lat: Number(s.lat), lng: Number(s.lng), link: '', tel: '',
-          source: 'public', _fromStore: true
-        });
-      }
-    }
-    return out;
-  }
-  /* v20 — 전국 모든 업종(편의점·커피·베이커리·치킨·직접 검색) 동일 브랜드 + 동일 주소지/≤35m 상시 중복 판정
-     · 같은 브랜드(일반 업종 키 제외)면 동일 주소지·지점명 유사·≤35m 중 하나면 1곳으로 통합 (source 'naver' 우선 유지)
-     · 다른 브랜드라도 같은 도로명주소 + 같은 지점명이면 한 매장이 브랜드를 잘못 달고 중복 등록된 것으로 보고 정리 */
-  function sectorItemIsDup(a, b) {
-    if (!a || !b) return false;
-    var dd = haversine(Number(a.lat), Number(a.lng), Number(b.lat), Number(b.lng));
-    var aa = compAddrBase(a.addr || ''), ba = compAddrBase(b.addr || '');
-    var addrOk = !!aa && aa === ba;
-    var an0 = String(a.name || '').replace(/코리아/g, '').trim(), bn0 = String(b.name || '').replace(/코리아/g, '').trim();
-    var nameOk = compNameSimilar(a.name, b.name) || compNameSimilar(an0, bn0) || (!!compNameKey(an0) && compNameKey(an0) === compNameKey(bn0));
-    var am = a.brandMeta || {}, bm = b.brandMeta || {};
-    var sameBrand = !!(am.key && bm.key && am.key === bm.key && !am.generic && !bm.generic);
-    /* 같은 브랜드는 동일 주소지이거나 ≤35m면 거리와 무관하게 통합(소상공인 도로명 좌표가 멀리 찍힌 경우 포함) */
-    if (sameBrand) return addrOk || nameOk || dd <= 35;
-    if (dd <= 35 && addrOk && nameOk) return true;
-    if (dd <= 15 && nameOk) return true;
-    /* v21.3.4 — 행안부 인허가(_fb) 레코드는 좌표 오차(수십 m)를 감안해 이름 유사 또는 도로명주소 일치(≤50m)면 같은 가게로 통합 */
-    if ((a._fb || b._fb) && dd <= 50) {
-      var fna = fbNameKey(a.name), fnb = fbNameKey(b.name);
-      if (fna && fnb && (fna === fnb || (fna.length >= 4 && fnb.length >= 4 && (fna.indexOf(fnb) >= 0 || fnb.indexOf(fna) >= 0)))) return true;
-      var fadA = fbAddrNorm(a.addr), fadB = fbAddrNorm(b.addr);
-      if (fadA && fadB && (fadA === fadB || (fadA.length >= 8 && fadB.length >= 8 && (fadA.indexOf(fadB) === 0 || fadB.indexOf(fadA) === 0)))) return true;
-    }
-    return false;
-  }
-  function sectorUpdateProgress() {
-    var el = $('secLoadProg');
-    if (!el) return;
-    el.textContent = sectorState.total ? (fmt(Math.min(sectorState.done, sectorState.total)) + '/' + fmt(sectorState.total)) : '';
-  }
-  /* =========================================================
-     v21.3.4 — 직접검색 F&B 인허가 3종 보강 (행안부 일반·휴게·제과 인허가 15154916·15154921·15155252)
-     · /api/fb-licenses?type=all&sido=…&sggu=…&dong=…&q=… 를 세션 캐시 + 502 시 1회 재시도로 병렬 조회
-     · 기존 네이버 지역 검색(5건 한계) + 소상공인 결과에 영업중 인허가 레코드를 합쳐 권역 내 영업중 경쟁점을 전수 표시
-     · 공식 개업일(LCPMT_YMD)·시설 면적(㎡)·업태를 상세 카드에 표시 (약 2일 지연)
-     ========================================================= */
-  var FB_LIC_RETRY_MS = 20000;
-  var fbState = { cache: {}, promise: {}, failAt: {} };
-  function fbLicCacheKey(sido, sggu, dong, q) { return [sido || '', sggu || '', dong || '', q || ''].join('|'); }
-  function fmtArea1(v) { var n = Number(v) || 0; return (Math.round(n * 10) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '㎡'; }
-  /* 인허가 상호 정규화 — 괄호 내용·법인 표기·금액·본점 표기·공백/기호 제거 (예: "동큐(Q)칼국수 3000원" = "동큐칼국수") */
-  function fbNameKey(s) {
-    return String(s || '')
-      .replace(/\([^)]*\)/g, '')
-      .replace(/주식회사|유한회사|\(주\)|㈜/g, '')
-      .replace(/본점/g, '점')
-      .replace(/\d+\s*원/g, '')
-      .replace(/[\s·・,.\-_/&+]/g, '')
-      .toLowerCase();
-  }
-  var FB_SIDO_RE = /^(서울특별시|부산광역시|대구광역시|인천광역시|광주광역시|대전광역시|울산광역시|세종특별자치시|경기도|강원특별자치도|충청북도|충청남도|전북특별자치도|전라남도|경상북도|경상남도|제주특별자치도|전남광주통합특별시)\s*/;
-  var FB_SIDO_SHORT_RE = /^(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\s+/;
-  function fbAddrNorm(s) {
-    var t = String(s || '').split('(')[0].split(',')[0].replace(/\s+/g, ' ').trim();
-    t = t.replace(FB_SIDO_RE, '').replace(FB_SIDO_SHORT_RE, '');
-    return t.replace(/\s+/g, '').toLowerCase();
-  }
-  function fbLicRegionNow() {
-    var R = acadRegionNow() || {};
-    var dongs = [];
-    for (var i = 0; i < (R.dongs || []).length; i++) {
-      var n = String(R.dongs[i] || '').replace(/\s+/g, '');
-      if (n && dongs.indexOf(n) < 0) dongs.push(n);
-    }
-    if ((!R.sido && !R.sggu) || !dongs.length) return null;
-    return { sido: R.sido || '', sggu: R.sgguRaw || R.sggu || '', dongs: dongs };
-  }
-  function fbLicUrl(sido, sggu, dong, q) {
-    var u = WORKER_BASE + '/api/fb-licenses?type=all';
-    if (sido) u += '&sido=' + encodeURIComponent(sido);
-    if (sggu) u += '&sggu=' + encodeURIComponent(sggu);
-    if (dong) u += '&dong=' + encodeURIComponent(dong);
-    u += '&q=' + encodeURIComponent(q);
-    return u;
-  }
-  function fbLicFetch(sido, sggu, dong, q) {
-    var k = fbLicCacheKey(sido, sggu, dong, q);
-    if (fbState.cache[k]) return Promise.resolve(fbState.cache[k]);
-    if (fbState.promise[k]) return fbState.promise[k];
-    if (fbState.failAt[k] && (Date.now() - fbState.failAt[k] < FB_LIC_RETRY_MS)) return Promise.resolve(null);
-    var u = fbLicUrl(sido, sggu, dong, q);
-    function attempt(n) {
-      return fetch(u, { headers: { 'Accept': 'application/json' } }).then(function (r) {
-        if (r.status >= 500 || r.status === 429) {
-          if (n < 1) return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return attempt(n + 1); });
-          return null;
-        }
-        return r.json().catch(function () { return null; });
-      }, function () {
-        if (n < 1) return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return attempt(n + 1); });
-        return null;
-      });
-    }
-    fbState.promise[k] = attempt(0).then(function (d) {
-      fbState.promise[k] = null;
-      if (!d || !d.ok || !Array.isArray(d.items)) { fbState.failAt[k] = Date.now(); return null; }
-      var out = [];
-      for (var i = 0; i < d.items.length; i++) {
-        var raw = d.items[i];
-        if (!raw || !raw.name) continue;
-        var lat = Number(raw.lat), lng = Number(raw.lng);
-        if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) continue;
-        out.push({
-          name: raw.name, addr: raw.addr || '', lotAddr: raw.lotAddr || '', lat: lat, lng: lng,
-          type: raw.type || '', typeName: raw.typeName || '', bizType: raw.bizType || '',
-          openDate: raw.openDate || '', closeDate: raw.closeDate || null,
-          area: (Number(raw.area) > 0 ? Number(raw.area) : null),
-          status: raw.status || '', tel: raw.tel || '', mngNo: raw.mngNo || '', updatedAt: raw.updatedAt || ''
-        });
-      }
-      fbState.cache[k] = out; delete fbState.failAt[k];
-      return out;
-    });
-    return fbState.promise[k];
-  }
-  function fbSectorItems(arr, job) {
-    var out = [];
-    for (var i = 0; i < (arr || []).length; i++) {
-      var r = arr[i];
-      if (!r || !r.name || !isFinite(r.lat) || !isFinite(r.lng) || !r.lat || !r.lng) continue;
-      out.push({
-        term: job.q, generic: false, name: r.name, addr: r.addr || r.lotAddr || '', cat: r.typeName || '',
-        lat: Number(r.lat), lng: Number(r.lng), link: '', tel: r.tel || '', source: 'fb', _fb: true,
-        openDate: r.openDate || '', closeDate: r.closeDate || null, area: (Number(r.area) > 0 ? Number(r.area) : null),
-        bizType: r.bizType || '', typeName: r.typeName || '', status: r.status || '', mngNo: r.mngNo || '', updatedAt: r.updatedAt || ''
-      });
-    }
-    return out;
-  }
-  /* 인허가 레코드가 네이버/소상공인 항목과 같은 가게로 합쳐질 때 공식 개업일·면적·업태 필드를 대표 항목에 보존 */
-  function fbMergeOfficial(target, src) {
-    if (!target || !src) return;
-    if (src.openDate && !target.openDate) target.openDate = src.openDate;
-    if (src.bizType && !target.bizType) target.bizType = src.bizType;
-    if (src.typeName && !target.typeName) target.typeName = src.typeName;
-    if (Number(src.area) > 0 && !(Number(target.area) > 0)) target.area = Number(src.area);
-    if (src.tel && !target.tel) target.tel = src.tel;
-    if (src.mngNo && !target.mngNo) target.mngNo = src.mngNo;
-    if (src.updatedAt && !target.updatedAt) target.updatedAt = src.updatedAt;
-    target._fbOfficial = true;
-  }
-  function refreshSector(force) {
-    if (!ENGINE) return;
-    document.body.classList.toggle('sector-noncv', sectorState.active !== 'cv');
-    if (!state.active) {
-      clearLayerMarkers('sector'); sectorState.key = ''; sectorState.loadingKey = ''; sectorState.loaded = false; sectorState.items = []; sectorState.token++;
-      return;
-    }
-    var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +350m까지 커버하는 확장 원
-    var def = sectorDef();
-    if (!q || def.id === 'cv') {
-      clearLayerMarkers('sector'); sectorState.key = ''; sectorState.loadingKey = ''; sectorState.loaded = false; sectorState.items = []; sectorState.token++;
-      if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
-      return;
-    }
-    var terms = sectorTerms(def);
-    if (!terms.length) { clearLayerMarkers('sector'); return; }
-    var key = sectorAreaKey(q, terms);
-    if (sectorState.loadingKey === key) return;
-    if (!force && sectorState.key === key && sectorState.loaded) { renderSectorMarkers(); return; }
-    sectorState.key = key;
-    sectorState.loadingKey = key;
-    sectorState.loaded = false;
-    sectorState.items = [];
-    sectorState.failed = 0;
-    sectorState.retrying = 0;
-    sectorState.total = 0;
-    sectorState.done = 0;
-    var token = ++sectorState.token;
-    clearLayerMarkers('sector');
-    var prefixes = sectorDongPrefixes();
-    if (!prefixes.length) prefixes = [''];
-    var jobs = [];
-    var genList = def.genericTerms || [];
-    for (var p = 0; p < prefixes.length; p++) {
-      for (var t = 0; t < terms.length; t++) {
-        jobs.push({ term: terms[t], generic: genList.indexOf(terms[t]) >= 0, q: (prefixes[p] ? prefixes[p] + ' ' : '') + terms[t] });
-      }
-    }
-    /* v21.3.4 — 직접검색(업종 › 직접 검색): 행안부 F&B 인허가 3종(/api/fb-licenses) 병렬 조회로 네이버 5건 한계 보강 */
-    var fbJobs = [];
-    if (def.id === 'custom') {
-      var fbR = fbLicRegionNow();
-      if (fbR) {
-        for (var fd = 0; fd < fbR.dongs.length && fd < 4; fd++) {
-          fbJobs.push({ sido: fbR.sido, sggu: fbR.sggu, dong: fbR.dongs[fd], q: terms[0] });
-        }
-      }
-    }
-    var fbRaw = [], fbLeft = fbJobs.length, naverLeft = 1;
-    sectorState.total = jobs.length + fbJobs.length;
-    sectorUpdateProgress();
-    function jobDone() {
-      if (token !== sectorState.token) return;
-      sectorState.done++;
-      sectorUpdateProgress();
-    }
-    function sectorFinalize() {
-      if (token !== sectorState.token) return;
-      var raws = sectorState.items.slice();
-      /* v20 — 개인카페·개인 베이커리·개인 치킨점: 이미 받은 소상공인 API 업종 데이터도 함께 합산 */
-      if (def.storeCatRe) raws = raws.concat(sectorStoreItems(def, q));
-      /* v21.3.4 — 행안부 F&B 인허가(영업중 전수) 합산 */
-      if (fbRaw.length) raws = raws.concat(fbRaw);
-      var cand = [];
-      for (var i = 0; i < raws.length; i++) {
-        var it = raws[i];
-        if (!it || !isFinite(it.lat) || !isFinite(it.lng)) continue;
-        if (!pointInCompArea(it.lat, it.lng)) continue;   // v20.7 — 다각형 경계 +350m 이내
-        if (!it._fromStore) {
-          if (!it.source) it.source = 'naver';
-          if (def.id !== 'custom') {
-            if (def.excludeRe && it.cat && def.excludeRe.test(it.cat)) continue;
-            if (def.catRe && it.cat && !def.catRe.test(it.cat)) continue;
-            if (it.generic && def.genericRe && !def.genericRe.test(String(it.name || ''))) continue;   // 일반 검색어(커피·베이커리 등)는 상호명 기준으로만 통과
-          }
-        }
-        it._sector = true; it.sector = def.id;
-        it.brandMeta = sectorMatchBrand(def, it.term, it.name);
-        cand.push(it);
-      }
-      cand = cand.filter(function (x) { return !isCompHidden(x); });
-      /* v20 — 전 업종 동일 브랜드 · 동일 주소지/≤35m 상시 중복 제거 (source 'naver' 우선 → 짧은 공식 지점명 → 가까운 순) */
-      var order = cand.slice().sort(function (a, b) {
-        var sa = (a.source === 'naver' ? 0 : 1) - (b.source === 'naver' ? 0 : 1);
-        if (sa) return sa;
-        var la = String(a.name || '').replace(/코리아/g, '').replace(/\s+/g, '').length;
-        var lb = String(b.name || '').replace(/코리아/g, '').replace(/\s+/g, '').length;
-        var ka = /코리아/.test(String(a.name || '')) ? 1 : 0, kb = /코리아/.test(String(b.name || '')) ? 1 : 0;
-        return la - lb || ka - kb || String(a.name || '').length - String(b.name || '').length;
-      });
-      var all = [];
-      for (var d1 = 0; d1 < order.length; d1++) {
-        var od = order[d1], dup = false;
-        for (var d2 = 0; d2 < all.length; d2++) {
-          if (sectorItemIsDup(od, all[d2])) {
-            /* v21.3.4 — 인허가(_fb) 레코드가 같은 가게로 합쳐지면 공식 개업일·면적·업태를 대표 항목에 보존 */
-            if (od._fb && !all[d2]._fb) fbMergeOfficial(all[d2], od);
-            else if (!od._fb && all[d2]._fb) fbMergeOfficial(od, all[d2]);
-            dup = true; break;
-          }
-        }
-        if (!dup) all.push(od);
-      }
-      var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
-      for (var k = 0; k < all.length; k++) all[k].dist = Math.round(haversine(ccp.lat, ccp.lng, all[k].lat, all[k].lng));
-      all.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
-      sectorState.items = all;
-      sectorState.loaded = true;
-      sectorState.loadingKey = '';
-      sectorState.lastCount = all.length;
-      renderSectorMarkers();
-      if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
-      var label = def.id === 'custom' ? ('"' + terms[0] + '"') : def.label;
-      /* v19 — 완료 토스트 제거(조용히 숨김): 로딩 중에는 하단 미니바 「분석 중…」만 표시 */
-    }
-    function finishSectorCheck() {
-      if (token !== sectorState.token) return;
-      if (naverLeft === 0 && fbLeft === 0) sectorFinalize();
-    }
-    if (fbJobs.length) {
-      for (var fj = 0; fj < fbJobs.length; fj++) {
-        (function (job) {
-          var ckf = fbLicCacheKey(job.sido, job.sggu, job.dong, job.q);
-          var hitc = fbState.cache[ckf];
-          if (hitc) { fbRaw = fbRaw.concat(fbSectorItems(hitc, job)); jobDone(); fbLeft--; setTimeout(finishSectorCheck, 0); return; }
-          fbLicFetch(job.sido, job.sggu, job.dong, job.q).then(function (arr) {
-            if (token !== sectorState.token) return;
-            if (arr) fbRaw = fbRaw.concat(fbSectorItems(arr, job));
-            jobDone(); fbLeft--;
-            finishSectorCheck();
-          });
-        })(fbJobs[fj]);
-      }
-    }
-    sectorRunQueue(jobs, 3, function (job, next) {
-      if (token !== sectorState.token) { next(); return; }
-      var ck = job.q + '|5';
-      var hit = sectorCacheGet(ck);
-      if (hit) { sectorState.items = sectorState.items.concat(hit); jobDone(); next(); return; }
-      /* v21.1 (#66247) — 5xx·네트워크 일시 오류는 1.2초 뒤 1회 자동 재시도(항목이 0곳으로 오해되지 않게) */
-      function sectorTry(attempt) {
-        function retryLater() {
-          sectorState.retrying = (sectorState.retrying || 0) + 1;
-          return new Promise(function (res) { setTimeout(res, 1200); }).then(function () {
-            sectorState.retrying = Math.max(0, (sectorState.retrying || 0) - 1);
-            if (token !== sectorState.token) return null;
-            return sectorTry(attempt + 1);
-          });
-        }
-        return fetch(WORKER_BASE + '/api/naver-local?q=' + encodeURIComponent(job.q) + '&display=5', { headers: { 'Accept': 'application/json' } }).then(function (r) {
-          if (r.status >= 500 && attempt < 1) return retryLater();
-          return r.json().catch(function () { return null; });
-        }, function () {
-          if (attempt < 1) return retryLater();
-          return null;
-        });
-      }
-      sectorTry(0)
-        .then(function (d) {
-          if (token !== sectorState.token) return;
-          var items = [];
-          if (d && d.ok && d.items) {
-            for (var i = 0; i < d.items.length; i++) {
-              var raw = d.items[i];
-              if (!raw || !isFinite(raw.lat) || !isFinite(raw.lng)) continue;
-              items.push({
-                term: job.term, generic: !!job.generic, name: raw.title || '', addr: raw.roadAddress || raw.address || '', cat: raw.category || '',
-                lat: Number(raw.lat), lng: Number(raw.lng), link: raw.link || '', tel: raw.telephone || '', source: 'naver'
-              });
-            }
-            sectorCachePut(ck, items);
-          } else if (token === sectorState.token) sectorState.failed++;
-          if (token === sectorState.token) sectorState.items = sectorState.items.concat(items);
-          jobDone();
-          next();
-        });
-    }, function () {
-      naverLeft = 0;
-      finishSectorCheck();
-    });
-  }
-  function renderSectorMarkers() {
-    clearLayerMarkers('sector');
-    if (!ENGINE || !state.active) return;
-    var def = sectorDef();
-    if (def.id === 'cv') return;
-    var arr = [];
-    var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
-    var items = sectorState.items || [];
-    /* v20 — 최인접 1순위 경쟁점 배지만 은은한 펄스 애니메이션(.near1) */
-    var nearIdx = -1;
-    for (var ni = 0; ni < items.length; ni++) {
-      var nit = items[ni];
-      if (!nit || !pointInCompArea(nit.lat, nit.lng) || isCompHidden(nit)) continue;   // v20.7 — 다각형 경계 +350m 이내
-      nearIdx = ni; break;
-    }
-    for (var i = 0; i < items.length; i++) {
-      (function (it) {
-        if (!it || !pointInCompArea(it.lat, it.lng)) return;
-        if (isCompHidden(it)) return;
-        var bm = it.brandMeta || sectorMatchBrand(def, it.term, it.name);
-        var dist = Math.round(haversine(ccp.lat, ccp.lng, it.lat, it.lng));
-        var html = '<div class="lymk lysec' + (i === nearIdx ? ' near1' : '') + '" style="--lc:' + bm.color + ';--ink:' + (bm.ink || '#FFFFFF') + '" title="' + esc(it.name + ' · 직선 ' + compDistTxt(dist)) + '">' + esc(bm.code) + '</div>';
-        var mh = ENGINE.addMarker({
-          lat: it.lat, lng: it.lng, html: html, wrapClass: 'ly-wrap', zIndex: 880,   /* v21.2.7 — 경쟁점 배지 상단 보호(N업소 800·대형 주거 600 위) */
-          onClick: function () { showSectorDetail(it); }
-        });
-        arr.push(mh);
-      })(items[i]);
-    }
-    layerMarkers.sector = arr;
-  }
-  function showSectorDetail(it) {
-    if (!detailEl || !it) return;
-    cpDetailSeq++;
-    stDetailSeq++;
-    var def = SECTOR_DEFS[it.sector] || sectorDef();
-    var bm = it.brandMeta || sectorMatchBrand(def, it.term, it.name);
-    state.selectedId = null; state.selectedPoiId = null; state.selectedClusterId = null;
-    detailEl.classList.remove('hidden');
-    var _str0 = $('stReport'); if (_str0) _str0.classList.add('hidden');
-    var _tb0 = $('tbReport'); if (_tb0) _tb0.classList.add('hidden');
-    var cp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건(빨간 중심 핀) 기준
-    var dist = Math.round(haversine(cp.lat, cp.lng, Number(it.lat), Number(it.lng)));
-    var dt = $('dType');
-    dt.textContent = bm.code || def.label; dt.style.background = bm.color || def.color; dt.style.color = bm.ink || '#FFFFFF';
-    $('dName').textContent = it.name || def.label;
-    $('dMeta').textContent = [it.addr, def.id === 'custom' ? ('검색어 ' + (it.term || '')) : def.label, it.cat].filter(Boolean).join(' · ');
-    dNum.classList.add('hidden');
-    dPoi.classList.add('hidden');
-    if (dSpec) dSpec.classList.add('hidden');
-    if (dSpecNote) dSpecNote.classList.add('hidden');
-    if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
-    var same = 0;
-    for (var i = 0; i < sectorState.items.length; i++) {
-      var x = sectorState.items[i];
-      if (x && pointInCompArea(x.lat, x.lng) && !isCompHidden(x)) same++;
-    }
-    var distVal = (dist >= 1000 ? (dist / 1000).toFixed(1) : dist) + '<span>' + (dist >= 1000 ? 'km' : 'm') + '</span>';
-    /* v21.3.4 — 직접검색: 행안부 F&B 인허가 공식 개업일·업태·시설 면적·전화 표시 (약 2일 지연) */
-    var fbOfficial = !!(it.openDate || it.bizType || Number(it.area) > 0 || it._fb);
-    var offRows = '';
-    if (it.openDate) offRows += cprRow('공식 개업일', esc(it.openDate) + (it.typeName ? ' · ' + esc(it.typeName) : ''));
-    if (it.bizType) offRows += cprRow('업태', esc(it.bizType));
-    if (Number(it.area) > 0) offRows += cprRow('시설 면적', esc(fmtArea1(it.area)));
-    if (it.tel) offRows += cprRow('전화', '<a class="lbtel" href="tel:' + esc(String(it.tel).replace(/[^0-9+]/g, '')) + '">' + esc(it.tel) + '</a>');
-    /* v16.7 — 배후세대 (200m) · 경합 중첩 · 후보지 독점 3줄 제거 · 최초 오픈일(인허가) 줄 추가 */
-    var rowsHtml = (offRows || '') +
-      (it.cat ? cprRow('분류', esc(it.cat)) : '') +
-      (it.addr ? cprRow('주소', esc(it.addr)) : '');
-    var srcIsNaver = it.source === 'naver';
-    var html = '<div class="cpr-grid2">' +
-      '<div class="cpr-card"><div class="cpr-k">후보지 거리</div><div class="cpr-v">' + distVal + '</div><div class="cpr-s">도보 약 ' + compWalkMin(dist) + '분</div></div>' +
-      '<div class="cpr-card"><div class="cpr-k">반경 ' + state.radius + 'm 내 ' + esc(def.label) + '</div><div class="cpr-v">' + fmt(same) + '<span>곳</span></div><div class="cpr-s">' + esc(bm.label || def.label) + ' 기준</div></div>' +
-      '</div>' +
-      '<div class="cpr-table">' + rowsHtml + '</div>' +
-      naverPlaceBtnHtml(it.name, it.addr) +
-      '<button type="button" class="cpr-circbtn" id="cprCircleBtn" aria-pressed="true"><span class="dot"></span>반경 교집합 원 <small>후보지와 동일 반경 <span id="cprCircleRad">' + state.radius + 'm</span></small></button>' +
-      '<button type="button" class="cpr-hidebtn" id="cprHideBtn">폐업 · 오류 제외 <small>환경설정에서 복원</small></button>';
-    var cpr = $('cpReport');
-    if (cpr) { cpr.innerHTML = html; cpr.classList.remove('hidden'); }
-    var hideBtn = $('cprHideBtn');
-    if (hideBtn) hideBtn.addEventListener('click', function () { excludeCompetitorFromDetail(it); });
-    /* v17 — 짧게 탭: 상세 카드만 열고 빨간 점선 원은 자동으로 켜지지 않음(카드 안 토글 버튼으로 켬 · 2초 롱프레스로 미리보기) */
-    compCircleOn = false; compCirclePoint = it; compCircleAreaKey = '';
-    hideCompIntersectCircle(); syncCompCircleBtn();
-    setStorePillFocus('__all__');
-    var circBtn = $('cprCircleBtn');
-    if (circBtn) circBtn.addEventListener('click', function () {
-      compCircleOn = !compCircleOn;
-      if (compCircleOn) showCompIntersectCircle(compCirclePoint || it); else hideCompIntersectCircle();
-      syncCompCircleBtn();
-    });
-  }
-  /* v21.9.3 (#75447) — 상단 모드 칩 바 활성 상태 동기화 (편의점=기본 상권분석 · 전용 모드 4개 · 담배소매인 순간 보기) */
-  function syncTopModeBar() {
-    var bar = document.getElementById('topModeBar');
-    if (!bar) return;
-    var ded = (typeof DED !== 'undefined' && DED && DED.mode) ? DED.mode : '';
-    var peek = false;
-    try { if (typeof tbPeek !== 'undefined' && tbPeek) peek = !!tbPeek.on; } catch (e0) {}
-    var cv = document.getElementById('btnSector');
-    if (cv) {
-      var onCv = !ded && !peek;
-      cv.classList.toggle('active', onCv);
-      cv.setAttribute('aria-pressed', onCv ? 'true' : 'false');
-    }
-    var dedMap = { tobacco: 'railTobacco', kinder: 'railKinder', newapt: 'railNewApt', exp: 'railExpCheck' };
-    Object.keys(dedMap).forEach(function (k) {
-      var b = document.getElementById(dedMap[k]);
-      if (!b) return;
-      var on = (ded === k);
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    var pk = document.getElementById('railTobacPeek');
-    if (pk) { pk.classList.toggle('active', peek); pk.setAttribute('aria-pressed', peek ? 'true' : 'false'); }
-  }
   function syncSectorChips() {
-    /* v21.4.0 (#69310) — 업종별 레일 전용 버튼(담배공고 · 노유자) 표시 전환용: body[data-sector] 에 현재 업종을 반영 */
-    try { document.body.setAttribute('data-sector', sectorState.active || 'cv'); } catch (e) {}
-    var chips = document.querySelectorAll('.secopt');
-    for (var i = 0; i < chips.length; i++) {
-      var on = chips[i].getAttribute('data-sector') === sectorState.active;
-      chips[i].classList.toggle('on', on);
-      chips[i].setAttribute('aria-selected', on ? 'true' : 'false');
-      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
-    /* v21.0.7 (#65687) — 레일 맨 위 「업종」 타일: 단색 업종 아이콘 + 현재 업종 이름 */
-    var sbtn = $('btnSector'), snm = $('btnSectorName');
-    if (sbtn) {
-      sbtn.setAttribute('data-sector', sectorState.active || 'cv');
-      sbtn.setAttribute('aria-label', '업종 선택 — ' + sectorTileLabel());
-      sbtn.setAttribute('title', '업종 선택 — ' + (sectorState.active === 'custom' && sectorState.custom ? sectorState.custom : sectorTileLabel()));
-    }
-    if (snm) snm.textContent = sectorTileLabel();
-    var form = $('sectorCustomForm');
-    if (form) form.classList.toggle('hidden', sectorState.active !== 'custom');
+    /* v21.9.4 — 편의점 전용: body[data-sector=cv] 고정 + 상단 「편의점」 칩 활성 동기화만 유지 */
+    try { document.body.setAttribute('data-sector', 'cv'); } catch (e0) {}
     try { syncTopModeBar(); } catch (eTmb) {}
     if (typeof updateTopVar === 'function') updateTopVar();
   }
-  /* =========================================================
-     v21.0.6 (#65525·#65530·#65538·#65543) — 우측 레일 맨 위 「업종」 타일 + 업종 선택 팝오버
-     · 상단 가로 업종 칩 줄을 거둬(상단 여백 48~52px 절약) 레일 왼쪽 팝오버로 옮김
-     · 항목 선택 즉시 업종 전환(activateSector) + 팝오버 자동 닫힘 · 직접 검색만 입력창 포커스 유지
-     · 팝오버가 열려 있는 동안 레일 자동 숨김은 railPopoverOpen() 이 막는다 (body.sector-pop-open)
-     ========================================================= */
-  function sectorTileLabel() {
-    if (sectorState.active === 'custom') return '직접검색';
-    var d = SECTOR_DEFS[sectorState.active];
-    return d ? d.label : '편의점';
-  }
-  function sectorPopIsOpen() { var p = $('sectorPop'); return !!(p && !p.classList.contains('hidden')); }
-  function sectorPopOpen(on) {
-    var p = $('sectorPop'), sbtn = $('btnSector');
-    if (!p) return;
-    on = !!on;
-    p.classList.toggle('hidden', !on);
-    if (document.body) document.body.classList.toggle('sector-pop-open', on);
-    if (sbtn) sbtn.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (on) {
-      var form = $('sectorCustomForm');
-      if (form) form.classList.toggle('hidden', sectorState.active !== 'custom');
-    } else if (typeof setPcSearchDown === 'function') {
-      setPcSearchDown(false);
-    }
-  }
-  function clearSectorSelection() {
-    sectorState.loaded = false; sectorState.items = []; sectorState.key = ''; sectorState.loadingKey = ''; sectorState.token++;
-    clearLayerMarkers('sector');
-  }
-  function activateSector(id) {
-    if (!SECTOR_DEFS[id]) return;
-    sectorState.active = id;
-    sectorFilter = '';
-    syncSectorChips();
-    clearSectorSelection();
-    /* v20.11 — 환경설정 패널이 열려 있으면 업종 바 전환 즉시 동적 문구 갱신 (영역 없이도) */
-    if (state.tab === 'cfg' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
-    if (id === 'custom') {
-      var inp = $('sectorCustomInput');
-      if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
-      if (!String(sectorState.custom || '').trim()) {
-        if (!state.active) toast('먼저 지도에서 영역(반경)을 선택해 주세요.', 2200);
-        return;
-      }
-    }
-    if (!state.active) { toast('먼저 지도에서 영역(반경)을 선택해 주세요.', 2200); return; }
-    refreshSector(true);
-    if (state.tab === 'ai' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
-  }
   (function () {
-    var sbtn = $('btnSector'), pop = $('sectorPop');
-    if (!sbtn || !pop) return;
+    var sbtn = $('btnSector');
+    if (!sbtn) return;
     sbtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      /* v21.9.3 (#75447) — 전용 모드에서 「편의점」 칩 → 상권분석(편의점) 복귀 · 순간 보기 중이면 해제 */
-      if (typeof dedActive === 'function' && dedActive()) { try { exitDedicated(); } catch (e0x) {} return; }
-      if (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) { try { tbPeekSet(false); } catch (e1x) {} }
-      sectorPopOpen(!sectorPopIsOpen());
+      /* v21.9.4 (#75903) — 첫 칩 「분석지도」: 전용 모드·담배소매인 순간 보기에서 언제든 기본 상권분석 지도로 복귀 */
+      var back = false;
+      if (typeof dedActive === 'function' && dedActive()) { try { exitDedicated(); back = true; } catch (e0x) {} }
+      if (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) { try { tbPeekSet(false); back = true; } catch (e1x) {} }
+      try { if (typeof setTab === 'function' && state.tab && state.tab !== 'map') setTab('map'); } catch (eTab) {}
+      try { if (typeof syncTopModeBar === 'function') syncTopModeBar(); } catch (eSm) {}
+      try { if (typeof syncGuidePill === 'function') syncGuidePill(); } catch (eGp) {}
+      void back;
     });
-    pop.addEventListener('click', function (e) {
-      var chip = e.target && e.target.closest ? e.target.closest('.secopt') : null;
-      if (!chip) return;
-      var id = chip.getAttribute('data-sector');
-      if (!SECTOR_DEFS[id]) return;
-      if (id === 'custom') { activateSector('custom'); return; }   /* 직접 검색: 입력창 포커스·팝오버 열어 둠 */
-      sectorPopOpen(false);                                         /* 선택 즉시 업종 전환 + 팝오버 자동 닫힘 */
-      if (id === sectorState.active) return;                        /* 같은 업종 재탭: 상태 유지 */
-      activateSector(id);
-    });
-    document.addEventListener('pointerdown', function (e) {
-      if (!sectorPopIsOpen()) return;
-      var t = e.target;
-      if (t && t.closest && (t.closest('#sectorPop') || t.closest('#btnSector'))) return;
-      sectorPopOpen(false);
-    }, true);
-    document.addEventListener('keydown', function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && sectorPopIsOpen()) sectorPopOpen(false); });
-    var form = $('sectorCustomForm'), input = $('sectorCustomInput');
-    if (form && input) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var kw = String(input.value || '').replace(/\s+/g, ' ').trim();
-        if (!kw) { toast('검색할 업종·브랜드 키워드를 입력해 주세요. (예: 다이소, 올리브영, 약국)', 2400); setPcSearchDown(false); try { input.focus(); } catch (er) {} return; }
-        /* v21.5.5 (#71310·f_08) — 조회·엔터 제출 즉시 팝오버를 닫고 키보드도 blur(지도·진행률이 바로 보이게) */
-        try { input.blur(); } catch (eb1) {}
-        try { if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur(); } catch (eb2) {}
-        sectorPopOpen(false);
-        sectorState.custom = kw;
-        sectorState.active = 'custom';
-        syncSectorChips();
-        clearSectorSelection();
-        if (state.tab === 'cfg' && tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
-        setPcSearchDown(false);   // v20.4 (#62240) — PC(≥900px) 직접 검색도 제출(Enter·적용) 시 카드 리프트업
-        if (!state.active) { toast('먼저 지도에서 영역(반경)을 선택해 주세요.', 2200); return; }
-        refreshSector(true);
-      });
-      /* v20.4 (#62240) — PC(≥900px) 직접 검색 입력창도 상단 검색창(#q)과 동일하게
-         focus/input 시 좌측 카드(시트·탭 패널)가 내려가고, 제출·Esc·×(clear)·빈 값·blur 시 다시 올라온다 */
-      input.addEventListener('focus', function () { if (typeof pcSearchDesktop === 'function' && pcSearchDesktop()) setPcSearchDown(true); });
-      input.addEventListener('input', function () {
-        if (typeof pcSearchDesktop !== 'function' || !pcSearchDesktop()) { setPcSearchDown(false); return; }
-        setPcSearchDown(String(input.value || '').trim().length > 0);
-      });
-      input.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Esc') setPcSearchDown(false); });
-      input.addEventListener('blur', function () { setPcSearchDown(false); });
-      input.addEventListener('search', function () { if (!String(input.value || '').trim()) setPcSearchDown(false); });   // type=search × 버튼
-    }
   })();
   /* 경쟁점 목록/최인접 배너 탭 → 지도보기 탭 전환 · 해당 점포로 이동 · 상세 카드 */
   function focusCompetitor(c) {
@@ -8326,13 +7525,19 @@
     if (totalBld) totalBld.textContent = '건물 –개';
     if (areaInfo) areaInfo.textContent = '면적 –';
     if (listMeta) listMeta.textContent = '분석 중…';
-    TYPE_KEYS.forEach(function (t) { var el = $('sum-' + t); if (el) el.textContent = '–'; });
+    TYPE_KEYS.forEach(function (t) {
+      var el = $('sum-' + t); if (el) el.textContent = '–';
+      var tr0 = document.querySelector('.typerow[data-type="' + t + '"]'); if (tr0) tr0.classList.remove('zhide');
+      var pd0 = document.getElementById('typeDetail-' + t); if (pd0) pd0.classList.remove('zhide');
+    });
+    var te0 = $('typerowsEmpty'); if (te0) te0.classList.add('hidden');
   }
   function setSummaryLoading(on) {
     state.summaryLoading = !!on;
     if (document.body) document.body.classList.toggle('summary-loading', !!on);
     try { if (typeof surveyBusySync === 'function') surveyBusySync(); } catch (eSb3) {}
     if (on) applySummaryLoadingPlaceholder();
+    try { if (typeof refreshSheetAi === 'function') refreshSheetAi(true); } catch (eAiL) {}
   }
 
   function renderSummary(res) {
@@ -8359,7 +7564,20 @@
       if (tr) { tr.classList.toggle('off', !state.enabled[t]); tr.setAttribute('aria-pressed', state.enabled[t] ? 'true' : 'false'); tr.setAttribute('aria-expanded', (typerOpen && typerOpen[t]) ? 'true' : 'false'); }
     });
     if (listMeta) listMeta.textContent = fmt(res.inside.length) + '개 · ' + fmt(res.total) + '세대';   /* v21.2.6 — 추가 상권 정보의 중복 「포함된 건물」 목록 삭제 */
+    /* v21.9.4 (#75764) — 주거 유형: 0세대 항목 자동 숨김 · 전부 0이면 「해당 없음」 1줄만 */
+    var anyTypeRow = false;
+    TYPE_KEYS.forEach(function (t) {
+      var v = (res.byType[t] && res.byType[t].sum) || 0;
+      var show = v > 0;
+      var tr = document.querySelector('.typerow[data-type="' + t + '"]');
+      var pd = document.getElementById('typeDetail-' + t);
+      if (tr) tr.classList.toggle('zhide', !show);
+      if (pd) { pd.classList.toggle('zhide', !show); if (!show && typerOpen && typerOpen[t]) { try { closeTyperDetail(t); } catch (eZt) {} } }
+      if (show) anyTypeRow = true;
+    });
+    var te = $('typerowsEmpty'); if (te) te.classList.toggle('hidden', anyTypeRow);
     updateConvLine();
+    try { if (typeof refreshSheetAi === 'function') refreshSheetAi(); } catch (eAiS) {}
   }
 
   /* 최인접 편의점 — 상가(상권)정보 실데이터(/api/stores competitors)에서 자동 계산 */
@@ -9004,6 +8222,7 @@
       /* v21.6.8 (#72689·#72698·#72708) — 펼칠 때 스크롤을 맨 위로 되돌려 총 세대수 숫자 잘림(0px)을 막고,
          PC(≥900px)는 CSS max-height(검색창 아래 +10px ~ 하단 16px)까지 내용 높이만큼 펼친다(height:auto → 넘치면 s-body 내부 스크롤) */
       var sbTop = document.getElementById('sBody'); if (sbTop) sbTop.scrollTop = 0;
+      try { refreshSheetAi(); } catch (eAi0) {}
       applyOpenSheetHeight();
       /* v21.7.9 (#74121) — 높이 전환(0.34s) 후 한 번 더 스크롤을 맨 위로: 상단 총 세대수 숫자 잘림 0px 보장 */
       (function (tok) {
@@ -9371,7 +8590,7 @@
   }
   function updateZoneBadge() {
     if (!zoneBadgeEl) return;
-    var on = !!state.active && state.mode === 'radius' && state.zoneMode !== 'radius';
+    var on = !!state.active && state.mode === 'radius' && state.zoneMode !== 'radius' && !(typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on);
     zoneBadgeEl.classList.toggle('hidden', !on);
     if (on) zoneBadgeEl.innerHTML = '<i></i><span>' + esc(zoneBadgeText()) + '</span>' + (wideZone() ? '<small> · 광역 모드 · 핵심 거점 중심 표시</small>' : '');
   }
@@ -9402,7 +8621,7 @@
   }
   function renderZoneOverlay() {
     if (!ENGINE) return;
-    if (dedActive()) { try { ENGINE.showCircle(false); } catch (eDZ) {} return; }   /* v21.4.4 — 전용 모드에서는 권역 도형 숨김 · v21.4.8 반경 원 100% 숨김 유지 */
+    if (dedActive() || (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on)) { try { ENGINE.showCircle(false); } catch (eDZ) {} return; }   /* v21.4.4 — 전용 모드·담배소매인 순간 보기에서는 권역 도형 숨김 */
     var isR = state.mode === 'radius';
     var usePoly = isR && zonePolyActive();
     if (usePoly) {
@@ -10588,85 +9807,41 @@
     polyPreview.items = [];
   }
   function polyPreviewCollect(d, la, ln) {
-    var out = [], def = sectorDef(), i, maxD = POLY_PREVIEW_RADIUS_M;
-    if (def.id === 'cv') {
-      var raw = (d && d.competitors) || [];
-      for (i = 0; i < raw.length; i++) {
-        var c = raw[i];
-        if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
-        if (!compIsRetail(c, c.source === 'naver')) continue;
-        var cla = Number(c.gLat || c.lat), cln = Number(c.gLng || c.lng);
-        if (!cla || !cln) continue;
-        var cd = haversine(la, ln, cla, cln);
-        if (cd > maxD) continue;
-        var ik = c.kind === 'mart' ? 'mart' : 'cv';
-        var it = {
-          kind: ik, brand: compBrandResolve(ik, c.brand, (c.name || '') + ' ' + (c.bizesNm || '')),
-          name: c.name || '', bizesNm: c.bizesNm || '', brchNm: c.brchNm || '', addr: c.addr || '', cat: c.cat || '',
-          lat: cla, lng: cln, dist: Math.round(cd), source: c.source === 'naver' ? 'naver' : 'public'
-        };
-        if (isCompHidden(it)) continue;
-        out.push(it);
-      }
-      out.sort(function (a, b) { return a.dist - b.dist || compTitle(a).localeCompare(compTitle(b), 'ko'); });
-    } else {
-      var stArr = (d && d.stores) || [];
-      var kw = def.id === 'custom' ? String(sectorState.custom || '').replace(/\s+/g, ' ').trim() : '';
-      if (def.id === 'custom' && !kw) return out;
-      var seen = {};
-      for (i = 0; i < stArr.length; i++) {
-        var s = stArr[i];
-        if (!s || !isFinite(s.lat) || !isFinite(s.lng) || !s.lat || !s.lng) continue;
-        var sd = haversine(la, ln, Number(s.lat), Number(s.lng));
-        if (sd > maxD) continue;
-        var cat = [s.scls, s.mcls, s.lcls, s.cat].filter(Boolean).join(' ');
-        var nm = String(s.name || ((s.bizesNm || '') + ' ' + (s.brchNm || ''))).replace(/\s+/g, ' ').trim();
-        if (!nm) continue;
-        if (def.id === 'custom') {
-          if (nm.toLowerCase().indexOf(kw.toLowerCase()) < 0 && cat.toLowerCase().indexOf(kw.toLowerCase()) < 0) continue;
-        } else {
-          if (!def.storeCatRe) continue;
-          if (def.excludeRe && def.excludeRe.test(cat)) continue;
-          if (!def.storeCatRe.test(cat) && !(def.genericRe && def.genericRe.test(nm))) continue;
-        }
-        var nk = nm.replace(/\s+/g, '').toLowerCase() + '|' + Math.round(Number(s.lat) * 1e4) + ',' + Math.round(Number(s.lng) * 1e4);
-        if (seen[nk]) continue; seen[nk] = 1;
-        var sit = {
-          term: '', generic: false, name: nm, addr: s.addr || '', cat: s.scls || s.mcls || s.lcls || s.cat || '',
-          lat: Number(s.lat), lng: Number(s.lng), link: '', tel: '', source: 'public', _fromStore: true, _sector: true, sector: def.id,
-          dist: Math.round(sd)
-        };
-        sit.brandMeta = sectorMatchBrand(def, '', nm);
-        if (isCompHidden(sit)) continue;
-        out.push(sit);
-      }
-      out.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
+    var out = [], i, maxD = POLY_PREVIEW_RADIUS_M;
+    var raw = (d && d.competitors) || [];
+    for (i = 0; i < raw.length; i++) {
+      var c = raw[i];
+      if (!c || !isFinite(c.lat) || !isFinite(c.lng)) continue;
+      if (!compIsRetail(c, c.source === 'naver')) continue;
+      var cla = Number(c.gLat || c.lat), cln = Number(c.gLng || c.lng);
+      if (!cla || !cln) continue;
+      var cd = haversine(la, ln, cla, cln);
+      if (cd > maxD) continue;
+      var ik = c.kind === 'mart' ? 'mart' : 'cv';
+      var it = {
+        kind: ik, brand: compBrandResolve(ik, c.brand, (c.name || '') + ' ' + (c.bizesNm || '')),
+        name: c.name || '', bizesNm: c.bizesNm || '', brchNm: c.brchNm || '', addr: c.addr || '', cat: c.cat || '',
+        lat: cla, lng: cln, dist: Math.round(cd), source: c.source === 'naver' ? 'naver' : 'public'
+      };
+      if (isCompHidden(it)) continue;
+      out.push(it);
     }
+    out.sort(function (a, b) { return a.dist - b.dist || compTitle(a).localeCompare(compTitle(b), 'ko'); });
     return out.slice(0, POLY_PREVIEW_MAX);
   }
   function renderPolyPreview(d, la, ln) {
     if (!ENGINE || !polyPreviewActive()) return;
-    var def = sectorDef();
     var items = polyPreviewCollect(d, la, ln);
     polyPreview.items = items;
     var arr = [];
     for (var i = 0; i < items.length; i++) {
       (function (it, idx) {
-        if (def.id === 'cv') {
-          var bm = compBrand(it.brand);
-          var html = '<div class="lymk lycv' + (it.kind === 'mart' ? ' mart' : '') + (it.brand === 'NH' ? ' nh' : '') + (idx === 0 ? ' near1' : '') + '" style="--lc:' + bm.color + '" title="250m 미리보기 · ' + esc(compTitle(it) + ' · 직선 ' + compDistTxt(it.dist)) + '">' + esc(bm.code) + '</div>';
-          arr.push(ENGINE.addMarker({
-            lat: it.lat, lng: it.lng, html: html, wrapClass: 'ppv-wrap', zIndex: it.kind === 'mart' ? 890 : 900,
-            onClick: function () { cpListCache = items; showCompetitorDetail(it); }
-          }));
-        } else {
-          var bm2 = it.brandMeta || sectorMatchBrand(def, '', it.name);
-          var html2 = '<div class="lymk lysec' + (idx === 0 ? ' near1' : '') + '" style="--lc:' + bm2.color + ';--ink:' + (bm2.ink || '#FFFFFF') + '" title="250m 미리보기 · ' + esc(it.name + ' · 직선 ' + compDistTxt(it.dist)) + '">' + esc(bm2.code) + '</div>';
-          arr.push(ENGINE.addMarker({
-            lat: it.lat, lng: it.lng, html: html2, wrapClass: 'ppv-wrap', zIndex: 880,
-            onClick: function () { showSectorDetail(it); }
-          }));
-        }
+        var bm = compBrand(it.brand);
+        var html = '<div class="lymk lycv' + (it.kind === 'mart' ? ' mart' : '') + (it.brand === 'NH' ? ' nh' : '') + (idx === 0 ? ' near1' : '') + '" style="--lc:' + bm.color + '" title="250m 미리보기 · ' + esc(compTitle(it) + ' · 직선 ' + compDistTxt(it.dist)) + '">' + esc(bm.code) + '</div>';
+        arr.push(ENGINE.addMarker({
+          lat: it.lat, lng: it.lng, html: html, wrapClass: 'ppv-wrap', zIndex: it.kind === 'mart' ? 890 : 900,
+          onClick: function () { cpListCache = items; showCompetitorDetail(it); }
+        }));
       })(items[i], i);
     }
     polyPreview.markers = arr;
@@ -13401,7 +12576,7 @@
   }
   function layerBusy(n) { var ph = layerPhase[n]; return ph === 'loading' || ph === 'retrying'; }
   function layerBusyText() { return '자료 정리 중…'; }
-  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], sector: [], dongchips: [], hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [], pubs: [], redev: [] };
+  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], dongchips: [], hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [], pubs: [], redev: [] };
   /* v21.6.4 — 정비구역 경계 폴리곤 오버레이(item.polygon 이 배열로 올 때만 그림 · 현재 전부 null → 0개) */
   var layerPolys = { redev: [] };
   /* 3차 보조 상태: 상가 드릴다운 필터 · 경쟁점 필터 · 히트맵 계산 결과 */
@@ -13482,13 +12657,13 @@
   /* 제외/복원 후 — 지도 핀 · 최인접 편의점 · AI분석 경쟁점 현황 · 경합/배후 비교(경쟁점 상세 풀)에 즉시 반영 */
   function refreshCompetitorViews() {
     if (layers.stores || layers.storePills) renderLayerMarkers('stores');
-    if (typeof renderSectorMarkers === 'function' && sectorState.active !== 'cv') renderSectorMarkers();
     var d = layerState.data.stores;
     var ccp = polyRefPoint();   // v20.10 — 다각형이면 후보 물건 빨간 중심 핀 기준
     cpListCache = (d && d.ok) ? storeCompetitors(d, ccp.lat, ccp.lng) : [];
     if (state.tab === 'ai' || state.tab === 'cfg') {
       if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel();
     }
+    try { if (typeof refreshSheetAi === 'function') refreshSheetAi(true); } catch (eAiC) {}
   }
   function excludeCompetitorFromDetail(c) {
     if (!c) return;
@@ -14224,7 +13399,9 @@
     if (lp.auxTimer) { try { clearInterval(lp.auxTimer); } catch (e) {} lp.auxTimer = null; }
     lp.auxHold = false; lp.auxStartedAt = 0;
   }
-  /* 현재 ON 상태인 보조 레이어 중 아직 데이터·마커가 끝나지 않은 것 목록 */
+  /* 현재 ON 상태인 보조 레이어 중 아직 데이터·마커가 끝나지 않은 것 목록
+     v21.9.4 (#75749) — /api/transit-usage(지하철·버스 승하차 통계, 콜드 지역 약 19초)·유동 히트맵은 여기 넣지 않는다:
+     조사·분석 우선 집합(세대수·경쟁점·업소·기본 시설)이 끝나면 즉시 완료 → 승하차는 백그라운드 도착 즉시 해당 칸·히트맵만 조용히 갱신 */
   function lpAuxPendingList() {
     var out = [];
     try {
@@ -14233,7 +13410,6 @@
       if (layers.bus && layerBusy('bus')) out.push('bus');
       if (layers.lodging && layerBusy('lodging')) out.push('lodging');
       if (layers.edu && layerBusy('edu')) out.push('edu');
-      if ((layers.subway || layers.bus || layers.heat) && (layerBusy('subway') || layerBusy('transit'))) out.push('transit');
       if (layers.hospitals && typeof hospitalsState !== 'undefined' && hospitalsState &&
           (hospitalsState.loading || (hospitalsState.promise && !hospitalsState.data && !hospitalsState.err))) out.push('hospitals');
       if (layers.library && typeof librariesState !== 'undefined' && librariesState &&
@@ -14273,7 +13449,6 @@
         }
         if (fBusy) out.push('factory');
       }
-      if (layers.heat && heatRenderTimer) out.push('heat');
     } catch (e) {}
     return out;
   }
@@ -15179,8 +14354,6 @@
       if (!init()) return;
       if (reducedMotion()) return;
       if (typeof dedActive === 'function' && dedActive()) return;   /* v21.4.8 (#70427) — 전용 모드에서는 원형 그리드·레이더 미표시 */
-      /* v21.5.5 (#71310·f_08) — 조사·분석이 시작되면 열려 있던 업종 선택 팝오버를 자동으로 닫아 지도가 가리지 않게(입력 포커스 중이면 유지) */
-      try { if (typeof sectorPopIsOpen === 'function' && sectorPopIsOpen() && !(document.activeElement && document.activeElement.id === 'sectorCustomInput')) sectorPopOpen(false); } catch (eSP) {}
       clearTimeout(fadeTimer); fadeTimer = null;
       clearTimeout(radarTimer); radarTimer = null;
       stopRaf();
@@ -15817,8 +14990,25 @@
      · 샤드 좌표가 없는 필지(0.03~0.72%)만 기존 liveGeocodeAll() 로 폴백 → 누락 0% 유지. 샤드 실패/없는 동은 기존 실시간 경로 100% 그대로.
      ========================================================= */
   var SHARD_BASE = 'data/shards/';
+  var SHARD_REMOTE_BASE = 'https://yg6072-max.github.io/siteon-shards/';   /* v21.9.4 (#75749) — 전국 242동 정적 샤드(.json.gz 전용 · 같은 GitHub Pages 호스트) */
   var shardMf = null;            // 세션 1회 manifest 캐시(no-store)
+  var shardRemoteMf = null;      // 원격 manifest 캐시(세션 1회)
   var shardBuiltUsed = '';       // 이번 세션에 사용한 샤드 기준일(출처 표 표시용)
+  var shardRemoteUsed = 0;       // 이번 세션 원격 샤드로 처리한 법정동 수(디버그용)
+  function shardFetchJson(base, file) {
+    return fetch(base + file, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  /* 원격 siteon-shards 는 .json.gz 만 제공 → DecompressionStream('gzip') 으로 해제(미지원 브라우저는 null → 기존 실시간 경로 폴백) */
+  function shardFetchGz(base, file) {
+    if (typeof DecompressionStream !== 'function' || typeof Response !== 'function') return Promise.resolve(null);
+    return fetch(base + file).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+      if (!buf || !buf.byteLength) return null;
+      try {
+        var stream = new Response(buf).body.pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).text().then(function (t) { return JSON.parse(t); });
+      } catch (e) { return null; }
+    }).catch(function () { return null; });
+  }
   function shardLoad(code10) {
     if (!/^[0-9]{10}$/.test(String(code10 || ''))) return Promise.resolve(null);
     if (shardMf === null) {
@@ -15828,8 +15018,19 @@
     }
     return shardMf.then(function (mf) {
       var ent = mf && mf.dongs && mf.dongs[code10];
-      if (!ent || !ent.json) return null;
-      return fetch(SHARD_BASE + ent.json).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });   // Pages 자동 gzip 해제
+      if (ent && ent.json) {
+        return fetch(SHARD_BASE + ent.json).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });   // Pages 자동 gzip 해제
+      }
+      /* v21.9.4 (#75749) — 허브 로컬 샤드(30동)에 없으면 전국 siteon-shards(242동 · .json.gz) 원격 폴백 */
+      if (shardRemoteMf === null) shardRemoteMf = shardFetchJson(SHARD_REMOTE_BASE, 'manifest.json');
+      return shardRemoteMf.then(function (rmf) {
+        var rent = rmf && rmf.dongs && rmf.dongs[code10];
+        if (!rent || !rent.file) return null;
+        return shardFetchGz(SHARD_REMOTE_BASE, rent.file).then(function (rsh) {
+          if (rsh && rsh.titles && rsh.cols) { shardRemoteUsed++; try { shardBuiltUsed = String(rsh.built || rent.built || shardBuiltUsed); } catch (eR0) {} }
+          return rsh;
+        });
+      });
     }).then(function (sh) {
       if (!sh || !sh.titles || !sh.cols) return null;
       var c = sh.cols;
@@ -16253,7 +15454,7 @@
      (f_03: 새 위치로 옮긴 직후 새 데이터 도착 전까지 권역 밖에 남던 노은고매점 보라 「1」·옛 상가 마커) */
   function clearAreaLayerMarkers() {
     try { resetStoreMixFilter(false); } catch (eSM0) {}   /* v21.8.4 — 새 권역 재조사 시 업종 구성 순간 보기 해제 */
-    var names = ['stores', 'bus', 'lodging', 'edu', 'subway', 'heat', 'hospitals', 'kinder', 'library', 'sector'];
+    var names = ['stores', 'bus', 'lodging', 'edu', 'subway', 'heat', 'hospitals', 'kinder', 'library'];
     for (var i = 0; i < names.length; i++) { try { clearLayerMarkers(names[i]); } catch (e) {} }
     try { acadClearRendered(); } catch (e) {}
     try { facClearRendered(); } catch (e) {}
@@ -20225,36 +19426,50 @@
     } catch (e) {}
     return false;
   }
+  /* v21.9.4 (#75764) — 「켜진 레이어」 카테고리 구분 + 0곳·빈 카테고리 자동 숨김 (실제 레이어 16종) */
+  var ON_LAYER_CATS = [
+    { id: 'trade', label: '상권·주거', keys: ['markers', 'competitors', 'storePills', 'lodging', 'heat'] },
+    { id: 'edu', label: '교통·학군', keys: ['bus', 'subway', 'edu', 'kinder', 'academy', 'library'] },
+    { id: 'pub', label: '공공·개발', keys: ['hospitals', 'pubs', 'redev', 'newapt', 'factory'] }
+  ];
   function updateOnLayers() {
     var sec = document.getElementById('onLayersSec'), wrap = document.getElementById('onLayerRows');
     if (!sec || !wrap) return;
     var html = '';
     var pend = [];
     try { pend = lpAuxPendingList(); } catch (ePend) {}
-    for (var i = 0; i < ON_LAYER_DEFS.length; i++) {
-      var k = ON_LAYER_DEFS[i][0];
-      if (!onLayerIsOn(k)) { if (onLayerOpen[k]) closeOnLayerDetail(k); continue; }
-      if (ON_LAYER_MAIN[k]) ON_LAYER_ITEMS[k] = onLayerMainItems(k);
-      var n = (k !== 'heat') ? (ON_LAYER_MAIN[k] ? ((ON_LAYER_ITEMS[k] && ON_LAYER_ITEMS[k].length) || 0) : ((layerMarkers[k] && layerMarkers[k].length) || 0)) : 0;
-      var busy = onLayerBusyNow(k, pend);
-      var zero = false, val;
-      if (k === 'heat') val = '표시 중';
-      else if (busy) val = '로딩 중…';
-      else if (n > 0) val = '<b>' + fmt(n) + '</b>곳';
-      else { val = '0곳'; zero = true; }
-      var valCls = 'ival' + (zero ? ' iv-zero' : '');
-      var icon = '<i class="iicon" style="background:' + ON_LAYER_DEFS[i][2] + '"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>';
-      if (ON_LAYER_ITEMS[k]) {
-        html += '<button type="button" class="infrarow onlay" data-onlayer="' + k + '" aria-expanded="' + (onLayerOpen[k] ? 'true' : 'false') + '" title="눌러서 거리순 목록 보기">' + icon +
-          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="' + valCls + '">' + val + '</span>' +
-          '<svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
-          '<div class="infradetail" id="onLayerDetail-' + k + '" data-ondetail="' + k + '" aria-hidden="' + (onLayerOpen[k] ? 'false' : 'true') + '"><div class="idd-in"></div></div>';
-      } else {
-        html += '<div class="infrarow onlay" data-onlayer="' + k + '">' + icon +
-          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="' + valCls + '">' + val + '</span></div>';
+    var defByKey = {};
+    for (var di = 0; di < ON_LAYER_DEFS.length; di++) defByKey[ON_LAYER_DEFS[di][0]] = ON_LAYER_DEFS[di];
+    for (var ci = 0; ci < ON_LAYER_CATS.length; ci++) {
+      var cat = ON_LAYER_CATS[ci], catHtml = '';
+      for (var ki = 0; ki < cat.keys.length; ki++) {
+        var k = cat.keys[ki], def = defByKey[k];
+        if (!def) continue;
+        if (!onLayerIsOn(k)) { if (onLayerOpen[k]) closeOnLayerDetail(k); continue; }
+        if (ON_LAYER_MAIN[k]) ON_LAYER_ITEMS[k] = onLayerMainItems(k);
+        var n = (k !== 'heat') ? (ON_LAYER_MAIN[k] ? ((ON_LAYER_ITEMS[k] && ON_LAYER_ITEMS[k].length) || 0) : ((layerMarkers[k] && layerMarkers[k].length) || 0)) : 0;
+        var busy = onLayerBusyNow(k, pend);
+        var val;
+        if (k === 'heat') val = '표시 중';
+        else if (busy) val = '로딩 중…';
+        else if (n > 0) val = '<b>' + fmt(n) + '</b>곳';
+        else { if (onLayerOpen[k]) closeOnLayerDetail(k); continue; }   /* v21.9.4 — 0곳 항목 자동 숨김 */
+        var valCls = 'ival' + (val === '로딩 중…' ? ' iv-zero' : '');
+        var icon = '<i class="iicon" style="background:' + def[2] + '"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>';
+        if (ON_LAYER_ITEMS[k]) {
+          catHtml += '<button type="button" class="infrarow onlay" data-onlayer="' + k + '" aria-expanded="' + (onLayerOpen[k] ? 'true' : 'false') + '" title="눌러서 거리순 목록 보기">' + icon +
+            '<span class="iname">' + esc(def[1]) + '</span><span class="' + valCls + '">' + val + '</span>' +
+            '<svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
+            '<div class="infradetail" id="onLayerDetail-' + k + '" data-ondetail="' + k + '" aria-hidden="' + (onLayerOpen[k] ? 'false' : 'true') + '"><div class="idd-in"></div></div>';
+        } else {
+          catHtml += '<div class="infrarow onlay" data-onlayer="' + k + '">' + icon +
+            '<span class="iname">' + esc(def[1]) + '</span><span class="' + valCls + '">' + val + '</span></div>';
+        }
       }
+      if (catHtml) html += '<div class="infracap onlcap" data-cat="' + cat.id + '">' + cat.label + '</div>' + catHtml;
     }
-    sec.classList.toggle('hidden', !html);
+    if (!html) html = '<div class="onl-empty">표시할 켜진 레이어가 없습니다.</div>';   /* v21.9.4 — 전부 0곳이면 1줄 안내 */
+    sec.classList.remove('hidden');
     /* 같은 내용이면 DOM 을 다시 그리지 않는다(열린 아코디언 깜빡임 방지) */
     if (updateOnLayers.lastHtml === html && wrap.getAttribute('data-built') === '1') return;
     updateOnLayers.lastHtml = html;
@@ -20303,6 +19518,7 @@
     try { updateOnLayers(); } catch (eOL1) {}
     try { updateStoreMixBar(); } catch (eSM1) {}
     updateConvLine();
+    try { if (typeof refreshSheetAi === 'function') refreshSheetAi(); } catch (eAi2) {}
   }
   /* ---------- v19: 접이식 「범례」 — 업소수 시각 범례 + 레이어 ON/OFF ---------- */
   /* v21.3.6 (#68899·IMG_9948) — 「레이어」(#layerPop · 지도 레이어 ON/OFF)와 「범례」(#mapLegend · 아이콘·배지 안내) 2팝업으로 분리 · 상호 배타 */
@@ -20810,8 +20026,6 @@
     try { scheduleDensityNotice(); } catch (e) {}   /* v21.3.5 — 레이어 적용 완료 시 과밀 모드 재평가 */
     try { updateInfra(); } catch (e) {}
     if (typeof syncViewSeg === 'function') { try { syncViewSeg(); } catch (e) {} }
-    /* v20 — 소상공인 상가(상권)정보가 도착하면 선택 업종(커피·베이커리·치킨) 경쟁점도 개인 점포 포함 재집계 */
-    if (name === 'stores' && state.active && sectorState.active && sectorState.active !== 'cv') { try { refreshSector(true); } catch (e) {} }
     if (name === 'stores') { try { refineCompetitorCoords(); } catch (e) {} }
     if (name === 'lodging' || name === 'stores') { if (layers.heat) { try { scheduleHeatRender(); } catch (e) {} } }
     if (state.tab === 'ai' || state.tab === 'cfg') { try { renderTabPanel(); } catch (e) {} }
@@ -21075,7 +20289,6 @@
       hideHeatLegend(); heatInfo = null;
       layerState.data.transit = null; layerKeys.transit = '';
       if (polyCompState.key) resetPolyCompState();   // v20.7 — 다각형 확장 경쟁점 조회도 초기화
-      refreshSector(false);
       updateInfra();
       return;
     }
@@ -21085,7 +20298,6 @@
       state._lastLayerArea = areaKeyNow;
       storeFilter.type = ''; storeFilter.value = '';
       cpFilter.kind = ''; cpFilter.brand = '';
-      sectorFilter = '';
     }
     /* v21.3.7 (#69141) — 1순위 단계: 세대수 적용 직후 stores(경쟁점·업소)만 먼저 처리하고 보조 레이어는 응답 도착 후 */
     if (priorityGateActive()) {
@@ -21117,7 +20329,6 @@
     refreshPublicOrgsLayer();
     refreshRedevLayer();
     if (layers.heat) scheduleHeatRender();
-    refreshSector(!!force);
     updateInfra();
     if (typeof syncViewSeg === 'function') syncViewSeg();
   }
@@ -21797,7 +21008,7 @@
     } catch (e) { return 0; }
   }
   function renderHeat() {
-    if (dedActive()) { clearLayerMarkers('heat'); hideHeatLegend(); heatInfo = null; return; }   /* v21.4.4 — 전용 모드에서는 히트맵 미표시 */
+    if (dedActive() || (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on)) { clearLayerMarkers('heat'); hideHeatLegend(); heatInfo = null; return; }   /* v21.4.4 — 전용 모드·담배소매인 순간 보기에서는 히트맵 미표시 */
     clearLayerMarkers('heat');
     heatInfo = null;
     if (!layers.heat || !ENGINE || !state.active || polyDrawing()) { hideHeatLegend(); return; }
@@ -21935,7 +21146,6 @@
       try { el._selZm = radiusPopIsOpen() ? zoneDraft.zm : state.zoneMode; } catch (eZ) { el._selZm = 'radius'; }
     }
     try { radiusPopOpen(false); } catch (e1) {}
-    try { sectorPopOpen(false); } catch (e2) {}
     try { closeRailPops(); } catch (e3) {}
     railExpSyncSel(el);
     el.classList.add('on');
@@ -22035,19 +21245,27 @@
     renderTabPanel();
     tabPanel.classList.remove('hidden');
     tabPanel.scrollTop = 0;
-    if (name === 'ai' && sectorState.active && sectorState.active !== 'cv') refreshSector(false);
     scheduleDensityNotice();
   }
   function renderTabPanel() {
     if (!tabPanel || state.tab === 'map') return;
     var isCfg = state.tab === 'cfg';
-    if (!isCfg) { tpTitle.textContent = 'AI 분석' + aiPanelTitleSuffix(); tpBody.innerHTML = aiPanelHtml(); }
-    else { tpTitle.textContent = '환경설정'; tpBody.innerHTML = cfgPanelHtml(); }
-    tabPanel.classList.toggle('tab-cfg', isCfg);
     var tpFoot = tabPanel.querySelector('.tp-foot');
-    if (tpFoot) tpFoot.classList.toggle('hidden', isCfg);   /* v13 — 환경설정은 카드 안 푸터(만든이 전영기) 1개만 유지 */
+    if (!isCfg) {
+      /* v21.9.4 (#75789·#75784) — AI분석 탭: 안내 문구도 없이 완전 빈 공란(추후 분석 툴 자리) · 기존 내용은 지도보기 시트로 통합 */
+      tabPanel.classList.remove('tab-cfg');
+      tabPanel.classList.add('tab-blank');
+      tpTitle.textContent = '';
+      tpBody.innerHTML = '';
+      if (tpFoot) { if (!tpFoot.getAttribute('data-html')) tpFoot.setAttribute('data-html', tpFoot.innerHTML); tpFoot.innerHTML = ''; tpFoot.classList.add('hidden'); }
+      return;
+    }
+    tabPanel.classList.remove('tab-blank');
+    tpTitle.textContent = '환경설정'; tpBody.innerHTML = cfgPanelHtml();
+    tabPanel.classList.toggle('tab-cfg', isCfg);
+    if (tpFoot) { var fh = tpFoot.getAttribute('data-html'); if (fh) { tpFoot.innerHTML = fh; tpFoot.removeAttribute('data-html'); } tpFoot.classList.toggle('hidden', isCfg); }   /* v13 — 환경설정은 카드 안 푸터(만든이 전영기) 1개만 유지 */
     bindTabPanel();
-    if (isCfg) fillCacheStats();
+    fillCacheStats();
   }
   function fillCacheStats() {
     var el = $('cacheStats'); if (!el) return;
@@ -22078,84 +21296,8 @@
     html += '</div>';
     return html;
   }
-  /* v16 — 선택 업종(커피·베이커리·치킨·직접 검색)일 때의 경쟁점 현황 카드: sectorState(네이버 지역 검색) 실시간 연동 */
-  var sectorFilter = '';
-  function sectorCompetitorCardHtml(def) {
-    var selLabel = def.id === 'custom' ? ('"' + String(sectorState.custom || '').trim() + '"') : def.label;
-    var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황 <span class="cp-cat">' + esc(selLabel) + '</span></div>';
-    if (!state.active) return html + '<div class="tp-note" style="padding:0;">먼저 지도에서 영역(반경)을 선택해 주세요.</div></div>';
-    if (polyAreaClosed()) html += compBasisNoteHtml();   // v20.7 + v20.10 — 경쟁점 거리 기준(후보 물건 빨간 중심 핀) 명시
-    var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +350m 확장 원
-    var terms = sectorTerms(def);
-    if (!q || !terms.length) return html + '<div class="tp-note" style="padding:0;">' + (def.id === 'custom' ? '검색어를 입력해 주세요.' : '업종을 선택해 주세요.') + '</div></div>';
-    var key = sectorAreaKey(q, terms);
-    if (!sectorState.loaded || sectorState.key !== key) {
-      var prog = sectorState.total ? (fmt(Math.min(sectorState.done, sectorState.total)) + '/' + fmt(sectorState.total)) : '';
-      return html + '<div class="tp-note tp-busy" style="padding:0;"><i class="busydot"></i>' + esc(selLabel) + ' 경쟁점 자료 정리 중… (' + (def.id === 'custom' ? '지역 검색·인허가 ' : '네이버 지역 검색 ') + '<span id="secLoadProg">' + prog + '</span>)</div></div>';
-    }
-    var all = sectorState.items || [];
-    /* v21.1 (#66247) — 검색이 일시 오류(5xx·네트워크)로 전부 실패했을 때는 0곳이 아니라 정리 중으로 안내 */
-    if (sectorState.failed > 0 && !all.length && !(sectorState.retrying > 0)) {
-      return html + '<div class="tp-note tp-busy" style="padding:0;"><i class="busydot"></i>자료 정리 중… ' + esc(selLabel) + ' 경쟁점 검색이 일시 지연되어 다시 확인 중입니다.</div></div>';
-    }
-    var items = [];
-    for (var i = 0; i < all.length; i++) { var it = all[i]; if (it && pointInCompArea(it.lat, it.lng) && !isCompHidden(it)) items.push(it); }   // v20.7 — 다각형 경계 +350m 이내
-    items.sort(function (a, b) { return (a.dist || 0) - (b.dist || 0) || String(a.name || '').localeCompare(String(b.name || ''), 'ko'); });
-    cpListCache = items;
-    var brands = {}, bkeys = [];
-    for (var bi = 0; bi < items.length; bi++) {
-      var bm = items[bi].brandMeta || sectorMatchBrand(def, items[bi].term, items[bi].name);
-      var bk = bm.key || bm.code || bm.label;
-      if (!brands[bk]) { brands[bk] = { meta: bm, n: 0 }; bkeys.push(bk); }
-      brands[bk].n++;
-    }
-    bkeys.sort(function (a, b) { return brands[b].n - brands[a].n || String(brands[a].meta.label || brands[a].meta.code).localeCompare(String(brands[b].meta.label || brands[b].meta.code), 'ko'); });
-    var shown = items;
-    if (sectorFilter && brands[sectorFilter]) shown = items.filter(function (x) { var xm = x.brandMeta || sectorMatchBrand(def, x.term, x.name); return (xm.key || xm.code || xm.label) === sectorFilter; });
-    var near = items[0];
-    html += '<div class="cp-stats">' +
-      '<div class="cp-stat"><div class="k">' + esc(selLabel) + ' 총</div><div class="v"><b>' + fmt(items.length) + '</b>곳</div></div>' +
-      '<div class="cp-stat"><div class="k">최근접 거리</div><div class="v"><b>' + (near ? esc(compDistTxt(near.dist)) : '-') + '</b>' + (near ? '<small style="font-size:10px;font-weight:700;color:var(--quiet);"> · ' + esc(shortNameForCard(near.name)) + '</small>' : '') + '</div></div>' +
-      '</div>';
-    if (bkeys.length) {
-      var chipHtml = bkeys.slice(0, 10).map(function (bk) {
-        var x = brands[bk], bm = x.meta, on = sectorFilter === bk;
-        return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="secFilter" data-v="' + esc(bk) + '" title="' + esc(bm.label || bm.code || '') + '"><i style="--c:' + (bm.color || def.color || '#334155') + ';--ink:' + (bm.ink || '#FFFFFF') + '">' + esc(bm.code || bm.label || '') + '</i><b>' + fmt(x.n) + '</b></button>';
-      }).join('');
-      html += '<div class="cp-chips">' + chipHtml + '</div>';
-    }
-    if (near) {
-      html += '<button type="button" class="cp-near" data-act="secOpen" data-idx="' + items.indexOf(near) + '">최인접 ' + esc(selLabel) + ' <b>' + esc(near.name) + '</b><small>직선 ' + esc(compDistTxt(near.dist)) + ' · 도보 약 ' + compWalkMin(near.dist) + '분 · 눌러서 지도에서 보기</small></button>';
-    } else {
-      html += '<div class="cp-near">최인접 ' + esc(selLabel) + ' <b>없음</b></div>';
-    }
-    var showList = sectorFilter ? shown : shown.slice(0, 8);
-    if (showList.length) {
-      html += '<div class="tp-subt" style="margin:9px 0 0;">' + (sectorFilter ? '필터된 경쟁점' : '경쟁점 목록') + ' <span style="font-weight:600;">· 거리 가까운 순 · 눌러서 위치 확인</span>' + (sectorFilter ? '<button type="button" class="cp-clear" data-act="secFilterClear">필터 해제</button>' : '') + '</div>';
-      html += '<div class="tp-list cp-list">' + showList.map(function (c) {
-        var bm = c.brandMeta || sectorMatchBrand(def, c.term, c.name);
-        return '<button type="button" class="tp-li cp-rowbtn" data-act="secOpen" data-idx="' + items.indexOf(c) + '"><span class="cp-badge" style="--c:' + (bm.color || '#334155') + ';--ink:' + (bm.ink || '#FFFFFF') + '">' + esc(bm.code || def.label) + '</span><span class="nm">' + esc(c.name || '') + '</span><span class="vl">' + esc(compDistTxt(c.dist)) + '</span></button>';
-      }).join('') + '</div>';
-      if (!sectorFilter && shown.length > 8) html += '<div style="margin-top:4px;font-size:10px;font-weight:600;color:var(--quiet);">외 ' + fmt(shown.length - 8) + '곳 · 지도에 배지로 표시</div>';
-    } else if (sectorFilter) {
-      html += '<div class="tp-note" style="padding:4px 2px 0;">선택한 브랜드의 경쟁점이 없습니다.</div>';
-    }
-    html += '</div>';
-    return html;
-  }
-  function shortNameForCard(s) { s = String(s || ''); return s.length > 14 ? s.slice(0, 14) + '…' : s; }
-  function focusSectorItem(it) {
-    if (!it || !ENGINE) return;
-    setTab('map');
-    var z = ENGINE.getZoom ? ENGINE.getZoom() : 16;
-    if (z < 16) z = 16;
-    ENGINE.setView(Number(it.lat), Number(it.lng), z, true);
-    showSectorDetail(it);
-  }
-
-  /* 경쟁점 현황 — 상가(상권)정보 실데이터의 편의점 · 슈퍼/마트 (편의점 칩) / 선택 업종이면 sectorCompetitorCardHtml */
+  /* 경쟁점 현황 — 상가(상권)정보 실데이터의 편의점 · 슈퍼/마트 (v21.9.4 편의점 전용) */
   function competitorCardHtml() {
-    if (sectorState.active && sectorState.active !== 'cv') return sectorCompetitorCardHtml(sectorDef());
     var html = '<div class="tp-card cp-card"><div class="tp-cap">경쟁점 현황</div>';
     if (polyAreaClosed()) html += compBasisNoteHtml();   // v20.7 + v20.10 — 경쟁점 거리 기준(후보 물건 빨간 중심 핀) 명시
     if (!layers.stores) {
@@ -22370,22 +21512,9 @@
       f.martNearBrand = marts.length ? marts[0].brand : '';
       f.ssmNh = marts.filter(function (x) { return x.brand === 'SSM' || x.brand === 'NH'; }).length;
     }
-    /* 선택 업종(편의점/커피/베이커리/치킨/직접 검색) 경쟁점 */
-    var def = sectorDef();
-    if (def.id === 'cv') {
-      f.sectorId = 'cv'; f.sectorLabel = '편의점';
-      if (f.storesOk) { f.sectorOk = true; f.sectorCount = f.cvCount; f.sectorNear = f.cvNear; f.sectorNearName = f.cvNearName; }
-    } else {
-      f.sectorId = def.id;
-      f.sectorLabel = def.id === 'custom' ? ('"' + (aiCustomKw() || '직접 검색') + '"') : def.label;
-      var q = compCircleQuery();   // v20.7 — 다각형 모드이면 경계 +350m 확장 원
-      var skey = (q && sectorState.active) ? sectorAreaKey(q, sectorTerms(def)) : '';
-      if (sectorState.loaded && skey && sectorState.key === skey) {
-        var sitems = (sectorState.items || []).filter(function (it) { return it && pointInCompArea(it.lat, it.lng) && !isCompHidden(it); });
-        sitems.sort(function (a, b) { return (a.dist || 0) - (b.dist || 0); });
-        f.sectorOk = true; f.sectorCount = sitems.length; f.sectorNear = sitems.length ? sitems[0].dist : null; f.sectorNearName = sitems.length ? (sitems[0].name || '') : '';
-      }
-    }
+    /* 경쟁점(편의점) — v21.9.4 편의점 전용 */
+    f.sectorId = 'cv'; f.sectorLabel = '편의점';
+    if (f.storesOk) { f.sectorOk = true; f.sectorCount = f.cvCount; f.sectorNear = f.cvNear; f.sectorNearName = f.cvNearName; }
     /* 숙박 */
     var ld = layerState.data.lodging;
     if (layers.lodging && ld && ld.ok) {
@@ -22426,201 +21555,13 @@
     return f;
   }
 
-  /* =========================================================
-     v20.4.2 (#62338) — 업종별 맞춤 AI분석 어드바이스
-     · 선택 업종(커피·베이커리·치킨·직접 검색)마다 SWOT 4칸 · 특이사항 · 상권 유형 해석을
-       해당 업종 관점으로만 생성한다. (비(非)편의점 업종에 편의점·SSM·담배·하나로마트 문구 금지)
-     · 직접 검색은 입력 키워드를 제목·SWOT·조언에 그대로 녹이고 키워드 카테고리(음식·외식 /
-       의료·약국 / 뷰티·생활서비스 / 운동·학원 / 생활·소매 / 기타)에 맞는 입지 조언을 더한다.
-     · 편의점(기본)은 기존 실데이터 기반 편의점 어드바이스를 그대로 유지한다.
-     ========================================================= */
-  var AI_CUSTOM_CATS = [
-    { id: 'food', label: '음식·외식', re: /(삼겹살|고기|구이|고깃집|식당|맛집|음식|분식|떡볶이|김밥|국밥|냉면|초밥|스시|일식|중식|한식|양식|파스타|피자|버거|햄버거|치킨|족발|보쌈|찜닭|칼국수|국수|마라탕|샤브|뷔페|도시락|반찬|떡집|아이스크림|디저트|와플|도넛|호프|술집|포차|주점|횟집|해물|곱창|막창|돈까스|카레|덮밥|쌀국수|베트남|태국|인도|멕시칸|타코|브런치|카페|커피|베이커리|빵집|제과)/ },
-    { id: 'medical', label: '의료·약국', re: /(약국|약재|한약|병원|의원|치과|한의원|안과|내과|소아과|피부과|정형외과|이비인후과|산부인과|비뇨기과|신경과|정신과|재활|보건소|물리치료|검진|요양|간호|조산|영상의학)/ },
-    { id: 'beauty', label: '뷰티·생활서비스', re: /(미용실|헤어|커트|염색|펌|네일|속눈썹|왁싱|피부관리|에스테틱|메이크업|바버|이발|세탁|수선|열쇠|부동산|중개|인쇄|복사|문구|사진관|증명사진|택배|휴대폰|폰수리|수리|철물|꽃집|화원|반려동물|애견|동물병원|안경|렌즈)/ },
-    { id: 'fitness', label: '운동·학원', re: /(헬스|헬스장|gym|요가|필라테스|수영|복싱|클라이밍|크로스핏|태권도|유도|주짓수|검도|무용|댄스|학원|교습소|과외|공부방|영어|수학|코딩|미술|피아노|음악|바둑|논술|독서|보드게임|당구|볼링|골프|PT|피티)/i },
-    { id: 'retail', label: '생활·소매', re: /(마트|슈퍼|청과|정육|과일|야채|채소|수산|건어물|식자재|생활용품|잡화|의류|패션|신발|가방|화장품|향수|주얼리|액세서리|시계|전자|가전|휴대폰|컴퓨터|서점|완구|장난감|꽃|식물|반려|사료|주류|와인|전통주|건강원|홍삼)/ }
-  ];
-  function aiCustomKw() { return String(sectorState.custom || '').replace(/\s+/g, ' ').trim().slice(0, 30); }
-  function aiCustomCat(kw) {
-    var k = String(kw || '').replace(/\s+/g, ' ').trim();
-    if (/동물병원|애견|반려동물|펫/.test(k)) return { id: 'beauty', label: '뷰티·생활서비스' };
-    for (var i = 0; i < AI_CUSTOM_CATS.length; i++) if (AI_CUSTOM_CATS[i].re.test(k)) return AI_CUSTOM_CATS[i];
-    return { id: 'etc', label: '기타' };
-  }
-  function aiSectorSelLabel() {
-    var def = sectorDef();
-    if (def.id === 'custom') { var kw = aiCustomKw(); return kw ? ('"' + kw + '"') : '직접 검색'; }
-    return def.label;
-  }
-  function aiPanelTitleSuffix() {
-    var def = sectorDef();
-    if (def.id === 'cv') return '';
-    if (def.id === 'custom') { var kw = aiCustomKw(); return kw ? (' · "' + kw + '"') : ''; }
-    return ' · ' + def.label;
-  }
-  /* 내장 업종(커피·베이커리·치킨) — 배후 지표를 업종 수요로 해석 */
-  function aiSectorTip(sid, kind) {
-    if (sid === 'coffee') {
-      if (kind === 'density') return '저가(메가·컴포즈·Paik\'s) vs 스페셜티·감성카페 포지셔닝 점검';
-      if (kind === 'house') return '주거 테이크아웃·주말 수요';
-      if (kind === 'work') return '출근길 모닝·런치 수요';
-      if (kind === 'edu') return '오후 시간대 수요';
-      if (kind === 'lodge') return '주말·야간 카페 수요';
-      if (kind === 'weak') return '객단가·회전율·좌석/주차·테라스 조건 미확인 — 현장 실사 필요';
-      if (kind === 'threat') return '저가(메가·컴포즈·Paik\'s) 인접 시 가격 경쟁 — 스페셜티·개인카페·감성카페로 차별화';
-    } else if (sid === 'bakery') {
-      if (kind === 'density') return '시그니처 품목·선물 수요로 차별화 점검';
-      if (kind === 'house') return '아침·간식 수요';
-      if (kind === 'work') return '오전 굽는 시간·퇴근길 수요';
-      if (kind === 'edu') return '방과 후·학부모 간식 수요';
-      if (kind === 'lodge') return '선물·조식 수요';
-      if (kind === 'weak') return '주차·가시성 미확인 — 퇴근길 동선이 불리하면 이탈 위험';
-      if (kind === 'threat') return '프랜차이즈(파리바게뜨·뚜레쥬르·던킨) 인접 시 가격·접근성 경쟁 — 시그니처 품목·선물 구성으로 차별화';
-    } else if (sid === 'chicken') {
-      if (kind === 'density') return '배달 경쟁 밀도·프랜차이즈 중복 회피 점검';
-      if (kind === 'house') return '야간·주말 배달 수요';
-      if (kind === 'work') return '점심·야간 포장 수요';
-      if (kind === 'edu') return '저녁·야간 배달 수요';
-      if (kind === 'lodge') return '야간 배달 수요';
-      if (kind === 'weak') return '홀 유동 불리·배달 의존 시 배달앱 수수료 부담 — 포장·픽업 동선 점검';
-      if (kind === 'threat') return '동일 프랜차이즈 중복 입점·배달 수수료 — 브랜드 중복 회피·손익 점검';
-    }
-    return '';
-  }
-  /* 직접 검색 — 키워드 카테고리별 입지 어드바이스 */
-  function aiCustomTip(cid, kind) {
-    if (cid === 'food') {
-      if (kind === 'density') return '메뉴·가격·시간대 차별화 점검';
-      if (kind === 'house') return '외식·배달 수요';
-      if (kind === 'work') return '점심·회식 수요';
-      if (kind === 'edu') return '방과 후·저녁 수요';
-      if (kind === 'lodge') return '여행객 외식 수요';
-      if (kind === 'weak') return '시간대별(점심·저녁·야간) 수요 편차·좌석/환기/주차 미확인 — 현장 실사 필요';
-      if (kind === 'threat') return '임대료·인건비·식자재 원가·배달 수수료 변동 — 손익 점검 필요';
-    } else if (cid === 'medical') {
-      if (kind === 'density') return '처방 연계·접근성 차별화 점검';
-      if (kind === 'house') return '가족·단골 내방 수요';
-      if (kind === 'work') return '직장인 이용 수요';
-      if (kind === 'edu') return '소아·가정 내방 수요';
-      if (kind === 'lodge') return '여행객 상비약 수요';
-      if (kind === 'weak') return '1층 노출·대로변 접근성·주차 미확인 — 내방형 업종은 접근성이 핵심';
-      if (kind === 'threat') return '주변 의료기관·처방 흐름 미확인 — 병원·의원 동선과 운영시간 점검 필요';
-    } else if (cid === 'beauty') {
-      if (kind === 'density') return '시술·가격·예약제 차별화 점검';
-      if (kind === 'house') return '주거 단골 수요';
-      if (kind === 'work') return '퇴근 후·점심 이용 수요';
-      if (kind === 'edu') return '학생·학부모 수요';
-      if (kind === 'lodge') return '여행객 이용 수요';
-      if (kind === 'weak') return '가시성·1층 접근성·주차 미확인 — 방문형 업종은 노출·동선이 핵심';
-      if (kind === 'threat') return '가격·시술 경쟁 — 차별화 부족 시 단골 확보 난이도·임대료 대비 객단가 점검';
-    } else if (cid === 'fitness') {
-      if (kind === 'density') return '프로그램·시간대·가격 차별화 점검';
-      if (kind === 'house') return '주민 운동·성인 수요';
-      if (kind === 'work') return '퇴근 후 야간 수요';
-      if (kind === 'edu') return '방과 후·학생 수요';
-      if (kind === 'lodge') return '여행객 이용 수요';
-      if (kind === 'weak') return '면적·층고·주차·방음 미확인 — 시설 조건 현장 실사 필요';
-      if (kind === 'threat') return '가격·수업 경쟁 — 회원권·프로그램 차별화와 접근성·주차 점검 필요';
-    } else if (cid === 'retail') {
-      if (kind === 'density') return '품목·가격·신선도 차별화 점검';
-      if (kind === 'house') return '생활 구매·단골 수요';
-      if (kind === 'work') return '직장인 구매 수요';
-      if (kind === 'edu') return '학생 구매 수요';
-      if (kind === 'lodge') return '여행객 구매 수요';
-      if (kind === 'weak') return '주차·가시성·1층 노출 미확인 — 소매는 노출과 접근성이 핵심';
-      if (kind === 'threat') return '온라인·대형점 대비 가격 경쟁 — 차별 품목·서비스·단골 관리 필요';
-    }
-    if (kind === 'density') return '업종 특성·차별화 점검';
-    if (kind === 'house') return '주거 배후 수요';
-    if (kind === 'work') return '직장인 수요';
-    if (kind === 'edu') return '학생 수요';
-    if (kind === 'lodge') return '숙박 수요';
-    if (kind === 'weak') return '업종 특성·객단가·주차 미확인 — 현장 실사 필요';
-    if (kind === 'threat') return '업종 특성·경쟁 강도·임대료 대비 손익 — 현장 검증 필요';
-    return '';
-  }
-  /* 비(非)편의점 업종 — 특이사항: 해당 업종에 의미 있는 배후 지표만 (세대수·학교 학생수·숙박 객실수·동일 업종 밀도) */
-  function aiSectorInsight(f) {
-    var notes = [];
-    function add(kind, text) { notes.push({ kind: kind, text: text }); }
-    var sid = f.sectorId;
-    var kw = sid === 'custom' ? aiCustomKw() : '';
-    var qkw = kw || '입력 업종';
-    var cat = sid === 'custom' ? aiCustomCat(kw) : null;
-    var cid = cat ? cat.id : '';
-    var tip = function (kind) { return sid === 'custom' ? aiCustomTip(cid, kind) : aiSectorTip(sid, kind); };
-    var selLabel = f.sectorLabel || (sid === 'custom' ? ('"' + qkw + '"') : '선택 업종');
-    /* ① 동일 업종 밀도 */
-    if (f.sectorOk) {
-      if (f.sectorCount === 0) add('good', '동일 업종(' + selLabel + ') 0곳입니다. 선점 기회이자 수요·입지 검증이 필요합니다.');
-      else if (f.sectorCount >= 4) add('warn', selLabel + ' 경쟁점 밀집 (' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ') — ' + tip('density'));
-      else add('info', selLabel + ' 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
-    }
-    /* ② 배후 지표 — 세대수·학교 학생수·숙박 객실수 */
-    if (f.topB && f.topB.hh >= 500 && /apt|mix|urban|officetel/.test(f.topB.type || '')) {
-      add('good', '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대 배후 — ' + tip('house'));
-    }
-    if (f.eduOk && ((f.schoolStu || 0) + (f.univQuota || 0)) >= 500) {
-      var ep = [];
-      if (f.schoolStu > 0) ep.push('학생 ' + fmt(f.schoolStu) + '명');
-      if (f.univQuota > 0) ep.push('대학 정원 ' + fmt(f.univQuota) + '명');
-      if (ep.length) add('good', ep.join(' · ') + ' 배후 — ' + tip('edu'));
-    }
-    if (f.lodgeOk && f.lodgeCount >= 5) {
-      add('info', '숙박 ' + fmt(f.lodgeCount) + '곳' + (f.lodgeRooms ? ' (객실 ' + fmt(f.lodgeRooms) + '실)' : '') + ' — ' + tip('lodge'));
-    }
-    if (f.total > 0 && f.total < 300) add('warn', '배후 세대 적음 (' + fmt(f.total) + '세대) — 수요 검증 필요');
-    if (!notes.length) add('info', selLabel + ' 관점 — 세대·학생·숙박·동일 업종 데이터를 켜면 맞춤 진단이 표시됩니다.');
-    return notes.slice(0, 5);
-  }
-  /* 상권 유형 분석 카드에 붙는 업종 맞춤 한 줄 해석 (편의점은 기존 유지 → 빈 문자열) */
-  function aiTradeAdvice(verdict, m) {
-    var def = sectorDef();
-    var sid = def.id;
-    if (sid === 'cv') return '';
-    var kw = aiCustomKw();
-    var cat = sid === 'custom' ? aiCustomCat(kw) : null;
-    var head = sid === 'custom' ? ('"' + (kw || '입력 업종') + '"' + (cat ? ' · ' + cat.label : '')) : def.label;
-    var apt = /아파트/.test(verdict), daga = /다가구|원룸|저층/.test(verdict), urban = /오피스텔|도심|상가 밀집|숙박/.test(verdict);
-    var line = '';
-    if (sid === 'coffee') {
-      if (apt) line = '아파트 배후 주거형 — 모닝·주말 테이크아웃 중심, 저가(메가·컴포즈·Paik\'s)와 스페셜티·감성카페 포지셔닝 분리 필요';
-      else if (daga) line = '원룸·1인가구 밀집형 — 오후·야간 테이크아웃, 저가·테이크아웃 전문 포지셔닝 검토';
-      else if (urban) line = '직장·유동형 — 모닝·런치 회전율과 좌석·테라스, 디저트 객단가로 승부';
-      else line = '복합형 — 직장인(모닝·런치)·주거(테이크아웃·주말)·학생(오후) 시간대별 수요에 맞춘 메뉴·좌석 운영';
-    } else if (sid === 'bakery') {
-      if (apt) line = '아파트 배후 — 학부모·아침 간식, 오전 굽는 시간과 퇴근길 수요 중심';
-      else if (daga) line = '원룸·1인가구 — 낱개·간단 빵과 퇴근길 수요 중심';
-      else if (urban) line = '직장·유동형 — 오전 굽는 시간·런치·퇴근길 선물 수요, 가시성·진열 중요';
-      else line = '복합형 — 시그니처 품목·선물 세트와 오전 굽는 시간·퇴근길 수요를 함께 공략';
-    } else if (sid === 'chicken') {
-      if (apt) line = '아파트 배후 — 가족 단위 야간·주말 배달 중심, 프랜차이즈 중복 회피';
-      else if (daga) line = '원룸·1인가구 밀집 — 배달·포장 중심, 객단가·배달 수수료 관리';
-      else if (urban) line = '직장·유동형 — 점심·야간 포장·홀 수요와 배달 병행';
-      else line = '복합형 — 야간·주말 배달과 포장·홀 유동을 함께 점검';
-    } else {
-      var cid = cat ? cat.id : 'etc';
-      var sum = apt ? '주거 배후' : daga ? '1인가구·원룸 밀집' : urban ? '직장·유동형' : '복합형';
-      if (cid === 'food') line = sum + ' — 점심·저녁·야간 시간대 외식 수요, 좌석·환기·주차 확인';
-      else if (cid === 'medical') line = sum + ' — 가족·단골·유동 내방 수요, 1층 노출·대로변 접근성·처방 동선 확인';
-      else if (cid === 'beauty') line = sum + ' — 단골·예약 방문 수요, 가시성·1층 접근성·주차 확인';
-      else if (cid === 'fitness') line = sum + ' — 프로그램·시간대 차별화, 면적·층고·주차·방음 확인';
-      else if (cid === 'retail') line = sum + ' — 생활 구매·단골 수요, 품목·가격·가시성 확인';
-      else line = sum + ' — 주 고객·시간대·객단가·주차 현장 확인';
-    }
-    return '<b>' + esc(head) + ' 관점</b> · ' + esc(line);
-  }
-
   /* 특이사항 — 실무에서 진짜 중요한 것만 깔끔한 칩으로 (최대 5개) */
   function aiInsight(f) {
-    if (f.sectorId && f.sectorId !== 'cv') return aiSectorInsight(f);
     var notes = [];
     function add(kind, text) { notes.push({ kind: kind, text: text }); }
-    var selLabel = f.sectorId === 'cv' ? '편의점' : (f.sectorLabel || '선택 업종');
     if (f.sectorOk) {
-      if (f.sectorCount === 0) add('good', '동일 업종(' + selLabel + ') 0곳입니다. 선점 기회이자 수요·입지 검증이 필요합니다.');
-      else if (f.sectorCount >= 4) add('warn', (f.sectorId === 'cv' ? '경쟁점 밀집' : selLabel + ' 경쟁점 밀집') + ' (' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ') — 면적·전면·주차 등 우위 입지 비교가 필요합니다.');
+      if (f.sectorCount === 0) add('good', '동일 업종(편의점) 0곳입니다. 선점 기회이자 수요·입지 검증이 필요합니다.');
+      else if (f.sectorCount >= 4) add('warn', '경쟁점 밀집 (' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ') — 면적·전면·주차 등 우위 입지 비교가 필요합니다.');
     }
     if (f.cvCount > 0 && f.cvNear != null) {
       if (f.cvNear <= 50) add('warn', '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + ' (50m 이내)');
@@ -22647,8 +21588,7 @@
   function aiNotesCardHtml(f) {
     var notes = aiInsight(f);
     if (!notes.length) return '';
-    var cap = (f && f.sectorId && f.sectorId !== 'cv') ? (' <span>· ' + esc(f.sectorLabel || '선택 업종') + ' 맞춤</span>') : '';
-    return '<div class="tp-card ai-notes-card"><div class="tp-cap">특이사항' + cap + '</div><div class="ai-chips">' +
+    return '<div class="tp-card ai-notes-card"><div class="tp-cap">특이사항</div><div class="ai-chips">' +
       notes.map(function (n) { return '<div class="ai-chip ' + n.kind + '">' + esc(n.text) + '</div>'; }).join('') + '</div></div>';
   }
   /* =========================================================
@@ -22952,6 +21892,46 @@
       moreInner;
   }
 
+  /* =========================================================
+     v21.9.4 (#75775·#75784) — 「지도보기」 시트 통합 상권 카드
+     · 기존 AI분석 탭 내용(상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 특이사항 → 출처 보기)을 그대로 시트 안에 렌더
+     · AI분석 탭은 완전 빈 공란 · 데이터 갱신(요약·레이어·경쟁점 제외·교통 도착) 시 자동 재렌더(같은 내용이면 DOM 유지)
+     ========================================================= */
+  function bindSheetAiActions(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-act]'), function (el) {
+      el.addEventListener('click', function () {
+        var act = el.getAttribute('data-act');
+        if (act === 'copyTable') { aiCopySummaryTable(); }
+        else if (act === 'openSourceCfg') {
+          setTab('cfg');
+          setTimeout(function () { var sc = $('cfgSources'); if (sc && sc.scrollIntoView) { try { sc.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} } }, 80);
+        }
+        else if (act === 'cpFilter') { var cf = el.getAttribute('data-f'), cv2 = el.getAttribute('data-v'); if (cpFilter[cf] === cv2) cpFilter[cf] = ''; else { cpFilter[cf] = cv2; if (cf === 'kind' && cv2 === 'mart') cpFilter.brand = ''; if (cf === 'brand') cpFilter.kind = ''; } renderSheetAi(true); try { if (state.sheetOpen && typeof applyOpenSheetHeight === 'function') applyOpenSheetHeight(); } catch (e1) {} }
+        else if (act === 'cpFilterClear') { cpFilter.kind = ''; cpFilter.brand = ''; renderSheetAi(true); try { if (state.sheetOpen && typeof applyOpenSheetHeight === 'function') applyOpenSheetHeight(); } catch (e1) {} }
+        else if (act === 'cpOpen') { var cidx = parseInt(el.getAttribute('data-idx'), 10); if (isFinite(cidx) && cpListCache[cidx]) focusCompetitor(cpListCache[cidx]); }
+        else if (act === 'locate') { setTab('map'); locateMe($('btnCenter')); }
+      });
+    });
+  }
+  function renderSheetAi(force) {
+    var sec = document.getElementById('sheetAiSec'), el = document.getElementById('sheetAiBody');
+    if (!sec || !el) return;
+    if (!state.active || !state.dataset || !state.dataset.buildings || !state.dataset.buildings.length) {
+      sec.classList.add('hidden');
+      if (renderSheetAi.lastHtml !== '') { el.innerHTML = ''; renderSheetAi.lastHtml = ''; }
+      return;
+    }
+    var html = aiPanelHtml();
+    if (!html) { sec.classList.add('hidden'); if (renderSheetAi.lastHtml !== '') { el.innerHTML = ''; renderSheetAi.lastHtml = ''; } return; }
+    if (!force && renderSheetAi.lastHtml === html) { sec.classList.remove('hidden'); return; }
+    renderSheetAi.lastHtml = html;
+    el.innerHTML = html;
+    bindSheetAiActions(el);
+    sec.classList.remove('hidden');
+  }
+  function refreshSheetAi(force) { try { renderSheetAi(!!force); } catch (eAiR) {} }
+
   function layerTog(act, title, sub, on) {
     return '<button type="button" class="tp-tog" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '">' +
       '<span class="tg-m"><span class="tg-t">' + title + '</span><span class="tg-s">' + sub + '</span></span>' +
@@ -23045,13 +22025,13 @@
       /* ④ 앱 정보 */
       '<div class="tp-card" id="cfgAbout">' +
         '<div class="tp-cap">앱 정보</div>' +
-        '<div class="tp-info"><span class="k">버전</span><span class="v">SITE:ON ' + esc(APP_VERSION) + '</span></div>' +
+        '<div class="tp-info"><span class="k">버전</span><span class="v">CVS SITE:ON ' + esc(APP_VERSION) + '</span></div>' +
         '<div class="tp-actions"><button type="button" class="tp-btn" data-act="verInfo" style="min-height:34px;font-size:11.5px;">업데이트 내역 보기</button></div>' +
         '<div class="tp-actions">' + (pcPreviewOn()
           ? '<button type="button" class="tp-btn" data-act="pcExit" style="min-height:34px;font-size:11.5px;">📱 모바일 화면으로 돌아가기</button>'
           : '<button type="button" class="tp-btn" data-act="pcView" style="min-height:34px;font-size:11.5px;">🖥️ PC 화면으로 보기</button>') + '</div>' +
         '<div class="tp-note" style="padding:6px 0 0;">PC 화면으로 보기: 휴대폰에서도 데스크톱(1280px) 레이아웃을 미리 봅니다 · 메인 지도는 그대로예요.</div>' +
-        '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기 · SITE:ON ' + esc(APP_VERSION) + '</div>' +
+        '<div class="app-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.<br>만든이 전영기 · CVS SITE:ON ' + esc(APP_VERSION) + '</div>' +
       '</div>';
   }
   function bindTabPanel() {
@@ -23081,9 +22061,6 @@
         else if (act === 'hiddenRestore') { var hk = el.getAttribute('data-key') || ''; restoreCompetitor(hk); hiddenCompListOpen = true; refreshCompetitorViews(); toast('제외한 경쟁점을 복원했습니다.'); }
         else if (act === 'hiddenRestoreAll') { restoreAllCompetitors(); hiddenCompListOpen = false; refreshCompetitorViews(); toast('제외한 경쟁점을 모두 복원했습니다.'); }
         else if (act === 'cpOpen') { var cidx = parseInt(el.getAttribute('data-idx'), 10); if (isFinite(cidx) && cpListCache[cidx]) focusCompetitor(cpListCache[cidx]); }
-        else if (act === 'secOpen') { var sidx = parseInt(el.getAttribute('data-idx'), 10); if (isFinite(sidx) && cpListCache[sidx]) focusSectorItem(cpListCache[sidx]); }
-        else if (act === 'secFilter') { var sfv = el.getAttribute('data-v') || ''; sectorFilter = (sectorFilter === sfv) ? '' : sfv; renderTabPanel(); }
-        else if (act === 'secFilterClear') { sectorFilter = ''; renderTabPanel(); }
         else if (act === 'storeFilter') { var ft = el.getAttribute('data-ftype'), fv = el.getAttribute('data-fval'); if (storeFilter.type === ft && storeFilter.value === fv) { storeFilter.type = ''; storeFilter.value = ''; } else { storeFilter.type = ft; storeFilter.value = fv; } renderTabPanel(); }
         else if (act === 'storeFilterClear') { storeFilter.type = ''; storeFilter.value = ''; renderTabPanel(); }
         else if (act === 'fastcache') { cachePref.fast = !cachePref.fast; saveCachePref(); renderTabPanel(); toast(cachePref.fast ? '초고속 캐시 우선 모드를 켰습니다.' : '매번 최신 조회 모드로 바꿨습니다.'); }
@@ -27059,9 +26036,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.3';
+  var APP_VERSION = '2026.12.30-v21.9.4';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.9.4 — (#75651·#75749·#75764·#75775·#75784·#75789·#75812·#75817·#75878·#75903·#75917) CVS SITE:ON 리브랜딩 + 편의점 전용 다이어트 + 지도보기 통합 + 분석 속도: ① (#75812·#75817) 「CVS SITE:ON」 — <title>·apple-mobile-web-app-title·og:title·상단 헤더(「CVS」 네이비 태그 + SITE:ON) 통일 · 스플래시·로그인 화면 재구성(군더더기 「Market Map」 아이브로·2줄 설명·푸터 제거 → CVS SITE:ON 중심 담백한 편의점 전용 톤 · 인증 로직 그대로) ② (#75651) 편의점 전용 코드 다이어트 — 업종 선택 팝오버(#sectorPop · 커피·베이커리·치킨·직접 검색) HTML·CSS·JS 및 타 업종 프리셋·브랜드 매칭·마커·캐시(약 600줄+) 제거 · 업소수 레이어·업종 구성 가로 막대는 유지 ③ (#75775·#75784·#75789) 지도보기 시트 통합 — 기존 AI분석 내용(상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 특이사항 → 출처 보기)을 지도보기 시트 안으로 전부 이동 · AI분석 탭은 안내 문구도 없이 완전 빈 공란(추후 분석 툴 자리) · 3탭 구조 유지 ④ (#75764) 주거 유형 0세대 자동 숨김(전부 0이면 「해당 없음」 1줄) · 켜진 레이어 카테고리 구분(상권·주거 / 교통·학군 / 공공·개발) + 0곳 항목·빈 카테고리 헤더 자동 숨김 ⑤ (#75749) /api/transit-usage(승하차 통계)를 survey-busy 대기에서 분리 — 핵심 데이터 완료 즉시 분석 완료·방사형 와이프 공개, 승하차·히트맵·지하철은 백그라운드 도착 즉시 조용히 갱신 · siteon-shards 원격 폴백 로더(허브 로컬 30동 → 없으면 yg6072-max/siteon-shards 242동 .json.gz · DecompressionStream) ⑥ (#75878) 중심 핀 「SITE」 라벨 흰 테두리 중복 제거 — 8방향 text-shadow 삭제, -webkit-text-stroke 3px 단독 ⑦ (#75903·#75917) 첫 칩 「분석지도」로 변경(탭 시 기본 상권분석 지도 복귀) · 담배소매인 순간 보기는 분석지도와 완전 분리 — 담배 핀만 표시(분석 마커·권역·중심 핀·현 위치 분석 시작 버튼 숨김) · 분석지도 복귀 시 원래 마커·권역·중심 핀 그대로 복원',
     '2026.12.30-v21.9.3 — (#75447·#75493·#75505·#75517·#75527·#75537·#75611·#75625·#75639) 상단 가로 모드 칩 바 + PC 시트 펼침 + 레이더 완료 와이프 + 담배공고 전체 fit + 만료점검·신축APT 카드 정리: ① (#75447) 우측 레일의 전용 모드 6개(편의점·담배공고·노유자·담배소매인·신축APT·만료점검)를 상단 가로 1줄 칩 바(#topModeBar)로 이동 — 이모지 0 · 기존 단색 SVG 아이콘에 모드 컬러(편의점 #2563EB · 담배공고 #0F766E · 노유자 #D97706 · 담배소매인 #BE123C · 신축APT #0284C7 · 만료점검 #7C3AED) · 활성 칩은 컬러 배경/진한 테두리 · PC는 검색창 오른쪽 빈 가로 라인(#heatLegend 왼쪽 침범 0px · --hl-w) · 모바일은 검색창 아래 가로 스크롤 1줄 · 분석 중(survey-busy)/다각형 배너(#panelPoly)/스플래시 시 모바일 칩 바 자동 숨김 · 업종 선택 팝오버는 「편의점」 칩 아래 왼쪽 · 우측 레일은 조작 도구만(내위치·반경·다각형·레이어·범례·지도종류·+·−) 남겨 모든 화면에서 넉넉한 타일 크기 ② (#75505) PC(≥900px) 분석 완료 직후 좌측 「지도보기」 시트를 AI분석과 같은 전체 높이로 자동 펼침(모바일 기존 유지) · PC AI분석/환경설정 패널 높이도 동일한 전체 높이로 통일 ③ (#75493) geolocation 정확도 > 150m(PC IP/Wi-Fi 추정 등)일 때 GPS 확인 바·토스트에 작게 「위치 오차 약 ±Nm · 검색 권장」 안내(모바일 정확 GPS ≤150m는 표시 안 함) ④ (#75517) 레이더/스캔·분석 진행 중(body.survey-busy·summary-loading·zone-scanning 등) 중심 파장(.cpulse) 완전 숨김(display:none) → 완료 후에만 복귀 ⑤ (#75527·#75537) 완료 순간 결과 레이어(마커·히트맵·권역 도형)를 중심 좌표에서 바깥으로 clip-path: circle(0%→150%) 약 0.52s ease-out 원형 와이프로 닦아 내듯 공개 후 clip-path: none 정리 ⑥ (#75611) 담배공고 진입 및 지역(시·도 전체/시·군·구/동)·유형 필터 변경 시 필터된 전체 공고 마커 bounds 로 fitBounds — PC 좌측 404 시트 컬럼·상단 칩 바·우측 레일, 모바일 상단 칩 바·하단 시트 높이를 고려한 여유 패딩 · 지오코딩 완료까지 대기 · 1개면 z15 중앙 · 0개면 시·도 중심 ⑦ (#75625) 만료점검 상세 카드 정리 — 중복 부제(지정일·차수·만료 D-day)·위치 행·업종 행 삭제 · 지정일/만료 예정(추정) YY-MM-DD 단축 · 굵기는 「만료 예정(추정)」·「소매인 구분」만, 주소·지정일·차수·D-day·추정 기준은 보통 굵기(담배소매인 순간 보기 카드 날짜도 단축) ⑧ (#75639) 신축APT 상세 카드 정리 — 중복 요약 줄·세대수 구간 행 삭제 · 입주예정 27년 2월 단축 + 1일 기준 D-day(해당 월이면 입주 중 / D+N) · 굵기는 「입주예정」·「D-day」·「총 세대수」만, 분양 구분·주소는 보통 굵기 · ?v=2193',
     '2026.12.30-v21.9.2 — (#75200·#75203·#75217·#75222·#75369·#75381·#75391·#75406) 만료점검 전용 모드 + PC UI 정리: ① 우측 레일 「담배소매인」 아래 「만료점검」 전용 모드 타일 추가 — 이미 배포된 data/tobacco-all/{시도}.json.gz 재사용(전국 133,972곳 · 추가 API 0건) · 관심 지역 시·도 → 시·군·구 → 동 3단계(현재 지도 중심 시·도 우선 로드 · localStorage 저장) · 만료 연도 탭 26년/27년/28년(접속일 기준 현재연도 Y·Y+1·Y+2 자동 롤오버 · 지정일 + 5년 주기 추정 tbCycle nextExpiry 기준 · 탭별 건수) · 기본 필터 편의점 4사(CU·GS25·SE·E24)만 ON + 기타 소매점 별도 토글(기본 OFF) · 헤더/부제·신뢰 고지 1줄 「지정일 기준 5년 추정 (실제 가맹 만료와 다를 수 있음)」 · 표(위치/상호/지정일/만료예정·차수/D-day/구분) + 핀·광역 숫자 클러스터(z≤14) + 행·핀 클릭 → 지도 이동 + 상세 카드(지정일·차수·D-day·업종·일반/구내/미확인·네이버 지도) · 일반/구내 확인 건만 표시하고 미공개 지역은 「미확인」 ② 히트맵 도로선 SVG(heat 레이어 path)에 pointer-events: none — 도로선 아래 마커 탭이 막히던 문제 수정 ③ (#75369·#75406) PC(≥900px) 유동 수요 추정치 알약(#heatLegend)을 우측 레일 왼쪽(12px 간격)으로 비켜 배치(우측 레일 「편의점」 버튼 겹침 0px) · 복합상권 과밀 배너도 72px 비켜 배치 · 레일 세로 컴팩트 3단계를 PC에도 적용해 1280×720에서도 「만료점검」 타일 추가 후 레일이 잘리지 않게 fitRail 자동 선택 ④ (#75381·#75391) 반경/다각형 그리드 활성 상태에서 「내 위치」 탭 → 기존 분석 그리드·결과는 유지한 채 지도만 GPS로 이동 + 하단 확인 바 「현 위치로 이동했어요 · 여기서 새로 분석할까요?」 [유지]/[현 위치 분석] · [현 위치 분석]은 현재 GPS 기준 반경 분석 즉시 재시작 · 분석 전에는 기존처럼 바로 이동 · GPS가 기존 SITE와 30m 이내면 확인 바 없이 이동만 · ?v=2192',
     '2026.12.30-v21.9.1 — (#75238·#75269·#75309·IMG_0075~0078) 다각형 점선·꼭짓점 정리 + 공단·기업 이름표 + 중심 핀 SITE 라벨: ① (#75238·IMG_0075) 완료된 다각형 파란 경계 점선을 더 촘촘하게 — #1D6FE8 · weight 4 · [7,5](Naver strokeStyle 배열 → stroke-dasharray:7,5 / Leaflet dashArray "7 5", 기존 12,24보다 간격 3분의 1) ② (#75238·IMG_0076) 다각형 완료(polyClosed) 시 꼭짓점 흰 원(.vmark) 전부 숨김 · 그리는 중·「꼭짓점 추가」 재편집·중심 재지정 때만 표시 · 완료 패널 안내 문구도 「꼭짓점 추가」 기준으로 수정 ③ (#75269·IMG_0077) 공단·기업 레이어 — 근거리(줌 ≥16)에서 검은 점(.lydot) 대신 「업체명 · N명」 작은 알약(.lymk.lyfact · 긴 이름은 말줄임 · 사원수 없으면 이름만 · 시군구 일치 추정은 작은 「추정」 태그) · 동일 건물 통합은 「건물/도로명 · N곳 · 총M명」 · 광역(줌 ≤15)은 기존 점 유지 · 줌 전환 시 자동 재렌더 ④ (#75309·IMG_0078) 중심 빨간 핀(.cmark · 다각형 후보 물건 핀 포함) 바로 아래 「SITE」 라벨 — 빨간 굵은 글씨(#EF4444 · 11px · 800) + 흰 외곽선(2.5px stroke + 흰 헤일로) · 줌 ≥15에서 표시, 줌 ≤14 광역에서는 자동 숨김 · pointer-events none · ?v=2191',
@@ -27948,10 +26926,26 @@
       tbPeek.on = true;
       tbPeek.renderKey = '';
       try { if (state.storeMixFilter) resetStoreMixFilter(true); } catch (eSMtb) {}   /* v21.8.6 — 담배소매인 순간 보기 ON 시 업종 순간 보기·칩 바 자동 해제 */
+      /* v21.9.4 (#75917) — 담배소매인 모드는 분석지도와 완전 분리(교체): 분석지도 마커·권역 원·중심 핀·히트맵·시트·안내를 모두 숨겨 담배소매인 핀만 보이게 (DOM 은 파괴하지 않고 숨김만 → 복귀 즉시 그대로 복원) */
+      try {
+        if (ENGINE) { ENGINE.showCircle(false); ENGINE.showCenterMarker(false); }
+        if (zoneOverlay) { try { zoneOverlay.remove(); } catch (eP1) {} zoneOverlay = null; zoneOverlayKey = ''; }
+        if (polyPath) { try { polyPath.remove(); } catch (eP2) {} polyPath = null; }
+        if (vertexMarkers && vertexMarkers.length) { vertexMarkers.forEach(function (v) { try { v.remove(); } catch (eP3) {} }); vertexMarkers = []; }
+        if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (eP4) {} polyCenterMarker = null; }
+        clearPolyPreview();
+        hideCompIntersectCircle();
+        if (layers.heat) { clearLayerMarkers('heat'); hideHeatLegend(); heatInfo = null; }
+        if (typeof clearFocusPulse === 'function') clearFocusPulse();
+        hideDetail();
+        if (state.tab && state.tab !== 'map') setTab('map');
+        if (state.sheetOpen) setSheet(false);
+      } catch (eP) {}
       document.body.classList.add('tobacco-peek-on');
       if (btn) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
       try { syncTopModeBar(); } catch (eTmb2) {}
       try { closeRailPops(); } catch (e1) {}
+      try { syncGuidePill(); } catch (eGp1) {}
       tbPeekRender();
     } else {
       tbPeek.on = false;
@@ -27965,6 +26959,21 @@
       try { syncTopModeBar(); } catch (eTmb3) {}
       if (tbPeek.detailOpen && detailEl && !detailEl.classList.contains('hidden')) { try { hideDetail(); } catch (e2) {} }
       tbPeek.detailOpen = false;
+      /* v21.9.4 (#75917) — 분석지도 복원: 숨겨 둔 분석지도 권역 원·중심 핀·도형·히트맵·마커를 원래 상태 그대로 되살린다 */
+      try {
+        if (ENGINE && state.active) {
+          if (state.mode === 'radius') { ENGINE.showCircle(true); ENGINE.showCenterMarker(true); }
+        }
+        renderZoneOverlay();
+        renderPolygon();
+        if (polyPreviewActive()) refreshPolyPreview();
+        if (compCircleOn && compCirclePoint) showCompIntersectCircle(compCirclePoint);
+        if (layers.heat && state.active) scheduleHeatRender();
+        syncGpsMarkerDup();
+        refreshAll();
+        scheduleDeclutter();
+        if (typeof syncGuidePill === 'function') syncGuidePill();
+      } catch (eP5) {}
       try { scheduleDeclutter(); } catch (e3) {}
     }
   }
@@ -28074,7 +27083,6 @@
     openVersionModal: openVersionModal,
     showStoreListDetail: showStoreListDetail,
     showCompetitorDetail: showCompetitorDetail,
-    showSectorDetail: showSectorDetail,
     showBusDetail: showBusDetail,
     showLodgingDetail: showLodgingDetail,
     findSchoolStudent: findSchoolStudent,
@@ -28098,10 +27106,6 @@
     HEAT_ROAD_W: HEAT_ROAD_W,
     HEAT_WALK_W: HEAT_WALK_W,
     HEAT_DRIVE_W: HEAT_DRIVE_W,
-    sectorState: function () { return sectorState; },
-    refreshSector: refreshSector,
-    activateSector: activateSector,
-    SECTOR_DEFS: SECTOR_DEFS,
     hiddenComps: hiddenCompLoad,
     restoreAllHiddenComps: restoreAllCompetitors,
     vworldBox: vworldSpbdBox,
@@ -28248,11 +27252,6 @@
     facIsCorp: facIsCorp,
     factorySuppress: function () { return facStoreSuppress; },
     priorityArea: function () { return priorityArea; },
-    fbLicenses: function () { return fbState; },
-    fbLicFetch: fbLicFetch,
-    fbLicRegionNow: fbLicRegionNow,
-    fbNameKey: fbNameKey,
-    fbAddrNorm: fbAddrNorm,
     /* v21.4.4 검증용 디버그 핸들 */
     dedicated: dedDebug,
     enterDedicated: enterDedicated,
