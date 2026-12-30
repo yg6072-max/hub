@@ -285,7 +285,8 @@
      · 360px 미만 초소형 화면은 height 24px 로 낮춰 타이틀과 겹침 0px 유지 · 레인 높이 30px 그대로(헤더 높이·--top-h 불변) */
   .apphead { min-height: 30px; pointer-events: none; }
   .apphead .brand { pointer-events: auto; }
-  .hdr-4strip { height: 28px; width: auto; margin-left: auto; mix-blend-mode: multiply; display: block; flex-shrink: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+  /* v21.9.18 (#77535) — cvs-4strip.png 진짜 투명 누끼(RGBA · 바깥 흰 배경·회색 드롭섀도 제거 · 7-ELEVEN 흰 몸체 100% 불투명) → multiply 해제 · 은은한 drop-shadow 만 */
+  .hdr-4strip { height: 28px; width: auto; margin-left: auto; display: block; flex-shrink: 0; pointer-events: none; -webkit-user-select: none; user-select: none; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.16)); }
   @media (max-width: 359px) { .hdr-4strip { height: 24px; } }
 
   .searchrow { display: flex; gap: 8px; align-items: stretch; }
@@ -2809,6 +2810,86 @@
   /* AI분석 탭: 안내 문구 없이 완전 빈 공란 (추후 분석 툴 자리) */
   .tabpanel.tab-blank { padding: 0; }
   .tabpanel.tab-blank .tp-head, .tabpanel.tab-blank .tp-foot, .tabpanel.tab-blank .tp-body { display: none !important; }
+  /* =========================================================
+     v21.9.18 (#77056·#77061·#76779) — 「인허가」 탭 1단계 실무 화면 (빈 공란 tab-blank 대체)
+     · 시그니처 블루 #2563EB + 뉴트럴 슬레이트 단일 컬럼 카드 (max-width 720px · margin 0 auto)
+     · ① 신청 유형 ② 신청자(점주) [초기화] ③ 대리인(담당자·고정 저장) ④ 필요 서식 7종 ⑤ 요약·체크리스트·PDF 안내
+     ========================================================= */
+  .tabpanel.tab-permit { padding: 12px 14px 18px; }
+  .tabpanel.tab-permit .tp-head { margin: 0 2px 10px; }
+  .tabpanel.tab-permit .tp-head strong { font-size: 16px; font-weight: 900; color: #0F172A; letter-spacing: -0.03em; }
+  .pm-wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .pm-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 13px 13px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+  .pm-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  .pm-hd-l { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .pm-no { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 7px; background: rgba(37, 99, 235, 0.12); color: #2563EB; font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .pm-ttl { font-size: 13.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; white-space: nowrap; }
+  .pm-sub { margin: 0 0 9px; font-size: 11.5px; font-weight: 600; color: #64748B; line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; }
+  .pm-btn { flex: none; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid #D7DFEA; background: #FFFFFF; color: #2563EB; font: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background 0.18s, border-color 0.18s, transform 0.12s; }
+  .pm-btn.soft { background: rgba(37, 99, 235, 0.07); border-color: rgba(37, 99, 235, 0.22); }
+  .pm-btn.solid { background: #2563EB; border-color: #2563EB; color: #FFFFFF; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24); }
+  .pm-btn:active { transform: scale(0.96); }
+  .pm-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 359px) { .pm-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pm-chip { height: 38px; padding: 0 4px; border-radius: 11px; border: 1px solid #DCE3EC; background: #F8FAFC; color: #475569; font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background 0.18s, border-color 0.18s, color 0.18s; }
+  .pm-chip.on { background: #2563EB; border-color: #2563EB; color: #FFFFFF; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26); }
+  .pm-note { margin-top: 9px; padding: 9px 11px; border-radius: 11px; background: rgba(37, 99, 235, 0.06); border: 1px solid rgba(37, 99, 235, 0.14); font-size: 11.5px; font-weight: 600; color: #1E3A8A; line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; }
+  .pm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 9px; }
+  .pm-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .pm-f.full { grid-column: 1 / -1; }
+  .pm-lb { font-size: 10.5px; font-weight: 800; color: #475569; letter-spacing: -0.01em; }
+  .pm-in { width: 100%; height: 40px; box-sizing: border-box; border-radius: 10px; border: 1px solid #D7DFEA; background: #F8FAFC; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: #0F172A; letter-spacing: -0.01em; outline: none; -webkit-appearance: none; appearance: none; transition: border-color 0.18s, background 0.18s, box-shadow 0.18s; }
+  .pm-in::placeholder { color: #A3AFBF; font-weight: 500; }
+  .pm-in:focus { border-color: #2563EB; background: #FFFFFF; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13); }
+  .pm-in[readonly] { background: #F1F5F9; border-color: #E2E8F0; color: #475569; }
+  .pm-addrrow { display: flex; gap: 6px; align-items: stretch; }
+  .pm-addrrow .pm-in { flex: 1 1 auto; min-width: 0; width: auto; }
+  .pm-agent-guide { margin-top: 9px; font-size: 10.5px; font-weight: 600; color: #64748B; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
+  .pm-forms { display: flex; flex-direction: column; gap: 7px; }
+  .pm-form { display: flex; align-items: flex-start; gap: 9px; width: 100%; box-sizing: border-box; padding: 10px 11px; border-radius: 12px; border: 1px solid #E2E8F0; background: #FFFFFF; text-align: left; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color 0.18s, background 0.18s; }
+  .pm-form.on { border-color: rgba(37, 99, 235, 0.42); background: rgba(37, 99, 235, 0.045); }
+  .pm-form.off { opacity: 0.58; }
+  .pm-ck { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 6px; border: 1.5px solid #C5D0DE; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; color: transparent; box-sizing: border-box; transition: background 0.16s, border-color 0.16s; }
+  .pm-ck svg { width: 13px; height: 13px; }
+  .pm-form.on .pm-ck, .pm-doc.done .pm-ck { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+  .pm-fbody { flex: 1 1 auto; min-width: 0; }
+  .pm-fname { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 12.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; line-height: 1.35; }
+  .pm-fmeta { margin-top: 3px; font-size: 10.5px; font-weight: 600; color: #64748B; line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; }
+  .pm-fmeta b { color: #334155; font-weight: 800; }
+  .pm-bagm { margin-top: 3px; }
+  .pm-tag { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .pm-tag.blue { background: rgba(37, 99, 235, 0.12); color: #1D4ED8; }
+  .pm-tag.ok { background: #DCFCE7; color: #166534; }
+  .pm-tag.no { background: #FEE2E2; color: #991B1B; }
+  .pm-tag.warn { background: #FEF3C7; color: #92400E; }
+  .pm-tag.gray { background: #EEF2F7; color: #64748B; }
+  .pm-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+  .pm-stat { border-radius: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 9px; min-width: 0; }
+  .pm-stat .k { font-size: 9.5px; font-weight: 800; color: #64748B; letter-spacing: -0.01em; white-space: nowrap; }
+  .pm-stat .v { margin-top: 2px; font-size: 14px; font-weight: 900; color: #0F172A; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pm-stat .v b { color: #2563EB; }
+  .pm-sect { margin-top: 12px; }
+  .pm-sect:first-child { margin-top: 0; }
+  .pm-sectttl { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #2563EB; letter-spacing: -0.01em; margin-bottom: 4px; }
+  .pm-sectttl i { flex: none; width: 3px; height: 11px; border-radius: 2px; background: #2563EB; }
+  .pm-sectttl span { font-weight: 600; color: #94A3B8; margin-left: 2px; }
+  .pm-doc { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 8px 2px; border: 0; border-bottom: 1px solid #F1F5F9; background: transparent; text-align: left; font: inherit; font-size: 12px; font-weight: 600; color: #0F172A; letter-spacing: -0.01em; line-height: 1.4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pm-doc:last-child { border-bottom: 0; }
+  .pm-doc .pm-ck { width: 18px; height: 18px; border-radius: 5px; margin-top: 0; }
+  .pm-doc .pm-ck svg { width: 12px; height: 12px; }
+  .pm-doc.done .txt { color: #94A3B8; text-decoration: line-through; }
+  .pm-doc .txt { flex: 1 1 auto; min-width: 0; word-break: keep-all; }
+  .pm-visits { display: flex; flex-direction: column; gap: 6px; }
+  .pm-visit { display: flex; align-items: flex-start; gap: 8px; }
+  .pm-vno { flex: none; width: 19px; height: 19px; border-radius: 50%; background: #2563EB; color: #FFFFFF; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .pm-vtxt { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 600; color: #334155; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; }
+  .pm-vtxt b { color: #0F172A; font-weight: 800; margin-right: 5px; }
+  .pm-pdf { margin-top: 12px; border-radius: 13px; border: 1px dashed rgba(37, 99, 235, 0.42); background: linear-gradient(135deg, rgba(37, 99, 235, 0.085), rgba(37, 99, 235, 0.02)); padding: 11px 12px; }
+  .pm-pdf-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; }
+  .pm-pdf-p { margin-top: 5px; font-size: 10.5px; font-weight: 600; color: #475569; line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; }
+  .pm-pdf-p b { color: #1D4ED8; font-weight: 800; }
+  .pm-empty { padding: 8px 2px; font-size: 11.5px; font-weight: 600; color: #64748B; line-height: 1.45; }
+  .pm-fine { margin-top: 7px; font-size: 10px; font-weight: 600; color: #94A3B8; line-height: 1.45; letter-spacing: -0.01em; }
   /* 지도보기 시트 안으로 통합한 상권 분석 카드(상권 유형 · 요약표 · 경쟁점 현황 · 특이사항 · 출처 보기) */
   .sheet-ai { display: flex; flex-direction: column; gap: 8px; }
   /* 주거 유형: 0세대 항목 자동 숨김 + 전부 0이면 「해당 없음」 1줄 */
@@ -2997,7 +3078,7 @@
         <span class="bword"><span class="bword-en">CVS SITE<b>:MAP</b></span></span>
       </div>
       <!-- v21.9.17 (#77424·#77436·#77483·#77486) — 우상단 #biRoll(롤링 배지) 제거 → 편의점 4사 가로 로고 스트립(cvs-4strip.png) 정적 배치 -->
-      <img src="cvs-4strip.png?v=21917" alt="CU · GS25 · 세븐일레븐 · 이마트24" class="hdr-4strip" width="268" height="96">
+      <img src="cvs-4strip.png?v=21918" alt="CU · GS25 · 세븐일레븐 · 이마트24" class="hdr-4strip" width="297" height="96">
     </div>
 
     <form id="searchForm" class="searchrow" autocomplete="off">
@@ -21866,15 +21947,16 @@
     if (!tabPanel || state.tab === 'map') return;
     var tpFoot = tabPanel.querySelector('.tp-foot');
     if (state.tab === 'permit') {
-      /* v21.9.11 (#76671·#76704) — 「인허가」 탭: 기존 AI분석 빈 공란(tab-blank) 그대로 — 내용은 사용자가 PC에서 직접 작성 예정 */
-      tabPanel.classList.remove('tab-cfg', 'tab-src');
-      tabPanel.classList.add('tab-blank');
-      tpTitle.textContent = '';
-      tpBody.innerHTML = '';
+      /* v21.9.18 (#77056·#77061·#76779) — 「인허가」 탭 1단계 실무 화면 (빈 공란 tab-blank 대체 · 신청 유형·신청자·대리인·서식 7종·요약/체크리스트) */
+      tabPanel.classList.remove('tab-cfg', 'tab-src', 'tab-blank');
+      tabPanel.classList.add('tab-permit');
+      tpTitle.textContent = '인허가';
+      tpBody.innerHTML = permitPanelHtml();
       if (tpFoot) { if (!tpFoot.getAttribute('data-html')) tpFoot.setAttribute('data-html', tpFoot.innerHTML); tpFoot.innerHTML = ''; tpFoot.classList.add('hidden'); }
+      pmBind();
       return;
     }
-    tabPanel.classList.remove('tab-blank');
+    tabPanel.classList.remove('tab-blank', 'tab-permit');
     tabPanel.classList.toggle('tab-cfg', true);
     tabPanel.classList.toggle('tab-src', state.tab === 'src');
     if (state.tab === 'src') {
@@ -22600,6 +22682,376 @@
     return '<button type="button" class="tp-tog" data-act="' + act + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '">' +
       '<span class="tg-m"><span class="tg-t">' + title + '</span><span class="tg-s">' + sub + '</span></span>' +
       '<span class="sw"><i></i></span></button>';
+  }
+  /* =========================================================
+     v21.9.18 (#77056·#77061·#76779) — 「인허가」 탭 1단계 실무 화면
+     · ① 신청 유형(신규 · 정정/변경 · 위치정정 · 재신청) — 유형에 따라 서식 추천·문구·안내가 바뀜
+     · ② 신청자(점주) 정보 + [초기화] ③ 대리인(담당자 본인) 정보 + [고정 저장]/[수정] (localStorage 고정)
+     · ④ 필요 서식 6종 + 위임장(체크) ⑤ 선택 서식 요약 · 필수 준비 서류 체크리스트 · 관공서 방문 순서 · 수수료 합계
+     · 종량제봉투: 사업장 주소의 시·군·구를 대전 5구 · 세종 1 · 충북 10 · 충남 13 = 29/32 확보 목록과 자동 매칭
+     · 개인정보는 브라우저 안에서만 처리(외부 서버 전송 0) · 대리인 정보만 cvs_sitemap_permit_agent_v1 에 고정 저장
+     · PDF 자동 채우기(pdf-lib)는 2단계 — 1단계는 실제로 동작하는 정리·체크·계산 범위만 정확히 안내
+     ========================================================= */
+  var PM_AGENT_KEY = 'cvs_sitemap_permit_agent_v1';
+  var PM_TYPES = [
+    { id: 'new', label: '신규', note: '신규 개설 — 가매장(예: 00마트)으로 사업자등록 → 담배소매인 지정 → 영업 전 상호·위치 정정 순서가 일반적입니다.' },
+    { id: 'fix', label: '정정/변경', note: '상호·대표자 등 기재사항 정정 — 가매장을 정상 영업장(브랜드명 000점)으로 바꿀 때 사업자등록 정정과 담배소매인 정정(변경)을 함께 냅니다.' },
+    { id: 'loc', label: '위치정정', note: 'A 위치에서 담배 지정을 받은 뒤 실제 개설 위치로 옮기는 단계 — 담배소매인 위치 정정과 종량제봉투 판매소 위치 변경이 핵심입니다.' },
+    { id: 're', label: '재신청', note: '반려·취하·기간 경과 후 다시 신청 — 이전과 같은 서류를 다시 냅니다. 담배소매인은 거리제한·우선지정 여부를 다시 확인하세요.' }
+  ];
+  /* 종량제봉투 공식 서식 확보 현황 — docs/permit-forms/volume-bag/INDEX.md (2026-12-30 조사 · 29/32 확보 · 미확보 3곳: 충주시·부여군·태안군) */
+  var PM_BAG_MAP = [
+    { n: '동구', r: '대전', full: '대전 동구', ok: 1, file: 'daejeon-donggu.hwp' },
+    { n: '중구', r: '대전', full: '대전 중구', ok: 1, file: 'daejeon-junggu.hwp' },
+    { n: '서구', r: '대전', full: '대전 서구', ok: 1, file: 'daejeon-seogu.hwp' },
+    { n: '유성구', r: '대전', full: '대전 유성구', ok: 1, file: 'daejeon-yuseong.hwp' },
+    { n: '대덕구', r: '대전', full: '대전 대덕구', ok: 1, file: 'daejeon-daedeok.hwp' },
+    { n: '세종', r: '세종', full: '세종특별자치시', ok: 1, file: 'sejong.pdf' },
+    { n: '청주시', r: '충북', full: '충북 청주시', ok: 1, file: 'chungbuk-cheongju.hwp' },
+    { n: '충주시', r: '충북', full: '충북 충주시', ok: 0 },
+    { n: '제천시', r: '충북', full: '충북 제천시', ok: 1, file: 'chungbuk-jecheon.hwp' },
+    { n: '옥천군', r: '충북', full: '충북 옥천군', ok: 1, file: 'chungbuk-okcheon.hwp' },
+    { n: '증평군', r: '충북', full: '충북 증평군', ok: 1, file: 'chungbuk-jeungpyeong.hwp' },
+    { n: '진천군', r: '충북', full: '충북 진천군', ok: 1, file: 'chungbuk-jincheon.hwp' },
+    { n: '괴산군', r: '충북', full: '충북 괴산군', ok: 1, file: 'chungbuk-goesan.hwp' },
+    { n: '음성군', r: '충북', full: '충북 음성군', ok: 1, file: 'chungbuk-eumseong.hwp' },
+    { n: '단양군', r: '충북', full: '충북 단양군', ok: 1, file: 'chungbuk-danyang.hwp' },
+    { n: '보은군', r: '충북', full: '충북 보은군', ok: 1, file: 'boeun.pdf' },
+    { n: '영동군', r: '충북', full: '충북 영동군', ok: 1, file: 'yeongdong.pdf' },
+    { n: '천안시', r: '충남', full: '충남 천안시', ok: 1, file: 'chungnam-cheonan.hwp' },
+    { n: '공주시', r: '충남', full: '충남 공주시', ok: 1, file: 'chungnam-gongju.hwp' },
+    { n: '보령시', r: '충남', full: '충남 보령시', ok: 1, file: 'chungnam-boryeong.hwp' },
+    { n: '아산시', r: '충남', full: '충남 아산시', ok: 1, file: 'chungnam-asan.hwp' },
+    { n: '서산시', r: '충남', full: '충남 서산시', ok: 1, file: 'chungnam-seosan.hwp' },
+    { n: '당진시', r: '충남', full: '충남 당진시', ok: 1, file: 'chungnam-dangjin.hwp' },
+    { n: '부여군', r: '충남', full: '충남 부여군', ok: 0 },
+    { n: '서천군', r: '충남', full: '충남 서천군', ok: 1, file: 'chungnam-seocheon.hwp' },
+    { n: '청양군', r: '충남', full: '충남 청양군', ok: 1, file: 'chungnam-cheongyang.hwpx' },
+    { n: '홍성군', r: '충남', full: '충남 홍성군', ok: 1, file: 'chungnam-hongseong.hwp' },
+    { n: '예산군', r: '충남', full: '충남 예산군', ok: 1, file: 'chungnam-yesan.hwp' },
+    { n: '태안군', r: '충남', full: '충남 태안군', ok: 0 },
+    { n: '금산군', r: '충남', full: '충남 금산군', ok: 1, file: 'geumsan.pdf' },
+    { n: '계룡시', r: '충남', full: '충남 계룡시', ok: 1, file: 'gyeryong.pdf' },
+    { n: '논산시', r: '충남', full: '충남 논산시', ok: 1, file: 'nonsan.pdf' }
+  ];
+  var PM_BAG_MISS = {
+    '충주시': '온라인 빈 서식 없음 — 충주시설관리공단 안내상 신규 판매인은 해당 읍·면·동 행정복지센터 방문 등록(사업자등록증 지참)',
+    '부여군': '온라인 빈 서식 없음 — 부여군 환경과 청소행정팀 041-830-2306',
+    '태안군': '온라인 빈 서식 없음 — 태안군 청소행정팀 041-670-2928'
+  };
+  var PM_DOCS = {
+    bizform: '사업자등록 신청서(세무서 비치)',
+    idcard: '대표자 신분증',
+    lease: '임대차계약서 사본',
+    tobform: '담배소매인 지정(정정·위치정정) 신청서',
+    bizcert: '사업자등록증 사본',
+    map: '매장 약도·평면도',
+    agentid: '수임인(담당자) 신분증',
+    bagform: '종량제봉투 판매소 지정 신청서(지자체 공식 서식)',
+    foodform: '영업신고서',
+    foodedu: '위생교육 수료증(휴게음식점·식품자동판매기)',
+    health: '보건증(건강진단결과서)',
+    hfsform: '건강기능식품 일반판매업 신고서',
+    hfsedu: '건강기능식품 사전 위생교육 수료증',
+    otcform: '안전상비의약품 판매자 등록 신청서',
+    otcedu: '안전상비의약품 사전 4시간 교육 수료 확인',
+    poaform: '위임장(law.go.kr 서식)',
+    seal: '위임인(점주) 인감도장'
+  };
+  var PM_FORMS = [
+    { id: 'biz', short: '사업자등록', agency: '세무서', fee: 0, reco: ['new', 'fix'],
+      base: '사업자등록 신청',
+      titles: { new: '사업자등록 신청 (일반·가매장)', fix: '사업자등록 정정 신청' },
+      metas: { new: '세무서 · 수수료 없음 · 즉시~3일 · 가매장(예: 00마트) 명의로 먼저 등록',
+               fix: '세무서 · 수수료 없음 · 즉시~3일 · 가매장 → 정상 영업장(브랜드명 000점) 상호 정정' },
+      docs: ['bizform', 'idcard', 'lease'] },
+    { id: 'tobacco', short: '담배소매인', agency: '시군구청', fee: 0, reco: ['new', 'fix', 'loc', 're'],
+      base: '담배소매인 지정 신청',
+      titles: { new: '담배소매인 지정 신청', fix: '담배소매인 정정(변경) 신청', loc: '담배소매인 위치 정정 신청', re: '담배소매인 지정 신청 (재신청)' },
+      metas: { new: '시군구청 · 수수료 없음 · 담배사업법 [시행 2026.4.24.] · 재정경제부령 제27호 · 명의대여 금지 유의',
+               fix: '시군구청 · 상호 정정 · 담배사업법 [시행 2026.4.24.] · 재정경제부령 제27호 · 명의대여 금지 유의',
+               loc: '시군구청 · A 위치 → 개설 위치 변경 · 담배사업법 [시행 2026.4.24.] · 재정경제부령 제27호 · 명의대여 금지 유의',
+               re: '시군구청 · 재신청 · 담배사업법 [시행 2026.4.24.] · 재정경제부령 제27호 · 명의대여 금지 유의' },
+      docs: ['tobform', 'bizcert', 'map', 'lease', 'idcard', 'agentid'] },
+    { id: 'bag', short: '종량제봉투', agency: '시군구청', fee: 0, reco: ['new', 'fix', 'loc', 're'],
+      base: '종량제봉투 판매소 지정 신청',
+      titles: { new: '종량제봉투 판매소 지정 신청', fix: '종량제봉투 판매소 변경 신청', loc: '종량제봉투 판매소 위치 변경 신청', re: '종량제봉투 판매소 지정 신청 (재신청)' },
+      metas: { new: '시군구청 청소·환경부서 · 수수료 없음 · 지자체별 양식이 달라 주소의 시·군·구 서식으로 자동 매칭',
+               fix: '시군구청 청소·환경부서 · 수수료 없음 · 변경 신청 · 주소의 시·군·구 서식으로 자동 매칭',
+               loc: '시군구청 청소·환경부서 · 수수료 없음 · 위치 변경 · 주소의 시·군·구 서식으로 자동 매칭',
+               re: '시군구청 청소·환경부서 · 수수료 없음 · 재신청 · 주소의 시·군·구 서식으로 자동 매칭' },
+      docs: ['bagform', 'bizcert', 'map'] },
+    { id: 'food', short: '영업신고', agency: '시군구청', fee: 28000, reco: ['new', 'fix', 're'],
+      base: '영업신고 (휴게음식점 · 식품자동판매기)',
+      titles: { new: '영업신고 (휴게음식점 · 식품자동판매기)', fix: '영업신고 변경 (휴게음식점 · 식품자동판매기)', re: '영업신고 (휴게음식점 · 식품자동판매기 · 재신청)' },
+      metas: { new: '시군구청 위생과 · 식품위생법 · 수수료 28,000원 · 즉시 처리 · 위생교육 수료증 · 보건증 필요',
+               fix: '시군구청 위생과 · 식품위생법 · 수수료 28,000원 · 즉시 처리 · 상호·소재지 변경 신고',
+               re: '시군구청 위생과 · 식품위생법 · 수수료 28,000원 · 즉시 처리 · 위생교육 수료증 · 보건증 필요' },
+      docs: ['foodform', 'foodedu', 'health', 'map'] },
+    { id: 'hfs', short: '건강기능식품', agency: '시군구청', fee: 0, reco: ['new', 'fix'],
+      base: '건강기능식품 일반판매업 신고',
+      titles: { new: '건강기능식품 일반판매업 신고', fix: '건강기능식품 일반판매업 변경 신고' },
+      metas: { new: '시군구청 위생과 · 수수료 없음 · 사전 위생교육 수료증 필요',
+               fix: '시군구청 위생과 · 수수료 없음 · 사전 위생교육 수료증 필요' },
+      docs: ['hfsform', 'hfsedu', 'bizcert'] },
+    { id: 'otc', short: '안전상비의약품', agency: '보건소', fee: 0, reco: ['new', 'fix'],
+      base: '안전상비의약품 판매자 등록',
+      titles: { new: '안전상비의약품 판매자 등록', fix: '안전상비의약품 판매자 지정변경 등록' },
+      metas: { new: '보건소 · 약사법 제44조의2 · 수수료 없음 · 사전 4시간 교육 · 3일 처리',
+               fix: '보건소 · 약사법 제44조의2 · 수수료 없음 · 사전 4시간 교육 · 3일 처리' },
+      docs: ['otcform', 'otcedu', 'map', 'bizcert'] },
+    { id: 'poa', short: '위임장', agency: '공통', fee: 0, reco: ['new', 'fix', 'loc', 're'],
+      base: '위임장 (공통)',
+      titles: { new: '위임장 (공통)', fix: '위임장 (공통)', loc: '위임장 (공통)', re: '위임장 (공통)' },
+      metas: { new: '국가법령정보센터(law.go.kr) 공식 서식 · 점주=위임인, 담당자=수임인(대리인)',
+               fix: '국가법령정보센터(law.go.kr) 공식 서식 · 점주=위임인, 담당자=수임인(대리인)',
+               loc: '국가법령정보센터(law.go.kr) 공식 서식 · 점주=위임인, 담당자=수임인(대리인)',
+               re: '국가법령정보센터(law.go.kr) 공식 서식 · 점주=위임인, 담당자=수임인(대리인)' },
+      docs: ['poaform', 'seal', 'agentid'] }
+  ];
+  var pmState = null;
+  function pmAgentLoad() {
+    try {
+      var raw = lsGet(PM_AGENT_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') return { name: String(o.name || ''), phone: String(o.phone || ''), org: String(o.org || ''), addr: String(o.addr || '') };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function pmDefaultForms(type) {
+    var f = {};
+    for (var i = 0; i < PM_FORMS.length; i++) f[PM_FORMS[i].id] = PM_FORMS[i].reco.indexOf(type) >= 0;
+    return f;
+  }
+  function pmGet() {
+    if (pmState) return pmState;
+    var ag = pmAgentLoad();
+    pmState = {
+      type: 'new',
+      shop: { name: '', birth: '', phone: '', bizName: '', addr: '', bizNo: '' },
+      agent: ag ? { name: ag.name, phone: ag.phone, org: ag.org, addr: ag.addr } : { name: '', phone: '', org: '', addr: '' },
+      agentSaved: !!ag,
+      agentEditing: !ag,
+      forms: pmDefaultForms('new'),
+      docs: {}
+    };
+    return pmState;
+  }
+  function pmTypeMeta(id) {
+    for (var i = 0; i < PM_TYPES.length; i++) if (PM_TYPES[i].id === id) return PM_TYPES[i];
+    return PM_TYPES[0];
+  }
+  function pmAddrRegion(a) {
+    if (/충청북도|충북/.test(a)) return '충북';
+    if (/충청남도|충남/.test(a)) return '충남';
+    if (/대전/.test(a)) return '대전';
+    if (/세종/.test(a)) return '세종';
+    return '';
+  }
+  function pmBagFind(addr) {
+    var a = String(addr || '').replace(/\s+/g, ' ').trim();
+    if (!a) return null;
+    var reg = pmAddrRegion(a), hits = [], i;
+    for (i = 0; i < PM_BAG_MAP.length; i++) if (a.indexOf(PM_BAG_MAP[i].n) >= 0) hits.push(PM_BAG_MAP[i]);
+    if (reg) {
+      var inR = hits.filter(function (m) { return m.r === reg; });
+      if (inR.length) hits = inR;
+    }
+    if (!hits.length) return { none: true, reg: reg };
+    hits.sort(function (x, y) { return y.n.length - x.n.length; });
+    return hits[0];
+  }
+  function pmBagMatchHtml(addr) {
+    var m = pmBagFind(addr);
+    if (!m) return '<span class="pm-tag gray">주소 입력</span> 사업장 주소를 입력하면 해당 시·군·구 서식을 자동으로 확인합니다 — 대전 5구 · 세종 1 · 충북 10 · 충남 13 = 29/32곳 확보';
+    if (m.none) return '<span class="pm-tag warn">지역 외</span> 대전·세종·충청권 32곳 대상이 아닙니다 — 해당 시·군·구에 서식을 직접 문의하세요.';
+    if (m.ok) return '<span class="pm-tag ok">확보</span> <b>' + esc(m.full) + '</b> · 종량제봉투 공식 서식 보유 (' + esc(m.file) + ')';
+    return '<span class="pm-tag no">미확보</span> <b>' + esc(m.full) + '</b> · ' + esc(PM_BAG_MISS[m.n] || '담당 부서에 직접 문의하세요.');
+  }
+  function pmFieldHtml(label, key, val, ph, full, ro) {
+    return '<label class="pm-f' + (full ? ' full' : '') + '"><span class="pm-lb">' + esc(label) + '</span>' +
+      '<input class="pm-in" type="text" data-pm="' + key + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '') + '" aria-label="' + esc(label) + '" autocomplete="off" spellcheck="false"' + (ro ? ' readonly' : '') + '></label>';
+  }
+  var PM_CK_SVG = '<span class="pm-ck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg></span>';
+  function permitPanelHtml() {
+    var p = pmGet(), type = p.type;
+    var html = '<div class="pm-wrap">';
+    /* ① 신청 유형 — 단일 선택 칩 */
+    html += '<section class="pm-card" id="pmSec1">' +
+      '<div class="pm-hd"><div class="pm-hd-l"><span class="pm-no">1</span><span class="pm-ttl">신청 유형</span></div></div>' +
+      '<div class="pm-chips" role="radiogroup" aria-label="신청 유형">' + PM_TYPES.map(function (t) {
+        var on = t.id === type;
+        return '<button type="button" class="pm-chip' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-pm-act="type" data-v="' + t.id + '">' + esc(t.label) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="pm-note">' + esc(pmTypeMeta(type).note) + '</div></section>';
+    /* ② 신청자(점주) 정보 + [초기화] */
+    var s = p.shop;
+    html += '<section class="pm-card" id="pmSec2">' +
+      '<div class="pm-hd"><div class="pm-hd-l"><span class="pm-no">2</span><span class="pm-ttl">신청자(점주) 정보</span></div>' +
+      '<button type="button" class="pm-btn" id="pmResetShop" data-pm-act="resetShop">초기화</button></div>' +
+      '<div class="pm-grid">' +
+      pmFieldHtml('성명', 'shop.name', s.name, '예: 홍길동', false, false) +
+      pmFieldHtml('생년월일', 'shop.birth', s.birth, '예: 1985-08-09', false, false) +
+      pmFieldHtml('연락처', 'shop.phone', s.phone, '예: 010-0000-0000', false, false) +
+      pmFieldHtml('상호', 'shop.bizName', s.bizName, '예: 00마트', false, false) +
+      '<div class="pm-f full"><span class="pm-lb">사업장 주소</span><div class="pm-addrrow">' +
+      '<input class="pm-in" type="text" id="pmShopAddr" data-pm="shop.addr" value="' + esc(s.addr) + '" placeholder="예: 대전 유성구 죽동로 251" aria-label="사업장 주소" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="pm-btn soft" id="pmImportAddr" data-pm-act="importAddr">현재 지도 주소 가져오기</button>' +
+      '</div></div>' +
+      pmFieldHtml('사업자등록번호 (선택)', 'shop.bizNo', s.bizNo, '예: 123-45-67890', true, false) +
+      '</div></section>';
+    /* ③ 대리인(담당자 본인) 정보 + [고정 저장]/[수정] */
+    var ag = p.agent, ro = !!(p.agentSaved && !p.agentEditing);
+    html += '<section class="pm-card" id="pmSec3">' +
+      '<div class="pm-hd"><div class="pm-hd-l"><span class="pm-no">3</span><span class="pm-ttl">대리인(담당자 본인) 정보</span></div>' +
+      (ro
+        ? '<span class="pm-tag blue" id="pmAgentState">고정 저장됨</span><button type="button" class="pm-btn" id="pmAgentBtn" data-pm-act="agentEdit">수정</button>'
+        : '<button type="button" class="pm-btn solid" id="pmAgentBtn" data-pm-act="agentSave">고정 저장</button>') +
+      '</div>' +
+      '<div class="pm-grid">' +
+      pmFieldHtml('성명', 'agent.name', ag.name, '예: 홍길동', false, ro) +
+      pmFieldHtml('연락처', 'agent.phone', ag.phone, '예: 010-0000-0000', false, ro) +
+      pmFieldHtml('소속 / 직급', 'agent.org', ag.org, '예: 00유통 점포개설팀 · 담당', true, ro) +
+      pmFieldHtml('주소', 'agent.addr', ag.addr, '예: 대전 유성구 ...', true, ro) +
+      '</div>' +
+      '<div class="pm-agent-guide">법정 위임장에서는 점주=위임인, 담당자=수임인(대리인)으로 자동 구분됩니다. · 대리인 정보는 이 기기에만 고정 저장되며 [초기화]로 지워지지 않습니다.</div>' +
+      '</section>';
+    /* ④ 필요한 서식 선택 (6종 + 위임장) */
+    var cnt = 0;
+    var formsHtml = PM_FORMS.map(function (d) {
+      var on = !!p.forms[d.id], reco = d.reco.indexOf(type) >= 0;
+      if (on) cnt++;
+      var title = (d.titles && d.titles[type]) || d.base;
+      var meta = (d.metas && (d.metas[type] || d.metas.new)) || '';
+      var tag = reco ? '<span class="pm-tag blue">추천</span>' : '<span class="pm-tag gray">이 유형엔 보통 불필요</span>';
+      var metab = (d.id === 'bag') ? (meta + '<div id="pmBagMatch" class="pm-bagm">' + pmBagMatchHtml(s.addr) + '</div>') : meta;
+      return '<button type="button" class="pm-form' + (on ? ' on' : '') + (reco ? '' : ' off') + '" data-pm-act="form" data-id="' + d.id + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
+        PM_CK_SVG +
+        '<div class="pm-fbody"><div class="pm-fname">' + esc(title) + tag + '</div><div class="pm-fmeta">' + metab + '</div></div></button>';
+    }).join('');
+    html += '<section class="pm-card" id="pmSec4">' +
+      '<div class="pm-hd"><div class="pm-hd-l"><span class="pm-no">4</span><span class="pm-ttl">필요한 서식 선택</span></div>' +
+      '<span class="pm-tag gray" id="pmCntTag">' + cnt + '개 선택</span></div>' +
+      '<div class="pm-forms">' + formsHtml + '</div></section>';
+    /* ⑤ 선택 서식 요약 & 준비 체크리스트 */
+    var checked = PM_FORMS.filter(function (d) { return !!p.forms[d.id]; });
+    var docsList = [];
+    checked.forEach(function (d) {
+      d.docs.forEach(function (k) { if (docsList.indexOf(k) < 0) docsList.push(k); });
+    });
+    var doneN = docsList.filter(function (k) { return !!p.docs[k]; }).length;
+    var fee = 0;
+    checked.forEach(function (d) { fee += (d.fee || 0); });
+    var feeTxt = fee ? fmt(fee) + '원' : '0원';
+    var docsHtml = docsList.length
+      ? docsList.map(function (k) {
+          var dn = !!p.docs[k];
+          return '<button type="button" class="pm-doc' + (dn ? ' done' : '') + '" data-pm-act="doc" data-k="' + k + '" role="checkbox" aria-checked="' + (dn ? 'true' : 'false') + '">' +
+            PM_CK_SVG + '<span class="txt">' + esc(PM_DOCS[k] || k) + '</span></button>';
+        }).join('')
+      : '<div class="pm-empty">선택한 서식이 없습니다. 위에서 필요한 서식을 체크해 주세요.</div>';
+    var visitDefs = [
+      { agency: '세무서', ids: ['biz'], where: '사업자등록' },
+      { agency: '시군구청', ids: ['tobacco', 'bag', 'food', 'hfs'], where: '담배소매인 · 종량제봉투 · 위생과 신고' },
+      { agency: '보건소', ids: ['otc'], where: '안전상비의약품' }
+    ];
+    var steps = [];
+    visitDefs.forEach(function (v) {
+      var names = checked.filter(function (d) { return v.ids.indexOf(d.id) >= 0; }).map(function (d) { return d.short; });
+      if (names.length) steps.push({ agency: v.agency, names: names });
+    });
+    var visitHtml = steps.length
+      ? '<div class="pm-visits">' + steps.map(function (st, i) {
+          return '<div class="pm-visit"><span class="pm-vno">' + (i + 1) + '</span><div class="pm-vtxt"><b>' + esc(st.agency) + '</b>' + esc(st.names.join(' · ')) + '</div></div>';
+        }).join('') + '</div>'
+      : '<div class="pm-empty">선택한 서식이 없어 예상 방문 순서가 없습니다.</div>';
+    html += '<section class="pm-card" id="pmSec5">' +
+      '<div class="pm-hd"><div class="pm-hd-l"><span class="pm-no">5</span><span class="pm-ttl">선택 서식 요약 · 준비 체크리스트</span></div></div>' +
+      '<div class="pm-stats">' +
+      '<div class="pm-stat"><div class="k">선택한 서식</div><div class="v"><b>' + checked.length + '</b>개</div></div>' +
+      '<div class="pm-stat"><div class="k">준비 서류</div><div class="v"><b>' + doneN + '</b>/' + docsList.length + '</div></div>' +
+      '<div class="pm-stat"><div class="k">수수료 합계</div><div class="v">' + feeTxt + '</div></div>' +
+      '</div>' +
+      '<div class="pm-sect"><div class="pm-sectttl"><i></i>필수 준비 서류 <span>탭해서 준비 완료 체크</span></div>' + docsHtml + '</div>' +
+      '<div class="pm-sect"><div class="pm-sectttl"><i></i>예상 관공서 방문 순서</div>' + visitHtml + '</div>' +
+      '<div class="pm-pdf" id="pmPdfBox">' +
+      '<div class="pm-pdf-h">PDF 일괄 작성 <span class="pm-tag blue">준비 중 · 2단계</span></div>' +
+      '<div class="pm-pdf-p">2단계에서 <b>pdf-lib</b>로 선택한 서식을 이 브라우저 안에서 바로 채워 PDF로 출력합니다. 지금 1단계는 입력값으로 <b>필요 서류 · 방문 순서 · 수수료</b>를 자동 정리해 주는 단계입니다.</div>' +
+      '<div class="pm-pdf-p">입력한 개인정보는 <b>이 브라우저 안에서만</b> 처리되며 외부 서버로 전송되지 않습니다. (대리인 정보만 이 기기에 고정 저장)</div>' +
+      '</div>' +
+      '<div class="pm-fine">※ 수수료·처리기간은 지자체·세무서 운영 기준에 따라 달라질 수 있습니다. 서식 문구는 실제 관할 기관 안내를 함께 확인하세요.</div>' +
+      '</section>';
+    html += '</div>';
+    return html;
+  }
+  function pmRender() {
+    if (!tabPanel || !tpBody || state.tab !== 'permit') return;
+    var sc = tabPanel.scrollTop;
+    tpBody.innerHTML = permitPanelHtml();
+    pmBind();
+    tabPanel.scrollTop = sc;
+  }
+  function pmRefreshBag() {
+    var p = pmGet(), el = $('pmBagMatch');
+    if (el) el.innerHTML = pmBagMatchHtml(p.shop.addr);
+  }
+  function pmBind() {
+    if (!tpBody) return;
+    var p = pmGet();
+    Array.prototype.forEach.call(tpBody.querySelectorAll('input[data-pm]'), function (inp) {
+      inp.addEventListener('input', function () {
+        var key = inp.getAttribute('data-pm') || '';
+        if (key.indexOf('shop.') === 0) p.shop[key.slice(5)] = inp.value;
+        else if (key.indexOf('agent.') === 0) p.agent[key.slice(6)] = inp.value;
+        if (key === 'shop.addr') pmRefreshBag();
+      });
+    });
+    Array.prototype.forEach.call(tpBody.querySelectorAll('[data-pm-act]'), function (el) {
+      el.addEventListener('click', function () {
+        var act = el.getAttribute('data-pm-act');
+        if (act === 'type') {
+          var t = el.getAttribute('data-v');
+          if (t === p.type) return;
+          p.type = t;
+          p.forms = pmDefaultForms(t);
+          pmRender();
+        } else if (act === 'form') {
+          var id = el.getAttribute('data-id');
+          p.forms[id] = !p.forms[id];
+          pmRender();
+        } else if (act === 'doc') {
+          var k = el.getAttribute('data-k');
+          p.docs[k] = !p.docs[k];
+          pmRender();
+        } else if (act === 'resetShop') {
+          p.shop = { name: '', birth: '', phone: '', bizName: '', addr: '', bizNo: '' };
+          pmRender();
+          toast('신청자 정보를 초기화했어요');
+        } else if (act === 'importAddr') {
+          var a = String(state.centerAddr || '').trim();
+          if (!a) { toast('지도에서 선택한 주소가 없어요. 먼저 지도에서 위치를 골라 주세요.', 2600); return; }
+          p.shop.addr = a;
+          pmRender();
+          toast('현재 지도 주소를 불러왔어요 · ' + a, 2200);
+        } else if (act === 'agentEdit') {
+          p.agentEditing = true;
+          pmRender();
+          try { var f = tpBody.querySelector('input[data-pm="agent.name"]'); if (f) f.focus(); } catch (e) {}
+        } else if (act === 'agentSave') {
+          if (!String(p.agent.name || '').trim() || !String(p.agent.phone || '').trim()) {
+            toast('대리인 성명과 연락처를 입력해 주세요.', 2400);
+            return;
+          }
+          try { localStorage.setItem(PM_AGENT_KEY, JSON.stringify({ name: p.agent.name, phone: p.agent.phone, org: p.agent.org, addr: p.agent.addr })); } catch (e) {}
+          p.agentSaved = true;
+          p.agentEditing = false;
+          pmRender();
+          toast('대리인 정보를 고정 저장했어요');
+        }
+      });
+    });
   }
   function cfgPanelHtml() {
     var ttlOpts = [[1, '24시간'], [7, '7일'], [30, '30일']].map(function (o) {
@@ -27580,11 +28032,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.17';
+  var APP_VERSION = '2026.12.31-v21.9.18';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.18 — (#77535·#77546·#77561·#77056·#77061·#76779) cvs-4strip.png 진짜 투명 누끼(RGBA) + 「인허가」 탭 1단계 실무 화면: ① (#77535) 4사 가로 로고 스트립(cvs-4strip.png)을 원본 사진에서 바깥 흰 배경과 연한 회색 드롭섀도까지 제거한 투명 RGBA PNG(height 96px · 297×96 · 투명 모서리 alpha 0 · 7-ELEVEN 흰 몸체 100% 불투명 유지)로 재생성 → 헤더 .hdr-4strip 의 mix-blend-mode: multiply 제거 · 은은한 drop-shadow · ?v=21918 ② (#77546·#77561·#77056·#77061·#76779) 「인허가」 탭 빈 공란을 1단계 실무 화면으로 교체 — 시그니처 블루 #2563EB + 뉴트럴 슬레이트 단일 컬럼 카드(max-width 720px): ① 신청 유형 칩(신규 기본 · 정정/변경 · 위치정정 · 재신청 — 유형별 서식 추천·문구·안내 전환) ② 신청자(점주) 정보(성명·생년월일·연락처·상호·사업장 주소·사업자등록번호) + [초기화] 리셋(확인 토스트 「신청자 정보를 초기화했어요」) + [현재 지도 주소 가져오기](state.centerAddr 자동 채움) ③ 대리인(담당자 본인) 정보 + [고정 저장]/[수정] 토글 — localStorage(cvs_sitemap_permit_agent_v1) 고정 저장으로 [초기화]에도 유지 · 법정 위임장 위임인(점주)/수임인(대리인) 자동 구분 안내 ④ 필요 서식 6종 + 위임장 체크(사업자등록 신청 · 담배소매인 지정 신청[담배사업법 시행 2026.4.24.·재정경제부령 제27호·명의대여 금지 유의] · 종량제봉투 판매소 지정 신청[주소 시·군·구 자동 매칭 — 대전 5구·세종 1·충북 10·충남 13=29/32 확보, 미확보 충주시·부여군·태안군은 담당 부서 안내] · 영업신고(휴게음식점·식품자동판매기 · 수수료 28,000원) · 건강기능식품 일반판매업 신고 · 안전상비의약품 판매자 등록[약사법 제44조의2] · 위임장[law.go.kr 서식·기본 체크]) ⑤ 선택 서식 수·필수 준비 서류 체크리스트(탭 체크/해제)·예상 관공서 방문 순서(세무서→시군구청→보건소)·수수료 합계 자동 계산 + PDF 일괄 작성(준비 중 · 2단계 · pdf-lib 예정 · 개인정보 브라우저 내 처리 외부 전송 0 명시) ③ esprima 구문 오류 0',
     '2026.12.31-v21.9.17 — (#77368·#77424·#77436·#77459·#77483·#77486) 최초 로그인 첫 조사 「반경 200m 조사 중…」 멈춤 수정 + 우상단 #biRoll 배지 제거(헤더 심플화) → 4사 가로 로고 스트립(cvs-4strip.png) + 경쟁점 목록 배지 고정 폭(점포명 세로 정렬): ① (#77368) 최초 로그인 직후 첫 위치 조사가 상단 진행률 바·레이더 없이 「반경 200m 조사 중…」에서 멈추던 버그 — activate()·applyGpsLocation()·setCenterFromMap()·startAnalysisAtCenter() 의 각 단계를 try/catch 로 분리해 어느 한 단계가 실패해도 조사 시작(onAreaChanged→syncArea→lpBegin)까지 반드시 도달하게 하고, syncArea 준비 단계 보호 + 체인 예외 시 lpAbort·summary-loading 정리·안내 토스트, 그리고 조사 중 상태(body.survey-busy)에 진행률(lp.on)·레이더가 전혀 없이 summary-loading 만 0.9초 넘게 남으면 조사를 자동 재시작(최대 2회)·최종 강제 해제하는 워치독(surveyWatchCheck) + lp.on 90초 무변화 시 강제 종료 안전장치 추가 ② (#77424·#77436·#77483·#77486) 우상단 #biRoll(4사 BI 롤링 배지) HTML·CSS·@keyframes biRoll 완전 제거 → 헤더 우측에 cvs-4strip.png(268×96 · CU·GS25·7-ELEVEN·emart24 가로 스트립 · height 28px · multiply · 정적 노출 · 360px 미만 24px) 배치 — 헤더 좌측 CVS SITE:MAP 만 단정하게 ③ (#77459·IMG_0099) 경쟁점 목록(.cp-list) 브랜드 배지 컬럼 고정 폭 44px + 중앙 정렬 — CU·SE·SSM·GS25·마트 등 글자 수와 무관하게 점포명 시작 X 좌표 일직선 정렬 · ?v=21917',
     '2026.12.30-v21.9.16 — (#77256·#77274·#77289·#77298·#77307) 우상단 마스코트 → 4사 BI 롤링 배지 + 스플래시 최소 1.3초: ① (#77256·#77274·#77289) 헤더 로봇 마스코트(assets/mascot-*.webp 4종·걷기 애니메이션) 제거 → 지도 우상단 36×36 콤팩트 라운드 사각 배지로 교체 — 편의점 4사 BI(CU #652D90 보라+라임 · GS25 #007CFF 파랑 · 7-ELEVEN 흰 배경+오렌지 7/그린 ELEVEN · emart24 #FFB81C 옐로우)가 CU → GS25 → 7-ELEVEN → emart24 순서로 3초 간격(2.4초 정지 + 0.6초 슬라이드 · 12초 주기) 세로 롤링 · 새 이미지 0개(인라인 텍스트/CSS만 · 용량 증가 0) · prefers-reduced-motion 에서는 첫 브랜드 CU 정적 노출 · 기존 마스코트 컬러(#cfgMascot) 카드는 효과가 없어져 제거(스와치 코드는 오류 없이 유지) ② (#77298·#77307) 스플래시 최소 노출 1.0초 → 1.3초(SPLASH_MIN_MS 1300 · 시작 시각 기준 남은 시간만큼 지연 후 페이드아웃 · 탭하면 즉시 닫기 유지 · prefers-reduced-motion 은 최소 대기 0 · 현 위치 줌인 시작 시각도 남은 스플래시 시간에 맞춰 보정) ③ (#77342) 상단 7칩 바 마지막 칩 라벨 「노유자체크」 → 「노유자시설(점검)」(aria-label·title 포함)',
     '2026.12.30-v21.9.15 — (#77249) 블루 핀 3D 미니 상권 지도 cvs-4brands.png(640×488) 교체 + 홈 아이콘 3종 교체: ① 시작(스플래시)·로그인 화면 4사 로고 히어로를 블루 핀 3D 미니 상권 지도(640×488 · 순백 배경 multiply 합성)로 교체 — 가로가 넓은 구도에 맞춰 크기 비율 다듬기(스플래시 clamp(200px, 58vw, 280px) · 로그인 clamp(160px, 42vw, 220px) · 짧은 화면은 max-height 740px 컴팩트(히어로 92~136px)로 스크롤 0 유지) ② 홈 아이콘 3종(icon-512.png 512×512 · icon-192.png 192×192 · apple-touch-icon.png 180×180)을 정사각 흰 배경에 블루 핀 3D 미니 상권 지도를 미세 여백으로 중앙 배치해 새로 생성·교체 ③ 홈 아이콘·manifest 캐시 버스터 ?v=21915',
