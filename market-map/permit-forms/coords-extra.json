@@ -1,0 +1,1772 @@
+{
+ "schema": "cvs-sitemap.permit-forms.coords/1",
+ "app": "CVS SITE:MAP",
+ "generatedAt": "2026-12-31",
+ "note": "인허가 2단계(pdf-lib) 준비 — 나머지 공식서식 5종(담배 소매인지정·식품 영업신고(휴게음식점/자동판매기)·건강기능식품 영업신고·안전상비의약품 판매자 등록) 좌표 실측(law.go.kr 공식 PDF, 2026-12-31). 식품 영업 신고서의 신고인 성명·주소 칸은 괄호 안내문을 masks[] 흰색 사각형으로 덮은 뒤 그 자리에 기입한다. sample-extra-filled.pdf 는 이 파일의 좌표·masks·fitRule 로 그대로 채운 검증본. 이 파일은 national/coords.json(사업자등록 4종)과 같은 스키마·같은 pageSize 를 쓰는 별도 파일(extra)이다.",
+ "pageSize": {
+  "width": 595.0,
+  "height": 841.0
+ },
+ "coordinateSpace": {
+  "units": "pt (1/72 inch)",
+  "origin": "PDF user space — 왼쪽 아래(0,0), y는 위로 증가",
+  "anchor": "(x, y) = 글자 기준선(baseline) 앵커. align=left → x는 글자 시작, center → 가운데, right → 글자 끝",
+  "widthRule": "size에서 글자폭(advance width)이 maxWidth 이하여야 한다. 측정: pdf-lib font.widthOfTextAtSize(text, size)",
+  "fitRule": "size에서 시작해 width > maxWidth 인 동안 minSize까지 0.25pt씩 줄인다.",
+  "maxWidthMeaning": "align=center/right 이면 글자 전체 폭의 상한(앵커 기준 좌우 대칭/왼쪽으로 확장)",
+  "maskRule": "forms[*].masks[] 는 필드 글자를 그리기 전에 페이지 원본 위를 흰색(#FFFFFF)으로 덮는 사각형. 좌표는 같은 PDF user space(왼쪽 아래 원점)의 x·y = 사각형 왼쪽 아래 모서리, width·height. pdf-lib: page.drawRectangle({x, y, width, height, color: rgb(1,1,1)}) (테두리 없음) — 필드보다 먼저 그린다. 현재 식품 영업 신고서(food_report_rest / food_report_vending) 2개뿐 — 신고인 성명·주소 칸의 괄호 안내문 제거용."
+ },
+ "font": {
+  "name": "Noto Sans KR Regular (NotoSansCJKkr-Regular.ttf)",
+  "license": "SIL Open Font License 1.1",
+  "hint": "pdf-lib에는 한국어 서브셋 TTF를 embedFont로 넣고 widthOfTextAtSize 로 fit 판정"
+ },
+ "ink": "#0F172A",
+ "watermark": {
+  "text": "CVS SITE:MAP · Crafted by yg6072@gmail.com",
+  "size": 7.2,
+  "color": "#94A3B8",
+  "opacity": 0.9,
+  "align": "right",
+  "x": 536.5,
+  "y": 15.0,
+  "appliesTo": "every page (추가 후 맨 마지막에 그림)",
+  "note": "national/coords.json 과 동일. 5종 모두 공식 하단 문구(yf 776~809)와 겹치지 않아 쪽별 y 덮어쓰기 없음."
+ },
+ "keys": {
+  "shop.bizName": "상호(매장명) — 예 'OO편의점 OO점'",
+  "shop.addr": "매장(영업장·영업소) 소재지 — 도로명+층",
+  "shop.phone": "매장 전화번호",
+  "shop.bizNo": "사업자등록번호",
+  "shop.area": "영업장 면적 숫자(㎡) — 예 '66.5'",
+  "shop.areaSqm": "영업면적 — 단위까지(예 '66.5㎡', 안전상비의약품 판매자 등록)",
+  "shop.email": "e-mail (안전상비의약품 판매자 등록)",
+  "a1.name / a1.rrn / a1.addr / a1.phone": "신청인(점주) 성명 / 주민등록번호 / 주소 / 휴대전화",
+  "agent.name / agent.rrn / agent.addr / agent.phone / agent.rel": "대리인(점포개발 담당자) — 5종 공식 별지에는 대리인 기재란이 없어 샘플에서는 미사용(위임장 별도)",
+  "date.year / date.month / date.day": "작성일(오늘) 숫자만 — '년 월 일' 글자는 서식에 인쇄됨",
+  "chk.*": "체크박스 √ 표시 — 필드에 mark 값이 있으면 key 대신 mark 를 그 조건(when)에서 그린다",
+  "change.*": "안전상비의약품 변경등록(change)일 때만 쓰는 변경사항 표 칸"
+ },
+ "derived": {
+  "a1.rrn": "신청인 주민번호 (그대로 기입 — '-' 포함)",
+  "chk.tobacco_art73_2": "표제 체크 — 통상 신규 지정(std)일 때 √, 건축물 내 장소(inbuilding)/경과조치(transitional)는 해당 체크 1개만",
+  "chk.food_rest / chk.food_vending": "같은 별지(식품 영업 신고서)에서 영업의 종류 체크 1개만 √ — 휴게음식점영업 / 식품자동판매기영업",
+  "chk.hfunc_general": "건강기능식품일반판매업 √ (편의점)",
+  "chk.pharm_new / chk.pharm_change": "안전상비의약품 신규 등록(new) / 판매자 변경(change) 중 하나만 √",
+  "chk.sharedKitchen_no · chk.sharedCook_no · chk.pet_no · chk.foodwater_tap · chk.vendingMix_no": "편의점 기본값 — 공유주방 미해당 · 공동조리장 미해당 · 반려동물 미해당 · 수돗물 · 자동 혼합·처리 기능 미해당"
+ },
+ "forms": {
+  "tobacco_designation": {
+   "title": "소매인지정신청서 — 담배사업법 시행규칙 [별지 제12호서식] (앞쪽)",
+   "short": "담배 소매인지정신청서",
+   "officialTitle": "소매인지정신청서 (제7조의3제2항에 따른 경우, 제7조의3제3항에 따른 경우, 법률 제21216호 담배사업법 일부개정법률 부칙 제3조에 따른 경우)",
+   "law": "담배사업법 시행규칙 [시행 2026. 4. 1.] [재정경제부령 제27호, 2026. 4. 1. 일부개정]",
+   "byeoljiNo": "별지 제12호서식",
+   "amendedAt": "2026. 4. 1.",
+   "apiPath": "제7조의3 · 제7조 (소매인 지정 신청)",
+   "source": "official-12-tobacco-retailer-designation.pdf",
+   "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=163046113&bylClsCd=110202",
+   "sourcePages": 2,
+   "pageIndex": 0,
+   "pageLabel": "앞쪽",
+   "official": true,
+   "when": "std | inbuilding | transitional (표제 체크 3개 중 하나)",
+   "fields": [
+    {
+     "key": "chk.tobacco_art73_2",
+     "label": "표제 체크 — [√] 제7조의3제2항에 따른 경우(통상 신규 지정: 50m 거리기준)",
+     "x": 303.5,
+     "y": 744.3,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "when": "std",
+     "mark": "√",
+     "note": "대괄호 사이 x 300.4~306.5 가운데 · 표제 3줄 중 첫 줄(기준선 96.7)"
+    },
+    {
+     "key": "chk.tobacco_art73_3",
+     "label": "표제 체크 — [√] 제7조의3제3항에 따른 경우(건축물·시설물 내 장소)",
+     "x": 303.5,
+     "y": 723.9,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "when": "inbuilding",
+     "mark": "√",
+     "note": "둘째 줄(기준선 117.1)"
+    },
+    {
+     "key": "chk.tobacco_art73_legacy",
+     "label": "표제 체크 — [√] 법률 제21216호 부칙 제3조에 따른 경우(경과조치)",
+     "x": 303.6,
+     "y": 703.5,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "when": "transitional",
+     "mark": "√",
+     "note": "셋째 줄(기준선 137.5)"
+    },
+    {
+     "key": "a1.name",
+     "label": "신청인 — 성명",
+     "x": 144.0,
+     "y": 614.4,
+     "maxWidth": 236.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '성명' 끝 139.7 오른쪽 ~ 칸 경계 383.2"
+    },
+    {
+     "key": "a1.rrn",
+     "label": "신청인 — 주민(법인)등록번호",
+     "x": 461.5,
+     "y": 614.4,
+     "maxWidth": 49.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "라벨 끝 459.8 오른쪽 ~ 오른쪽 끝 511.9 (폭 49pt뿐이라 자동 축소됨: 900101-1234567 → 6.25pt)"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "신청인 — 상호(법인명)",
+     "x": 176.0,
+     "y": 588.3,
+     "maxWidth": 204.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '상호(법인명)' 끝 169.9 오른쪽 ~ 383.2"
+    },
+    {
+     "key": "a1.phone",
+     "label": "신청인 — 전화번호",
+     "x": 426.0,
+     "y": 588.3,
+     "maxWidth": 82.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 421.4 오른쪽 ~ 511.9"
+    },
+    {
+     "key": "shop.bizNo",
+     "label": "사업자등록번호",
+     "x": 186.0,
+     "y": 562.3,
+     "maxWidth": 322.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 180.4 오른쪽 ~ 511.9 (한 줄 전체)"
+    },
+    {
+     "key": "a1.addr",
+     "label": "주소(신청인 주소)",
+     "x": 145.0,
+     "y": 536.2,
+     "maxWidth": 362.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 139.7 오른쪽 ~ 511.9"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "영업소 위치",
+     "x": 174.0,
+     "y": 506.7,
+     "maxWidth": 333.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '영업소 위치' 끝 168.1 오른쪽 ~ 511.9 · 앱(v21.9.30.2): 층·호 포함 주소(shop.addrFull)"
+    },
+    {
+     "key": "date.year",
+     "label": "신청일 — 년(숫자)",
+     "x": 432.0,
+     "y": 409.6,
+     "maxWidth": 22.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'년'(x 433.0) 바로 왼쪽에 오른쪽 정렬"
+    },
+    {
+     "key": "date.month",
+     "label": "신청일 — 월(숫자)",
+     "x": 464.4,
+     "y": 409.6,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'월'(x 465.4) 바로 왼쪽"
+    },
+    {
+     "key": "date.day",
+     "label": "신청일 — 일(숫자)",
+     "x": 496.6,
+     "y": 409.6,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'일'(x 497.6) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "신청인 서명줄 — 성명 ((서명 또는 인) 앞)",
+     "x": 455.5,
+     "y": 368.6,
+     "maxWidth": 60.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'(서명 또는 인)'(x 457.7~) 바로 왼쪽에 이름. 서명·도장은 수기로 남김"
+    },
+    {
+     "key": "a1.name",
+     "label": "행정정보 공동이용 동의서 — 신청인 성명",
+     "x": 444.5,
+     "y": 86.4,
+     "maxWidth": 60.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "동의서 줄 '(서명 또는 인)'(x 447.0~) 바로 왼쪽"
+    }
+   ],
+   "note": "뒤쪽(p2)은 처리절차 도해뿐이라 채우지 않는다. 표제 체크: ①제7조의3제2항(통상 — 50m 거리기준) ②제7조의3제3항(건축물·시설물 내 장소) ③법률 제21216호 부칙 제3조(경과조치)"
+  },
+  "food_report_rest": {
+   "title": "식품 영업 신고서 — 식품위생법 시행규칙 [별지 제37호서식] (앞쪽) · 휴게음식점영업",
+   "short": "식품 영업 신고서(휴게음식점영업)",
+   "officialTitle": "식품 영업 신고서",
+   "law": "식품위생법 시행규칙 [시행 2026. 12. 31.] [총리령 제2196호, 2026. 12. 30. 일부개정]",
+   "byeoljiNo": "별지 제37호서식",
+   "amendedAt": "2026. 9. 1.",
+   "apiPath": "제37조제4항 · 시행규칙 제42조제1항 (영업신고)",
+   "source": "official-37-food-business-report.pdf",
+   "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=173298333&bylClsCd=110202",
+   "sourcePages": 2,
+   "pageIndex": 0,
+   "pageLabel": "앞쪽",
+   "official": true,
+   "variantOf": "식품 영업 신고서(별지 제37호서식) — 영업의 종류 체크만 다름",
+   "masks": [
+    {
+     "key": "a1.name",
+     "x": 135.8,
+     "y": 692.5,
+     "width": 175.7,
+     "height": 13.5,
+     "fill": "#FFFFFF",
+     "note": "성명 칸 괄호 안내문 '(법인은 법인 명칭 및 대표자의 성명)' — '성명' 라벨(잉크 ~134.04)은 남기고 '(' 잉크(136.80~)부터 끝(307.32)까지 흰색 덮기. 테두리 선(상 132.52~133.36 · 하 150.73~150.97)과 안 닿음"
+    },
+    {
+     "key": "a1.addr",
+     "x": 135.8,
+     "y": 674.5,
+     "width": 175.7,
+     "height": 13.3,
+     "fill": "#FFFFFF",
+     "note": "주소 칸 괄호 안내문 '(법인은 주된 사무소의 소재지)' — '주소' 라벨(잉크 ~135.12)은 남기고 '(' 잉크(136.80~)부터 끝(277.32)까지 흰색 덮기. 테두리 선(상 150.73~150.97 · 하 168.71~169.43)과 안 닿음"
+    }
+   ],
+   "checkboxes": [
+    {
+     "key": "chk.food_즉석판매제조ㆍ가공업",
+     "label": "즉석판매제조ㆍ가공업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 638.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_집단급식소 식품판매업",
+     "label": "집단급식소 식품판매업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 638.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_일반음식점영업",
+     "label": "일반음식점영업",
+     "group": "영업의 종류",
+     "x": 433.2,
+     "y": 638.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식품운반업",
+     "label": "식품운반업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 624.3,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_기타식품판매업",
+     "label": "기타식품판매업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 624.3,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_위탁급식영업",
+     "label": "위탁급식영업",
+     "group": "영업의 종류",
+     "x": 433.2,
+     "y": 624.3,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식품소분업",
+     "label": "식품소분업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 610.1,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식품냉동ㆍ냉장업",
+     "label": "식품냉동ㆍ냉장업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 610.1,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_제과점영업",
+     "label": "제과점영업",
+     "group": "영업의 종류",
+     "x": 433.2,
+     "y": 610.1,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식용얼음판매업",
+     "label": "식용얼음판매업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 595.8,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_용기ㆍ포장지제조업",
+     "label": "용기ㆍ포장지제조업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 595.8,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_vending",
+     "label": "식품자동판매기영업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 581.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_옹기류제조업",
+     "label": "옹기류제조업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 581.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_유통전문판매업",
+     "label": "유통전문판매업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 567.4,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_rest",
+     "label": "휴게음식점영업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 567.4,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.foodwater_tap",
+     "label": "수돗물",
+     "group": "식품용수의 종류",
+     "x": 209.3,
+     "y": 459.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_spring",
+     "label": "먹는샘물",
+     "group": "식품용수의 종류",
+     "x": 269.3,
+     "y": 459.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_saline",
+     "label": "먹는염지하수",
+     "group": "식품용수의 종류",
+     "x": 344.3,
+     "y": 459.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_ground",
+     "label": "지하수",
+     "group": "식품용수의 종류",
+     "x": 209.3,
+     "y": 448.8,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_deepsea",
+     "label": "먹는해양심층수",
+     "group": "식품용수의 종류",
+     "x": 209.3,
+     "y": 437.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_other",
+     "label": "그 밖의 먹는물",
+     "group": "식품용수의 종류",
+     "x": 344.3,
+     "y": 437.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedKitchen_yes",
+     "label": "공유주방의 사용 여부 — 해당",
+     "group": "공유주방",
+     "x": 229.3,
+     "y": 411.6,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedKitchen_no",
+     "label": "공유주방의 사용 여부 — 미해당",
+     "group": "공유주방",
+     "x": 279.3,
+     "y": 411.6,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedCook_yes",
+     "label": "공동조리장 이용 여부 — 해당",
+     "group": "공동조리장",
+     "x": 234.3,
+     "y": 396.4,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedCook_no",
+     "label": "공동조리장 이용 여부 — 미해당",
+     "group": "공동조리장",
+     "x": 284.3,
+     "y": 396.4,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.vendingMix_yes",
+     "label": "식품자동판매기의 자동적인 혼합ㆍ처리 기능 여부 — 해당",
+     "group": "자동판매기",
+     "x": 359.3,
+     "y": 370.1,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.vendingMix_no",
+     "label": "식품자동판매기의 자동적인 혼합ㆍ처리 기능 여부 — 미해당",
+     "group": "자동판매기",
+     "x": 409.4,
+     "y": 370.1,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.pet_yes",
+     "label": "반려동물(개·고양이) 출입 여부 — 해당",
+     "group": "반려동물",
+     "x": 330.6,
+     "y": 354.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.pet_no",
+     "label": "반려동물(개·고양이) 출입 여부 — 미해당",
+     "group": "반려동물",
+     "x": 380.6,
+     "y": 354.9,
+     "size": 7.0,
+     "gap": 5.0
+    }
+   ],
+   "fields": [
+    {
+     "key": "chk.food_rest",
+     "label": "영업의 종류 — [√] 휴게음식점영업",
+     "x": 299.7,
+     "y": 567.4,
+     "maxWidth": 9.0,
+     "size": 9.0,
+     "minSize": 9.0,
+     "align": "center",
+     "mark": "√",
+     "note": "3열 중 2열(가운데) 6행 · 대괄호 사이 10pt(x 294.7~304.7) 가운데"
+    },
+    {
+     "key": "a1.name",
+     "label": "신고인 — 성명(법인은 법인 명칭 및 대표자의 성명) · 괄호 안내문 마스킹",
+     "x": 140.5,
+     "y": 695.6,
+     "maxWidth": 173.5,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '성명' 잉크 끝 134.04 오른쪽 ~ 314.0 (칸 경계 317.0). 원본 괄호 안내문 '(법인은 법인 명칭 및 대표자의 성명)'(잉크 136.80~307.32)은 masks[0] 흰색 마스킹으로 먼저 지운 뒤 기입하므로 라벨·테두리와 겹치지 않는다."
+    },
+    {
+     "key": "a1.rrn",
+     "label": "신고인 — 주민(법인)등록번호",
+     "x": 412.0,
+     "y": 695.6,
+     "maxWidth": 122.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 407.4 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "a1.addr",
+     "label": "신고인 — 주소(법인은 주된 사무소의 소재지) · 괄호 안내문 마스킹",
+     "x": 140.5,
+     "y": 677.6,
+     "maxWidth": 173.5,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '주소' 잉크 끝 135.12 오른쪽 ~ 314.0 (칸 경계 317.0). 원본 괄호 안내문 '(법인은 주된 사무소의 소재지)'(잉크 136.80~277.32)은 masks[1] 흰색 마스킹으로 먼저 지운 뒤 기입하므로 라벨·테두리와 겹치지 않는다."
+    },
+    {
+     "key": "a1.phone",
+     "label": "신고인 — 전화번호",
+     "x": 364.0,
+     "y": 677.6,
+     "maxWidth": 170.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 359.9 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "신고사항 — 명칭(상호)",
+     "x": 168.0,
+     "y": 652.8,
+     "maxWidth": 146.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 163.3 오른쪽 ~ 경계 317.0"
+    },
+    {
+     "key": "shop.phone",
+     "label": "신고사항 — 전화번호",
+     "x": 364.0,
+     "y": 652.8,
+     "maxWidth": 170.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 359.9 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "shop.area",
+     "label": "영업장의 면적 — 건물 내부 장소 [   ㎡] (숫자만)",
+     "x": 283.5,
+     "y": 552.2,
+     "maxWidth": 13.5,
+     "size": 8.5,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'[   ㎡]' 대괄호 안: '[' 끝 269.2 ~ '㎡' 시작 284.3 사이(15.1pt)에 오른쪽 정렬"
+    },
+    {
+     "key": "shop.areaOuter",
+     "label": "영업장의 면적 — 건물 외부 장소 [   ㎡] (숫자만)",
+     "x": 398.4,
+     "y": 552.2,
+     "maxWidth": 13.5,
+     "size": 8.5,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'[   ㎡]' 대괄호 안: '[' 끝 384.2 ~ '㎡' 시작 399.2. 테라스 등 외부 영업장소가 있을 때만(샘플은 공란)"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "영업장의 소재지",
+     "x": 197.0,
+     "y": 541.1,
+     "maxWidth": 337.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '영업장의 소재지:' 끝 194.2 오른쪽 ~ 537.0 (긴 주소도 들어가는 넓은 칸) · 앱(v21.9.30.2): 층·호 포함 주소(shop.addrFull)"
+    },
+    {
+     "key": "chk.foodwater_tap",
+     "label": "식품용수의 종류 — [√] 수돗물",
+     "x": 209.3,
+     "y": 459.9,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 5pt(x 206.8~211.8) 가운데 · 1줄 기준선 381.1"
+    },
+    {
+     "key": "chk.sharedKitchen_no",
+     "label": "공유주방의 사용 여부 — [√] 미해당",
+     "x": 279.3,
+     "y": 411.6,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 4.9pt 가운데"
+    },
+    {
+     "key": "chk.sharedCook_no",
+     "label": "공동조리장 이용 여부 — [√] 미해당",
+     "x": 284.3,
+     "y": 396.4,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 4.9pt 가운데"
+    },
+    {
+     "key": "chk.pet_no",
+     "label": "반려동물(개·고양이) 출입 여부 — [√] 미해당",
+     "x": 380.6,
+     "y": 354.9,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 4.9pt 가운데"
+    },
+    {
+     "key": "date.year",
+     "label": "신고일 — 년(숫자)",
+     "x": 441.8,
+     "y": 319.8,
+     "maxWidth": 22.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'년'(x 442.8) 바로 왼쪽"
+    },
+    {
+     "key": "date.month",
+     "label": "신고일 — 월(숫자)",
+     "x": 482.1,
+     "y": 319.8,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'월'(x 483.1) 바로 왼쪽"
+    },
+    {
+     "key": "date.day",
+     "label": "신고일 — 일(숫자)",
+     "x": 522.6,
+     "y": 319.8,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'일'(x 523.6) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "신고인 서명줄 — 성명 ((서명 또는 인) 앞)",
+     "x": 472.5,
+     "y": 305.8,
+     "maxWidth": 60.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'(서명 또는 인)'(x 474.5~) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "행정정보 공동이용 동의서 신고인(대표자) — 성명",
+     "x": 474.5,
+     "y": 236.0,
+     "maxWidth": 60.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "동의서 '(서명 또는 인)'(x 476.8~) 바로 왼쪽"
+    }
+   ],
+   "note": "휴게음식점영업(셀프·즉석 판매 편의점)용 — 영업의 종류 [√]휴게음식점영업(299.7, yf 273.6). 신고인 성명·주소 칸의 괄호 안내문 2개는 masks[] 흰색 사각형으로 먼저 덮는다. 식품자동판매기영업용은 같은 별지의 food_report_vending(체크만 다름)."
+  },
+  "food_report_vending": {
+   "title": "식품 영업 신고서 — 식품위생법 시행규칙 [별지 제37호서식] (앞쪽) · 식품자동판매기영업",
+   "short": "식품 영업 신고서(식품자동판매기영업)",
+   "officialTitle": "식품 영업 신고서",
+   "law": "식품위생법 시행규칙 [시행 2026. 12. 31.] [총리령 제2196호, 2026. 12. 30. 일부개정]",
+   "byeoljiNo": "별지 제37호서식",
+   "amendedAt": "2026. 9. 1.",
+   "apiPath": "제37조제4항 · 시행규칙 제42조제1항 (영업신고)",
+   "source": "official-37-food-business-report.pdf",
+   "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=173298333&bylClsCd=110202",
+   "sourcePages": 2,
+   "pageIndex": 0,
+   "pageLabel": "앞쪽",
+   "official": true,
+   "variantOf": "식품 영업 신고서(별지 제37호서식) — 영업의 종류 체크만 다름",
+   "masks": [
+    {
+     "key": "a1.name",
+     "x": 135.8,
+     "y": 692.5,
+     "width": 175.7,
+     "height": 13.5,
+     "fill": "#FFFFFF",
+     "note": "성명 칸 괄호 안내문 '(법인은 법인 명칭 및 대표자의 성명)' — '성명' 라벨(잉크 ~134.04)은 남기고 '(' 잉크(136.80~)부터 끝(307.32)까지 흰색 덮기. 테두리 선(상 132.52~133.36 · 하 150.73~150.97)과 안 닿음"
+    },
+    {
+     "key": "a1.addr",
+     "x": 135.8,
+     "y": 674.5,
+     "width": 175.7,
+     "height": 13.3,
+     "fill": "#FFFFFF",
+     "note": "주소 칸 괄호 안내문 '(법인은 주된 사무소의 소재지)' — '주소' 라벨(잉크 ~135.12)은 남기고 '(' 잉크(136.80~)부터 끝(277.32)까지 흰색 덮기. 테두리 선(상 150.73~150.97 · 하 168.71~169.43)과 안 닿음"
+    }
+   ],
+   "checkboxes": [
+    {
+     "key": "chk.food_즉석판매제조ㆍ가공업",
+     "label": "즉석판매제조ㆍ가공업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 638.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_집단급식소 식품판매업",
+     "label": "집단급식소 식품판매업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 638.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_일반음식점영업",
+     "label": "일반음식점영업",
+     "group": "영업의 종류",
+     "x": 433.2,
+     "y": 638.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식품운반업",
+     "label": "식품운반업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 624.3,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_기타식품판매업",
+     "label": "기타식품판매업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 624.3,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_위탁급식영업",
+     "label": "위탁급식영업",
+     "group": "영업의 종류",
+     "x": 433.2,
+     "y": 624.3,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식품소분업",
+     "label": "식품소분업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 610.1,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식품냉동ㆍ냉장업",
+     "label": "식품냉동ㆍ냉장업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 610.1,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_제과점영업",
+     "label": "제과점영업",
+     "group": "영업의 종류",
+     "x": 433.2,
+     "y": 610.1,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_식용얼음판매업",
+     "label": "식용얼음판매업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 595.8,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_용기ㆍ포장지제조업",
+     "label": "용기ㆍ포장지제조업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 595.8,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_vending",
+     "label": "식품자동판매기영업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 581.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_옹기류제조업",
+     "label": "옹기류제조업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 581.6,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_유통전문판매업",
+     "label": "유통전문판매업",
+     "group": "영업의 종류",
+     "x": 171.4,
+     "y": 567.4,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.food_rest",
+     "label": "휴게음식점영업",
+     "group": "영업의 종류",
+     "x": 299.7,
+     "y": 567.4,
+     "size": 9.0,
+     "gap": 10.0
+    },
+    {
+     "key": "chk.foodwater_tap",
+     "label": "수돗물",
+     "group": "식품용수의 종류",
+     "x": 209.3,
+     "y": 459.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_spring",
+     "label": "먹는샘물",
+     "group": "식품용수의 종류",
+     "x": 269.3,
+     "y": 459.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_saline",
+     "label": "먹는염지하수",
+     "group": "식품용수의 종류",
+     "x": 344.3,
+     "y": 459.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_ground",
+     "label": "지하수",
+     "group": "식품용수의 종류",
+     "x": 209.3,
+     "y": 448.8,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_deepsea",
+     "label": "먹는해양심층수",
+     "group": "식품용수의 종류",
+     "x": 209.3,
+     "y": 437.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.foodwater_other",
+     "label": "그 밖의 먹는물",
+     "group": "식품용수의 종류",
+     "x": 344.3,
+     "y": 437.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedKitchen_yes",
+     "label": "공유주방의 사용 여부 — 해당",
+     "group": "공유주방",
+     "x": 229.3,
+     "y": 411.6,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedKitchen_no",
+     "label": "공유주방의 사용 여부 — 미해당",
+     "group": "공유주방",
+     "x": 279.3,
+     "y": 411.6,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedCook_yes",
+     "label": "공동조리장 이용 여부 — 해당",
+     "group": "공동조리장",
+     "x": 234.3,
+     "y": 396.4,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.sharedCook_no",
+     "label": "공동조리장 이용 여부 — 미해당",
+     "group": "공동조리장",
+     "x": 284.3,
+     "y": 396.4,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.vendingMix_yes",
+     "label": "식품자동판매기의 자동적인 혼합ㆍ처리 기능 여부 — 해당",
+     "group": "자동판매기",
+     "x": 359.3,
+     "y": 370.1,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.vendingMix_no",
+     "label": "식품자동판매기의 자동적인 혼합ㆍ처리 기능 여부 — 미해당",
+     "group": "자동판매기",
+     "x": 409.4,
+     "y": 370.1,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.pet_yes",
+     "label": "반려동물(개·고양이) 출입 여부 — 해당",
+     "group": "반려동물",
+     "x": 330.6,
+     "y": 354.9,
+     "size": 7.0,
+     "gap": 5.0
+    },
+    {
+     "key": "chk.pet_no",
+     "label": "반려동물(개·고양이) 출입 여부 — 미해당",
+     "group": "반려동물",
+     "x": 380.6,
+     "y": 354.9,
+     "size": 7.0,
+     "gap": 5.0
+    }
+   ],
+   "fields": [
+    {
+     "key": "chk.food_vending",
+     "label": "영업의 종류 — [√] 식품자동판매기영업",
+     "x": 171.4,
+     "y": 581.6,
+     "maxWidth": 9.0,
+     "size": 9.0,
+     "minSize": 9.0,
+     "align": "center",
+     "mark": "√",
+     "note": "1열 5행 · 대괄호 사이 10pt(x 166.4~176.4) 가운데"
+    },
+    {
+     "key": "chk.vendingMix_no",
+     "label": "식품자동판매기의 자동적인 혼합ㆍ처리 기능 여부 — [√] 미해당",
+     "x": 409.4,
+     "y": 370.1,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 4.9pt 가운데"
+    },
+    {
+     "key": "a1.name",
+     "label": "신고인 — 성명(법인은 법인 명칭 및 대표자의 성명) · 괄호 안내문 마스킹",
+     "x": 140.5,
+     "y": 695.6,
+     "maxWidth": 173.5,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '성명' 잉크 끝 134.04 오른쪽 ~ 314.0 (칸 경계 317.0). 원본 괄호 안내문 '(법인은 법인 명칭 및 대표자의 성명)'(잉크 136.80~307.32)은 masks[0] 흰색 마스킹으로 먼저 지운 뒤 기입하므로 라벨·테두리와 겹치지 않는다."
+    },
+    {
+     "key": "a1.rrn",
+     "label": "신고인 — 주민(법인)등록번호",
+     "x": 412.0,
+     "y": 695.6,
+     "maxWidth": 122.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 407.4 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "a1.addr",
+     "label": "신고인 — 주소(법인은 주된 사무소의 소재지) · 괄호 안내문 마스킹",
+     "x": 140.5,
+     "y": 677.6,
+     "maxWidth": 173.5,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '주소' 잉크 끝 135.12 오른쪽 ~ 314.0 (칸 경계 317.0). 원본 괄호 안내문 '(법인은 주된 사무소의 소재지)'(잉크 136.80~277.32)은 masks[1] 흰색 마스킹으로 먼저 지운 뒤 기입하므로 라벨·테두리와 겹치지 않는다."
+    },
+    {
+     "key": "a1.phone",
+     "label": "신고인 — 전화번호",
+     "x": 364.0,
+     "y": 677.6,
+     "maxWidth": 170.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 359.9 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "신고사항 — 명칭(상호)",
+     "x": 168.0,
+     "y": 652.8,
+     "maxWidth": 146.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 163.3 오른쪽 ~ 경계 317.0"
+    },
+    {
+     "key": "shop.phone",
+     "label": "신고사항 — 전화번호",
+     "x": 364.0,
+     "y": 652.8,
+     "maxWidth": 170.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 359.9 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "shop.area",
+     "label": "영업장의 면적 — 건물 내부 장소 [   ㎡] (숫자만)",
+     "x": 283.5,
+     "y": 552.2,
+     "maxWidth": 13.5,
+     "size": 8.5,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'[   ㎡]' 대괄호 안: '[' 끝 269.2 ~ '㎡' 시작 284.3 사이(15.1pt)에 오른쪽 정렬"
+    },
+    {
+     "key": "shop.areaOuter",
+     "label": "영업장의 면적 — 건물 외부 장소 [   ㎡] (숫자만)",
+     "x": 398.4,
+     "y": 552.2,
+     "maxWidth": 13.5,
+     "size": 8.5,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'[   ㎡]' 대괄호 안: '[' 끝 384.2 ~ '㎡' 시작 399.2. 테라스 등 외부 영업장소가 있을 때만(샘플은 공란)"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "영업장의 소재지",
+     "x": 197.0,
+     "y": 541.1,
+     "maxWidth": 337.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '영업장의 소재지:' 끝 194.2 오른쪽 ~ 537.0 (긴 주소도 들어가는 넓은 칸) · 앱(v21.9.30.2): 층·호 포함 주소(shop.addrFull)"
+    },
+    {
+     "key": "chk.foodwater_tap",
+     "label": "식품용수의 종류 — [√] 수돗물",
+     "x": 209.3,
+     "y": 459.9,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 5pt(x 206.8~211.8) 가운데 · 1줄 기준선 381.1"
+    },
+    {
+     "key": "chk.sharedKitchen_no",
+     "label": "공유주방의 사용 여부 — [√] 미해당",
+     "x": 279.3,
+     "y": 411.6,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 4.9pt 가운데"
+    },
+    {
+     "key": "chk.sharedCook_no",
+     "label": "공동조리장 이용 여부 — [√] 미해당",
+     "x": 284.3,
+     "y": 396.4,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 4.9pt 가운데"
+    },
+    {
+     "key": "chk.pet_no",
+     "label": "반려동물(개·고양이) 출입 여부 — [√] 미해당",
+     "x": 380.6,
+     "y": 354.9,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 4.9pt 가운데"
+    },
+    {
+     "key": "date.year",
+     "label": "신고일 — 년(숫자)",
+     "x": 441.8,
+     "y": 319.8,
+     "maxWidth": 22.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'년'(x 442.8) 바로 왼쪽"
+    },
+    {
+     "key": "date.month",
+     "label": "신고일 — 월(숫자)",
+     "x": 482.1,
+     "y": 319.8,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'월'(x 483.1) 바로 왼쪽"
+    },
+    {
+     "key": "date.day",
+     "label": "신고일 — 일(숫자)",
+     "x": 522.6,
+     "y": 319.8,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'일'(x 523.6) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "신고인 서명줄 — 성명 ((서명 또는 인) 앞)",
+     "x": 472.5,
+     "y": 305.8,
+     "maxWidth": 60.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'(서명 또는 인)'(x 474.5~) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "행정정보 공동이용 동의서 신고인(대표자) — 성명",
+     "x": 474.5,
+     "y": 236.0,
+     "maxWidth": 60.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "동의서 '(서명 또는 인)'(x 476.8~) 바로 왼쪽"
+    }
+   ],
+   "note": "식품자동판매기영업용 — 영업의 종류 [√]식품자동판매기영업(171.4, yf 259.4) + 자동 혼합ㆍ처리 기능 여부 [√]미해당. 신고인 성명·주소 칸의 괄호 안내문 2개는 masks[] 흰색 사각형으로 먼저 덮는다. 휴게음식점영업용은 같은 별지의 food_report_rest(체크만 다름)."
+  },
+  "hfunc_report": {
+   "title": "건강기능식품 영업신고서 — 건강기능식품에 관한 법률 시행규칙 [별지 제6호서식]",
+   "short": "건강기능식품 영업신고서",
+   "officialTitle": "건강기능식품 영업신고서",
+   "law": "건강기능식품에 관한 법률 시행규칙 [시행 2026. 6. 2.] [총리령 제2118호, 2026. 6. 2. 일부개정]",
+   "byeoljiNo": "별지 제6호서식",
+   "amendedAt": "2025. 3. 19.",
+   "apiPath": "건강기능식품에 관한 법률 제6조 · 시행규칙 제5조제1항",
+   "source": "official-06-hfunc-business-report.pdf",
+   "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=164785065&bylClsCd=110202",
+   "sourcePages": 1,
+   "pageIndex": 0,
+   "pageLabel": "1쪽",
+   "official": true,
+   "checkboxes": [
+    {
+     "key": "chk.hfunc_dist",
+     "label": "건강기능식품유통전문판매업",
+     "group": "영업의 세부종류",
+     "x": 216.7,
+     "y": 634.0,
+     "size": 9.0,
+     "gap": 14.9
+    },
+    {
+     "key": "chk.hfunc_general",
+     "label": "건강기능식품일반판매업",
+     "group": "영업의 세부종류",
+     "x": 371.2,
+     "y": 634.0,
+     "size": 9.0,
+     "gap": 14.9
+    },
+    {
+     "key": "chk.hfunc_custom",
+     "label": "맞춤형건강기능식품판매업",
+     "group": "영업의 세부종류",
+     "x": 216.6,
+     "y": 617.0,
+     "size": 9.0,
+     "gap": 14.9
+    }
+   ],
+   "fields": [
+    {
+     "key": "a1.name",
+     "label": "신고인 — 성명(법인명)",
+     "x": 182.0,
+     "y": 691.8,
+     "maxWidth": 165.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 178.2 오른쪽 ~ 경계 350.9"
+    },
+    {
+     "key": "a1.rrn",
+     "label": "신고인 — 주민(법인)등록번호",
+     "x": 448.0,
+     "y": 691.8,
+     "maxWidth": 86.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 443.6 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "a1.addr",
+     "label": "신고인 — 주소",
+     "x": 142.0,
+     "y": 674.8,
+     "maxWidth": 204.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 138.2 오른쪽 ~ 경계 350.9"
+    },
+    {
+     "key": "a1.phone",
+     "label": "신고인 — 전화번호",
+     "x": 398.0,
+     "y": 674.8,
+     "maxWidth": 136.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 393.6 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "신고사항 — 명칭(상호)",
+     "x": 172.0,
+     "y": 650.9,
+     "maxWidth": 175.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 168.2 오른쪽 ~ 경계 350.9"
+    },
+    {
+     "key": "chk.hfunc_general",
+     "label": "영업의 세부종류 — [√] 건강기능식품일반판매업",
+     "x": 371.2,
+     "y": 634.0,
+     "maxWidth": 9.0,
+     "size": 9.0,
+     "minSize": 9.0,
+     "align": "center",
+     "mark": "√",
+     "note": "대괄호 사이 14.9pt(x 363.7~378.6) 가운데 · 1행 2번째"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "신고사항 — 소재지",
+     "x": 152.0,
+     "y": 598.8,
+     "maxWidth": 194.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 148.1 오른쪽 ~ 경계 350.9 · 앱(v21.9.30.2): 층·호 포함 주소(shop.addrFull)"
+    },
+    {
+     "key": "shop.phone",
+     "label": "신고사항 — 전화번호",
+     "x": 398.0,
+     "y": 598.8,
+     "maxWidth": 136.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 393.6 오른쪽 ~ 537.3"
+    },
+    {
+     "key": "date.year",
+     "label": "신고일 — 년(숫자)",
+     "x": 441.6,
+     "y": 563.6,
+     "maxWidth": 22.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'년'(x 442.6) 바로 왼쪽"
+    },
+    {
+     "key": "date.month",
+     "label": "신고일 — 월(숫자)",
+     "x": 481.9,
+     "y": 563.6,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'월'(x 482.9) 바로 왼쪽"
+    },
+    {
+     "key": "date.day",
+     "label": "신고일 — 일(숫자)",
+     "x": 522.2,
+     "y": 563.6,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'일'(x 523.2) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "신고인 서명줄 — 성명 ((서명 또는 인) 앞)",
+     "x": 472.0,
+     "y": 545.4,
+     "maxWidth": 60.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'(서명 또는 인)'(x 474.2~) 바로 왼쪽"
+    }
+   ],
+   "note": "편의점은 [√]건강기능식품일반판매업(371.2, yf 207.0). 유통전문판매업·맞춤형은 checkboxes 카탈로그 참고."
+  },
+  "pharm_otc_registration": {
+   "title": "안전상비의약품 판매자 등록(변경등록) 신청서 — 약사법 시행규칙 [별지 제9호서식]",
+   "short": "안전상비의약품 판매자 등록신청서",
+   "officialTitle": "안전상비의약품 판매자 등록(변경등록) 신청서",
+   "law": "약사법 시행규칙 [시행 2026. 11. 18.] [보건복지부령 제1210호, 2026. 11. 18. 일부개정]",
+   "byeoljiNo": "별지 제9호서식",
+   "amendedAt": "2024. 7. 12.",
+   "apiPath": "약사법 제44조의2 · 시행규칙 제20조제1항·제23조제2항",
+   "source": "official-09-safe-otc-seller-registration.pdf",
+   "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?gubun=&flSeq=171721805&bylClsCd=110202",
+   "sourcePages": 1,
+   "pageIndex": 0,
+   "pageLabel": "1쪽",
+   "official": true,
+   "when": "new | change (신청 내용 체크 — 신규 등록 / 판매자 변경)",
+   "checkboxes": [
+    {
+     "key": "chk.pharm_new",
+     "label": "신규 등록",
+     "group": "신청 내용",
+     "x": 125.4,
+     "y": 657.5,
+     "size": 8.0,
+     "gap": 8.3
+    },
+    {
+     "key": "chk.pharm_change",
+     "label": "판매자 변경",
+     "group": "신청 내용",
+     "x": 238.4,
+     "y": 657.5,
+     "size": 8.0,
+     "gap": 8.3
+    }
+   ],
+   "fields": [
+    {
+     "key": "a1.name",
+     "label": "신청인 — 성명",
+     "x": 134.0,
+     "y": 694.8,
+     "maxWidth": 200.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 130.3 오른쪽 ~ 경계 338.1"
+    },
+    {
+     "key": "a1.rrn",
+     "label": "신청인 — 주민등록번호(외국인등록번호)",
+     "x": 462.0,
+     "y": 694.8,
+     "maxWidth": 83.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 458.1 오른쪽 ~ 548.8"
+    },
+    {
+     "key": "chk.pharm_new",
+     "label": "신청 내용 — [√] 신규 등록",
+     "x": 125.4,
+     "y": 657.5,
+     "maxWidth": 8.0,
+     "size": 8.0,
+     "minSize": 8.0,
+     "align": "center",
+     "when": "new",
+     "mark": "√",
+     "note": "대괄호 사이 약 8pt 가운데 · 첫 번째 체크"
+    },
+    {
+     "key": "chk.pharm_change",
+     "label": "신청 내용 — [√] 판매자 변경(변경등록)",
+     "x": 238.4,
+     "y": 657.5,
+     "maxWidth": 8.0,
+     "size": 8.0,
+     "minSize": 8.0,
+     "align": "center",
+     "when": "change",
+     "mark": "√",
+     "note": "두 번째 체크 — 변경등록일 때만"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "판매장소 — 명칭",
+     "x": 196.0,
+     "y": 641.2,
+     "maxWidth": 349.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 192.1 오른쪽 ~ 548.8"
+    },
+    {
+     "key": "shop.phone",
+     "label": "판매장소 — 전화번호(팩스번호)",
+     "x": 258.5,
+     "y": 620.0,
+     "maxWidth": 76.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 254.5 오른쪽 ~ 경계 338.1"
+    },
+    {
+     "key": "shop.areaSqm",
+     "label": "판매장소 — 영업면적",
+     "x": 378.0,
+     "y": 620.0,
+     "maxWidth": 166.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 373.9 오른쪽 ~ 548.8. 단위 ㎡까지 함께 기입(예 '66.5㎡')"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "판매장소 — 소재지",
+     "x": 204.0,
+     "y": 599.2,
+     "maxWidth": 130.0,
+     "size": 9.2,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 200.3 오른쪽 ~ 경계 338.1 (폭 130 — 자동 축소) · 앱(v21.9.30.2): 층·호 포함 주소(shop.addrFull)"
+    },
+    {
+     "key": "shop.email",
+     "label": "판매장소 — e-mail",
+     "x": 373.0,
+     "y": 599.2,
+     "maxWidth": 172.0,
+     "size": 9.2,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 369.1 오른쪽 ~ 548.8"
+    },
+    {
+     "key": "change.oldName",
+     "label": "변경사항 — 이미 등록된 사항(판매장소 명칭)",
+     "x": 170.0,
+     "y": 540.4,
+     "maxWidth": 115.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "left",
+     "when": "change",
+     "note": "행1(273.9~319.0) 열2"
+    },
+    {
+     "key": "change.newName",
+     "label": "변경사항 — 변경등록 신청사항(판매장소 명칭)",
+     "x": 295.0,
+     "y": 540.4,
+     "maxWidth": 105.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "left",
+     "when": "change",
+     "note": "행1 열3"
+    },
+    {
+     "key": "change.reasonName",
+     "label": "변경사항 — 사유(판매장소 명칭)",
+     "x": 410.0,
+     "y": 540.4,
+     "maxWidth": 132.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "left",
+     "when": "change",
+     "note": "행1 열4"
+    },
+    {
+     "key": "change.oldAddr",
+     "label": "변경사항 — 이미 등록된 사항(판매장소 소재지)",
+     "x": 170.0,
+     "y": 504.8,
+     "maxWidth": 115.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "left",
+     "when": "change",
+     "note": "행2(319.0~347.0) 열2"
+    },
+    {
+     "key": "change.newAddr",
+     "label": "변경사항 — 변경등록 신청사항(판매장소 소재지)",
+     "x": 295.0,
+     "y": 504.8,
+     "maxWidth": 105.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "left",
+     "when": "change",
+     "note": "행2 열3"
+    },
+    {
+     "key": "change.reasonAddr",
+     "label": "변경사항 — 사유(판매장소 소재지)",
+     "x": 410.0,
+     "y": 504.8,
+     "maxWidth": 132.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "left",
+     "when": "change",
+     "note": "행2 열4"
+    },
+    {
+     "key": "date.year",
+     "label": "신청일 — 년(숫자)",
+     "x": 461.5,
+     "y": 449.1,
+     "maxWidth": 22.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'년'(x 462.5) 바로 왼쪽"
+    },
+    {
+     "key": "date.month",
+     "label": "신청일 — 월(숫자)",
+     "x": 497.8,
+     "y": 449.1,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'월'(x 498.8) 바로 왼쪽"
+    },
+    {
+     "key": "date.day",
+     "label": "신청일 — 일(숫자)",
+     "x": 534.3,
+     "y": 449.1,
+     "maxWidth": 20.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'일'(x 535.3) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "신청인 서명줄 — 성명 ((서명 또는 인) 앞)",
+     "x": 489.6,
+     "y": 430.6,
+     "maxWidth": 60.0,
+     "size": 9.7,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'(서명 또는 인)'(x 491.6~) 바로 왼쪽"
+    },
+    {
+     "key": "a1.name",
+     "label": "행정정보 공동이용 동의서 — 신청인 성명",
+     "x": 459.8,
+     "y": 229.4,
+     "maxWidth": 60.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "동의서 '(서명 또는 인)'(x 461.8~) 바로 왼쪽"
+    }
+   ],
+   "note": "신규 등록(new)과 변경등록(change)이 같은 별지 — [√]신규 등록 / [√]판매자 변경 체크만 다르고, 변경등록이면 '변경사항' 표(change.* 필드, when='change')도 채운다. 샘플은 신규 등록."
+  }
+ },
+ "sequence": {
+  "rule": "5종은 서로 독립 신고서 — 같은 별지(식품 영업 신고서)에서 휴게음식점영업·식품자동판매기영업 중 하나만 고른다.",
+  "tobacco": [
+   "tobacco_designation"
+  ],
+  "food": [
+   "food_report_rest"
+  ],
+  "food_vending": [
+   "food_report_vending"
+  ],
+  "hfunc": [
+   "hfunc_report"
+  ],
+  "pharm_new": [
+   "pharm_otc_registration"
+  ],
+  "pharm_change": [
+   "pharm_otc_registration"
+  ],
+  "sample-extra-filled": [
+   "tobacco_designation",
+   "food_report_rest",
+   "food_report_vending",
+   "hfunc_report",
+   "pharm_otc_registration"
+  ],
+  "note": "sample-extra-filled.pdf 는 5종을 한 파일에 이어 붙인 검증본(5쪽). 실제 출력은 서식별 1장씩 만든다."
+ }
+}
