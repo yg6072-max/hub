@@ -279,39 +279,14 @@
   .brand .bword-en b { color: #2563EB; }
   /* v17.3 — 상단 우측 상태 배지(.srcpill 「건축물대장 · ○○」) 제거로 헤더 단순화 */
 
-  /* ---------- v21.9.16 (#77256·#77274·#77289) — 지도 우상단 마스코트 → 편의점 4사 BI 차분한 롤링 배지 ----------
-     · 기존 로봇 캐릭터(assets/mascot-*.webp) 표시 제거 · 헤더 우측 끝 36×36 콤팩트 라운드 사각 배지
-     · CU → GS25 → 7-ELEVEN → emart24 가 3초 간격으로 세로로 차분하게 굴러 내려가는 롤링
-       (12s 주기 = 4사 × 3초 · 2.4s 정지 + 0.6s 슬라이드 · 트랙 끝 CU 복제 1장으로 끊김 0)
-     · 브랜드 BI는 앱 내 컬러·텍스트만 재사용(새 이미지 0개 · 용량 증가 0) · transform만 사용(GPU 60fps)
-     · prefers-reduced-motion: reduce → 롤링 정지 · 첫 브랜드 CU 정적 노출
-     · 레인 높이 30px 유지(헤더 높이·--top-h 불변) · 배지는 우측 정렬 absolute → 상단 타이틀·검색창과 겹침 0px² */
+  /* ---------- v21.9.17 (#77424·#77436·#77483·#77486) — 우상단 BI 롤링 배지(#biRoll) 제거 → 4사 가로 로고 스트립(cvs-4strip.png) 정적 배치 ----------
+     · v21.9.16 롤링 배지(CU→GS25→7-ELEVEN→emart24 · @keyframes biRoll · .biroll/.biroll-track/.bi-face/.bi-cu/.bi-gs25/.bi-seven/.bi-emart) 완전 삭제
+     · 헤더 우측(CVS SITE:MAP 맞은편)에 268×96 순백 배경 가로 스트립을 height 28px · multiply 로 정적 노출(움직임 0 · 산만함 0)
+     · 360px 미만 초소형 화면은 height 24px 로 낮춰 타이틀과 겹침 0px 유지 · 레인 높이 30px 그대로(헤더 높이·--top-h 불변) */
   .apphead { min-height: 30px; pointer-events: none; }
   .apphead .brand { pointer-events: auto; }
-  .mascot-lane { position: relative; flex: 1 1 auto; min-width: 0; height: 30px; margin-left: 4px; pointer-events: none; }
-  .biroll { position: absolute; right: 2px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 11px; background: #FFFFFF; overflow: hidden; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.96), 0 2px 7px rgba(15, 23, 42, 0.26); }
-  .biroll-track { display: block; width: 100%; animation: biRoll 12s cubic-bezier(0.65, 0, 0.35, 1) infinite; will-change: transform; }
-  .bi-face { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 36px; height: 36px; overflow: hidden; font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1; letter-spacing: -0.02em; -webkit-user-select: none; user-select: none; }
-  .bi-cu { background: #652D90; color: #FFFFFF; font-size: 13.5px; font-weight: 900; letter-spacing: -0.05em; }
-  .bi-cu-word { display: block; }
-  .bi-cu i { font-style: normal; color: #B7E64A; }
-  .bi-gs25 { background: #007CFF; color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.045em; }
-  .bi-seven { background: #FFFFFF; color: #008061; box-shadow: inset 0 0 0 1.5px #DCE3EC; }
-  .bi-seven b { font-size: 16px; font-weight: 900; color: #F58220; line-height: 0.86; letter-spacing: -0.05em; }
-  .bi-seven i { font-style: normal; margin-top: 1.5px; font-size: 5.5px; font-weight: 900; letter-spacing: 0.02em; }
-  .bi-emart { background: #FFB81C; color: #13294B; }
-  .bi-emart i { font-style: normal; font-size: 6px; font-weight: 800; letter-spacing: 0.01em; line-height: 1; }
-  .bi-emart b { margin-top: 1.5px; font-size: 15px; font-weight: 900; line-height: 0.9; letter-spacing: -0.03em; }
-  @keyframes biRoll {
-    0%, 20% { transform: translateY(0); }
-    25%, 45% { transform: translateY(-36px); }
-    50%, 70% { transform: translateY(-72px); }
-    75%, 95% { transform: translateY(-108px); }
-    100% { transform: translateY(-144px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .biroll-track { animation: none !important; transform: none !important; }
-  }
+  .hdr-4strip { height: 28px; width: auto; margin-left: auto; mix-blend-mode: multiply; display: block; flex-shrink: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+  @media (max-width: 359px) { .hdr-4strip { height: 24px; } }
 
   .searchrow { display: flex; gap: 8px; align-items: stretch; }
   .searchbox { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; border-radius: 14px; padding: 0 4px 0 11px; }
@@ -1478,6 +1453,9 @@
   .cp-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 4px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.86); font-size: 11px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
   .cp-chip i, .cp-badge { display: inline-flex; align-items: center; justify-content: center; height: 17px; min-width: 22px; padding: 0 5px; border-radius: 999px; background: var(--c, #475569); color: var(--ink, #FFFFFF); font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; }
   .cp-badge { flex: none; }
+  /* v21.9.17 (#77459·IMG_0099) — 경쟁점 목록 브랜드 배지 컬럼 고정 폭(44px): CU(2자)·SSM(3자)·GS25(4자)·마트(2자) 글자 수와 무관하게
+     배지 오른쪽 끝·점포명 시작 X 좌표를 일직선으로 정렬(배지 텍스트는 고정 폭 안에서 중앙 정렬) */
+  .cp-list .cp-badge { flex: 0 0 44px; width: 44px; min-width: 44px; max-width: 44px; padding: 0; box-sizing: border-box; justify-content: center; text-align: center; }
   .cp-near { margin-top: 7px; padding: 7px 9px; border-radius: 11px; background: var(--keysoft); font-size: 11.5px; font-weight: 700; color: #1F2937; line-height: 1.4; word-break: keep-all; }
   .cp-near b { font-weight: 800; color: var(--key); }
   .cp-near small { display: block; font-size: 10px; font-weight: 600; color: var(--quiet); }
@@ -3018,18 +2996,8 @@
         </span>
         <span class="bword"><span class="bword-en">CVS SITE<b>:MAP</b></span></span>
       </div>
-      <!-- v21.9.16 (#77256·#77274·#77289) — 우상단 마스코트 → 편의점 4사 BI 차분한 롤링 배지 (3초 간격 · CU → GS25 → 7-ELEVEN → emart24) -->
-      <div class="mascot-lane" id="mascotLane">
-        <div class="biroll" id="biRoll" role="img" aria-label="편의점 4사 브랜드 배지 — CU · GS25 · 7-ELEVEN · emart24">
-          <div class="biroll-track" aria-hidden="true">
-            <span class="bi-face bi-cu"><span class="bi-cu-word">C<i>U</i></span></span>
-            <span class="bi-face bi-gs25">GS25</span>
-            <span class="bi-face bi-seven"><b>7</b><i>ELEVEN</i></span>
-            <span class="bi-face bi-emart"><i>emart</i><b>24</b></span>
-            <span class="bi-face bi-cu"><span class="bi-cu-word">C<i>U</i></span></span>
-          </div>
-        </div>
-      </div>
+      <!-- v21.9.17 (#77424·#77436·#77483·#77486) — 우상단 #biRoll(롤링 배지) 제거 → 편의점 4사 가로 로고 스트립(cvs-4strip.png) 정적 배치 -->
+      <img src="cvs-4strip.png?v=21917" alt="CU · GS25 · 세븐일레븐 · 이마트24" class="hdr-4strip" width="268" height="96">
     </div>
 
     <form id="searchForm" class="searchrow" autocomplete="off">
@@ -10061,26 +10029,30 @@
     hideGuidePill();   /* v21.4.3 (#69709) — 분석 시작 즉시 「현 위치 상권분석 시작」 알약 제거(재조사 중 다시 표시 금지) */
     try { syncGpsMarkerDup(); } catch (eG) {}
     setSummaryLoading(true);   // v17.4 — 조회 완료 전에는 「전체 0세대」 대신 「분석 중…」
-    if (ENGINE) {
-      if (state.mode === 'radius') {
-        ENGINE.setCircle(state.center.lat, state.center.lng);
-        ENGINE.setCenterMarker(state.center.lat, state.center.lng);
-        ENGINE.showCircle(true);
-        ENGINE.showCenterMarker(true);
-        ENGINE.setDoubleClickZoom(false);   /* v21.8.1 (#74346) — 더블탭 중심 이동과 충돌하지 않도록 기본 더블클릭 줌 비활성 */
+    /* v21.9.17 (#77368) — 최초 로그인 첫 조사 멈춤 안전장치: 단계별 try/catch 로 어느 한 단계가 실패해도
+       activate() 전체가 중단되어 호출 측의 onAreaChanged(조사 시작)까지 못 가는 일을 막는다 */
+    try {
+      if (ENGINE) {
+        if (state.mode === 'radius') {
+          ENGINE.setCircle(state.center.lat, state.center.lng);
+          ENGINE.setCenterMarker(state.center.lat, state.center.lng);
+          ENGINE.showCircle(true);
+          ENGINE.showCenterMarker(true);
+          ENGINE.setDoubleClickZoom(false);   /* v21.8.1 (#74346) — 더블탭 중심 이동과 충돌하지 않도록 기본 더블클릭 줌 비활성 */
+        }
       }
-    }
-    updateRadiusGuide();
-    renderZoneOverlay();
-    if (state.zoneMode === 'walk') ensureWalkZone();
-    else if (state.zoneMode === 'drive') ensureDriveZone();
-    renderPolygon();
-    updatePill();
+    } catch (eAct1) {}
+    try { updateRadiusGuide(); } catch (eAct2) {}
+    try { renderZoneOverlay(); } catch (eAct3) {}
+    try { if (state.zoneMode === 'walk') ensureWalkZone(); else if (state.zoneMode === 'drive') ensureDriveZone(); } catch (eAct4) {}
+    try { renderPolygon(); } catch (eAct5) {}
+    try { updatePill(); } catch (eAct6) {}
     // 하단 범례 카드는 idle 동안 display:none 이라 이때 실제 높이를 측정
-    measurePeek();
-    updateTopVar();
-    refreshAll();
-    requestAnimationFrame(function () { updateTopVar(); if (state.sheetOpen) measurePeek(); });
+    try { measurePeek(); } catch (eAct7) {}
+    try { updateTopVar(); } catch (eAct8) {}
+    try { refreshAll(); } catch (eAct9) {}
+    requestAnimationFrame(function () { try { updateTopVar(); if (state.sheetOpen) measurePeek(); } catch (eAct10) {} });
+    try { if (typeof surveyWatchArm === 'function') surveyWatchArm(); } catch (eAct11) {}
   }
   /* 초기화: 빈 지도로 되돌리기 (원·다각형·마커·범례 카드·상세 카드 숨김) */
   function resetArea() {
@@ -10159,8 +10131,8 @@
     try { syncGpsMarkerDup(); } catch (eG4) {}
     updatePill();
     if (!state.active) activate();
-    else { updateRadiusGuide(); refreshAll(); }
-    refreshCenterAddr();
+    else { try { updateRadiusGuide(); } catch (eSc1) {} try { refreshAll(); } catch (eSc2) {} }
+    try { refreshCenterAddr(); } catch (eSc3) {}
     state.lastTextHint = '';
     onAreaChanged('');
   }
@@ -10223,12 +10195,13 @@
       ENGINE.setCenterMarker(lat, lng);
     }
     try { syncGpsMarkerDup(); } catch (eG1) {}
-    updatePill();
+    try { updatePill(); } catch (eGp0) {}
     if (!state.active) activate();
-    updateRadiusGuide();
-    fitToArea(true);
-    refreshCenterAddr();
-    refreshAll();
+    /* v21.9.17 (#77368) — 각 단계를 따로 보호: 하나가 실패해도 마지막 onAreaChanged(조사 시작)까지 반드시 도달 */
+    try { updateRadiusGuide(); } catch (eGp1) {}
+    try { fitToArea(true); } catch (eGp2) {}
+    try { refreshCenterAddr(); } catch (eGp3) {}
+    try { refreshAll(); } catch (eGp4) {}
     state.lastTextHint = '';
     onAreaChanged('');
   }
@@ -10490,10 +10463,11 @@
     if (ENGINE) { ENGINE.setCircle(state.center.lat, state.center.lng); ENGINE.setCenterMarker(state.center.lat, state.center.lng); }
     try { syncGpsMarkerDup(); } catch (eG3) {}
     if (!state.active) activate();
-    updateRadiusGuide();
-    fitToArea(true);
-    refreshCenterAddr();
-    refreshAll();
+    /* v21.9.17 (#77368) — 단계별 보호(실패해도 onAreaChanged 도달 보장) */
+    try { updateRadiusGuide(); } catch (eSa1) {}
+    try { fitToArea(true); } catch (eSa2) {}
+    try { refreshCenterAddr(); } catch (eSa3) {}
+    try { refreshAll(); } catch (eSa4) {}
     var hint = state.lastTextHint || '';
     if (!hint && state.centerName && state.centerName !== '현 위치' && state.centerName.indexOf('지도에서') < 0 && state.centerName !== '선택한 위치') hint = state.centerName;
     state.lastTextHint = hint;
@@ -13573,6 +13547,8 @@
         /* v21.9.3 (#75447) — survey-busy 동안 모바일 상단 칩 바가 숨겨지므로 --top-h 재계산 */
         try { if (typeof updateTopVar === 'function') updateTopVar(); } catch (eTb) {}
       }
+      /* v21.9.17 (#77368) — 조사 중 상태(survey-busy)가 켜져 있는 동안은 항상 멈춤 감시 워치독이 돌도록 보장(이미 돌면 no-op) */
+      try { if (on) { if (typeof surveyWatchArm === 'function') surveyWatchArm(); } else if (typeof surveyWatchReset === 'function') surveyWatchReset(); } catch (eSW0) {}
       if (surveyBusyPrev && !on) {
         try {
           if (typeof heatPendingAfterBusy !== 'undefined' && heatPendingAfterBusy) { heatPendingAfterBusy = false; heatRevealFade(360); }
@@ -13675,6 +13651,77 @@
       new MutationObserver(function () { surveyBusySync(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
   } catch (eMO) {}
+  /* =========================================================
+     v21.9.17 (#77368) — 「반경 200m 조사 중…」 멈춤 자동 복구 워치독
+     · 정상 조사 중(body.survey-busy)에는 반드시 진행률(lp.on) 또는 레이더/소나 보류 클래스가 함께 켜져 있다.
+     · summary-loading 만 켜진 채 lp.on·레이더가 0인 상태가 0.9초 넘게 이어지면 = 조사 시작(syncArea)이 못 돈 것
+       → onAreaChanged 로 조사를 자동 재시작(최대 2회) → 그래도 안 풀리면 summary-loading/보류 클래스를 강제 해제해 영구 잠김을 막는다.
+     · lp.on 이 켜진 채 90초 넘게 목표 진행률 변화가 없으면 강제 종료(중단)해 진행률 바 고착도 막는다.
+     ========================================================= */
+  var surveyWatch = { timer: 0, since: 0, retry: 0, lastTarget: -1, targetAt: 0 };
+  function surveyWatchReset() {
+    if (surveyWatch.timer) { try { clearTimeout(surveyWatch.timer); } catch (e) {} }
+    surveyWatch.timer = 0; surveyWatch.since = 0; surveyWatch.retry = 0; surveyWatch.lastTarget = -1; surveyWatch.targetAt = 0;
+  }
+  function surveyWatchArm() {
+    if (surveyWatch.timer) return;
+    if (!document.body || !document.body.classList.contains('survey-busy')) return;
+    if (!surveyWatch.since) surveyWatch.since = Date.now();
+    surveyWatch.timer = setTimeout(surveyWatchCheck, 500);
+  }
+  function surveyWatchForceClear() {
+    try { document.body.classList.remove('zone-scanning', 'radar-hold', 'sonar-on', 'sonar-hold', 'scan-hold'); } catch (e1) {}
+    try { if (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.stop) ZONE_SCAN.stop(); } catch (e2) {}
+    try { setSummaryLoading(false); } catch (e3) {}
+    try { if (state.dataset) refreshAll(); } catch (e4) {}
+    try { surveyBusySync(); } catch (e5) {}
+    surveyWatchReset();
+  }
+  function surveyWatchCheck() {
+    surveyWatch.timer = 0;
+    try {
+      if (!document.body || !document.body.classList.contains('survey-busy')) { surveyWatchReset(); return; }
+      var now = Date.now();
+      if (!surveyWatch.since) surveyWatch.since = now;
+      var busyFor = now - surveyWatch.since;
+      if (lp.on) {
+        if (lp.target !== surveyWatch.lastTarget) { surveyWatch.lastTarget = lp.target; surveyWatch.targetAt = now; }
+        if (!surveyWatch.targetAt) surveyWatch.targetAt = now;
+        if ((now - surveyWatch.targetAt) > 90000) {
+          try { endPriorityArea(); } catch (eL1) {}
+          try { lpAbort(); } catch (eL2) {}
+          surveyWatchForceClear();
+          try { toast('상권조사가 오래 걸려 중단했어요 · 다시 시도해 주세요', 3600); } catch (eL3) {}
+          return;
+        }
+        surveyWatch.since = now; surveyWatch.retry = 0;
+        surveyWatch.timer = setTimeout(surveyWatchCheck, 1000);
+        return;
+      }
+      surveyWatch.lastTarget = -1; surveyWatch.targetAt = 0;
+      var bcl = document.body.classList;
+      var scanning = bcl.contains('zone-scanning') || bcl.contains('radar-hold') || bcl.contains('sonar-on') || bcl.contains('sonar-hold') || bcl.contains('scan-hold');
+      var sumLd = !!state.summaryLoading;
+      if (scanning) { surveyWatch.timer = setTimeout(surveyWatchCheck, 500); return; }
+      if (!sumLd) {
+        /* lp·summary-loading 다 없는데 survey-busy 만 남음: 잠시 후에도 남아 있으면 강제 동기화 */
+        if (busyFor > 4000) surveyWatchForceClear();
+        else surveyWatch.timer = setTimeout(surveyWatchCheck, 500);
+        return;
+      }
+      /* 비정상: summary-loading 만 켜지고 조사 시작(syncArea→lpBegin)이 안 돈 상태 */
+      if (busyFor < 900) { surveyWatch.timer = setTimeout(surveyWatchCheck, 400); return; }
+      if (surveyWatch.retry < 2 && state.active && state.mode === 'radius' && !(typeof dedActive === 'function' && dedActive())) {
+        surveyWatch.retry++;
+        surveyWatch.since = Date.now() - 100;
+        try { onAreaChanged(state.lastTextHint || ''); } catch (eR1) {}
+        surveyWatch.timer = setTimeout(surveyWatchCheck, 1500);
+        return;
+      }
+      /* 자동 재시작으로도 풀리지 않음 → 강제 해제(영구 「조사 중…」 잠김 방지) */
+      surveyWatchForceClear();
+    } catch (eSW) { surveyWatchReset(); }
+  }
   function lpRevealSheet() {
     var sh = $('sheet'); if (!sh) return;
     sh.classList.remove('reveal');
@@ -15763,9 +15810,10 @@
     opts = opts || {};
     if (!state.active) return Promise.resolve(null);
     var seq = ++areaSeq;
-    setCenterLoading(true);
-    setSummaryLoading(true);
-    clearAreaLayerMarkers();   /* v21.3.5 — 새 분석 시작 즉시 이전 레이어 잔상 제거 */
+    /* v21.9.17 (#77368) — 최초 로그인 첫 조사 멈춤 재발 방지: 준비 단계가 하나라도 실패해도 lpBegin(진행률·레이더 시작)은 반드시 실행 */
+    try { setCenterLoading(true); } catch (eSA0a) {}
+    try { setSummaryLoading(true); } catch (eSA0b) {}
+    try { clearAreaLayerMarkers(); } catch (eSA0c) {}   /* v21.3.5 — 새 분석 시작 즉시 이전 레이어 잔상 제거 */
     lpBegin();
     /* v21.3.7 (#69141) — 1순위(세대수 + /api/stores 경쟁점)를 syncArea 시작과 동시에 최우선 병렬 호출.
        2순위(학교·유치원·학원·도서관·공단·숙박·버스·지하철 등 보조 레이어)는 1순위 응답 도착 직후 백그라운드 호출. */
@@ -15847,7 +15895,23 @@
       });
       });
     });
-    return chain.then(function (r) { releaseBgHold(); return r; }, function (e) { releaseBgHold(); throw e; });
+    /* v21.9.17 (#77368) — 체인 도중 예외가 나면(어디서든) 「조사 중…」·진행률 바가 영구히 남지 않도록 정리하고 안내한다 */
+    return chain.then(function (r) { releaseBgHold(); return r; }, function (e) {
+      releaseBgHold();
+      try {
+        if (seq === areaSeq) {
+          endPriorityArea(seq);
+          lpAbort();
+          setCenterLoading(false);
+          setSummaryLoading(false);
+          if (state.dataset) refreshAll();
+          liveStatus = { ok: false, msg: (e && e.message) ? e.message : String(e || ''), code: '', at: Date.now() };
+          toast('상권조사를 완료하지 못했어요: ' + ((e && e.message) ? e.message : '알 수 없는 오류'), 4200);
+          try { if ((state.tab === 'permit' || state.tab === 'cfg' || state.tab === 'src')) renderTabPanel(); } catch (eRt) {}
+        }
+      } catch (eSA1) {}
+      return null;
+    });
   }
 
   var centerDongTimer = null;
@@ -27516,11 +27580,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.16';
+  var APP_VERSION = '2026.12.31-v21.9.17';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.17 — (#77368·#77424·#77436·#77459·#77483·#77486) 최초 로그인 첫 조사 「반경 200m 조사 중…」 멈춤 수정 + 우상단 #biRoll 배지 제거(헤더 심플화) → 4사 가로 로고 스트립(cvs-4strip.png) + 경쟁점 목록 배지 고정 폭(점포명 세로 정렬): ① (#77368) 최초 로그인 직후 첫 위치 조사가 상단 진행률 바·레이더 없이 「반경 200m 조사 중…」에서 멈추던 버그 — activate()·applyGpsLocation()·setCenterFromMap()·startAnalysisAtCenter() 의 각 단계를 try/catch 로 분리해 어느 한 단계가 실패해도 조사 시작(onAreaChanged→syncArea→lpBegin)까지 반드시 도달하게 하고, syncArea 준비 단계 보호 + 체인 예외 시 lpAbort·summary-loading 정리·안내 토스트, 그리고 조사 중 상태(body.survey-busy)에 진행률(lp.on)·레이더가 전혀 없이 summary-loading 만 0.9초 넘게 남으면 조사를 자동 재시작(최대 2회)·최종 강제 해제하는 워치독(surveyWatchCheck) + lp.on 90초 무변화 시 강제 종료 안전장치 추가 ② (#77424·#77436·#77483·#77486) 우상단 #biRoll(4사 BI 롤링 배지) HTML·CSS·@keyframes biRoll 완전 제거 → 헤더 우측에 cvs-4strip.png(268×96 · CU·GS25·7-ELEVEN·emart24 가로 스트립 · height 28px · multiply · 정적 노출 · 360px 미만 24px) 배치 — 헤더 좌측 CVS SITE:MAP 만 단정하게 ③ (#77459·IMG_0099) 경쟁점 목록(.cp-list) 브랜드 배지 컬럼 고정 폭 44px + 중앙 정렬 — CU·SE·SSM·GS25·마트 등 글자 수와 무관하게 점포명 시작 X 좌표 일직선 정렬 · ?v=21917',
     '2026.12.30-v21.9.16 — (#77256·#77274·#77289·#77298·#77307) 우상단 마스코트 → 4사 BI 롤링 배지 + 스플래시 최소 1.3초: ① (#77256·#77274·#77289) 헤더 로봇 마스코트(assets/mascot-*.webp 4종·걷기 애니메이션) 제거 → 지도 우상단 36×36 콤팩트 라운드 사각 배지로 교체 — 편의점 4사 BI(CU #652D90 보라+라임 · GS25 #007CFF 파랑 · 7-ELEVEN 흰 배경+오렌지 7/그린 ELEVEN · emart24 #FFB81C 옐로우)가 CU → GS25 → 7-ELEVEN → emart24 순서로 3초 간격(2.4초 정지 + 0.6초 슬라이드 · 12초 주기) 세로 롤링 · 새 이미지 0개(인라인 텍스트/CSS만 · 용량 증가 0) · prefers-reduced-motion 에서는 첫 브랜드 CU 정적 노출 · 기존 마스코트 컬러(#cfgMascot) 카드는 효과가 없어져 제거(스와치 코드는 오류 없이 유지) ② (#77298·#77307) 스플래시 최소 노출 1.0초 → 1.3초(SPLASH_MIN_MS 1300 · 시작 시각 기준 남은 시간만큼 지연 후 페이드아웃 · 탭하면 즉시 닫기 유지 · prefers-reduced-motion 은 최소 대기 0 · 현 위치 줌인 시작 시각도 남은 스플래시 시간에 맞춰 보정) ③ (#77342) 상단 7칩 바 마지막 칩 라벨 「노유자체크」 → 「노유자시설(점검)」(aria-label·title 포함)',
     '2026.12.30-v21.9.15 — (#77249) 블루 핀 3D 미니 상권 지도 cvs-4brands.png(640×488) 교체 + 홈 아이콘 3종 교체: ① 시작(스플래시)·로그인 화면 4사 로고 히어로를 블루 핀 3D 미니 상권 지도(640×488 · 순백 배경 multiply 합성)로 교체 — 가로가 넓은 구도에 맞춰 크기 비율 다듬기(스플래시 clamp(200px, 58vw, 280px) · 로그인 clamp(160px, 42vw, 220px) · 짧은 화면은 max-height 740px 컴팩트(히어로 92~136px)로 스크롤 0 유지) ② 홈 아이콘 3종(icon-512.png 512×512 · icon-192.png 192×192 · apple-touch-icon.png 180×180)을 정사각 흰 배경에 블루 핀 3D 미니 상권 지도를 미세 여백으로 중앙 배치해 새로 생성·교체 ③ 홈 아이콘·manifest 캐시 버스터 ?v=21915',
     '2026.12.30-v21.9.14 — (#77099·#77101) 시작(스플래시)·로그인 화면 상단 4사 편의점 로고 클러스터 히어로: ① 4사 로고 이미지 cvs-4brands.png(520×520 · 노란 // 기호 제거판 · 순백 배경)를 시작 화면 CVS SITE:MAP 타이틀 위 중앙에 clamp(112px, 28vw, 152px)로 배치 — mix-blend-mode: multiply로 흰 배경 경계 없이 자연 합성(그림자·로고는 이미지 그대로) ② 로그인 화면(#spotLogin) 카드 상단 CVS SITE:MAP 브랜드 위에 clamp(88px, 20vw, 120px)로 조금 더 콤팩트하게 배치 — 로그인 폼과 한눈에 들어오고 모바일·PC 모두 스크롤 없이 표시 ③ 하단 Crafted by yg6072@gmail.com · 세로 중앙 균형 유지 · ?v=21914',
