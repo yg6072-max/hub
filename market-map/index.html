@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="CVS SITE:ON">
 <meta property="og:description" content="편의점 개설·점포개발을 위한 상권조사 지도">
 <meta property="og:type" content="website">
-<link rel="manifest" href="./manifest.json?v=2195">
+<link rel="manifest" href="./manifest.json?v=2196">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2175">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2175">
 <title>CVS SITE:ON — 편의점 상권조사</title>
@@ -1927,9 +1927,9 @@
   .ai-sum-tbl .ai-sum-v { text-align: right !important; padding-left: 4px; font-size: 11px; font-weight: 800; color: #111214; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
   .ai-sum-tbl .ai-sum-v.strong { font-weight: 900; color: var(--key); }
   .trade-main { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
-  .trade-rank { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; background: rgba(29, 111, 232, 0.13); color: var(--key); font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; }
+  /* v21.9.6 (#76030) — 「1순위」 알약 → 「대표 상권」 캡션(배경 없음) · 파란 알약 배지(.trade-badge) 1개만 */
+  .trade-rank { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0; background: none; color: var(--key); font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em; }
   .trade-badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 9px; background: var(--key2); color: #FFFFFF; font-size: 13.5px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; word-break: keep-all; }
-  .trade-sub { font-size: 11px; font-weight: 800; color: #1D4ED8; letter-spacing: -0.01em; word-break: keep-all; }
   /* v20.11 — 권역 팝오버 하단 명시적 [적용] 버튼 (항상 보이는 파란 버튼) */
   .zapply-wrap { margin-top: 4px; }   /* v21.7.9 (#73947) — .rpop gap 8px + 4px = 입력창 ↔ 적용 버튼 12px */
   .zapply { width: 100%; height: 40px; border: 0; border-radius: 11px; background: var(--key2); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; box-shadow: 0 4px 12px rgba(29, 111, 232, 0.26); -webkit-tap-highlight-color: transparent; }
@@ -21405,6 +21405,8 @@
     var brands = { CU: 0, GS: 0, E24: 0, SE: 0, ETC: 0, SSM: 0, NH: 0 };
     cvs.forEach(function (c) { brands[c.brand] = (brands[c.brand] || 0) + 1; });
     list.forEach(function (c) { if (c.kind === 'mart' && c.brand === 'SSM') brands.SSM += 1; if (c.kind === 'mart' && c.brand === 'NH') brands.NH += 1; });
+    /* v21.9.6 (#76007) — 개수가 0개인 브랜드 칩은 숨기고, 해당 브랜드가 사라지면 걸려 있던 필터도 자동 해제 */
+    if (cpFilter.brand && !(brands[cpFilter.brand] > 0)) cpFilter.brand = '';
     var shown = list;
     if (cpFilter.kind) shown = shown.filter(function (c) { return c.kind === cpFilter.kind; });
     if (cpFilter.brand) shown = shown.filter(function (c) { return c.brand === cpFilter.brand; });
@@ -21413,15 +21415,13 @@
       '<button type="button" class="cp-stat' + (cpFilter.kind === 'cv' ? ' on' : '') + '" data-act="cpFilter" data-f="kind" data-v="cv"><div class="k">편의점 총</div><div class="v"><b>' + fmt(cvs.length) + '</b>곳</div></button>' +
       '<button type="button" class="cp-stat' + (cpFilter.kind === 'mart' ? ' on' : '') + '" data-act="cpFilter" data-f="kind" data-v="mart"><div class="k">슈퍼·마트 총</div><div class="v"><b>' + fmt(marts.length) + '</b>곳</div></button>' +
       '</div>';
-    var chipHtml = ['CU', 'GS', 'E24', 'SE'].map(function (b) {
+    var CHIP_TITLES = { ETC: '개인 편의점', SSM: '기업형 슈퍼마켓(SSM)', NH: '하나로마트' };
+    var chipHtml = ['CU', 'GS', 'E24', 'SE', 'ETC', 'SSM', 'NH'].filter(function (b) { return brands[b] > 0; }).map(function (b) {
       var bm = COMP_BRAND[b];
       var on = cpFilter.brand === b;
-      return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="' + b + '" title="' + esc(bm.label) + '"><i style="--c:' + bm.color + '">' + esc(bm.code) + '</i><b>' + fmt(brands[b] || 0) + '</b></button>';
+      return '<button type="button" class="cp-chip' + (on ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="' + b + '" title="' + esc(CHIP_TITLES[b] || bm.label) + '"><i style="--c:' + bm.color + '">' + esc(bm.code) + '</i><b>' + fmt(brands[b]) + '</b></button>';
     }).join('');
-    if (brands.ETC) chipHtml += '<button type="button" class="cp-chip' + (cpFilter.brand === 'ETC' ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="ETC" title="개인 편의점"><i style="--c:' + COMP_BRAND.ETC.color + '">' + COMP_BRAND.ETC.code + '</i><b>' + fmt(brands.ETC) + '</b></button>';
-    if (brands.SSM) chipHtml += '<button type="button" class="cp-chip' + (cpFilter.brand === 'SSM' ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="SSM" title="기업형 슈퍼마켓(SSM)"><i style="--c:' + COMP_BRAND.SSM.color + '">' + COMP_BRAND.SSM.code + '</i><b>' + fmt(brands.SSM) + '</b></button>';
-    if (brands.NH) chipHtml += '<button type="button" class="cp-chip' + (cpFilter.brand === 'NH' ? ' on' : '') + '" data-act="cpFilter" data-f="brand" data-v="NH" title="하나로마트"><i style="--c:' + COMP_BRAND.NH.color + '">' + COMP_BRAND.NH.code + '</i><b>' + fmt(brands.NH) + '</b></button>';
-    html += '<div class="cp-chips">' + chipHtml + '</div>';
+    if (chipHtml) html += '<div class="cp-chips">' + chipHtml + '</div>';
     if (cvs.length) {
       var nr = cvs[0];
       html += '<button type="button" class="cp-near" data-act="cpOpen" data-idx="' + list.indexOf(nr) + '">최인접 편의점 <b>' + esc(compTitle(nr)) + '</b><small>직선 ' + compDistTxt(nr.dist) + ' · 도보 약 ' + compWalkMin(nr.dist) + '분 · 눌러서 지도에서 보기</small></button>';
@@ -21447,13 +21447,13 @@
   function tradeCardHtml(res, total) {
     var f = aiAreaFacts(res, total);
     var tt = aiTradeType(f, res, total);
-    var main = tt.main, sub = tt.sub;
+    var main = tt.main;
     var line = aiTradeBasisLine(f, res, total);
     var none = (total <= 0 && !(f.storesOk && f.storeCount > 0) && !f.subwayOk && !f.eduOk && !f.lodgeOk);
     return '<div class="tp-card trade-card">' +
       '<div class="tp-cap">상권 유형</div>' +
       (main
-        ? '<div class="trade-main"><span class="trade-rank">1순위</span><b class="trade-badge">' + esc(main.label) + '</b>' + (sub ? '<span class="trade-sub">+ ' + esc(sub.label) + '</span>' : '') + '</div>'
+        ? '<div class="trade-main"><span class="trade-rank">대표 상권</span><b class="trade-badge">' + esc(main.label) + '</b></div>'
         : '<div class="trade-verdict">' + (none ? '영역 내 분석 가능한 주거·상가 데이터가 없습니다.' : '복합 상권') + '</div>') +
       (line ? '<div class="trade-basis">' + esc(line) + '</div>' : '') +
       '</div>';
@@ -21922,14 +21922,6 @@
     } catch (e) {}
     aiCopySummaryFallback(pack);
   }
-  function aiSummaryCardHtml(secs, ds, res) {
-    var dnames = (ds.dongs && ds.dongs.length) ? ds.dongs.map(function (d) { return d.name; }).join(' · ') : (ds.label || '');
-    var scope = ['현재 선택 영역', scopeShort(), '건물 ' + fmt(res.bld) + '개', dnames].filter(Boolean).join(' · ');
-    var head = '<div class="ai-sum-head"><span class="ai-sum-title">상권 정보 요약표</span>' +
-      '<button type="button" class="ai-copybtn" data-act="copyTable" aria-label="상권 정보 요약표를 표로 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>표 복사</button></div>';
-    var body = secs.length ? aiSumTableHtml(secs) : '<div class="tp-note" style="padding:2px 0 0;">표시할 실측 항목이 없습니다. 주거·상가·교통 레이어를 켜면 여기에 요약됩니다.</div>';
-    return '<div class="tp-card ai-sum-card">' + head + '<div class="ai-sum-scope">' + esc(scope) + '</div>' + body + '</div>';
-  }
   function aiTopHhTxt(b) {
     var xr = b._xr, eh = xrayEffHh(b);
     if (eh > 0) return fmt(eh) + '세대' + (xr && xr.partial ? (xr.unknown ? ' <span style="font-weight:600;color:#94A3B8;">(일부 포함 · 동별 위치 미수집 · 전체 ' + fmt(b.households) + ')</span>' : ' <span style="font-weight:600;color:#94A3B8;">(포함 ' + xr.inN + '/' + xr.allN + '동 · 전체 ' + fmt(b.households) + ')</span>') : '');
@@ -21969,7 +21961,6 @@
     /* v21.9.0 (#75077·#75079·IMG_0071) — 「추가 상권 정보 접기/펼치기」 토글 삭제 → 특이사항 · 출처 보기가 경쟁점 현황 바로 아래 자연스럽게 상시 노출 */
     return '' +
       tradeCardHtml(res, total) +
-      aiSummaryCardHtml(sumSecs, ds, res) +
       competitorCardHtml() +
       moreInner;
   }
@@ -26740,9 +26731,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.5';
+  var APP_VERSION = '2026.12.30-v21.9.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.9.6 — (#76007·#76019·#76030) 지도보기 시트 간소화: ① (#76007) 「경쟁점 현황」 브랜드 칩 — 개수 0개인 브랜드 칩(CU·GS25·E24·SE·개인·SSM·NH) 숨김 · 1개 이상인 브랜드 칩만 표시 · 전부 0개면 칩 줄 자체 제거 · 상단 「편의점 총 N곳 · 슈퍼·마트 총 M곳」 요약 유지 · 해당 브랜드가 0곳이 되면 걸려 있던 브랜드 필터 자동 해제 ② (#76019) 「상권 정보 요약표」 카드(헤더 · 표 복사 버튼 · 세대/업소수/교통 표) 삭제 — 상권 유형 · 경쟁점 현황 · 특이사항 · 출처 보기는 유지 ③ (#76030) 「상권 유형」 카드 — 「1순위 + 2순위 보조 태그」 덧붙임 삭제 → 「대표 상권」 라벨 + 대표 상권 1개 파란 알약 배지만 표시(근거 1줄 유지) · ?v=2196',
     '2026.12.30-v21.9.5 — (#75682) 폐점점검 전용 모드 — 상단 가로 모드 칩 바 7번째 칩 「폐점점검」(슬레이트 #334155 · 단색 SVG · 이모지 0) · 격리 데이터 data/tobacco-closed/ (2022~2026 편의점 과거 폐업 이력 29,226건 · 17개 시·도 샤드) · 지역 시·도 → 시·군·구 → 동 3단계 + 연도 탭 전체/26년~22년 · 유형 필터: 실제 폐점 + 브랜드 전환(교차) 기본 ON / 동일 브랜드 재지정(행정) 기본 OFF(체크 시 포함) · 요약(총 건수·실제 폐점·브랜드 전환) + 표(위치/점포명/브랜드/폐업 연월/유형 · 최신 폐업순) · 지도 핀·광역 클러스터·가시 영역 fitBounds(실제 폐점 빨강 / 브랜드 전환 청록 / 재지정 회색 · 좌표 누락은 표에만) · 행·핀 클릭 상세 카드(유형·영업기간·전환 브랜드·주소·폐업 구분) · 전용 모드 격리(분석지도 마커·권역·현 위치 분석 시작 버튼 숨김, 「분석지도」 칩 복귀 시 원복) · 코드/데이터 CLOSED-MODE START/END 마커로 격리(추후 폐기 용이) · PC 7칩 1280×720 #heatLegend 겹침 0px 간격 조정 · ?v=2195',
     '2026.12.30-v21.9.4 — (#75651·#75749·#75764·#75775·#75784·#75789·#75812·#75817·#75878·#75903·#75917) CVS SITE:ON 리브랜딩 + 편의점 전용 다이어트 + 지도보기 통합 + 분석 속도: ① (#75812·#75817) 「CVS SITE:ON」 — <title>·apple-mobile-web-app-title·og:title·상단 헤더(「CVS」 네이비 태그 + SITE:ON) 통일 · 스플래시·로그인 화면 재구성(군더더기 「Market Map」 아이브로·2줄 설명·푸터 제거 → CVS SITE:ON 중심 담백한 편의점 전용 톤 · 인증 로직 그대로) ② (#75651) 편의점 전용 코드 다이어트 — 업종 선택 팝오버(#sectorPop · 커피·베이커리·치킨·직접 검색) HTML·CSS·JS 및 타 업종 프리셋·브랜드 매칭·마커·캐시(약 600줄+) 제거 · 업소수 레이어·업종 구성 가로 막대는 유지 ③ (#75775·#75784·#75789) 지도보기 시트 통합 — 기존 AI분석 내용(상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 특이사항 → 출처 보기)을 지도보기 시트 안으로 전부 이동 · AI분석 탭은 안내 문구도 없이 완전 빈 공란(추후 분석 툴 자리) · 3탭 구조 유지 ④ (#75764) 주거 유형 0세대 자동 숨김(전부 0이면 「해당 없음」 1줄) · 켜진 레이어 카테고리 구분(상권·주거 / 교통·학군 / 공공·개발) + 0곳 항목·빈 카테고리 헤더 자동 숨김 ⑤ (#75749) /api/transit-usage(승하차 통계)를 survey-busy 대기에서 분리 — 핵심 데이터 완료 즉시 분석 완료·방사형 와이프 공개, 승하차·히트맵·지하철은 백그라운드 도착 즉시 조용히 갱신 · siteon-shards 원격 폴백 로더(허브 로컬 30동 → 없으면 yg6072-max/siteon-shards 242동 .json.gz · DecompressionStream) ⑥ (#75878) 중심 핀 「SITE」 라벨 흰 테두리 중복 제거 — 8방향 text-shadow 삭제, -webkit-text-stroke 3px 단독 ⑦ (#75903·#75917) 첫 칩 「분석지도」로 변경(탭 시 기본 상권분석 지도 복귀) · 담배소매인 순간 보기는 분석지도와 완전 분리 — 담배 핀만 표시(분석 마커·권역·중심 핀·현 위치 분석 시작 버튼 숨김) · 분석지도 복귀 시 원래 마커·권역·중심 핀 그대로 복원',
     '2026.12.30-v21.9.3 — (#75447·#75493·#75505·#75517·#75527·#75537·#75611·#75625·#75639) 상단 가로 모드 칩 바 + PC 시트 펼침 + 레이더 완료 와이프 + 담배공고 전체 fit + 만료점검·신축APT 카드 정리: ① (#75447) 우측 레일의 전용 모드 6개(편의점·담배공고·노유자·담배소매인·신축APT·만료점검)를 상단 가로 1줄 칩 바(#topModeBar)로 이동 — 이모지 0 · 기존 단색 SVG 아이콘에 모드 컬러(편의점 #2563EB · 담배공고 #0F766E · 노유자 #D97706 · 담배소매인 #BE123C · 신축APT #0284C7 · 만료점검 #7C3AED) · 활성 칩은 컬러 배경/진한 테두리 · PC는 검색창 오른쪽 빈 가로 라인(#heatLegend 왼쪽 침범 0px · --hl-w) · 모바일은 검색창 아래 가로 스크롤 1줄 · 분석 중(survey-busy)/다각형 배너(#panelPoly)/스플래시 시 모바일 칩 바 자동 숨김 · 업종 선택 팝오버는 「편의점」 칩 아래 왼쪽 · 우측 레일은 조작 도구만(내위치·반경·다각형·레이어·범례·지도종류·+·−) 남겨 모든 화면에서 넉넉한 타일 크기 ② (#75505) PC(≥900px) 분석 완료 직후 좌측 「지도보기」 시트를 AI분석과 같은 전체 높이로 자동 펼침(모바일 기존 유지) · PC AI분석/환경설정 패널 높이도 동일한 전체 높이로 통일 ③ (#75493) geolocation 정확도 > 150m(PC IP/Wi-Fi 추정 등)일 때 GPS 확인 바·토스트에 작게 「위치 오차 약 ±Nm · 검색 권장」 안내(모바일 정확 GPS ≤150m는 표시 안 함) ④ (#75517) 레이더/스캔·분석 진행 중(body.survey-busy·summary-loading·zone-scanning 등) 중심 파장(.cpulse) 완전 숨김(display:none) → 완료 후에만 복귀 ⑤ (#75527·#75537) 완료 순간 결과 레이어(마커·히트맵·권역 도형)를 중심 좌표에서 바깥으로 clip-path: circle(0%→150%) 약 0.52s ease-out 원형 와이프로 닦아 내듯 공개 후 clip-path: none 정리 ⑥ (#75611) 담배공고 진입 및 지역(시·도 전체/시·군·구/동)·유형 필터 변경 시 필터된 전체 공고 마커 bounds 로 fitBounds — PC 좌측 404 시트 컬럼·상단 칩 바·우측 레일, 모바일 상단 칩 바·하단 시트 높이를 고려한 여유 패딩 · 지오코딩 완료까지 대기 · 1개면 z15 중앙 · 0개면 시·도 중심 ⑦ (#75625) 만료점검 상세 카드 정리 — 중복 부제(지정일·차수·만료 D-day)·위치 행·업종 행 삭제 · 지정일/만료 예정(추정) YY-MM-DD 단축 · 굵기는 「만료 예정(추정)」·「소매인 구분」만, 주소·지정일·차수·D-day·추정 기준은 보통 굵기(담배소매인 순간 보기 카드 날짜도 단축) ⑧ (#75639) 신축APT 상세 카드 정리 — 중복 요약 줄·세대수 구간 행 삭제 · 입주예정 27년 2월 단축 + 1일 기준 D-day(해당 월이면 입주 중 / D+N) · 굵기는 「입주예정」·「D-day」·「총 세대수」만, 분양 구분·주소는 보통 굵기 · ?v=2193',
