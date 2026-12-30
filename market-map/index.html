@@ -192,8 +192,8 @@
   /* v21.7.9 (#73933·IMG_0045) — 반경·도보·차량·다각형 모든 모드: 레이더 스캔 중(body.zone-scanning · sonar-on · radar-hold · scan-hold · sonar-hold)에도
      중심 빨간원(.cmark)의 흰 테두리(2px solid #FFFFFF)는 그대로 유지한다(v21.6.9의 border-color: transparent 제거) —
      바깥쪽 숨쉬는 파장 링(.cpulse)만 스캔 중 숨기고, 스캔이 끝나 클래스가 빠지면 부드럽게 복귀(cmPulse 0%→8% 페이드인) */
-  body.zone-scanning .cmark, body.sonar-on .cmark, body.radar-hold .cmark, body.scan-hold .cmark, body.sonar-hold .cmark { border-color: #FFFFFF; box-shadow: 0 1px 5px rgba(239, 68, 68, 0.42), 0 1px 3px rgba(15, 23, 42, 0.28); }
-  body.zone-scanning .cmark .cpulse, body.sonar-on .cmark .cpulse, body.radar-hold .cmark .cpulse, body.scan-hold .cmark .cpulse, body.sonar-hold .cmark .cpulse { animation: none !important; opacity: 0 !important; transform: scale(1); }
+  body.zone-scanning .cmark, body.sonar-on .cmark, body.radar-hold .cmark, body.scan-hold .cmark, body.sonar-hold .cmark, body.summary-loading .cmark { border-color: #FFFFFF; box-shadow: 0 1px 5px rgba(239, 68, 68, 0.42), 0 1px 3px rgba(15, 23, 42, 0.28); }
+  body.zone-scanning .cmark .cpulse, body.sonar-on .cmark .cpulse, body.radar-hold .cmark .cpulse, body.scan-hold .cmark .cpulse, body.sonar-hold .cmark .cpulse, body.summary-loading .cmark .cpulse { animation: none !important; opacity: 0 !important; transform: scale(1); }
   @media (prefers-reduced-motion: reduce) {
     .cmark { transition: none; }
     .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
@@ -202,17 +202,16 @@
   /* v21.0.9 (#66090) — 상권 인프라 목록 항목 클릭 시 지도 마커 「숨쉬기(펄스) 강조 링」 (5초 후 자동 해제 · prefers-reduced-motion 존중) */
   .fp-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
   .fpulse { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-  .fpulse .fpr { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border-radius: 50%; border: 4px solid #2563EB; background: rgba(37, 99, 235, 0.16); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 18px rgba(37, 99, 235, 0.6); opacity: 0; transform: scale(0.5); animation: fpBreath 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite; will-change: transform, opacity; }
-  .fpulse .fpr.fpr-b { animation-delay: 0.85s; }
-  .fpulse .fpdot { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #2563EB; border: 3px solid #FFFFFF; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), 0 2px 8px rgba(15, 23, 42, 0.45); }
+  /* v21.8.1 (#74243·#74267) — 선택 위치 강조: 파란 두꺼운 이중 원(4px) → 선명한 앰버/오렌지(#F97316) 얇은(1.5px) 1겹 물결 + 강조 핀 scale(1.1)·은은한 그림자 */
+  .fpulse .fpr { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #F97316; background: rgba(249, 115, 22, 0.10); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); opacity: 0; transform: scale(0.7); animation: fpBreath 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite; will-change: transform, opacity; }
+  .fpulse .fpdot { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: #F97316; border: 3px solid #FFFFFF; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2), 0 0 0 2px rgba(249, 115, 22, 0.28); transform: scale(1.1); }
   @keyframes fpBreath {
-    0% { transform: scale(0.5); opacity: 1; }
-    60% { opacity: 0.38; }
-    100% { transform: scale(2.0); opacity: 0; }
+    0% { transform: scale(0.75); opacity: 0.92; }
+    65% { opacity: 0.32; }
+    100% { transform: scale(2.1); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .fpulse .fpr { animation: none; opacity: 0.7; transform: scale(1); }
-    .fpulse .fpr.fpr-b { display: none; }
   }
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
@@ -700,6 +699,8 @@
   .infrarow.onlay { cursor: pointer; }
   .infrarow.onlay .ival { font-size: 13px; }
   .infrarow.onlay .ival b { font-size: 14.5px; }
+  /* v21.8.1 (#74243·f_05) — 반경 내 0건 레이어는 연회색 0곳(진한 「표시 중」과 구분) */
+  .infrarow.onlay .ival.iv-zero { font-size: 12.5px; font-weight: 500; color: #94A3B8; }
   /* v21.6.9 (#72719) — 상권 인프라 · 켜진 레이어 행 아코디언 화살표(›) */
   .infrarow .irchev { flex: none; width: 13px; height: 13px; margin-left: 1px; color: #94A3B8; transition: transform 0.2s ease, color 0.2s ease; }
   .infrarow[aria-expanded="true"] .irchev { transform: rotate(90deg); color: var(--key2); }
@@ -1555,10 +1556,6 @@
   .acct-msg.ok { color: #0B7A4B; }
   .acct-msg.bad { color: #B91C1C; }
   /* ---------- v3: 조회 동 목록 · 레이어 요약 · 레이어 마커 · 캐시/설정 ---------- */
-  .dongline { display: none; margin: 0 2px 3px; font-size: 11px; font-weight: 800; color: var(--key); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dongline.on { display: flex; align-items: baseline; gap: 4px; }
-  .dongline .dong-names { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dongline .dong-hint { flex: none; font-size: 10px; font-weight: 600; color: var(--quiet); letter-spacing: -0.01em; }
   .ly-wrap { overflow: visible; background: transparent; border: 0; }
   .lymk { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 999px; background: #FFFFFF; border: 1.5px solid var(--lc, #7C3AED); color: #111214; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22); cursor: pointer; }
   .lymk b { font-size: 10.5px; font-weight: 900; color: var(--lc, #7C3AED); font-variant-numeric: tabular-nums; }
@@ -2544,13 +2541,13 @@
   .dm-wrap .dmpin.na.sel { transform: translate(-50%, calc(-100% - 12px)) scale(1.12); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.30), 0 4px 14px rgba(9, 14, 24, 0.44); }
   /* 신축APT 시트: 입주 연월 범위 필터 · 목록표 · 합계 행 */
   .ds-narange { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; padding: 0 2px; min-height: 30px; }
-  .ds-narange .nr-src { flex: 1 1 100%; min-width: 0; font-size: 9px; font-weight: 700; color: #94A3B8; letter-spacing: -0.02em; line-height: 1.25; padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ds-narange .nr-lab { flex: none; font-size: 10px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; white-space: nowrap; }
   .ds-narange select { flex: 0 1 auto; height: 28px; min-width: 0; padding: 0 2px 0 5px; border-radius: 9px; border: 1px solid var(--line); background: #FFFFFF; font-size: 10.5px; font-weight: 800; color: #111214; letter-spacing: -0.02em; cursor: pointer; }
   .ds-narange .nr-sep { flex: none; color: #94A3B8; font-size: 11px; font-weight: 800; }
   .dedsheet.collapsed .ds-narange { display: none; }
   .na-tbl { display: flex; flex-direction: column; border: 1px solid #CBD5E1; border-radius: 12px; overflow: hidden; background: #FFFFFF; }
-  .na-thead, .na-row, .na-foot { display: grid; grid-template-columns: 84px minmax(0, 1fr) 58px 56px; align-items: center; column-gap: 3px; }
+  /* v21.8.1 (#74410·IMG_0055) — 입주년월「26년 10월」 2자리 연도로 줄여 잘림 0 · 남는 폭은 단지명 열로 */
+  .na-thead, .na-row, .na-foot { display: grid; grid-template-columns: 80px minmax(0, 1fr) 52px 54px; align-items: center; column-gap: 3px; }
   .na-thead { background: #64748B; }
   .na-thead > * { display: flex; align-items: center; justify-content: center; gap: 2px; height: 31px; border: 0; background: transparent; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
   .na-thead button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -2665,7 +2662,7 @@
         <span class="mag" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
         </span>
-        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="주소 검색 또는 지도에 직접 탭·드래그" aria-label="주소 또는 장소 검색">
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="주소 검색 또는 더블탭·핀 드래그" aria-label="주소 또는 장소 검색">
         <button id="qClear" type="button" class="sclear hidden" aria-label="검색어 지우기">×</button>
         <button type="submit" class="sgo" aria-label="검색">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>
@@ -2789,7 +2786,6 @@
       <span class="excl-txt">제외됨 <b id="exclCount">0</b>건</span>
       <button type="button" id="exclRestore" class="excl-btn">복원</button>
     </div>
-    <div class="dongline" id="dongLine"></div>
     <div class="hline"></div>
     <div class="typerows" id="typerows">
       <button type="button" class="typerow" data-type="apt" aria-pressed="true"><i class="ticon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21h20"/><path d="M3.5 21v-8.5h6.5V21"/><path d="M13.5 21V4h7v17"/><path d="M3.5 16h17M3.5 18.7h17"/><path d="M13.5 8.3h7M13.5 12.3h7"/></svg></i><span class="tname">아파트</span><span class="tval"><b id="sum-apt">–</b><span>세대</span></span></button>
@@ -3574,6 +3570,8 @@
       mapTypeControl: false,
       scaleControl: false,
       disableKineticPan: false,
+      disableDoubleClickZoom: true,   /* v21.8.1 (#74346) — 더블클릭은 중심 이동 전용(기본 줌 끔) */
+      disableDoubleTapZoom: true,     /* v21.8.1 (#74346) — 모바일 더블탭도 중심 이동 전용 */
       draggable: true,
       pinchZoom: true
     });
@@ -3643,7 +3641,19 @@
       getCenter: function () { var c = map.getCenter(); return { lat: c.lat(), lng: c.lng() }; },
       getZoom: function () { return map.getZoom(); },
       zoomBy: function (d) { map.zoomBy(d, map.getCenter(), true); },
-      setDoubleClickZoom: function (on) { map.setOptions('disableDoubleClickZoom', !on); },
+      setDoubleClickZoom: function (on) {
+        map.setOptions('disableDoubleClickZoom', !on);
+        try { map.setOptions('disableDoubleTapZoom', !on); } catch (eDTZ) {}   /* v21.8.1 (#74346) — 모바일 더블탭 줌도 끄기 */
+      },
+      pageToLatLng: function (x, y) {
+        try {
+          var r = document.getElementById('map').getBoundingClientRect();
+          var pr = map.getProjection();
+          var ll = pr.fromOffsetToCoord(new naver.maps.Point(x - r.left, y - r.top));
+          if (ll) return { lat: ll.lat(), lng: ll.lng() };
+        } catch (e) {}
+        return null;
+      },
       onIdle: function (cb) { idleCbs.push(cb); },
       onClick: function (cb) { clickCbs.push(cb); },
       onDragEnd: function (cb) { dragCbs.push(cb); },
@@ -3857,6 +3867,14 @@
       getZoom: function () { return map.getZoom(); },
       zoomBy: function (d) { if (d > 0) map.zoomIn(d); else map.zoomOut(-d); },
       setDoubleClickZoom: function (on) { if (on) map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); },
+      pageToLatLng: function (x, y) {
+        try {
+          var r = document.getElementById('map').getBoundingClientRect();
+          var ll = map.containerPointToLatLng([x - r.left, y - r.top]);
+          if (ll) return { lat: ll.lat, lng: ll.lng };
+        } catch (e) {}
+        return null;
+      },
       onIdle: function (cb) { idleCbs.push(cb); },
       onClick: function (cb) { clickCbs.push(cb); },
       onDragEnd: function (cb) { dragCbs.push(cb); },
@@ -4088,7 +4106,6 @@
     if (srcNote) srcNote.textContent = '';   /* v21.5.1 (#70815) — 시트 하단 「조회 정보: 출처·기준일」 문구 삭제 */
     var ms = $('mSrcText'); if (ms) ms.textContent = mtext;
     updatePill();
-    updateDongLine();
   }
 
   /* =========================================================
@@ -10098,7 +10115,7 @@
       var _dedNow = (typeof dedActive === 'function' && dedActive());
       ENGINE.showCircle(isR && state.active && !_dedNow);   /* v21.4.8 (#70427) — 전용 모드에서는 반경 원 미표시 */
       ENGINE.showCenterMarker(isR && state.active && !_dedNow);
-      ENGINE.setDoubleClickZoom(isR);
+      ENGINE.setDoubleClickZoom(false);   /* v21.8.1 (#74346) — 반경에서도 더블클릭 줌 대신 더블탭 중심 이동(줌 튐 방지) */
     }
     renderZoneOverlay();
     syncPolyOverlayState();
@@ -10382,7 +10399,7 @@
         ENGINE.setCenterMarker(state.center.lat, state.center.lng);
         ENGINE.showCircle(true);
         ENGINE.showCenterMarker(true);
-        ENGINE.setDoubleClickZoom(true);
+        ENGINE.setDoubleClickZoom(false);   /* v21.8.1 (#74346) — 더블탭 중심 이동과 충돌하지 않도록 기본 더블클릭 줌 비활성 */
       }
     }
     updateRadiusGuide();
@@ -10433,7 +10450,6 @@
     clearFocusPulse();
     if (typeof refreshLayers === 'function') refreshLayers();
     updateInfra();
-    updateDongLine();
     updateGuideStart();
   }
   if (btnReset) btnReset.addEventListener('click', function () { resetArea(); });
@@ -15604,15 +15620,8 @@
     return { ds: merged, failed: failed };
   }
 
-  function updateDongLine() {
-    var el = $('dongLine'); if (!el) return;
-    var ds = state.dataset;
-    if (!ds || ds.kind !== 'live' || !ds.dongs || !ds.dongs.length) { el.textContent = ''; el.classList.remove('on'); return; }
-    var names = ds.dongs.map(function (d) { return d.name; });
-    var shown = names.slice(0, 5).join(' · ') + (names.length > 5 ? ' 외 ' + (names.length - 5) + '개 동' : '');
-    el.innerHTML = '<span class="dong-names">조회 법정동 · ' + esc(shown) + '</span><span class="dong-hint">터치해 표시</span>';
-    el.classList.add('on');
-  }
+  /* v21.8.1 (#74304·IMG_0053) — 요약 시트 법정동 안내 줄 제거(모바일·PC 동일 · DOM·여백 0) */
+  function updateDongLine() {}
 
   function applyLiveDataset(ds, opts) {
     opts = opts || {};
@@ -17407,11 +17416,20 @@
     if (it && it.category === 'police' && it.badgeLabel === '경찰서') return '#1D4ED8';
     return cat.color;
   }
+  /* v21.8.1 (#74243) — 2번째 줄이 1번째 줄 배지(분류)와 같으면 분류명 중복을 막고 「정원 비공개」 1회만 표시(전 공공기관 공통 규칙) */
+  function pubSubPart(it, badge, sub) {
+    var b = String(badge || '').trim(), s = String(sub || '').trim();
+    if (!s || s === b) return b || s;
+    if (!b) return s;
+    return b + ' · ' + s;
+  }
   function pubExtSubTxt(it) {
     if (it && Number(it.quota)) return '정원 ' + fmt(it.quota) + '명';
     var ot = (it && it.orgType) || '';
     if (ot === '지방고용노동청') ot = '고용노동청';
-    return ot || (it && it.badgeLabel) || '관할 안내';
+    var badge = (it && it.badgeLabel) || '', cat = pubCat(it).label;
+    if (!ot || ot === badge || ot === cat) return '정원 비공개';
+    return ot;
   }
   function pubHasActual(it) { return !!(it && it.actual != null && it.actual !== '' && isFinite(Number(it.actual))); }
   function pubStaff(it) { return pubHasActual(it) ? Number(it.actual) : ((it && Number(it.quota)) || 0); }
@@ -17566,7 +17584,7 @@
     layerMarkers.pubs = arr;
     ON_LAYER_ITEMS.pubs = list.map(function (ent) {
       var it = ent.it, pcat = pubCat(it), pext = pubIsExt(it);
-      return { name: it.name, sub: (pext ? (it.badgeLabel || pcat.label) : pcat.label) + ' · ' + (pext ? pubExtSubTxt(it) : pubStaffTxt(it)), lat: Number(it.lat), lng: Number(it.lng), dist: ent.dist,
+      return { name: it.name, sub: pubSubPart(pext ? (it.badgeLabel || pcat.label) : pcat.label, pext ? pubExtSubTxt(it) : pubStaffTxt(it)), lat: Number(it.lat), lng: Number(it.lng), dist: ent.dist,
         open: (function (r2) { return function () { showPublicOrgDetail(r2); }; })(it) };
     });
     scheduleDeclutter();
@@ -17585,7 +17603,7 @@
     var cat = pubCat(it), ext = pubIsExt(it), col = pubColor(it);
     var quota = Number(it.quota) || 0, staffTxt = '';
     var distTxt = (dist != null) ? ('직선 ' + fmt(dist) + 'm · 도보 약 ' + compWalkMin(dist) + '분') : '';
-    if (ext) staffTxt = quota ? ('정원 ' + fmt(quota) + '명') : '개별 정원 비공개';
+    if (ext) staffTxt = quota ? ('정원 ' + fmt(quota) + '명') : '정원 비공개';
     else if (pubHasActual(it) && quota) staffTxt = '현원 ' + fmt(it.actual) + '명 · 정원 ' + fmt(quota) + '명';
     else if (pubHasActual(it)) staffTxt = '현원 ' + fmt(it.actual) + '명';
     else if (quota) staffTxt = '정원 ' + fmt(quota) + '명';
@@ -17601,9 +17619,12 @@
       it.address ? ['주소', '<span class="v">' + esc(it.address) + '</span>', 'wide'] : null,
       (note ? ['참고', '<span class="v">' + esc(note) + '</span>', 'wide'] : null)
     ].filter(Boolean);
+    var detailBadge = ext ? (it.badgeLabel || cat.label) : cat.label;
+    var orgPart = ext ? '' : (it.orgType || cat.label);
+    if (orgPart && orgPart === detailBadge) orgPart = '';
     openLayerDetail({
-      badge: ext ? (it.badgeLabel || cat.label) : cat.label, color: col, name: it.name,
-      line: ext ? distTxt : ((it.orgType || cat.label) + (dist != null ? ' · ' + distTxt : '')),
+      badge: detailBadge, color: col, name: it.name,
+      line: [orgPart, distTxt].filter(Boolean).join(' · '),
       spec: spec
     });
   }
@@ -18866,7 +18887,7 @@
   function showFocusPulse(lat, lng) {
     if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
     clearFocusPulse();
-    var html = '<div class="fpulse" aria-hidden="true"><span class="fpr fpr-a"></span><span class="fpr fpr-b"></span><span class="fpdot"></span></div>';
+    var html = '<div class="fpulse" aria-hidden="true"><span class="fpr"></span><span class="fpdot"></span></div>';
     focusPulseMk = ENGINE.addMarker({ lat: Number(lat), lng: Number(lng), html: html, wrapClass: 'fp-wrap', zIndex: 990, clickable: false });
     focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
     return true;
@@ -19121,25 +19142,61 @@
       if (it) focusOnLayerItem(kk, it);
     });
   })();
+  /* v21.8.1 (#74243·f_05) — 로딩 중 판정: 로딩 중 = 「로딩 중…」 / 로딩 완료 후 0건 = 연회색 「0곳」 / 1곳 이상 = 진한 「N곳」 / 히트맵 = 「표시 중」 */
+  function onLayerBusyNow(k, pend) {
+    try {
+      if (k === 'heat') return false;
+      var bodyCls = document.body ? document.body.className : '';
+      var scanning = bodyCls.indexOf('zone-scanning') >= 0 || bodyCls.indexOf('summary-loading') >= 0;
+      if (k === 'markers') return scanning && !(state.dataset && state.dataset.buildings && state.dataset.buildings.length);
+      if (k === 'competitors' || k === 'storePills') {
+        if (pend && pend.indexOf('stores') >= 0) return true;
+        return scanning && typeof layerBusy === 'function' && layerBusy('stores');
+      }
+      if (k === 'subway') {
+        if (pend && pend.indexOf('transit') >= 0) return true;
+        return typeof layerBusy === 'function' && layerBusy('transit');
+      }
+      if (k === 'bus' || k === 'lodging' || k === 'edu') {
+        if (pend && pend.indexOf(k) >= 0) return true;
+        return typeof layerBusy === 'function' && layerBusy(k);
+      }
+      if (pend && pend.indexOf(k) >= 0) return true;
+      if (k === 'pubs') return !!(publicOrgsState.loading || (publicOrgsState.promise && !publicOrgsState.data && !publicOrgsState.err));
+      if (k === 'redev') return !!(redevState.loading || (redevState.promise && !redevState.data && !redevState.err));
+      if (k === 'hospitals') return !!(hospitalsState.loading || (hospitalsState.promise && !hospitalsState.data && !hospitalsState.err));
+      if (k === 'library') return !!(librariesState.loading || (librariesState.promise && !librariesState.data && !librariesState.err));
+      if (k === 'newapt') return !!(newAptState.loading || (newAptState.promise && !newAptState.data && !newAptState.err));
+    } catch (e) {}
+    return false;
+  }
   function updateOnLayers() {
     var sec = document.getElementById('onLayersSec'), wrap = document.getElementById('onLayerRows');
     if (!sec || !wrap) return;
     var html = '';
+    var pend = [];
+    try { pend = lpAuxPendingList(); } catch (ePend) {}
     for (var i = 0; i < ON_LAYER_DEFS.length; i++) {
       var k = ON_LAYER_DEFS[i][0];
       if (!onLayerIsOn(k)) { if (onLayerOpen[k]) closeOnLayerDetail(k); continue; }
       if (ON_LAYER_MAIN[k]) ON_LAYER_ITEMS[k] = onLayerMainItems(k);
       var n = (k !== 'heat') ? (ON_LAYER_MAIN[k] ? ((ON_LAYER_ITEMS[k] && ON_LAYER_ITEMS[k].length) || 0) : ((layerMarkers[k] && layerMarkers[k].length) || 0)) : 0;
-      var val = (k === 'heat') ? '표시 중' : (n > 0 ? '<b>' + fmt(n) + '</b>곳' : '표시 중');
+      var busy = onLayerBusyNow(k, pend);
+      var zero = false, val;
+      if (k === 'heat') val = '표시 중';
+      else if (busy) val = '로딩 중…';
+      else if (n > 0) val = '<b>' + fmt(n) + '</b>곳';
+      else { val = '0곳'; zero = true; }
+      var valCls = 'ival' + (zero ? ' iv-zero' : '');
       var icon = '<i class="iicon" style="background:' + ON_LAYER_DEFS[i][2] + '"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>';
       if (ON_LAYER_ITEMS[k]) {
         html += '<button type="button" class="infrarow onlay" data-onlayer="' + k + '" aria-expanded="' + (onLayerOpen[k] ? 'true' : 'false') + '" title="눌러서 거리순 목록 보기">' + icon +
-          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="ival">' + val + '</span>' +
+          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="' + valCls + '">' + val + '</span>' +
           '<svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
           '<div class="infradetail" id="onLayerDetail-' + k + '" data-ondetail="' + k + '" aria-hidden="' + (onLayerOpen[k] ? 'false' : 'true') + '"><div class="idd-in"></div></div>';
       } else {
         html += '<div class="infrarow onlay" data-onlayer="' + k + '">' + icon +
-          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="ival">' + val + '</span></div>';
+          '<span class="iname">' + esc(ON_LAYER_DEFS[i][1]) + '</span><span class="' + valCls + '">' + val + '</span></div>';
       }
     }
     sec.classList.toggle('hidden', !html);
@@ -22704,19 +22761,88 @@
       try { syncGpsMarkerDup(); } catch (eG5) {}   /* v21.4.3 (#69709) — 줌 변경 후 현위치 점 · 분석 중심 겹침 재판정 */
       try { tbPeekOnIdle(); } catch (eTB0) {}
     });
+    /* v21.8.1 (#74346) — 빈 지도 1회 탭으로는 중심을 옮기지 않는다. 같은 자리를 320ms 안에 두 번 탭(더블탭·dblclick)할 때만 중심 이동 + 재조사.
+       중심 빨간 핀(.cmark) 직접 드래그는 기존 ENGINE.onCenterDrag 경로 그대로. 다각형 찍기는 기존 1회 탭 그대로 유지. */
+    var lastMapTap = { t: 0, lat: 0, lng: 0 };
+    var lastDoubleCenterAt = 0;
+    function mapTapNearPx(a, b) {
+      var z = 16;
+      try { z = Number(ENGINE.getZoom()); } catch (eZ) {}
+      if (!isFinite(z)) z = 16;
+      var mpp = 156543.03392 * Math.cos(((Number(a.lat) + Number(b.lat)) / 2) * Math.PI / 180) / Math.pow(2, z);
+      var d = haversine(Number(a.lat), Number(a.lng), Number(b.lat), Number(b.lng));
+      return isFinite(d) && d <= Math.max(24, Math.abs(mpp) * 44);
+    }
+    function applyDoubleTapCenter(p) {
+      if (!p || !isFinite(p.lat) || !isFinite(p.lng)) return;
+      if (dedActive() || state.mode === 'polygon') return;
+      var now = Date.now();
+      if (now - lastDoubleCenterAt < 450) return;   /* 클릭 2회 + 네이티브 dblclick 중복 발동 방지 */
+      lastDoubleCenterAt = now;
+      lastMapTap.t = 0;
+      setCenterFromMap(p);
+    }
     ENGINE.onClick(function (p) {
       if (dedActive()) return;   /* v21.4.4 — 전용 모드에서는 지도 탭으로 상권 기준점을 옮기지 않는다 */
       if (Date.now() - lastOverlayClick < 120) return;
+      /* v21.8.1 (#74346) — 네이버 지도는 모바일 터치 1회에도 click 콜백을 2~3ms 간격으로 두 번 전달하므로
+         60ms 내 동일 좌표 중복은 1회 탭으로 합침(다각형 2단계 꼭짓점 추가도 1탭 = 1꼭짓점 유지) */
+      var now = Date.now();
+      if (lastMapTap.t && (now - lastMapTap.t) < 60 && mapTapNearPx(lastMapTap, p)) return;
       closeRailPops();
       if (state.mode === 'polygon') {
+        lastMapTap = { t: now, lat: p.lat, lng: p.lng };
         polyTap(p);   // v20.10 — 1단계: 후보 물건 핀 · 2단계: 꼭짓점
         return;
       }
       // v17.1 (#59775) — 지도 빈 곳/새 기준점을 탭하면 펼쳐진 하단 시트·탭 패널을 항상 접힘 상태로 내려 지도를 넓게 본다
       if (state.active) collapseSheetForMapTap();
-      // 반경 모드: 지도 탭 = 그 지점으로 반경 중심 이동(첫 탭이면 영역 생성)
-      setCenterFromMap(p);
+      /* v21.8.1 (#74346) — 1회 탭은 중심 불변 · 320ms 안 같은 자리 연속 탭(더블탭)만 중심 이동 */
+      var dbl = lastMapTap.t && (now - lastMapTap.t) <= 320 && mapTapNearPx(lastMapTap, p);
+      lastMapTap = { t: now, lat: p.lat, lng: p.lng };
+      if (dbl) applyDoubleTapCenter(p);
     });
+    /* 데스크톱 네이티브 dblclick 보강 — 엔진 click 콜백이 1회만 와도 같은 자리 더블클릭이면 중심 이동 */
+    (function bindNativeDblTap() {
+      var mel = document.getElementById('map');
+      if (!mel || mel._dblTapBound) return;
+      mel._dblTapBound = true;
+      mel.addEventListener('dblclick', function (e) {
+        if (dedActive() || state.mode === 'polygon') return;
+        var tg = e && e.target;
+        if (tg && tg.closest && tg.closest('.ly-wrap, .bm-wrap, .pm-wrap, .dm-wrap, .cm-wrap, .nap-wrap, .vm-wrap, .tb-wrap')) return;
+        if (!lastMapTap.t || (Date.now() - lastMapTap.t) > 700) return;
+        applyDoubleTapCenter({ lat: lastMapTap.lat, lng: lastMapTap.lng });
+      });
+      /* v21.8.1 (#74346) — 모바일 터치 더블탭: 두 번째 탭은 브라우저가 click 을 억제하므로 touchend 좌표를 직접 판정 */
+      var tTap = { t: 0, x: 0, y: 0, sx: 0, sy: 0, moved: false, multi: false };
+      mel.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length >= 2) { tTap.t = 0; tTap.multi = true; return; }
+        tTap.multi = false; tTap.moved = false;
+        var tt = e.touches[0]; tTap.sx = tt.clientX; tTap.sy = tt.clientY;
+      }, { passive: true, capture: true });
+      mel.addEventListener('touchmove', function (e) {
+        var tt = e.touches && e.touches[0];
+        if (tt && (Math.abs(tt.clientX - tTap.sx) > 12 || Math.abs(tt.clientY - tTap.sy) > 12)) tTap.moved = true;
+      }, { passive: true, capture: true });
+      mel.addEventListener('touchend', function (e) {
+        if (dedActive() || state.mode === 'polygon') { tTap.t = 0; return; }
+        var tg = e && e.target;
+        if (tg && tg.closest && tg.closest('.ly-wrap, .bm-wrap, .pm-wrap, .dm-wrap, .cm-wrap, .nap-wrap, .vm-wrap, .tb-wrap')) { tTap.t = 0; return; }
+        if (tTap.multi || tTap.moved || !e.changedTouches || e.changedTouches.length !== 1) { tTap.t = 0; return; }
+        var tt = e.changedTouches[0], now = Date.now();
+        var within = tTap.t && (now - tTap.t) <= 320 && Math.abs(tt.clientX - tTap.x) <= 44 && Math.abs(tt.clientY - tTap.y) <= 44;
+        if (within) {
+          tTap.t = 0;
+          if (Date.now() - lastOverlayClick < 120) return;
+          if (state.active) { try { collapseSheetForMapTap(); } catch (eT0) {} }
+          var p = (ENGINE && ENGINE.pageToLatLng) ? ENGINE.pageToLatLng(tt.clientX, tt.clientY) : null;
+          if (p) applyDoubleTapCenter(p);
+        } else {
+          tTap.t = now; tTap.x = tt.clientX; tTap.y = tt.clientY;
+        }
+      }, { passive: true, capture: true });
+    })();
     ENGINE.onCenterDrag(function (p) {
       state.userStarted = true;
       state.center = { lat: p.lat, lng: p.lng };
@@ -24661,6 +24787,14 @@
     return y ? (y[1] + '년') : (s || '-');
   }
   function naYmFull(ym) { var s = String(ym == null ? '' : ym).trim(); return /^\d{4}$/.test(s) ? (s + '년 (월 미정)') : naYmTxt(s); }
+  /* v21.8.1 (#74410·IMG_0055) — 목록표 입주년월 열: 2자리 연도 + 월 (2026년 10월 → 26년 10월) */
+  function naYmTxt2(ym) {
+    var s = String(ym == null ? '' : ym).trim();
+    var m = /^(\d{4})-(\d{2})$/.exec(s);
+    if (m) { var mo = Number(m[2]); return (mo >= 1 && mo <= 12) ? (m[1].slice(-2) + '년 ' + mo + '월') : (m[1].slice(-2) + '년'); }
+    var y = /^(\d{4})$/.exec(s);
+    return y ? (y[1].slice(-2) + '년') : (s || '-');
+  }
   function naYmShort(k) { var m = /^(\d{4})-(\d{2})$/.exec(String(k || '')); return m ? (m[1] + '.' + m[2]) : String(k || ''); }
   function naTypeTag(t) { var v = String(t || ''); if (v.indexOf('임대') >= 0 && v.indexOf('분양') < 0) return '임대'; if (v.indexOf('분양') >= 0 && v.indexOf('임대') >= 0) return '분양·임대'; return '분양'; }
   /* 위치 열: 「대전 유성구 봉명동」 — 시·도 약칭 + 주소의 시·군·구·읍·면·동까지 최대 2개 토큰 */
@@ -24755,7 +24889,7 @@
   }
   function naYearOpts(sel, yMin, yMax) {
     var h = '';
-    for (var y = yMin; y <= yMax; y++) h += '<option value="' + y + '"' + (String(y) === String(sel) ? ' selected' : '') + '>' + y + '년</option>';
+    for (var y = yMin; y <= yMax; y++) h += '<option value="' + y + '"' + (String(y) === String(sel) ? ' selected' : '') + '>' + String(y).slice(-2) + '년</option>';
     return h;
   }
   function naMonthOpts(sel) {
@@ -24782,7 +24916,7 @@
     var dsT = $('dsTitle'); if (dsT) dsT.textContent = '신축APT';
     var cntEl = $('dsCount'); if (cntEl) cntEl.textContent = cntTxt;
     var favEl = $('dsFavNow'); if (favEl) favEl.textContent = (A.region || '대전');
-    var subEl = $('dedSub'); if (subEl) subEl.textContent = (A.region || '대전') + ' · ' + cntTxt + ' · 한국부동산원 ' + naYmShort(A.ymFrom) + '~' + naYmShort(A.ymTo);
+    var subEl = $('dedSub'); if (subEl) subEl.textContent = (A.region || '대전') + ' · ' + cntTxt + ' · ' + naYmShort(A.ymFrom) + '~' + naYmShort(A.ymTo);
     /* 입주 연월 범위 필터 (시작 ~ 종료) */
     var rgEl = $('dsNaRange');
     if (rgEl) {
@@ -24796,8 +24930,7 @@
         '<select id="naFromM" aria-label="입주 연월 시작 월">' + naMonthOpts(fm) + '</select>' +
         '<span class="nr-sep">~</span>' +
         '<select id="naToY" aria-label="입주 연월 종료 연도">' + naYearOpts(ty, yMin, yMax) + '</select>' +
-        '<select id="naToM" aria-label="입주 연월 종료 월">' + naMonthOpts(tm) + '</select>' +
-        '<div class="nr-src">한국부동산원 · ' + esc((A.meta && A.meta.basis) || '2026-06-30') + ' 기준 · ' + esc(naYmShort(A.ymFrom) + '~' + naYmShort(A.ymTo)) + ' (추정치)</div>';
+        '<select id="naToM" aria-label="입주 연월 종료 월">' + naMonthOpts(tm) + '</select>';
       rgEl.classList.remove('hidden');
     }
     /* 세대수 4단계 범례 칩 (클릭 = 그 구간만 필터) */
@@ -24826,7 +24959,7 @@
         html.push('<button type="button" class="na-row' + (String(DED.selId) === String(it.i) ? ' sel' : '') + '" data-naid="' + it.i + '" role="row">' +
           '<span class="na-c na-place" title="' + esc(it.addr || place) + '">' + esc(place) + '</span>' +
           '<span class="na-c na-name" title="' + esc(it.name) + '">' + esc(it.name) + '</span>' +
-          '<span class="na-c" title="' + esc(naYmFull(it.ym)) + '">' + esc(naYmTxt(it.ym)) + '</span>' +
+          '<span class="na-c na-ym" title="' + esc(naYmFull(it.ym)) + '">' + esc(naYmTxt2(it.ym)) + '</span>' +
           '<span class="na-c na-hh" style="--c:' + td.color + '" title="' + esc(td.label) + '">' + fmt(it.hh) + '세대</span>' +
         '</button>');
       }
@@ -25633,9 +25766,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.0';
+  var APP_VERSION = '2026.12.30-v21.8.1';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.8.1 — (#74243·#74267·#74304·#74315·#74346·#74410·#74422·IMG_0053·IMG_0055) 8건 폴리시 패치: ① 선택 위치 강조 펄스 — 파란 두꺼운 이중 원 → 선명한 앰버/오렌지(#F97316) 2px 얇은 1겹 물결 + 강조 핀 scale(1.1)·그림자 ② 공공기관 부제가 분류명과 같으면 중복 표기 제거 — 「정원 비공개」 1회(1,093곳 공통) ③ 「켜진 레이어」 0건 레이어 → 연회색(#94A3B8 · 500) 「0곳」, 로딩 중은 「로딩 중…」, 히트맵만 「표시 중」 ④ 요약 시트의 법정동 안내 줄 삭제(모바일·PC) ⑤ 조사·로딩 중(body.summary-loading) 빨간 중심원 파장(.cpulse) 숨김 보완(흰 테두리 2px 유지) ⑥ 빈 지도 1회 탭 중심 이동 제거 → 더블탭(320ms)·중심 핀 드래그로만 이동 + 더블클릭 줌 비활성 + placeholder 「주소 검색 또는 더블탭·핀 드래그」 ⑦ 신축APT 입주년월 2자리 연도(26년 10월 · 27년 2월)로 잘림 0 · 연도 드롭다운 26년·27년·28년 · 단지명 열 확대 ⑧ 신축APT 시트 입주 연월 아래 출처·기준 부제 삭제 · ?v=2181',
     '2026.12.30-v21.8.0 — (#73971·#73985·#73994·IMG_0046·IMG_0047) 담배소매인 바로 아래 「신축APT」 전용 모드 추가: ① 우측 레일 담배소매인 아래 아파트 타일 · 진입 시 상단 「< 상권분석으로 돌아가기」 + 기존 상권 마커·레이더·시트 100% 숨김(복귀 시 원복) ② 한국부동산원 입주예정물량정보(data/new-apt.json · 2026-06-30 기준 · 2026-07~2028-06 · 전국 703곳 · 대전 27곳 · 추가 API 0건) 지연 로드 ③ 핀 = 숨쉬는 좌표 점(.tp-dot) + 얇은 설명선(.tp-stem) + 세대수 알약(4단계 컬러 100세대↓ #94A3B8 · 500세대↓ #60A5FA · 1,000세대↓ #2563EB · 1,000세대↑ #1D4ED8) · 광역 z≤15 숫자 클러스터(클릭 확대) ④ 시트 헤더 「신축APT · N곳 · X,XXX세대 · 관심 지역(전체·대전·세종·충북·충남·서울·경기…)」 · 입주 연월 범위(기본 2026-07~2028-06 · 변경 즉시 핀·클러스터·표·합계 동시 갱신) · 세대수 4단계 칩 필터 · 정렬 표(위치/단지명/입주년월/총세대수) + 합계 행(총 N개 단지 · 총 XX,XXX세대) · 핀/행 탭 → 상세 카드(분양 구분·입주예정·총 세대수·주소·네이버 지도 보기) · ?v=2180 캐시 갱신 ⑤ PC v21.6.8 좌측 404px 컬럼 규칙 그대로 · ?v=2180',
     '2026.12.30-v21.7.9 — (#73933·#73947·#74067·#74121·#74143·IMG_0044·IMG_0045·IMG_0048·IMG_0049·IMG_0050) 5건 묶음 패치: ① 스캔 중에도 중심 빨간원(.cmark) 흰 테두리 2px 유지(v21.6.9 border-color: transparent 제거 · 폭도 2.5px→2px) — 숨쉬는 파장 링(.cpulse)만 스캔 중 숨김 → 완료 후 복귀 ② 권역 선택 팝오버(.rpop) 세로 간격 정리 — 「직접입력」 라벨 음수 마진(-3px/-4px) 제거로 입력창 겹침 4px→0px · 프리셋↔라벨 10px · 라벨↔입력창 6px · 입력창↔적용 12px ③ 담배소매인 순간 보기 편의점 스냅 누락 수정(봉명네거리 CU·GS25) — 상호 정규화에 괄호 안 지점명 포함(대전유성지역자활센터(GS25유성자이점) ↔ GS25 유성자이점) + naver-comps 풀(동 검색어당 상위 5건)에 없는 단지 주소 편의점은 「브랜드+지점명」 /api/naver-local 1회 조회(localStorage 7일 캐시 · 동시 2건 · 미스 6h)로 실제 점포 좌표 보정 ④ 모바일 요약 시트: 접힘 미니바 탭 → AI분석·환경설정 패널과 같은 전체 높이(setSheet(true) · top/height 0px 동일)로 펼침(기존 peek 305px) · 펼칠 때 sBody.scrollTop=0 재확인으로 상단 세대수 숫자 잘림 0px ⑤ 지도 레이어 팝오버 상단 「전체 켜기 / 전체 끄기」 추가(16종 일괄 ON/OFF) · 지도보기 요약 시트 「켜진 레이어」를 16종 전체 기준으로 집계(세대수·이름표·경쟁점·업소수·버스·지하철·학교·숙박 + 보조 8종 + 히트맵 · 거리순 아코디언 포함) · ?v=2179',
     '2026.12.30-v21.7.8 — (#73881·IMG_0043·#74024) 노유자 핀 위치 보정 + 학교 안 유치원·어린이집 기본 제외: ① 한울유치원 핀이 아파트 중심(삼성한울아파트 814세대)에 꽂히던 원인은 상세를 열 때 도로명주소(가정로 43)를 지오코딩해 단지 대표점(58m 이동)으로 핀을 덮어쓰는 런타임 정밀 보정 → 보정 순서를 「시설명 네이버 지역검색(실제 건물 POI) 우선, 아파트·단지 주소는 지오코딩 건너뜀, 단독 건물만 주소 지오코딩」으로 수정하고 캐시 키를 siteon_kinder_geo_v2로 올려 오이동 캐시 무효화 ② 대전 유치원 113곳(비병설 63)·어린이집 790곳 좌표를 실제 건물 좌표로 데이터에 반영(네이버 지역검색 POI 759곳 · 주소 지오코딩 대표점 31곳 · 유치원은 원자료 대비 20m 이상 어긋난 곳만) → 어린이집 핀은 런타임 지오코딩 없이 즉시 표시 ③ 초등학교 병설유치원 외에 학교 안 유치원(부속·부설·대학·교내: 대전보건대부속·우송·건양대부속·대덕대부속·배재대부속·침례신학대부속·혜천·대전갈마)과 학교 안 어린이집(건양·KAIST 등)을 기본 제외(제외 시설 포함 토글로 복원) · 대전 추적 558곳 중 10곳 제외(548곳) ④ ../kinder/data/ fetch에 ?v=20261230a 캐시버스팅 추가 · ?v=2178',
