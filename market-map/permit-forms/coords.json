@@ -1,0 +1,1459 @@
+{
+ "schema": "cvs-sitemap.permit-forms.coords/1",
+ "app": "CVS SITE:MAP",
+ "generatedAt": "2026-12-31",
+ "note": "인허가 2단계(pdf-lib) 준비 — 사업자등록 법정서식 좌표 실측(.measure 2026-12-31, law.go.kr PDF 기준) + 자유양식 템플릿. sample-filled.pdf 는 이 파일의 좌표·fitRule 로 그대로 채운 검증본. · v21.9.23에서 층/호·주업태·주종목·개업일·임대인·임대차·주류면허 좌표(제4호 p1 실측) 추가",
+ "pageSize": {
+  "width": 595.0,
+  "height": 841.0
+ },
+ "coordinateSpace": {
+  "units": "pt (1/72 inch)",
+  "origin": "PDF user space — 왼쪽 아래(0,0), y는 위로 증가",
+  "anchor": "(x, y) = 글자 기준선(baseline) 앵커. align=left → x는 글자 시작, center → 가운데, right → 글자 끝",
+  "widthRule": "size에서 글자폭(advance width)이 maxWidth 이하여야 한다. 측정: pdf-lib font.widthOfTextAtSize(text, size)",
+  "fitRule": "size에서 시작해 width > maxWidth 인 동안 minSize까지 0.25pt씩 줄인다. minSize에서도 넘으면 글자를 '…'로 줄이거나 칸에 잘라 그린다(샘플은 전부 fit).",
+  "maxWidthMeaning": "align=center/right 이면 글자 전체 폭의 상한(앵커 기준 좌우 대칭/왼쪽으로 확장)"
+ },
+ "font": {
+  "name": "Noto Sans KR Regular (NotoSansCJKkr-Regular.ttf)",
+  "license": "SIL Open Font License 1.1",
+  "hint": "pdf-lib에는 한국어 서브셋 TTF를 embedFont로 넣고 widthOfTextAtSize 로 fit 판정"
+ },
+ "ink": "#0F172A",
+ "watermark": {
+  "text": "CVS SITE:MAP · Crafted by yg6072@gmail.com",
+  "size": 7.2,
+  "color": "#94A3B8",
+  "opacity": 0.9,
+  "align": "right",
+  "x": 536.5,
+  "y": 15.0,
+  "appliesTo": "every page (추가 후 맨 마지막에 그림)",
+  "note": "쪽별 forms[name].watermark.y 가 있으면 그 쪽만 그 y로 대체(제4호서식 뒤쪽은 공식 하단 문구가 낮게 내려와 7.0으로 내림)"
+ },
+ "keys": {
+  "shop.bizName": "상호(단체명)",
+  "shop.addr": "사업장 주소",
+  "shop.bizNo": "사업자등록번호(선택 — 정정신고서 인적사항)",
+  "a1.name / a1.rrn / a1.addr / a1.phone": "신청자 1 (점주)",
+  "a2.name / a2.rrn / a2.addr / a2.phone": "신청자 2 (공동명의, when=joint)",
+  "repName": "대표자 표기 — 공동명의(joint)면 '${a1.name} 외 1인', 아니면 '${a1.name}' (자동 기입)",
+  "a1.rrnFront / a1.rrnBack": "a1.rrn 을 '-' 기준 앞 6자리 / 뒤 7자리로 나눈 값(신고내용 칸에 '-'가 미리 찍힘)",
+  "agent.name / agent.rrn / agent.addr / agent.phone": "위임자(대리인·담당자) = 법정 위임장의 수임인",
+  "agent.rel": "신청인과의 관계 — 기본값 '대리인'",
+  "date.year / date.month / date.day": "작성일(오늘) 숫자만 — '년 월 일' 글자는 서식에 인쇄됨",
+  "p1.* / p2.*": "공동사업자 1(갑=신청자1)·2(을=신청자2): name, rrn(또는 rrnFront/rrnBack), share(예 '50%'), addr, phone, rel(선택), isContributor(선택)",
+  "sig.a1.name / sig.a2.name": "자유양식 하단 날인란 성명(하단 기준선 정렬)",
+  "chk.*": "체크박스 √ 표시 — 필드에 mark 값이 있으면 key 대신 mark를 그 조건(when)에서 그린다",
+  "shop.floor": "사업장 소재지 층(숫자만) — 별지 제4호 p1 소재지 줄 '층' 앞",
+  "shop.unit": "사업장 소재지 호(숫자만) — 별지 제4호 p1 소재지 줄 '호' 앞",
+  "shop.addrFull": "사업장 주소 + 층 + 호 합친 문자열(제4호 p1 외 모든 서식의 소재지 칸)",
+  "shop.bizType": "주업태 — 기본값 '소매업'",
+  "shop.bizItem": "주종목 — 기본값 '편의점'",
+  "shop.openDate": "개업년월일 — YYYY.MM.DD",
+  "lessor.name / lessor.bizNo / lessor.rrn": "임대인(사업장을 빌려준 사람) 성명(법인명) · 사업자등록번호 · 주민(법인)등록번호",
+  "lease.startYY/MM/DD · lease.endYY/MM/DD": "임대차 계약기간 시작·종료 (연도는 2자리, 예 26.12.31)",
+  "lease.deposit / lease.rent / lease.area": "(전세)보증금(원) · 월세(차임)(원) · 타가(임차) 면적(㎡) — 숫자만·천단위 콤마",
+  "chk.liquor": "주류면허 면허신청 [√]여 — 기본 여"
+ },
+ "derived": {
+  "repName": "joint ? (a1.name + ' 외 1인') : a1.name",
+  "a1.rrnFront / a1.rrnBack": "a1.rrn.split('-')",
+  "p1.name / p1.rrn / p1.addr / p1.phone": "a1.name / a1.rrn / a1.addr / a1.phone",
+  "p2.name / p2.rrn / p2.addr / p2.phone": "a2.name / a2.rrn / a2.addr / a2.phone (when joint)",
+  "p1.rrnFront / p1.rrnBack": "a1.rrn.split('-') (정정신고서 공동사업자 명세 칸)",
+  "p2.rrnFront / p2.rrnBack": "a2.rrn.split('-') (when joint)",
+  "p1.share / p2.share": "공동사업자 지분율 — 화면 입력값, 기본 '50%' (자유양식은 숫자만, 뒤에 % 인쇄)",
+  "agent.rel": "'대리인' (기본값)",
+  "chk.joint / chk.jointSpec": "joint=true 일 때 √ (공동사업자 신청 여부·공동사업자 명세)",
+  "chk.correction / chk.fixOnly": "정정신고서(별지 제11호서식) 사용 시 √",
+  "chk.vatGeneral": "편의점 일반과세자 — √ (해제 옵션 여지)",
+  "shop.addrFull": "shop.addr + (shop.floor ? ' ' + shop.floor + '층' : '') + (shop.unit ? ' ' + shop.unit + '호' : '')",
+  "lease.startYY/MM/DD": "lease.start(YYYY-MM-DD) → yy / mm / dd",
+  "lease.endYY/MM/DD": "lease.end(YYYY-MM-DD) → yy / mm / dd",
+  "chk.liquor": "shop.liquor(여=true) 일 때만 √"
+ },
+ "forms": {
+  "biz_application": {
+   "title": "사업자등록 신청서(개인사업자용) — 부가가치세법 시행규칙 [별지 제4호서식] (앞쪽)",
+   "short": "사업자등록 신청서",
+   "source": "official-04-bizreg-application.pdf",
+   "pageIndex": 0,
+   "pageLabel": "앞쪽",
+   "official": true,
+   "fields": [
+    {
+     "key": "shop.bizName",
+     "label": "상호(단체명)",
+     "x": 126.0,
+     "y": 639.4,
+     "maxWidth": 138.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "1. 인적사항 첫 줄 — 라벨 '상호(단체명)' 오른쪽 빈칸(x 126~264)"
+    },
+    {
+     "key": "repName",
+     "label": "성명(대표자) — 공동명의면 '홍길동 외 1인'",
+     "x": 126.0,
+     "y": 620.7,
+     "maxWidth": 138.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "공동명의(autoRepName) 시 '신청자1 외 N인'"
+    },
+    {
+     "key": "a1.rrn",
+     "label": "주민등록번호",
+     "x": 126.0,
+     "y": 602.1,
+     "maxWidth": 138.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "a1.phone",
+     "label": "연락처 — (휴대전화번호) 칸",
+     "x": 370.0,
+     "y": 602.1,
+     "maxWidth": 162.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "굵은 테두리로 강조된 (휴대전화번호) 칸, 라벨 끝 366.5 오른쪽"
+    },
+    {
+     "key": "shop.addr",
+     "label": "사업장(단체) 소재지",
+     "x": 158.0,
+     "y": 564.8,
+     "maxWidth": 262.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 끝 154.9 오른쪽 ~ 층 값 칸 앞(158~420) · 층/호는 별도 칸"
+    },
+    {
+     "key": "shop.floor",
+     "label": "사업장 소재지 — 층",
+     "x": 445.0,
+     "y": 564.8,
+     "maxWidth": 22.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'층' 글자(448.2) 왼쪽, 1. 인적사항 소재지 줄 기준선 564.8 · 숫자만(예: 1)"
+    },
+    {
+     "key": "shop.unit",
+     "label": "사업장 소재지 — 호",
+     "x": 486.5,
+     "y": 564.8,
+     "maxWidth": 24.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'호' 글자(489.0) 왼쪽 · 숫자만(예: 101)"
+    },
+    {
+     "key": "chk.joint",
+     "label": "그 밖의 신청사항 — 공동사업자 신청 여부 [√]여",
+     "x": 197.8,
+     "y": 95.1,
+     "maxWidth": 7.0,
+     "size": 7.0,
+     "minSize": 7.0,
+     "align": "center",
+     "when": "joint",
+     "mark": "√",
+     "note": "[ ]여 대괄호 사이(x 195.3~200.4) 가운데, 공동명의 ON일 때만"
+    },
+    {
+     "key": "shop.bizType",
+     "label": "2. 사업장 현황 — 주업태 (빈 칸)",
+     "x": 185.4,
+     "y": 493.7,
+     "maxWidth": 30.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "center",
+     "note": "'주업태' 라벨 오른쪽 빈 칸 x 168.5~202.3 · 기본값 소매업"
+    },
+    {
+     "key": "shop.bizItem",
+     "label": "2. 사업장 현황 — 주종목 (빈 칸)",
+     "x": 257.1,
+     "y": 493.7,
+     "maxWidth": 30.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "center",
+     "note": "'주종목' 라벨 오른쪽 빈 칸 x 240.7~273.6 · 기본값 편의점"
+    },
+    {
+     "key": "shop.openDate",
+     "label": "2. 사업장 현황 — 개업일 (굵은 테두리 칸)",
+     "x": 453.9,
+     "y": 466.0,
+     "maxWidth": 36.0,
+     "size": 8.5,
+     "minSize": 5.0,
+     "align": "center",
+     "note": "'개업일' 굵은 상자 x 433.8~473.9 · y 325.6~397.1 아래쪽 가운데 · YYYY.MM.DD"
+    },
+    {
+     "key": "lessor.name",
+     "label": "사업장을 빌려준 사람(임대인) — 성명(법인명)",
+     "x": 200.0,
+     "y": 351.6,
+     "maxWidth": 38.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "칸 x 196.7~240.7 · 값 줄 y 472.9~498.5"
+    },
+    {
+     "key": "lessor.bizNo",
+     "label": "임대인 — 사업자등록번호",
+     "x": 243.0,
+     "y": 351.6,
+     "maxWidth": 49.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "칸 x 240.7~295.3"
+    },
+    {
+     "key": "lessor.rrn",
+     "label": "임대인 — 주민(법인)등록번호",
+     "x": 298.0,
+     "y": 351.6,
+     "maxWidth": 47.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "칸 x 295.3~347.9 (주민번호 13자리는 자동 축소)"
+    },
+    {
+     "key": "lease.startYY",
+     "label": "임대차 계약기간 시작 — 년(2자리)",
+     "x": 358.4,
+     "y": 357.2,
+     "maxWidth": 10.0,
+     "size": 7.5,
+     "minSize": 5.0,
+     "align": "right",
+     "note": "첫째 점(358.4) 왼쪽 · 점으로 나뉜 칸이라 연도는 2자리(26.12.31)"
+    },
+    {
+     "key": "lease.startMM",
+     "label": "임대차 계약기간 시작 — 월",
+     "x": 367.4,
+     "y": 357.2,
+     "maxWidth": 6.8,
+     "size": 7.5,
+     "minSize": 5.0,
+     "align": "right",
+     "note": "둘째 점(367.4) 왼쪽"
+    },
+    {
+     "key": "lease.startDD",
+     "label": "임대차 계약기간 시작 — 일",
+     "x": 376.4,
+     "y": 357.2,
+     "maxWidth": 6.8,
+     "size": 7.5,
+     "minSize": 5.0,
+     "align": "right",
+     "note": "셋째 점(376.4) 왼쪽"
+    },
+    {
+     "key": "lease.endYY",
+     "label": "임대차 계약기간 종료 — 년(2자리)",
+     "x": 372.0,
+     "y": 346.2,
+     "maxWidth": 8.5,
+     "size": 7.5,
+     "minSize": 5.0,
+     "align": "right",
+     "note": "둘째 줄 '~' 오른쪽 첫째 점(372.0) 앞"
+    },
+    {
+     "key": "lease.endMM",
+     "label": "임대차 계약기간 종료 — 월",
+     "x": 381.0,
+     "y": 346.2,
+     "maxWidth": 6.8,
+     "size": 7.5,
+     "minSize": 5.0,
+     "align": "right",
+     "note": "둘째 줄 둘째 점(381.0) 앞"
+    },
+    {
+     "key": "lease.endDD",
+     "label": "임대차 계약기간 종료 — 일",
+     "x": 390.0,
+     "y": 346.2,
+     "maxWidth": 6.8,
+     "size": 7.5,
+     "minSize": 5.0,
+     "align": "right",
+     "note": "둘째 줄 셋째 점(390.0) 앞"
+    },
+    {
+     "key": "lease.deposit",
+     "label": "(전세)보증금 — 원 앞 금액",
+     "x": 441.5,
+     "y": 351.6,
+     "maxWidth": 39.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "right",
+     "note": "칸 x 398.9~453.8 · '원'(443.6) 왼쪽 · 숫자(천단위 콤마)"
+    },
+    {
+     "key": "lease.rent",
+     "label": "월세(차임) — 원 앞 금액",
+     "x": 523.0,
+     "y": 351.6,
+     "maxWidth": 66.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "right",
+     "note": "칸 x 453.8~535.4 · '원'(525.2) 왼쪽 · 숫자(천단위 콤마)"
+    },
+    {
+     "key": "lease.area",
+     "label": "타가(임차) 면적 — ㎡ 앞 숫자",
+     "x": 184.5,
+     "y": 351.6,
+     "maxWidth": 14.5,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "right",
+     "note": "타가 면적 칸 x 169.6~196.7 · '㎡'(185.4) 왼쪽 · 숫자(예: 33)"
+    },
+    {
+     "key": "chk.liquor",
+     "label": "주류면허 면허신청 — [√]여",
+     "x": 436.4,
+     "y": 271.5,
+     "maxWidth": 9.0,
+     "size": 8.5,
+     "minSize": 8.5,
+     "align": "center",
+     "mark": "√",
+     "note": "'[ ]여' 대괄호 사이(x 431.6~441.1) · 기본 여 체크 · 부면 표시 안 함"
+    }
+   ]
+  },
+  "biz_application_poa": {
+   "title": "위임장 — [별지 제4호서식] 뒤쪽 (유의사항·제출서류·위임장)",
+   "short": "위임장",
+   "source": "official-04-bizreg-application.pdf",
+   "pageIndex": 1,
+   "pageLabel": "뒤쪽",
+   "official": true,
+   "attachAfter": "biz_application",
+   "fields": [
+    {
+     "key": "repName",
+     "label": "위임장 — 본 인(위임인=신청인 대표)",
+     "x": 475.0,
+     "y": 382.6,
+     "maxWidth": 72.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'본 인:' 끝 401.2 와 '(서명 또는 인)' 시작 480.2 사이, 서명 문구 앞 오른쪽 정렬"
+    },
+    {
+     "key": "agent.name",
+     "label": "대리인 인적사항 — 성명",
+     "x": 158.0,
+     "y": 356.2,
+     "maxWidth": 54.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "라벨 아래 값 줄(474.6~487.4), 칸 x 155.9~214.9"
+    },
+    {
+     "key": "agent.rrn",
+     "label": "대리인 인적사항 — 주민등록번호",
+     "x": 218.0,
+     "y": 356.2,
+     "maxWidth": 104.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "칸 x 214.9~325.5"
+    },
+    {
+     "key": "agent.phone",
+     "label": "대리인 인적사항 — 전화번호",
+     "x": 329.0,
+     "y": 356.2,
+     "maxWidth": 104.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "칸 x 325.5~436.2"
+    },
+    {
+     "key": "agent.rel",
+     "label": "대리인 인적사항 — 신청인과의 관계",
+     "x": 440.0,
+     "y": 356.2,
+     "maxWidth": 93.0,
+     "size": 9.0,
+     "minSize": 5.5,
+     "align": "left",
+     "note": "칸 x 436.2~535.6 · 기본값 '대리인'"
+    },
+    {
+     "key": "chk.vatGeneral",
+     "label": "사업자등록 신청 문구 — [√]일반과세자",
+     "x": 190.9,
+     "y": 324.0,
+     "maxWidth": 6.5,
+     "size": 6.5,
+     "minSize": 6.5,
+     "align": "center",
+     "mark": "√",
+     "note": "'[ ]일반과세자' 대괄호 사이(x 188.9~193.0), 편의점은 일반과세자"
+    },
+    {
+     "key": "date.year",
+     "label": "위임장 날짜 — 년(숫자)",
+     "x": 434.5,
+     "y": 312.4,
+     "maxWidth": 30.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right"
+    },
+    {
+     "key": "date.month",
+     "label": "위임장 날짜 — 월(숫자)",
+     "x": 479.4,
+     "y": 312.4,
+     "maxWidth": 26.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right"
+    },
+    {
+     "key": "date.day",
+     "label": "위임장 날짜 — 일(숫자)",
+     "x": 524.2,
+     "y": 312.4,
+     "maxWidth": 26.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right"
+    },
+    {
+     "key": "repName",
+     "label": "위임장 — 신청인 서명란",
+     "x": 475.0,
+     "y": 299.7,
+     "maxWidth": 96.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'신청인:' 끝 375.1 ~ '(서명 또는 인)' 시작 480.2 사이, 서명 문구 앞"
+    },
+    {
+     "key": "agent.name",
+     "label": "위임장 — 위 대리인 서명란",
+     "x": 475.0,
+     "y": 286.7,
+     "maxWidth": 96.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "right"
+    }
+   ],
+   "watermark": {
+    "y": 7.0
+   }
+  },
+  "joint_partner_spec": {
+   "title": "공동사업자 명세 — [별지 제4호서식 부표 1] (앞쪽)",
+   "short": "공동사업자 명세",
+   "source": "official-04-bizreg-application.pdf",
+   "pageIndex": 2,
+   "pageLabel": "부표 1 앞쪽",
+   "official": true,
+   "when": "joint",
+   "fields": [
+    {
+     "key": "chk.jointSpec",
+     "label": "제목 — [√] 공동사업자 명세",
+     "x": 201.9,
+     "y": 746.1,
+     "maxWidth": 14.0,
+     "size": 14.0,
+     "minSize": 14.0,
+     "align": "center",
+     "when": "joint",
+     "mark": "√",
+     "note": "[ ] 공동사업자 명세 대괄호 사이(x 193.5~210.4)"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "1. 인적사항 — 상호(단체명)",
+     "x": 123.0,
+     "y": 633.9,
+     "maxWidth": 409.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "repName",
+     "label": "1. 인적사항 — 성명(대표자)",
+     "x": 123.0,
+     "y": 608.3,
+     "maxWidth": 409.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "a1.rrn",
+     "label": "1. 인적사항 — 주민등록번호",
+     "x": 129.0,
+     "y": 582.8,
+     "maxWidth": 403.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "1. 인적사항 — 사업장(단체) 소재지",
+     "x": 157.0,
+     "y": 557.3,
+     "maxWidth": 375.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "p1.name",
+     "label": "공동사업자 1 — 성명",
+     "x": 97.2,
+     "y": 441.4,
+     "maxWidth": 72.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center"
+    },
+    {
+     "key": "p1.rrn",
+     "label": "공동사업자 1 — 주민등록번호",
+     "x": 216.5,
+     "y": 441.4,
+     "maxWidth": 148.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center"
+    },
+    {
+     "key": "p1.share",
+     "label": "공동사업자 1 — 지분율",
+     "x": 335.1,
+     "y": 441.4,
+     "maxWidth": 70.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "note": "% 기호 포함해 기입(예: 50%)"
+    },
+    {
+     "key": "p1.rel",
+     "label": "공동사업자 1 — 관계(선택)",
+     "x": 404.1,
+     "y": 441.4,
+     "maxWidth": 51.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "note": "선택 항목 — 테스트 값 없음(비움)"
+    },
+    {
+     "key": "p1.isContributor",
+     "label": "공동사업자 1 — 출자공동사업자 여부(선택)",
+     "x": 484.6,
+     "y": 441.4,
+     "maxWidth": 95.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "note": "선택 항목 — 경영참여 공동사업자는 비움"
+    },
+    {
+     "key": "p2.name",
+     "label": "공동사업자 2 — 성명",
+     "x": 97.2,
+     "y": 417.3,
+     "maxWidth": 72.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "when": "joint"
+    },
+    {
+     "key": "p2.rrn",
+     "label": "공동사업자 2 — 주민등록번호",
+     "x": 216.5,
+     "y": 417.3,
+     "maxWidth": 148.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "when": "joint"
+    },
+    {
+     "key": "p2.share",
+     "label": "공동사업자 2 — 지분율",
+     "x": 335.1,
+     "y": 417.3,
+     "maxWidth": 70.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "when": "joint",
+     "note": "% 기호 포함해 기입(예: 50%)"
+    },
+    {
+     "key": "p2.rel",
+     "label": "공동사업자 2 — 관계(선택)",
+     "x": 404.1,
+     "y": 417.3,
+     "maxWidth": 51.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "when": "joint",
+     "note": "선택 항목 — 테스트 값 없음(비움)"
+    },
+    {
+     "key": "p2.isContributor",
+     "label": "공동사업자 2 — 출자공동사업자 여부(선택)",
+     "x": 484.6,
+     "y": 417.3,
+     "maxWidth": 95.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "center",
+     "when": "joint",
+     "note": "선택 항목 — 경영참여 공동사업자는 비움"
+    }
+   ]
+  },
+  "partnership_agreement": {
+   "title": "동업계약서(공동사업 계약서) — 표준 자유양식",
+   "short": "동업계약서",
+   "source": "partnership-agreement-blank.pdf",
+   "pageIndex": 0,
+   "pageLabel": "자유양식",
+   "official": false,
+   "when": "joint",
+   "fields": [
+    {
+     "key": "shop.bizName",
+     "label": "사업의 표시 — 상호",
+     "x": 157.0,
+     "y": 593.2,
+     "maxWidth": 374.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "사업의 표시 — 사업장 소재지",
+     "x": 157.0,
+     "y": 573.2,
+     "maxWidth": 374.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.name",
+     "label": "갑 — 성명",
+     "x": 101.0,
+     "y": 483.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.rrn",
+     "label": "갑 — 주민등록번호",
+     "x": 272.0,
+     "y": 483.0,
+     "maxWidth": 140.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.share",
+     "label": "갑 — 지분율",
+     "x": 500.0,
+     "y": 483.0,
+     "maxWidth": 32.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right",
+     "note": "'%' 포함 기입(예: 50%)"
+    },
+    {
+     "key": "p1.addr",
+     "label": "갑 — 주소",
+     "x": 101.0,
+     "y": 465.0,
+     "maxWidth": 300.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.phone",
+     "label": "갑 — 연락처",
+     "x": 454.0,
+     "y": 465.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p2.name",
+     "label": "을 — 성명",
+     "x": 101.0,
+     "y": 417.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "p2.rrn",
+     "label": "을 — 주민등록번호",
+     "x": 272.0,
+     "y": 417.0,
+     "maxWidth": 140.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "p2.share",
+     "label": "을 — 지분율",
+     "x": 500.0,
+     "y": 417.0,
+     "maxWidth": 32.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right",
+     "when": "joint",
+     "note": "'%' 포함 기입(예: 50%)"
+    },
+    {
+     "key": "p2.addr",
+     "label": "을 — 주소",
+     "x": 101.0,
+     "y": 399.0,
+     "maxWidth": 300.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "p2.phone",
+     "label": "을 — 연락처",
+     "x": 454.0,
+     "y": 399.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "date.year",
+     "label": "계약일 — 년(숫자)",
+     "x": 300.0,
+     "y": 149.0,
+     "maxWidth": 34.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right"
+    },
+    {
+     "key": "date.month",
+     "label": "계약일 — 월(숫자)",
+     "x": 338.0,
+     "y": 149.0,
+     "maxWidth": 22.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right"
+    },
+    {
+     "key": "date.day",
+     "label": "계약일 — 일(숫자)",
+     "x": 374.0,
+     "y": 149.0,
+     "maxWidth": 22.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right"
+    },
+    {
+     "key": "sig.a1.name",
+     "label": "갑 날인란 — 성명",
+     "x": 100.0,
+     "y": 46.0,
+     "maxWidth": 112.0,
+     "size": 11.0,
+     "minSize": 7.0,
+     "align": "left",
+     "note": "하단 기준선 정렬 — 위쪽 점선 상자가 도장·서명 공간"
+    },
+    {
+     "key": "sig.a2.name",
+     "label": "을 날인란 — 성명",
+     "x": 346.0,
+     "y": 46.0,
+     "maxWidth": 112.0,
+     "size": 11.0,
+     "minSize": 7.0,
+     "align": "left",
+     "when": "joint",
+     "note": "하단 기준선 정렬 — 위쪽 점선 상자가 도장·서명 공간"
+    }
+   ]
+  },
+  "biz_correction": {
+   "title": "사업자등록 정정신고서 — 부가가치세법 시행규칙 [별지 제11호서식] (앞쪽)",
+   "short": "사업자등록 정정신고서",
+   "source": "official-11-bizreg-correction.pdf",
+   "pageIndex": 0,
+   "pageLabel": "앞쪽",
+   "official": true,
+   "fields": [
+    {
+     "key": "chk.correction",
+     "label": "제목 — [√] 사업자등록 정정신고서",
+     "x": 153.2,
+     "y": 745.4,
+     "maxWidth": 14.0,
+     "size": 14.0,
+     "minSize": 14.0,
+     "align": "center",
+     "mark": "√",
+     "note": "[ ] 사업자등록 정정신고서 대괄호 사이(x 144.8~161.6)"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "인적사항 — 상호(법인명)(단체명)",
+     "x": 157.0,
+     "y": 664.0,
+     "maxWidth": 140.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "shop.bizNo",
+     "label": "인적사항 — 사업자등록번호(선택)",
+     "x": 304.0,
+     "y": 657.5,
+     "maxWidth": 230.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "선택 항목 — 테스트 값 없음(비움)"
+    },
+    {
+     "key": "repName",
+     "label": "인적사항 — 성명(대표자)",
+     "x": 157.0,
+     "y": 615.0,
+     "maxWidth": 140.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "a1.phone",
+     "label": "인적사항 — 연락처 (휴대전화번호)",
+     "x": 401.0,
+     "y": 600.9,
+     "maxWidth": 133.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "shop.bizName",
+     "label": "신고 내용 — 상호(법인명)(단체명)",
+     "x": 93.5,
+     "y": 541.0,
+     "maxWidth": 82.0,
+     "size": 9.5,
+     "minSize": 5.0,
+     "align": "left",
+     "note": "라벨 2줄 아래 좁은 칸(x 91.9~179.2) → 긴 상호는 자동 축소(샘플 7.0pt)"
+    },
+    {
+     "key": "a1.phone",
+     "label": "신고 내용 — 휴대전화번호",
+     "x": 465.5,
+     "y": 541.0,
+     "maxWidth": 69.0,
+     "size": 9.0,
+     "minSize": 5.0,
+     "align": "left",
+     "note": "라벨 아래 값 줄(283.0~303.7), 칸 x 462.5~537.6"
+    },
+    {
+     "key": "repName",
+     "label": "신고 내용 — 성명(대표자)",
+     "x": 93.5,
+     "y": 501.0,
+     "maxWidth": 82.0,
+     "size": 9.5,
+     "minSize": 5.0,
+     "align": "left",
+     "note": "라벨 아래 칸(x 91.9~179.2, y 303.7~350.1)"
+    },
+    {
+     "key": "a1.rrnFront",
+     "label": "신고 내용 — 주민등록번호 앞 6자리",
+     "x": 300.5,
+     "y": 510.2,
+     "maxWidth": 50.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "가운데 미리 찍힌 '-' (302.9~307.9) 왼쪽"
+    },
+    {
+     "key": "a1.rrnBack",
+     "label": "신고 내용 — 주민등록번호 뒤 7자리",
+     "x": 310.0,
+     "y": 510.2,
+     "maxWidth": 51.0,
+     "size": 9.5,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "'-' 오른쪽"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "신고 내용 — 사업장 소재지(임대차부동산)",
+     "x": 195.0,
+     "y": 447.0,
+     "maxWidth": 338.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨(93.5~185.9) 오른쪽 빈 줄, 행 374.1~406.8 가운데"
+    },
+    {
+     "key": "p1.name",
+     "label": "공동사업자 명세 1 — 성명",
+     "x": 138.1,
+     "y": 76.7,
+     "maxWidth": 34.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center"
+    },
+    {
+     "key": "p1.rrnFront",
+     "label": "공동사업자 명세 1 — 주민번호 앞 6자리",
+     "x": 190.0,
+     "y": 76.7,
+     "maxWidth": 31.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "right"
+    },
+    {
+     "key": "p1.rrnBack",
+     "label": "공동사업자 명세 1 — 주민번호 뒤 7자리",
+     "x": 198.5,
+     "y": 76.7,
+     "maxWidth": 30.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.share",
+     "label": "공동사업자 명세 1 — 지분율",
+     "x": 249.3,
+     "y": 76.7,
+     "maxWidth": 34.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center"
+    },
+    {
+     "key": "p1.rel",
+     "label": "공동사업자 명세 1 — 관계(선택)",
+     "x": 288.6,
+     "y": 76.7,
+     "maxWidth": 35.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center"
+    },
+    {
+     "key": "p1.isContributor",
+     "label": "공동사업자 명세 1 — 출자공동사업자 여부(선택)",
+     "x": 354.2,
+     "y": 76.7,
+     "maxWidth": 85.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center"
+    },
+    {
+     "key": "p2.name",
+     "label": "공동사업자 명세 2 — 성명",
+     "x": 138.1,
+     "y": 54.2,
+     "maxWidth": 34.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center",
+     "when": "joint"
+    },
+    {
+     "key": "p2.rrnFront",
+     "label": "공동사업자 명세 2 — 주민번호 앞 6자리",
+     "x": 190.0,
+     "y": 54.2,
+     "maxWidth": 31.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "right",
+     "when": "joint"
+    },
+    {
+     "key": "p2.rrnBack",
+     "label": "공동사업자 명세 2 — 주민번호 뒤 7자리",
+     "x": 198.5,
+     "y": 54.2,
+     "maxWidth": 30.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "p2.share",
+     "label": "공동사업자 명세 2 — 지분율",
+     "x": 249.3,
+     "y": 54.2,
+     "maxWidth": 34.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center",
+     "when": "joint"
+    },
+    {
+     "key": "p2.rel",
+     "label": "공동사업자 명세 2 — 관계(선택)",
+     "x": 288.6,
+     "y": 54.2,
+     "maxWidth": 35.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center",
+     "when": "joint"
+    },
+    {
+     "key": "p2.isContributor",
+     "label": "공동사업자 명세 2 — 출자공동사업자 여부(선택)",
+     "x": 354.2,
+     "y": 54.2,
+     "maxWidth": 85.0,
+     "size": 8.5,
+     "minSize": 5.5,
+     "align": "center",
+     "when": "joint"
+    }
+   ]
+  },
+  "biz_correction_poa": {
+   "title": "위임장·신고 구분 — [별지 제11호서식] 뒤쪽",
+   "short": "위임장(정정신고용)",
+   "source": "official-11-bizreg-correction.pdf",
+   "pageIndex": 1,
+   "pageLabel": "뒤쪽",
+   "official": true,
+   "attachAfter": "biz_correction",
+   "fields": [
+    {
+     "key": "chk.fixOnly",
+     "label": "신고 구분 — [√]사업자등록 정정만 신고",
+     "x": 145.2,
+     "y": 584.2,
+     "maxWidth": 9.0,
+     "size": 9.0,
+     "minSize": 9.0,
+     "align": "center",
+     "mark": "√",
+     "note": "[ ]사업자등록 정정만 신고 대괄호 사이(x 140.2~150.2)"
+    },
+    {
+     "key": "repName",
+     "label": "위임장 — 본인(위임인=신청인 대표)",
+     "x": 470.0,
+     "y": 471.6,
+     "maxWidth": 86.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'본인 :' 끝 378.6 ~ '(서명 또는 인)' 시작 473.6 사이"
+    },
+    {
+     "key": "agent.name",
+     "label": "위임장 대리인 — 성명",
+     "x": 182.0,
+     "y": 456.9,
+     "maxWidth": 160.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '성 명'(140.2~175.2) 오른쪽 같은 줄"
+    },
+    {
+     "key": "agent.rrn",
+     "label": "위임장 대리인 — 주민등록번호",
+     "x": 419.0,
+     "y": 456.9,
+     "maxWidth": 115.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left",
+     "note": "라벨 '주민등록번호'(353.8~413.6) 오른쪽 같은 줄"
+    },
+    {
+     "key": "agent.phone",
+     "label": "위임장 대리인 — 전화번호",
+     "x": 186.0,
+     "y": 442.0,
+     "maxWidth": 156.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "agent.rel",
+     "label": "위임장 대리인 — 납세자와의 관계",
+     "x": 433.0,
+     "y": 442.0,
+     "maxWidth": 101.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "left"
+    },
+    {
+     "key": "date.year",
+     "label": "위임장 날짜 — 년(숫자)",
+     "x": 455.0,
+     "y": 393.3,
+     "maxWidth": 24.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right"
+    },
+    {
+     "key": "date.month",
+     "label": "위임장 날짜 — 월(숫자)",
+     "x": 486.5,
+     "y": 393.3,
+     "maxWidth": 24.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right"
+    },
+    {
+     "key": "date.day",
+     "label": "위임장 날짜 — 일(숫자)",
+     "x": 517.9,
+     "y": 393.3,
+     "maxWidth": 24.0,
+     "size": 9.0,
+     "minSize": 6.0,
+     "align": "right"
+    },
+    {
+     "key": "repName",
+     "label": "신고인 서명란",
+     "x": 469.0,
+     "y": 380.6,
+     "maxWidth": 170.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'신고인' 끝 294.0 ~ '(서명 또는 인)' 시작 473.9 사이"
+    },
+    {
+     "key": "repName",
+     "label": "행정정보 공동이용 동의서 — 신고인 서명란",
+     "x": 472.0,
+     "y": 153.5,
+     "maxWidth": 138.0,
+     "size": 10.0,
+     "minSize": 6.0,
+     "align": "right",
+     "note": "'신고인' 끝 330.0 ~ '(서명 또는 인)' 시작 477.5 사이"
+    }
+   ]
+  },
+  "partnership_dissolution": {
+   "title": "동업해지계약서(공동사업 계약 해지·탈퇴) — 표준 자유양식",
+   "short": "동업해지계약서",
+   "source": "partnership-dissolution-blank.pdf",
+   "pageIndex": 0,
+   "pageLabel": "자유양식",
+   "official": false,
+   "when": "joint",
+   "fields": [
+    {
+     "key": "shop.bizName",
+     "label": "사업의 표시 — 상호",
+     "x": 157.0,
+     "y": 630.2,
+     "maxWidth": 374.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "shop.addrFull",
+     "label": "사업의 표시 — 사업장 소재지",
+     "x": 157.0,
+     "y": 610.2,
+     "maxWidth": 374.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.name",
+     "label": "갑 — 성명",
+     "x": 101.0,
+     "y": 519.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.rrn",
+     "label": "갑 — 주민등록번호",
+     "x": 272.0,
+     "y": 519.0,
+     "maxWidth": 140.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.share",
+     "label": "갑 — 지분율",
+     "x": 500.0,
+     "y": 519.0,
+     "maxWidth": 32.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right",
+     "note": "'%' 포함 기입(예: 50%)"
+    },
+    {
+     "key": "p1.addr",
+     "label": "갑 — 주소",
+     "x": 101.0,
+     "y": 501.0,
+     "maxWidth": 300.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p1.phone",
+     "label": "갑 — 연락처",
+     "x": 454.0,
+     "y": 501.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left"
+    },
+    {
+     "key": "p2.name",
+     "label": "을 — 성명",
+     "x": 101.0,
+     "y": 453.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "p2.rrn",
+     "label": "을 — 주민등록번호",
+     "x": 272.0,
+     "y": 453.0,
+     "maxWidth": 140.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "p2.share",
+     "label": "을 — 지분율",
+     "x": 500.0,
+     "y": 453.0,
+     "maxWidth": 32.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right",
+     "when": "joint",
+     "note": "'%' 포함 기입(예: 50%)"
+    },
+    {
+     "key": "p2.addr",
+     "label": "을 — 주소",
+     "x": 101.0,
+     "y": 435.0,
+     "maxWidth": 300.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "p2.phone",
+     "label": "을 — 연락처",
+     "x": 454.0,
+     "y": 435.0,
+     "maxWidth": 78.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "left",
+     "when": "joint"
+    },
+    {
+     "key": "date.year",
+     "label": "계약일 — 년(숫자)",
+     "x": 300.0,
+     "y": 149.0,
+     "maxWidth": 34.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right"
+    },
+    {
+     "key": "date.month",
+     "label": "계약일 — 월(숫자)",
+     "x": 338.0,
+     "y": 149.0,
+     "maxWidth": 22.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right"
+    },
+    {
+     "key": "date.day",
+     "label": "계약일 — 일(숫자)",
+     "x": 374.0,
+     "y": 149.0,
+     "maxWidth": 22.0,
+     "size": 10.0,
+     "minSize": 6.5,
+     "align": "right"
+    },
+    {
+     "key": "sig.a1.name",
+     "label": "갑 날인란 — 성명",
+     "x": 100.0,
+     "y": 46.0,
+     "maxWidth": 112.0,
+     "size": 11.0,
+     "minSize": 7.0,
+     "align": "left",
+     "note": "하단 기준선 정렬 — 위쪽 점선 상자가 도장·서명 공간"
+    },
+    {
+     "key": "sig.a2.name",
+     "label": "을 날인란 — 성명",
+     "x": 346.0,
+     "y": 46.0,
+     "maxWidth": 112.0,
+     "size": 11.0,
+     "minSize": 7.0,
+     "align": "left",
+     "when": "joint",
+     "note": "하단 기준선 정렬 — 위쪽 점선 상자가 도장·서명 공간"
+    }
+   ]
+  }
+ },
+ "sequence": {
+  "rule": "신청서 바로 뒤에 그 위임장(poa)을 항상 붙이고, 공동명의ON 이면 ①공동사업자 명세·자유양식(동업계약서/해지계약서)을 이어 붙인다.",
+  "new_joint": [
+   "biz_application",
+   "biz_application_poa",
+   "joint_partner_spec",
+   "partnership_agreement"
+  ],
+  "new_single": [
+   "biz_application",
+   "biz_application_poa"
+  ],
+  "fix_joint": [
+   "biz_correction",
+   "biz_correction_poa",
+   "partnership_dissolution"
+  ],
+  "fix_single": [
+   "biz_correction",
+   "biz_correction_poa"
+  ],
+  "sample-filled": [
+   "biz_application",
+   "biz_application_poa",
+   "joint_partner_spec",
+   "partnership_agreement",
+   "biz_correction",
+   "biz_correction_poa",
+   "partnership_dissolution"
+  ],
+  "note": "sample-filled.pdf 는 두 세트(신규 공동명의 4쪽 + 정정 3쪽)를 한 파일에 이어 붙인 검증본이다. 실제 출력은 신청 유형(new/fix)에 맞는 한 세트만 생성한다."
+ }
+}
