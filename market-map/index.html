@@ -88,7 +88,17 @@
   /* v21.9.0 (#74909) — 앱 시작 전국 지도 → 현 위치 전환 베일(타일 공백·중간 줌 스텝 없이 부드러운 페이드 한 번) */
   #mapVeil { position: absolute; inset: 0; z-index: 4; background: #F4F6F9; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; will-change: opacity; }
   body.gps-intro-veil #mapVeil { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { #mapVeil { transition: none; } }
+  /* v21.9.13 (#76874) — 앱 시작 전국 지도 → 현 위치 「빨려 들어가는」 줌인 복원 (중간 줌 타일 재요청 0 = 하얀 번쩍임 0)
+     ① #map 컨테이너를 GPS 목표 지점(transform-origin, JS가 % 로 지정) 기준 CSS scale(1)→scale(3) 0.6초 확대
+     ② 확대가 끝나는 순간 이미 z=16으로 바꾼 현 위치 지도를 scale(1.12)→scale(1) 미세 착지 + 0.3초 베일 페이드로 공개
+     ③ 끝나면 클래스 제거 → transform none 초기화(네이버 지도 클릭·좌표 어긋남 0) · prefers-reduced-motion은 애니메이션 없이 전환 */
+  #map.gps-zoom-in { animation: gpsZoomIn 0.6s cubic-bezier(0.5, 0.04, 0.72, 0.22) both; will-change: transform; }
+  #map.gps-zoom-land { animation: gpsZoomLand 0.3s cubic-bezier(0.22, 0.78, 0.3, 1) both; will-change: transform; }
+  @keyframes gpsZoomIn { 0% { transform: scale(1); } 100% { transform: scale(3); } }
+  @keyframes gpsZoomLand { 0% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  body.gps-intro-swap #mapVeil { opacity: 1; transition: none; }
+  body.gps-intro-reveal #mapVeil { opacity: 0; transition: opacity 0.3s ease-out; }
+  @media (prefers-reduced-motion: reduce) { #mapVeil { transition: none; } #map.gps-zoom-in, #map.gps-zoom-land { animation: none; } }
   .leaflet-container { font-family: inherit; background: #E9ECEF; touch-action: none; }
   .leaflet-bottom { bottom: calc(var(--sheet-h) + var(--tab-h, 0px)) !important; }
   .leaflet-control-attribution {
@@ -1575,7 +1585,12 @@
   .sl-btn { width: 100%; height: 55px; border: 0; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22); transition: background 0.15s, transform 0.1s; }
   .sl-btn:active { background: #0053D6; transform: scale(0.99); }
   .sl-btn:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
-  .sl-foot { flex: none; padding: 18px 0 6px; text-align: center; font-size: 10.5px; font-weight: 600; color: #B0B8C4; letter-spacing: 0.01em; white-space: nowrap; }
+  .sl-foot { flex: none; padding: 16px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 10px; font-weight: 600; color: #C3CAD5; letter-spacing: 0.05em; white-space: nowrap; }
+  /* v21.9.13 (#76888·#76897) — 로그인/시작 화면 하단 제작자 Credit: "Crafted by yg6072@gmail.com" (mailto · 뮤트 슬레이트 → 호버 블루) */
+  .auth-credit { display: inline-flex; align-items: center; gap: 8px; font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: #64748B; text-decoration: none; cursor: pointer; transition: color 0.16s ease; -webkit-tap-highlight-color: transparent; }
+  .auth-credit::before, .auth-credit::after { content: ''; flex: none; width: 14px; height: 1px; border-radius: 1px; background: currentColor; opacity: 0.38; }
+  .auth-credit:hover, .auth-credit:focus-visible { color: #2563EB; outline: none; }
+  .ss-credit { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 20px); display: flex; justify-content: center; pointer-events: auto; }
 
   /* ---------- 환경설정 · 계정/보안 카드 ---------- */
   .acct-sec { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 800; color: var(--quiet); }
@@ -1648,20 +1663,28 @@
   .lymk.lylib .bk { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #FFFFFF; color: var(--lc); font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: -0.04em; flex: none; }
   .lymk.lylib b { color: #FFFFFF; font-size: 10px; font-weight: 800; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lylibdot { width: 10px; height: 10px; background: #059669; }
-  /* v21.3.7 — 공단·기업: 숙박/학원처럼 짧은 2색 배지 「기업」(진한 네이비 #1E3A5F) / 「업체」(청록 #0F766E) · 동일 건물 2곳+ 통합 시 개수 */
-  .lymk.lyfact { --lc: #1E3A5F; gap: 3px; padding: 0 8px; height: 22px; border: 1.5px solid #FFFFFF; background: var(--lc); color: #FFFFFF; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.42); font-size: 10px; font-weight: 800; letter-spacing: -0.01em; }
+  /* v21.9.13 (#76961·#76972) — 공단·기업 근거리(줌 ≥16) 마커: 신축APT식 콥팩트 2줄 카드
+     · 윗줄(다크 네이비 헤더 · 흰 글씨) = 대표 상호(단일 업체명 / 묶음은 인원수 최대 업체 「○○테크 외 3」 · 상호 없을 때만 짧은 주소 폴백)
+     · 아랫줄(흰 배경 · 짙은 글씨) = 인원·곳수만 (단일 「159명」 / 묶음 「4곳 · 110명」 · 인원 미공개 「기업」·「1곳」)
+     · 색상은 기존 컬러 유지(기업 #1E3A5F · 업체 #0F766E · 혐합 #334155) · 아래 꼭짓점(.lyfact-dot)으로 실제 좌표에 정확히 꽂힘 */
+  .lymk.lyfact { --lc: #1E3A5F; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; height: auto; min-height: 0; padding: 0; border-radius: 6px; border: 1.5px solid var(--lc); background: #FFFFFF; color: #0F172A; font-size: 10px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; max-width: 126px; box-shadow: 0 2px 7px rgba(9, 14, 24, 0.28); transform: translate(-50%, calc(-100% - 12px)); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .lymk.lyfact.sme { --lc: #0F766E; }
-  .lymk.lyfact.mix { --lc: #334155; background: linear-gradient(90deg, #1E3A5F 0%, #1E3A5F 50%, #0F766E 50%, #0F766E 100%); }
-  .lymk.lyfact b { color: #FFFFFF; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
-  /* v21.9.1 (#75269·IMG_0077) — 근거리(줌 ≥16) 공단·기업 알약: 「업체명 · N명」 (긴 이름은 말줄임 · 사원수 없으면 이름만) */
-  .lymk.lyfact.lyfact-lb { gap: 0; padding: 0 8px; }
-  .lymk.lyfact .fn { display: block; max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; }
-  .lymk.lyfact .fs { flex: none; white-space: nowrap; }
-  .lymk.lyfact .fq { display: inline-block; margin-left: 2px; padding: 0 3px; border-radius: 4px; background: rgba(255,255,255,0.22); font-style: normal; font-size: 8px; font-weight: 800; line-height: 12px; letter-spacing: 0; vertical-align: 1px; }
-  /* v21.4.0 (#69251·IMG_9954) — 기업/업체 배지(.lyfact) 겹침 회피: 제자리 중심(-50%,-50%) + --ndx/--ndy 이동량 · 0.2s 부드러운 이동 */
-  .lymk.lyfact { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-  .lymk.lyfact.nld-moved { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-50% + var(--ndy, 0px))); }
+  .lymk.lyfact.mix { --lc: #334155; }
+  .lymk.lyfact .fc-top { display: flex; align-items: center; justify-content: center; padding: 2.5px 6px 2px; border-radius: 4.5px 4.5px 0 0; background: var(--lc); color: #FFFFFF; }
+  .lymk.lyfact.mix .fc-top { background: linear-gradient(90deg, #1E3A5F 0%, #1E3A5F 50%, #0F766E 50%, #0F766E 100%); }
+  .lymk.lyfact .fc-nm { display: block; min-width: 0; max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .lymk.lyfact .fc-bot { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 1.5px 6px 2px; border-radius: 0 0 4.5px 4.5px; background: #FFFFFF; }
+  .lymk.lyfact .fc-bot b { color: #0F172A; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; }
+  .lymk.lyfact .fq { display: inline-block; margin-left: 1px; padding: 0 3px; border-radius: 3px; background: rgba(15, 23, 42, 0.08); color: #475569; font-style: normal; font-size: 7.5px; font-weight: 800; line-height: 11px; letter-spacing: 0; vertical-align: 1px; }
+  /* 아래 꼬리: 얇은 줄기(.lyfact-stem) + 꼭짓점(.lyfact-dot) — 실제 좌표(앵커)에 정확히 꽂힘. 겹침 회피로 이동(nld-moved)하면 줄기 숨기고 설명선(.nlead-line)으로 연결 */
+  .lyfact-stem { position: absolute; left: 0; top: 0; width: 1.5px; height: 13px; border-radius: 1px; opacity: 0.85; transform: translate(-50%, calc(-100% + 1px)); pointer-events: none; }
+  .lyfact-dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.4); transform: translate(-50%, -50%); pointer-events: none; z-index: 1; }
+  .ly-wrap.nld-moved .lyfact-stem { opacity: 0; }
+  /* v21.9.13 — 겹침 회피 이동: 카드 위 기준 앵커 유지 + --ndx/--ndy 이동량 · 0.2s 부드러운 이동 */
+  .lymk.lyfact.nld-moved { transform: translate(calc(-50% + var(--ndx, 0px)), calc(-100% - 12px + var(--ndy, 0px))); }
   @media (prefers-reduced-motion: reduce) { .lymk.lyfact { transition: none; } }
+  body.sonar-on .sn-ping > .lymk.lyfact { transform-origin: 50% calc(100% + 12px); }
+  .lymk.lyfact.aptfocus::before { border-radius: 8px; }
   .lyfactdot { width: 10px; height: 10px; background: #1E3A5F; }
   .lyfactdot.sme { background: #0F766E; }
   .lyfactdot.mix { background: linear-gradient(90deg, #1E3A5F 50%, #0F766E 50%); }
@@ -1726,7 +1749,7 @@
   .heatlegend .hl-txt small { font-size: 9px; font-weight: 600; color: #64748B; }
   .heatlegend .hl-title-short, .heatlegend .hl-info, .heatlegend .hl-pop { display: none; }
   .heatlegend .hl-info { flex: none; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(15,23,42,0.16); background: #FFFFFF; color: #475569; font: inherit; font-size: 10px; font-weight: 800; line-height: 1; cursor: pointer; }
-  .heatlegend .hl-info[aria-expanded="true"] { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
+  .heatlegend .hl-info[aria-expanded="true"] { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }   /* v21.9.13 (#77007) — 활성 버튼 시그니처 블루 통일 */
   .heatlegend .hl-pop { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); width: max-content; max-width: min(320px, calc(100vw - 32px)); white-space: normal; text-align: left; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.985); border: 1px solid rgba(15,23,42,0.1); box-shadow: 0 6px 18px rgba(15,23,42,0.2); font-size: 10px; font-weight: 700; color: #334155; line-height: 1.45; }
   .heatlegend .hl-pop b { display: block; font-size: 10.5px; font-weight: 800; color: #0F172A; }
   /* v21.1.3 (IMG_9917) — 모바일·좁은 화면(≤899px): 한 줄 슬림 알약 + ⓘ 를 우하단(하단 시트 바로 위 · right: 10px)으로 이동
@@ -1848,7 +1871,7 @@
   .zonebadge i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #2563EB; }
   .zonebadge small { font-size: 9.5px; font-weight: 700; color: #475569; }
   @media (min-width: 900px) { .zonebadge { left: 436px; top: 16px; } }
-  .pcback { position: fixed; left: 50%; transform: translateX(-50%); top: 8px; z-index: 900; display: none; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #111827; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35); cursor: pointer; }
+  .pcback { position: fixed; left: 50%; transform: translateX(-50%); top: 8px; z-index: 900; display: none; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: #2563EB; color: #FFFFFF; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35); cursor: pointer; }
   body.pc-preview .pcback { display: inline-flex; }
 
   /* ---------- v19: 접이식 「범례」 버튼 · 범례 팝오버 ---------- */
@@ -2168,7 +2191,7 @@
   .dedback { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 11px 0 7px; border: 0; border-radius: 999px; background: rgba(17, 24, 39, 0.88); color: #FFFFFF; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-tap-highlight-color: transparent; }
   .dedback:active { transform: scale(0.96); }
   .dedhead { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 10px; border-radius: 999px; }
-  .deddot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #0D2B52; }
+  .deddot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #2563EB; }   /* v21.9.13 (#77007) — 헤더 점 시그니처 블루 */
   .dedhead b { font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #111214; white-space: nowrap; }
   .dedhead .dedsub { flex: 1; min-width: 0; font-size: 10.5px; font-weight: 700; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dedhead .dedext { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); color: #475569; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-decoration: none; }
@@ -2207,7 +2230,8 @@
   .ds-chips::-webkit-scrollbar { display: none; }
   .ds-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; font-size: 11px; font-weight: 800; color: #475569; cursor: pointer; white-space: nowrap; }
   .ds-chip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
-  .ds-chip.on { background: #111827; border-color: #111827; color: #FFFFFF; }
+  .ds-chip.on { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }   /* v21.9.13 (#77007) — 활성 필터 칩 시그니처 블루(#2563EB) 통일 */
+  @media (hover: hover) { .ds-chip.on:hover { background: #1D4ED8; border-color: #1D4ED8; } }
   .ds-chip-sep { flex: none; width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
   .ds-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 12px 16px; }
   .ds-empty { padding: 22px 8px; text-align: center; font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.55; }
@@ -2674,7 +2698,7 @@
   .na-tbl { display: flex; flex-direction: column; border: 1px solid #CBD5E1; border-radius: 12px; overflow: hidden; background: #FFFFFF; }
   /* v21.8.1 (#74410·IMG_0055) — 입주년월「26년 10월」 2자리 연도로 줄여 잘림 0 · 남는 폭은 단지명 열로 */
   .na-thead, .na-row, .na-foot { display: grid; grid-template-columns: 80px minmax(0, 1fr) 52px 54px; align-items: center; column-gap: 3px; }
-  .na-thead { background: #64748B; }
+  .na-thead { background: #2563EB; }   /* v21.9.13 (#77007) — 테이블 헤더 시그니처 블루 통일 */
   .na-thead > * { display: flex; align-items: center; justify-content: center; gap: 2px; height: 31px; border: 0; background: transparent; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
   .na-thead button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .na-thead button .na-ar { font-size: 8px; opacity: 0.62; }
@@ -2733,8 +2757,9 @@
   .ds-exptabs.hidden { display: none !important; }
   .ds-exptabs button { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 32px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--line); background: #FFFFFF; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #475569; letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease; }
   .ds-exptabs button small { font-size: 9.5px; font-weight: 800; color: #94A3B8; }
-  .ds-exptabs button.on { background: #111827; border-color: #111827; color: #FFFFFF; }
-  .ds-exptabs button.on small { color: #CBD5E1; }
+  .ds-exptabs button.on { background: #2563EB; border-color: #2563EB; color: #FFFFFF; box-shadow: 0 3px 9px rgba(37, 99, 235, 0.24); }   /* v21.9.13 (#77007) — 활성 탭 시그니처 블루(#2563EB) */
+  @media (hover: hover) { .ds-exptabs button.on:hover { background: #1D4ED8; border-color: #1D4ED8; } }
+  .ds-exptabs button.on small { color: #DBEAFE; }
   .ds-expnote { display: flex; align-items: center; gap: 4px; padding: 0 3px; font-size: 9.5px; font-weight: 700; color: #8A5A2B; letter-spacing: -0.01em; line-height: 1.35; }
   .ds-expnote.hidden { display: none !important; }
   .ds-expnote i { flex: none; font-style: normal; font-size: 10px; }
@@ -2742,7 +2767,7 @@
   /* 만료점검 표 */
   .ex-tbl { display: flex; flex-direction: column; border: 1px solid #CBD5E1; border-radius: 12px; overflow: hidden; background: #FFFFFF; }
   .ex-thead, .ex-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) 42px 60px 38px 32px; align-items: center; column-gap: 2px; }
-  .ex-thead { background: #64748B; }
+  .ex-thead { background: #2563EB; }   /* v21.9.13 (#77007) — 테이블 헤더 시그니처 블루 통일 */
   .ex-thead > span { display: flex; align-items: center; justify-content: center; min-height: 31px; padding: 2px 0; color: #FFFFFF; font-size: 8.5px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.12; white-space: nowrap; text-align: center; }
   .ex-row { width: 100%; min-height: 38px; padding: 4px 4px; border: 0; border-top: 1px solid #E2E8F0; border-radius: 0; background: #FFFFFF; font-family: inherit; font-size: 9.5px; font-weight: 700; color: #0F172A; letter-spacing: -0.03em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .ex-row:active { background: #FFF7ED; }
@@ -2903,11 +2928,11 @@
   /* 폐점점검 표: 위치 / 점포명 / 브랜드 / 폐업 연월 / 유형 */
   .cl-tbl { display: flex; flex-direction: column; border: 1px solid #CBD5E1; border-radius: 12px; overflow: hidden; background: #FFFFFF; }
   .cl-thead, .cl-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 42px 46px 40px; align-items: center; column-gap: 2px; }
-  .cl-thead { background: #334155; }
+  .cl-thead { background: #2563EB; }   /* v21.9.13 (#77007) — 테이블 헤더 시그니처 블루 통일 */
   .cl-thead > span { display: flex; align-items: center; justify-content: center; min-height: 31px; padding: 2px 0; color: #FFFFFF; font-size: 8.5px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.12; white-space: nowrap; text-align: center; }
   .cl-row { width: 100%; min-height: 38px; padding: 4px 4px; border: 0; border-top: 1px solid #E2E8F0; border-radius: 0; background: #FFFFFF; font-family: inherit; font-size: 9.5px; font-weight: 700; color: #0F172A; letter-spacing: -0.03em; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .cl-row:active { background: #F1F5F9; }
-  .cl-row.sel { background: #F1F5F9; box-shadow: inset 0 0 0 1.5px #334155; }
+  .cl-row.sel { background: #EFF6FF; box-shadow: inset 0 0 0 1.5px #2563EB; }
   .cl-row .cl-c { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .cl-row .cl-place { white-space: normal; text-align: left; line-height: 1.16; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #475569; font-weight: 700; font-size: 9px; }
   .cl-row .cl-name { font-weight: 800; text-align: left; white-space: normal; line-height: 1.18; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -2966,6 +2991,8 @@
     <div class="ss-spinner" aria-hidden="true"></div>
   </div>
   <div class="ss-taphint" id="ssTapHint" aria-hidden="true">탭하여 시작</div>
+  <!-- v21.9.13 (#76888·#76897) — 시작 화면 하단 제작자 Credit -->
+  <div class="ss-credit"><a href="mailto:yg6072@gmail.com" class="auth-credit" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">Crafted by yg6072@gmail.com</a></div>
 </div>
 
 <!-- ===== SITE:ON 로그인 (서버 검증) ===== -->
@@ -2995,7 +3022,10 @@
     <div id="slErr" class="sl-err" role="alert" aria-live="polite"></div>
     <button type="submit" id="slBtn" class="sl-btn">로그인</button>
   </form>
-  <div class="sl-foot">© yg6072@gmail.com · KOREA · ALL RIGHTS RESERVED.</div>
+  <div class="sl-foot">
+    <a href="mailto:yg6072@gmail.com" class="auth-credit">Crafted by yg6072@gmail.com</a>
+    <span class="sl-copy">© CVS SITE:MAP · ALL RIGHTS RESERVED.</span>
+  </div>
 </div>
 
 <div id="mapWrap"><div id="map" aria-label="지도"></div><div id="mapVeil" aria-hidden="true"></div><!-- v21.2 (#66269·#66279) — 2단 시그니처 상권조사 애니메이션 오버레이 (SVG clipPath · pointer-events none · JS ZONE_SCAN 이 지도 이동/줌에 동기화)
@@ -4855,7 +4885,7 @@
         p.line.style.opacity = '0.5';
       } else { p.line.style.opacity = '0'; }
       if (p.dot) {
-        if (wrap.querySelector('.nap-dot') || wrap.querySelector('.pub-dot') || wrap.querySelector('.rdv-dot') || wrap.querySelector('.hp-dot')) { p.dot.style.opacity = '0'; }
+        if (wrap.querySelector('.nap-dot') || wrap.querySelector('.pub-dot') || wrap.querySelector('.rdv-dot') || wrap.querySelector('.hp-dot') || wrap.querySelector('.lyfact-dot')) { p.dot.style.opacity = '0'; }
         else { p.dot.style.background = col; p.dot.style.opacity = '1'; }
       }
     } else {
@@ -5007,7 +5037,8 @@
       if (kind === 'aname') {
         var up = el.classList.contains('avoid-cmark') ? 30 : 0;
         nat = { x1: ax - w / 2, y1: ay - 8 - up - h, x2: ax + w / 2, y2: ay - 8 - up };
-      } else if (kind === 'nap' || kind === 'pub' || kind === 'rdv' || kind === 'hosp') {
+      } else if (kind === 'nap' || kind === 'pub' || kind === 'rdv' || kind === 'hosp' || kind === 'fact') {
+        /* v21.9.13 (#76961) — 공단·기업 2줄 카드(.lyfact)도 신축APT 핀과 같은 「좌표 위 앵커」 기하(translate(-50%,-100%-12px)) */
         nat = { x1: ax - w / 2, y1: ay - 12 - h, x2: ax + w / 2, y2: ay - 12 };
       } else {
         nat = { x1: ax - w / 2, y1: ay - h / 2, x2: ax + w / 2, y2: ay + h / 2 };
@@ -10337,13 +10368,45 @@
      · 실시간 GPS 성공 시 우선, 아직 응답이 없으면 lastGps 캐시로 먼저 줌인(실시간이 늦게 오면 그때 보정)
      · 자동 스캐닝 없음 — 파란 GPS 점만 표시, 분석은 ✓(적용)·지도 탭·검색으로 시작
      ========================================================= */
-  var gpsIntro = { done: false, timer: null, startedAt: 0, live: null, delay: 800, veilTimer: 0, revealTimer: 0 };
-  /* v21.9.0 (#74909) — 전국 지도 → 현 위치: 중간 줌 스텝을 여러 번 그리던 rAF 줌 모프(타일 공백으로 화면이 하얗게 번쩍이던 문제)를
-     없애고, 맑은 베일이 0.2초에 걸쳐 덮인 뒤 그 안에서 현 위치 지도로 한 번에 바뀌고 0.3초에 걸쳐 걷히는 깔끔한 페이드 전환 1회만 쓴다 */
+  var gpsIntro = { done: false, timer: null, startedAt: 0, live: null, delay: 800, veilTimer: 0, revealTimer: 0, swapTimer: 0, landTimer: 0, revealDoneTimer: 0 };
+  var GPS_ZOOM_MS = 600;   /* v21.9.13 (#76874) — 전국 → 현 위치 CSS 줌인 길이(0.6초) */
+  /* v21.9.13 (#76874) — 앱 시작 전국 지도 → 현 위치 「빨려 들어가는」 줌인 복원
+     · v21.9.0에서 중간 줌 타일 백화(하얀 번들임)를 없애려고 rAF 줌 모프를 끈 탓에 사라졌던 느낌을
+       중간 줌 타일 재요청 0 그대로 살린다: ① #map 컨테이너를 GPS 목표 좌표(transform-origin) 기준 CSS scale(1)→scale(3) 0.6초 확대
+       ② 확대 끝나는 순간 이미 z=16으로 바꾸는 현 위치 지도를 scale(1.12)→scale(1) 미세 착지 + 0.3초 베일 페이드로 공개
+       ③ 끝나면 클래스 제거로 transform none 완전 초기화(네이버 지도 클릭·좌표 어긋남 0) · prefers-reduced-motion은 애니메이션 없이 기존 1회 페이드 */
+  function gpsIntroClearZoom() {
+    var mapEl = document.getElementById('map');
+    if (!mapEl) return;
+    try {
+      mapEl.classList.remove('gps-zoom-in', 'gps-zoom-land');
+      mapEl.style.transform = '';
+      mapEl.style.transformOrigin = '';
+    } catch (eCz) {}
+  }
   function gpsIntroFinish() {
     if (gpsIntro.veilTimer) { try { clearTimeout(gpsIntro.veilTimer); } catch (e) {} gpsIntro.veilTimer = 0; }
     if (gpsIntro.revealTimer) { try { clearTimeout(gpsIntro.revealTimer); } catch (e) {} gpsIntro.revealTimer = 0; }
-    try { document.body.classList.remove('gps-intro-veil'); } catch (e) {}
+    if (gpsIntro.swapTimer) { try { clearTimeout(gpsIntro.swapTimer); } catch (e) {} gpsIntro.swapTimer = 0; }
+    if (gpsIntro.landTimer) { try { clearTimeout(gpsIntro.landTimer); } catch (e) {} gpsIntro.landTimer = 0; }
+    if (gpsIntro.revealDoneTimer) { try { clearTimeout(gpsIntro.revealDoneTimer); } catch (e) {} gpsIntro.revealDoneTimer = 0; }
+    gpsIntroClearZoom();
+    try { document.body.classList.remove('gps-intro-veil', 'gps-intro-swap', 'gps-intro-reveal'); } catch (e) {}
+  }
+  /* 목표 GPS 좌표가 지금 화면(전국 뷰)의 어느 위치 어디에 있는지 % 로 계산 — CSS transform-origin */
+  function gpsIntroOriginPct(lat, lng) {
+    try {
+      var mapEl = document.getElementById('map');
+      if (!mapEl || !ENGINE || typeof ENGINE.latLngToPage !== 'function') return null;
+      var p = ENGINE.latLngToPage(lat, lng);
+      var r = mapEl.getBoundingClientRect();
+      if (!p || !r || !r.width || !r.height) return null;
+      var ox = ((p.x - r.left) / r.width) * 100, oy = ((p.y - r.top) / r.height) * 100;
+      if (!isFinite(ox) || !isFinite(oy)) return null;
+      /* 화면 밖/모서리로 치우치지 않게 12~88% 안으로 클램프 */
+      ox = Math.max(12, Math.min(88, ox)); oy = Math.max(12, Math.min(88, oy));
+      return { x: ox, y: oy };
+    } catch (eOg) { return null; }
   }
   function gpsIntroMove(lat, lng) {
     lat = Number(lat); lng = Number(lng);
@@ -10352,16 +10415,55 @@
     if (typeof dedActive === 'function' && dedActive()) return;
     gpsIntro.done = true;
     if (gpsIntro.timer) { clearTimeout(gpsIntro.timer); gpsIntro.timer = null; }
-    try { document.body.classList.add('gps-intro-veil'); } catch (e0) {}
-    gpsIntro.veilTimer = setTimeout(function () {
-      gpsIntro.veilTimer = 0;
+    var mapEl = document.getElementById('map');
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (eRm) {}
+    var origin = gpsIntroOriginPct(lat, lng);
+    if (!mapEl || reduced || !origin) {
+      /* 모션 최소화/좌표 계산 불가 → 애니메이션 없이 기존 1회 페이드 전환 */
+      try { document.body.classList.add('gps-intro-veil'); } catch (e0) {}
+      gpsIntro.veilTimer = setTimeout(function () {
+        gpsIntro.veilTimer = 0;
+        if (state.active || state.userStarted) { gpsIntroFinish(); return; }
+        previewGpsLocation(lat, lng, 0);
+      }, 210);
+      gpsIntro.revealTimer = setTimeout(function () {
+        gpsIntro.revealTimer = 0;
+        try { document.body.classList.remove('gps-intro-veil'); } catch (e1) {}
+      }, 760);
+      return;
+    }
+    /* 1단계 — GPS 목표 지점 기준 CSS 줌인(지도 시점은 전국 뷰 그대로 → 타일 재요청 0) */
+    try {
+      mapEl.style.transformOrigin = origin.x.toFixed(2) + '% ' + origin.y.toFixed(2) + '%';
+      mapEl.classList.remove('gps-zoom-land');
+      void mapEl.offsetWidth;   /* 애니메이션 처음부터 시작하도록 리플로우 */
+      mapEl.classList.add('gps-zoom-in');
+    } catch (e1a) {}
+    /* 2단계 — 확대 끝 순간: z=16 현 위치 지도로 교체 + 미세 착지(1.12→1) + 짧은 베일 페이드 */
+    gpsIntro.swapTimer = setTimeout(function () {
+      gpsIntro.swapTimer = 0;
       if (state.active || state.userStarted) { gpsIntroFinish(); return; }
+      try { mapEl.classList.remove('gps-zoom-in'); } catch (e2z) {}
       previewGpsLocation(lat, lng, 0);
-    }, 210);
-    gpsIntro.revealTimer = setTimeout(function () {
-      gpsIntro.revealTimer = 0;
-      try { document.body.classList.remove('gps-intro-veil'); } catch (e1) {}
-    }, 760);
+      try {
+        mapEl.style.transformOrigin = '50% 50%';
+        void mapEl.offsetWidth;
+        mapEl.classList.add('gps-zoom-land');
+        document.body.classList.add('gps-intro-swap');
+        void document.body.offsetWidth;
+        document.body.classList.remove('gps-intro-swap');
+        document.body.classList.add('gps-intro-reveal');
+      } catch (e2a) {}
+      gpsIntro.landTimer = setTimeout(function () {
+        gpsIntro.landTimer = 0;
+        gpsIntroClearZoom();
+      }, 340);
+      gpsIntro.revealDoneTimer = setTimeout(function () {
+        gpsIntro.revealDoneTimer = 0;
+        try { document.body.classList.remove('gps-intro-reveal'); } catch (e2b) {}
+      }, 360);
+    }, GPS_ZOOM_MS);
   }
   function scheduleGpsIntroZoom() {
     if (gpsIntro.timer) { clearTimeout(gpsIntro.timer); gpsIntro.timer = null; }
@@ -10383,9 +10485,9 @@
   (function bindGpsIntroCancel() {
     var mel = document.getElementById('map');
     if (!mel) return;
-    function cancelVeil() { if (gpsIntro.veilTimer || gpsIntro.revealTimer) gpsIntroFinish(); }
-    mel.addEventListener('pointerdown', cancelVeil, true);
-    mel.addEventListener('touchstart', cancelVeil, { capture: true, passive: true });
+    function cancelIntro() { if (gpsIntro.veilTimer || gpsIntro.revealTimer || gpsIntro.swapTimer || gpsIntro.landTimer || gpsIntro.revealDoneTimer) gpsIntroFinish(); }
+    mel.addEventListener('pointerdown', cancelIntro, true);
+    mel.addEventListener('touchstart', cancelIntro, { capture: true, passive: true });
   })();
   /* v21.4.5 (#70134) — 내위치 버튼: 자동 스캐닝 없이 지도 중심·GPS 점만 내 위치로 부드럽게 이동.
      스캐닝은 적용(✓) 버튼 또는 「현 위치 상권분석 시작」 알약을 눌러야 시작한다 */
@@ -18225,25 +18327,47 @@
     if (!n || !(Number(n.c) > 0)) return null;
     return { c: Number(n.c), guess: n.match === 'sgg' };
   }
+  /* v21.9.13 (#76961·#76972) — 공단·기업 근거리 마커를 신축APT식 콥팩트 2줄 카드로:
+     윗줄(다크 네이비 헤더·흰 글씨) = 대표 상호 — 묶음(2곳+)은 인원수 최대 업체 「○○테크 외 N」 · 인원수 없으면 첫 번째 업체 · 상호가 정말 없을 때만 짧은 주소 폴백
+     아랫줄(흰 배경·짙은 글씨) = 인원·곳수만 — 단일 「159명」(미공개 「기업」/「업체」) · 묶음 「4곳 · 110명」(미공개 「4곳」) */
+  function facRepItemOf(c) {
+    var best = null, bestC = -1;
+    for (var i = 0; i < c.items.length; i++) {
+      var s = facStaffOf(c.items[i].it);
+      var n = s ? s.c : -1;
+      if (n > bestC) { bestC = n; best = c.items[i]; }
+    }
+    return best || c.items[0];
+  }
+  function facRepNameOf(c) {
+    var it = facRepItemOf(c);
+    var nm = String((it && it.it && it.it.name) || '').trim();
+    if (nm) return nm;
+    return facShortRoad((it && (it.q || (it.it && it.it.addr))) || '');
+  }
   function facBadgeHtml(c, kind, ttl) {
-    var cnt = c.items.length, nm = '', cntTxt = '', stTotal = 0, anyGuess = false, has = false;
+    var cnt = c.items.length, nm = '', botTxt = '', stTotal = 0, anyGuess = false, has = false;
     if (cnt > 1) {
-      nm = facClusterLabel(c);
+      nm = facRepNameOf(c) + ' 외 ' + fmt(cnt - 1);
       for (var i = 0; i < c.items.length; i++) {
         var s0 = facStaffOf(c.items[i].it);
         if (s0) { stTotal += s0.c; has = true; if (s0.guess) anyGuess = true; }
       }
-      cntTxt = ' · ' + fmt(cnt) + '곳';
+      botTxt = fmt(cnt) + '곳' + (has ? (' · ' + fmt(stTotal) + '명') : '');
     } else {
-      nm = String((c.items[0].it && c.items[0].it.name) || '');
+      nm = facRepNameOf(c);
       var s1 = facStaffOf(c.items[0].it);
       if (s1) { stTotal = s1.c; has = true; anyGuess = s1.guess; }
+      botTxt = has ? (fmt(stTotal) + '명') : (kind === 'sme' ? '업체' : '기업');
     }
-    var meta = cntTxt + (has ? (' · ' + fmt(stTotal) + '명') : '');
-    var metaHtml = (cntTxt || has)
-      ? ('<b class="fs">' + esc(meta) + (has && anyGuess ? '<i class="fq" title="같은 시군구 내 동일 이름 1곳만 존재해 시군구 일치 추정">추정</i>' : '') + '</b>')
-      : '';
-    return '<div class="lymk lyfact lyfact-lb ' + kind + '" title="' + esc(ttl) + '"><span class="fn">' + esc(nm) + '</span>' + metaHtml + '</div>';
+    var dotCol = kind === 'sme' ? '#0F766E' : (kind === 'mix' ? 'linear-gradient(90deg,#1E3A5F 50%,#0F766E 50%)' : '#1E3A5F');
+    var qHtml = (has && anyGuess) ? '<i class="fq" title="같은 시군구 내 동일 이름 1곳만 존재해 시군구 일치 추정">추정</i>' : '';
+    return '<div class="lymk lyfact ' + kind + '" title="' + esc(ttl) + '">' +
+        '<div class="fc-top"><span class="fc-nm">' + esc(nm) + '</span></div>' +
+        '<div class="fc-bot"><b>' + esc(botTxt) + '</b>' + qHtml + '</div>' +
+      '</div>' +
+      '<span class="lyfact-stem" style="background:' + dotCol + '" aria-hidden="true"></span>' +
+      '<span class="lyfact-dot" style="background:' + dotCol + '" aria-hidden="true"></span>';
   }
   /* 공단·기업 레이어 ON 시 같은 도로명주소·같은 업체명의 단독 1업소(보라 원 「1」) 숨김용 색인 */
   var facStoreSuppress = null;
@@ -18343,7 +18467,7 @@
       var cnt = c.items.length, kind2 = (c.corpCount && c.smeCount) ? 'mix' : (c.corpCount ? 'corp' : 'sme');
       var kindTxt = kind2 === 'mix' ? '기업·업체' : (kind2 === 'corp' ? '기업' : '업체');
       var it0 = c.items[0].it;
-      var nm = cnt > 1 ? facClusterLabel(c) + ' · ' + kindTxt + ' ' + fmt(cnt) + '곳' : it0.name;
+      var nm = cnt > 1 ? (facRepNameOf(c) + ' 외 ' + fmt(cnt - 1) + ' · ' + kindTxt + ' ' + fmt(cnt) + '곳') : it0.name;   /* v21.9.13 (#76972) — 주소 대신 대표 상호 */
       var sub = cnt > 1 ? [kindTxt + ' ' + fmt(cnt) + '곳', (it0.q || '')].filter(Boolean).join(' · ') : [it0.induty || '', (Number(it0.area) > 0 ? '건축면적 ' + fmt(it0.area) + '㎡' : '')].filter(Boolean).join(' · ');
       return { name: nm, sub: sub, lat: c.lat, lng: c.lng, dist: c.dist,
         open: (function (cc) { return function () { if (cc.items.length > 1) showFactoryGroupDetail(cc); else showFactoryDetail(cc.items[0]); }; })(c) };
@@ -18366,7 +18490,7 @@
         var cnt = c.items.length, kind = (c.corpCount && c.smeCount) ? 'mix' : (c.corpCount ? 'corp' : 'sme');
         var cd = c.dist;
         var kindTxt = kind === 'mix' ? '기업·업체' : (kind === 'corp' ? '기업' : '업체');
-        var label = cnt > 1 ? facClusterLabel(c) : '';
+        var label = cnt > 1 ? (facRepNameOf(c) + ' 외 ' + (cnt - 1)) : '';
         var namesPrev = c.items.slice(0, 3).map(function (x) { return x.it.name; }).join(', ') + (cnt > 3 ? (' 외 ' + (cnt - 3) + '곳') : '');
         var ttl = cnt > 1
           ? (label + ' · ' + kindTxt + ' ' + cnt + '곳 · ' + namesPrev + ' · 직선 ' + compDistTxt(cd) + ' · 도보 약 ' + compWalkMin(cd) + '분')
@@ -27412,11 +27536,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.12';
+  var APP_VERSION = '2026.12.30-v21.9.13';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.30-v21.9.13 — (#76874·#76888·#76897·#76961·#76972·#77007) 전국→현 위치 빨려 들어가는 줌인 복원 + 로그인/시작 화면 제작자 Credit + 공단·기업 2줄 네이비 카드 마커 + 활성 탭/버튼 시그니처 블루(#2563EB) 통일: ① (#76874) 앱 시작 전국 지도→현 위치 줌인 복원 — 중간 줌 타일 재요청 0(하얀 번쩍임 0) 그대로 #map 컨테이너를 GPS 목표 좌표(transform-origin) 기준 CSS scale(1)→scale(3) 0.6초 확대 → 확대 끝 순간 이미 z=16으로 바꾼 현 위치 지도를 scale(1.12)→scale(1) 미세 착지 + 0.3초 베일 페이드 → 종료 후 transform none 초기화(Naver 지도 클릭·좌표 어긋남 방지) · prefers-reduced-motion은 애니메이션 없이 1회 페이드 · 지도 조작 시 즉시 취소 ② (#76888·#76897) 로그인 화면·시작(스플래시) 화면 하단에 「Crafted by yg6072@gmail.com」(mailto:yg6072@gmail.com · 11px #64748B · hover #2563EB · 밑줄 없음 · letter-spacing 0.02em) 제작자 Credit 추가 ③ (#76961·#76972) 공단·기업 마커 2줄 네이비 카드 — 윗줄(기존 다크 네이비 #1E3A5F 헤더·흰 글씨) = 대표 상호(단일 업체명 / 묶음은 인원수 최대 업체 「○○테크 외 3」·상호 없을 때만 짧은 주소 폴백) · 아랫줄(흰 배경·짙은 글씨) = 인원·곳수만(단일 「159명」·묶음 「4곳 · 110명」·미공개 「기업」/「4곳」) · border-radius 6px · 아래 얇은 줄기+꼭짓점으로 실제 좌표에 정확히 꽂힘 · 가로 폭 축소(말줄임)로 밀집 구간 겹침 감소 ④ (#77007) 활성 필터 탭·진한 버튼·테이블 헤더를 시그니처 블루(#2563EB · hover #1D4ED8 · 연한 배경 #EFF6FF)로 통일 — 신축APT·만료점검·폐점점검 연도/유형 탭(.ds-exptabs button.on) · 담배공고/노유자/담배소매인 필터 칩(.ds-chip.on) · 유동 추정치 안내 버튼 · PC 「모바일로 돌아가기」 · 전용 시트 헤더 점 · 신축APT·만료점검·폐점점검 표 헤더(na-thead·ex-thead·cl-thead) · 폐점점검 선택 행 · 지도 마커/브랜드 색과 본문 제목 텍스트는 유지 · ?v=21913',
     '2026.12.30-v21.9.12 — (#76817·#76830·#76850·#76862) PC 좌측 시트 유지 + 방향 점선·화살표 흐르는 애니메이션 + 하단 탭 지도보기→상권분석: ① (#76817) PC(≥900px)에서 버스정류장·경쟁점·상가 업소·아파트 등 목록·마커를 눌러 상세 카드를 열어도 좌측 「지도보기」 시트를 숨기거나 접지 않고 유지 — 상세 카드를 시트 오른쪽 436px 컬럼(폭 min(404px, 100vw−512px))에 나란히 배치(겹침 0px) · 펼친 시트(sheet-open)와 함께 떠도 상세 카드 표시 · 목록 항목 클릭 시 PC는 시트 접힘 없음(접혀 있으면 펼침) · 모바일(≤899px)은 기존 자동 접힘 그대로 ② (#76830·#76850·#76862) 선택 대상 방향 표시 개선 — 중심 SITE→대상 핀까지 흐르는 점선(stroke-dasharray + stroke-dashoffset @keyframes · 1.15s linear infinite · prefers-reduced-motion 존중) + 화살촉 1개를 선의 끝(대상 마커 링 바깥 가장자리 2px 앞)에만 배치해 대상 중심을 정확히 가리킴 · 선 중간 화살표 없음 · 전 레이어 공통 SVG 오버레이(#aptDirSvg · rAF로 지도 이동·모프 중에도 추적) ③ (#76862) 하단 첫 탭 라벨 지도보기 → 상권분석(하단 3탭 상권분석·인허가·환경설정)',
     '2026.12.30-v21.9.11 — (#76671·#76686·#76695·#76704) 하단 3탭(지도보기·인허가·환경설정) + 환경설정 › 출처·매뉴얼 서브페이지: ① (#76671) AI분석 탭 → 「인허가」 탭 — 문서/체크리스트 SVG · 완전한 빈 공란(내용은 사용자가 PC에서 직접 작성 예정) ② (#76686·#76695) 환경설정 › 계정·보안 아래 · 앱 정보 위에 「출처·매뉴얼 ›」 1줄 이동 행 추가 — 누르면 아코디언 펼침이 아니라 전용 서브페이지로 전환(상단 「‹ 환경설정」 뒤로가기 · 제목 「출처·매뉴얼」) — 조작법 3줄 + 유형별 출처 22행 그대로 ③ (#76686) 하단 4번째 탭 「출처·매뉴얼」 제거 → 3탭 가로 균등 정렬 ④ 지도보기 시트 「출처 보기」도 같은 서브페이지로 이동',
     '2026.12.30-v21.9.10 — (#76568·#76573·#76578·#76587·#76647) 환경설정 정돈 + 지도보기 「추가 정보」 + 매물정보 칩 삭제: ① 환경설정 — 「지도 레이어」 카드 삭제(레이어 ON/OFF는 지도 오른쪽 [레이어]·[범례]) · 마스코트 컬러 안내문 삭제 · 데이터·캐시 컴팩트 정렬(캐시 보관/저장 캐시/새로고침·비우기) · 제외 경쟁점 0곳은 「없음」 1줄(1곳 이상은 목록·복원 아코디언 유지) · 자동 로그인 부제 1줄(이 기기에 로그인 유지 / 탭을 닫으면 로그아웃) · 앱 정보 — 버전 CVS SITE:MAP v21.9.10 · 「업데이트 내역」/「PC 화면으로 보기」 가로 2열 · 긴 PC 안내문 삭제 · 푸터 © yg6072@gmail.com · 만든이 전영기 · 카드 간격·행 패딩 균일화 ② 지도보기 시트 맨 아래(상권 인프라 아래) 조용한 「추가 정보」 1줄 가로 스크롤 칩 — 현재 권역 안에 있고 꺼져 있는 정적 옵션 레이어만 표시(종합병원 · 공공기관 · 정비구역 · 신축APT(오늘 기준 과거 입주 제외) · 도서관(이미 로드된 경우만)) · 칩 탭 시 setLayerOn(name, true)로 켜고 칩 제거 · 분석 완료 뒤에만 계산(초기 분석 속도 영향 0 · API 레이어 프리페치 0) · 전부 0건/다 켜짐이면 섹션 숨김 ③ (#76647) 매물정보 칩 삭제(상단 7칩 복원 — 분석지도 / 담배소매인 / 폐점점검 / 담배공고 / 신축APT / 만료점검 / 노유자체크) · 매물정보 패널·CSS·JS 제거 · 출처·매뉴얼 「교통·지도」 그룹으로 정리 · ?v=21910',
