@@ -2533,12 +2533,18 @@
     body.mode-newapt #detail { bottom: 16px; max-height: calc(100dvh - 76px); }
     body.mode-newapt .rrail { bottom: 16px; }
   }
-  /* 신축APT 핀: 좌표 점(.tp-dot 공용) + 설명선(.tp-stem 공용) + 세대수 알약 배지(4단계 컬러) */
-  .dmpin.na { height: 22px; padding: 0 7px; gap: 2px; background: #FFFFFF; color: var(--c, #2563EB); border: 1.5px solid var(--c, #2563EB); box-shadow: 0 2px 8px rgba(9, 14, 24, 0.24); font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; }
-  .dmpin.na .na-hh { font-size: 10px; font-weight: 900; letter-spacing: -0.02em; }
-  .dmpin.na .na-u { font-size: 8.5px; font-weight: 800; opacity: 0.82; }
+  /* v21.8.2 (#74465·IMG_0005) — 신축APT 핀 2줄 카드: 상단 헤더 바(세대수 4단계 컬러) [입주예정 반투명 배지 + 단지명] / 하단 흰 본문 [N,NNN 세대 + 2X년 X월]
+     · 기존 빨간 아파트 마커(#DC2626)와 한눈에 구분 — 컬러는 전부 4단계 블루/슬레이트(--c), 빨간 계열 0 · 좌표 점(.tp-dot 공용) + 설명선(.tp-stem 공용) 유지 */
+  .dmpin.na { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-width: 0; max-width: 196px; height: auto; padding: 0; border-radius: 10px; overflow: hidden; background: #FFFFFF; color: #0F172A; border: 1.5px solid var(--c, #2563EB); box-shadow: 0 2px 8px rgba(9, 14, 24, 0.26); font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .dmpin.na .na-top { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 3px 6px 2px 4px; background: var(--c, #2563EB); color: #FFFFFF; }
+  .dmpin.na .na-badge { flex: none; display: inline-flex; align-items: center; height: 14px; padding: 0 4px; border-radius: 4px; background: rgba(15, 23, 42, 0.20); color: #FFFFFF; font-size: 7.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+  .dmpin.na .na-nm { min-width: 0; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+  .dmpin.na .na-bot { display: flex; align-items: baseline; justify-content: center; gap: 2px; padding: 2px 6px 3px; background: #FFFFFF; border-top: 1px solid rgba(15, 23, 42, 0.08); white-space: nowrap; }
+  .dmpin.na .na-hh { font-size: 10px; font-weight: 900; letter-spacing: -0.02em; color: #0F172A; font-variant-numeric: tabular-nums; }
+  .dmpin.na .na-u { font-size: 8.5px; font-weight: 800; color: #334155; }
+  .dmpin.na .na-ym { margin-left: 2px; font-size: 8.5px; font-weight: 700; color: #94A3B8; letter-spacing: -0.02em; }
   .dm-wrap .dmpin.na { transform: translate(-50%, calc(-100% - 12px)); }
-  .dm-wrap .dmpin.na.sel { transform: translate(-50%, calc(-100% - 12px)) scale(1.12); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.30), 0 4px 14px rgba(9, 14, 24, 0.44); }
+  .dm-wrap .dmpin.na.sel { transform: translate(-50%, calc(-100% - 12px)) scale(1.1); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.30), 0 4px 14px rgba(9, 14, 24, 0.44); }
   /* 신축APT 시트: 입주 연월 범위 필터 · 목록표 · 합계 행 */
   .ds-narange { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; padding: 0 2px; min-height: 30px; }
   .ds-narange .nr-lab { flex: none; font-size: 10px; font-weight: 800; color: var(--quiet); letter-spacing: -0.02em; white-space: nowrap; }
@@ -24779,6 +24785,12 @@
   function naTierOf(hh) { var n = Number(hh) || 0; for (var i = 0; i < NA_TIERS.length; i++) if (n <= NA_TIERS[i].max) return i; return 3; }
   function naTierDef(t) { return NA_TIERS[t] || NA_TIERS[0]; }
   function naYmKey(ym) { var s = String(ym == null ? '' : ym).trim(); if (/^\d{4}$/.test(s)) s += '-12'; return s; }
+  /* v21.8.2 (#74465) — 현재 연월(YYYY-MM)을 런타임에 계산(하드코딩 0) · 이번 달 이전 입주 완료 단지는 신축APT 전용 모드에서 전부 자동 제외 */
+  function naCurYm() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m;
+  }
   function naYmTxt(ym) {
     var s = String(ym == null ? '' : ym).trim();
     var m = /^(\d{4})-(\d{2})$/.exec(s);
@@ -24841,16 +24853,23 @@
     }).then(function (d) {
       if (!d || !d.ok || !Array.isArray(d.items) || !d.items.length) throw new Error('empty');
       A.meta = d.meta || {};
-      var items = [];
+      /* v21.8.2 (#74465) — 이번 달(naCurYm) 이전 입주 완료 단지는 로드 단계에서 자동 제외 → 목록표·헤더 건수/합계·4단계 칩 카운트·관심 지역 피커 카운트·지도 핀/클러스터·연월 드롭다운 선택지에 전부 반영 */
+      var curYm = naCurYm();
+      var items = [], rawN = 0, pastN = 0;
       for (var i = 0; i < d.items.length; i++) {
         var it = d.items[i]; if (!it) continue;
         var lat = Number(it.lat), lng = Number(it.lng);
         if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) continue;
+        rawN++;
+        var ymk = naYmKey(it.ym);
+        if (ymk < curYm) { pastN++; continue; }   /* 과거 입주(이번 달 미만) 자동 제외 — 원본 data/new-apt.json 은 그대로 보존 */
         var hh = Number(it.households) || 0;
-        items.push({ i: i, name: String(it.name || ''), region: String(it.region || ''), type: String(it.type || ''), ym: String(it.ym || ''), ymk: naYmKey(it.ym), addr: String(it.addr || ''), hh: hh, tier: naTierOf(hh), lat: lat, lng: lng, p: it.p || '' });
+        items.push({ i: i, name: String(it.name || ''), region: String(it.region || ''), type: String(it.type || ''), ym: String(it.ym || ''), ymk: ymk, addr: String(it.addr || ''), hh: hh, tier: naTierOf(hh), lat: lat, lng: lng, p: it.p || '' });
       }
-      A.items = items;
+      A.items = items; A.curYm = curYm; A.rawCount = rawN; A.pastCount = pastN;
       var per = dedNaPeriod(A);
+      if (per.from < curYm) per.from = curYm;                       /* 기본 시작 연월 = 현재 연월 자동 설정 */
+      if (per.to < curYm) { per.from = curYm; per.to = curYm; }     /* 데이터 최대 연월이 현재 연월보다 이르면 0건 안내 */
       A.ymFrom = per.from; A.ymTo = per.to;
       A.ready = true; A.loading = false; A._p = null;
       if (DED.mode === 'newapt') dedNaRender();
@@ -24892,9 +24911,11 @@
     for (var y = yMin; y <= yMax; y++) h += '<option value="' + y + '"' + (String(y) === String(sel) ? ' selected' : '') + '>' + String(y).slice(-2) + '년</option>';
     return h;
   }
-  function naMonthOpts(sel) {
-    var h = '';
-    for (var m = 1; m <= 12; m++) { var v = (m < 10 ? '0' : '') + m; h += '<option value="' + v + '"' + (v === String(sel) ? ' selected' : '') + '>' + v + '월</option>'; }
+  /* v21.8.2 (#74465) — minM: 이번 달(curYM) 이전 월은 선택지에서 제외 (현재 연도일 때만 1 → minM) */
+  function naMonthOpts(sel, minM) {
+    var h = '', lo = Number(minM) || 1;
+    if (lo < 1) lo = 1;
+    for (var m = lo; m <= 12; m++) { var v = (m < 10 ? '0' : '') + m; h += '<option value="' + v + '"' + (v === String(sel) ? ' selected' : '') + '>' + v + '월</option>'; }
     return h;
   }
   function naSortHead(A, key, label) {
@@ -24917,20 +24938,25 @@
     var cntEl = $('dsCount'); if (cntEl) cntEl.textContent = cntTxt;
     var favEl = $('dsFavNow'); if (favEl) favEl.textContent = (A.region || '대전');
     var subEl = $('dedSub'); if (subEl) subEl.textContent = (A.region || '대전') + ' · ' + cntTxt + ' · ' + naYmShort(A.ymFrom) + '~' + naYmShort(A.ymTo);
-    /* 입주 연월 범위 필터 (시작 ~ 종료) */
+    /* 입주 연월 범위 필터 (시작 ~ 종료) — v21.8.2 (#74465): 선택지도 현재 연월(curYM) 이전은 자동 제외 · 기본 시작값 = curYM */
+    var curYm = naCurYm(), curY = curYm.slice(0, 4), curM = Number(curYm.slice(5, 7));
     var rgEl = $('dsNaRange');
     if (rgEl) {
-      var yMin = 9999, yMax = 0;
-      for (var yi = 0; yi < A.items.length; yi++) { var yy = Number(String(A.items[yi].ymk).slice(0, 4)); if (yy) { if (yy < yMin) yMin = yy; if (yy > yMax) yMax = yy; } }
-      if (!isFinite(yMin) || yMin > yMax) { yMin = 2026; yMax = 2028; }
+      var yMin = Number(curY), yMax = Number(curY);
+      for (var yi = 0; yi < A.items.length; yi++) { var yy = Number(String(A.items[yi].ymk).slice(0, 4)); if (yy > yMax) yMax = yy; }
       var fy = String(A.ymFrom || '').slice(0, 4), fm = String(A.ymFrom || '').slice(5, 7);
       var ty = String(A.ymTo || '').slice(0, 4), tm = String(A.ymTo || '').slice(5, 7);
+      if (Number(fy) < Number(curY)) { fy = curY; fm = curYm.slice(5, 7); }
+      if (Number(ty) < Number(curY)) { ty = curY; tm = curYm.slice(5, 7); }
+      if (Number(ty) > yMax) yMax = Number(ty);
+      if (Number(fy) > yMax) yMax = Number(fy);
+      var fmLo = (Number(fy) === Number(curY)) ? curM : 1, tmLo = (Number(ty) === Number(curY)) ? curM : 1;
       rgEl.innerHTML = '<span class="nr-lab">입주 연월</span>' +
         '<select id="naFromY" aria-label="입주 연월 시작 연도">' + naYearOpts(fy, yMin, yMax) + '</select>' +
-        '<select id="naFromM" aria-label="입주 연월 시작 월">' + naMonthOpts(fm) + '</select>' +
+        '<select id="naFromM" aria-label="입주 연월 시작 월">' + naMonthOpts(fm, fmLo) + '</select>' +
         '<span class="nr-sep">~</span>' +
         '<select id="naToY" aria-label="입주 연월 종료 연도">' + naYearOpts(ty, yMin, yMax) + '</select>' +
-        '<select id="naToM" aria-label="입주 연월 종료 월">' + naMonthOpts(tm) + '</select>';
+        '<select id="naToM" aria-label="입주 연월 종료 월">' + naMonthOpts(tm, tmLo) + '</select>';
       rgEl.classList.remove('hidden');
     }
     /* 세대수 4단계 범례 칩 (클릭 = 그 구간만 필터) */
@@ -24950,7 +24976,9 @@
       naSortHead(A, 'ym', '입주년월') +
       naSortHead(A, 'hh', '총세대수') +
       '</div>');
-    if (!rows.length) {
+    if (!A.items.length) {
+      html.push('<div class="na-empty">현재 연월(' + esc(A.curYm || curYm) + ') 이후 입주예정 단지가 없습니다.<br><span style="font-weight:600;color:#94A3B8">신축APT 데이터 기준 기간이 지났습니다. 새 데이터가 반영되면 자동으로 표시됩니다.</span></div>');
+    } else if (!rows.length) {
       html.push('<div class="na-empty">' + esc((A.region === '전체' ? '전체' : (A.region || '대전'))) + ' · ' + esc(naYmShort(A.ymFrom) + ' ~ ' + naYmShort(A.ymTo)) + ' 조건에 맞는 입주예정 단지가 없습니다.<br><span style="font-weight:600;color:#94A3B8">기간을 넓히거나 세대수 구간을 「전체」로 바꿔 보세요.</span></div>');
     } else {
       for (var r = 0; r < rows.length; r++) {
@@ -24979,7 +25007,7 @@
     var out = [];
     for (var i = 0; i < (A.rows || []).length; i++) {
       var it = A.rows[i], td = naTierDef(it.tier);
-      out.push({ kind: 'newapt', id: String(it.i), lat: it.lat, lng: it.lng, color: td.color, pinText: '신축', hh: it.hh, shortName: it.name, rank: 3 - it.tier,
+      out.push({ kind: 'newapt', id: String(it.i), lat: it.lat, lng: it.lng, color: td.color, pinText: '입주예정', hh: it.hh, shortName: it.name, ymTxt: naYmTxt2(it.ym), rank: 3 - it.tier,
         title: it.name + ' · ' + naTypeTag(it.type) + ' · ' + naYmFull(it.ym) + ' 입주예정 · ' + fmt(it.hh) + '세대' });
     }
     return out;
@@ -24992,7 +25020,44 @@
     dedRenderPins(items);
     if (DED.mode === 'newapt' && !A._viewInit && items.length) { A._viewInit = true; dedNaInitialView(items); }
   }
-  /* v21.8.0 — 신축APT 화면 맞춤: 모바일은 하단 시트 위 영역 · PC(≥900px)는 v21.6.8 좌측 404px 컬럼 오른쪽 지도 전체 영역 기준 */
+  /* v21.8.2 (#74465) — 신축APT 가시 영역 실측(시트·상세 카드·상단 바에 가리지 않는 지도 영역)
+     · 모바일: 상단 「< 상권분석으로 돌아가기」 아래 ~ 하단 시트(또는 상세 카드) 상단 - 16px
+     · PC(≥900px): 좌측 404px 컬럼(시트·상세 카드) 오른쪽 ~ 화면 오른쪽 - 16px
+     · 높이 트랜지션 중에도 최종값이 나오도록 시트 높이는 CSS 규칙(펼침 = min(52vh, 100dvh - 124px) · 접힘 56px)으로 계산하고,
+       상세 카드는 위치가 고정된 bottom + offsetHeight 로 계산(등장 애니메이션 transform 영향 0) */
+  function naSheetFinalH(sh, H) {
+    if (sh.classList.contains('collapsed')) return 56;
+    return Math.min(H * 0.52, H - 124);
+  }
+  function naVisibleRect() {
+    var W = window.innerWidth || 390, H = window.innerHeight || 800;
+    var bar = $('dedBar'), barB = 0;
+    if (bar && !bar.classList.contains('hidden')) { var br = bar.getBoundingClientRect(); if (br.height > 0) barB = br.bottom; }
+    var det = $('detail');
+    var detOpen = !!(det && !det.classList.contains('hidden') && det.offsetHeight > 0);
+    var sh = $('dedSheet');
+    var shShow = !!(sh && !sh.classList.contains('hidden') && !sh.classList.contains('dedaway'));
+    var l, r, t, b;
+    if (W >= 900) {
+      var colR = 0;
+      if (shShow) { var sl = parseFloat(getComputedStyle(sh).left); if (!isFinite(sl)) sl = 16; colR = Math.max(colR, sl + sh.offsetWidth); }
+      if (detOpen) { var dl = parseFloat(getComputedStyle(det).left); if (!isFinite(dl)) dl = 16; colR = Math.max(colR, dl + det.offsetWidth); }
+      l = (colR > 0 ? colR : 0) + 16;
+      r = W - 16; t = Math.max(barB + 10, 54); b = H - 16;
+    } else {
+      l = 16; r = W - 58; t = Math.max(barB + 18, 54); b = H - 16;
+      if (detOpen) {
+        var db = parseFloat(getComputedStyle(det).bottom); if (!isFinite(db)) db = 18;
+        b = Math.min(b, H - db - det.offsetHeight - 16);
+      } else if (shShow) {
+        var sb = parseFloat(getComputedStyle(sh).bottom); if (!isFinite(sb)) sb = 8;
+        b = Math.min(b, H - sb - naSheetFinalH(sh, H) - 16);
+      }
+    }
+    var w = Math.max(160, r - l), h = Math.max(140, b - t);
+    return { l: l, r: l + w, t: t, b: t + h, w: w, h: h, cx: l + w / 2, cy: t + h / 2, W: W, H: H };
+  }
+  /* v21.8.0 — 신축APT 화면 맞춤: 가시 영역 정중앙에 핀/클러스터 묶음이 오게(양쪽 대칭 여백으로 2줄 카드가 가장자리에서 잘리지 않게) */
   function dedNaFitPins(items, maxZoom) {
     if (!ENGINE || !items || !items.length) return false;
     var minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
@@ -25003,12 +25068,11 @@
       if (it.lng < minLng) minLng = it.lng; if (it.lng > maxLng) maxLng = it.lng;
     }
     if (!isFinite(minLat)) return false;
-    var H = window.innerHeight || 800, W = window.innerWidth || 390;
-    var left, topPad, rightPad, bottomPad, sheetH = 0;
-    if (W >= 900) { left = 436; topPad = 60; rightPad = 16; bottomPad = 16; }
-    else { left = 16; topPad = 54; rightPad = 58; bottomPad = 24; sheetH = dedSheetH(); }
-    var availH = Math.max(140, H - topPad - sheetH - bottomPad);
-    var availW = Math.max(140, W - left - rightPad);
+    var rc = naVisibleRect();
+    var H = rc.H, W = rc.W;
+    var padX = 46, padY = 40;   /* 대칭 여백 — 중심은 가시 영역 정중앙 그대로 */
+    var availH = Math.max(120, rc.h - padY * 2);
+    var availW = Math.max(120, rc.w - padX * 2);
     var midLat = (minLat + maxLat) / 2, midLng = (minLng + maxLng) / 2;
     var wM = Math.max(60, (maxLng - minLng) * 111320 * Math.cos(midLat * Math.PI / 180));
     var hM = Math.max(60, (maxLat - minLat) * 110540);
@@ -25018,11 +25082,22 @@
       if (wM / mpp <= availW && hM / mpp <= availH) break;
       z--;
     }
-    var cx = left + availW / 2, cy = topPad + availH / 2;
+    var cx = rc.cx, cy = rc.cy;
     var wx = lngToWorldX(midLng, z) - (cx - W / 2);
     var wy = latToWorldY(midLat, z) - (cy - H / 2);
     ENGINE.setView(worldYToLat(wy, z), worldXToLng(wx, z), z, true);
     return true;
+  }
+  /* v21.8.2 (#74465) — 행·핀 클릭 시 이동 좌표를 가시 영역(모바일 시트/상세 카드 위 · PC 우측 지도 영역) 정중앙에 배치 */
+  function dedNaFocusPoint(lat, lng, animate) {
+    if (!ENGINE) return;
+    var z = 16; try { z = Number(ENGINE.getZoom()); } catch (e) {}
+    if (!isFinite(z)) z = 16;
+    z = Math.max(15, Math.min(17, z));
+    var rc = naVisibleRect();
+    var wx = lngToWorldX(lng, z) - (rc.cx - rc.W / 2);
+    var wy = latToWorldY(lat, z) - (rc.cy - rc.H / 2);
+    ENGINE.setView(worldYToLat(wy, z), worldXToLng(wx, z), z, animate !== false);
   }
   function dedNaInitialView(items) {
     if (!ENGINE) return;
@@ -25038,7 +25113,7 @@
   function dedNaFocus(id, animate) {
     var pins = (DED.lastItems || []).filter(function (x) { return x.kind === 'newapt' && String(x.id) === String(id); });
     if (!pins.length || !ENGINE) return false;
-    dedFocusPoint(pins[0].lat, pins[0].lng, animate !== false);
+    dedNaFocusPoint(pins[0].lat, pins[0].lng, animate !== false);
     return true;
   }
   function dedNaMarkRows() {
@@ -25152,11 +25227,14 @@
           var sel = DED.selId && DED.selId === it0.id;
           var html;
           if (it0.kind === 'newapt') {
-            /* v21.8.0 (#73971·#73985) — 신축APT 핀: 좌표 점(.tp-dot · 숨쉬기 pulse) + 얇은 설명선(.tp-stem) + 세대수 알약(4단계 컬러) */
+            /* v21.8.2 (#74465·IMG_0005) — 신축APT 핀 2줄 카드: 좌표 점(.tp-dot·숨쉬기 pulse) + 설명선(.tp-stem) +
+               상단 헤더 바(4단계 컬러) [입주예정 반투명 배지 + 단지명] / 하단 흰 본문 [N,NNN 세대 + 2X년 X월] — 기존 빨간 아파트와 구분 */
             html = '<span class="tp-dot" style="--c:' + it0.color + '" aria-hidden="true"></span>' +
               '<span class="tp-stem" style="background:' + it0.color + '" aria-hidden="true"></span>' +
               '<div class="dmpin na' + (sel ? ' sel' : '') + '" style="--c:' + it0.color + '" title="' + esc(it0.title) + '">' +
-              '<span class="na-hh">' + fmt(it0.hh) + '</span><span class="na-u">세대</span></div>';
+              '<div class="na-top"><span class="na-badge">입주예정</span><span class="na-nm">' + esc(it0.shortName || '') + '</span></div>' +
+              '<div class="na-bot"><span class="na-hh">' + fmt(it0.hh) + '</span><span class="na-u">세대</span><span class="na-ym">' + esc(it0.ymTxt || '') + '</span></div>' +
+              '</div>';
           } else if (it0.kind === 'tobacco') {
             /* v21.4.8 (#70446·#70455·#70472) — v21.4.6의 1줄 컴팩트 핀([BI/유형 뱃지] + 짧은 상호명)에
                실제 좌표 점(.tp-dot · 은은한 숨쉬기 pulse)과 얇은 설명선(.tp-stem)을 연결 */
@@ -25493,6 +25571,9 @@
     var fy = $('naFromY'), fm = $('naFromM'), ty = $('naToY'), tm = $('naToM');
     if (!fy || !fm || !ty || !tm) return;
     var from = fy.value + '-' + fm.value, to = ty.value + '-' + tm.value;
+    var curYm = naCurYm();
+    if (from < curYm) from = curYm;   /* v21.8.2 (#74465) — 현재 연월 이전은 선택 불가(방어) */
+    if (to < curYm) to = curYm;
     if (from > to) { if (t.id === 'naFromY' || t.id === 'naFromM') to = from; else from = to; }
     A.ymFrom = from; A.ymTo = to;
     dedNaRender();
@@ -25604,7 +25685,7 @@
     var naHh = 0; if (A && A.rows) for (var nh = 0; nh < A.rows.length; nh++) naHh += A.rows[nh].hh || 0;
     return {
       mode: DED.mode, sel: DED.selId, pins: DED.pins.length, lastItems: (DED.lastItems || []).length,
-      na: A ? { ready: A.ready, loading: A.loading, err: A.err, items: (A.items || []).length, region: A.region, ymFrom: A.ymFrom, ymTo: A.ymTo, tierFilter: A.tierFilter, sortKey: A.sortKey, sortDir: A.sortDir, rows: (A.rows || []).length, hh: naHh, clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPills: document.querySelectorAll('#map .dm-wrap .dmpin.na').length } : null,
+      na: A ? { ready: A.ready, loading: A.loading, err: A.err, curYm: A.curYm || (typeof naCurYm === 'function' ? naCurYm() : ''), rawCount: A.rawCount, pastCount: A.pastCount, items: (A.items || []).length, region: A.region, ymFrom: A.ymFrom, ymTo: A.ymTo, tierFilter: A.tierFilter, sortKey: A.sortKey, sortDir: A.sortDir, rows: (A.rows || []).length, hh: naHh, clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPills: document.querySelectorAll('#map .dm-wrap .dmpin.na').length, pinCards: document.querySelectorAll('#map .dm-wrap .dmpin.na .na-top').length, vis: (typeof naVisibleRect === 'function' ? naVisibleRect() : null) } : null,
       tob: T ? { ready: T.ready, loading: T.loading, err: T.err, rows: (T.rows || []).length, favs: T.favs, typeFilter: T.typeFilter, geo: Object.keys(T.geo || {}).length, geoFail: Object.keys(T.geoFail || {}).length, queue: T.geoQueue.length, pending: Object.keys(T.geoPending || {}).length } : null,
       kin: K ? { favs: K.favs, rows: (K.rows || []).length, all: (K.allRows || []).length, raw: (K.allRaw || []).length, excluded: (K.allRaw || []).filter(function (x) { return !!x.exclReason; }).length, apt: (K.allRows || []).filter(function (x) { return !!x.aptKind; }).length, onlyApt: !!K.onlyApt, includeExcluded: !!K.includeExcluded, precise: (K.allRows || []).filter(function (x) { return !!x.geoPrecise; }).length, preciseQueue: (K.preciseQueue || []).length, precisePending: Object.keys(K.precisePending || {}).length, riskFilter: K.riskFilter, typeFilter: K.typeFilter, red: (K.allRows || []).filter(function (x) { return x.risk === 'red'; }).length, amber: (K.allRows || []).filter(function (x) { return x.risk === 'amber'; }).length, green: (K.allRows || []).filter(function (x) { return x.risk === 'green'; }).length, geo: Object.keys(K.geo || {}).length, geoFail: Object.keys(K.geoFail || {}).length } : null
     };
@@ -25766,10 +25847,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.1';
+  var APP_VERSION = '2026.12.30-v21.8.2';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
-    '2026.12.30-v21.8.1 — (#74243·#74267·#74304·#74315·#74346·#74410·#74422·IMG_0053·IMG_0055) 8건 폴리시 패치: ① 선택 위치 강조 펄스 — 파란 두꺼운 이중 원 → 선명한 앰버/오렌지(#F97316) 2px 얇은 1겹 물결 + 강조 핀 scale(1.1)·그림자 ② 공공기관 부제가 분류명과 같으면 중복 표기 제거 — 「정원 비공개」 1회(1,093곳 공통) ③ 「켜진 레이어」 0건 레이어 → 연회색(#94A3B8 · 500) 「0곳」, 로딩 중은 「로딩 중…」, 히트맵만 「표시 중」 ④ 요약 시트의 법정동 안내 줄 삭제(모바일·PC) ⑤ 조사·로딩 중(body.summary-loading) 빨간 중심원 파장(.cpulse) 숨김 보완(흰 테두리 2px 유지) ⑥ 빈 지도 1회 탭 중심 이동 제거 → 더블탭(320ms)·중심 핀 드래그로만 이동 + 더블클릭 줌 비활성 + placeholder 「주소 검색 또는 더블탭·핀 드래그」 ⑦ 신축APT 입주년월 2자리 연도(26년 10월 · 27년 2월)로 잘림 0 · 연도 드롭다운 26년·27년·28년 · 단지명 열 확대 ⑧ 신축APT 시트 입주 연월 아래 출처·기준 부제 삭제 · ?v=2181',
+    '2026.12.30-v21.8.2 — (#74465·IMG_0005) 신축APT 3건 개선: ① 현재 날짜 기준 과거 입주 단지 자동 제외 — 런타임 new Date()로 현재 연월(curYM) 계산(하드코딩 0 · 1일이 지나면 자동으로 다음 달 기준) → 이번 달 이전 입주 단지는 목록표·헤더 건수/합계·세대수 4단계 칩 카운트·관심 지역 피커 카운트·지도 핀/클러스터·연월 드롭다운 선택지에서 전부 자동 제외(오늘 2026-12 기준 전국 703→561곳·142곳 제외 · 대전 27→22곳·5곳 제외) · 기본 시작 연월 = 현재 연월 · 데이터 최대 연월이 지나면 0건 안내 ② 신축APT 개별 핀을 2줄 카드로 — 상단 헤더 바(세대수 4단계 컬러 #94A3B8/#60A5FA/#2563EB/#1D4ED8) [입주예정 반투명 배지 + 단지명(말줄임 · 최대 140px)] / 하단 흰 본문 [1,213 세대(볼드) + 27년 2월(연회색)] → 기존 빨간 아파트 마커(#DC2626)와 한눈에 구분 · 좌표 점(.tp-dot)·설명선(.tp-stem)·z≤15 숫자 클러스터 유지 ③ 핀 위치 중심부 정렬 — 실제 DOM(상단 바·시트·상세 카드) 기준 가시 영역 정중앙에 배치(모바일 = 상단 60px~시트/상세 상단-16px · PC = 좌측 404px 컬럼 오른쪽 지도 영역) · 시트 높이 트랜지션 중에도 최종 위치로 계산 · 행/핀 클릭 시에도 가시 영역 정중앙으로 이동 · ?v=2182',    '2026.12.30-v21.8.1 — (#74243·#74267·#74304·#74315·#74346·#74410·#74422·IMG_0053·IMG_0055) 8건 폴리시 패치: ① 선택 위치 강조 펄스 — 파란 두꺼운 이중 원 → 선명한 앰버/오렌지(#F97316) 2px 얇은 1겹 물결 + 강조 핀 scale(1.1)·그림자 ② 공공기관 부제가 분류명과 같으면 중복 표기 제거 — 「정원 비공개」 1회(1,093곳 공통) ③ 「켜진 레이어」 0건 레이어 → 연회색(#94A3B8 · 500) 「0곳」, 로딩 중은 「로딩 중…」, 히트맵만 「표시 중」 ④ 요약 시트의 법정동 안내 줄 삭제(모바일·PC) ⑤ 조사·로딩 중(body.summary-loading) 빨간 중심원 파장(.cpulse) 숨김 보완(흰 테두리 2px 유지) ⑥ 빈 지도 1회 탭 중심 이동 제거 → 더블탭(320ms)·중심 핀 드래그로만 이동 + 더블클릭 줌 비활성 + placeholder 「주소 검색 또는 더블탭·핀 드래그」 ⑦ 신축APT 입주년월 2자리 연도(26년 10월 · 27년 2월)로 잘림 0 · 연도 드롭다운 26년·27년·28년 · 단지명 열 확대 ⑧ 신축APT 시트 입주 연월 아래 출처·기준 부제 삭제 · ?v=2181',
     '2026.12.30-v21.8.0 — (#73971·#73985·#73994·IMG_0046·IMG_0047) 담배소매인 바로 아래 「신축APT」 전용 모드 추가: ① 우측 레일 담배소매인 아래 아파트 타일 · 진입 시 상단 「< 상권분석으로 돌아가기」 + 기존 상권 마커·레이더·시트 100% 숨김(복귀 시 원복) ② 한국부동산원 입주예정물량정보(data/new-apt.json · 2026-06-30 기준 · 2026-07~2028-06 · 전국 703곳 · 대전 27곳 · 추가 API 0건) 지연 로드 ③ 핀 = 숨쉬는 좌표 점(.tp-dot) + 얇은 설명선(.tp-stem) + 세대수 알약(4단계 컬러 100세대↓ #94A3B8 · 500세대↓ #60A5FA · 1,000세대↓ #2563EB · 1,000세대↑ #1D4ED8) · 광역 z≤15 숫자 클러스터(클릭 확대) ④ 시트 헤더 「신축APT · N곳 · X,XXX세대 · 관심 지역(전체·대전·세종·충북·충남·서울·경기…)」 · 입주 연월 범위(기본 2026-07~2028-06 · 변경 즉시 핀·클러스터·표·합계 동시 갱신) · 세대수 4단계 칩 필터 · 정렬 표(위치/단지명/입주년월/총세대수) + 합계 행(총 N개 단지 · 총 XX,XXX세대) · 핀/행 탭 → 상세 카드(분양 구분·입주예정·총 세대수·주소·네이버 지도 보기) · ?v=2180 캐시 갱신 ⑤ PC v21.6.8 좌측 404px 컬럼 규칙 그대로 · ?v=2180',
     '2026.12.30-v21.7.9 — (#73933·#73947·#74067·#74121·#74143·IMG_0044·IMG_0045·IMG_0048·IMG_0049·IMG_0050) 5건 묶음 패치: ① 스캔 중에도 중심 빨간원(.cmark) 흰 테두리 2px 유지(v21.6.9 border-color: transparent 제거 · 폭도 2.5px→2px) — 숨쉬는 파장 링(.cpulse)만 스캔 중 숨김 → 완료 후 복귀 ② 권역 선택 팝오버(.rpop) 세로 간격 정리 — 「직접입력」 라벨 음수 마진(-3px/-4px) 제거로 입력창 겹침 4px→0px · 프리셋↔라벨 10px · 라벨↔입력창 6px · 입력창↔적용 12px ③ 담배소매인 순간 보기 편의점 스냅 누락 수정(봉명네거리 CU·GS25) — 상호 정규화에 괄호 안 지점명 포함(대전유성지역자활센터(GS25유성자이점) ↔ GS25 유성자이점) + naver-comps 풀(동 검색어당 상위 5건)에 없는 단지 주소 편의점은 「브랜드+지점명」 /api/naver-local 1회 조회(localStorage 7일 캐시 · 동시 2건 · 미스 6h)로 실제 점포 좌표 보정 ④ 모바일 요약 시트: 접힘 미니바 탭 → AI분석·환경설정 패널과 같은 전체 높이(setSheet(true) · top/height 0px 동일)로 펼침(기존 peek 305px) · 펼칠 때 sBody.scrollTop=0 재확인으로 상단 세대수 숫자 잘림 0px ⑤ 지도 레이어 팝오버 상단 「전체 켜기 / 전체 끄기」 추가(16종 일괄 ON/OFF) · 지도보기 요약 시트 「켜진 레이어」를 16종 전체 기준으로 집계(세대수·이름표·경쟁점·업소수·버스·지하철·학교·숙박 + 보조 8종 + 히트맵 · 거리순 아코디언 포함) · ?v=2179',
     '2026.12.30-v21.7.8 — (#73881·IMG_0043·#74024) 노유자 핀 위치 보정 + 학교 안 유치원·어린이집 기본 제외: ① 한울유치원 핀이 아파트 중심(삼성한울아파트 814세대)에 꽂히던 원인은 상세를 열 때 도로명주소(가정로 43)를 지오코딩해 단지 대표점(58m 이동)으로 핀을 덮어쓰는 런타임 정밀 보정 → 보정 순서를 「시설명 네이버 지역검색(실제 건물 POI) 우선, 아파트·단지 주소는 지오코딩 건너뜀, 단독 건물만 주소 지오코딩」으로 수정하고 캐시 키를 siteon_kinder_geo_v2로 올려 오이동 캐시 무효화 ② 대전 유치원 113곳(비병설 63)·어린이집 790곳 좌표를 실제 건물 좌표로 데이터에 반영(네이버 지역검색 POI 759곳 · 주소 지오코딩 대표점 31곳 · 유치원은 원자료 대비 20m 이상 어긋난 곳만) → 어린이집 핀은 런타임 지오코딩 없이 즉시 표시 ③ 초등학교 병설유치원 외에 학교 안 유치원(부속·부설·대학·교내: 대전보건대부속·우송·건양대부속·대덕대부속·배재대부속·침례신학대부속·혜천·대전갈마)과 학교 안 어린이집(건양·KAIST 등)을 기본 제외(제외 시설 포함 토글로 복원) · 대전 추적 558곳 중 10곳 제외(548곳) ④ ../kinder/data/ fetch에 ?v=20261230a 캐시버스팅 추가 · ?v=2178',
