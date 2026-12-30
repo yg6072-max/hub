@@ -205,6 +205,15 @@
   /* v21.8.3 (#74532) — 선택 위치 강조: v21.8.1의 앰버 물결(fpBreath 숨쉬기) 제거 → 숨쉬지 않는 정적 앰버/오렌지(#F97316) 얇은 1겹 링 + 강조 핀 scale(1.1)·은은한 그림자 (animation: none · 고정 opacity 0.92) */
   .fpulse .fpr { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #F97316; background: rgba(249, 115, 22, 0.10); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); opacity: 0.92; transform: scale(1); animation: none; }
   .fpulse .fpdot { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: #F97316; border: 3px solid #FFFFFF; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2), 0 0 0 2px rgba(249, 115, 22, 0.28); transform: scale(1.1); }
+  /* v21.8.5 (#74633) — 지도보기 아파트 선택 강조: 주황 점(.fpulse) 대신 기존 아파트 마커(.aname/.bdot)에 경쟁점 최인접 배지(.near1)와 같은 빨간 강조 링(정적 · 애니메이션 0) + 중심 핀(.cmark)→선택 아파트 얇은 점선 방향선·화살표 */
+  .aname.aptfocus { z-index: 80; }
+  .aname.aptfocus::before { content: ''; position: absolute; inset: -3.5px; border-radius: 10px; border: 2px solid rgba(239, 68, 68, 0.62); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14); pointer-events: none; animation: none; }
+  .aname.sel.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.72), 0 6px 16px rgba(239, 68, 68, 0.26); }
+  .bdot.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.68), 0 0 0 5px rgba(239, 68, 68, 0.16), 0 1px 4px rgba(9, 14, 24, 0.35); outline: 2px solid rgba(239, 68, 68, 0.62); outline-offset: 1px; }
+  .bdot.sel.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.8), 0 0 0 5px rgba(239, 68, 68, 0.2), 0 2px 8px rgba(9, 14, 24, 0.45); }
+  .aptdir-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
+  .aptdir-arrow { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .aptdir-arrow svg { position: absolute; left: -6.5px; top: -6.5px; width: 13px; height: 13px; display: block; filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.95)); }
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
     width: 18px; height: 18px; border-radius: 50%;
@@ -1557,11 +1566,9 @@
   .lymk.lycv { --lc: #475569; height: 22px; padding: 0 8px; border: 2px solid #FFFFFF; background: var(--lc); color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); transform: translate(-50%, calc(-100% - 7px)); z-index: 60; }
   .lymk.lycv::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 0; height: 0; border-style: solid; border-width: 5px 4px 0 4px; border-color: var(--lc) transparent transparent transparent; }
   .lymk.lycv.mart { padding: 0 9px; letter-spacing: -0.03em; }
-  /* v20 — 현재 선택 업종의 최인접 1순위 경쟁점 배지에만 은은한 펄스/링 파동 (prefers-reduced-motion 시 정지) */
+  /* v21.8.5 (#74633) — 최인접 1순위 경쟁점 배지 반짝임(펄스) 삭제: mmNearPulse 애니메이션·키프레임 제거 → 숨쉬지 않는 정적 빨간 강조 링(animation: none · 고정 opacity 0.88)만 유지 */
   .lymk.near1 { z-index: 75; }
-  .lymk.lycv.near1::before, .lymk.lysec.near1::before { content: ''; position: absolute; inset: -2px; border-radius: 999px; border: 2px solid rgba(239, 68, 68, 0.5); pointer-events: none; animation: mmNearPulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-  @keyframes mmNearPulse { 0% { transform: scale(1); opacity: 0.65; } 70% { transform: scale(1.55); opacity: 0; } 100% { transform: scale(1.55); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .lymk.lycv.near1::before, .lymk.lysec.near1::before { animation: none; opacity: 0.5; transform: none; } }
+  .lymk.lycv.near1::before, .lymk.lysec.near1::before { content: ''; position: absolute; inset: -2px; border-radius: 999px; border: 2px solid rgba(239, 68, 68, 0.55); pointer-events: none; animation: none; opacity: 0.88; transform: none; }
   /* v17 — 경쟁점·업종 배지 길게 누르기(2초) 제스처용: 텍스트 선택·길게 누르기 메뉴 차단 */
   .lymk.lycv, .lymk.lysec { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .lydot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; background: #0E7490; border: 1.5px solid #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3); }
@@ -1866,26 +1873,14 @@
   .lg-rule { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 10px; font-weight: 700; color: #64748B; letter-spacing: -0.02em; line-height: 1.35; }
   .lg-rule:empty { display: none; }
 
-  /* ---------- v19: AI분석 — 특이사항 · SWOT · 출처 보기 · 상위 건물 더보기 ---------- */
+  /* ---------- v19: AI분석 — 특이사항 · 출처 보기 · 상위 건물 더보기 (v21.8.5 #74604 SWOT 카드 삭제) ---------- */
   .ai-chips { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
   .ai-chip { display: flex; align-items: flex-start; gap: 6px; padding: 7px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; word-break: keep-all; }
   .ai-chip::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; background: currentColor; }
   .ai-chip.warn { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
   .ai-chip.good { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
   .ai-chip.info { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-  .swot-card .tp-cap span, .ai-notes-card .tp-cap span { font-weight: 600; color: #94A3B8; }
-  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-  .swot-q { min-width: 0; border-radius: 12px; padding: 8px 9px 9px; border: 1px solid var(--line); background: #FFFFFF; }
-  .swot-h { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; }
-  .swot-h i { flex: none; width: 18px; height: 18px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 10.5px; font-weight: 900; color: #FFFFFF; }
-  .swot-q ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-  .swot-q li { position: relative; padding-left: 8px; font-size: 10.5px; font-weight: 600; color: #24303F; line-height: 1.42; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
-  .swot-q li::before { content: ""; position: absolute; left: 0; top: 5px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.55; }
-  .swot-q li.none { color: var(--faint); }
-  .swot-q.swot-s { background: #F0FDF9; border-color: #A7F3D0; } .swot-s .swot-h { color: #047857; } .swot-s .swot-h i { background: #059669; }
-  .swot-q.swot-w { background: #FFFBEB; border-color: #FDE68A; } .swot-w .swot-h { color: #B45309; } .swot-w .swot-h i { background: #D97706; }
-  .swot-q.swot-o { background: #EFF6FF; border-color: #BFDBFE; } .swot-o .swot-h { color: #1D4ED8; } .swot-o .swot-h i { background: #2563EB; }
-  .swot-q.swot-t { background: #FEF2F2; border-color: #FECACA; } .swot-t .swot-h { color: #B91C1C; } .swot-t .swot-h i { background: #DC2626; }
+  .ai-notes-card .tp-cap span { font-weight: 600; color: #94A3B8; }
   .tp-topmore { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin-top: 4px; border-radius: 11px; border: 1px dashed rgba(29, 111, 232, 0.32); background: rgba(255, 255, 255, 0.7); font: inherit; font-size: 11.5px; font-weight: 800; color: var(--key); letter-spacing: -0.02em; cursor: pointer; }
   .tp-topmore svg { width: 14px; height: 14px; transition: transform 0.2s; }
   .tp-topmore[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -8841,7 +8836,7 @@
       if (!isFinite(d)) continue;
       var xr = b._xr;
       out.push({
-        name: cleanBldDisplayName(b.name) || b.address || '이름 없음', addr: b.address || '', hh: Math.round(Number(xrayEffHh(b)) || 0),
+        bid: b.id, name: cleanBldDisplayName(b.name) || b.address || '이름 없음', addr: b.address || '', hh: Math.round(Number(xrayEffHh(b)) || 0),
         dist: d, lat: la, lng: ln,
         part: (xr && xr.partial) ? (xr.unknown ? '일부 포함' : xr.inN + '/' + xr.allN + '동 포함') : ''
       });
@@ -19173,9 +19168,20 @@
   /* 지도 선택 위치 강조 링 — 목록 항목 클릭 시 그 좌표에 5초간 정적 앰버 링(숨쉬기 애니메이션 없음 · v21.8.3 #74532) 표시 */
   var focusPulseMk = null, focusPulseTimer = 0;
   var FOCUS_PULSE_MS = 5000;
+  /* v21.8.5 (#74633) — 지도보기 아파트 선택 강조 상태: 기존 마커 빨간 링(.aptfocus) + 중심 핀→아파트 점선 방향선 + 화살표 */
+  var aptFocusState = null;
+  function clearAptFocus() {
+    var s = aptFocusState;
+    if (!s) return;
+    aptFocusState = null;
+    try { if (s.el) s.el.classList.remove('aptfocus'); } catch (e0) {}
+    try { if (s.path) s.path.remove(); } catch (e1) {}
+    try { if (s.arrow) s.arrow.remove(); } catch (e2) {}
+  }
   function clearFocusPulse() {
     if (focusPulseTimer) { clearTimeout(focusPulseTimer); focusPulseTimer = 0; }
     if (focusPulseMk) { try { focusPulseMk.remove(); } catch (e) {} focusPulseMk = null; }
+    clearAptFocus();
   }
   function showFocusPulse(lat, lng) {
     if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
@@ -19185,7 +19191,64 @@
     focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
     return true;
   }
-  /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 정적 앰버 강조 링 */
+  /* v21.8.5 (#74633) — 지도보기에서 선택한 아파트(세대수·이름표 목록 · 주거 유형 아코디언) 강조:
+     주황 점(.fpulse) 대신 ① 기존 아파트 마커(.aname/.bdot)에 경쟁점 최인접 배지와 같은 빨간 강조 링(.aptfocus · 정적)
+     ② 중심 핀(.cmark)→선택 아파트 방향의 얇은 빨간 점선 + 아파트를 가리키는 화살표 (정적 · 5초 후 자동 해제) */
+  function aptMarkerElById(bid, lat, lng) {
+    for (var i = 0; i < markers.length; i++) {
+      var x = markers[i], b = x && x.b;
+      if (!b || !x.el) continue;
+      if (bid && b.id === bid) return x.el;
+      if (isFinite(lat) && isFinite(lng) && Math.abs(Number(b.lat) - Number(lat)) < 1e-6 && Math.abs(Number(b.lng) - Number(lng)) < 1e-6) return x.el;
+    }
+    return null;
+  }
+  function aptBearingDeg(lat1, lng1, lat2, lng2) {
+    var dx = (Number(lng2) - Number(lng1)) * Math.cos((Number(lat1) + Number(lat2)) * 0.5 * Math.PI / 180);
+    var dy = (Number(lat2) - Number(lat1));
+    return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+  }
+  function showApartmentFocus(lat, lng, bid) {
+    lat = Number(lat); lng = Number(lng);
+    if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
+    clearFocusPulse();
+    var st = { el: null, path: null, arrow: null, deg: null, distM: null };
+    aptFocusState = st;
+    var el = aptMarkerElById(bid, lat, lng);
+    if (el) { el.classList.add('aptfocus'); st.el = el; }
+    /* 중심 핀 기준점: 반경 모드 = state.center · 다각형 모드 = 후보 물건 핀(state.polyCenter, 없으면 방향선 생략) */
+    var ref = null;
+    if (state.mode === 'polygon') {
+      if (state.polyCenter && state.polyCenter.length === 2) ref = { lat: Number(state.polyCenter[0]), lng: Number(state.polyCenter[1]) };
+    } else if (state.center && isFinite(state.center.lat) && isFinite(state.center.lng)) ref = { lat: Number(state.center.lat), lng: Number(state.center.lng) };
+    if (ref && isFinite(ref.lat) && isFinite(ref.lng)) {
+      var distM = haversine(ref.lat, ref.lng, lat, lng);
+      if (isFinite(distM) && distM > 0) {
+        var z = 16; try { z = Number(ENGINE.getZoom()); } catch (eZ) {}
+        if (!isFinite(z) || z < 16) z = 16;
+        var mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
+        var distPx = distM / mpp;
+        st.distM = Math.round(distM);
+        if (distPx >= 22) {
+          var brg = aptBearingDeg(ref.lat, ref.lng, lat, lng);
+          st.deg = Math.round(brg * 10) / 10;
+          try {
+            st.path = ENGINE.addPath([[ref.lat, ref.lng], [lat, lng]], false, { color: '#EF4444', weight: 2, zIndex: 590 });
+          } catch (eP) { st.path = null; }
+          /* 화살표는 아파트 좌표에서 선을 따라 16px 뒤(중심 쪽)에 놓아 아파트를 가리키게 한다 */
+          var offM = Math.min(16 * mpp, distM * 0.45);
+          try {
+            var ap = bearingDest(lat, lng, offM, (brg + 180) % 360);
+            var arrowHtml = '<div class="aptdir-arrow" aria-hidden="true"><svg viewBox="0 0 13 13" style="transform:rotate(' + st.deg.toFixed(1) + 'deg)"><path d="M6.5 1.4 L11.6 11.2 L6.5 8.9 L1.4 11.2 Z" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.1" stroke-linejoin="round"/></svg></div>';
+            st.arrow = ENGINE.addMarker({ lat: ap.lat, lng: ap.lng, html: arrowHtml, wrapClass: 'aptdir-wrap', zIndex: 3100, clickable: false });
+          } catch (eA) { st.arrow = null; }
+        }
+      }
+    }
+    focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
+    return true;
+  }
+  /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 강조(아파트는 기존 마커 빨간 링 + 방향선, 그 외는 정적 앰버 강조 링) */
   function focusInfraItem(n, item) {
     if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
     clearFocusPulse();
@@ -19195,7 +19258,8 @@
     if (!isFinite(z)) z = 16;
     if (z < 16) z = 16;
     ENGINE.setView(Number(item.lat), Number(item.lng), z, true);   /* Naver map.morph(350ms) 부드러운 panTo */
-    showFocusPulse(item.lat, item.lng);
+    if (TYPE_KEYS.indexOf(n) >= 0) showApartmentFocus(item.lat, item.lng, item.bid);
+    else showFocusPulse(item.lat, item.lng);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.infradetail'), function (panel) {
     panel.addEventListener('click', function (e) {
@@ -19265,7 +19329,7 @@
       for (var i = 0; i < markers.length; i++) {
         var b = markers[i] && markers[i].b;
         if (!b || !isFinite(b.lat) || !isFinite(b.lng)) continue;
-        out.push({ name: cleanBldDisplayName(b.name) || ('건물 ' + (i + 1)), sub: (Number(b.households) > 0 ? fmt(b.households) + '세대' : ''), lat: Number(b.lat), lng: Number(b.lng), dist: dOf(b.lat, b.lng),
+        out.push({ bid: b.id, name: cleanBldDisplayName(b.name) || ('건물 ' + (i + 1)), sub: (Number(b.households) > 0 ? fmt(b.households) + '세대' : ''), lat: Number(b.lat), lng: Number(b.lng), dist: dOf(b.lat, b.lng),
           open: (function (bb) { return function () { try { selectBuilding(bb, false); } catch (e) {} }; })(b) });
       }
       return out;
@@ -19402,7 +19466,9 @@
     if (!isFinite(z) || z < 16) z = 16;
     if (isFinite(item.lat) && isFinite(item.lng)) {
       try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (e1) {}
-      showFocusPulse(item.lat, item.lng);
+      /* v21.8.5 (#74633) — 세대수·이름표(아파트) 목록 항목은 주황 점 대신 기존 마커 강조 + 중심 핀→아파트 방향선 */
+      if (k === 'markers') showApartmentFocus(item.lat, item.lng, item.bid);
+      else showFocusPulse(item.lat, item.lng);
     }
     if (typeof item.open === 'function') setTimeout(function () { try { item.open(); } catch (e2) {} }, 80);
   }
@@ -22103,163 +22169,6 @@
     if (!notes.length) add('info', selLabel + ' 관점 — 세대·학생·숙박·동일 업종 데이터를 켜면 맞춤 진단이 표시됩니다.');
     return notes.slice(0, 5);
   }
-  /* 비(非)편의점 업종 — SWOT 4칸: 업종 관점 조언 + 실데이터 수치만 사용 */
-  function aiSectorSwot(f) {
-    var sid = f.sectorId;
-    var kw = sid === 'custom' ? aiCustomKw() : '';
-    var qkw = kw || '입력 업종';
-    var cat = sid === 'custom' ? aiCustomCat(kw) : null;
-    var cid = cat ? cat.id : '';
-    var catLabel = cat ? cat.label : '';
-    var name = f.sectorLabel || (sid === 'custom' ? ('"' + qkw + '"') : '선택 업종');
-    var tip = function (kind) { return sid === 'custom' ? aiCustomTip(cid, kind) : aiSectorTip(sid, kind); };
-    var S = [], W = [], O = [], T = [];
-    var push = function (arr, txt) { if (txt && arr.indexOf(txt) < 0) arr.push(txt); };
-    var total = f.total, topB = f.topB;
-    var resiType = /apt|mix|urban|officetel/.test((topB && topB.type) || '');
-    var topHh = (topB && resiType) ? topB.hh : 0;
-    var stuN = (f.schoolStu || 0) + (f.univQuota || 0);
-    var trBits = [];
-    if (f.busOk && f.busUsage > 0) trBits.push('버스 일 승하차 ' + fmt(f.busUsage) + '명');
-    if (f.subwayOk && f.subwayCount > 0) trBits.push('지하철 ' + fmt(f.subwayCount) + '역' + (f.subwayUsage ? ' · 일 ' + fmt(f.subwayUsage) + '명' : ''));
-    var trTxt = trBits.join(' · ');
-    var oneP = f.oneP || 0;
-    var un = [];
-    if (!f.storesOk) un.push('상가·경쟁점');
-    if (!f.busOk && !f.subwayOk) un.push('교통(버스·지하철)');
-    if (!f.eduOk) un.push('학교·대학');
-    var missTxt = un.length ? ('미확인: ' + un.join(' · ') + ' — 레이어를 켜면 반영') : '';
-
-    if (sid === 'coffee') {
-      /* S — 커피 전문점·카페 관점 */
-      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — ' + tip('house'));
-      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — ' + tip('house'));
-      if (f.eduOk && stuN > 0) push(S, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
-      if (trTxt) push(S, trTxt + ' — 유동 테이크아웃 수요');
-      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — 주거·주말 수요 안정');
-      /* W */
-      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — 테이크아웃·유동 수요 검증 필요');
-      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — 테이크아웃 비중·직장·학생 수요로 보완 필요');
-      push(W, tip('weak'));
-      push(W, missTxt);
-      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — 오후 학생 수요 제한');
-      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
-      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
-      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
-      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
-      /* O */
-      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(커피) 0곳 — 선점 기회 (수요·입지 검증 필요)');
-      if (f.sectorOk && f.sectorCount > 0) push(O, '커피 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
-      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — 오후 간식·음료 수요');
-      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — ' + tip('lodge'));
-      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — 테이크아웃 회전 수요');
-      push(O, '디저트·음료 객단가로 회전율 보완 — 저가 브랜드와 겹치지 않는 시그니처 메뉴 검토');
-      /* T */
-      if (f.sectorOk) {
-        if (f.sectorCount >= 4) push(T, '커피 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 밀집 (저가 프랜차이즈 가격 경쟁)');
-        else if (f.sectorCount > 0) push(T, '커피 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 메뉴·포지셔닝 차별화 필요');
-      } else push(T, '커피 경쟁점 미확인 — 업종 조회 대기/실패');
-      push(T, tip('threat'));
-      push(T, '좌석·주차·테라스 부족 시 체류·회전율 저하 — 입지 조건 사전 점검');
-    } else if (sid === 'bakery') {
-      /* S — 베이커리·디저트 관점 */
-      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — ' + tip('house'));
-      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — 학부모·간식 수요');
-      if (f.eduOk && f.schoolStu > 0) push(S, '학생 ' + fmt(f.schoolStu) + '명 — ' + tip('edu'));
-      if (f.eduOk && f.univQuota > 0) push(S, '대학 정원 ' + fmt(f.univQuota) + '명 — 오전·오후 간식 수요');
-      if (trTxt) push(S, trTxt + ' — 오전·퇴근길 구매 수요');
-      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — 주거·학부모 수요 안정');
-      /* W */
-      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — 간식·선물 수요 검증 필요');
-      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — 주거·학교 간식 수요 검증 필요');
-      push(W, tip('weak'));
-      push(W, missTxt);
-      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — 방과 후·학부모 수요 제한');
-      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
-      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
-      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
-      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
-      /* O */
-      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(베이커리) 0곳 — 선점 기회 (수요·입지 검증 필요)');
-      if (f.sectorOk && f.sectorCount > 0) push(O, '베이커리 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
-      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
-      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — ' + tip('lodge'));
-      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — 유동 구매 수요');
-      push(O, '오전 굽는 시간에 맞춘 시그니처 품목·선물 세트로 퇴근길 수요 공략');
-      /* T */
-      if (f.sectorOk) {
-        if (f.sectorCount >= 4) push(T, '베이커리 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 밀집 (프랜차이즈·저가 경쟁)');
-        else if (f.sectorCount > 0) push(T, '베이커리 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 시그니처 품목·선물 구성 차별화 필요');
-      } else push(T, '베이커리 경쟁점 미확인 — 업종 조회 대기/실패');
-      push(T, tip('threat'));
-      push(T, '주차·가시성 불리 시 이탈 — 퇴근길 동선·전면 사전 점검');
-    } else if (sid === 'chicken') {
-      /* S — 치킨·배달/홀 관점 */
-      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — ' + tip('house'));
-      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — 가족 단위 배달 수요');
-      if (oneP >= 35) push(S, '오피스텔·원룸(1인가구 추정) ' + oneP + '% (' + fmt(f.oneN) + '세대) — 배달·포장 수요');
-      if (f.eduOk && stuN > 0) push(S, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
-      if (trTxt) push(S, trTxt + ' — 포장·홀 유동 수요');
-      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — 가족 단위 홀·배달 수요');
-      /* W */
-      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — 배달권 수요 검증 필요');
-      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — 배달권·1인가구 수요 검증 필요');
-      push(W, tip('weak'));
-      push(W, missTxt);
-      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — 야간 학생 수요 제한');
-      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
-      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
-      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
-      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
-      /* O */
-      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(치킨) 0곳 — 선점 기회 (배달권 수요 검증 필요)');
-      if (f.sectorOk && f.sectorCount > 0) push(O, '치킨 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
-      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — ' + tip('edu'));
-      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — ' + tip('lodge'));
-      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — 포장·홀 유동 수요');
-      push(O, '야간·주말 배달 수요에 포장 할인·픽업 동선을 더해 배달 수수료 보완');
-      /* T */
-      if (f.sectorOk) {
-        if (f.sectorCount >= 4) push(T, '치킨 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 배달 경쟁 밀집');
-        else if (f.sectorCount > 0) push(T, '치킨 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 프랜차이즈 중복·배달 경쟁 점검');
-      } else push(T, '치킨 경쟁점 미확인 — 업종 조회 대기/실패');
-      push(T, tip('threat'));
-      push(T, '배달앱 수수료·최소주문·홀 유동 불리 시 수익성 악화 — 손익 점검');
-    } else {
-      /* 직접 검색 — 입력 키워드(kw)를 제목·SWOT·조언에 그대로 녹이고 카테고리 힌트 적용 */
-      /* S */
-      if (total >= 500) push(S, '배후 세대 ' + fmt(total) + '세대 — "' + qkw + '"(' + catLabel + ') ' + tip('house'));
-      if (topHh >= 400) push(S, '대단지 ' + topB.name + ' ' + fmt(topHh) + '세대 — "' + qkw + '" 배후 수요');
-      if (f.eduOk && stuN > 0) push(S, '학생·대학 정원 ' + fmt(stuN) + '명 — "' + qkw + '" ' + tip('edu'));
-      if (trTxt) push(S, trTxt + ' — 유동 수요 ("' + qkw + '")');
-      if (total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% — "' + qkw + '" 주거 배후 안정');
-      /* W */
-      if (total === 0) push(W, '반경 내 확인된 주거 세대 없음 — "' + qkw + '" 수요 검증 필요');
-      else if (total < 500) push(W, '배후 세대 적음 (' + fmt(total) + '세대) — "' + qkw + '" 수요 검증 필요');
-      push(W, '"' + qkw + '" — ' + tip('weak'));
-      push(W, missTxt);
-      if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음 — "' + qkw + '" 학생 수요 제한');
-      if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
-      if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
-      if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
-      if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
-      /* O */
-      if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(' + name + ') 0곳 — "' + qkw + '" 선점 기회 (수요·입지 검증 필요)');
-      if (f.sectorOk && f.sectorCount > 0) push(O, '"' + qkw + '" 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
-      if (f.eduOk && stuN >= 500) push(O, '학생·대학 정원 ' + fmt(stuN) + '명 — "' + qkw + '" ' + tip('edu'));
-      if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — "' + qkw + '" ' + tip('lodge'));
-      if (f.busOk && f.busUsage >= 2000) push(O, '버스 승하차 ' + fmt(f.busUsage) + '명 — "' + qkw + '" 유동 수요');
-      push(O, '"' + qkw + '" — ' + catLabel + ' 관점: ' + tip('density') + ' (' + tip('house') + ' 기반)');
-      /* T */
-      if (f.sectorOk) {
-        if (f.sectorCount >= 4) push(T, '"' + qkw + '" 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — 밀집 (가격·메뉴·서비스 경쟁)');
-        else if (f.sectorCount > 0) push(T, '"' + qkw + '" 경쟁 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear) + ' — ' + tip('density'));
-      } else push(T, '"' + qkw + '" 경쟁점 미확인 — 업종 조회 대기/실패');
-      push(T, tip('threat'));
-      push(T, '"' + qkw + '" ' + catLabel + ' — 주 고객·시간대·객단가·주차 현장 검증 필요');
-    }
-    return { S: S.slice(0, 4), W: W.slice(0, 4), O: O.slice(0, 3), T: T.slice(0, 3) };
-  }
   /* 상권 유형 분석 카드에 붙는 업종 맞춤 한 줄 해석 (편의점은 기존 유지 → 빈 문자열) */
   function aiTradeAdvice(verdict, m) {
     var def = sectorDef();
@@ -22330,69 +22239,12 @@
     return notes.slice(0, 5);
   }
 
-  /* SWOT 4칸 — 불러온 실데이터 수치만으로 자동 요약 */
-  function aiSwot(f) {
-    if (f.sectorId && f.sectorId !== 'cv') return aiSectorSwot(f);
-    var S = [], W = [], O = [], T = [];
-    var push = function (arr, txt) { if (txt && arr.indexOf(txt) < 0) arr.push(txt); };
-    var selLabel = f.sectorId === 'cv' ? '편의점' : (f.sectorLabel || '선택 업종');
-    var resiType = /apt|mix|urban|officetel/.test((f.topB && f.topB.type) || '');
-    /* S — 강점 */
-    if (f.total >= 500) push(S, '배후 세대 ' + fmt(f.total) + '세대 · 건물 ' + fmt(f.bld) + '개');
-    if (f.topB && resiType && f.topB.hh >= 400) push(S, '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대');
-    if (f.total >= 300 && f.aptP >= 55) push(S, '아파트 비중 ' + f.aptP + '% (' + fmt(f.apt) + '세대)');
-    if (f.eduOk && f.schoolCount > 0) push(S, '초·중·고 ' + fmt(f.schoolCount) + '곳' + (f.schoolStu > 0 ? ' · 학생 ' + fmt(f.schoolStu) + '명' : ''));
-    if (f.eduOk && f.univCount > 0) push(S, '대학 ' + fmt(f.univCount) + '곳' + (f.univQuota ? ' · 입학정원 ' + fmt(f.univQuota) + '명' : ''));
-    if (f.busOk && f.busUsage > 0) push(S, '버스 일 승하차 ' + fmt(f.busUsage) + '명' + (f.busUsageTop ? ' (' + f.busUsageTop.name + ' ' + fmt(f.busUsageTop.total) + '명)' : ''));
-    if (f.subwayOk && f.subwayCount > 0) push(S, '지하철 ' + fmt(f.subwayCount) + '역' + (f.subwayUsage ? ' · 일 ' + fmt(f.subwayUsage) + '명' : ''));
-    /* W — 약점 */
-    if (f.total === 0) push(W, '반경 내 확인된 주거 세대 없음');
-    else if (f.total < 500) push(W, '배후 세대 적음 (' + fmt(f.total) + '세대)');
-    if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) push(W, '집합건물 상가 다수 — 상주인원 미확인 (건물 ' + fmt(f.multiN) + '곳)');
-    if (f.storesOk && f.storeCount < 20) push(W, f.storeCount === 0 ? '상가 업소 없음' : '상가 업소 적음 (' + fmt(f.storeCount) + '곳)');
-    if (f.busOk && f.busCount === 0) push(W, '반경 내 버스 정류장 없음');
-    if (f.subwayOk && f.subwayCount === 0) push(W, '반경 내 지하철역 없음');
-    if (f.eduOk && f.schoolCount === 0 && f.univCount === 0) push(W, '반경 내 학교·대학 없음');
-    var un = [];
-    if (!f.storesOk) un.push('상가·경쟁점');
-    if (!f.busOk && !f.subwayOk) un.push('교통(버스·지하철)');
-    if (!f.eduOk) un.push('학교·대학');
-    if (un.length) push(W, '미확인: ' + un.join(' · ') + ' — 레이어를 켜면 반영');
-    /* O — 기회 */
-    if (f.sectorOk && f.sectorCount === 0) push(O, '동일 업종(' + selLabel + ') 0곳 — 선점 기회 (수요·입지 검증 필요)');
-    if (f.eduOk && (f.schoolStu + f.univQuota) >= 500) push(O, '학생·대학 정원 ' + fmt(f.schoolStu + f.univQuota) + '명 배후 — 간식·식음 수요 기대');
-    if (f.lodgeOk && f.lodgeCount >= 5) push(O, '숙박 ' + fmt(f.lodgeCount) + '곳 — 야간·주말 수요 기대');
-    if (f.busOk && f.busUsage >= 2000) push(O, '버스 일 승하차 ' + fmt(f.busUsage) + '명 — 유동 수요 기대');
-    /* T — 위협 */
-    if (f.storesOk) {
-      if (f.cvCount > 0) push(T, '편의점 ' + fmt(f.cvCount) + '곳 · 최근접 ' + compDistTxt(f.cvNear) + (f.cvCount >= 4 ? ' — 밀집' : ''));
-      if (f.cvNear != null && f.cvNear <= 100) push(T, '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + (f.cvNear <= 50 ? ' (50m 이내)' : ' (100m 이내)'));
-      if (f.martCount > 0) push(T, ((f.ssmNh > 0 && (f.martNearBrand === 'SSM' || f.martNearBrand === 'NH')) ? 'SSM·하나로마트 ' : '슈퍼·마트 ') + fmt(f.martCount) + '곳 · 최근접 ' + compDistTxt(f.martNear) + (f.martNearName ? ' (' + f.martNearName + ')' : ''));
-    } else push(T, '경쟁점 미확인 — 상가 레이어 꺼짐');
-    if (f.sectorId !== 'cv' && f.sectorOk && f.sectorCount > 0) push(T, selLabel + ' 경쟁점 ' + fmt(f.sectorCount) + '곳 · 최근접 ' + compDistTxt(f.sectorNear));
-    return { S: S.slice(0, 4), W: W.slice(0, 4), O: O.slice(0, 3), T: T.slice(0, 3) };
-  }
   function aiNotesCardHtml(f) {
     var notes = aiInsight(f);
     if (!notes.length) return '';
     var cap = (f && f.sectorId && f.sectorId !== 'cv') ? (' <span>· ' + esc(f.sectorLabel || '선택 업종') + ' 맞춤</span>') : '';
     return '<div class="tp-card ai-notes-card"><div class="tp-cap">특이사항' + cap + '</div><div class="ai-chips">' +
       notes.map(function (n) { return '<div class="ai-chip ' + n.kind + '">' + esc(n.text) + '</div>'; }).join('') + '</div></div>';
-  }
-  function swotCardHtml(f) {
-    var sw = aiSwot(f);
-    function q(cls, letter, title, items, noneTxt) {
-      var lis = (items.length ? items : [null]).map(function (t) { return t ? '<li>' + esc(t) + '</li>' : '<li class="none">' + noneTxt + '</li>'; }).join('');
-      return '<div class="swot-q ' + cls + '"><div class="swot-h"><i>' + letter + '</i>' + title + '</div><ul>' + lis + '</ul></div>';
-    }
-    var cap = (f && f.sectorId && f.sectorId !== 'cv') ? (' · ' + esc(f.sectorLabel || '선택 업종') + (f.sectorId === 'custom' ? ' (' + esc(aiCustomCat(aiCustomKw()).label) + ')' : '') + ' 맞춤') : '';
-  /* v21.5.1 (#70815) — SWOT 제목 부제 「· 불러온 실데이터 기준」 삭제 */
-    return '<div class="tp-card swot-card"><div class="tp-cap">SWOT 자동 분석' + cap + '</div><div class="swot-grid">' +
-      q('swot-s', 'S', '강점', sw.S, '아직 확인된 강점 없음') +
-      q('swot-w', 'W', '약점', sw.W, '확인된 약점 없음') +
-      q('swot-o', 'O', '기회', sw.O, '확인된 기회 요인 없음') +
-      q('swot-t', 'T', '위협', sw.T, '반경 내 근접 경쟁점 없음') +
-      '</div></div>';
   }
   /* =========================================================
      v21.0 — 「데이터 | 출처」 2열 출처 표 (마이프차 레퍼런스 IMG_9845 · IMG_9846 스타일)
@@ -22683,9 +22535,8 @@
     var facts = aiAreaFacts(res, total);
     var sumSecs = aiSummarySections(res, total, posRows);
     aiSumLastSections = sumSecs;
-    /* v21.2.6 (#68234·IMG_9936) — AI분석 더보기 안 「세대수 상위 건물」·「유동 수요 추정치 (자체 모델)」 카드 삭제 · SWOT → 특이사항 → 출처 보기만 유지 */
+    /* v21.2.6 (#68234·IMG_9936) — AI분석 더보기 안 「세대수 상위 건물」·「유동 수요 추정치 (자체 모델)」 카드 삭제 · 특이사항 → 출처 보기만 유지 · v21.8.5 (#74604) SWOT 카드 삭제 */
     var moreInner =
-      swotCardHtml(facts) +
       aiNotesCardHtml(facts) +
       '<button type="button" class="tp-srcbtn" data-act="openSourceCfg"><span>데이터 출처 · 기준일은 환경설정 › 출처에서 보기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>';
     /* v21.2.1 (#67588·IMG_9925) — AI분석 화면 구성 순서(위 → 아래): ① 상권 유형 → ② 상권 정보 요약표 → ③ 경쟁점 현황 → ④ 하단 더보기 토글 */
@@ -26151,9 +26002,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.4';
+  var APP_VERSION = '2026.12.30-v21.8.5';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.8.5 — (#74604·#74633) SWOT 삭제 · 가까운 경쟁점 반짝임 제거 · 지도보기 아파트 선택 강조 전환: ① AI분석 「추가 상권 정보」 안 SWOT 자동 분석 카드(강점·약점·기회·위협 4칸)와 생성 로직(aiSwot·aiSectorSwot·swotCardHtml)·전용 CSS 완전 삭제 — 특이사항·출처 보기·상권 유형·요약표·경쟁점 현황은 그대로 ② 최인접 1순위 경쟁점 배지(.lymk.near1)의 반짝임 애니메이션(mmNearPulse 1.9s 무한 반복) 삭제 → 숨쉬지 않는 정적 빨간 강조 링(animation: none · opacity 0.88)으로 고정 표시 ③ 지도보기에서 아파트 선택 시 주황 점(.fpulse) 대신 기존 아파트 마커(.aname/.bdot)에 경쟁점과 같은 빨간 강조 링(.aptfocus · 정적) + 중심 빨간 핀(.cmark)→선택 아파트 얇은 빨간 점선 방향선·화살표(16px 뒤 · 아파트를 가리키는 방향 · 5초 후 자동 해제) — 세대수·이름표 목록·주거 유형 아코디언 공통, 버스·지하철·학교·상가 업소 등 다른 항목은 기존 앰버 강조 링 유지 · ?v=2185',
     '2026.12.30-v21.8.4 — (#74555·#74564·#74569·IMG_0062) 중복 밀집 핀 기본 OFF + 업종 구성 가로 막대 + 칩 순간 보기: ① 기본 레이어 정리 — 최초·깨끗한 진입은 세대수·이름표(markers)·경쟁점(stores)·업소수(storePills)만 ON, 학원·교습소·공단·기업·숙박·도서관·공공기관·정비구역·종합병원·유치원·신축·입주예정·학교·버스·지하철·히트맵은 기본 OFF(불필요한 초기 호출·렌더 0) · 옛 저장값(spoton_layers_v1에 「전체 켜기」로 굳은 값)은 __v=2184 1회 마이그레이션으로 보조 레이어 기본값(OFF) 정리(사용자가 직접 끈 핵심 stores·storePills는 존중) · 이후 레이어 팝업에서 직접 켠 값은 그대로 저장 · 레이어 팝업에 「기본값」 버튼 추가(깔끔한 기본 상태로 한 번에 복원) ② 지도보기 펼친 시트 「전체 세대수」 바로 아래 · 「상권 인프라」 위에 「업종 구성」 가로 막대 — 이미 불러온 상가 업소 데이터(추가 API 0건)의 대분류를 음식·카페 / 소매·생활 / 학원·교습 / 병원·의원 / 서비스·기타 5버킷으로 집계, 세그먼트 폭 = 실제 비율(최대잔여법 정수 % 합계 100), 칩에 건수·% 표시, 0곳은 「반경 내 상가 업소가 없습니다」 ③ 칩/막대 탭 = 그 업종만 순간 보기 — body.store-mix-on으로 업소수 파란 숫자·경쟁점·세대수·다른 핀을 숨기고 선택 업종 업소만 해당 색 핀(건물별 「학원 2」 알약 · 단일은 업종명, 탭 시 그 건물의 해당 업종만 상세 카드) · 시트에 선택 업종 건수·해제 버튼 미니 요약 · 같은 칩 다시 탭·해제·권역 재조사 시 평상시 100% 복원 · ?v=2184',
     '2026.12.30-v21.8.3 — (#74532) 선택 강조 핀 숨쉬기(펄스) 애니메이션 전역 제거: v21.8.1에서 도입한 선택 위치 강조 링의 앰버 물결(@keyframes fpBreath · 2.1s 무한 반복)을 삭제 → 선택된 위치는 숨쉬지 않는 정적 앰버/오렌지(#F97316) 얇은 1겹 링(animation: none · 고정 opacity 0.92 · scale(1)) + 중앙 점 .fpdot(scale(1.1) · 그림자 0 6px 18px rgba(15,23,42,0.2))으로 한눈에 구분 유지 · 상권 인프라 목록(버스·지하철·학교·숙박·상가 업소)·켜진 레이어 목록(공공기관 북대전세무서 포함 · 경쟁점·신축APT·정비구역·종합병원·유치원·학원·도서관·공단·세대수 등) 클릭 시 모두 동일 적용 · 중심 빨간 핀(.cmark)·전용 모드 핀 기본 규칙은 그대로 · ?v=2183',
     '2026.12.30-v21.8.2 — (#74465·IMG_0005) 신축APT 3건 개선: ① 현재 날짜 기준 과거 입주 단지 자동 제외 — 런타임 new Date()로 현재 연월(curYM) 계산(하드코딩 0 · 1일이 지나면 자동으로 다음 달 기준) → 이번 달 이전 입주 단지는 목록표·헤더 건수/합계·세대수 4단계 칩 카운트·관심 지역 피커 카운트·지도 핀/클러스터·연월 드롭다운 선택지에서 전부 자동 제외(오늘 2026-12 기준 전국 703→561곳·142곳 제외 · 대전 27→22곳·5곳 제외) · 기본 시작 연월 = 현재 연월 · 데이터 최대 연월이 지나면 0건 안내 ② 신축APT 개별 핀을 2줄 카드로 — 상단 헤더 바(세대수 4단계 컬러 #94A3B8/#60A5FA/#2563EB/#1D4ED8) [입주예정 반투명 배지 + 단지명(말줄임 · 최대 140px)] / 하단 흰 본문 [1,213 세대(볼드) + 27년 2월(연회색)] → 기존 빨간 아파트 마커(#DC2626)와 한눈에 구분 · 좌표 점(.tp-dot)·설명선(.tp-stem)·z≤15 숫자 클러스터 유지 ③ 핀 위치 중심부 정렬 — 실제 DOM(상단 바·시트·상세 카드) 기준 가시 영역 정중앙에 배치(모바일 = 상단 60px~시트/상세 상단-16px · PC = 좌측 404px 컬럼 오른쪽 지도 영역) · 시트 높이 트랜지션 중에도 최종 위치로 계산 · 행/핀 클릭 시에도 가시 영역 정중앙으로 이동 · ?v=2182',    '2026.12.30-v21.8.1 — (#74243·#74267·#74304·#74315·#74346·#74410·#74422·IMG_0053·IMG_0055) 8건 폴리시 패치: ① 선택 위치 강조 펄스 — 파란 두꺼운 이중 원 → 선명한 앰버/오렌지(#F97316) 2px 얇은 1겹 물결 + 강조 핀 scale(1.1)·그림자 ② 공공기관 부제가 분류명과 같으면 중복 표기 제거 — 「정원 비공개」 1회(1,093곳 공통) ③ 「켜진 레이어」 0건 레이어 → 연회색(#94A3B8 · 500) 「0곳」, 로딩 중은 「로딩 중…」, 히트맵만 「표시 중」 ④ 요약 시트의 법정동 안내 줄 삭제(모바일·PC) ⑤ 조사·로딩 중(body.summary-loading) 빨간 중심원 파장(.cpulse) 숨김 보완(흰 테두리 2px 유지) ⑥ 빈 지도 1회 탭 중심 이동 제거 → 더블탭(320ms)·중심 핀 드래그로만 이동 + 더블클릭 줌 비활성 + placeholder 「주소 검색 또는 더블탭·핀 드래그」 ⑦ 신축APT 입주년월 2자리 연도(26년 10월 · 27년 2월)로 잘림 0 · 연도 드롭다운 26년·27년·28년 · 단지명 열 확대 ⑧ 신축APT 시트 입주 연월 아래 출처·기준 부제 삭제 · ?v=2181',
@@ -27225,6 +27077,16 @@
     syncInfraDetail: syncInfraDetail,
     focusInfraItem: focusInfraItem,
     clearFocusPulse: clearFocusPulse,
+    /* v21.8.5 검증용 — 지도보기 아파트 선택 강조 상태 */
+    aptFocusDebug: function () {
+      var st = aptFocusState;
+      return {
+        active: !!st, clsOn: document.querySelectorAll('.aptfocus').length,
+        path: !!(st && st.path), arrow: !!(st && st.arrow), deg: st ? st.deg : null, distM: st ? st.distM : null,
+        fpulse: document.querySelectorAll('.fpulse').length, arrowDom: document.querySelectorAll('.aptdir-arrow').length,
+        near1: document.querySelectorAll('.lymk.near1').length
+      };
+    },
     APP_VERSION: APP_VERSION,
     /* v21.4.3 검증용 디버그 핸들 */
     compCircleDebug: function () { return { on: compCircleOn, has: !!compCircle, point: compCirclePoint, areaKey: compCircleAreaKey, radius: (compCircle && compCircle.ov && compCircle.ov.getRadius) ? Number(compCircle.ov.getRadius()) : null, btn: (function () { var b = $('cprCircleBtn'); return b ? b.getAttribute('aria-pressed') : null; })() }; },
