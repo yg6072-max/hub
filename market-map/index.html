@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="CVS SITE:ON">
 <meta property="og:description" content="편의점 개설·점포개발을 위한 상권조사 지도">
 <meta property="og:type" content="website">
-<link rel="manifest" href="./manifest.json?v=2196">
+<link rel="manifest" href="./manifest.json?v=2197">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2175">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2175">
 <title>CVS SITE:ON — 편의점 상권조사</title>
@@ -3536,13 +3536,10 @@
         </div>
         <div class="lg-rule" id="newAptRuleNote"></div>
       </div>
-<!-- ===== v21.4.4 (#69542·#69553·#69567) — 완전 분리 전용 모드(담배공고 · 노유자): 복귀 알약 + 와이드 시트 ===== -->
-<div id="dedBar" class="dedbar hidden" role="region" aria-label="전용 모드">
-  <button type="button" id="dedBack" class="dedback" aria-label="상권분석으로 돌아가기">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    <span>상권분석으로 돌아가기</span>
-  </button>
-</div>
+<!-- ===== v21.4.4 (#69542·#69553·#69567) — 완전 분리 전용 모드: 와이드 시트 =====
+     v21.9.7 (#76052) — 좌측 상단 「< 상권분석으로 돌아가기」 알약(#dedBack) 제거: 상단 모드 칩 바 맨 왼쪽 「분석지도」 칩이 복귀 역할
+     · #dedBar 는 높이·여백 계산(--ded-h · 칩 바 위치)용 빈 컨테이너로만 유지 -->
+<div id="dedBar" class="dedbar hidden" role="region" aria-label="전용 모드"></div>
 <section id="dedSheet" class="dedsheet hidden" role="region" aria-label="전용 모드 목록">
   <button type="button" id="dsGrab" class="ds-grab" aria-label="시트 접기 / 펼치기"><span></span></button>
   <div class="ds-top">
@@ -13387,14 +13384,27 @@
       surveyBusyPrev = on;
     } catch (e) {}
   }
-  /* v21.9.3 (#75505) — PC 분석 완료 직후 좌측 「지도보기」 시트 자동 펼침(사용자가 접어 둔 경우·다른 탭·상세·전용 모드에서는 건드리지 않음 · 모바일 미적용) */
-  function pcAutoOpenSheetAfterSurvey() {
+  /* v21.9.3 (#75505) · v21.9.7 (#76041) — PC(≥900px) 세대 분석 완료 시마다 좌측 「지도보기」 시트 자동 펼침
+     · 분석지도 모드(state.tab==='map')에서만 · 전용 모드(담배공고·노유자·담배소매인·신축APT·만료점검·폐점점검)·상세 카드 열림 상태에서는 미적용
+     · 사용자가 접어 둔 상태(접힘 미니바 isCollapsed/peek)에서도 새 분석이 끝나면 다시 펼침 · 모바일(≤899px)은 기존 접힘 미니바 유지 */
+  function pcAutoOpenSheetAfterSurvey(retry) {
     if ((window.innerWidth || 0) < 900) return;
     if (typeof state === 'undefined' || !state || !state.active) return;
     if (typeof dedActive === 'function' && dedActive()) return;
+    if (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) return;
+    var bc = document.body ? document.body.classList : null;
+    if (bc && (bc.contains('mode-tobacco') || bc.contains('mode-kinder') || bc.contains('mode-newapt') || bc.contains('mode-exp') || bc.contains('mode-closed') || bc.contains('tobacco-peek-on'))) return;
+    /* 분석이 아직 진행 중(진행률·자료 정리·조사 연출)이면 완료 순간까지 잠깐 기다렸다가 다시 확인 */
+    if ((bc && bc.contains('survey-busy')) || state.summaryLoading) {
+      var n = retry || 0;
+      if (n < 40) setTimeout(function () { try { pcAutoOpenSheetAfterSurvey(n + 1); } catch (eR) {} }, 150);
+      return;
+    }
     if (state.tab && state.tab !== 'map') return;
-    if (state.sheetCollapsed || state.sheetOpen) return;
-    if (typeof setSheet === 'function') setSheet(true);
+    if (!state.dataset || !state.dataset.buildings || !state.dataset.buildings.length) return;
+    if (detailEl && !detailEl.classList.contains('hidden')) return;
+    if (state.sheetOpen) return;
+    try { if (typeof setSheet === 'function') setSheet(true); } catch (ePc) {}
   }
   /* v21.9.3 (#75527·#75537) — 완료 순간 결과 레이어(마커·히트맵·권역 도형 = Naver 지도 결과 pane z=100)를
      중심 좌표에서 바깥으로 clip-path: circle(0%→150%) 로 약 0.52s ease-out 와이프 공개 후 clip-path: none 정리 */
@@ -15528,6 +15538,8 @@
     refreshAll();
     if (state.zoneMode === 'walk') ensureWalkZone();
     else if (state.zoneMode === 'drive') ensureDriveZone();
+    /* v21.9.7 (#76041) — 세대 분석(데이터셋) 완료 순간 PC 좌측 시트 자동 펼침(진행 중이면 완료까지 재확인) */
+    try { if (typeof pcAutoOpenSheetAfterSurvey === 'function') pcAutoOpenSheetAfterSurvey(0); } catch (ePcA) {}
   }
 
   var dongToastAt = 0;
@@ -26577,7 +26589,7 @@
   }
 
   (function initDedicated() {
-    var rt = $('railTobacco'), rk = $('railKinder'), rn = $('railNewApt'), re = $('railExpCheck'), back = $('dedBack');
+    var rt = $('railTobacco'), rk = $('railKinder'), rn = $('railNewApt'), re = $('railExpCheck');   /* v21.9.7 (#76052) — dedBack 복귀 알약 제거(상단 「분석지도」 칩이 복귀) */
     if (rt) rt.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); enterDedicated('tobacco'); });
     if (rk) rk.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); enterDedicated('kinder'); });
     if (rn) rn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); enterDedicated('newapt'); });
@@ -26586,7 +26598,6 @@
     if (rc) rc.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); enterDedicated('closed'); });
     var clTabs = $('dsClosedTabs'); if (clTabs) clTabs.addEventListener('click', onDedClosedTabClick);
     var exTabs = $('dsExpTabs'); if (exTabs) exTabs.addEventListener('click', onDedExpTabClick);
-    if (back) back.addEventListener('click', function (e) { e.preventDefault(); exitDedicated(); });
     var grab = $('dsGrab');
     if (grab) grab.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); dedSheetFold(); });
     var foldBtn = $('dsFoldBtn');
@@ -26731,9 +26742,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.6';
+  var APP_VERSION = '2026.12.30-v21.9.7';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.9.7 — (#76041·#76052) PC 시트 자동 펼침 + 전용 모드 복귀 알약 정리: ① (#76041) PC(≥900px) 「분석지도」 모드에서 세대 분석이 완료될 때마다(검색·더블탭·중심 핀 드래그·반경/권역 변경) 좌측 「지도보기」 시트가 자동으로 펼쳐짐 — 사용자가 미니바로 접어 둔 상태에서도 새 분석 완료 시 다시 펼침 · 분석 진행 중에는 완료 순간까지 재확인 · 전용 모드(담배공고·노유자·담배소매인·신축APT·만료점검·폐점점검)에서는 절대 자동 열림 안 함 · 모바일(≤899px)은 기존 접힘 미니바(54px) 유지 ② (#76052) 모든 전용 모드 좌측 상단 「< 상권분석으로 돌아가기」 플로팅 알약(#dedBack) 제거 — 상단 모드 칩 바 맨 왼쪽 「분석지도」 칩이 복귀 역할(전용 모드 여는 중복 버튼·링크 없음 확인) · ?v=2197',
     '2026.12.30-v21.9.6 — (#76007·#76019·#76030) 지도보기 시트 간소화: ① (#76007) 「경쟁점 현황」 브랜드 칩 — 개수 0개인 브랜드 칩(CU·GS25·E24·SE·개인·SSM·NH) 숨김 · 1개 이상인 브랜드 칩만 표시 · 전부 0개면 칩 줄 자체 제거 · 상단 「편의점 총 N곳 · 슈퍼·마트 총 M곳」 요약 유지 · 해당 브랜드가 0곳이 되면 걸려 있던 브랜드 필터 자동 해제 ② (#76019) 「상권 정보 요약표」 카드(헤더 · 표 복사 버튼 · 세대/업소수/교통 표) 삭제 — 상권 유형 · 경쟁점 현황 · 특이사항 · 출처 보기는 유지 ③ (#76030) 「상권 유형」 카드 — 「1순위 + 2순위 보조 태그」 덧붙임 삭제 → 「대표 상권」 라벨 + 대표 상권 1개 파란 알약 배지만 표시(근거 1줄 유지) · ?v=2196',
     '2026.12.30-v21.9.5 — (#75682) 폐점점검 전용 모드 — 상단 가로 모드 칩 바 7번째 칩 「폐점점검」(슬레이트 #334155 · 단색 SVG · 이모지 0) · 격리 데이터 data/tobacco-closed/ (2022~2026 편의점 과거 폐업 이력 29,226건 · 17개 시·도 샤드) · 지역 시·도 → 시·군·구 → 동 3단계 + 연도 탭 전체/26년~22년 · 유형 필터: 실제 폐점 + 브랜드 전환(교차) 기본 ON / 동일 브랜드 재지정(행정) 기본 OFF(체크 시 포함) · 요약(총 건수·실제 폐점·브랜드 전환) + 표(위치/점포명/브랜드/폐업 연월/유형 · 최신 폐업순) · 지도 핀·광역 클러스터·가시 영역 fitBounds(실제 폐점 빨강 / 브랜드 전환 청록 / 재지정 회색 · 좌표 누락은 표에만) · 행·핀 클릭 상세 카드(유형·영업기간·전환 브랜드·주소·폐업 구분) · 전용 모드 격리(분석지도 마커·권역·현 위치 분석 시작 버튼 숨김, 「분석지도」 칩 복귀 시 원복) · 코드/데이터 CLOSED-MODE START/END 마커로 격리(추후 폐기 용이) · PC 7칩 1280×720 #heatLegend 겹침 0px 간격 조정 · ?v=2195',
     '2026.12.30-v21.9.4 — (#75651·#75749·#75764·#75775·#75784·#75789·#75812·#75817·#75878·#75903·#75917) CVS SITE:ON 리브랜딩 + 편의점 전용 다이어트 + 지도보기 통합 + 분석 속도: ① (#75812·#75817) 「CVS SITE:ON」 — <title>·apple-mobile-web-app-title·og:title·상단 헤더(「CVS」 네이비 태그 + SITE:ON) 통일 · 스플래시·로그인 화면 재구성(군더더기 「Market Map」 아이브로·2줄 설명·푸터 제거 → CVS SITE:ON 중심 담백한 편의점 전용 톤 · 인증 로직 그대로) ② (#75651) 편의점 전용 코드 다이어트 — 업종 선택 팝오버(#sectorPop · 커피·베이커리·치킨·직접 검색) HTML·CSS·JS 및 타 업종 프리셋·브랜드 매칭·마커·캐시(약 600줄+) 제거 · 업소수 레이어·업종 구성 가로 막대는 유지 ③ (#75775·#75784·#75789) 지도보기 시트 통합 — 기존 AI분석 내용(상권 유형 → 상권 정보 요약표 → 경쟁점 현황 → 특이사항 → 출처 보기)을 지도보기 시트 안으로 전부 이동 · AI분석 탭은 안내 문구도 없이 완전 빈 공란(추후 분석 툴 자리) · 3탭 구조 유지 ④ (#75764) 주거 유형 0세대 자동 숨김(전부 0이면 「해당 없음」 1줄) · 켜진 레이어 카테고리 구분(상권·주거 / 교통·학군 / 공공·개발) + 0곳 항목·빈 카테고리 헤더 자동 숨김 ⑤ (#75749) /api/transit-usage(승하차 통계)를 survey-busy 대기에서 분리 — 핵심 데이터 완료 즉시 분석 완료·방사형 와이프 공개, 승하차·히트맵·지하철은 백그라운드 도착 즉시 조용히 갱신 · siteon-shards 원격 폴백 로더(허브 로컬 30동 → 없으면 yg6072-max/siteon-shards 242동 .json.gz · DecompressionStream) ⑥ (#75878) 중심 핀 「SITE」 라벨 흰 테두리 중복 제거 — 8방향 text-shadow 삭제, -webkit-text-stroke 3px 단독 ⑦ (#75903·#75917) 첫 칩 「분석지도」로 변경(탭 시 기본 상권분석 지도 복귀) · 담배소매인 순간 보기는 분석지도와 완전 분리 — 담배 핀만 표시(분석 마커·권역·중심 핀·현 위치 분석 시작 버튼 숨김) · 분석지도 복귀 시 원래 마커·권역·중심 핀 그대로 복원',
