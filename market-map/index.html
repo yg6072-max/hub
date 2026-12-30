@@ -211,9 +211,14 @@
   .aname.sel.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.72), 0 6px 16px rgba(239, 68, 68, 0.26); }
   .bdot.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.68), 0 0 0 5px rgba(239, 68, 68, 0.16), 0 1px 4px rgba(9, 14, 24, 0.35); outline: 2px solid rgba(239, 68, 68, 0.62); outline-offset: 1px; }
   .bdot.sel.aptfocus { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.8), 0 0 0 5px rgba(239, 68, 68, 0.2), 0 2px 8px rgba(9, 14, 24, 0.45); }
-  .aptdir-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
-  .aptdir-arrow { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-  .aptdir-arrow svg { position: absolute; left: -6.5px; top: -6.5px; width: 13px; height: 13px; display: block; filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.95)); }
+  /* v21.9.12 (#76830·#76850·#76862) — 중심 SITE → 대상 핀 방향선: 흐르는 점선(stroke-dashoffset keyframes) + 화살촉 1개(선 끝·대상 링 바로 바깥 가장자리에서 중심을 향함) · 전 레이어 공통 SVG 오버레이(#aptDirSvg) */
+  .aptdir-svg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 605; pointer-events: none; overflow: hidden; display: none; }
+  .aptdir-svg.on { display: block; }
+  .aptdir-svg .aptdir-line { fill: none; stroke: #EF4444; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 7 6; stroke-dashoffset: 0; animation: aptDirFlow 1.15s linear infinite; filter: drop-shadow(0 1px 1.5px rgba(255, 255, 255, 0.95)); }
+  .aptdir-svg .aptdir-arrow { fill: #EF4444; stroke: #FFFFFF; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(255, 255, 255, 0.95)); }
+  @keyframes aptDirFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -13; } }
+  @media (prefers-reduced-motion: reduce) { .aptdir-svg .aptdir-line { animation: none; } }
+  body.survey-busy .aptdir-svg, body.mode-tobacco .aptdir-svg, body.mode-kinder .aptdir-svg, body.mode-newapt .aptdir-svg, body.mode-exp .aptdir-svg, body.mode-closed .aptdir-svg, body.tobacco-peek-on .aptdir-svg, body.store-mix-on .aptdir-svg { display: none !important; }
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
     width: 18px; height: 18px; border-radius: 50%;
@@ -1148,10 +1153,11 @@
       max-height: calc(100dvh - var(--top-h, 98px) - var(--tab-h, 0px) - 26px); }
     .sheet.open { max-height: calc(100dvh - var(--top-h, 98px) - var(--tab-h, 0px) - 26px); }
     .s-head { padding-top: 2px; }
-    .detail { left: 16px; right: auto; transform: none; width: 404px; bottom: calc(16px + var(--tab-h, 0px));
+    .detail { left: 436px; right: auto; transform: none; width: min(404px, calc(100vw - 436px - 76px)); bottom: calc(16px + var(--tab-h, 0px));
       max-height: calc(100dvh - var(--top-h, 98px) - var(--tab-h, 0px) - 26px); }
-    /* 상세 카드가 좌측 컬럼으로 오면서 같은 자리의 시트·탭 패널은 잠시 숨김(닫으면 다시 표시) */
-    body.detail-open .sheet, body.detail-open .tabpanel { visibility: hidden; pointer-events: none; }
+    /* v21.9.12 (#76817) — PC(≥900px): 상세 카드를 열어도 좌측 「지도보기」 시트를 숨기지 않고 그대로 유지 · 상세 카드는 시트(16px~420px) 오른쪽 436px 컬럼에 나란히(겹침 0px) · 펼친 시트와 함께 떠도 상세 카드 표시 */
+    body.detail-open .tabpanel { visibility: hidden; pointer-events: none; }
+    body.sheet-open .detail { opacity: 1; pointer-events: auto; }
     /* v20.2 — PC 우측 메뉴 재배치: 우상단(유동 추정치 배너 아래) = 모드(반경·영역·지적도·위성)+미니 범례, 우하단 = 확대/축소(+ −)+현위치(GPS)만 유지 */
     /* v21.0.3 — PC: 우측 단일 슬림 레일을 오른쪽 아래 모서리(tabbar 바로 위)에 고정 · 팝오버는 레일 왼쪽(상단 열기 배너 아래) */
     .rrail { right: 16px; top: auto; bottom: calc(16px + var(--tab-h, 0px)); }
@@ -1312,7 +1318,7 @@
   body.survey-busy #mapRail { transform: translateX(16px); }
   body.survey-busy .bm-wrap, body.survey-busy .ly-wrap, body.survey-busy .nap-wrap, body.survey-busy .pm-wrap,
   body.survey-busy .smx-wrap, body.survey-busy .ppv-wrap, body.survey-busy .dm-wrap, body.survey-busy .tb-wrap,
-  body.survey-busy .vm-wrap, body.survey-busy .aptfocus-ring-wrap, body.survey-busy .aptdir-wrap,
+  body.survey-busy .vm-wrap, body.survey-busy .aptfocus-ring-wrap,
   body.survey-busy .nlead-dot, body.survey-busy .nlead-line { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
   body.survey-busy #sheet { height: var(--sheet-collapsed-h, 54px) !important; transition: none !important; }
   body.survey-busy.survey-measure #sheet { height: auto !important; }   /* measurePeek() 가 가려진 동안 실제 높이를 잴 때만 잠깐 해제 */
@@ -1859,7 +1865,7 @@
   .legendpop::-webkit-scrollbar { width: 0; height: 0; display: none; }
   @media (min-width: 900px) { .legendpop { top: calc(100% + 6px); bottom: auto; right: 0; max-height: calc(100dvh - 170px); } }
   /* v20 — 좁은 데스크톱(900~1024px): 상세 카드를 시트 위·우측 컨트롤 왼쪽으로 올려 서로 가리지 않게 */
-  @media (min-width: 900px) and (max-width: 1024px) { .detail { left: 16px; right: auto; width: 404px; bottom: calc(16px + var(--tab-h, 0px)); } }   /* v21.6.8 — 좁은 데스크톱도 검색창과 같은 좌측 16px·404px 컬럼 */
+  @media (min-width: 900px) and (max-width: 1024px) { .detail { bottom: calc(16px + var(--tab-h, 0px)); } }   /* v21.9.12 (#76817) — 좁은 데스크톱도 상세 카드는 시트 오른쪽 컬럼(436px~ · 폭 min(404px, 100vw-512px)) 유지 */
   .lg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
   .lg-head strong { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
   .lg-close { width: 30px; height: 30px; margin: -4px -3px -4px 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 15px; font-weight: 700; cursor: pointer; }
@@ -3400,9 +3406,9 @@
 <!-- ===== 하단 3탭 바 ===== -->
 <nav id="tabbar" class="tabbar" aria-label="주요 메뉴">
   <div class="tabbar-inner" role="tablist">
-    <button type="button" id="tabMap" class="tabbtn active" role="tab" aria-selected="true">
+    <button type="button" id="tabMap" class="tabbtn active" role="tab" aria-selected="true" aria-label="상권분석">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg>
-      <span>지도보기</span>
+      <span>상권분석</span>
     </button>
     <!-- v21.9.11 (#76671) — 2번째 탭을 「인허가」로 교체(빈 공란 · 내용은 PC에서 직접 작성 예정) -->
     <button type="button" id="tabPermit" class="tabbtn" role="tab" aria-selected="false" aria-label="인허가">
@@ -4050,6 +4056,16 @@
         } catch (e) {}
         return null;
       },
+      /* v21.9.12 (#76830) — 방향 점선·화살촉 SVG 오버레이용 좌표→화면 픽셀(뷰포트 기준) */
+      latLngToPage: function (lat, lng) {
+        try {
+          var r = document.getElementById('map').getBoundingClientRect();
+          var pr = map.getProjection();
+          var pt = pr.fromCoordToOffset(new naver.maps.LatLng(Number(lat), Number(lng)));
+          if (pt) return { x: r.left + pt.x, y: r.top + pt.y };
+        } catch (e) {}
+        return null;
+      },
       onIdle: function (cb) { idleCbs.push(cb); },
       onClick: function (cb) { clickCbs.push(cb); },
       onDragEnd: function (cb) { dragCbs.push(cb); },
@@ -4105,7 +4121,7 @@
           clickable: opts.clickable !== false,
           draggable: !!opts.draggable
         });
-        if (opts.onClick) naver.maps.Event.addListener(mk, 'click', function () { opts.onClick(); });
+        if (opts.onClick) naver.maps.Event.addListener(mk, 'click', function () { lastOverlayClick = Date.now(); opts.onClick(); });
         return {
           mk: mk, wrap: wrap, el: wrap.firstChild,
           setZ: function (z) { mk.setZIndex(z); },
@@ -4270,6 +4286,14 @@
           var r = document.getElementById('map').getBoundingClientRect();
           var ll = map.containerPointToLatLng([x - r.left, y - r.top]);
           if (ll) return { lat: ll.lat, lng: ll.lng };
+        } catch (e) {}
+        return null;
+      },
+      latLngToPage: function (lat, lng) {
+        try {
+          var r = document.getElementById('map').getBoundingClientRect();
+          var pt = map.latLngToContainerPoint([Number(lat), Number(lng)]);
+          if (pt) return { x: r.left + pt.x, y: r.top + pt.y };
         } catch (e) {}
         return null;
       },
@@ -19228,14 +19252,82 @@
   var FOCUS_PULSE_MS = 5000;
   /* v21.8.5 (#74633) → v21.8.8 전 레이어 공통 — 선택 강조 상태: 기존 마커 빨간 링(.aptfocus) 또는 빨간 정적 링(.aptfocus-ring) + 중심 핀→대상 점선 방향선 + 화살표 */
   var aptFocusState = null;
+  /* v21.9.12 (#76830·#76850) — 방향 점선·화살촉 SVG 오버레이(전 레이어 공통). #mapWrap 안에 1개만 만들어 재사용한다 */
+  var aptDirSvgEl = null, aptDirLineEl = null, aptDirArrowEl = null;
+  function ensureAptDirSvg() {
+    if (aptDirSvgEl && aptDirSvgEl.parentNode) return aptDirSvgEl;
+    var host = document.body;
+    if (!host || !document.createElementNS) return null;
+    try {
+      var NS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('id', 'aptDirSvg');
+      svg.setAttribute('class', 'aptdir-svg');
+      svg.setAttribute('aria-hidden', 'true');
+      var ln = document.createElementNS(NS, 'path');
+      ln.setAttribute('class', 'aptdir-line');
+      ln.setAttribute('d', '');
+      var ar = document.createElementNS(NS, 'path');
+      ar.setAttribute('class', 'aptdir-arrow');
+      ar.setAttribute('d', '');
+      svg.appendChild(ln); svg.appendChild(ar);
+      host.appendChild(svg);
+      aptDirSvgEl = svg; aptDirLineEl = ln; aptDirArrowEl = ar;
+    } catch (e0) { aptDirSvgEl = null; }
+    return aptDirSvgEl;
+  }
+  function hideAptDirSvg() {
+    try { if (aptDirSvgEl) aptDirSvgEl.classList.remove('on'); } catch (e1) {}
+    try { if (aptDirLineEl) aptDirLineEl.setAttribute('d', ''); } catch (e2) {}
+    try { if (aptDirArrowEl) aptDirArrowEl.setAttribute('d', ''); } catch (e3) {}
+  }
+  /* 화면 픽셀 기준으로 점선(중심 SITE → 화살촉)을 다시 그린다 — 대상 마커(없으면 대체 링)의 실제 사각형 중심을 향해,
+     화살촉 끝은 링 바깥 가장자리 2px 앞에 딱 1개만 · 선 중간에 화살표 모양 없음 · 지도 이동/모프 중에도 rAF로 따라간다 */
+  function updateAptDirSvg(st) {
+    if (!st || !ENGINE || typeof ENGINE.latLngToPage !== 'function' || !ensureAptDirSvg()) return;
+    var A = ENGINE.latLngToPage(st.ref.lat, st.ref.lng);
+    if (!A) { hideAptDirSvg(); return; }
+    var box = null;
+    var tel = st.el || (st.ringMk && st.ringMk.el) || null;
+    if (tel && tel.getBoundingClientRect) {
+      var r = tel.getBoundingClientRect();
+      if (r && r.width > 0 && r.height > 0) box = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, hw: r.width / 2 + 4, hh: r.height / 2 + 4 };
+    }
+    if (!box) {
+      var T0 = ENGINE.latLngToPage(st.lat, st.lng);
+      if (!T0) { hideAptDirSvg(); return; }
+      box = { cx: T0.x, cy: T0.y, hw: 22, hh: 22 };
+    }
+    var dx = box.cx - A.x, dy = box.cy - A.y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (!isFinite(len) || len < 24) { hideAptDirSvg(); return; }
+    var ux = dx / len, uy = dy / len;
+    var tx = Math.abs(ux) > 1e-4 ? box.hw / Math.abs(ux) : 1e9;
+    var ty = Math.abs(uy) > 1e-4 ? box.hh / Math.abs(uy) : 1e9;
+    var edge = Math.min(tx, ty);
+    var tipD = len - edge - 2;   /* 화살촉 끝 = 링 바깥 가장자리에서 2px 바깥 */
+    if (tipD < 16) { hideAptDirSvg(); return; }
+    var px = A.x + ux * tipD, py = A.y + uy * tipD;
+    var bx = px - ux * 11, by = py - uy * 11;   /* 화살촉 밑변 중심 */
+    var qx = -uy, qy = ux;
+    var x1 = bx + qx * 5.4, y1 = by + qy * 5.4, x2 = bx - qx * 5.4, y2 = by - qy * 5.4;
+    var lx = bx + ux * 1.5, ly = by + uy * 1.5;   /* 점선은 화살촉 밑변 살짝 앞까지 */
+    aptDirLineEl.setAttribute('d', 'M' + A.x.toFixed(1) + ' ' + A.y.toFixed(1) + ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1));
+    aptDirArrowEl.setAttribute('d', 'M' + px.toFixed(1) + ' ' + py.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z');
+    aptDirSvgEl.classList.add('on');
+    st.deg = Math.round(((Math.atan2(ux, -uy) * 180 / Math.PI) + 360) % 360 * 10) / 10;
+    st.arrowGapPx = 2;
+  }
   function clearAptFocus() {
     var s = aptFocusState;
     if (!s) return;
     aptFocusState = null;
     try { if (s.retry) clearTimeout(s.retry); } catch (eR) {}
+    try { if (s.raf) cancelAnimationFrame(s.raf); } catch (eRf) {}
     try { if (s.el) s.el.classList.remove('aptfocus'); } catch (e0) {}
     try { if (s.path) s.path.remove(); } catch (e1) {}
     try { if (s.arrow) s.arrow.remove(); } catch (e2) {}
+    hideAptDirSvg();
   }
   function clearFocusPulse() {
     if (focusPulseTimer) { clearTimeout(focusPulseTimer); focusPulseTimer = 0; }
@@ -19307,7 +19399,7 @@
     lat = Number(lat); lng = Number(lng);
     if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
     clearFocusPulse();
-    var st = { el: null, ringMk: null, path: null, arrow: null, deg: null, distM: null, retry: 0 };
+    var st = { el: null, ringMk: null, path: null, arrow: null, deg: null, distM: null, retry: 0, raf: 0, ref: null, lat: lat, lng: lng, arrowGapPx: 2 };
     aptFocusState = st;
     var preferSel = kind ? (FOCUS_PREF_SEL[kind] || '') : '';
     function attachTarget() {
@@ -19354,18 +19446,18 @@
         if (distPx >= 22) {
           var brg = aptBearingDeg(ref.lat, ref.lng, lat, lng);
           st.deg = Math.round(brg * 10) / 10;
-          try {
-            st.path = ENGINE.addPath([[ref.lat, ref.lng], [lat, lng]], false, { color: '#EF4444', weight: 2, zIndex: 590 });
-          } catch (eP) { st.path = null; }
-          /* 화살표는 대상 좌표에서 선을 따라 16px 뒤(중심 쪽)에 놓아 대상을 가리키게 한다 */
-          var offM = Math.min(16 * mpp, distM * 0.45);
-          try {
-            var ap = bearingDest(lat, lng, offM, (brg + 180) % 360);
-            var arrowHtml = '<div class="aptdir-arrow" aria-hidden="true"><svg viewBox="0 0 13 13" style="transform:rotate(' + st.deg.toFixed(1) + 'deg)"><path d="M6.5 1.4 L11.6 11.2 L6.5 8.9 L1.4 11.2 Z" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.1" stroke-linejoin="round"/></svg></div>';
-            st.arrow = ENGINE.addMarker({ lat: ap.lat, lng: ap.lng, html: arrowHtml, wrapClass: 'aptdir-wrap', zIndex: 3100, clickable: false });
-          } catch (eA) { st.arrow = null; }
+          st.ref = ref;
+          /* v21.9.12 (#76830·#76850·#76862) — 엔진 폴리라인·마커 화살표 대신 SVG 오버레이(#aptDirSvg)로 흐르는 점선 + 선 끝 화살촉 1개를 그린다 */
+          try { ensureAptDirSvg(); } catch (eSvg) {}
         }
       }
+    }
+    if (st.ref) {
+      (function tickDir() {
+        if (aptFocusState !== st) return;
+        try { updateAptDirSvg(st); } catch (eU) {}
+        try { st.raf = requestAnimationFrame(tickDir); } catch (eRa) { st.raf = 0; }
+      })();
     }
     focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
     return true;
@@ -19374,8 +19466,13 @@
   function focusInfraItem(n, item) {
     if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
     clearFocusPulse();
-    if (state.sheetOpen) setSheet(false);
-    if (!state.sheetCollapsed) setCollapsed(true);
+    /* v21.9.12 (#76817) — 모바일만 시트를 접힘 미니바로 내려 지도 노출 · PC(≥900px)는 시트를 열린 채 유지(접혀 있었을 때만 펼침) */
+    if (isMobileViewport()) {
+      if (state.sheetOpen) setSheet(false);
+      if (!state.sheetCollapsed) setCollapsed(true);
+    } else if (state.sheetCollapsed) {
+      try { setCollapsed(false); } catch (eFcPC) {}
+    }
     var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
     if (!isFinite(z)) z = 16;
     if (z < 16) z = 16;
@@ -19581,8 +19678,13 @@
   function focusOnLayerItem(k, item) {
     if (!item || !ENGINE) return;
     clearFocusPulse();
-    if (state.sheetOpen) setSheet(false);
-    if (!state.sheetCollapsed) setCollapsed(true);
+    /* v21.9.12 (#76817) — 모바일만 시트 자동 접힘 · PC는 「지도보기」 시트 유지(상세 카드와 나란히 보며 이어서 눌러볼 수 있도록) */
+    if (isMobileViewport()) {
+      if (state.sheetOpen) setSheet(false);
+      if (!state.sheetCollapsed) setCollapsed(true);
+    } else if (state.sheetCollapsed) {
+      try { setCollapsed(false); } catch (eFcPC2) {}
+    }
     var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
     if (!isFinite(z) || z < 16) z = 16;
     if (isFinite(item.lat) && isFinite(item.lng)) {
@@ -27310,11 +27412,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.9.11';
+  var APP_VERSION = '2026.12.30-v21.9.12';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
-  /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.11) */
+  /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.30-v21.9.12 — (#76817·#76830·#76850·#76862) PC 좌측 시트 유지 + 방향 점선·화살표 흐르는 애니메이션 + 하단 탭 지도보기→상권분석: ① (#76817) PC(≥900px)에서 버스정류장·경쟁점·상가 업소·아파트 등 목록·마커를 눌러 상세 카드를 열어도 좌측 「지도보기」 시트를 숨기거나 접지 않고 유지 — 상세 카드를 시트 오른쪽 436px 컬럼(폭 min(404px, 100vw−512px))에 나란히 배치(겹침 0px) · 펼친 시트(sheet-open)와 함께 떠도 상세 카드 표시 · 목록 항목 클릭 시 PC는 시트 접힘 없음(접혀 있으면 펼침) · 모바일(≤899px)은 기존 자동 접힘 그대로 ② (#76830·#76850·#76862) 선택 대상 방향 표시 개선 — 중심 SITE→대상 핀까지 흐르는 점선(stroke-dasharray + stroke-dashoffset @keyframes · 1.15s linear infinite · prefers-reduced-motion 존중) + 화살촉 1개를 선의 끝(대상 마커 링 바깥 가장자리 2px 앞)에만 배치해 대상 중심을 정확히 가리킴 · 선 중간 화살표 없음 · 전 레이어 공통 SVG 오버레이(#aptDirSvg · rAF로 지도 이동·모프 중에도 추적) ③ (#76862) 하단 첫 탭 라벨 지도보기 → 상권분석(하단 3탭 상권분석·인허가·환경설정)',
     '2026.12.30-v21.9.11 — (#76671·#76686·#76695·#76704) 하단 3탭(지도보기·인허가·환경설정) + 환경설정 › 출처·매뉴얼 서브페이지: ① (#76671) AI분석 탭 → 「인허가」 탭 — 문서/체크리스트 SVG · 완전한 빈 공란(내용은 사용자가 PC에서 직접 작성 예정) ② (#76686·#76695) 환경설정 › 계정·보안 아래 · 앱 정보 위에 「출처·매뉴얼 ›」 1줄 이동 행 추가 — 누르면 아코디언 펼침이 아니라 전용 서브페이지로 전환(상단 「‹ 환경설정」 뒤로가기 · 제목 「출처·매뉴얼」) — 조작법 3줄 + 유형별 출처 22행 그대로 ③ (#76686) 하단 4번째 탭 「출처·매뉴얼」 제거 → 3탭 가로 균등 정렬 ④ 지도보기 시트 「출처 보기」도 같은 서브페이지로 이동',
     '2026.12.30-v21.9.10 — (#76568·#76573·#76578·#76587·#76647) 환경설정 정돈 + 지도보기 「추가 정보」 + 매물정보 칩 삭제: ① 환경설정 — 「지도 레이어」 카드 삭제(레이어 ON/OFF는 지도 오른쪽 [레이어]·[범례]) · 마스코트 컬러 안내문 삭제 · 데이터·캐시 컴팩트 정렬(캐시 보관/저장 캐시/새로고침·비우기) · 제외 경쟁점 0곳은 「없음」 1줄(1곳 이상은 목록·복원 아코디언 유지) · 자동 로그인 부제 1줄(이 기기에 로그인 유지 / 탭을 닫으면 로그아웃) · 앱 정보 — 버전 CVS SITE:MAP v21.9.10 · 「업데이트 내역」/「PC 화면으로 보기」 가로 2열 · 긴 PC 안내문 삭제 · 푸터 © yg6072@gmail.com · 만든이 전영기 · 카드 간격·행 패딩 균일화 ② 지도보기 시트 맨 아래(상권 인프라 아래) 조용한 「추가 정보」 1줄 가로 스크롤 칩 — 현재 권역 안에 있고 꺼져 있는 정적 옵션 레이어만 표시(종합병원 · 공공기관 · 정비구역 · 신축APT(오늘 기준 과거 입주 제외) · 도서관(이미 로드된 경우만)) · 칩 탭 시 setLayerOn(name, true)로 켜고 칩 제거 · 분석 완료 뒤에만 계산(초기 분석 속도 영향 0 · API 레이어 프리페치 0) · 전부 0건/다 켜짐이면 섹션 숨김 ③ (#76647) 매물정보 칩 삭제(상단 7칩 복원 — 분석지도 / 담배소매인 / 폐점점검 / 담배공고 / 신축APT / 만료점검 / 노유자체크) · 매물정보 패널·CSS·JS 제거 · 출처·매뉴얼 「교통·지도」 그룹으로 정리 · ?v=21910',
     '2026.12.30-v21.9.9 — (#76236·#76251·#76256·#76226·#76271·#76280·#76285·#76179·#76184·#76193·#76319·#76329·#76334·#76198·#76166·#76074·#76212·#76217·#76357·#76386·#76397·#76417) CVS SITE:MAP 리브랜딩·통합 UX·매물정보: ① (#76236·#76251·#76256) 공식 명칭 「CVS SITE:MAP」 — 「CVS」 배지 박스 제거 · 순수 단일 타이포(헤더·스플래시·로그인·<title>·manifest·og·버전 안내 통일) + 홈 화면 아이콘 3종(#2563EB 블루 + 핀/크로스헤어 + 흰 타이포) 재생성(?v=2199) ② (#76226) UI 컬러 통일 — 블루 #2563EB · 뉴트럴 슬레이트(#0F172A·#475569·#F8FAFC·#E2E8F0) 토큰 정리(지도 마커·브랜드 고유색 유지) ③ (#76271·#76280·#76285) 검색창 플레이스홀더 기기별 맞춤 — PC 「주소 검색 · 더블클릭 · SITE 드래그」 / 모바일 「주소 검색 · 더블탭 · SITE 이동」 ④ (#76179·#76184·#76193·#76417) 4번째 탭 「출처·매뉴얼」 신설 — 조작법 3줄 + 유형별(담배 / 주거·개발 / 상권·시설 / 교통·지도·매물) 출처(항목당 1~2줄) · 환경설정 › 출처 카드 삭제 · 지도보기 출처 버튼·폐점점검 「기준」·만료점검 「추정 기준」 반복 줄 삭제 ⑤ (#76319) 전 상세 카드 공통 정리 — 제목 1줄·중복 요약 부제 삭제 · 홈페이지 등 부가 항목 제거 · 도보분을 거리 칸에 합침 · 핵심 1~2개만 굵게(800), 나머지 보통(500) ⑥ (#76329·#76334·#76357) 지도보기 정리 — 0곳/0역/대학 0곳 숨김 · >0 인프라 기본 펼침 · 「켜진 레이어」 섹션 완전 삭제 ⑦ (#76198) 신축APT — 입주 연월 기간 선택기 제거 · 세대수 칩 → 연도 탭(전체 / 27년 / 28년 … 동적) ⑧ (#76166) 폐점점검 — 전환·재지정 점포를 현재 영업 중 담배소매인(tobacco-all)·네이버 POI 실좌표로 자동 스냅 · 미스냅 단지상가 건은 상세 카드에 「단지 대표좌표」 표시 ⑨ (#76074·#76212·#76217) 8번째 칩 「매물정보」 — 원문 직행 링크 5개(대전교차로 신문광고·점포라인·네모·만인포스트·캐시노트) · 네모 대전 공개 요약 4건 · 내 관심 매물 메모(localStorage 추가/삭제) ⑩ (#76386·#76397) 업종 구성 — 막대 안 흰색 % · 칩 1줄 가로 스크롤 · 세부 업종(음식·카페·소매·생활·학원·교습소·병원·의원·기타, >0만)',
@@ -28457,9 +28560,14 @@
       var st = aptFocusState;
       return {
         active: !!st, clsOn: document.querySelectorAll('.aptfocus').length,
-        path: !!(st && st.path), arrow: !!(st && st.arrow), deg: st ? st.deg : null, distM: st ? st.distM : null,
-        fpulse: document.querySelectorAll('.fpulse').length, arrowDom: document.querySelectorAll('.aptdir-arrow').length,
+        path: !!(st && aptDirSvgEl && aptDirSvgEl.classList.contains('on')), arrow: !!(st && aptDirSvgEl && aptDirSvgEl.classList.contains('on') && aptDirArrowEl && aptDirArrowEl.getAttribute('d')), deg: st ? st.deg : null, distM: st ? st.distM : null,
+        fpulse: document.querySelectorAll('.fpulse').length, arrowDom: document.querySelectorAll('.aptdir-svg.on .aptdir-arrow').length,
         ringDom: document.querySelectorAll('.aptfocus-ring').length, targetCls: (st && st.el) ? st.el.className : null,
+        arrowD: (st && aptDirArrowEl) ? String(aptDirArrowEl.getAttribute('d') || '') : '',
+        lineD: (st && aptDirLineEl) ? String(aptDirLineEl.getAttribute('d') || '') : '',
+        lineDash: (function () { if (!aptDirLineEl) return ''; try { var cs = getComputedStyle(aptDirLineEl); return (cs.strokeDasharray || '') + '|' + (cs.strokeDashoffset || ''); } catch (eLd) { return ''; } })(),
+        flowAnim: (function () { if (!aptDirLineEl) return ''; try { var cs2 = getComputedStyle(aptDirLineEl); return (cs2.animationName || '') + ' ' + (cs2.animationDuration || '') + ' ' + (cs2.animationTimingFunction || '') + ' ' + (cs2.animationIterationCount || ''); } catch (eFa) { return ''; } })(),
+        ariaRaf: !!(st && st.raf), arrowGapPx: st ? st.arrowGapPx : null,
         near1: document.querySelectorAll('.lymk.near1').length
       };
     },
