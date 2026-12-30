@@ -199,20 +199,12 @@
     .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
     .cmark .cpulse.cpulse-b { display: none; }
   }
-  /* v21.0.9 (#66090) — 상권 인프라 목록 항목 클릭 시 지도 마커 「숨쉬기(펄스) 강조 링」 (5초 후 자동 해제 · prefers-reduced-motion 존중) */
+  /* v21.0.9 (#66090) — 상권 인프라 목록 항목 클릭 시 지도 마커 「선택 위치 강조 링」 (5초 후 자동 해제 · v21.8.3부터 정적 링 · 숨쉬기 애니메이션 없음) */
   .fp-wrap { overflow: visible; background: transparent; border: 0; pointer-events: none; }
   .fpulse { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-  /* v21.8.1 (#74243·#74267) — 선택 위치 강조: 파란 두꺼운 이중 원(4px) → 선명한 앰버/오렌지(#F97316) 얇은(1.5px) 1겹 물결 + 강조 핀 scale(1.1)·은은한 그림자 */
-  .fpulse .fpr { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #F97316; background: rgba(249, 115, 22, 0.10); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); opacity: 0; transform: scale(0.7); animation: fpBreath 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite; will-change: transform, opacity; }
+  /* v21.8.3 (#74532) — 선택 위치 강조: v21.8.1의 앰버 물결(fpBreath 숨쉬기) 제거 → 숨쉬지 않는 정적 앰버/오렌지(#F97316) 얇은 1겹 링 + 강조 핀 scale(1.1)·은은한 그림자 (animation: none · 고정 opacity 0.92) */
+  .fpulse .fpr { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #F97316; background: rgba(249, 115, 22, 0.10); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); opacity: 0.92; transform: scale(1); animation: none; }
   .fpulse .fpdot { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: #F97316; border: 3px solid #FFFFFF; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2), 0 0 0 2px rgba(249, 115, 22, 0.28); transform: scale(1.1); }
-  @keyframes fpBreath {
-    0% { transform: scale(0.75); opacity: 0.92; }
-    65% { opacity: 0.32; }
-    100% { transform: scale(2.1); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .fpulse .fpr { animation: none; opacity: 0.7; transform: scale(1); }
-  }
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
     width: 18px; height: 18px; border-radius: 50%;
@@ -18883,7 +18875,7 @@
   function closeAllInfraDetails() {
     for (var i = 0; i < INFRA_LAYER_NAMES.length; i++) closeInfraDetail(INFRA_LAYER_NAMES[i]);
   }
-  /* 지도 숨쉬기(펄스) 강조 링 — 목록 항목 클릭 시 그 좌표에 5초간 표시 */
+  /* 지도 선택 위치 강조 링 — 목록 항목 클릭 시 그 좌표에 5초간 정적 앰버 링(숨쉬기 애니메이션 없음 · v21.8.3 #74532) 표시 */
   var focusPulseMk = null, focusPulseTimer = 0;
   var FOCUS_PULSE_MS = 5000;
   function clearFocusPulse() {
@@ -18898,7 +18890,7 @@
     focusPulseTimer = setTimeout(function () { clearFocusPulse(); }, FOCUS_PULSE_MS);
     return true;
   }
-  /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 숨쉬기 펄스 강조 */
+  /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 정적 앰버 강조 링 */
   function focusInfraItem(n, item) {
     if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
     clearFocusPulse();
@@ -25847,9 +25839,10 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.30-v21.8.2';
+  var APP_VERSION = '2026.12.30-v21.8.3';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   var APP_CHANGELOG = [
+    '2026.12.30-v21.8.3 — (#74532) 선택 강조 핀 숨쉬기(펄스) 애니메이션 전역 제거: v21.8.1에서 도입한 선택 위치 강조 링의 앰버 물결(@keyframes fpBreath · 2.1s 무한 반복)을 삭제 → 선택된 위치는 숨쉬지 않는 정적 앰버/오렌지(#F97316) 얇은 1겹 링(animation: none · 고정 opacity 0.92 · scale(1)) + 중앙 점 .fpdot(scale(1.1) · 그림자 0 6px 18px rgba(15,23,42,0.2))으로 한눈에 구분 유지 · 상권 인프라 목록(버스·지하철·학교·숙박·상가 업소)·켜진 레이어 목록(공공기관 북대전세무서 포함 · 경쟁점·신축APT·정비구역·종합병원·유치원·학원·도서관·공단·세대수 등) 클릭 시 모두 동일 적용 · 중심 빨간 핀(.cmark)·전용 모드 핀 기본 규칙은 그대로 · ?v=2183',
     '2026.12.30-v21.8.2 — (#74465·IMG_0005) 신축APT 3건 개선: ① 현재 날짜 기준 과거 입주 단지 자동 제외 — 런타임 new Date()로 현재 연월(curYM) 계산(하드코딩 0 · 1일이 지나면 자동으로 다음 달 기준) → 이번 달 이전 입주 단지는 목록표·헤더 건수/합계·세대수 4단계 칩 카운트·관심 지역 피커 카운트·지도 핀/클러스터·연월 드롭다운 선택지에서 전부 자동 제외(오늘 2026-12 기준 전국 703→561곳·142곳 제외 · 대전 27→22곳·5곳 제외) · 기본 시작 연월 = 현재 연월 · 데이터 최대 연월이 지나면 0건 안내 ② 신축APT 개별 핀을 2줄 카드로 — 상단 헤더 바(세대수 4단계 컬러 #94A3B8/#60A5FA/#2563EB/#1D4ED8) [입주예정 반투명 배지 + 단지명(말줄임 · 최대 140px)] / 하단 흰 본문 [1,213 세대(볼드) + 27년 2월(연회색)] → 기존 빨간 아파트 마커(#DC2626)와 한눈에 구분 · 좌표 점(.tp-dot)·설명선(.tp-stem)·z≤15 숫자 클러스터 유지 ③ 핀 위치 중심부 정렬 — 실제 DOM(상단 바·시트·상세 카드) 기준 가시 영역 정중앙에 배치(모바일 = 상단 60px~시트/상세 상단-16px · PC = 좌측 404px 컬럼 오른쪽 지도 영역) · 시트 높이 트랜지션 중에도 최종 위치로 계산 · 행/핀 클릭 시에도 가시 영역 정중앙으로 이동 · ?v=2182',    '2026.12.30-v21.8.1 — (#74243·#74267·#74304·#74315·#74346·#74410·#74422·IMG_0053·IMG_0055) 8건 폴리시 패치: ① 선택 위치 강조 펄스 — 파란 두꺼운 이중 원 → 선명한 앰버/오렌지(#F97316) 2px 얇은 1겹 물결 + 강조 핀 scale(1.1)·그림자 ② 공공기관 부제가 분류명과 같으면 중복 표기 제거 — 「정원 비공개」 1회(1,093곳 공통) ③ 「켜진 레이어」 0건 레이어 → 연회색(#94A3B8 · 500) 「0곳」, 로딩 중은 「로딩 중…」, 히트맵만 「표시 중」 ④ 요약 시트의 법정동 안내 줄 삭제(모바일·PC) ⑤ 조사·로딩 중(body.summary-loading) 빨간 중심원 파장(.cpulse) 숨김 보완(흰 테두리 2px 유지) ⑥ 빈 지도 1회 탭 중심 이동 제거 → 더블탭(320ms)·중심 핀 드래그로만 이동 + 더블클릭 줌 비활성 + placeholder 「주소 검색 또는 더블탭·핀 드래그」 ⑦ 신축APT 입주년월 2자리 연도(26년 10월 · 27년 2월)로 잘림 0 · 연도 드롭다운 26년·27년·28년 · 단지명 열 확대 ⑧ 신축APT 시트 입주 연월 아래 출처·기준 부제 삭제 · ?v=2181',
     '2026.12.30-v21.8.0 — (#73971·#73985·#73994·IMG_0046·IMG_0047) 담배소매인 바로 아래 「신축APT」 전용 모드 추가: ① 우측 레일 담배소매인 아래 아파트 타일 · 진입 시 상단 「< 상권분석으로 돌아가기」 + 기존 상권 마커·레이더·시트 100% 숨김(복귀 시 원복) ② 한국부동산원 입주예정물량정보(data/new-apt.json · 2026-06-30 기준 · 2026-07~2028-06 · 전국 703곳 · 대전 27곳 · 추가 API 0건) 지연 로드 ③ 핀 = 숨쉬는 좌표 점(.tp-dot) + 얇은 설명선(.tp-stem) + 세대수 알약(4단계 컬러 100세대↓ #94A3B8 · 500세대↓ #60A5FA · 1,000세대↓ #2563EB · 1,000세대↑ #1D4ED8) · 광역 z≤15 숫자 클러스터(클릭 확대) ④ 시트 헤더 「신축APT · N곳 · X,XXX세대 · 관심 지역(전체·대전·세종·충북·충남·서울·경기…)」 · 입주 연월 범위(기본 2026-07~2028-06 · 변경 즉시 핀·클러스터·표·합계 동시 갱신) · 세대수 4단계 칩 필터 · 정렬 표(위치/단지명/입주년월/총세대수) + 합계 행(총 N개 단지 · 총 XX,XXX세대) · 핀/행 탭 → 상세 카드(분양 구분·입주예정·총 세대수·주소·네이버 지도 보기) · ?v=2180 캐시 갱신 ⑤ PC v21.6.8 좌측 404px 컬럼 규칙 그대로 · ?v=2180',
     '2026.12.30-v21.7.9 — (#73933·#73947·#74067·#74121·#74143·IMG_0044·IMG_0045·IMG_0048·IMG_0049·IMG_0050) 5건 묶음 패치: ① 스캔 중에도 중심 빨간원(.cmark) 흰 테두리 2px 유지(v21.6.9 border-color: transparent 제거 · 폭도 2.5px→2px) — 숨쉬는 파장 링(.cpulse)만 스캔 중 숨김 → 완료 후 복귀 ② 권역 선택 팝오버(.rpop) 세로 간격 정리 — 「직접입력」 라벨 음수 마진(-3px/-4px) 제거로 입력창 겹침 4px→0px · 프리셋↔라벨 10px · 라벨↔입력창 6px · 입력창↔적용 12px ③ 담배소매인 순간 보기 편의점 스냅 누락 수정(봉명네거리 CU·GS25) — 상호 정규화에 괄호 안 지점명 포함(대전유성지역자활센터(GS25유성자이점) ↔ GS25 유성자이점) + naver-comps 풀(동 검색어당 상위 5건)에 없는 단지 주소 편의점은 「브랜드+지점명」 /api/naver-local 1회 조회(localStorage 7일 캐시 · 동시 2건 · 미스 6h)로 실제 점포 좌표 보정 ④ 모바일 요약 시트: 접힘 미니바 탭 → AI분석·환경설정 패널과 같은 전체 높이(setSheet(true) · top/height 0px 동일)로 펼침(기존 peek 305px) · 펼칠 때 sBody.scrollTop=0 재확인으로 상단 세대수 숫자 잘림 0px ⑤ 지도 레이어 팝오버 상단 「전체 켜기 / 전체 끄기」 추가(16종 일괄 ON/OFF) · 지도보기 요약 시트 「켜진 레이어」를 16종 전체 기준으로 집계(세대수·이름표·경쟁점·업소수·버스·지하철·학교·숙박 + 보조 8종 + 히트맵 · 거리순 아코디언 포함) · ?v=2179',
