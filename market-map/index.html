@@ -30668,21 +30668,25 @@
       return { w: w, up: up, dn: dn, flip: false };
     });
     function rOf(it) { return it.flip ? it.dn : it.up; }
-    function cost(idx) {
-      var it = items[idx], r = rOf(it), c = 0;
-      if (centerBox && hits(r, centerBox)) c += 3;
-      for (var k = 0; k < items.length; k++) { if (k === idx) continue; if (hits(r, rOf(items[k]))) c++; }
-      return c;
+    function costP(idx) {
+      var it = items[idx], r = rOf(it), cc = 0, pp = 0;
+      if (centerBox && hits(r, centerBox)) cc = 1;
+      for (var k = 0; k < items.length; k++) { if (k === idx) continue; if (hits(r, rOf(items[k]))) pp++; }
+      return cc * 100 + pp;
     }
+    var tieUsed = {};
     for (var pass = 0; pass < 14; pass++) {
       var changed = false;
       for (i = 0; i < items.length; i++) {
-        var c0 = cost(i);
+        var c0 = costP(i);
         if (!c0) continue;
         items[i].flip = !items[i].flip;
-        var c1 = cost(i);
+        var c1 = costP(i);
         items[i].flip = !items[i].flip;
-        if (c1 < c0) { items[i].flip = !items[i].flip; changed = true; }
+        /* 엄격 개선이 아니어도 — SITE 핀 겹침이 늘지 않고 동점이면 핀당 1회만 반전 허용(위·아래 모두 붐비는 밀집 구역에서 대각선 겹침 완화) */
+        if (c1 < c0 || (c1 === c0 && !items[i].flip && !tieUsed[i])) {
+          items[i].flip = !items[i].flip; tieUsed[i] = 1; changed = true;
+        }
       }
       if (!changed) break;
     }
