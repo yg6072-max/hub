@@ -1355,7 +1355,24 @@
   body.survey-busy .bm-wrap, body.survey-busy .ly-wrap, body.survey-busy .nap-wrap, body.survey-busy .pm-wrap,
   body.survey-busy .smx-wrap, body.survey-busy .ppv-wrap, body.survey-busy .dm-wrap, body.survey-busy .tb-wrap,
   body.survey-busy .vm-wrap, body.survey-busy .aptfocus-ring-wrap,
-  body.survey-busy .nlead-dot, body.survey-busy .nlead-line { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
+  body.survey-busy .nlead-dot, body.survey-busy .nlead-line { pointer-events: none !important; }
+  /* v21.9.30.19 (#84718) — 마지막 1바퀴 빔 스윕 중에는 .sn-ping 마커를 survey-busy 가 opacity 0 으로 막지 않는다:
+     survey-busy 는 스윕(sonar-on·radar-hold) 중에도 켜져 있으므로, 종전엔 이 !important 규칙이 모든 .bm-wrap/.ly-wrap 을
+     opacity 0 · transition none 으로 눌러 body.sonar-on .sn-ping 의 --sd(방위각) 지연 전환이 전부 무효였다
+     → 빔이 어느 각도에 있든 마커가 0 이다가 스윕 종료(survey-busy 해제) 순간 한꺼번에 등장.
+     이제 opacity 보류는 body.sonar-hold .sn-ping(1프레임) → body.sonar-on .sn-ping(--sd 전환) 규칙이 그대로 담당한다 */
+  body.survey-busy .bm-wrap:not(.sn-ping), body.survey-busy .ly-wrap:not(.sn-ping), body.survey-busy .nap-wrap, body.survey-busy .pm-wrap,
+  body.survey-busy .smx-wrap, body.survey-busy .ppv-wrap, body.survey-busy .dm-wrap, body.survey-busy .tb-wrap,
+  body.survey-busy .vm-wrap, body.survey-busy .aptfocus-ring-wrap,
+  body.survey-busy .bm-wrap:not(.sn-ping) > .nlead-dot, body.survey-busy .bm-wrap:not(.sn-ping) > .nlead-line,
+  body.survey-busy .ly-wrap:not(.sn-ping) > .nlead-dot, body.survey-busy .ly-wrap:not(.sn-ping) > .nlead-line,
+  body.survey-busy .nap-wrap .nlead-dot, body.survey-busy .nap-wrap .nlead-line,
+  body.survey-busy .pm-wrap .nlead-dot, body.survey-busy .pm-wrap .nlead-line,
+  body.survey-busy .smx-wrap .nlead-dot, body.survey-busy .smx-wrap .nlead-line,
+  body.survey-busy .ppv-wrap .nlead-dot, body.survey-busy .ppv-wrap .nlead-line,
+  body.survey-busy .dm-wrap .nlead-dot, body.survey-busy .dm-wrap .nlead-line,
+  body.survey-busy .tb-wrap .nlead-dot, body.survey-busy .tb-wrap .nlead-line,
+  body.survey-busy .vm-wrap .nlead-dot, body.survey-busy .vm-wrap .nlead-line { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
   body.survey-busy #sheet { height: var(--sheet-collapsed-h, 54px) !important; transition: none !important; }
   body.survey-busy.survey-measure #sheet { height: auto !important; }   /* measurePeek() 가 가려진 동안 실제 높이를 잴 때만 잠깐 해제 */
   body.survey-busy.survey-measure #sheet .s-grab, body.survey-busy.survey-measure #sheet .s-head { display: flex !important; }
@@ -34262,7 +34279,7 @@
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
-    '2026.12.31-v21.9.30.19 — (#84718) 마커가 레이더 빔에 맞춰 닦아 내듯 순차 등장 — ① 실시간 조사 100% 완료(finishNow)가 연속 회전(looping) 레이더를 즉시 끊어(마커 한꺼번에 등장) 별도 원형 clip-path 와이프(clip-path circle)만 재생하던 흐름 → looping 중이면 12시→12시 마지막 1.0초 스윕(startFinalSweep · zrSweep linear)으로 마무리하고 마커마다 빔 도달 방위각(--sd = atan2(dx,dy)/360×1000ms) 순간 opacity 0→1 + sonarPing 스케일 팝 ② 같은 순간 시작하던 별도 원형 와이프(clip-path circle 0→150%)는 beamRevealed 구간(ZONE_SCAN.beamRevealed())에 통째로 생략 → 빔 회전과 따로 놀던 작은 원형 잘림 제거 · 빔이 지나간 뒤쪽부터 마커가 하나씩 켜짐 ③ 요약 숫자·히트맵 공개는 스윕 끝(RADAR_MS) 유지 · .cpulse 숨쉬기는 finishHide()의 radar-live 해제 후에만 복귀(기존 규칙 유지) · 취소·에러·리셋 stop()·새 조사 hide()는 beamRevealUntil=0으로 즉시 정지 경로 그대로 · ?v=219319',
+    '2026.12.31-v21.9.30.19 — (#84718) 마커가 레이더 빔에 맞춰 닦아 내듯 순차 등장 — ① 실시간 조사 100% 완료(finishNow)가 연속 회전(looping) 레이더를 즉시 끊어(마커 한꺼번에 등장) 별도 원형 clip-path 와이프(clip-path circle)만 재생하던 흐름 → looping 중이면 12시→12시 마지막 1.0초 스윕(startFinalSweep · zrSweep linear)으로 마무리하고 마커마다 빔 도달 방위각(--sd = atan2(dx,dy)/360×1000ms) 순간 opacity 0→1 + sonarPing 스케일 팝 ② 같은 순간 시작하던 별도 원형 와이프(clip-path circle 0→150%)는 beamRevealed 구간(ZONE_SCAN.beamRevealed())에 통째로 생략 → 빔 회전과 따로 놀던 작은 원형 잘림 제거 · 빔이 지나간 뒤쪽부터 마커가 하나씩 켜짐 ③ 요약 숫자·히트맵 공개는 스윕 끝(RADAR_MS) 유지 · .cpulse 숨쉬기는 finishHide()의 radar-live 해제 후에만 복귀(기존 규칙 유지) · 취소·에러·리셋 stop()·새 조사 hide()는 beamRevealUntil=0으로 즉시 정지 경로 그대로 ④ 소나 순차 등장을 막던 진짜 원인 — v21.9.0 body.survey-busy .bm-wrap/.ly-wrap { opacity: 0 !important; transition: none !important } 가 스윕 중(sonar-on·radar-hold 로 survey-busy 유지)에도 모든 마커를 0 으로 눌러 .sn-ping 의 --sd 전환이 전부 무효 → 스윕 종료 순간 한꺼번에 등장하던 것: survey-busy 숨김 규칙에서 .sn-ping 마커(:not(.sn-ping))와 그 자식 설명선(.nlead-dot/.nlead-line)을 opacity·transition 숨김 대상에서 제외(pointer-events:none 은 유지) · ?v=219319',
     '2026.12.31-v21.9.30.18 — (#84616) 레이더를 빨간 SITE 핀 중심에서 바로 회전 — ① .zr-disc 마스크에서 v21.9.30의 22px 투명 구멍 제거 → 중심(0px)부터 빔 시작(핀 반지름 8px 바깥 14px 공백으로 빔이 핀에서 떨어져 보이던 문제) · 0.95 0% → 0.96 40% → 0.80 58% → 0.42 78% → 0 98% · transform-origin: 50% 50% 명시 ② .zr-rim 마스크 22px 구멍 제거 → 중심 0에서 10px 핀 바깥까지 자연 페이드인(radial-gradient 자체의 0~34% 투명 도너츠 유지) ③ pinCenterLocal() — .cmark getBoundingClientRect(뷰포트)에서 #zoneScan rect(left·top)를 빼 #zoneScan 로컬 좌표(= project() 좌표계)로 변환 → 레이더 원점 vs SITE 핀 중심 오차 0.0px ④ 미러 핀(#zrPin · #zoneScan 안 z-index 5) — 네이버 마커 .cm-wrap 은 상위 z-index 0 스태킹 컨텍스트에 갇혀 레이더(z-index 2)보다 아래에 그려져 빔이 핀 위를 지나며 빨간 핀이 파랗게 물들던 것(라이브 실측 r=4px [162,98,147]) → 레이더 중엔 미러 핀이 빔 위에서 선명한 빨간 SITE 핀 유지 · .cmark .cpulse 도너츠 마스크·radar-live 중 .cpulse 숨김 규칙 그대로 유지 · ?v=219318',
     '2026.12.31-v21.9.30.17 — 토지이음 PNU 11번째 자리 핫픽스 — 표준 PNU 11번째 자리(1=일반·대지 · 2=산)로 변환: ① 건축물대장 platGbCd(0=대지·1=산)를 그대로 붙여 3020012100007000003 처럼 만들던 v21.9.30.16 버그 → eumPnuOf(b) 안에서만 0→1(대지)·1→2(산) 변환 ② b.pnu 19자리도 11번째 자리가 0이면 1(산이면 2)로 변환 · b.gb=1(산)인데 11번째 자리가 1이면 2로 보정 ③ sd+gb+bun+ji 폴백 조합도 0→1·1→2 변환 ④ b.pnu 원본·중복 키·건축물대장 조인은 변경 없음 · eum.go.kr 「대전광역시 유성구 죽동 700-3」 정상 조회 확인 · ?v=219317',
     '2026.12.31-v21.9.30.16 — (#84398·#84412·#84423·#84437·#84468·#84490) ① (#84398) 「상가 업소」·「학원·교습소」 아코디언 재탭 시 숨김 복귀 — 숨김(회색)에서 탭 = 레이어 ON + 펼침(지도 마커 표시) · 켜진 상태에서 다시 탭 = 레이어 OFF(숨김·접힘·지도 마커 0 · 레이어 팝업 체크박스·부채꼴 상태 동기화) ② (#84412) 숨김 배지 문구 디바이스별 — 모바일(≤899px 또는 터치) 「숨김 상태 (터치 시 보임)」 · PC 「숨김 상태 (클릭 시 보임)」 · 켜짐(OFF 복귀 시 동일 문구 재표시) ③ (#84423) 토지이음 19자리 PNU 직통 링크 — luLandDet.jsp?add=land&isNoScr=script&mode=search&pnu={19자리}&s_type=1&selGbn=umd (b.pnu 또는 sd+gb+bun+ji 조합 · 클립보드 복사 없이 새 탭 바로 열기 · PNU 없는 건물만 기존 주소 복사 폴백) · 안내 문구 「토지이음에서 이 필지(지번) 바로 열기」 ④ (#84437·IMG_0144) 특이사항 「담배거리 주의」 끝의 「(지자체 기준)」 삭제 ⑤ (#84437·IMG_0145) 경쟁점 상세 카드 담배 기준 — 담당설정에 기준이 명시(수동 50/100 · 조례 확인됨)된 경우 설정 기준 1칸 전체 폭 「Nm 기준 · 담당설정 적용 | 여유/주의」 · 미설정(자동/확인 전)은 기존 50m/100m 2칸 비교 유지 ⑥ (#84468·IMG_0146) 담배소매인 4사 본사 법인명 브랜드 보정 — (주)코리아세븐 → 7-ELEVEN(세븐일레븐 · SE 아이콘) · 비지에프리테일/BGF리테일 → CU · 지에스리테일/GS리테일 → GS25(GS수퍼·GS더프레시 제외) · 이마트24/emart24 → 이마트24 (핀 아이콘·상세 카드 아이콘·브랜드 라벨 일관) ⑦ (#84490·IMG_0147) 상세 카드 헤더 겹침 수정 — d-top gap 8px · 제목 flex:1; min-width:0 · 담배소매인 상세 카드(#tbReport) 긴 상호명 2줄 허용 · [거리뷰]+× 실측 폭+8px 만큼 제목 오른쪽 여백 동적 확보 · ?v=219316',
