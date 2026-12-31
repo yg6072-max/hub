@@ -1620,6 +1620,24 @@
   .cp-list { margin-top: 5px; gap: 5px; }
   .cp-list .tp-li { font-size: 11.5px; gap: 6px; }
   .cp-list .tp-li .vl { flex: none; font-size: 11px; color: var(--quiet); }
+  /* v21.9.30.26 (#85179·#85209·#85231·#85242·#85252) — 경쟁점 현황 참고 1줄: 범위 밖 가까운 편의점 · 좌표 미확인 담배소매인(접힘 가능 · 집계 미포함) */
+  .cp-refrow { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line); background: rgba(248, 250, 252, 0.92); font: inherit; font-size: 11px; font-weight: 700; color: #334155; line-height: 1.45; letter-spacing: -0.02em; text-align: left; box-sizing: border-box; word-break: keep-all; }
+  .cp-refrow .cp-ref-tx { flex: 1; min-width: 0; }
+  .cp-refrow b { font-weight: 800; color: var(--text); }
+  .cp-refrow .cp-ref-sub { font-weight: 600; color: var(--quiet); }
+  .cp-refrow .cp-ref-cv { flex: none; font-size: 10px; color: #94A3B8; transition: transform 0.15s; }
+  .cp-refrow.open .cp-ref-cv { transform: rotate(180deg); }
+  button.cp-refrow { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button.cp-refrow:active { background: #EFF6FF; }
+  .cp-refrow.cp-nearref { background: #F8FAFC; }
+  .cp-refrow.cp-refbusy { color: var(--quiet); font-weight: 600; }
+  .cp-unmlist { margin-top: 5px; border-top: 1px solid rgba(15, 23, 42, 0.06); }
+  .cp-unmit { padding: 6px 2px; border-top: 1px solid rgba(15, 23, 42, 0.05); font-size: 11px; line-height: 1.4; }
+  .cp-unmit:first-child { border-top: 0; }
+  .cp-unmit .nm { display: block; font-weight: 800; color: var(--text); }
+  .cp-unmit .ad { display: block; font-weight: 600; color: #475569; font-size: 10.5px; }
+  .cp-unmit .mt { display: block; font-weight: 600; color: #94A3B8; font-size: 10px; }
+  .cp-unmnote { padding: 6px 2px 2px; font-size: 10px; font-weight: 600; color: #94A3B8; line-height: 1.4; }
 
   /* ---------- 만든이 푸터 (하단 시트 · 탭 패널) ---------- */
   .sheet-foot { margin-top: 14px; padding: 12px 0 2px; border-top: 1px solid var(--line); text-align: center; font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: 0.01em; white-space: nowrap; }
@@ -15193,6 +15211,7 @@
   var storeFilter = { type: '', value: '' };
   var cpFilter = { kind: '', brand: '' };
   var cpMoreOpen = false;   /* v21.9.22 (#78140) — 경쟁점 목록 「외 N곳 더 보기 ▾ / 접기 ▴」 펼침 상태 */
+  var cpUnmOpen = false;    /* v21.9.30.26 (#85179·#85209) — 좌표 미확인 담배소매인 안내 펼침 상태 */
   var cpListCache = [];
   /* 사용자가 직접 제외한 경쟁점(폐업·오류) — localStorage 영구 저장, 환경설정에서 복원 */
   var HIDDEN_COMP_LS = 'spoton_hidden_competitors_v1';
@@ -25629,6 +25648,8 @@
         ? '<button type="button" class="cp-stat' + (cpFilter.kind === 'mart' ? ' on' : '') + '" data-act="cpFilter" data-f="kind" data-v="mart"><span class="k">슈퍼·마트</span><span class="v"><b>' + fmt(marts.length) + '</b>곳</span></button>'
         : '<span class="cp-stat cp-none" aria-disabled="true"><span class="k">슈퍼·마트 없음</span></span>') +
       '</div>';
+    /* v21.9.30.26 (#85179·#85209·#85231·#85242·#85252) — 경쟁점 현황 안 참고 1줄 2종(집계 미포함): ① 편의점 0곳일 때 범위 밖 가까운 편의점 ② 좌표 미확인 담배소매인(접힘 가능) */
+    try { html += competitorRefHtml(cvs.length); } catch (eRef0) {}
     /* v21.9.23 (#78574·#78577) — 브랜드 누적 숫자 줄(CU 1 · GS25 1 · SE 1) 삭제 · v21.9.23 (#78591) — 상단 최인접 편의점 박스 삭제(목록 1행으로 통합) · 필터는 위 알약으로만 */
     var nearC = cvs.length ? cvs[0] : null;
     var showList = filterOn ? shown : (cpMoreOpen ? shown : shown.slice(0, 8));
@@ -26355,6 +26376,7 @@
         else if (act === 'cpFilter') { var cf = el.getAttribute('data-f'), cv2 = el.getAttribute('data-v'); if (cpFilter[cf] === cv2) cpFilter[cf] = ''; else { cpFilter[cf] = cv2; if (cf === 'kind' && cv2 === 'mart') cpFilter.brand = ''; if (cf === 'brand') cpFilter.kind = ''; } renderSheetAi(true); try { if (state.sheetOpen && typeof applyOpenSheetHeight === 'function') applyOpenSheetHeight(); } catch (e1) {} }
         else if (act === 'cpFilterClear') { cpFilter.kind = ''; cpFilter.brand = ''; renderSheetAi(true); try { if (state.sheetOpen && typeof applyOpenSheetHeight === 'function') applyOpenSheetHeight(); } catch (e1) {} }
         else if (act === 'cpMore') { cpMoreOpen = !cpMoreOpen; renderSheetAi(true); try { if (state.sheetOpen && typeof applyOpenSheetHeight === 'function') applyOpenSheetHeight(); } catch (e1) {} }   /* v21.9.22 (#78140) — 외 N곳 더 보기 / 접기 토글 */
+        else if (act === 'cpUnmToggle') { cpUnmOpen = !cpUnmOpen; renderSheetAi(true); try { if (state.sheetOpen && typeof applyOpenSheetHeight === 'function') applyOpenSheetHeight(); } catch (eU0) {} }   /* v21.9.30.26 (#85179·#85209) — 좌표 미확인 담배소매인 안내 펼침/접기 */
         else if (act === 'cpOpen') { var cidx = parseInt(el.getAttribute('data-idx'), 10); if (isFinite(cidx) && cpListCache[cidx]) focusCompetitor(cpListCache[cidx]); }
         else if (act === 'locate') { setTab('map'); locateMe($('btnCenter')); }
       });
@@ -29011,6 +29033,7 @@
         else if (act === 'cpFilter') { var cf = el.getAttribute('data-f'), cv2 = el.getAttribute('data-v'); if (cpFilter[cf] === cv2) cpFilter[cf] = ''; else { cpFilter[cf] = cv2; if (cf === 'kind' && cv2 === 'mart') cpFilter.brand = ''; if (cf === 'brand') cpFilter.kind = ''; } renderTabPanel(); }
         else if (act === 'cpFilterClear') { cpFilter.kind = ''; cpFilter.brand = ''; renderTabPanel(); }
         else if (act === 'cpMore') { cpMoreOpen = !cpMoreOpen; renderTabPanel(); }   /* v21.9.22 (#78140) — 외 N곳 더 보기 / 접기 토글 */
+        else if (act === 'cpUnmToggle') { cpUnmOpen = !cpUnmOpen; renderTabPanel(); }   /* v21.9.30.26 (#85179·#85209) — 좌표 미확인 담배소매인 안내 펼침/접기 */
         else if (act === 'hiddenRestore') { var hk = el.getAttribute('data-key') || ''; restoreCompetitor(hk); hiddenCompListOpen = true; refreshCompetitorViews(); toast('제외한 경쟁점을 복원했습니다.'); }
         else if (act === 'hiddenRestoreAll') { restoreAllCompetitors(); hiddenCompListOpen = false; refreshCompetitorViews(); toast('제외한 경쟁점을 모두 복원했습니다.'); }
         else if (act === 'cpOpen') { var cidx = parseInt(el.getAttribute('data-idx'), 10); if (isFinite(cidx) && cpListCache[cidx]) focusCompetitor(cpListCache[cidx]); }
@@ -34494,11 +34517,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.25';
+  var APP_VERSION = '2026.12.31-v21.9.30.26';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.26 — (#85179·#85209·#85231·#85242·#85252) 경쟁점 현황 참고 1줄 2종(집계 미포함): ① (#85179·#85209) 좌표 미확인 담배소매인 안내 — 현재 분석 위치(sd/sgg/emd/ri 주소 토큰 · 법정동 코드로 읍·면 보강)와 일치하는 lat/lng 없는(null) 영업/정상 담배소매인이 있으면 경쟁점 현황 카드에 슬림 1줄 「좌표 미확인 담배소매인 N건 (예: 중앙슈퍼 · 물걸리 718호 외 2건 · 현장 확인 필요)」 — 탭하면 펼침(상호 · 주소 · 지정일·차수 · 영업/정상 · 좌표 없음, 같은 리 우선 정렬 · 최대 40건) · 지도 핀·집계(담배거리·경쟁점 수) 절대 미포함 · data/tobacco-all/{시도}.json.gz 샤드를 분석 완료 후 650ms 지연 1회 로드(세션 캐시 tbShards 재사용 · 초기 로딩 영향 0) ② (#85231·#85242·#85252) 범위 밖 가까운 편의점 참고 — 반경/다각형 영역 안 편의점 경쟁점이 0곳일 때만 중심 좌표(polyRefPoint) 기준 같은 샤드의 좌표 있는 편의점(cat cvs · 제외 경쟁점 제외) 가장 가까운 1곳을 직선 거리와 함께 1줄 표시 「가까운 편의점: GS25 홍천내촌 (8.1km · 범위 밖 참고)」 · 거리 1,000m 미만 「NNN m」 / 이상 「X.X km」 · 집계 「편의점 총 0곳」 그대로(중복 표시 없음 — 경쟁점 1곳 이상이면 미노출) · ?v=219326',
     '2026.12.31-v21.9.30.25 — (#85165·IMG_0158) 다각형 모드 외곽 회색 참고 표시 — 다각형 바깥 ~ 원형 가이드 그리드 반경(POLY_GUIDE_RADIUS_M) + 50m 이내(중심 polyCenter 기준 거리)의 배지·마커를 일반 반경 모드의 영역 외 값처럼 연한 회색(zone-near · grayscale · opacity 0.55)으로 표시하고 그 바깥은 숨김(zone-far): ① zoneVisualClass — 다각형 안쪽은 기존처럼 컬러(집계 포함) · 다각형 밖은 polyCenter 까지 거리 ≤ R+50m 면 회색 참고 표시, 초과면 투명 숨김(기존 다각형 경계 +100m 규칙 대체) ② 반경 모드(+100m 규칙)는 그대로 ③ 집계 변경 0 — 세대수·상가 업소수(totalCount)·경쟁점 수·AI 분석 등은 다각형 안쪽 기준 그대로, 회색 참고 표시용 마커만 허용(병원·유치원·학원·도서관·신축APT·공공기관·정비구역·공단·기업·학교 inArea 필터에 polyOutRingIn 추가 · 다각형 밖 아파트 이름표 outfar 도 R+50m 기준) · 업소 알약·1곳 배지는 확장 조회(polyCompState · 외접 반경+350m)의 업소·건물을 표시용으로만 합쳐 R+50m 링까지 회색 표시(inFetchCircle 도 링 허용 · 업소수 집계는 원본 그대로) ④ 원형 반경 입력값(50~1000m) 변경 즉시 회색 참고 범위도 새 R+50m 로 연동(styleMarkers · declutter · zone sweep) · ?v=219325',
     '2026.12.31-v21.9.30.24 — (#85056·#85075·#85079·IMG_0154) 상권 유형 「주택가(일반)」 분리 — 단독·저층 주택 위주 권역이 「주택가(다가구/원룸)」로 잘못 분류되던 문제: ① aiTradeType 주택가 판정에서 저층 비중(lowP = 빌라+단독 ≥ 40%) 조건을 기존 daga(주택가(다가구/원룸))로 넣던 것을 새 유형 normal_house 「주택가(일반)」으로 분리(점수 34 + lowP ≥ 60 ? 10 : 4 그대로) ② 다가구·원룸 밀집지(dagaP ≥ 20 또는 다가구+오피스텔·도시형 ≥ 45)는 기존대로 「주택가(다가구/원룸)」 유지 ③ 예: 강원 홍천군 화촌면 산초울로80번길 14(외삼포리) 단독주택 26세대(100%) → 「주택가(일반)」 ④ 아파트·아파트+다가구·로드사이드 판정 변경 없음 ⑤ (#85101·#85114·#85117·IMG_0156 vs IMG_0150) 다각형 모드 선 정리 — ㉠ 외곽 원형 가이드 그리드(polyGuideCircle): shortdash 점선 → 반경 모드 원과 동일한 실선(strokeStyle solid · dashArray null · dashed false · #2563EB · weight 2 · strokeOpacity 0.95 · fillOpacity 0.03) ㉡ 안쪽 다각형(polyPath — 완료 · 그리는 중 · 공유 그리드): 점선 유지(완료 [7,5] weight 4 · 그리는 중 shortdash 5,6 weight 2) + 선·채움 색상 진한 네이비 #1E3A8A·#1D4ED8 → #2563EB 통일 · ?v=219324',
     '2026.12.31-v21.9.30.23 — (#84921·#84962·#84986·#85001) 4건 묶음 패치: ① (#84921·f_03·f_08·f_20·f_25) 모바일에서 상권 인프라·옵션 리스트 항목(버스정류장·지하철역·숙박업·학교·유치원·도서관·상가 업소·학원·교습소·켜진 레이어 전체) 탭 시 큰 상세 카드가 지도를 덮어 SITE → 항목 화살표를 가리던 문제 — 모바일(< 900px)에서 리스트 항목을 탭해 시트가 접히는 동안에는 상세 카드를 자동으로 열지 않고 화살표·지도 핀만 강조(이전에 열려 있던 상세 카드는 먼저 닫음 · 3초 뒤 시트 자동 복귀 유지 · 상세 카드는 지도 위 핀을 직접 탭할 때만 열림) · PC(≥900px)는 기존처럼 상세 카드 자동 열림 유지 ② (#84962·IMG_0153) 모바일 시트 ⌄ 접기 화살표(#sChev) 탭이 뒤쪽 지도로 새지 않게 pointerdown·touchstart·touchend·click·dblclick 전파 차단 + 대기 중인 시트 자동 복귀 취소 + 시트 접힘 경로에서 지도 중심(state.center·map.getCenter()) 이동 0 ③ (#84986) 다각형 모드 원형 가이드 그리드를 그리는 중은 물론 분석 중·분석 완료(확정) 후에도 계속 유지 — 반경 모드 복귀·중심 재지정·초기화·전용 모드/담배소매인 보기 진입 때만 제거 ④ (#85001) 원형 반경 직접 입력 — 다각형 패널에 「원형 반경 [150] m」 초슬림 입력칸(기본 150 · 50~1000m 클램프 · localStorage cvs_poly_guide_radius_v1 유지 · input/change 즉시 원형 리사이즈) · ?v=219323',
@@ -34967,6 +34991,226 @@
     }
     out.sort(function (a, b) { return a.area - b.area; });
     return out.map(function (x) { return x.sido; });
+  }
+
+  /* =========================================================
+     v21.9.30.26 (#85179·#85209·#85231·#85242·#85252) — 경쟁점 현황 참고 1줄 2종(집계 미포함 · 지도 핀 미표시)
+     · ① 좌표 미확인 담배소매인: 현재 분석 위치(sd/sgg/emd/ri 주소 토큰)와 일치하는 lat/lng 없는(null) 영업/정상 담배소매인
+        - 지도 핀·집계(담배거리·경쟁점 수)에 절대 포함하지 않음 · 슬림 1줄(탭하면 펼침) · 현장 확인 필요
+        - data/tobacco-all/{시도}.json.gz 샤드를 분석 완료 후 650ms 지연 1회 로드(세션 캐시 tbShards 재사용 · 초기 로딩 영향 0)
+     · ② 범위 밖 가까운 편의점: 영역 안 편의점 경쟁점이 0곳일 때만 중심(polyRefPoint) 기준 가장 가까운 편의점 1곳(직선 거리 · 범위 밖 참고)
+        - 같은 샤드의 좌표 있는 편의점(cat cvs · 제외 경쟁점 건너뜀) · 1,000m 미만 'NNN m' / 이상 'X.X km'
+     ========================================================= */
+  var tbRefMem = { key: '', res: null };
+  var tbRefBusy = {}, tbRefFail = {}, tbRefTimer = 0;
+  function tbRefSidoKey(sido) {
+    var s = String(sido || '');
+    if (s === '광주광역시' || s === '전라남도') return '전남광주통합특별시';
+    if (s === '강원도') return '강원특별자치도';
+    if (s === '전라북도') return '전북특별자치도';
+    return s;
+  }
+  /* 현재 분석 위치의 주소 매칭 정보 — sd/sgg + 읍·면/동/리 토큰(법정동 코드로 부모 읍·면 보강) */
+  function tbRefArea() {
+    try {
+      if (!state || !state.active || !state.dataset || !state.dataset.dongs || !state.dataset.dongs.length) return null;
+      var ds = state.dataset, d0 = ds.dongs[0];
+      var sido = d0.sido || '', sgg = d0.sgg || '';
+      if (!sido || !sgg) { var idx0 = findDongByCode(d0.code || ''); if (idx0) { sido = sido || idx0.sido; sgg = sgg || idx0.sgg; } }
+      if (!sido || !sgg) return null;
+      var dIdx = buildDongIndex();
+      var toks = [], tokSet = {}, focus = '';
+      function addTok(t) { t = String(t || '').replace(/\s+/g, ''); if (t.length < 2 || tokSet[t]) return; tokSet[t] = 1; toks.push(t); }
+      for (var i = 0; i < ds.dongs.length; i++) {
+        var d = ds.dongs[i];
+        var parts = String(d.name || '').trim().split(/\s+/).filter(Boolean);
+        for (var p = 0; p < parts.length; p++) addTok(parts[p]);
+        if (parts.length && !focus) focus = parts[parts.length - 1];
+        var code = String(d.code || '');
+        if (code.length === 10) {
+          var bd = code.slice(5, 10);
+          if (!/00$/.test(bd)) {
+            for (var s = 0; s < dIdx.length; s++) {
+              if (dIdx[s].code5 !== code.slice(0, 5)) continue;
+              var pd = dIdx[s].dongs || [];
+              for (var q = 0; q < pd.length; q++) if (pd[q].c === bd.slice(0, 3) + '00' && /[읍면]$/.test(pd[q].n)) addTok(pd[q].n);
+              break;
+            }
+          }
+        }
+      }
+      if (!toks.length) return null;
+      var sk = tbRefSidoKey(sido);
+      var sggFlat = String(sgg).replace(/\s+/g, '');
+      return { key: sk + '|' + sggFlat + '|' + toks.join(','), sido: sk, sgg: sggFlat, sggRaw: String(sgg), tokens: toks, tokSet: tokSet, focus: focus };
+    } catch (eRA) { return null; }
+  }
+  function tbRefHasCoord(it) {
+    if (!it || it.lat == null || it.lng == null) return false;
+    var la = Number(it.lat), ln = Number(it.lng);
+    if (!isFinite(la) || !isFinite(ln)) return false;
+    return !(la === 0 && ln === 0);
+  }
+  function tbRefAddrToks(addr) { return String(addr || '').replace(/[(),]/g, ' ').split(/\s+/).filter(Boolean); }
+  function tbRefItemMatch(it, area) {
+    if (!it || tbRefHasCoord(it)) return false;
+    var st = String(it.status || '');
+    if (st && st.indexOf('영업') < 0) return false;
+    var addr = String(it.addr || '');
+    if (!addr) return false;
+    var flat = addr.replace(/\s+/g, '');
+    if (area.sggRaw === '세종시') { if (flat.indexOf('세종') < 0) return false; }
+    else if (flat.indexOf(area.sgg) < 0) return false;
+    var tk = tbRefAddrToks(addr);
+    for (var i = 0; i < tk.length; i++) if (area.tokSet[tk[i]]) return true;
+    return false;
+  }
+  function tbRefShortAddr(addr, area) {
+    var tk = tbRefAddrToks(addr);
+    for (var i = tk.length - 1; i >= 0; i--) {
+      if (area && area.tokSet && area.tokSet[tk[i]]) return tk.slice(i, Math.min(tk.length, i + 2)).join(' ');
+    }
+    return String(addr || '');
+  }
+  function tbRefDistTxt(d) {
+    d = Number(d) || 0;
+    var r = Math.round(d);
+    return r >= 1000 ? (d / 1000).toFixed(1) + 'km' : r + ' m';
+  }
+  /* 브랜드 표기를 통일한 편의점 이름 — 예: 지에스(GS)25 홍천내촌 → GS25 홍천내촌 */
+  function tbRefCvsName(it) {
+    var raw = String((it && it.name) || '').replace(/\s+/g, ' ').trim();
+    var b = tbBrandMeta(it && it.brand, raw);
+    var code = (b && b.code) || '';
+    if (!raw) return code || '편의점';
+    var s = raw.replace(/^\s*㈜\s*/, '').replace(/^\s*\(주\)\s*\S*\s*/, '').replace(/^\s*주식회사\s*\S*\s*/, '');
+    var rest = s
+      .replace(/^씨유\s*\(?\s*CU\s*\)?\s*/i, '')
+      .replace(/^씨유\s*/i, '')
+      .replace(/^지에스\s*\(?\s*GS\s*\)?\s*25\s*/i, '')
+      .replace(/^지에스\s*25\s*/i, '')
+      .replace(/^지에스\s*/i, '')
+      .replace(/^GS\s*25\s*/i, '')
+      .replace(/^CU\s*/i, '')
+      .replace(/^이마트\s*24\s*/i, '')
+      .replace(/^emart\s*24\s*/i, '')
+      .replace(/^세븐일레븐\s*/i, '')
+      .replace(/^코리아세븐\s*\S*\s*/i, '')
+      .replace(/^7\s*-?\s*eleven\s*/i, '')
+      .replace(/^미니스톱\s*/i, '')
+      .replace(/^바이더웨이\s*/i, '')
+      .replace(/^씨스페이스\s*/i, '')
+      .replace(/^위드미\s*/i, '')
+      .trim();
+    if (!rest || code === '개편') return raw;
+    return (code ? code + ' ' : '') + rest;
+  }
+  function tbRefLoad(area) {
+    if (!area || !area.sido) return;
+    var sk = area.sido;
+    if (tbRefBusy[sk] || tbShards[sk]) return;
+    if (tbRefFail[sk] && Date.now() - tbRefFail[sk] < 60000) return;
+    tbRefBusy[sk] = true;
+    tbFetchManifest().then(function () {
+      if (!(tbManifest && tbManifest.shards && tbManifest.shards[sk])) throw new Error('no_shard ' + sk);
+      return tbLoadShard(sk);
+    }).then(function () {
+      delete tbRefBusy[sk]; tbRefFail[sk] = 0;
+      if (tbRefMem && tbRefMem.res && tbRefMem.res.area && tbRefMem.res.area.sido === sk) tbRefMem = { key: '', res: null };
+      try { refreshSheetAi(true); if (state.sheetOpen && typeof applyOpenSheetHeight === 'function') applyOpenSheetHeight(); } catch (eRL0) {}
+    }, function () {
+      delete tbRefBusy[sk]; tbRefFail[sk] = Date.now();
+    });
+  }
+  function tbRefLoadLater(area) {
+    if (!area || !area.sido || tbShards[area.sido] || tbRefBusy[area.sido]) return;
+    if (tbRefTimer) return;
+    tbRefTimer = setTimeout(function () {
+      tbRefTimer = 0;
+      var a2 = tbRefArea();
+      if (a2) tbRefLoad(a2);
+    }, 650);
+  }
+  function tbRefData() {
+    var area = tbRefArea();
+    if (!area) return null;
+    if (tbRefMem.key === area.key && tbRefMem.res && !tbRefMem.res.pending) return tbRefMem.res;
+    var sd = tbShards[area.sido];
+    if (!sd || !sd.items) {
+      tbRefLoadLater(area);
+      return { area: area, pending: true, failed: !!(tbRefFail[area.sido] && Date.now() - tbRefFail[area.sido] < 60000), unmatched: [], nearest: null };
+    }
+    var cp = polyRefPoint();
+    var clat = Number(cp.lat), clng = Number(cp.lng);
+    var items = sd.items, unmatched = [], near = null, nd = 1e9;
+    var hiddenPool = null;
+    try { hiddenPool = hiddenCompTobaccoPool(); } catch (eH0) { hiddenPool = null; }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it) continue;
+      if (tbRefHasCoord(it)) {
+        if (it.cat === 'cvs') {
+          var la = Number(it.lat), ln = Number(it.lng);
+          var dd = haversine(clat, clng, la, ln);
+          if (dd < nd) {
+            var hid = false;
+            if (hiddenPool) { try { hid = tbItemHidden(it, hiddenPool); } catch (eH1) { hid = false; } }
+            if (!hid) { nd = dd; near = it; }
+          }
+        }
+        continue;
+      }
+      if (tbRefItemMatch(it, area)) unmatched.push(it);
+    }
+    var fcs = area.focus;
+    unmatched.sort(function (a, b) {
+      var fa = (fcs && tbRefAddrToks(a.addr).indexOf(fcs) >= 0) ? 0 : 1;
+      var fb = (fcs && tbRefAddrToks(b.addr).indexOf(fcs) >= 0) ? 0 : 1;
+      return fa - fb || String(a.addr || '').localeCompare(String(b.addr || ''), 'ko') || String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    });
+    var nearest = null;
+    if (near) {
+      var inside = false;
+      try { inside = zoneInside(Number(near.lat), Number(near.lng)); } catch (eIn) {}
+      nearest = { name: tbRefCvsName(near), dist: nd, inArea: inside, addr: near.addr || '' };
+    }
+    var res = { area: area, pending: false, failed: false, unmatched: unmatched, nearest: nearest };
+    tbRefMem = { key: area.key, res: res };
+    return res;
+  }
+  function competitorRefHtml(cvsCount) {
+    var ref = tbRefData();
+    if (!ref) return '';
+    var html = '';
+    /* ① 범위 밖 가까운 편의점 — 편의점 경쟁점 0곳일 때만(집계 0곳 유지) */
+    if (!cvsCount) {
+      if (ref.pending) {
+        if (!ref.failed) html += '<div class="cp-refrow cp-refbusy"><i class="busydot"></i><span class="cp-ref-tx">가까운 편의점 확인 중…</span></div>';
+      } else if (ref.nearest) {
+        var nr = ref.nearest;
+        var sfx = nr.inArea ? ('직선 ' + tbRefDistTxt(nr.dist)) : (tbRefDistTxt(nr.dist) + ' · 범위 밖 참고');
+        html += '<div class="cp-refrow cp-nearref"><span class="cp-ref-tx">가까운 편의점: <b>' + esc(nr.name) + '</b> <span class="cp-ref-sub">(' + esc(sfx) + ')</span></span></div>';
+      }
+    }
+    /* ② 좌표 미확인 담배소매인 — 집계 미포함 · 순수 참고(접힘 가능) */
+    if (!ref.pending && ref.unmatched && ref.unmatched.length) {
+      var n = ref.unmatched.length, exIt = ref.unmatched[0];
+      var saEx = tbRefShortAddr(exIt.addr, ref.area);
+      var ex = String(exIt.name || '담배소매인') + (saEx ? (' · ' + saEx) : '') + (n > 1 ? (' 외 ' + (n - 1) + '건') : '');
+      html += '<button type="button" class="cp-refrow cp-unm' + (cpUnmOpen ? ' open' : '') + '" data-act="cpUnmToggle" aria-expanded="' + (cpUnmOpen ? 'true' : 'false') + '">' +
+        '<span class="cp-ref-tx">좌표 미확인 담배소매인 <b>' + fmt(n) + '건</b> <span class="cp-ref-sub">(예: ' + esc(ex) + ' · 현장 확인 필요)</span></span>' +
+        '<span class="cp-ref-cv" aria-hidden="true">▾</span></button>';
+      if (cpUnmOpen) {
+        var LIMU = 40;
+        html += '<div class="cp-unmlist">' + ref.unmatched.slice(0, LIMU).map(function (it) {
+          var cy = tbCycle(it.licenseDate);
+          var ld = (it.licenseDate && /^\d{4}-\d{2}-\d{2}/.test(String(it.licenseDate)) && !(cy && cy.invalid)) ? ('지정 ' + it.licenseDate + ' · ' + tbCycleLabel(cy)) : '지정일 미확인';
+          return '<div class="cp-unmit"><span class="nm">' + esc(it.name || '담배소매인') + '</span><span class="ad">' + esc(it.addr || '') + '</span><span class="mt">' + esc(ld + ' · ' + String(it.status || '영업/정상') + ' · 좌표 없음') + '</span></div>';
+        }).join('') + (n > LIMU ? '<div class="cp-unmnote">총 ' + fmt(n) + '건 중 ' + LIMU + '건만 표시</div>' : '') +
+          '<div class="cp-unmnote">지도 좌표가 없어 핀·집계에서 제외했습니다 · 현장 확인 필요</div></div>';
+      }
+    }
+    return html;
   }
 
   /* 경쟁점(편의점) ↔ 담배소매인 매칭 (audit §7: ① 좌표 ≤60m+상호 완전일치 ② 상호+도로명·건물번호 ≤150m ③ 부분일치+≤60m 후보 1건만) */
@@ -36318,6 +36562,11 @@
     compPinFindItem: compFindCurrentItem,
     cvBrandImgKey: cvBrandImgKey,
     competitorCardHtml: competitorCardHtml,
+    tbAreaRefInfo: function () {
+      var ref = tbRefData();
+      var area = tbRefArea();
+      return { area: area, pending: !!(ref && ref.pending), failed: !!(ref && ref.failed), unmatched: (ref && ref.unmatched ? ref.unmatched.length : 0), unmatchedNames: (ref && ref.unmatched ? ref.unmatched.slice(0, 8).map(function (x) { return x.name + ' | ' + x.addr; }) : []), nearest: (ref && ref.nearest ? { name: ref.nearest.name, dist: Math.round(ref.nearest.dist), inArea: !!ref.nearest.inArea, addr: ref.nearest.addr } : null), shardLoaded: Object.keys(tbShards), open: cpUnmOpen };
+    },
     setCpMore: function (v) { cpMoreOpen = !!v; try { renderSheetAi(true); } catch (eCp0) {} return cpMoreOpen; },
     cpMoreOpen: function () { return cpMoreOpen; },
     enableDragScroll: enableDragScroll,
