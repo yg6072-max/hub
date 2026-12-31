@@ -12580,7 +12580,7 @@
         try { polyCenterMarker.wrap.classList.toggle('shared-pin', !DED.outerSel); } catch (eSgz10) {}
       } else if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (eSg3) {} polyCenterMarker = null; }
       if (!polyClosedNow) return;
-      polyPath = ENGINE.addPath(state.poly, true, { color: '#1E3A8A', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#1E3A8A', fillOpacity: 0.10 });   /* v21.9.30.20 (#84768) — 진한 파랑 점선 */
+      polyPath = ENGINE.addPath(state.poly, true, { color: '#2563EB', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#2563EB', fillOpacity: 0.10 });   /* v21.9.30.24 (#85101) — 점선 유지 · 일반 파랑 #2563EB */
       return;
     }
     if (polyPath) { polyPath.remove(); polyPath = null; }
@@ -12594,10 +12594,10 @@
     if (state.polyCenter && state.polyCenter.length === 2) {
       polyGuideCircle = ENGINE.addCircle({
         lat: state.polyCenter[0], lng: state.polyCenter[1], radius: POLY_GUIDE_RADIUS_M,
-        strokeColor: '#2563EB', strokeWeight: 1.5, strokeOpacity: 0.65,
-        strokeStyle: 'shortdash', dashArray: '5 5', dashed: true,
-        fillColor: '#2563EB', fillOpacity: 0.04, zIndex: 1
-      });
+        strokeColor: '#2563EB', strokeWeight: 2, strokeOpacity: 0.95,
+        strokeStyle: 'solid', dashArray: null, dashed: false,
+        fillColor: '#2563EB', fillOpacity: 0.03, zIndex: 1
+      });   /* v21.9.30.24 (#85101·#85114·#85117·IMG_0156 vs IMG_0150) — 반경 모드 원과 동일한 실선(strokeColor #2563EB · weight 2 · opacity 0.95 · solid) */
       syncPolyGuideRadiusUI(false);
     }
     /* v20.10 (#63141) — 후보 물건 빨간 중심 핀: 1단계에서 찍은 위치에 고정 표시, 다각형 완성 후에도 유지(드래그 없음 · 반경 모드 .cmark와 같은 스타일 + 옅은 붉은 링) */
@@ -12610,11 +12610,11 @@
       });
     }
     if (!state.poly.length) return;
-    /* v21.9.1 (#75238·IMG_0075) — 완료된 다각형 경계: 더 촘촘한 파랑(#1D6FE8) 점선(weight 4 · [7,5] → stroke-dasharray:7,5) · 그리는 중은 얇은 파랑 shortdash 유지
-       v21.9.30.20 (#84768) — 점선 그리드를 진한 파랑으로: 완료 #1E3A8A · 그리는 중 #1D4ED8 */
+    /* v21.9.1 (#75238·IMG_0075) — 완료된 다각형 경계: 더 촘촘한 파랑 점선(weight 4 · [7,5] → stroke-dasharray:7,5) · 그리는 중은 얇은 점선 유지
+       v21.9.30.24 (#85101) — 점선 유지 · 선 색상을 일반 파랑(#2563EB)으로 통일 */
     polyPath = ENGINE.addPath(state.poly, state.polyClosed, state.polyClosed
-      ? { color: '#1E3A8A', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#1E3A8A', fillOpacity: 0.10 }
-      : { color: '#1D4ED8', weight: 2, strokeStyle: 'shortdash', dashArray: '5 6', dash: true });
+      ? { color: '#2563EB', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#2563EB', fillOpacity: 0.10 }
+      : { color: '#2563EB', weight: 2, strokeStyle: 'shortdash', dashArray: '5 6', dash: true });
 
     /* v21.9.1 (#75238·IMG_0076) — 완료된 다각형은 꼭짓점 원(.vmark) 숨김 · 그리는 중·다시 편집(꼭짓점 추가)·중심 재지정 때만 표시 */
     if (state.polyClosed) return;
@@ -34426,7 +34426,7 @@
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
-    '2026.12.31-v21.9.30.24 — (#85056·#85075·#85079·IMG_0154) 상권 유형 「주택가(일반)」 분리 — 단독·저층 주택 위주 권역이 「주택가(다가구/원룸)」로 잘못 분류되던 문제: ① aiTradeType 주택가 판정에서 저층 비중(lowP = 빌라+단독 ≥ 40%) 조건을 기존 daga(주택가(다가구/원룸))로 넣던 것을 새 유형 normal_house 「주택가(일반)」으로 분리(점수 34 + lowP ≥ 60 ? 10 : 4 그대로) ② 다가구·원룸 밀집지(dagaP ≥ 20 또는 다가구+오피스텔·도시형 ≥ 45)는 기존대로 「주택가(다가구/원룸)」 유지 ③ 예: 강원 홍천군 화촌면 산초울로80번길 14(외삼포리) 단독주택 26세대(100%) → 「주택가(일반)」 ④ 아파트·아파트+다가구·로드사이드 판정 변경 없음 · ?v=219324',
+    '2026.12.31-v21.9.30.24 — (#85056·#85075·#85079·IMG_0154) 상권 유형 「주택가(일반)」 분리 — 단독·저층 주택 위주 권역이 「주택가(다가구/원룸)」로 잘못 분류되던 문제: ① aiTradeType 주택가 판정에서 저층 비중(lowP = 빌라+단독 ≥ 40%) 조건을 기존 daga(주택가(다가구/원룸))로 넣던 것을 새 유형 normal_house 「주택가(일반)」으로 분리(점수 34 + lowP ≥ 60 ? 10 : 4 그대로) ② 다가구·원룸 밀집지(dagaP ≥ 20 또는 다가구+오피스텔·도시형 ≥ 45)는 기존대로 「주택가(다가구/원룸)」 유지 ③ 예: 강원 홍천군 화촌면 산초울로80번길 14(외삼포리) 단독주택 26세대(100%) → 「주택가(일반)」 ④ 아파트·아파트+다가구·로드사이드 판정 변경 없음 ⑤ (#85101·#85114·#85117·IMG_0156 vs IMG_0150) 다각형 모드 선 정리 — ㉠ 외곽 원형 가이드 그리드(polyGuideCircle): shortdash 점선 → 반경 모드 원과 동일한 실선(strokeStyle solid · dashArray null · dashed false · #2563EB · weight 2 · strokeOpacity 0.95 · fillOpacity 0.03) ㉡ 안쪽 다각형(polyPath — 완료 · 그리는 중 · 공유 그리드): 점선 유지(완료 [7,5] weight 4 · 그리는 중 shortdash 5,6 weight 2) + 선·채움 색상 진한 네이비 #1E3A8A·#1D4ED8 → #2563EB 통일 · ?v=219324',
     '2026.12.31-v21.9.30.23 — (#84921·#84962·#84986·#85001) 4건 묶음 패치: ① (#84921·f_03·f_08·f_20·f_25) 모바일에서 상권 인프라·옵션 리스트 항목(버스정류장·지하철역·숙박업·학교·유치원·도서관·상가 업소·학원·교습소·켜진 레이어 전체) 탭 시 큰 상세 카드가 지도를 덮어 SITE → 항목 화살표를 가리던 문제 — 모바일(< 900px)에서 리스트 항목을 탭해 시트가 접히는 동안에는 상세 카드를 자동으로 열지 않고 화살표·지도 핀만 강조(이전에 열려 있던 상세 카드는 먼저 닫음 · 3초 뒤 시트 자동 복귀 유지 · 상세 카드는 지도 위 핀을 직접 탭할 때만 열림) · PC(≥900px)는 기존처럼 상세 카드 자동 열림 유지 ② (#84962·IMG_0153) 모바일 시트 ⌄ 접기 화살표(#sChev) 탭이 뒤쪽 지도로 새지 않게 pointerdown·touchstart·touchend·click·dblclick 전파 차단 + 대기 중인 시트 자동 복귀 취소 + 시트 접힘 경로에서 지도 중심(state.center·map.getCenter()) 이동 0 ③ (#84986) 다각형 모드 원형 가이드 그리드를 그리는 중은 물론 분석 중·분석 완료(확정) 후에도 계속 유지 — 반경 모드 복귀·중심 재지정·초기화·전용 모드/담배소매인 보기 진입 때만 제거 ④ (#85001) 원형 반경 직접 입력 — 다각형 패널에 「원형 반경 [150] m」 초슬림 입력칸(기본 150 · 50~1000m 클램프 · localStorage cvs_poly_guide_radius_v1 유지 · input/change 즉시 원형 리사이즈) · ?v=219323',
     '2026.12.31-v21.9.30.22 — (#84879) 「상가 업소(업소수)」·「학원·교습소」 앱 열 때마다 무조건 「숨김 상태」 고정 — storePills·academy 를 localStorage 영구 저장/복원 대상에서 빼는 세션 전용 키(LAYER_SESSION_ONLY)로 분리: ① 앱 실행 중에는 행·레이어 팝업·부채꼴로 켜고 끄기 정상(1탭 ON+펼침 · 2탭 숨김 · 같은 세션 새 주소 검색 시 현재 토글 유지) ② 페이지 새로고침·앱 재실행(로드)마다 저장값과 무관하게 storePills:false · academy:false · 접힘 · 회색 「숨김 상태 (터치/클릭 시 보임)」 · 지도 마커 0 으로 초기화(이전 v21.9.30.21 은 1회성 스키마 219321 리셋이라 이후 켜 둔 값이 다음 로드에 유지됐음) ②-1 (#84893) 좌표가 실제로 바뀐 새 조사(주소 검색 · 핀 드래그 · 더블탭 이동 · 내 위치 이동)에서도 두 레이어를 숨김 상태로 리셋(infraOpen.stores=false · optRowOpen.academy=false · 마커 0) · 같은 좌표에서 반경·도보·차량 권역만 바꾼 재조사는 유지(lastSurveyCenter 1m 비교) ③ 저장 시에도 두 키는 항상 false 로 기록 ④ 나머지 레이어(bus·subway·schools·kinder·library·hospitals·factory·pubs·newapt 등) localStorage 저장/복원은 그대로(스키마 값 219321 유지 — bump 안 함) · ?v=219322',
     '2026.12.31-v21.9.30.21 — (#84819·#84840·IMG_0151) 「상가 업소」 최초 진입 무조건 「숨김 상태 (터치 시 보임)」 고정 — LAYER_SCHEMA_V 219321 1회 강제 리셋: ① 기기 localStorage 에 v21.9.30.16~20 에서 탭으로 켜 둔 storePills:true · academy:true 가 남아 있어도 다음 로드에서 기본값(업소수 OFF · 학원·교습소 OFF)으로 1회 정리 → 「상가 업소」·「학원·교습소」 모두 회색 「숨김 상태 (터치 시 보임 / PC 클릭 시 보임)」·접힘·지도 마커 0 · 「269곳 / 집합상가 57개 >」 ② 완전 초기 진입(빈 localStorage)에서도 동일 ③ 상가 업소 1회 탭 = ON·펼침·마커 표시 · 2회 탭 = 숨김 복귀(v21.9.30.16 양방향 토글 유지) ④ 새 주소 검색 시에도 상가 업소 자동 ON·자동 펼침 없음(infraOpen.stores=false 유지) · ?v=219321',
