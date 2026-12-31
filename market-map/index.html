@@ -18441,11 +18441,44 @@
     try { facClearRendered(); } catch (e) {}
     try { clearShopHosts(); } catch (e) {}
   }
+  /* v21.9.30.22 (#84879·#84893) — 좌표가 실제로 바뀐 새 조사(주소 검색 · 핀 드래그 · 더블탭 이동 · 내 위치 이동)면 「상가 업소(storePills)」·「학원·교습소(academy)」를 무조건 숨김 상태로 리셋한다.
+     같은 좌표에서 반경·권역(도보·차량)만 바꾼 재조사는 좌표가 같으므로 건드리지 않는다(지난 조사 중심과 current center 비교). */
+  var lastSurveyCenter = null;
+  function coordMovedEnough(a, b) {
+    if (!a || !b) return false;
+    var d = haversine(Number(a.lat), Number(a.lng), Number(b.lat), Number(b.lng));
+    return isFinite(d) && d > 1;   /* 1m 이상 움직이면 새 좌표(같은 주소 재검색·반경 변경은 0m) */
+  }
+  function resetHiddenLayersOnMove() {
+    /* 부채꼴 단독 필터(업소·학원·교습소) 중이었다면 먼저 빠져나와 스냅샷 복원 → 이어서 두 레이어를 숨김으로 */
+    try { if (state.viewOnly) exitViewOnly(); } catch (eRL0) {}
+    var need = !!(layers.storePills || layers.academy || (infraOpen && infraOpen.stores) || (optRowOpen && optRowOpen.academy));
+    if (!need) return false;
+    layers.storePills = false; layers.academy = false;
+    try { saveLayers(); } catch (eRL1) {}
+    try { if (infraOpen && infraOpen.stores) closeInfraDetail('stores'); } catch (eRL2) {}
+    try { if (optRowOpen) optRowOpen.academy = false; optRowSyncOpen('academy'); } catch (eRL3) {}
+    try { clearLayerMarkers('stores'); } catch (eRL4) {}
+    try { acadClearRendered(); } catch (eRL5) {}
+    try { updateInfra(); } catch (eRL6) {}
+    try { renderOptRows(); } catch (eRL7) {}
+    try { syncMapLegend(); } catch (eRL8) {}
+    try { if (typeof syncViewSeg === 'function') syncViewSeg(); } catch (eRL9) {}
+    try { if (state.tab === 'permit' || state.tab === 'cfg' || state.tab === 'src') renderTabPanel(); } catch (eRL10) {}
+    try { scheduleDensityNotice(); } catch (eRL11) {}
+    return true;
+  }
   /* 현재 영역(반경/다각형)에 걸치는 법정동을 모두 찾아 병렬 조회 후 병합 적용 */
   function syncArea(opts) {
     opts = opts || {};
     if (!state.active) return Promise.resolve(null);
     var seq = ++areaSeq;
+    /* v21.9.30.22 (#84893) — 좌표 이동 시 숨김 리셋(반경만 바뀐 같은 좌표 재조사는 유지) */
+    try {
+      var _cNow = state.center;
+      if (lastSurveyCenter && _cNow && coordMovedEnough(lastSurveyCenter, _cNow)) resetHiddenLayersOnMove();
+      if (_cNow && isFinite(_cNow.lat) && isFinite(_cNow.lng)) lastSurveyCenter = { lat: Number(_cNow.lat), lng: Number(_cNow.lng) };
+    } catch (eRLC) {}
     /* v21.9.17 (#77368) — 최초 로그인 첫 조사 멈춤 재발 방지: 준비 단계가 하나라도 실패해도 lpBegin(진행률·레이더 시작)은 반드시 실행 */
     try { setCenterLoading(true); } catch (eSA0a) {}
     try { setSummaryLoading(true); } catch (eSA0b) {}
@@ -34305,7 +34338,7 @@
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
-    '2026.12.31-v21.9.30.22 — (#84879) 「상가 업소(업소수)」·「학원·교습소」 앱 열 때마다 무조건 「숨김 상태」 고정 — storePills·academy 를 localStorage 영구 저장/복원 대상에서 빼는 세션 전용 키(LAYER_SESSION_ONLY)로 분리: ① 앱 실행 중에는 행·레이어 팝업·부채꼴로 켜고 끄기 정상(1탭 ON+펼침 · 2탭 숨김 · 같은 세션 새 주소 검색 시 현재 토글 유지) ② 페이지 새로고침·앱 재실행(로드)마다 저장값과 무관하게 storePills:false · academy:false · 접힘 · 회색 「숨김 상태 (터치/클릭 시 보임)」 · 지도 마커 0 으로 초기화(이전 v21.9.30.21 은 1회성 스키마 219321 리셋이라 이후 켜 둔 값이 다음 로드에 유지됐음) ③ 저장 시에도 두 키는 항상 false 로 기록 ④ 나머지 레이어(bus·subway·schools·kinder·library·hospitals·factory·pubs·newapt 등) localStorage 저장/복원은 그대로(스키마 값 219321 유지 — bump 안 함) · ?v=219322',
+    '2026.12.31-v21.9.30.22 — (#84879) 「상가 업소(업소수)」·「학원·교습소」 앱 열 때마다 무조건 「숨김 상태」 고정 — storePills·academy 를 localStorage 영구 저장/복원 대상에서 빼는 세션 전용 키(LAYER_SESSION_ONLY)로 분리: ① 앱 실행 중에는 행·레이어 팝업·부채꼴로 켜고 끄기 정상(1탭 ON+펼침 · 2탭 숨김 · 같은 세션 새 주소 검색 시 현재 토글 유지) ② 페이지 새로고침·앱 재실행(로드)마다 저장값과 무관하게 storePills:false · academy:false · 접힘 · 회색 「숨김 상태 (터치/클릭 시 보임)」 · 지도 마커 0 으로 초기화(이전 v21.9.30.21 은 1회성 스키마 219321 리셋이라 이후 켜 둔 값이 다음 로드에 유지됐음) ②-1 (#84893) 좌표가 실제로 바뀐 새 조사(주소 검색 · 핀 드래그 · 더블탭 이동 · 내 위치 이동)에서도 두 레이어를 숨김 상태로 리셋(infraOpen.stores=false · optRowOpen.academy=false · 마커 0) · 같은 좌표에서 반경·도보·차량 권역만 바꾼 재조사는 유지(lastSurveyCenter 1m 비교) ③ 저장 시에도 두 키는 항상 false 로 기록 ④ 나머지 레이어(bus·subway·schools·kinder·library·hospitals·factory·pubs·newapt 등) localStorage 저장/복원은 그대로(스키마 값 219321 유지 — bump 안 함) · ?v=219322',
     '2026.12.31-v21.9.30.21 — (#84819·#84840·IMG_0151) 「상가 업소」 최초 진입 무조건 「숨김 상태 (터치 시 보임)」 고정 — LAYER_SCHEMA_V 219321 1회 강제 리셋: ① 기기 localStorage 에 v21.9.30.16~20 에서 탭으로 켜 둔 storePills:true · academy:true 가 남아 있어도 다음 로드에서 기본값(업소수 OFF · 학원·교습소 OFF)으로 1회 정리 → 「상가 업소」·「학원·교습소」 모두 회색 「숨김 상태 (터치 시 보임 / PC 클릭 시 보임)」·접힘·지도 마커 0 · 「269곳 / 집합상가 57개 >」 ② 완전 초기 진입(빈 localStorage)에서도 동일 ③ 상가 업소 1회 탭 = ON·펼침·마커 표시 · 2회 탭 = 숨김 복귀(v21.9.30.16 양방향 토글 유지) ④ 새 주소 검색 시에도 상가 업소 자동 ON·자동 펼침 없음(infraOpen.stores=false 유지) · ?v=219321',
     '2026.12.31-v21.9.30.20 — (#84768) 다각형 모드 중심부 150m 원형 그리드 + 다각형 점선 진한 파랑: ① 다각형 모드 1단계에서 중심부(후보 물건 빨간 중심 핀·state.polyCenter)를 찍으면 그 좌표 기준 반경 150m 원형 가이드 그리드(POLY_GUIDE_RADIUS_M = 150 · naver.maps.Circle / Leaflet L.circle · #2563EB · weight 1.5 · opacity 0.65 · shortdash · fillOpacity 0.04 · clickable false · zIndex 1)를 지도에 표시 ② 중심부를 다시 찍거나 「중심 재지정」·「취소」·모드 전환·초기화·다각형 완료(확정)·전용 모드/담배소매인 보기 진입 시 즉시 제거(clearPolyGuideCircle — renderPolygon 첫 줄에서 매번 정리 후 조건 재생성) ③ 기존 250m 경쟁점 미리보기(POLY_PREVIEW_RADIUS_M)는 그대로 유지(원형 그리드만 150m) ④ 다각형 점선 그리드 색을 진한 파랑으로 — 완료 외곽선 #1D6FE8 → #1E3A8A(weight 4 · dash 7,5) · 그리는 중 #2563EB → #1D4ED8(weight 2 · shortdash 5,6) · 공유 그리드(담배소매인·폐점점검·만료점검) 완료 다각형 테두리도 #1E3A8A 통일 ⑤ ENGINE.addCircle이 strokeStyle·dashArray를 직접 받을 수 있게 확장(기존 호출 기본값 유지) · ?v=219320',
     '2026.12.31-v21.9.30.19 — (#84718) 마커가 레이더 빔에 맞춰 닦아 내듯 순차 등장 — ① 실시간 조사 100% 완료(finishNow)가 연속 회전(looping) 레이더를 즉시 끊어(마커 한꺼번에 등장) 별도 원형 clip-path 와이프(clip-path circle)만 재생하던 흐름 → looping 중이면 12시→12시 마지막 1.0초 스윕(startFinalSweep · zrSweep linear)으로 마무리하고 마커마다 빔 도달 방위각(--sd = atan2(dx,dy)/360×1000ms) 순간 opacity 0→1 + sonarPing 스케일 팝 ② 같은 순간 시작하던 별도 원형 와이프(clip-path circle 0→150%)는 beamRevealed 구간(ZONE_SCAN.beamRevealed())에 통째로 생략 → 빔 회전과 따로 놀던 작은 원형 잘림 제거 · 빔이 지나간 뒤쪽부터 마커가 하나씩 켜짐 ③ 요약 숫자·히트맵 공개는 스윕 끝(RADAR_MS) 유지 · .cpulse 숨쉬기는 finishHide()의 radar-live 해제 후에만 복귀(기존 규칙 유지) · 취소·에러·리셋 stop()·새 조사 hide()는 beamRevealUntil=0으로 즉시 정지 경로 그대로 ④ 소나 순차 등장을 막던 진짜 원인 — v21.9.0 body.survey-busy .bm-wrap/.ly-wrap { opacity: 0 !important; transition: none !important } 가 스윕 중(sonar-on·radar-hold 로 survey-busy 유지)에도 모든 마커를 0 으로 눌러 .sn-ping 의 --sd 전환이 전부 무효 → 스윕 종료 순간 한꺼번에 등장하던 것: survey-busy 숨김 규칙에서 .sn-ping 마커(:not(.sn-ping))와 그 자식 설명선(.nlead-dot/.nlead-line)을 opacity·transition 숨김 대상에서 제외(pointer-events:none 은 유지) · ?v=219319',
