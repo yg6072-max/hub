@@ -32379,7 +32379,7 @@
       var ty = rdvTypeOf(it);
       arr.push({
         id: String(it.id), name: String(it.name || ''), sido: rdSidoShort(it.sido), sidoKey: String(it.sido || ''),
-        sg: String(it.sigungu || ''), type: String(it.type || ty.label), typeKey: rdTypeKeyOf(it),
+        sg: (String(it.sigungu || '') === String(it.sido || '')) ? '' : String(it.sigungu || ''), type: String(it.type || ty.label), typeKey: rdTypeKeyOf(it),
         stage: String(it.stage || ''), implementer: String(it.implementer || ''),
         plannedUnits: rdvUnits(it), latestNote: it.latestNote || null, geo: String(it.geo || ''),
         lat: hasCoord ? lat : null, lng: hasCoord ? lng : null, hasCoord: hasCoord
@@ -32573,8 +32573,11 @@
     var P = dedRedevFindRow(id);
     if (!P) return;
     DED.selId = String(id);
+    /* v21.9.30.9 — 목록에서도 그리드 바깥 항목을 고르면 SITE 핀·바이 마스크 해제(안쪽이면 유지) · 핀 클릭과 동일 규칙 */
+    try { DED.outerSel = !!(state && state.active && P.hasCoord && typeof zoneInside === 'function' && !zoneInside(P.lat, P.lng)); } catch (eOsR) { DED.outerSel = false; }
     dedRedevMarkRows();
     dedRedevRenderPins();
+    try { syncSharedZoneGrid(); } catch (eSgR1) {}
     dedRedevShowDetail(P);
     try { dedKeepSheetOnPc(); } catch (eRk1) {}
     if (P.hasCoord) dedNaFocusPoint(P.lat, P.lng, true);
@@ -33488,6 +33491,8 @@
     } catch (e1) {}
     DED.savedView = null;
     try { syncSharedZoneGrid(); } catch (eSgExit) {}   /* v21.9.28 — 전용 모드 종료 시 공유 그리드 SITE 핀 클래스 정리 */
+    /* v21.9.30.9 — 전용 모드(공유 그리드) 종료 직후 분석지도 SITE 중심 핀 복원: syncSharedZoneGrid 종료 분기가 핀을 내리므로 반경 모드에서 다시 표시 */
+    try { if (ENGINE && state.active && state.mode === 'radius') ENGINE.showCenterMarker(true); } catch (eCmRestore) {}
     /* v21.9.8 (#76101) — 전용 모드 진입 전 펼쳐 둔 「지도보기」 시트가 있었으면 그대로 복원(PC 자동 펼침 상태 포함) */
     if (DED.sheetWasOpen) { DED.sheetWasOpen = false; try { if (!state.sheetOpen && state.active) setSheet(true); } catch (eSh) {} }
     try { updateTopVar(); } catch (e2) {}
