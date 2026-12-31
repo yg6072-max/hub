@@ -341,6 +341,12 @@
   .sg b { font-size: 13.5px; font-weight: 700; }
   .sg small { font-size: 11px; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sg.none { cursor: default; color: var(--quiet); font-size: 12.5px; font-weight: 600; }
+  /* v21.9.30.28 (#85571) — 동·읍·면 이름만 쳐도 뜨는 전국 동명 후보(시·도 시·군·구 muted + 동명 blue 한 줄) */
+  .sg.sg-dong .sg-dong-reg { color: #64748B; font-weight: 600; }
+  .sg.sg-dong b { color: #1D4ED8; font-weight: 800; }
+  .sg.none.sg-dong-hd { padding: 6px 10px 3px; font-size: 11px; font-weight: 700; color: #64748B; }
+  .sg.sg-dong { border-bottom: 1px solid rgba(15, 23, 42, 0.05); }
+  .sg.sg-dong:last-of-type { border-bottom: 0; }
 
   .seg { flex: 1; display: flex; gap: 2px; padding: 3px; border-radius: 12px; }
   .seg button { flex: 1; height: 34px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-weight: 700; color: var(--quiet); cursor: pointer; }
@@ -1731,6 +1737,8 @@
   .lymk.lystore { --lc: #6D28D9; font-size: 10px; opacity: 0.9; }
   .lymk.lybus { --lc: #0E7490; }
   .lymk.lylodging { --lc: #B45309; }
+  /* v21.9.30.28 (#85601·#85629) — 숙박업 지도 마커 초슬림 칩: 구분(객실수) 예) 호텔(35) · 모텔(18) · 여관(19) · 여인숙(5) · 객실 없으면 여인숙/숙박 */
+  .lymk.lylodging.lodchip { height: 18px; padding: 0 5px; font-size: 9px; border-width: 1px; letter-spacing: -0.03em; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18); }
   /* v21.9.30.3 (#81969·#81980) — 숙박업 항목 클릭 시 포커스 핀은 일반 「숙박」 대신 실제 상호 · 객실 수(예: 허니 · 18실) */
   .lymk.lylodging.lodfocus { --lc: #B45309; background: #FFF7ED; border-color: #B45309; font-weight: 900; padding: 0 8px; height: 22px; z-index: 7; box-shadow: 0 2px 7px rgba(180, 83, 9, 0.34); }
   .lymk.lycv { --lc: #475569; height: 22px; padding: 0 8px; border: 2px solid #FFFFFF; background: var(--lc); color: #FFFFFF; font-size: 10.5px; font-weight: 900; letter-spacing: -0.01em; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.42); transform: translate(-50%, calc(-100% - 7px)); z-index: 60; }
@@ -1832,6 +1840,15 @@
   .lymk.lystore.fac-dup-hide { display: none !important; }
   /* v21.3.7 (#69157) — 권역 경계 밖 마커 시각 규칙: 0~100m 연한 회색 참고 표시 · 100m 초과 투명 숨김 */
   .bm-wrap.zone-near, .ly-wrap.zone-near, .pm-wrap.zone-near { filter: grayscale(1) saturate(0); opacity: 0.55; }
+  /* v21.9.30.28 (#85651·#85657) — 영역 밖 회색 참고(zone-near) 세대수 원도 안쪽과 같은 세대수 숫자를 선명히 표시
+     · 회색 톤 유지(#94A3B8 배경 + 흰 숫자) · 래퍼 이중 흐림 제거 · 집계 제외는 그대로(.out 제외) */
+  .bm-wrap.bdot-wrap.zone-near { filter: none; opacity: 1; }
+  .bm-wrap.bdot-wrap.zone-near .bdot.out { background: #94A3B8; border-color: #FFFFFF; opacity: 1; color: #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22); }
+  body:not(.bdot-num-off) .bm-wrap.bdot-wrap.zone-near .bdot.has-num.out > span { display: block; }
+  body:not(.bdot-num-off) .bm-wrap.bdot-wrap.zone-near .bdot.d1.out { width: 17px; height: 17px; font-size: 10px; }
+  body:not(.bdot-num-off) .bm-wrap.bdot-wrap.zone-near .bdot.d2.out { width: 19px; height: 19px; font-size: 9.5px; letter-spacing: -0.03em; }
+  body:not(.bdot-num-off) .bm-wrap.bdot-wrap.zone-near .bdot.d3.out { width: 22px; height: 22px; font-size: 8px; letter-spacing: -0.04em; }
+  body:not(.bdot-num-off) .bm-wrap.bdot-wrap.zone-near .bdot.d4.out { width: 25px; height: 25px; font-size: 7px; letter-spacing: -0.05em; }
   .bm-wrap.zone-far, .ly-wrap.zone-far, .pm-wrap.zone-far { opacity: 0 !important; pointer-events: none !important; }
   .bm-wrap.zone-far *, .ly-wrap.zone-far *, .pm-wrap.zone-far * { pointer-events: none !important; }
   /* ---------- v12: N 업소 리더 라인 · 학교/대학 2단 이름표 · 버스/숙박 상세 · 더보기(상세) ---------- */
@@ -5690,7 +5707,7 @@
       (function (b) {
         var t = typeOf(b.type);
         var big = (b.type === 'apt' || b.type === 'mix' || b.type === 'urban' || b.type === 'officetel');
-        var html, wrapClass = 'bm-wrap';
+        var html, wrapClass = 'bm-wrap bdot-wrap';
         if (big) {
           var planned = isPlanned(b);
           wrapClass = 'bm-wrap aname-wrap';
@@ -13336,11 +13353,128 @@
     if (!d) return '';
     return '<div class="sg sg-wide" role="option" data-wide="1" data-q="' + esc(String(q || '').trim()) + '"><div class="sg-top"><b>' + esc(d) + ' 전체 보기 (광역 지도)</b><span class="sg-tag">광역</span></div><small>동·읍·면·리 전체 범위 · 광역 줌으로 이동</small></div>';
   }
-  function showSuggestLoading() {
+  function showSuggestLoading(plain) {
     positionSuggest();
     var sq = String((qEl && qEl.value) || '').trim();
-    suggestEl.innerHTML = (isPureDongQuery(sq) ? sgWideRowHtml(sq) : '') + '<div class="sg none sg-loading"><i class="sg-spin"></i>검색 중…</div>';
+    suggestEl.innerHTML = (!plain && isPureDongQuery(sq) ? sgWideRowHtml(sq) : '') + '<div class="sg none sg-loading"><i class="sg-spin"></i>' + (plain ? '동 이름 찾는 중…' : '검색 중…') + '</div>';
     suggestEl.classList.remove('hidden');
+  }
+
+  /* =========================================================
+     v21.9.30.28 (#85571) — 전국 동·읍·면 이름 색인 (data/dongs.json · 4,764곳)
+     · ‘중리동’처럼 동·읍·면 이름(또는 일부)만 입력해도 전국 동명 후보 전체를 드롭다운에 표시
+     · 검색창 첫 포커스/입력 때 1회 지연 로드(≈60KB gzip) · 실패하거나 이름이 없으면 기존 검색 경로 그대로
+     ========================================================= */
+  var DONG_INDEX_URL = './data/dongs.json?v=219328';
+  var dongIndex = null, dongIndexP = null, dongIndexFail = false;
+  function loadDongIndex() {
+    if (dongIndex) return Promise.resolve(dongIndex);
+    if (dongIndexFail) return Promise.resolve(null);
+    if (dongIndexP) return dongIndexP;
+    dongIndexP = fetch(DONG_INDEX_URL, { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('dongs ' + r.status); return r.json(); })
+      .then(function (d) {
+        if (!d || !d.d || !d.d.length) throw new Error('dongs empty');
+        var sidos = d.sidos || [], arr = [];
+        for (var i = 0; i < d.d.length; i++) {
+          var x = d.d[i], sd = sidos[x[1]] || ['', ''];
+          arr.push({ n: String(x[0] || ''), sido: sd[0], sidoFull: sd[1], sgg: String(x[2] || ''), lat: Number(x[3]), lng: Number(x[4]) });
+        }
+        dongIndex = arr;
+        return arr;
+      })
+      .catch(function () { dongIndexFail = true; dongIndexP = null; return null; });
+    return dongIndexP;
+  }
+  /* 동·읍·면 이름 검색 여부 — 숫자·도로명·상호명(공백 뒤 상호)은 기존 검색으로 보낸다 */
+  function dongQueryInfo(q) {
+    var s = String(q || '').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 24) return null;
+    if (/[0-9]/.test(s)) return null;
+    if (/(로|길)\s|번지|번길|아파트|점$/.test(s)) return null;
+    if (!/^[가-힣 ]+$/.test(s)) return null;
+    var toks = s.split(' ');
+    if (!toks.length || toks.length > 3) return null;
+    var last = toks[toks.length - 1];
+    if (last.length < 2) return null;
+    if (/(로|길|대로)$/.test(last)) return null;
+    return { q: s, name: last, regions: toks.slice(0, -1) };
+  }
+  function dongRegionHit(tok, it) {
+    var t = String(tok || '');
+    if (!t) return false;
+    if (t === it.sido || t === it.sidoFull) return true;
+    if (t === it.sido + '시' || t === it.sido + '도') return true;   /* ‘대전시 중리동’ 같은 줄임 허용 */
+    if (t.length >= 2 && it.sidoFull.indexOf(t) === 0) return true;
+    if (it.sgg) {
+      if (it.sgg.indexOf(t) >= 0) return true;
+      var st = it.sgg.split(' ');
+      for (var i = 0; i < st.length; i++) {
+        if (st[i].indexOf(t) === 0 || st[i].replace(/(시|군|구)$/, '') === t) return true;
+      }
+    }
+    return false;
+  }
+  /* 검색어 → 전국 동명 후보. 같은 이름 > 검색어로 시작 > 이름 안에 포함 순 · 지도 중심 가까운 순 */
+  function dongFind(q) {
+    var info = dongQueryInfo(q);
+    if (!info || !dongIndex || !dongIndex.length) return [];
+    var c = state.center || {};
+    var hasC = isFinite(c.lat) && isFinite(c.lng);
+    var out = [];
+    for (var i = 0; i < dongIndex.length; i++) {
+      var it = dongIndex[i], cls = 0;
+      if (it.n === info.name) cls = 3;
+      else if (it.n.indexOf(info.name) === 0) cls = 2;
+      else if (it.n.indexOf(info.name) > 0) cls = 1;
+      else continue;
+      if (info.regions.length) {
+        var ok = true;
+        for (var r = 0; r < info.regions.length; r++) if (!dongRegionHit(info.regions[r], it)) { ok = false; break; }
+        if (!ok) continue;
+      }
+      out.push({ it: it, cls: cls, dist: hasC ? haversine(c.lat, c.lng, it.lat, it.lng) : null });
+    }
+    out.sort(function (a, b) {
+      if (a.cls !== b.cls) return b.cls - a.cls;
+      if (a.dist != null && b.dist != null && a.dist !== b.dist) return a.dist - b.dist;
+      return (a.it.sido + a.it.sgg + a.it.n).localeCompare(b.it.sido + b.it.sgg + b.it.n, 'ko');
+    });
+    return out;
+  }
+  function dongLabelOf(it) { return [it.sido, it.sgg, it.n].filter(Boolean).join(' '); }
+  function dongSuggestItem(it, dist) {
+    return { dong: true, name: dongLabelOf(it), sub: it.sidoFull + (it.sgg ? ' ' + it.sgg : ''), road: '', jibun: '', lat: it.lat, lng: it.lng, dongName: it.n, dist: dist };
+  }
+  function renderDongSuggest(hits, q) {
+    positionSuggest();
+    var info = dongQueryInfo(q) || { name: String(q || '').trim() };
+    var shown = hits.slice(0, 30);
+    var html = [], items = [];
+    if (hits.length > 1) html.push('<div class="sg none sg-dong-hd">‘' + esc(info.name) + '’ 전국 ' + hits.length + '곳 · 가까운 순</div>');
+    for (var i = 0; i < shown.length; i++) {
+      var h = shown[i], it = h.it;
+      var reg = [it.sido, it.sgg].filter(Boolean).join(' ');
+      var dtxt = (h.dist != null && isFinite(h.dist)) ? '<span class="sg-dist">' + esc(sgDistTxt(h.dist)) + '</span>' : '';
+      items.push(dongSuggestItem(it, h.dist));
+      html.push('<div class="sg sg-dong" role="option" data-i="' + i + '"><div class="sg-top"><b><span class="sg-dong-reg">' + esc(reg) + '</span> ' + esc(it.n) + '</b>' + dtxt + '</div></div>');
+    }
+    if (hits.length > shown.length) html.push('<div class="sg none">외 ' + (hits.length - shown.length) + '곳 · 검색어를 더 입력해 좁혀 보세요</div>');
+    suggestItems = items;
+    suggestEl.innerHTML = html.join('');
+    suggestEl.classList.remove('hidden');
+  }
+  /* 후보 확정: 검색창에 ‘시·도 시·군·구 동명’을 채우고 그 좌표로 이동·조사 (selectPlace → wideDongFit 광역 줌) */
+  function selectDongHit(h) {
+    if (!h || !h.it) return;
+    var it = h.it, item = dongSuggestItem(it, h.dist);
+    if (qEl) qEl.value = item.name;
+    try { qClear.classList.remove('hidden'); } catch (e) {}
+    syncSearchBoxVal();
+    clearTimeout(suggestTimer);
+    suggestSeq++;
+    hideSuggest();
+    selectPlace(item);
   }
 
   function renderSuggest(items, q) {
@@ -13373,7 +13507,15 @@
     if (el.getAttribute('data-wide') === '1') { selectDongWide(el.getAttribute('data-q') || qEl.value); return; }
     var i = Number(el.getAttribute('data-i'));
     var it = suggestItems[i];
-    if (it) selectPlace(it);
+    if (it) {
+      /* v21.9.30.28 (#85571) — 동명 후보 클릭: 검색창에 ‘시·도 시·군·구 동명’ 채움 → 이동·조사 */
+      if (it.dong) {
+        if (qEl) qEl.value = it.name;
+        try { qClear.classList.remove('hidden'); } catch (e0) {}
+        syncSearchBoxVal();
+      }
+      selectPlace(it);
+    }
   });
   suggestEl.addEventListener('touchstart', function () { suggestTouchAt = Date.now(); }, { passive: true });
 
@@ -13501,7 +13643,27 @@
   }
   function runSuggest(q) {
     var seq = ++suggestSeq;
+    /* v21.9.30.28 (#85571) — 동·읍·면 이름(일부) 검색: 정적 색인에서 전국 동명 후보를 먼저 찾는다 · 없으면 기존 네트워크 검색 */
+    if (dongQueryInfo(q)) {
+      if (dongIndex) {
+        var dh = dongFind(q);
+        if (dh.length) { renderDongSuggest(dh, q); return; }
+      } else if (!dongIndexFail) {
+        showSuggestLoading(true);
+        loadDongIndex().then(function () {
+          if (seq !== suggestSeq) return;
+          var dh2 = dongIndex ? dongFind(q) : [];
+          if (dh2.length) { renderDongSuggest(dh2, q); return; }
+          showSuggestLoading();
+          runSuggestNet(q, seq);
+        });
+        return;
+      }
+    }
     showSuggestLoading();
+    runSuggestNet(q, seq);
+  }
+  function runSuggestNet(q, seq) {
     var p;
     if (naverReady()) {
       p = naverGeocode(q, 6).then(function (items) {
@@ -13707,8 +13869,31 @@
       return;
     }
     clearTimeout(suggestTimer);
-    suggestSeq++;
+    var seq = ++suggestSeq;
+    /* v21.9.30.28 (#85571) — 동·읍·면 이름만 입력하고 엔터: 지오코딩으로 아무 한 곳을 고르지 않고 전국 동명 후보 목록을 펼친다
+       · 후보 1곳이면 바로 이동 · 후보 없으면 기존 검색 그대로 */
+    if (dongQueryInfo(q)) {
+      if (dongIndex) {
+        var dh0 = dongFind(q);
+        if (dh0.length === 1) { selectDongHit(dh0[0]); return; }
+        if (dh0.length > 1) { renderDongSuggest(dh0, q); return; }
+      } else if (!dongIndexFail) {
+        showSuggestLoading(true);
+        loadDongIndex().then(function () {
+          if (seq !== suggestSeq) return;
+          var dh = dongIndex ? dongFind(q) : [];
+          if (dh.length === 1) { selectDongHit(dh[0]); return; }
+          if (dh.length > 1) { renderDongSuggest(dh, q); return; }
+          hideSuggest();
+          doSubmitNet(q);
+        });
+        return;
+      }
+    }
     hideSuggest();
+    doSubmitNet(q);
+  }
+  function doSubmitNet(q) {
     var attempts = [];
     /* v17.1 — 상호·장소명이면 NAVER 지역 검색을 최우선 후보로 (정확한 네이버 좌표) · 주소면 기존 지오코딩 우선
        v20 — <현재 구/동> + q 병렬 조회로 가까운 지점 우선 */
@@ -13747,7 +13932,7 @@
   qEl.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && (e.isComposing || qComposing || Date.now() - qComposeEndAt < 120)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
-  qEl.addEventListener('focus', function () { if (qEl.value.trim().length >= 2) scheduleSuggest(); });
+  qEl.addEventListener('focus', function () { loadDongIndex(); if (qEl.value.trim().length >= 2) scheduleSuggest(); });
   /* v20 — iOS Safari blur: 항목 탭(suggestTouchAt)·한글 조합·재포커스 시 숨김 방지 (220ms 유예) */
   qEl.addEventListener('blur', function () {
     setTimeout(function () {
@@ -18932,6 +19117,20 @@
      ========================================================= */
   var lodgingReveal = { mode: '', key: '' };
   function lodgingItemKey(it) { return String((it && it.name) || '') + '|' + Number(it && it.lat).toFixed(5) + ',' + Number(it && it.lng).toFixed(5); }
+  /* v21.9.30.28 (#85601·#85629) — 숙박 지도 마커용 구분: 상호에 호텔/모텔/여관/여인숙이 있으면 상호 우선,
+     없으면 업태(ind·detail·kind)에서 판별, 그 밖은 숙박 */
+  function lodgingKindOf(it) {
+    var KEYS = ['여인숙', '호텔', '모텔', '여관'];
+    var nm = String((it && it.name) || '');
+    for (var i = 0; i < KEYS.length; i++) if (nm.indexOf(KEYS[i]) >= 0) return KEYS[i];
+    var ind = String((it && (it.ind || it.detail || it.kind)) || '');
+    for (var j = 0; j < KEYS.length; j++) if (ind.indexOf(KEYS[j]) >= 0) return KEYS[j];
+    return '숙박';
+  }
+  function lodgingChipLabel(it) {
+    var k = lodgingKindOf(it), r = Number(it && it.rooms);
+    return k + (r > 0 ? '(' + fmt(r) + ')' : '');
+  }
   function lodgingFindDataItem(item) {
     var ld = layerState && layerState.data && layerState.data.lodging;
     var items = (ld && ld.items) || [];
@@ -19117,7 +19316,8 @@
           if (focused) {
             html = '<div class="lymk lylodging lodfocus" title="' + esc(ttl) + '">' + esc(it.name || '숙박업') + (roomsT ? ' · ' + esc(roomsT) : '') + '</div>';
           } else if (detailZ || lodSmall) {
-            html = '<div class="lymk lylodging" title="' + esc(ttl) + '">' + esc(it.name || '숙박업') + (roomsT ? ' · ' + esc(roomsT) : '') + '</div>';
+            /* v21.9.30.28 (#85601·#85629) — 긴 상호명 배지 → 구분(객실수) 초슬림 칩(예: 호텔(35) · 모텔(18) · 여관(19) · 여인숙(5)) · 풀 상호명은 title·상세 카드·목록에 유지 */
+            html = '<div class="lymk lylodging lodchip" title="' + esc(ttl) + '">' + esc(lodgingChipLabel(it)) + '</div>';
           } else {
             html = '<div class="lydot" style="background:#B45309" title="' + esc(ttl) + '"></div>';
           }
@@ -34602,11 +34802,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.27';
+  var APP_VERSION = '2027.01.01-v21.9.30.28';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.28 — (#85571) 동·읍·면 이름만 검색해도 전국 동명 후보 드롭다운 + (#85601·#85629) 숙박업 마커 초슬림 칩(구분(객실수)) + (#85651·#85657) zone-near 세대수 숫자 표시: ① (#85571) 전국 법정동 4,764곳 정적 색인 data/dongs.json(≈60KB gzip · 검색창 첫 포커스/입력 때 1회 지연 로드 · 초기 로드 0요청) — ‘중리동’처럼 동·읍·면 이름(또는 일부)만 입력하면 같은 이름 > 시작 > 포함 순 · 현재 지도 중심 가까운 순으로 「시·도 시·군·구 동명」 한 줄 후보 전체 표시(헤더 ‘OO동 전국 N곳 · 가까운 순’ · 거리 배지) · 후보 탭/클릭 시 검색창에 「시·도 시·군·구 동명」 채우고 드롭다운 닫힘 + 해당 좌표로 이동·조사(광역 동 줌 14/15 유지) · 엔터/검색 시 후보 1곳이면 바로 이동, 여러 곳이면 목록 펼침 · 숫자·도로명·주소·상호명 검색(‘대전 유성구 죽동 700-3’ 등)은 기존 경로 그대로 보존 ② (#85601·#85629) 숙박 밀집지에서 긴 상호명 배지가 지도를 덮던 문제 — 상권 인프라 「숙박업」 제목·목록·상세 카드·lodfocus 핀은 풀 상호명(「만월호텔 중리점 · 35실」) 그대로 유지하고, 지도 마커 라벨만 「구분(객실수)」 초슬림 칩으로 압축(호텔(35) · 모텔(18) · 여관(19) · 여인숙(5) · 객실 없으면 여인숙/숙박 · 상호에 호텔/모텔/여관/여인숙 있으면 상호 우선, 없으면 업태에서 판별 · 높이 18px·폰트 9px·패딩 5px) ③ (#85651·#85657) 다각형·반경 영역 밖 zone-near(R+50m 회색 참고 · 집계 제외 유지) 세대수 원(.bdot.out)이 빈 회색 점만 보이던 문제 — 회색 배경(#94A3B8) + 흰 숫자로 안쪽과 같은 크기·세대수 숫자 표시(zone-near bdot 래퍼의 이중 흐림 제거 · zone-far 숨김 그대로) · ?v=219328',
     '2026.12.31-v21.9.30.27 — 관광·숙박·인력소 5종 레이어(data/poi-ext/ 시도별 gz 79개 · 77,410곳 · 좌표 93.63%) 화면 연결 + 추가 수정 3건: ① 새 레이어 5종 = 「숙박·상권」 펜션·민박(pension) · 콘도·관광숙박(condo) · 캠핑장(camping) · 도시민박(urban_bnb) + 「기업·기타」 인력소(job_center) — 분석 완료 뒤 650ms 지연으로 현재 시·도 5종 샤드(.json.gz) 1회 백그라운드 로드 + 세션 캐시(초기 로드 0요청) → 현재 권역(반경/다각형 + 50m 링) 안 좌표 보유 건수만 계산 ② (#85511 최종 규칙) 기본 숨김(LAYER_SESSION_ONLY · 앱 열 때·좌표 이동 시 숨김 · 마커 0 · 접힘)은 「상가 업소(storePills)」·「학원·교습소(academy)」 2개만 — 숙박업(lodging)·새 5종은 >0건이면 기본 ON(컬러 · 자동 펼침 · 지도 마커 표시) · 0건이면 행 자동 숨김 · 사용자가 행을 눌러 끄면 「숨김 상태 (터치/클릭 시 보임)」 토글 → 다시 누르면 ON 복귀 · 지도 레이어 팝업(옵션값 13개)과 양방향 동기화 ③ 하위 목록 = 상호 · 거리 · 구분(sub) · 객실수(N실 — 있을 때만 · 캠핑장은 원본 사이트 수 없음 → 미표시) · 모바일 항목 탭은 focusOnLayerItem 기존 규칙(상세 카드 없이 시트 최소화 + SITE → 항목 화살표 + 3초 복귀) · PC·마커 탭은 상세 카드(구분·거리·객실수·시설면적·인허가일·주소) · 행 오른쪽 요약은 펜션·민박·콘도·관광숙박만 객실수 합계 「N곳 · M실」, 캠핑장·도시민박·인력소는 「N곳」 ④ (#85470·IMG_0160) 농협·축협·수협·하나로마트·NH 는 SSM(기업형 슈퍼) 에서 제외 → 중형 마트 「마트 인접」(담배·영업시간·생활 구매 경합 점검 · 100m 이내 「· 영향 큼」) — isCoopMartName·martBrandOf·f.ssmNh·f.martMid·aiInsight 분기 정리(예: 속초양양축산농협 하나로마트 본점 87m → 「마트 인접 · 영향 큼」) ⑤ (#85498·IMG_0161·IMG_0162) 숙박업 레이어 ON 이면 영역 내 숙박업 전체 마커 상시 표시 — v21.9.30.3 lodgingReveal 기본 숨김/1곳만 규칙 제거 → 간결한 갈색 배지 「상호 · N실」 전부 노출(OFF 면 숨김 · 목록 항목 클릭 시 lodfocus 강조 + 화살표 연결 유지) ⑥ (#85524·IMG_0163) 하단 모바일 시트 요약 바 「조사 중…」 → 「상권 조사중」 (시트 미니바 · 요약값 · 유동 범례 대기 문구 일괄) · ?v=219327',
     '2026.12.31-v21.9.30.26 — (#85179·#85209·#85231·#85242·#85252) 경쟁점 현황 참고 1줄 2종(집계 미포함): ① (#85179·#85209) 좌표 미확인 담배소매인 안내 — 현재 분석 위치(sd/sgg/emd/ri 주소 토큰 · 법정동 코드로 읍·면 보강)와 일치하는 lat/lng 없는(null) 영업/정상 담배소매인이 있으면 경쟁점 현황 카드에 슬림 1줄 「좌표 미확인 담배소매인 N건 (예: 중앙슈퍼 · 물걸리 718호 외 2건 · 현장 확인 필요)」 — 탭하면 펼침(상호 · 주소 · 지정일·차수 · 영업/정상 · 좌표 없음, 같은 리 우선 정렬 · 최대 40건) · 지도 핀·집계(담배거리·경쟁점 수) 절대 미포함 · data/tobacco-all/{시도}.json.gz 샤드를 분석 완료 후 650ms 지연 1회 로드(세션 캐시 tbShards 재사용 · 초기 로딩 영향 0) ② (#85231·#85242·#85252) 범위 밖 가까운 편의점 참고 — 반경/다각형 영역 안 편의점 경쟁점이 0곳일 때만 중심 좌표(polyRefPoint) 기준 같은 샤드의 좌표 있는 편의점(cat cvs · 제외 경쟁점 제외) 가장 가까운 1곳을 직선 거리와 함께 1줄 표시 「가까운 편의점: GS25 홍천내촌 (8.1km · 범위 밖 참고)」 · 거리 1,000m 미만 「NNN m」 / 이상 「X.X km」 · 집계 「편의점 총 0곳」 그대로(중복 표시 없음 — 경쟁점 1곳 이상이면 미노출) · ?v=219326',
     '2026.12.31-v21.9.30.25 — (#85165·IMG_0158) 다각형 모드 외곽 회색 참고 표시 — 다각형 바깥 ~ 원형 가이드 그리드 반경(POLY_GUIDE_RADIUS_M) + 50m 이내(중심 polyCenter 기준 거리)의 배지·마커를 일반 반경 모드의 영역 외 값처럼 연한 회색(zone-near · grayscale · opacity 0.55)으로 표시하고 그 바깥은 숨김(zone-far): ① zoneVisualClass — 다각형 안쪽은 기존처럼 컬러(집계 포함) · 다각형 밖은 polyCenter 까지 거리 ≤ R+50m 면 회색 참고 표시, 초과면 투명 숨김(기존 다각형 경계 +100m 규칙 대체) ② 반경 모드(+100m 규칙)는 그대로 ③ 집계 변경 0 — 세대수·상가 업소수(totalCount)·경쟁점 수·AI 분석 등은 다각형 안쪽 기준 그대로, 회색 참고 표시용 마커만 허용(병원·유치원·학원·도서관·신축APT·공공기관·정비구역·공단·기업·학교 inArea 필터에 polyOutRingIn 추가 · 다각형 밖 아파트 이름표 outfar 도 R+50m 기준) · 업소 알약·1곳 배지는 확장 조회(polyCompState · 외접 반경+350m)의 업소·건물을 표시용으로만 합쳐 R+50m 링까지 회색 표시(inFetchCircle 도 링 허용 · 업소수 집계는 원본 그대로) ④ 원형 반경 입력값(50~1000m) 변경 즉시 회색 참고 범위도 새 R+50m 로 연동(styleMarkers · declutter · zone sweep) · ?v=219325',
