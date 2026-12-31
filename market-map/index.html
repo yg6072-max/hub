@@ -378,6 +378,12 @@
   .pp-btns { display: flex; gap: 6px; flex-wrap: nowrap; }
   .pp-btns .pbtn { min-width: 0; padding: 0 6px; white-space: nowrap; letter-spacing: -0.03em; }
   @media (max-width: 384px) { .pp-btns .pbtn { font-size: 11.5px; padding: 0 4px; } }
+  /* v21.9.30.23 (#85001) — 다각형 패널 원형 가이드 반경 입력칸(초슬림 1줄 · 기본 150m · 50~1000m) */
+  .pp-rad { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 11px; font-weight: 800; color: #64748B; letter-spacing: -0.02em; white-space: nowrap; }
+  .pp-rad input { width: 56px; height: 26px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); background: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 800; color: var(--text); text-align: right; outline: none; -webkit-appearance: none; appearance: none; -moz-appearance: textfield; -webkit-user-select: text; user-select: text; }
+  .pp-rad input::-webkit-outer-spin-button, .pp-rad input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .pp-rad input:focus { border-color: var(--key2); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16); }
+  .pp-rad .pp-rad-u { font-size: 11px; font-weight: 700; color: var(--quiet); }
   /* v21.2 (#67402·IMG_9921·IMG_9922·#67489) — 다각형 1단계: 버튼 없이 안내 문구 + 우측 슬림 X 닫기만 → 상단 카드 높이 대폭 슬림화
      · 2단계 카드는 취소 제거 → 중심 재지정 · 되돌리기 · 완료 3버튼 · 완료 후 카드는 꼭짓점 추가 · 닫기(기존) 유지 */
   /* v21.6.9 (#72752) — 다각형 1·2단계 안내 배너를 지도 상단 중앙 알약 카드로(PC·모바일 공통) + 은은한 숨쉬기(ppBreath) */
@@ -4052,6 +4058,8 @@
     <div id="panelPoly" class="panel glass hidden">
       <button type="button" id="polyX" class="pp-x hidden" aria-label="다각형 그리기 닫기" title="닫기">×</button>
       <div class="pp-row" id="polyInfo">1단계: 후보 물건 위치(빨간 중심)를 탭하세요</div>
+      <!-- v21.9.30.23 (#85001) — 원형 가이드 그리드 반경 직접 입력(기본 150m · 50~1000m · localStorage 유지) -->
+      <div class="pp-rad" id="polyRadRow"><span class="pp-rad-lb">원형 반경</span><input id="polyGuideRadius" type="number" inputmode="numeric" min="50" max="1000" step="10" value="150" aria-label="원형 반경(m) — 50~1000"><span class="pp-rad-u">m</span></div>
       <div class="pp-btns">
         <button type="button" id="polyCenterReset" class="pbtn hidden">중심 재지정</button>
         <button type="button" id="polyUndo" class="pbtn hidden">되돌리기</button>
@@ -10208,6 +10216,7 @@
   function setCollapsed(on) {
     var c = !!on;
     if (!c) { try { sheetAutoRCancel(); } catch (eCanC) {} }   /* v21.9.30.5 (#83427) — 수동 펼침 → 자동 복귀 취소 */
+    else { try { sheetAutoRCancel(); } catch (eCanC2) {} }   /* v21.9.30.23 (#84962) — 수동 접힘(⌄) 취소 → 뒤늦은 3초 자동 복귀(시트 재펼침) 방지 */
     if (c) {
       if (state.sheetOpen) {
         state.sheetOpen = false;
@@ -10278,13 +10287,22 @@
     if (e.target && e.target.closest && e.target.closest('input, button, label.radbox')) return;
     setSheet(!state.sheetOpen);
   });
-  if (sChev) sChev.addEventListener('click', function (e) {
-    e.stopPropagation();
-    /* v21.9.24 (#78845·#78856) — PC(≥900px)는 peek 단계 건너뛰고 전체 ↔ 1줄 주소바 1클릭 토글
-       v21.9.30.1 (#81501·IMG_0120) — 모바일도 1탭에 완전 접힘(54px) ↔ 완전 펼침 바로 토글(반 높이 peek 단계 건너뜀 · 손가락 드래그는 유지) */
-    if (state.sheetOpen) setCollapsed(true);
-    else setSheet(true);
-  });
+  if (sChev) {
+    /* v21.9.30.23 (#84962·IMG_0153) — 시트 접기 화살표(⌄) 터치가 뒤쪽 지도 탭·더블탭·드래그로 새지 않게 전파를 차단하고,
+       접기/펼치기 동작은 시트 상태만 바꾼다(지도 중심 state.center·map.getCenter() 이동 0 — setCollapsed/setSheet 경로에 setView/panTo 없음) */
+    ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'dblclick'].forEach(function (n) {
+      sChev.addEventListener(n, function (e) { try { e.stopPropagation(); } catch (e0) {} }, { passive: true });
+    });
+    sChev.addEventListener('click', function (e) {
+      e.stopPropagation();
+      try { e.preventDefault(); } catch (ePv) {}
+      try { sheetAutoRCancel(); } catch (eCanSh) {}
+      /* v21.9.24 (#78845·#78856) — PC(≥900px)는 peek 단계 건너뛰고 전체 ↔ 1줄 주소바 1클릭 토글
+         v21.9.30.1 (#81501·IMG_0120) — 모바일도 1탭에 완전 접힘(54px) ↔ 완전 펼침 바로 토글(반 높이 peek 단계 건너뜀 · 손가락 드래그는 유지) */
+      if (state.sheetOpen) setCollapsed(true);
+      else setSheet(true);
+    });
+  }
   if (sGrab) sGrab.addEventListener('click', function () {
     if (state.sheetOpen) { setSheet(false); return; }
     setCollapsed(!state.sheetCollapsed);
@@ -11534,7 +11552,66 @@
   var vertexMarkers = [];
   var polyCenterMarker = null;   // v20.10 — 다각형 후보 물건 빨간 중심 핀 마커
   var polyGuideCircle = null;    // v21.9.30.20 (#84768) — 다각형 모드 중심부 150m 원형 가이드 그리드
-  var POLY_GUIDE_RADIUS_M = 150; // v21.9.30.20 (#84768) — 중심부 반경 150m 원형 그리드
+  /* v21.9.30.23 (#84986·#85001) — 원형 가이드 반경: 하드코딩 대신 상태 변수 + localStorage 유지(기본 150m · 허용 50~1000m)
+     v21.9.30.23 (#84986) — 유지 범위 확대: 그리는 중 · 분석 중 · 분석 완료(확정) 이후까지 계속 유지 · 반경 모드 복귀/중심 재지정/초기화/전용 모드·담배소매인 보기 진입 때만 제거 */
+  var POLY_GUIDE_RADIUS_LS = 'cvs_poly_guide_radius_v1';
+  var POLY_GUIDE_RADIUS_MIN = 50, POLY_GUIDE_RADIUS_MAX = 1000, POLY_GUIDE_RADIUS_DEF = 150;
+  var POLY_GUIDE_RADIUS_M = POLY_GUIDE_RADIUS_DEF; // v21.9.30.20 (#84768) — 중심부 반경 150m 원형 그리드(기본값 · #85001 입력으로 조정)
+  function polyGuideRadiusClamp(r, fallback) {
+    var n = Math.round(Number(r));
+    if (!isFinite(n) || n <= 0) return (typeof fallback === 'number' && isFinite(fallback) && fallback > 0) ? fallback : POLY_GUIDE_RADIUS_DEF;
+    return Math.max(POLY_GUIDE_RADIUS_MIN, Math.min(POLY_GUIDE_RADIUS_MAX, n));
+  }
+  (function () {
+    try {
+      var raw = localStorage.getItem(POLY_GUIDE_RADIUS_LS);
+      if (raw != null && String(raw).trim() !== '') POLY_GUIDE_RADIUS_M = polyGuideRadiusClamp(raw, POLY_GUIDE_RADIUS_DEF);
+    } catch (ePgrLS) {}
+  })();
+  function syncPolyGuideRadiusUI(force) {
+    var inp = document.getElementById('polyGuideRadius');
+    if (!inp) return;
+    if (force || document.activeElement !== inp) inp.value = String(POLY_GUIDE_RADIUS_M);
+  }
+  function applyPolyGuideRadius(r, opts) {
+    opts = opts || {};
+    var v = polyGuideRadiusClamp(r, POLY_GUIDE_RADIUS_M);
+    POLY_GUIDE_RADIUS_M = v;
+    try { localStorage.setItem(POLY_GUIDE_RADIUS_LS, String(v)); } catch (ePgrSv) {}
+    if (polyGuideCircle && polyGuideCircle.setRadius) {
+      try { polyGuideCircle.setRadius(v); } catch (ePgrSr) {}   /* 표시 중인 원을 즉시 리사이즈 */
+    } else if (state.mode === 'polygon' && state.polyCenter && state.polyCenter.length === 2 && !(typeof sharedGridOn === 'function' && sharedGridOn()) && !(typeof dedActive === 'function' && dedActive() && !sharedGridMode())) {
+      try { renderPolygon(); } catch (ePgrRp) {}
+    }
+    syncPolyGuideRadiusUI(!!opts.syncInput);
+    return v;
+  }
+  function bindPolyGuideRadiusUI() {
+    var inp = document.getElementById('polyGuideRadius');
+    if (!inp) return;
+    inp.value = String(POLY_GUIDE_RADIUS_M);
+    inp.addEventListener('input', function () {
+      var txt = String(inp.value || '').trim();
+      if (txt === '') return;   /* 입력 중 빈 값은 허용 — change/blur 때 안전 클램프로 되돌림 */
+      var n = Number(txt);
+      if (!isFinite(n)) return;
+      applyPolyGuideRadius(n);   /* 입력 즉시 실시간 리사이즈(입력 중에는 필드 값을 덮어쓰지 않음) */
+    });
+    var commit = function () {
+      var txt = String(inp.value || '').trim();
+      var n = txt === '' ? POLY_GUIDE_RADIUS_M : Number(txt);
+      applyPolyGuideRadius(n, { syncInput: true });
+    };
+    inp.addEventListener('change', commit);
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', function (e) {
+      if (e && e.key === 'Enter') { try { e.preventDefault(); inp.blur(); } catch (eKg) {} }
+    });
+    /* 숫자 입력칸 터치가 뒤쪽 지도 더블탭·시트 스와이프로 새지 않게 */
+    ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'dblclick'].forEach(function (n) {
+      inp.addEventListener(n, function (e) { try { e.stopPropagation(); } catch (ePgS) {} });
+    });
+  }
   function clearPolyGuideCircle() {
     if (polyGuideCircle) { try { polyGuideCircle.remove(); } catch (ePGC) {} polyGuideCircle = null; }
   }
@@ -12511,14 +12588,17 @@
     vertexMarkers = [];
     if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (e) {} polyCenterMarker = null; }
     if (!ENGINE || state.mode !== 'polygon') return;
-    /* v21.9.30.20 (#84768) — 다각형 모드에서 중심부(후보 물건)를 찍으면 반경 150m 원형 가이드 그리드 — 그리는 중에만 표시, 완료·모드 해제·초기화 시 clearPolyGuideCircle로 제거 */
-    if (state.polyCenter && state.polyCenter.length === 2 && !(state.polyClosed && state.poly.length >= 3)) {
+    /* v21.9.30.20 (#84768) — 다각형 모드에서 중심부(후보 물건)를 찍으면 반경 150m 원형 가이드 그리드
+       v21.9.30.23 (#84986) — 그리는 중은 물론 분석 중 · 분석 완료(다각형 확정) 이후에도 계속 유지 · 반경 모드 복귀/중심 재지정/초기화/전용 모드·담배소매인 보기 진입 시 clearPolyGuideCircle 로 제거 */
+    polyGuideCircle = null;
+    if (state.polyCenter && state.polyCenter.length === 2) {
       polyGuideCircle = ENGINE.addCircle({
         lat: state.polyCenter[0], lng: state.polyCenter[1], radius: POLY_GUIDE_RADIUS_M,
         strokeColor: '#2563EB', strokeWeight: 1.5, strokeOpacity: 0.65,
         strokeStyle: 'shortdash', dashArray: '5 5', dashed: true,
         fillColor: '#2563EB', fillOpacity: 0.04, zIndex: 1
       });
+      syncPolyGuideRadiusUI(false);
     }
     /* v20.10 (#63141) — 후보 물건 빨간 중심 핀: 1단계에서 찍은 위치에 고정 표시, 다각형 완성 후에도 유지(드래그 없음 · 반경 모드 .cmark와 같은 스타일 + 옅은 붉은 링) */
     if (state.polyCenter && state.polyCenter.length === 2) {
@@ -12602,6 +12682,7 @@
   if (polyCenterReset) polyCenterReset.addEventListener('click', resetPolyCenter);
   if (polyCancel) polyCancel.addEventListener('click', cancelPoly);
   if (polyX) polyX.addEventListener('click', exitPolyDrawing);
+  try { bindPolyGuideRadiusUI(); } catch (ePgBind) {}   /* v21.9.30.23 (#85001) — 「원형 반경」 입력칸 초기값·이벤트 바인딩 */
   /* v20.10.1 (#63543) — 권역 팝오버: 기준을 적용/재적용하면 즉시 닫힘(아래로 살짝 내려가며 사라짐) · 주변 버튼 원상 복귀 */
   var radiusPopOutTimer = null;
   function radiusPopOpen(on, zm) {
@@ -22954,10 +23035,15 @@
   function focusOnLayerItem(k, item) {
     if (!item || !ENGINE) return;
     clearFocusPulse();
+    /* v21.9.30.23 (#84921) — 이전에 열려 있던 상세 카드가 지도·SITE→항목 화살표를 가리지 않도록 먼저 닫는다 */
+    try {
+      if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) hideDetail();
+    } catch (eHdL) {}
     /* v21.9.12 (#76817) — 모바일만 시트 자동 접힘 · PC는 「지도보기」 시트 유지(상세 카드와 나란히 보며 이어서 눌러볼 수 있도록) */
     var __scL = 0; try { var __sbL = document.getElementById('sBody'); __scL = __sbL ? (__sbL.scrollTop || 0) : 0; } catch (eScl) {}
     var __wasOpenL = !!state.sheetOpen;
-    if (isMobileViewport()) {
+    var __mobL = isMobileViewport();
+    if (__mobL) {
       if (state.sheetOpen) setSheet(false);
       if (!state.sheetCollapsed) setCollapsed(true);
       try { sheetAutoRArm(function () { sheetAutoRRestoreAnalysis(__scL, __wasOpenL); }); } catch (eArmL) {}
@@ -22971,7 +23057,9 @@
       /* v21.8.8 (#74796·#74812) — 전 레이어 동일: 기존 마커 빨간 링(.aptfocus) + 중심 핀→대상 점선·화살표, 마커를 못 찾으면 빨간 정적 링(.aptfocus-ring) */
       showTargetFocus(item.lat, item.lng, item.bid, k);
     }
-    if (typeof item.open === 'function') setTimeout(function () { try { item.open(); } catch (e2) {} }, 80);
+    /* v21.9.30.23 (#84921) — 모바일(< 900px)에서 리스트 항목을 탭해 시트가 접히는(3초 자동 복귀) 동안에는 큰 상세 카드를 자동으로 열지 않는다
+       → SITE ──▶ 항목 화살표와 지도 핀만 바로 강조해 보여 주고, 상세 카드는 지도 위 핀을 직접 탭했을 때만 열림 · PC(≥900px)는 지도가 넓으므로 기존처럼 상세 카드 자동 열림 유지 */
+    if (!__mobL && typeof item.open === 'function') setTimeout(function () { try { item.open(); } catch (e2) {} }, 80);
   }
   (function bindOnLayerRows() {
     var wrap = document.getElementById('onLayerRows');
@@ -29107,7 +29195,7 @@
     var lastDoubleCenterAt = 0;
     /* v21.9.30.1 (#81516) — 시트·헤더·화살표·우측 레일·상단 칩 바·하단 탭 바 등 UI 터치가 뒤쪽 지도 더블탭(SITE 이동)으로 새지 않게 가드
        · UI 조작 직후 650ms 동안의 지도 탭은 더블탭 시작점으로 쓰지 않는다(시트가 접히며 뒤쪽 지도가 드러난 자리에 연달아 탭할 때 SITE 가 옮겨지던 문제) */
-    var UI_TAP_SEL = '#sheet, .sheet, #top, #topModeBar, #tabbar, #mapRail, #detail, .tabpanel, #radiusPop, #layerPop, #mapLegend, #heatLegend, #storeMixDock, #suggest, #dedBar, #dedSheet, .dedsheet, #tbPanel, #dsPicker, .rexp, #viewSeg, #densityNotice, #zoneBadge, #mapNotice, #toast, #compMoveChip';   /* v21.9.30.15 (#84281·#84284) — #compMoveChip(경쟁점 핀 이동 안내 칩) 추가: 칩·완료 버튼 터치가 뒤쪽 지도 더블탭(SITE 이동)으로 새지 않게 차단 */
+    var UI_TAP_SEL = '#sheet, .sheet, #top, #topModeBar, #tabbar, #mapRail, #detail, .tabpanel, #radiusPop, #layerPop, #mapLegend, #heatLegend, #storeMixDock, #suggest, #dedBar, #dedSheet, .dedsheet, #tbPanel, #dsPicker, .rexp, #viewSeg, #densityNotice, #zoneBadge, #mapNotice, #toast, #compMoveChip, #panelPoly';   /* v21.9.30.15 (#84281·#84284) — #compMoveChip(경쟁점 핀 이동 안내 칩) 추가: 칩·완료 버튼 터치가 뒤쪽 지도 더블탭(SITE 이동)으로 새지 않게 차단 · v21.9.30.23 (#85001) — #panelPoly(다각형 패널·원형 반경 입력칸) 추가 */
     var UI_TAP_GUARD_MS = 650;
     var uiTapGuardAt = 0;
     var mapTapState = { t: 0, x: 0, y: 0, sx: 0, sy: 0, moved: false, multi: false };
@@ -34333,11 +34421,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.22';
+  var APP_VERSION = '2026.12.31-v21.9.30.23';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.23 — (#84921·#84962·#84986·#85001) 4건 묶음 패치: ① (#84921·f_03·f_08·f_20·f_25) 모바일에서 상권 인프라·옵션 리스트 항목(버스정류장·지하철역·숙박업·학교·유치원·도서관·상가 업소·학원·교습소·켜진 레이어 전체) 탭 시 큰 상세 카드가 지도를 덮어 SITE → 항목 화살표를 가리던 문제 — 모바일(< 900px)에서 리스트 항목을 탭해 시트가 접히는 동안에는 상세 카드를 자동으로 열지 않고 화살표·지도 핀만 강조(이전에 열려 있던 상세 카드는 먼저 닫음 · 3초 뒤 시트 자동 복귀 유지 · 상세 카드는 지도 위 핀을 직접 탭할 때만 열림) · PC(≥900px)는 기존처럼 상세 카드 자동 열림 유지 ② (#84962·IMG_0153) 모바일 시트 ⌄ 접기 화살표(#sChev) 탭이 뒤쪽 지도로 새지 않게 pointerdown·touchstart·touchend·click·dblclick 전파 차단 + 대기 중인 시트 자동 복귀 취소 + 시트 접힘 경로에서 지도 중심(state.center·map.getCenter()) 이동 0 ③ (#84986) 다각형 모드 원형 가이드 그리드를 그리는 중은 물론 분석 중·분석 완료(확정) 후에도 계속 유지 — 반경 모드 복귀·중심 재지정·초기화·전용 모드/담배소매인 보기 진입 때만 제거 ④ (#85001) 원형 반경 직접 입력 — 다각형 패널에 「원형 반경 [150] m」 초슬림 입력칸(기본 150 · 50~1000m 클램프 · localStorage cvs_poly_guide_radius_v1 유지 · input/change 즉시 원형 리사이즈) · ?v=219323',
     '2026.12.31-v21.9.30.22 — (#84879) 「상가 업소(업소수)」·「학원·교습소」 앱 열 때마다 무조건 「숨김 상태」 고정 — storePills·academy 를 localStorage 영구 저장/복원 대상에서 빼는 세션 전용 키(LAYER_SESSION_ONLY)로 분리: ① 앱 실행 중에는 행·레이어 팝업·부채꼴로 켜고 끄기 정상(1탭 ON+펼침 · 2탭 숨김 · 같은 세션 새 주소 검색 시 현재 토글 유지) ② 페이지 새로고침·앱 재실행(로드)마다 저장값과 무관하게 storePills:false · academy:false · 접힘 · 회색 「숨김 상태 (터치/클릭 시 보임)」 · 지도 마커 0 으로 초기화(이전 v21.9.30.21 은 1회성 스키마 219321 리셋이라 이후 켜 둔 값이 다음 로드에 유지됐음) ②-1 (#84893) 좌표가 실제로 바뀐 새 조사(주소 검색 · 핀 드래그 · 더블탭 이동 · 내 위치 이동)에서도 두 레이어를 숨김 상태로 리셋(infraOpen.stores=false · optRowOpen.academy=false · 마커 0) · 같은 좌표에서 반경·도보·차량 권역만 바꾼 재조사는 유지(lastSurveyCenter 1m 비교) ③ 저장 시에도 두 키는 항상 false 로 기록 ④ 나머지 레이어(bus·subway·schools·kinder·library·hospitals·factory·pubs·newapt 등) localStorage 저장/복원은 그대로(스키마 값 219321 유지 — bump 안 함) · ?v=219322',
     '2026.12.31-v21.9.30.21 — (#84819·#84840·IMG_0151) 「상가 업소」 최초 진입 무조건 「숨김 상태 (터치 시 보임)」 고정 — LAYER_SCHEMA_V 219321 1회 강제 리셋: ① 기기 localStorage 에 v21.9.30.16~20 에서 탭으로 켜 둔 storePills:true · academy:true 가 남아 있어도 다음 로드에서 기본값(업소수 OFF · 학원·교습소 OFF)으로 1회 정리 → 「상가 업소」·「학원·교습소」 모두 회색 「숨김 상태 (터치 시 보임 / PC 클릭 시 보임)」·접힘·지도 마커 0 · 「269곳 / 집합상가 57개 >」 ② 완전 초기 진입(빈 localStorage)에서도 동일 ③ 상가 업소 1회 탭 = ON·펼침·마커 표시 · 2회 탭 = 숨김 복귀(v21.9.30.16 양방향 토글 유지) ④ 새 주소 검색 시에도 상가 업소 자동 ON·자동 펼침 없음(infraOpen.stores=false 유지) · ?v=219321',
     '2026.12.31-v21.9.30.20 — (#84768) 다각형 모드 중심부 150m 원형 그리드 + 다각형 점선 진한 파랑: ① 다각형 모드 1단계에서 중심부(후보 물건 빨간 중심 핀·state.polyCenter)를 찍으면 그 좌표 기준 반경 150m 원형 가이드 그리드(POLY_GUIDE_RADIUS_M = 150 · naver.maps.Circle / Leaflet L.circle · #2563EB · weight 1.5 · opacity 0.65 · shortdash · fillOpacity 0.04 · clickable false · zIndex 1)를 지도에 표시 ② 중심부를 다시 찍거나 「중심 재지정」·「취소」·모드 전환·초기화·다각형 완료(확정)·전용 모드/담배소매인 보기 진입 시 즉시 제거(clearPolyGuideCircle — renderPolygon 첫 줄에서 매번 정리 후 조건 재생성) ③ 기존 250m 경쟁점 미리보기(POLY_PREVIEW_RADIUS_M)는 그대로 유지(원형 그리드만 150m) ④ 다각형 점선 그리드 색을 진한 파랑으로 — 완료 외곽선 #1D6FE8 → #1E3A8A(weight 4 · dash 7,5) · 그리는 중 #2563EB → #1D4ED8(weight 2 · shortdash 5,6) · 공유 그리드(담배소매인·폐점점검·만료점검) 완료 다각형 테두리도 #1E3A8A 통일 ⑤ ENGINE.addCircle이 strokeStyle·dashArray를 직접 받을 수 있게 확장(기존 호출 기본값 유지) · ?v=219320',
@@ -36163,6 +36252,10 @@
     toastState: function () { return { cls: toastEl.className, html: toastEl.innerHTML }; },
     railTips: function () { return { tips: document.querySelectorAll('#mapRail .rrail-col [data-tip]').length, titles: document.querySelectorAll('#mapRail .rrail-col [title]').length }; },
     updateInfra: updateInfra,
+    /* v21.9.30.23 검증용 — 다각형 원형 가이드(#84986·#85001) · 시트 자동 복귀(#84921·#84962) */
+    polyGuideDebug: function () { return { radius: POLY_GUIDE_RADIUS_M, hasCircle: !!polyGuideCircle, radiusNow: (polyGuideCircle && polyGuideCircle.ov && typeof polyGuideCircle.ov.getRadius === 'function') ? Number(polyGuideCircle.ov.getRadius()) : null, center: state.polyCenter ? state.polyCenter.slice() : null, mode: state.mode, closed: !!state.polyClosed }; },
+    setPolyGuideRadius: applyPolyGuideRadius,
+    sheetAutoDebug: function () { return { pending: !!sheetAutoR.t }; },
     toast: toast,   /* v21.9.22 검증용 */
     /* v21.8.6 검증용 — 모바일 업종 칩 바 · 시트 자동 접힘 상태 */
     storeMixDebug: function () {
