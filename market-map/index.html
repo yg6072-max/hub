@@ -2404,7 +2404,7 @@
   .d-spec .sp .v .nps-guess { display: inline-flex; align-items: center; height: 17px; margin-left: 4px; padding: 0 6px; border-radius: 6px; background: #F1F5F9; color: #64748B; font-size: 9.5px; font-weight: 800; font-style: normal; letter-spacing: -0.02em; vertical-align: middle; }
   /* v21.5.3 (#70950·IMG_9991) — 국민연금 미수록/동명 중복: 빈칸 대신 차분한 회색「미수록」값 */
   .d-spec .sp .v.nps-na { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 6px; background: #F1F5F9; color: #7B818A; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; }
-  /* v21.4.4 (#69841·IMG_9967) — 복합상권 과밀 안내 배너: 5초 뒤 부드럽게 자동 닫기 */
+  /* v21.4.4 (#69841·IMG_9967) — 복합상권 과밀 안내 배너: 자동 닫기 · v21.9.30.14 (#84140) — 표시 시간 5초 → 10초 */
   .dnotice { transition: opacity 0.32s ease, transform 0.32s ease; }
   .dnotice.dn-out { opacity: 0; transform: translateY(-6px); pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .dnotice { transition: none; } .dedsheet { transition: none; } }
@@ -13512,7 +13512,8 @@
     var show = state.tab === 'map' && !densityNoticeDismissed() && dense && !dedActive();
     var wasVisible = !el.classList.contains('hidden');
     el.classList.toggle('hidden', !show);
-    /* v21.4.4 (#69841·IMG_9967) — 배너가 표시되면 5초 뒤 부드럽게 자동 닫기 · 다시 표시(재오픈)되면 clearTimeout 후 새로 5초 */
+    /* v21.4.4 (#69841·IMG_9967) — 배너가 표시되면 부드럽게 자동 닫기 · 다시 표시(재오픈)되면 clearTimeout 후 새로 시작
+       v21.9.30.14 (#84140) — 레이어 안내창 노출 시간 5초 → 10초(DENSITY_AUTO_CLOSE_MS) */
     if (show && !wasVisible) { el.classList.remove('dn-out'); scheduleDensityAutoClose(); }
     else if (!show && !densityAutoClosing()) { cancelDensityAutoClose(); el.classList.remove('dn-out'); }
   }
@@ -13526,7 +13527,7 @@
     }, 90);
     scheduleZoneVisualSweep();
   }
-  var DENSITY_AUTO_CLOSE_MS = 5000;
+  var DENSITY_AUTO_CLOSE_MS = 10000;   /* v21.9.30.14 (#84140) — 레이어(과밀) 안내창 노출 시간 10초 */
   var densityAutoTimer = null, densityFadeTimer = null;
   function densityAutoClosing() { return !!densityFadeTimer; }
   function cancelDensityAutoClose() { clearTimeout(densityAutoTimer); densityAutoTimer = null; clearTimeout(densityFadeTimer); densityFadeTimer = null; }
@@ -19300,7 +19301,7 @@
   var ACAD_GEO_CONC = 3;
   var ACAD_GEO_GAP_MS = 80;
   var ACAD_RETRY_MS = 20000;
-  var academyState = { cache: {}, promise: {}, loading: {}, err: {}, failAt: {}, geo: {}, none: {}, waiting: {}, queue: [], active: 0, lastAt: 0, timer: null, summaryKey: '', stats: null, noteKey: '' };
+  var academyState = { cache: {}, promise: {}, loading: {}, err: {}, failAt: {}, geo: {}, none: {}, waiting: {}, queue: [], active: 0, lastAt: 0, timer: null, summaryKey: '', stats: null, noteKey: '', countSig: '', countN: null, countFinal: false, countErrSig: '' };   /* v21.9.30.14 (#84166) — countSig·countN·countFinal·countErrSig: 레이어 OFF 백그라운드 개수 조회 상태 */
   var acadRendered = { key: '', map: {} };
   var acadRenderTimer = null;
   function acadCacheKey(sido, sggu, dong) { return sido + '|' + sggu + '|' + (dong || ''); }
@@ -19366,7 +19367,7 @@
         var out = { ok: true, at: Date.now(), sido: (d.query && d.query.sido) || sido, sggu: sggu, dong: dong, sgguCount: d.sgguCount || 0, count: d.count || items.length, items: items };
         academyState.cache[k] = out; delete academyState.failAt[k];
         academyState.loading[k] = false; academyState.promise[k] = null;
-        if (layers.academy) scheduleAcademyRender(30);
+        if (layers.academy || state.active) scheduleAcademyRender(30);   /* v21.9.30.14 (#84166) — 기본 OFF 여도 개수만 조용히 산정(마커 0) */
         if ((state.tab === 'permit' || state.tab === 'cfg' || state.tab === 'src')) { try { renderTabPanel(); } catch (e2) {} }
         return out;
       }).catch(function (e) {
@@ -19374,6 +19375,7 @@
         academyState.err[k] = (e && e.message) ? e.message : 'network';
         academyState.failAt[k] = Date.now();
         if (layers.academy) { try { toast('학원 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 3000); } catch (e3) {} }
+        else if (state.active) { try { scheduleAcademyRender(30); } catch (e4) {} }   /* v21.9.30.14 (#84166) — 백그라운드 조회 실패도 행 상태에 반영 */
         return null;
       });
     return academyState.promise[k];
@@ -19449,8 +19451,21 @@
     try { ON_LAYER_ITEMS.academy = []; } catch (eOLa) {}
     scheduleDensityNotice();
   }
+  /* v21.9.30.14 (#84166) — 현재 권역의 학원·교습소 개수 시그니처(지역·중심·권역 동일성 판별용) */
+  function acadAreaSigNow() {
+    try {
+      if (!state.active) return '';
+      var R = acadRegionNow();
+      var sido = eduOfficeName(R.sido), sggu = acadSgguName(R.sido, R.sggu);
+      if (!sido || !sggu || !R.dongs.length) return '';
+      var ref = polyRefPoint();
+      if (!ref || !isFinite(ref.lat) || !isFinite(ref.lng)) return '';
+      var areaSig = (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
+      return sido + '|' + sggu + '|' + R.dongs.join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + areaSig;
+    } catch (e) { return ''; }
+  }
   function refreshAcademyLayer() {
-    if (!layers.academy) { acadClearRendered(); return; }
+    /* v21.9.30.14 (#84166) — 레이어가 OFF여도 조사 완료 시 개수만 백그라운드로 조회한다(지도 마커는 절대 그리지 않음) */
     if (!state.active) { acadClearRendered(); return; }
     var R = acadRegionNow();
     var sido = eduOfficeName(R.sido), sggu = acadSgguName(R.sido, R.sggu);
@@ -19467,16 +19482,21 @@
       pending = true;
       if (!academyState.promise[k]) ensureAcademiesFetch(sido, sggu, R.dongs[i]);
     }
-    if (pending) { acadClearRendered(); return; }
+    if (pending) { if (layers.academy) acadClearRendered(); return; }
     renderAcademyMarkers();
   }
   function renderAcademyMarkers() {
-    if (!ENGINE || !state.active || !layers.academy) { acadClearRendered(); return; }
+    var acadOn = !!layers.academy;   /* v21.9.30.14 (#84166) — OFF면 개수만 계산하고 마커는 그리지 않는다 */
+    if (!ENGINE || !state.active) { acadClearRendered(); return; }
     var R = acadRegionNow();
     var sido = eduOfficeName(R.sido), sggu = acadSgguName(R.sido, R.sggu);
     if (!sido || !sggu || !R.dongs.length) { acadClearRendered(); return; }
     var ref = polyRefPoint();
     if (!ref || !isFinite(ref.lat) || !isFinite(ref.lng)) return;
+    var baseSig = sido + '|' + sggu + '|' + R.dongs.join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
+    if (academyState.countSig !== baseSig) { academyState.countSig = baseSig; academyState.countN = null; academyState.countFinal = false; academyState.countErrSig = ''; }
+    var allHave = true;
+    for (var di0 = 0; di0 < R.dongs.length; di0++) { if (!academyState.cache[acadCacheKey(sido, sggu, R.dongs[di0])]) { allHave = false; break; } }
     var seen = {}, all = [];
     for (var di = 0; di < R.dongs.length; di++) {
       var dn = R.dongs[di];
@@ -19523,6 +19543,23 @@
     shownList.sort(function (a, b) { return a.dist - b.dist; });
     var capped = shownList.length > ACAD_MAX;
     if (capped) shownList = shownList.slice(0, ACAD_MAX);
+    /* v21.9.30.14 (#84166) — 기본 OFF에서도 개수만 확보: 목록 캐시가 모든 동에 도착하고 지오코딩이 끝났을 때만 확정한다 */
+    var countDone = allHave && !waitingAny && academyState.queue.length === 0 && academyState.active === 0;
+    if (countDone) {
+      var countChanged = !academyState.countFinal || academyState.countN !== shownList.length || academyState.countErrSig;
+      academyState.countSig = baseSig; academyState.countN = shownList.length; academyState.countFinal = true; academyState.countErrSig = '';
+      if (!acadOn && countChanged) { try { updateInfra(); } catch (eAG1) {} }
+    } else if (!allHave && !academyLoadBusy()) {
+      /* 목록 조회가 실패해 정확한 개수를 모르는 상태 */
+      var errChanged = !academyState.countFinal || academyState.countErrSig !== baseSig || academyState.countN !== null;
+      academyState.countSig = baseSig; academyState.countN = null; academyState.countFinal = true; academyState.countErrSig = baseSig;
+      if (!acadOn && errChanged) { try { updateInfra(); } catch (eAG2) {} }
+    }
+    if (!acadOn) {
+      /* 레이어 OFF — 개수만 살고 지도 마커는 절대 그리지 않는다 */
+      if (Object.keys(acadRendered.map).length || (layerMarkers.academy && layerMarkers.academy.length)) acadClearRendered();
+      return;
+    }
     var detailZ = detailZoomVisible();
     var areaSig = (state.mode === 'radius' ? ('r' + state.radius + '|' + (state.zonePoly ? state.zonePoly.length : 0)) : ('p' + (state.poly ? state.poly.join(';') : '')));
     var sig = sido + '|' + sggu + '|' + R.dongs.join(',') + '|' + ref.lat.toFixed(5) + ',' + ref.lng.toFixed(5) + '|' + (detailZ ? 1 : 0) + '|' + areaSig;
@@ -22753,10 +22790,20 @@
       } else if (k === 'academy') {
         /* v21.9.30.5 (#83184) — OFF 로 목록이 비워지거나 재로딩 중이어도 마지막 개수로 행 유지(「숨김」/재조회) */
         var arrA = (typeof ON_LAYER_ITEMS !== 'undefined' && ON_LAYER_ITEMS && ON_LAYER_ITEMS.academy) || null;
-        if (layers.academy && arrA && arrA.length) out.n = arrA.length;
-        else if (extraInfoLastN.academy > 0) out.n = extraInfoLastN.academy;
-        else if (layers.academy && arrA) out.n = 0;
-        if (layers.academy && !(arrA && arrA.length) && academyLoadBusy()) out.busy = true;   /* v21.9.30.12 (#84041) — 기본 OFF에서 막 켠 로딩 중 */
+        var sigA = (typeof acadAreaSigNow === 'function') ? acadAreaSigNow() : '';
+        /* v21.9.30.14 (#84166) — 레이어 OFF에서도 백그라운드로 조회한 실제 권역 내 개수 */
+        var bgA = (academyState.countSig && sigA && academyState.countSig === sigA && typeof academyState.countN === 'number') ? academyState.countN : null;
+        if (layers.academy) {
+          if (arrA && arrA.length) out.n = arrA.length;
+          else if (bgA != null) out.n = bgA;
+          else if (extraInfoLastN.academy > 0) out.n = extraInfoLastN.academy;
+          else if (arrA) out.n = 0;
+          if (!(arrA && arrA.length) && academyLoadBusy()) out.busy = true;   /* v21.9.30.12 (#84041) — 기본 OFF에서 막 켠 로딩 중 */
+        } else {
+          if (bgA != null) out.n = bgA;
+          if (academyLoadBusy()) out.busy = true;
+          if (bgA == null && !out.busy && academyState.countFinal && academyState.countErrSig && academyState.countErrSig === sigA) out.err = true;
+        }
       } else if (k === 'factory') {
         if (!layers.factory) { var fc0 = extraInfoFactoryCachedCount(); out.n = fc0 > 0 ? fc0 : null; }
         else if (!out.busy) { var fc1 = extraInfoFactoryCachedCount(); out.n = fc1 > 0 ? fc1 : (extraInfoLastN.factory > 0 ? extraInfoLastN.factory : 0); }
@@ -22841,7 +22888,7 @@
     for (var i = 0; i < EXTRA_INFO_DEFS.length; i++) {
       var def = EXTRA_INFO_DEFS[i];
       var st = extraInfoStatOf(def.key);
-      list.push({ key: def.key, label: def.label, n: st.n, busy: st.busy, on: extraInfoOnOf(def.key) });
+      list.push({ key: def.key, label: def.label, n: st.n, busy: st.busy, on: extraInfoOnOf(def.key), err: !!st.err });
     }
     return list;
   }
@@ -22915,9 +22962,10 @@
     }
   }
   function optRowHtml(d, s0) {
-    /* v21.9.30.12 (#84041) — 기본 OFF 학원·교습소 행: 개수가 아직 없으면 「켜서 조회」 회색 1줄(탭 = 켜기 + 펼침) */
+    /* v21.9.30.12 (#84041) — 기본 OFF 학원·교습소 행: 개수가 아직 없으면 「조회 중…」 회색 1줄
+       v21.9.30.14 (#84166) — 「켜서 조회」 제거: 개수 조회가 끝나면 N곳(0건이면 행 숨김) · 실패 시 「조회 실패」 */
     var hasN = (typeof s0.n === 'number' && s0.n > 0);
-    var valHtml = hasN ? ('<b>' + fmt(s0.n) + '</b>곳') : (s0.busy ? '조회 중…' : '켜서 조회');
+    var valHtml = hasN ? ('<b>' + fmt(s0.n) + '</b>곳') : (s0.busy ? '조회 중…' : (s0.err ? '조회 실패' : ''));
     var aLbl = d.label + (hasN ? (' ' + fmt(s0.n) + '곳') : '') + ' — ' + (optRowOpen[d.key] ? '목록 접기' : '목록 펼치기') + (s0.on ? '' : ' · 지도 레이어 켜기');
     return '<div class="infrarow optrow' + (s0.on ? '' : ' off') + '" data-optrow="' + d.key + '" role="group" aria-label="' + esc(d.label) + '">' +
       '<button type="button" class="optmain" aria-pressed="' + (optRowOpen[d.key] ? 'true' : 'false') + '" aria-expanded="' + (optRowOpen[d.key] ? 'true' : 'false') + '" aria-label="' + esc(aLbl) + '" title="' + esc(aLbl) + '">' +
@@ -22946,15 +22994,16 @@
         var key = G.keys[k], x = byKey[key];
         if (!x) continue;
         var hasN0 = (typeof x.n === 'number' && x.n > 0);
-        /* v21.9.30.12 (#84041) — 「학원·교습소」는 기본 OFF여도 회색 1줄 유지(개수는 켤 때 확보 · 있으면 표시) · 로딩 중 「조회 중…」 · 켜졌는데 0건이면 숨김 */
-        var acadSoft = (key === 'academy' && (x.busy || (!x.on && typeof x.n !== 'number')));
+        /* v21.9.30.12 (#84041) — 「학원·교습소」는 기본 OFF여도 회색 1줄 유지(개수는 켤 때 확보 · 있으면 표시) · 로딩 중 「조회 중…」 · 켜졌는데 0건이면 숨김
+           v21.9.30.14 (#84166) — 기본 OFF여도 조사 완료 시 개수를 백그라운드 조회 → 「숨김 · N곳」 · 0건이면 숨김 · 「켜서 조회」 없음 */
+        var acadSoft = (key === 'academy' && (!!x.busy || (!!x.err && !hasN0)));
         if (!hasN0 && !acadSoft) continue;
         var d0 = defByKey[key];
         if (!d0) continue;
         /* v21.9.30.13 (#84101) — 나머지 옵션 항목(유치원·도서관·공단·기업·종합병원·신축·입주예정·공공기관)은 값(>0건)이 있고 레이어 ON이면 자동 기본 펼침 · 사용자가 직접 접은 행은 같은 조사 동안 접힘 유지 · 학원·교습소는 절대 자동 펼침 금지 */
         if (key !== 'academy' && hasN0 && x.on && !optRowOpen[key] && !optRowUserClosed[key]) optRowOpen[key] = true;
         if (optRowOpen[key] && !x.on) optRowOpen[key] = false;   /* v21.9.30.12 (#84041) — 레이어가 OFF로 돌아가면(부채꼴 전체 복귀·레이어 팝업 OFF) 펼침도 접는다 */
-        sigAll.push(key + ':' + x.n + ':' + (x.on ? 1 : 0) + (x.busy ? 'b' : '') + (optRowOpen[key] ? 'o' : 'c'));
+        sigAll.push(key + ':' + x.n + ':' + (x.on ? 1 : 0) + (x.busy ? 'b' : '') + (x.err ? 'e' : '') + (optRowOpen[key] ? 'o' : 'c'));
         rowsHtml += optRowHtml(d0, x);
         if (optRowOpen[key]) opened.push(key);
         cnt++;
@@ -23303,7 +23352,14 @@
     syncViewSeg();
   }
   if (viewSegEl) {
+    /* v21.9.30.14 (#84153) — 부채꼴(지도 레이어) 조작이 뒤쪽 지도로 새지 않게 이벤트 전파를 차단한다.
+       부채꼴은 항목 선택 즉시 닫히며(pointer-events: none) 같은 자리 연속 탭이 지도로 떨어지는데, 뒤쪽 지도 더블탭 훅(420ms·56px)에 걸리면 SITE 가 그 자리로 옮겨졌다.
+       (UI 터치 가드 UI_TAP_SEL 에도 #viewSeg 포함 — 아래 bindNativeDblTap) */
+    ['pointerdown', 'mousedown', 'touchstart', 'dblclick'].forEach(function (n) {
+      viewSegEl.addEventListener(n, function (e) { if (e && e.stopPropagation) e.stopPropagation(); }, false);
+    });
     viewSegEl.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
       /* v21.0 — 원형 「지도 레이어」 버튼 1개: 탭하면 부채꼴로 펼침 / 스크림(바깥 빈 곳) 탭이면 닫힘 */
       var t = e.target;
       var fab = t && t.closest ? t.closest('#viewSegFab') : null;
@@ -28595,7 +28651,7 @@
     var lastDoubleCenterAt = 0;
     /* v21.9.30.1 (#81516) — 시트·헤더·화살표·우측 레일·상단 칩 바·하단 탭 바 등 UI 터치가 뒤쪽 지도 더블탭(SITE 이동)으로 새지 않게 가드
        · UI 조작 직후 650ms 동안의 지도 탭은 더블탭 시작점으로 쓰지 않는다(시트가 접히며 뒤쪽 지도가 드러난 자리에 연달아 탭할 때 SITE 가 옮겨지던 문제) */
-    var UI_TAP_SEL = '#sheet, .sheet, #top, #topModeBar, #tabbar, #mapRail, #detail, .tabpanel, #radiusPop, #layerPop, #mapLegend, #heatLegend, #storeMixDock, #suggest, #dedBar, #dedSheet, .dedsheet, #tbPanel, #dsPicker, .rexp';
+    var UI_TAP_SEL = '#sheet, .sheet, #top, #topModeBar, #tabbar, #mapRail, #detail, .tabpanel, #radiusPop, #layerPop, #mapLegend, #heatLegend, #storeMixDock, #suggest, #dedBar, #dedSheet, .dedsheet, #tbPanel, #dsPicker, .rexp, #viewSeg, #densityNotice, #zoneBadge, #mapNotice, #toast';   /* v21.9.30.14 (#84153) — #viewSeg(부채꼴 지도 레이어) · #densityNotice(과밀 안내창) · #zoneBadge · #mapNotice · #toast 추가: 부채꼴이 닫힌 직후 같은 자리 탭이 지도 더블탭으로 새 SITE 가 옮겨지던 문제 차단 */
     var UI_TAP_GUARD_MS = 650;
     var uiTapGuardAt = 0;
     var mapTapState = { t: 0, x: 0, y: 0, sx: 0, sy: 0, moved: false, multi: false };
@@ -33820,11 +33876,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.13';
+  var APP_VERSION = '2026.12.31-v21.9.30.14';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.14 — (#84140·#84153·#84166) ① (#84140) 레이어(복합상권 과밀) 안내창 노출 시간 5초 → 10초(DENSITY_AUTO_CLOSE_MS 10000) ② (#84153) 부채꼴(지도 레이어) 누를 때 SITE 좌표가 옮겨지던 버그 — 부채꼴 UI(#viewSeg)가 UI 터치 가드(UI_TAP_SEL · 650ms 더블탭 차단)에서 빠져 있어 부채꼴이 닫힌 직후 같은 자리를 다시 누르면 뒤쪽 지도 더블탭(420ms·56px)으로 새던 문제 → #viewSeg 를 가드에 추가 + 부채꼴 래퍼·버튼 이벤트 전파(pointerdown/mousedown/touchstart/click/dblclick) 차단(#densityNotice·#zoneBadge·#mapNotice·#toast 도 목록 포함) · setViewMode/enterViewOnly/exitViewOnly 는 state.center·지도 중심을 건드리지 않음(전수 확인) ③ (#84166) 학원·교습소 기본 OFF여도 조사 완료 시 백그라운드로 개수만 조회(NEIS 목록+좌표 지오코딩 캐시 · 지도 마커 0) → 회색 「숨김 · N곳」(켜서 조회 제거 · 0건이면 행 자동 숨김 · 로딩 중 조회 중… · 실패 시 조회 실패) · 행·부채꼴로 켰을 때만 마커 표시 · ?v=219314',
     '2026.12.31-v21.9.30.13 — (#84101·#84113) 「상가 업소·학원·교습소」 제외 나머지 상권 인프라 > 0건 자동 펼침 / 0건 자동 숨김: ① 초슬림 옵션 행(유치원·도서관·공단·기업·종합병원·신축·입주예정·공공기관)은 조사 완료 시 값(>0건)이 있고 레이어 ON이면 자동 펼침 · 기본 행(버스정류장·지하철역·숙박업·학교·대학)의 > 0건 자동 펼침 유지 ② 0건·오류·미조회(레이어 OFF) 행은 메뉴 행 자체를 숨기고 보이는 행이 0개인 카테고리 소제목도 숨김(옵션 행 비동기 렌더 후에도 즉시 반영) ③ 사용자가 직접 접은 행은 같은 조사 동안 자동 재펼침 금지 · 새 조사(syncArea) 시작 시 초기화 ④ 상가 업소·학원·교습소는 현행 유지: 기본 OFF 회색(숨김)·접힘·지도 미표시 · 탭 시 컬러 복귀+펼침+지도 표시 · 자동 펼침 없음 ⑤ LAYER_SCHEMA_V 219313 1회 강제 리셋으로 v21.9.30.12 에서 저장된 academy:true(PC localStorage) 도 기본 OFF 로 정리 · ?v=219313',
     '2026.12.31-v21.9.30.12 — (#84041) 「상가 업소(업소수)」·「학원·교습소」 기본 OFF(회색·접힘) + 클릭 시 표시: ① 기본값 — 업소수(storePills)·학원·교습소(academy) 기본 OFF(지도에 기본 알약/핀 0 · LAYER_SCHEMA_V 219312 1회 마이그레이션으로 기존 기본 ON 저장값 정리 · 「기본값」 버튼도 새 기본값) ② 상권 인프라 — 「상가 업소」·「학원·교습소」는 OFF여도 회색 1줄(「숨김」 배지 · 상가 업소는 개수 유지 · 학원은 켜기 전 「켜서 조회」)로 유지 · 자동 펼침 금지(조사 완료 시 접힘 · 숙박업 >0 기본 펼침·버스·학교 기존 유지) ③ 회색 행 탭 → 지도 레이어 ON(컬러 복귀) + 목록 펼침 · 다시 탭 → 접힘(OFF는 레이어 팝업에서 그대로) ④ 부채꼴 — 업소/학원·교습소 단독 필터 정상 · 전체 복귀 시 스냅샷 복원(기본 OFF 유지) · 기본 상태 배지 「전체」(업소수 OFF를 「세대」로 오판하지 않음) ⑤ 레이어 팝업 옵션값 라벨 갱신 · ?v=219312',
     '2026.12.31-v21.9.30.11 — (#83941·IMG_0137) 부채꼴 4버튼 정리 — 경쟁점은 상시 노출로 부채꼴 메뉴에서 제거: ① 부채꼴 버튼 5 → 4개(전체 · 세대 · 업소 · 학원·교습소) · data-vs="comp" 버튼·CSS·연결선 스포크 제거 ② 4버튼 균등 호 재배치(반경 160px · 26° 간격 -90°→-64°→-38°→-12° · 아크 r=112 · 스포크 4개) — 모바일·PC 겹침·화면 밖 0 ③ 세대·업소·학원·교습소 단독 필터에서 버스·경쟁점 상시 유지 동작 그대로(레이어 설정 OFF면 따름) ④ 제거된 단독 필터 값("comp")이 상태·저장값에 남아 있으면 전체("all")로 안전 폴백(enterViewOnly·setViewMode·normalizeViewOnly·레거시 저장값 정리) · (#83964·#83976·#83988·#83998·IMG_0139) 상권 인프라 재편 — 초슬림 큰 카테고리 4개(교통 · 숙박·상권 · 교육 · 기업·기타, 각 카테고리에 보이는 행이 있을 때만 11px 1줄 소제목 · 0개면 숨김): ⑤ 0건·오류·「켜서 조회」(레이어 OFF) 행 자동 숨김(레이어 제어는 레이어 팝업 유지) ⑥ 고정 순서 — 버스정류장 → 지하철역 → 숙박업(값 있으면 기본 펼침) → 상가 업소 → 학교·대학 → 학원·교습소 → 유치원 → 도서관 → 공단·기업 → 종합병원 → 신축·입주예정 → 공공기관 ⑦ 모든 행 1줄 아코디언 — 행 아무 곳이나 탭 = 즉시 펼침 ↔ 다시 탭 = 접힘 · 펼칠 때 레이어 OFF면 지도 레이어도 함께 ON ⑧ 슬림화 — 기본 행 28px · 서브값 행 32px · 펼침 목록 30px · 소제목 여백 최소(5px/4px) · 비동기 레이어 로드 후 열린 목록 자동 새로고침 · ?v=219311',
