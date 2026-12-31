@@ -683,6 +683,9 @@
   .lymk.lypoi .lyb { background: #FFFFFF; color: var(--lc, #0F766E); font-style: normal; font-size: 8px; font-weight: 900; }
   .lymk.lypoi b { color: #FFFFFF; font-size: 10px; font-weight: 800; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lypoidot { width: 10px; height: 10px; }
+  /* v21.9.30.30 — POI_EXT 컴팩트 칩: 목록에서 클릭 강조(.aptfocus) 시 풀 상호명으로 펼침 */
+  .lymk.lypoi.pofocus { z-index: 80; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.36); }
+  .lymk.lypoi.pofocus b { max-width: 180px; }
   .optgroupcap { margin-top: 4px; }
   .infrarow[aria-expanded="true"] .irchev { transform: rotate(90deg); color: var(--key2); }
   @media (prefers-reduced-motion: reduce) { .infrarow .irchev { transition: none; } }
@@ -4306,15 +4309,17 @@
           <div class="infracap hidden" data-icat="trade">숙박·상권</div>
           <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-lodging" data-detail="lodging" aria-hidden="true"><div class="idd-in"></div></div>
+          <!-- v21.9.30.30 — 「숙박·상권」 옵션 행 host (숙박업 아래 · 상가 업소 위): 펜션·민박 · 콘도·관광숙박 · 캠핑장 · 도시민박 · 백화점·아울렛 · (면·군) 슈퍼·연쇄점 -->
+          <div id="infraOptRowsTrade"></div>
           <button type="button" class="infrarow" data-layer="stores" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="optoff"><span class="og-main">숨김 상태</span><span class="og-hint og-m">(터치 시 보임)</span><span class="og-hint og-p">(클릭 시 보임)</span></span><span class="ival" id="infra-stores">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-stores" data-detail="stores" aria-hidden="true"><div class="idd-in"></div></div>
-          <!-- v21.9.30.27 — 「숙박·상권」 관광·숙박 4종(펜션·민박 · 콘도·관광숙박 · 캠핑장 · 도시민박) 옵션 행 host -->
-          <div id="infraOptRowsTrade"></div>
           <div class="infracap hidden" data-icat="edu">교육</div>
           <button type="button" class="infrarow" data-layer="edu" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.2"/><path d="M21 9.5V15"/></svg></i><span class="iname">학교 · 대학</span><span class="ival" id="infra-edu">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-edu" data-detail="edu" aria-hidden="true"><div class="idd-in"></div></div>
           <!-- v21.9.30.5 (#83172·#83184·#83195) — 데이터가 있는 옵션 레이어만 숙박업과 같은 아코디언 행으로 자동 생성 (0건 숨김) -->
           <div id="infraOptRowsEdu"></div>
+          <div class="infracap hidden" data-icat="leisure">스포츠·레저</div>
+          <div id="infraOptRowsLeisure"></div>
           <div class="infracap hidden" data-icat="biz">기업·기타</div>
           <div id="infraOptRowsBiz"></div>
         </div>
@@ -4687,7 +4692,7 @@
       </div>
 <!-- v21.3.6 (#68899·IMG_9948) — 우측 레일 「레이어」 버튼 전용: 지도 레이어 ON / OFF 체크박스 팝업 -->
 <div id="layerPop" class="legendpop glass hidden" role="dialog" aria-label="지도 레이어">
-        <div class="lg-head"><strong>지도 레이어</strong><div class="lg-allbtns"><button type="button" id="layerDefault" class="lg-allbtn" title="기본값 — 세대수·경쟁점·버스·지하철·학교·숙박·관광숙박 5종·히트맵 ON · 업소수·학원·교습소 OFF">기본값</button><button type="button" id="layerAllOn" class="lg-allbtn">전체 켜기</button><button type="button" id="layerAllOff" class="lg-allbtn">전체 끄기</button></div><button type="button" id="layerClose" class="lg-close" aria-label="지도 레이어 닫기">×</button></div>
+        <div class="lg-head"><strong>지도 레이어</strong><div class="lg-allbtns"><button type="button" id="layerDefault" class="lg-allbtn" title="기본값 — 세대수·경쟁점·버스·지하철·학교·숙박·관광숙박 5종·신규 7종·히트맵 ON · 업소수·학원·교습소 OFF">기본값</button><button type="button" id="layerAllOn" class="lg-allbtn">전체 켜기</button><button type="button" id="layerAllOff" class="lg-allbtn">전체 끄기</button></div><button type="button" id="layerClose" class="lg-close" aria-label="지도 레이어 닫기">×</button></div>
         <!-- v21.8.9 (#74866·IMG_0066) — 「기본값 (7개)」 / 「옵션값 (9개)」 두 섹션으로 분리 -->
         <div class="lg-togs" data-lg-group="default">
           <div class="lg-sec"><b>기본값</b><span>7개 · 기본 ON</span></div>
@@ -4700,7 +4705,7 @@
           <label class="lg-tog"><input type="checkbox" data-lg="heat" checked><span>유동 히트맵</span></label>
         </div>
         <div class="lg-togs lg-togs-opt" data-lg-group="option">
-          <div class="lg-sec lg-sec-opt"><b>옵션값</b><span>13개 · 업소수·학원·교습소 기본 OFF</span></div>
+          <div class="lg-sec lg-sec-opt"><b>옵션값</b><span>20개 · 업소수·학원·교습소 기본 OFF</span></div>
           <label class="lg-tog"><input type="checkbox" data-lg="storePills"><span>업소수</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="hospitals" checked><span>종합병원</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="kinder" checked><span>유치원</span></label>
@@ -4710,6 +4715,13 @@
           <label class="lg-tog"><input type="checkbox" data-lg="camping" checked><span>캠핑장</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="urban_bnb" checked><span>도시민박</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="job_center" checked><span>인력소</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="dept_outlet" checked><span>백화점·아울렛</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="study_room" checked><span>독서실</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="golf" checked><span>골프장</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="sports" checked><span>스포츠</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="fishing" checked><span>낚시터</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="trail" checked><span>국립공원 탐방로</span></label>
+          <label class="lg-tog"><input type="checkbox" data-lg="logistics" checked><span>물류센터</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="library" checked><span>도서관</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="factory" checked><span>공단·기업</span></label>
           <label class="lg-tog"><input type="checkbox" data-lg="newapt" checked><span>신축·입주예정</span></label>
@@ -15396,8 +15408,8 @@
   /* v21.9.30.5 (#82830) — 옵션값 9개(업소수·종합병원·유치원·학원·교습소·도서관·공단·기업·신축·입주예정·공공기관·정비구역) 기본 ON · 숙박 layer 유지(지도 핀 노출은 기본 OFF) */
   /* v21.9.30.9 (#83716) — 정비구역은 상단 칩 전용 모드로 일원화 → 분석지도 레이어 목록에서 제거 */
   /* v21.9.30.12 (#84041) — 「업소수(storePills)」·「학원·교습소(academy)」 기본 OFF + 접힘: 지도에 기본 알약/핀 미표시 · 상권 인프라에서 회색(숨김) 1줄 → 클릭 시 ON + 펼침 · LAYER_SCHEMA_V 219312 1회 마이그레이션으로 기존 기본 ON 저장값 정리 */
-  var LAYER_DEFAULTS = { stores: true, storePills: false, bus: true, lodging: true, edu: true, subway: true, heat: true, hospitals: true, kinder: true, academy: false, library: true, factory: true, newapt: true, pubs: true, pension: true, condo: true, camping: true, urban_bnb: true, job_center: true };
-  var layers = { stores: true, storePills: false, bus: true, lodging: true, edu: true, subway: true, heat: true, hospitals: true, kinder: true, academy: false, library: true, factory: true, newapt: true, pubs: true, pension: true, condo: true, camping: true, urban_bnb: true, job_center: true };
+  var LAYER_DEFAULTS = { stores: true, storePills: false, bus: true, lodging: true, edu: true, subway: true, heat: true, hospitals: true, kinder: true, academy: false, library: true, factory: true, newapt: true, pubs: true, pension: true, condo: true, camping: true, urban_bnb: true, job_center: true, dept_outlet: true, study_room: true, golf: true, sports: true, fishing: true, trail: true, logistics: true };
+  var layers = { stores: true, storePills: false, bus: true, lodging: true, edu: true, subway: true, heat: true, hospitals: true, kinder: true, academy: false, library: true, factory: true, newapt: true, pubs: true, pension: true, condo: true, camping: true, urban_bnb: true, job_center: true, dept_outlet: true, study_room: true, golf: true, sports: true, fishing: true, trail: true, logistics: true };
   /* v21.8.9 (#74866) — 기본 레이어 설정 스키마 버전
      · 최초 진입·깨끗한 저장소 = 기본값 7개 ON(세대수·이름표·경쟁점·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵), 옵션값 9개 OFF
      · 이전 스키마(__v 2184 등)로 저장된 값은 __v=2189 1회 마이그레이션으로 새 기본값 7 ON / 9 OFF 로 정리한다
@@ -15520,7 +15532,7 @@
   }
   function layerBusy(n) { var ph = layerPhase[n]; return ph === 'loading' || ph === 'retrying'; }
   function layerBusyText() { return '자료 정리 중…'; }
-  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], dongchips: [], hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [], pubs: [], redev: [], pension: [], condo: [], camping: [], urban_bnb: [], job_center: [] };
+  var layerMarkers = { stores: [], bus: [], lodging: [], edu: [], subway: [], heat: [], dongchips: [], hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [], pubs: [], redev: [], pension: [], condo: [], camping: [], urban_bnb: [], job_center: [], dept_outlet: [], study_room: [], golf: [], sports: [], fishing: [], trail: [], logistics: [] };
   /* v21.6.4 — 정비구역 경계 폴리곤 오버레이(item.polygon 이 배열로 올 때만 그림 · 현재 전부 null → 0개) */
   var layerPolys = { redev: [] };
   /* 3차 보조 상태: 상가 드릴다운 필터 · 경쟁점 필터 · 히트맵 계산 결과 */
@@ -18920,7 +18932,7 @@
      (f_03: 새 위치로 옮긴 직후 새 데이터 도착 전까지 권역 밖에 남던 노은고매점 보라 「1」·옛 상가 마커) */
   function clearAreaLayerMarkers() {
     try { resetStoreMixFilter(false); } catch (eSM0) {}   /* v21.8.4 — 새 권역 재조사 시 업종 구성 순간 보기 해제 */
-    var names = ['stores', 'bus', 'lodging', 'edu', 'subway', 'heat', 'hospitals', 'kinder', 'library', 'pension', 'condo', 'camping', 'urban_bnb', 'job_center'];   /* v21.9.30.27 — 관광·숙박·인력소 5종 추가 */
+    var names = ['stores', 'bus', 'lodging', 'edu', 'subway', 'heat', 'hospitals', 'kinder', 'library', 'pension', 'condo', 'camping', 'urban_bnb', 'job_center', 'dept_outlet', 'study_room', 'golf', 'sports', 'fishing', 'trail', 'logistics'];   /* v21.9.30.30 — 신규 7종 추가 */
     for (var i = 0; i < names.length; i++) { try { clearLayerMarkers(names[i]); } catch (e) {} }
     try { acadClearRendered(); } catch (e) {}
     try { facClearRendered(); } catch (e) {}
@@ -20640,6 +20652,42 @@
     });
     return librariesState.promise;
   }
+  /* v21.9.30.30 — 도서관 열람좌석수(seats): 기존 libraries.json seats 우선, 없으면 같은 시도 poi-ext/library 샤드의 seat(seats) 를 이름→좌표(약 80m) 순으로 매칭해 보강 · 0이면 표기 생략 */
+  function poiLibShardSeats(lib) {
+    try {
+      if (!lib || typeof poiExtSidoNow !== 'function' || typeof poiExtShards === 'undefined') return 0;
+      var sido = poiExtSidoNow();
+      if (!sido) return 0;
+      var d = poiExtShards['library|' + sido];
+      if (!d || !d.items || !d.items.length) return 0;
+      var nm = String(lib.name || '').replace(/\s+/g, '').trim();
+      var la = Number(lib.lat), ln = Number(lib.lng);
+      var i, it, s, itn;
+      if (nm) {
+        for (i = 0; i < d.items.length; i++) {
+          it = d.items[i]; if (!it) continue;
+          s = Number(it.seat != null ? it.seat : it.seats);
+          if (!isFinite(s) || s <= 0) continue;
+          itn = String(it.name || it.n || '').replace(/\s+/g, '').trim();
+          if (itn && itn === nm) return s;
+        }
+      }
+      if (isFinite(la) && isFinite(ln) && la && ln) {
+        for (i = 0; i < d.items.length; i++) {
+          it = d.items[i]; if (!it || !it.lat || !it.lng) continue;
+          s = Number(it.seat != null ? it.seat : it.seats);
+          if (!isFinite(s) || s <= 0) continue;
+          if (Math.abs(Number(it.lat) - la) < 0.0007 && Math.abs(Number(it.lng) - ln) < 0.0007) return s;
+        }
+      }
+    } catch (e) {}
+    return 0;
+  }
+  function poiLibSeatsOf(lib) {
+    var own = Number(lib && lib.seats);
+    if (isFinite(own) && own > 0) return own;
+    return poiLibShardSeats(lib);
+  }
   function libraryInArea(lib) {
     if (!state || !state.active) return false;
     var lat = Number(lib.lat), lng = Number(lib.lng);
@@ -20664,15 +20712,15 @@
       var lat = Number(lib.lat), lng = Number(lib.lng);
       if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) continue;
       if (!libraryInArea(lib)) continue;
-      list.push({ lib: lib, dist: Math.round(haversine(ref.lat, ref.lng, lat, lng)) });
+      list.push({ lib: lib, dist: Math.round(haversine(ref.lat, ref.lng, lat, lng)), seats: poiLibSeatsOf(lib) });
     }
     list.sort(function (a, b) { return a.dist - b.dist; });
     if (list.length > LIB_MAX) list = list.slice(0, LIB_MAX);
     var arr = [];
     for (var j = 0; j < list.length; j++) {
       (function (ent) {
-        var lib = ent.lib, cd = ent.dist;
-        var ttl = lib.name + ' · ' + lib.type + ' · 직선 ' + compDistTxt(cd) + ' · ' + compWalkTxt(cd) + '' + (Number(lib.seats) > 0 ? ' · 열람좌석 ' + fmt(lib.seats) + '석' : '');
+        var lib = ent.lib, cd = ent.dist, libSeats = Number(ent.seats) || 0;
+        var ttl = lib.name + ' · ' + lib.type + ' · 직선 ' + compDistTxt(cd) + ' · ' + compWalkTxt(cd) + '' + (libSeats > 0 ? ' · 열람좌석 ' + fmt(libSeats) + '석' : '');
         var html = detailZ
           ? '<div class="lymk lylib' + libClsOf(lib.type) + '" title="' + esc(ttl) + '"><i class="bk">책</i><b>' + esc(lib.name) + '</b></div>'
           : '<div class="lydot lylibdot" style="background:' + libColorOf(lib.type) + '" title="' + esc(ttl) + '"></div>';
@@ -20685,7 +20733,8 @@
     layerMarkers.library = arr;
     ON_LAYER_ITEMS.library = list.map(function (ent) {
       var lib = ent.lib;
-      return { name: lib.name, sub: [lib.type, (Number(lib.seats) > 0 ? '열람좌석 ' + fmt(lib.seats) + '석' : '')].filter(Boolean).join(' · '), lat: Number(lib.lat), lng: Number(lib.lng), dist: ent.dist,
+      var libSeatsRow = Number(ent.seats) || 0;
+      return { name: lib.name, sub: [lib.type, (libSeatsRow > 0 ? '열람좌석 ' + fmt(libSeatsRow) + '석' : '')].filter(Boolean).join(' · '), lat: Number(lib.lat), lng: Number(lib.lng), dist: ent.dist,
         open: (function (l2) { return function () { showLibraryDetail(l2); }; })(lib) };
     });
     scheduleDeclutter();
@@ -20727,7 +20776,7 @@
     var spec = [
       ['유형', '<span class="v">' + esc(type) + '</span>', '', 'exp-lite'],
       (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      (Number(lib.seats) > 0) ? ['열람좌석수', '<span class="v">' + fmt(lib.seats) + '석</span>', '', 'exp-lite'] : null,
+      (poiLibSeatsOf(lib) > 0) ? ['열람좌석수', '<span class="v">' + fmt(poiLibSeatsOf(lib)) + '석</span>', '', 'exp-lite'] : null,
       wTxt ? ['평일 운영', '<span class="v">' + esc(wTxt) + '</span>', '', 'exp-lite'] : null,
       sTxt ? ['토요일 운영', '<span class="v">' + esc(sTxt) + '</span>', '', 'exp-lite'] : null,
       hTxt ? ['공휴일 운영', '<span class="v">' + esc(hTxt) + '</span>', '', 'exp-lite'] : null,
@@ -20935,6 +20984,57 @@
   var PUB_CAT_DEFAULT = { label: '공공기관', short: '공공', color: '#334155' };
   var publicOrgsState = { loading: false, err: '', data: null, promise: null };
   function pubCat(it) { return PUB_CATS[(it && it.category) || ''] || PUB_CAT_DEFAULT; }
+  /* v21.9.30.30 (#85961) — 공공기관 상호명 기반 세부 구분 배지: 행정복지센터 · 읍/면사무소 · 군청 · 시청/구청 · 우체국 · 경찰/파출소 · 소방 · 보건소 · 세무서 · 법원 · 기타 기관 */
+  var PUB_ORG_KINDS = {
+    welfare: { label: '행정복지센터', short: '행정복지' },
+    eupmyeon: { label: '읍/면사무소', short: '읍·면' },
+    gun: { label: '군청', short: '군청' },
+    city: { label: '시청/구청', short: '시·구청' },
+    post: { label: '우체국', short: '우체국' },
+    police: { label: '경찰/파출소', short: '경찰' },
+    fire: { label: '소방', short: '소방' },
+    health: { label: '보건소', short: '보건소' },
+    tax: { label: '세무서', short: '세무서' },
+    court: { label: '법원', short: '법원' },
+    etc: { label: '기타 기관', short: '기관' }
+  };
+  function pubOrgKind(it) {
+    var raw = String((it && it.name) || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return 'etc';
+    if (/행정복지센터|주민센터/.test(raw)) return 'welfare';
+    if (/(읍|면)사무소/.test(raw)) return 'eupmyeon';
+    if (/군청/.test(raw)) return 'gun';
+    if (/(시청|구청|도청)(?=\s|$)/.test(raw) && !/시청자/.test(raw)) return 'city';
+    if (/우체국(?=\s|$)/.test(raw) && !/우체국\s?(금융개발원|물류지원단|시설관리단)/.test(raw)) return 'post';
+    if (/경찰청|경찰서|파출소|지구대|기동대|경찰대학/.test(raw)) return 'police';
+    if (/(소방청|소방서|소방본부|소방학교|119안전센터|119센터|119지역대)(?=\s|$)/.test(raw)) return 'fire';
+    if (/보건소|보건지소/.test(raw)) return 'health';
+    if (/세무서|국세청/.test(raw)) return 'tax';
+    if (/법원|헌법재판소/.test(raw)) return 'court';
+    return 'etc';
+  }
+  function pubOrgKindOf(it) { return PUB_ORG_KINDS[pubOrgKind(it)] || PUB_ORG_KINDS.etc; }
+  /* 핀 배지용 짧은 표기 — 이름에서 더 정확한 형태(경찰서·구청·읍사무소 …)를 고를 수 있으면 그걸 쓴다 */
+  function pubOrgShort(it) {
+    var kind = pubOrgKind(it), raw = String((it && it.name) || '');
+    if (kind === 'police') { if (/경찰청/.test(raw)) return '경찰청'; if (/경찰서/.test(raw)) return '경찰서'; if (/파출소/.test(raw)) return '파출소'; if (/지구대/.test(raw)) return '지구대'; return '경찰'; }
+    if (kind === 'city') { if (/구청/.test(raw)) return '구청'; if (/도청/.test(raw)) return '도청'; return '시청'; }
+    if (kind === 'eupmyeon') return /읍사무소/.test(raw) ? '읍사무소' : '면사무소';
+    if (kind === 'etc') {
+      if (pubIsExt(it) && it.badgeLabel) return it.badgeLabel;
+      if (it && it.category && it.category !== 'alio') return pubCat(it).short;
+      return PUB_ORG_KINDS.etc.short;
+    }
+    return pubOrgKindOf(it).short;
+  }
+  /* 목록 행·상세 카드 배지용 구분명 */
+  function pubOrgLabel(it) {
+    var kind = pubOrgKind(it);
+    if (kind !== 'etc') return pubOrgKindOf(it).label;
+    if (pubIsExt(it) && it.badgeLabel) return it.badgeLabel;
+    if (it && it.category && it.category !== 'alio') return pubCat(it).label;
+    return PUB_ORG_KINDS.etc.label;
+  }
   /* v21.6.6 — 2차 확장(public-orgs-ext.json) 항목 판별·컬러·2줄 표기 헬퍼 */
   function pubIsExt(it) { return !!(it && it.badgeLabel); }
   function pubColor(it) {
@@ -21088,9 +21188,9 @@
     for (var j = 0; j < list.length; j++) {
       (function (ent) {
         var it = ent.it, cd = ent.dist, cat = pubCat(it), ext = pubIsExt(it), col = pubColor(it);
-        var badgeTxt = ext ? (it.badgeLabel || cat.short) : cat.short;
+        var badgeTxt = pubOrgShort(it);   /* v21.9.30.30 (#85961) — 상호명 기반 세부 구분 배지 */
         var subTxt = ext ? pubExtSubTxt(it) : pubStaffTxt(it);
-        var catLabel = ext ? (it.badgeLabel || cat.label) : cat.label;
+        var catLabel = pubOrgLabel(it);
         var staffPart = ext ? subTxt : (pubStaffTxt(it) + (pubHasActual(it) && Number(it.quota) ? ' (정원 ' + fmt(it.quota) + '명)' : ''));
         var ttl = it.name + ' · ' + catLabel + (!ext && it.orgType ? ' · ' + it.orgType : '') + ' · ' + staffPart + ' · 직선 ' + compDistTxt(cd) + ' · ' + compWalkTxt(cd) + '';
         var html = '<div class="pub-pin" style="--c:' + col + '" title="' + esc(ttl) + '">' +
@@ -21111,7 +21211,7 @@
     layerMarkers.pubs = arr;
     ON_LAYER_ITEMS.pubs = list.map(function (ent) {
       var it = ent.it, pcat = pubCat(it), pext = pubIsExt(it);
-      return { name: it.name, sub: pubSubPart(pext ? (it.badgeLabel || pcat.label) : pcat.label, pext ? pubExtSubTxt(it) : pubStaffTxt(it)), lat: Number(it.lat), lng: Number(it.lng), dist: ent.dist,
+      return { name: it.name, sub: pubSubPart(pubOrgLabel(it), pext ? pubExtSubTxt(it) : pubStaffTxt(it)), lat: Number(it.lat), lng: Number(it.lng), dist: ent.dist,
         open: (function (r2) { return function () { showPublicOrgDetail(r2); }; })(it) };
     });
     scheduleDeclutter();
@@ -21142,7 +21242,7 @@
       it.address ? ['주소', '<span class="v">' + esc(it.address) + '</span>', 'wide', 'exp-lite'] : null,
       (note ? ['참고', '<span class="v">' + esc(note) + '</span>', 'wide', 'exp-lite'] : null)
     ].filter(Boolean);
-    var detailBadge = ext ? (it.badgeLabel || cat.label) : cat.label;
+    var detailBadge = pubOrgLabel(it);
     var orgPart = ext ? '' : (it.orgType || cat.label);
     if (orgPart && orgPart === detailBadge) orgPart = '';
     openLayerDetail({
@@ -23115,7 +23215,7 @@
     aptFocusState = null;
     try { if (s.retry) clearTimeout(s.retry); } catch (eR) {}
     try { if (s.raf) cancelAnimationFrame(s.raf); } catch (eRf) {}
-    try { if (s.el) s.el.classList.remove('aptfocus'); } catch (e0) {}
+    try { if (s.el) { s.el.classList.remove('aptfocus'); if (s.el.classList.contains('pofocus')) { s.el.classList.remove('pofocus'); var _pbC = s.el.querySelector('b'); if (_pbC && s.el.getAttribute('data-chip')) _pbC.textContent = s.el.getAttribute('data-chip'); } } } catch (e0) {}
     try { if (s.path) s.path.remove(); } catch (e1) {}
     try { if (s.arrow) s.arrow.remove(); } catch (e2) {}
     hideAptDirSvg();
@@ -23160,7 +23260,14 @@
     condo: '.lymk.lypoi-condo, .lydot',
     camping: '.lymk.lypoi-camping, .lydot',
     urban_bnb: '.lymk.lypoi-urban_bnb, .lydot',
-    job_center: '.lymk.lypoi-job_center, .lydot'
+    job_center: '.lymk.lypoi-job_center, .lydot',
+    dept_outlet: '.lymk.lypoi-dept_outlet, .lydot',
+    study_room: '.lymk.lypoi-study_room, .lydot',
+    golf: '.lymk.lypoi-golf, .lydot',
+    sports: '.lymk.lypoi-sports, .lydot',
+    fishing: '.lymk.lypoi-fishing, .lydot',
+    trail: '.lymk.lypoi-trail, .lydot',
+    logistics: '.lymk.lypoi-logistics, .lydot'
   };
   var FOCUS_GENERIC_SEL = '.lymk, .aname, .bdot, .sname, .hp-pin, .nap-pin, .pub-pin, .rdv-pin, .lydot';
   function focusMarkerElAt(lat, lng, preferSel) {
@@ -23205,6 +23312,8 @@
       if (kind === 'storeBld' && el && !(el.matches && el.matches('.lymk.lystore'))) el = null;   /* 큰 라벨(.aname 등)에는 붙지 않음 → 건물 점 기준 링 */
       if (!el) return false;
       el.classList.add('aptfocus');
+      /* v21.9.30.30 — POI_EXT 컴팩트 칩은 클릭 강조 시 풀 상호명으로 펼침 */
+      try { if (el.classList && el.classList.contains('lypoi') && el.getAttribute('data-full')) { var _pbF = el.querySelector('b'); if (_pbF) _pbF.textContent = el.getAttribute('data-full'); el.classList.add('pofocus'); } } catch (ePfx) {}
       st.el = el;
       if (st.ringMk) {
         var rm = st.ringMk; st.ringMk = null;
@@ -23412,12 +23521,19 @@
     ['camping', '캠핑장', '#15803D'],
     ['urban_bnb', '도시민박', '#9333EA'],
     ['job_center', '인력소', '#475569'],
+    ['dept_outlet', '백화점·아울렛', '#BE185D'],
+    ['study_room', '독서실', '#A21CAF'],
+    ['golf', '골프장', '#4D7C0F'],
+    ['sports', '스포츠', '#0E7490'],
+    ['fishing', '낚시터', '#0369A1'],
+    ['trail', '국립공원 탐방로', '#166534'],
+    ['logistics', '물류센터', '#78350F'],
     ['heat', '유동 수요 히트맵', '#E11D48']
   ];
   /* v21.6.9 (#72719) — 「켜진 레이어」도 상권 인프라처럼 눌러서 권역 내 실제 목록을 펼치는 아코디언
      · 항목 탭: 시트 축소 → 해당 마커로 지도 이동 + 숨쉬기 펄스 → 상세 카드 오픈 */
-  var ON_LAYER_ITEMS = { markers: [], competitors: [], storePills: [], bus: [], subway: [], edu: [], lodging: [], hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [], pubs: [], redev: [], pension: [], condo: [], camping: [], urban_bnb: [], job_center: [] };
-  var ON_LAYER_MAIN = { markers: 1, competitors: 1, storePills: 1, bus: 1, subway: 1, edu: 1, lodging: 1, pension: 1, condo: 1, camping: 1, urban_bnb: 1, job_center: 1 };   /* v21.9.30.27 — 관광·숙박·인력소 5종도 「켜진 레이어」 목록용 거리순 목록을 즉석 계산 */
+  var ON_LAYER_ITEMS = { markers: [], competitors: [], storePills: [], bus: [], subway: [], edu: [], lodging: [], hospitals: [], kinder: [], academy: [], library: [], factory: [], newapt: [], pubs: [], redev: [], pension: [], condo: [], camping: [], urban_bnb: [], job_center: [], dept_outlet: [], study_room: [], golf: [], sports: [], fishing: [], trail: [], logistics: [], rural_retail: [] };
+  var ON_LAYER_MAIN = { markers: 1, competitors: 1, storePills: 1, bus: 1, subway: 1, edu: 1, lodging: 1, pension: 1, condo: 1, camping: 1, urban_bnb: 1, job_center: 1, dept_outlet: 1, study_room: 1, golf: 1, sports: 1, fishing: 1, trail: 1, logistics: 1 };   /* v21.9.30.30 — 신규 7종도 「켜진 레이어」 목록용 거리순 목록을 즉석 계산 */
   function onLayerIsOn(k) {
     if (k === 'markers') return !!state.markersOn;
     if (k === 'competitors') return !!layers.stores;
@@ -23682,9 +23798,10 @@
   }
   /* v21.9.4 (#75764) — 「켜진 레이어」 카테고리 구분 + 0곳·빈 카테고리 자동 숨김 (실제 레이어 16종) */
   var ON_LAYER_CATS = [
-    { id: 'trade', label: '상권·주거', keys: ['markers', 'competitors', 'storePills', 'lodging', 'pension', 'condo', 'camping', 'urban_bnb', 'heat'] },
-    { id: 'edu', label: '교통·학군', keys: ['bus', 'subway', 'edu', 'kinder', 'academy', 'library'] },
-    { id: 'pub', label: '공공·개발', keys: ['hospitals', 'pubs', 'redev', 'newapt', 'factory', 'job_center'] }
+    { id: 'trade', label: '상권·주거', keys: ['markers', 'competitors', 'storePills', 'lodging', 'pension', 'condo', 'camping', 'urban_bnb', 'dept_outlet', 'heat'] },
+    { id: 'edu', label: '교통·학군', keys: ['bus', 'subway', 'edu', 'kinder', 'academy', 'library', 'study_room'] },
+    { id: 'leisure', label: '스포츠·레저', keys: ['golf', 'sports', 'fishing', 'trail'] },
+    { id: 'pub', label: '공공·개발', keys: ['hospitals', 'pubs', 'redev', 'newapt', 'factory', 'logistics', 'job_center'] }
   ];
   function updateOnLayers() {
     var sec = document.getElementById('onLayersSec'), wrap = document.getElementById('onLayerRows');
@@ -23803,8 +23920,8 @@
   /* v21.9.30.13 (#84101) — 카테고리 소제목(교통 · 숙박·상권 · 교육 · 기업·기타) 표시 동기화: 보이는 행이 0개면 숨김 */
   function syncInfraCaps() {
     function _visLn(n) { var r = document.querySelector('#infraRows .infrarow[data-layer="' + n + '"]'); return !!(r && !r.classList.contains('hidden')); }
-    var trNow = document.getElementById('infraOptRowsTrade'), eoNow = document.getElementById('infraOptRowsEdu'), bzNow = document.getElementById('infraOptRowsBiz');
-    var capShow = { transit: (_visLn('bus') || _visLn('subway')), trade: (_visLn('lodging') || _visLn('stores') || !!(trNow && trNow.children.length)), edu: (_visLn('edu') || !!(eoNow && eoNow.children.length)), biz: !!(bzNow && bzNow.children.length) };
+    var trNow = document.getElementById('infraOptRowsTrade'), eoNow = document.getElementById('infraOptRowsEdu'), lzNow = document.getElementById('infraOptRowsLeisure'), bzNow = document.getElementById('infraOptRowsBiz');
+    var capShow = { transit: (_visLn('bus') || _visLn('subway')), trade: (_visLn('lodging') || _visLn('stores') || !!(trNow && trNow.children.length)), edu: (_visLn('edu') || !!(eoNow && eoNow.children.length)), leisure: !!(lzNow && lzNow.children.length), biz: !!(bzNow && bzNow.children.length) };
     Object.keys(capShow).forEach(function (c) {
       var cap = document.querySelector('#infraRows .infracap[data-icat="' + c + '"]');
       if (cap) cap.classList.toggle('hidden', !capShow[c]);
@@ -23835,7 +23952,16 @@
     { key: 'condo', label: '콘도·관광숙박' },
     { key: 'camping', label: '캠핑장' },
     { key: 'urban_bnb', label: '도시민박' },
-    { key: 'job_center', label: '인력소' }
+    { key: 'job_center', label: '인력소' },
+    /* v21.9.30.30 — 신규 7종 + 면·군 단위 「슈퍼·연쇄점」 요약 */
+    { key: 'dept_outlet', label: '백화점·아울렛' },
+    { key: 'study_room', label: '독서실' },
+    { key: 'golf', label: '골프장' },
+    { key: 'sports', label: '스포츠' },
+    { key: 'fishing', label: '낚시터' },
+    { key: 'trail', label: '국립공원 탐방로' },
+    { key: 'logistics', label: '물류센터' },
+    { key: 'rural_retail', label: '슈퍼·연쇄점' }
   ];
   var extraInfoReqSeq = 0;
   /* v21.9.30.5 — 유치원: 이미 받아 둔 시·도 목록(kinderState.sido)으로 권역 내 개수만 센다(추가 호출 0 · 미로드면 null) */
@@ -23912,6 +24038,10 @@
         if (!layers.factory) { var fc0 = extraInfoFactoryCachedCount(); out.n = fc0 > 0 ? fc0 : null; }
         else if (!out.busy) { var fc1 = extraInfoFactoryCachedCount(); out.n = fc1 > 0 ? fc1 : (extraInfoLastN.factory > 0 ? extraInfoLastN.factory : 0); }
         else if (extraInfoLastN.factory > 0) out.n = extraInfoLastN.factory;
+      } else if (k === 'rural_retail') {
+        /* v21.9.30.30 (#85961) — 면·군 단위에서만: 상가 업소 + 경쟁점의 슈퍼·연쇄점·마트·식료품 소매 중복 제거 요약 */
+        var rr0 = (typeof ruralRetailStat === 'function') ? ruralRetailStat() : null;
+        if (rr0) { out.n = rr0.n; out.rooms = 0; }
       } else if (typeof POI_EXT_KEY !== 'undefined' && POI_EXT_KEY[k]) {
         /* v21.9.30.27 — 관광·숙박·인력소: 시도 샤드(세션 캐시) 로드 완료 전에는 null(행 숨김) · 로드 후 현재 권역(+50m 링) 좌표 보유 건수·객실수 합계 */
         var pxs = (typeof poiExtStat === 'function') ? poiExtStat(k) : null;
@@ -23935,6 +24065,7 @@
   }
   function extraInfoCount(k) {
     if (!state || !state.active) return 0;
+    if (k === 'rural_retail') { var rrC = (typeof ruralRetailStat === 'function') ? ruralRetailStat() : null; return rrC ? rrC.n : 0; }   /* v21.9.30.30 (#85961) */
     if (typeof POI_EXT_KEY !== 'undefined' && POI_EXT_KEY[k]) { var px = (typeof poiExtStat === 'function') ? poiExtStat(k) : null; return px ? px.n : 0; }   /* v21.9.30.27 */
     var items = extraInfoItemsOf(k);
     if (!items || !items.length) return 0;
@@ -23990,7 +24121,10 @@
   var extraInfoOpen = true;
   var extraInfoUserCollapsed = false;
   function lodgingExtraOn() { try { return !!layers.lodging; } catch (e) { return false; } }   /* v21.9.30.27 (#85498) — 숙박업 레이어 ON = 숙박 마커 전체 표시 */
-  function extraInfoOnOf(k) { return k === 'lodging' ? lodgingExtraOn() : !!layers[k]; }
+  function extraInfoOnOf(k) {
+    if (k === 'rural_retail') return true;   /* v21.9.30.30 (#85961) — 면·군 단위에서만 자동 노출되는 요약 행(레이어 토글 없음) */
+    return k === 'lodging' ? lodgingExtraOn() : !!layers[k];
+  }
   function extraInfoListNow() {
     var list = [];
     if (!state || !state.active) return list;
@@ -24025,15 +24159,25 @@
     { key: 'condo', label: '콘도·관광숙박', color: '#1D4ED8', roomsSum: 1 },
     { key: 'camping', label: '캠핑장', color: '#15803D' },
     { key: 'urban_bnb', label: '도시민박', color: '#9333EA' },
-    { key: 'job_center', label: '인력소', color: '#475569' }
+    { key: 'job_center', label: '인력소', color: '#475569' },
+    /* v21.9.30.30 — 신규 7종 + 면·군 단위 「슈퍼·연쇄점」 요약 */
+    { key: 'dept_outlet', label: '백화점·아울렛', color: '#BE185D' },
+    { key: 'study_room', label: '독서실', color: '#A21CAF' },
+    { key: 'golf', label: '골프장', color: '#4D7C0F' },
+    { key: 'sports', label: '스포츠', color: '#0E7490' },
+    { key: 'fishing', label: '낚시터', color: '#0369A1' },
+    { key: 'trail', label: '국립공원 탐방로', color: '#166534' },
+    { key: 'logistics', label: '물류센터', color: '#78350F' },
+    { key: 'rural_retail', label: '슈퍼·연쇄점', color: '#B45309' }
   ];
   /* v21.9.30.11 (#83976·#83988·#83998) — 큰 카테고리 4개에 맞춘 옵션 행 배치:
      · 교육 = 학교·대학(기본 행) + 학원·교습소 · 유치원 · 도서관
      · 기업·기타 = 공단·기업 → 종합병원 → 신축·입주예정 → 공공기관 */
   var OPT_ROW_GROUPS = [
-    { host: 'trade', keys: ['pension', 'condo', 'camping', 'urban_bnb'] },   /* v21.9.30.27 — 「숙박·상권」 */
-    { host: 'edu', keys: ['academy', 'kinder', 'library'] },
-    { host: 'biz', keys: ['factory', 'hospitals', 'newapt', 'pubs', 'job_center'] }   /* v21.9.30.27 — 「기업·기타」 인력소 */
+    { host: 'trade', keys: ['pension', 'condo', 'camping', 'urban_bnb', 'dept_outlet', 'rural_retail'] },   /* v21.9.30.30 — 「숙박·상권」 백화점·아울렛 · (면·군) 슈퍼·연쇄점 */
+    { host: 'edu', keys: ['academy', 'kinder', 'library', 'study_room'] },
+    { host: 'leisure', keys: ['golf', 'sports', 'fishing', 'trail'] },   /* v21.9.30.30 — 새 카테고리 「스포츠·레저」 */
+    { host: 'biz', keys: ['job_center', 'logistics', 'factory', 'hospitals', 'newapt', 'pubs'] }   /* v21.9.30.30 — 「기업·기타」 물류센터 */
   ];
   /* v21.9.30.6 (#834xx·IMG_0129) — 옵션 레이어 행 아이콘: 기본 인프라 행과 같은 흰색 선(2.4) 아이콘 8종 */
   var OPT_ROW_ICON = {
@@ -24050,7 +24194,16 @@
     condo: '<rect x="5.5" y="4.2" width="13" height="15.8" rx="2"/><path d="M9 8.2h1.2M13.8 8.2H15M9 11.8h1.2M13.8 11.8H15"/><path d="M10.6 20v-3.6h2.8V20"/>',
     camping: '<path d="M12 4.6L3.4 19.6h17.2z"/><path d="M12 11.4l-3 8.2M12 11.4l3 8.2"/>',
     urban_bnb: '<rect x="6" y="4.4" width="12" height="15.6" rx="1.8"/><path d="M12 4.4v15.6"/><path d="M9.2 12.2h.01M14.8 12.2h.01"/>',
-    job_center: '<circle cx="12" cy="8" r="3.2"/><path d="M5.4 19.6c1.1-3.3 3.6-4.9 6.6-4.9s5.5 1.6 6.6 4.9"/>'
+    job_center: '<circle cx="12" cy="8" r="3.2"/><path d="M5.4 19.6c1.1-3.3 3.6-4.9 6.6-4.9s5.5 1.6 6.6 4.9"/>',
+    /* v21.9.30.30 — 신규 7종 + 슈퍼·연쇄점 아이콘 */
+    dept_outlet: '<path d="M5.6 8.2h12.8l1 11.8H4.6z"/><path d="M9 8.2V6.4a3 3 0 0 1 6 0v1.8"/>',
+    study_room: '<path d="M12 7.2C10.2 5.8 7.8 5.4 4.5 5.6v12.2c3.3-.2 5.7.2 7.5 1.6 1.8-1.4 4.2-1.8 7.5-1.6V5.6c-3.3-.2-5.7.2-7.5 1.6z"/><path d="M12 7.2v12.2"/><path d="M7.2 9.6h2.2M7.2 12.4h2.2"/>',
+    golf: '<path d="M6.5 20V4.5"/><path d="M6.5 5.2l10.5 3-10.5 3z"/><circle cx="16.6" cy="17.2" r="1.9"/>',
+    sports: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+    fishing: '<path d="M3.6 12c3-3.6 6.6-4.6 10.2-3 2 .9 3.6 2.1 5 3-1.4.9-3 2.1-5 3-3.6 1.6-7.2.6-10.2-3z"/><circle cx="8.4" cy="11.2" r="0.7" fill="#fff" stroke="none"/><path d="M18.6 9.2l1.8-1.2v8l-1.8-1.2"/>',
+    trail: '<path d="M3 19.5l5.6-9.6 3.4 5 2.6-3.6 6.4 8.2z"/><path d="M8.6 9.9l1.8 2"/>',
+    logistics: '<path d="M3 7.2h11.2v9.2H3z"/><path d="M14.2 10.4h3.9l2.9 3v3h-6.8z"/><circle cx="7.2" cy="18.2" r="1.8"/><circle cx="17.3" cy="18.2" r="1.8"/>',
+    rural_retail: '<path d="M4.6 9.6h14.8l-1.4 9.4H6z"/><path d="M8.4 9.6l3-5M15.6 9.6l-3-5"/>'
   };
   var optRowOpen = {};
   var optRowUserClosed = {};   /* v21.9.30.13 (#84101) — 사용자가 직접 접은 옵션 행: 같은 조사 동안(다음 syncArea 전까지) 자동 펼침 재적용 금지 */
@@ -24106,16 +24259,17 @@
       '<div class="infradetail" id="optDetail-' + d.key + '" data-optdetail="' + d.key + '" aria-hidden="' + (optRowOpen[d.key] ? 'false' : 'true') + '"><div class="idd-in"></div></div>';
   }
   function renderOptRows() {
-    var hosts = { trade: document.getElementById('infraOptRowsTrade'), edu: document.getElementById('infraOptRowsEdu'), biz: document.getElementById('infraOptRowsBiz') };
+    var hosts = { trade: document.getElementById('infraOptRowsTrade'), edu: document.getElementById('infraOptRowsEdu'), leisure: document.getElementById('infraOptRowsLeisure'), biz: document.getElementById('infraOptRowsBiz') };
     if (!hosts.edu || !hosts.biz) return;
     if (!hosts.trade) { hosts.trade = document.createElement('div'); hosts.trade.id = 'infraOptRowsTrade'; try { hosts.edu.parentNode.insertBefore(hosts.trade, hosts.edu); } catch (eTrH) {} }
+    if (!hosts.leisure) { hosts.leisure = document.createElement('div'); hosts.leisure.id = 'infraOptRowsLeisure'; try { hosts.biz.parentNode.insertBefore(hosts.leisure, hosts.biz); } catch (eLsH) {} }
     var list = [];
     if (state && state.active && !extraInfoBusyNow()) list = extraInfoListNow();
     var byKey = {};
     for (var i = 0; i < list.length; i++) byKey[list[i].key] = list[i];
     var defByKey = {};
     for (var q = 0; q < OPT_ROW_DEFS.length; q++) defByKey[OPT_ROW_DEFS[q].key] = OPT_ROW_DEFS[q];
-    var sigAll = [], tradeHtml = '', eduHtml = '', bizHtml = '', opened = [];
+    var sigAll = [], tradeHtml = '', eduHtml = '', leisureHtml = '', bizHtml = '', opened = [];
     for (var g = 0; g < OPT_ROW_GROUPS.length; g++) {
       var G = OPT_ROW_GROUPS[g], rowsHtml = '', cnt = 0;
       for (var k = 0; k < G.keys.length; k++) {
@@ -24132,7 +24286,7 @@
         var d0 = defByKey[key];
         if (!d0) continue;
         /* v21.9.30.13 (#84101) — 나머지 옵션 항목(유치원·도서관·공단·기업·종합병원·신축·입주예정·공공기관 + v21.9.30.27 관광숙박 5종)은 값(>0건)이 있고 레이어 ON이면 자동 기본 펼침 · 사용자가 직접 접은 행은 같은 조사 동안 접힘 유지 · 학원·교습소만 기본 OFF 라 자동 펼침 없음 */
-        if (key !== 'academy' && hasN0 && x.on && !optRowOpen[key] && !optRowUserClosed[key]) optRowOpen[key] = true;
+        if (key !== 'academy' && key !== 'rural_retail' && hasN0 && x.on && !optRowOpen[key] && !optRowUserClosed[key]) optRowOpen[key] = true;   /* v21.9.30.30 — 「슈퍼·연쇄점」은 1줄 요약 행(자동 펼침 없이 탭하면 목록) */
         if (optRowOpen[key] && !x.on) optRowOpen[key] = false;   /* v21.9.30.12 (#84041) — 레이어가 OFF로 돌아가면(부채꼴 전체 복귀·레이어 팝업 OFF) 펼침도 접는다 */
         sigAll.push(key + ':' + x.n + ':' + (Number(x.rooms) || 0) + ':' + (x.on ? 1 : 0) + (x.busy ? 'b' : '') + (x.err ? 'e' : '') + (optRowOpen[key] ? 'o' : 'c'));
         rowsHtml += optRowHtml(d0, x);
@@ -24142,15 +24296,18 @@
       if (!cnt) continue;
       if (G.host === 'trade') tradeHtml += rowsHtml;
       else if (G.host === 'edu') eduHtml += rowsHtml;
+      else if (G.host === 'leisure') leisureHtml += rowsHtml;
       else bizHtml += rowsHtml;
     }
     var sig = sigAll.join(',');
-    if (hosts.trade.getAttribute('data-sig') === sig && hosts.edu.getAttribute('data-sig') === sig && hosts.biz.getAttribute('data-sig') === sig) return;
+    if (hosts.trade.getAttribute('data-sig') === sig && hosts.edu.getAttribute('data-sig') === sig && hosts.leisure.getAttribute('data-sig') === sig && hosts.biz.getAttribute('data-sig') === sig) return;
     hosts.trade.setAttribute('data-sig', sig);
     hosts.edu.setAttribute('data-sig', sig);
+    hosts.leisure.setAttribute('data-sig', sig);
     hosts.biz.setAttribute('data-sig', sig);
     hosts.trade.innerHTML = tradeHtml;
     hosts.edu.innerHTML = eduHtml;
+    hosts.leisure.innerHTML = leisureHtml;
     hosts.biz.innerHTML = bizHtml;
     for (var o = 0; o < opened.length; o++) optRowSyncOpen(opened[o]);
     try { syncInfraCaps(); } catch (eCap1) {}
@@ -24187,7 +24344,7 @@
     } catch (e) {}
   }
   (function bindOptRows() {
-    var wraps = [document.getElementById('infraOptRowsTrade'), document.getElementById('infraOptRowsEdu'), document.getElementById('infraOptRowsBiz')];
+    var wraps = [document.getElementById('infraOptRowsTrade'), document.getElementById('infraOptRowsEdu'), document.getElementById('infraOptRowsLeisure'), document.getElementById('infraOptRowsBiz')];
     wraps.forEach(function (wrap) {
     if (!wrap) return;
     wrap.addEventListener('click', function (e) {
@@ -24226,7 +24383,7 @@
         }
         optRowOpen[ck] = true;
         optRowUserClosed[ck] = false;
-        if (!layers[ck]) setLayerOn(ck, true);
+        if (ck !== 'rural_retail' && !layers[ck]) setLayerOn(ck, true);   /* v21.9.30.30 — 「슈퍼·연쇄점」 요약 행은 레이어 토글이 없다 */
         optRowSyncOpen(ck);
         setTimeout(function () {
           var p = document.getElementById('optDetail-' + ck);
@@ -35045,11 +35202,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.29';
+  var APP_VERSION = '2027.01.01-v21.9.30.30';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.30 — (#85961) 신규 정적 레이어 7종(물류센터·골프장·낚시터·국립공원 탐방로·독서실·백화점·아울렛·스포츠) + 도서관 열람좌석수 + 면·군 단위 슈퍼·연쇄점 요약 + 공공기관 세분화: ① 상권 인프라 신규 행 — 숙박·상권 「백화점·아울렛(dept_outlet: 대형마트·복합쇼핑몰·쇼핑센터·백화점·아울렛·전문점)」 · 교육 「독서실(study_room: 정원 N석)」 · 새 카테고리 「스포츠·레저」 골프장(golf)·스포츠(sports: 종목 k)·낚시터(fishing: 최대 N명·어종·유형)·국립공원 탐방로(trail: 국립공원·구간·길이·소요시간) · 기업·기타 「물류센터(logistics: 관련법·보관면적·냉동냉장·취급품목)」, >0건이면 기본 ON·펼침·지도 마커, 0건 자동 숨김 ② 도서관 행·카드에 library 샤드 seats 열람좌석수 매칭·표기(0이 아니면 N석) ③ 면·군 단위에서만 「숙박·상권」 안 「슈퍼·연쇄점」 1줄 요약 행 자동 노출 — 상가 업소·경쟁점의 슈퍼·마트·편의점(연쇄점)·식료품 소매 중복 제거, 상가 업소 전체는 기본 숨김 유지 ④ 공공기관 상호명 기반 세부 구분 배지 — 행정복지센터·읍/면사무소·군청·시청/구청·우체국·경찰/파출소·소방·보건소·세무서·법원·기타 기관(핀·목록 행·상세 카드) ⑤ 지도 마커는 짧은 컴팩트 칩(정원 68석·최대 94명·계룡산 1.6km·8,355㎡ 등) · 클릭 강조·상세 카드·PC 툴팁엔 풀 상호명, v:null 등 없는 값은 빈칸 없이 생략 ⑥ poi-ext 초기 로드 0요청 → 분석 완료 후 현재 시도 샤드만 1회 지연 로드 + 세션 캐시',
     '2027.01.01-v21.9.30.29 — (#85714·#85730·#85733) 모바일 「상권 인프라」 전 항목 공통 탭 규칙 + 닫기(×) 누수 차단 + 원거리 더블탭 차단 + 분석 시 스마트 자동 줌: ① (#85714) 모바일(≤900px) 상권 인프라·옵션 레이어·경쟁점 목록·주거 유형·상가 건물 줄 등 모든 리스트 항목 공통 — 1번째 탭 = 상세 카드 열지 않음(열려 있던 카드 있으면 닫음) · 시트 접힘(54px) + 빨간 링·SITE→항목 화살표 · 5초(3000→5000ms) 유지 → 원래 리스트(스크롤 위치·펼친 아코디언 그대로) 자동 복귀 · 같은 항목 2번째 탭 = 5초 타이머 취소 + 상세 카드(#detail) 오픈(닫기 × → 리스트 복귀) · 다른 항목 탭 = 타이머 리셋 후 새 5초 미리보기 · 5초 안에 시트 ⌄/⌃·그립 수동 조작 = 타이머 취소 · 지도 핀 직접 탭·PC(>900px)는 기존대로 카드 오픈 ② (#85730) 상세 카드 닫기(×) 등 모든 카드 닫기 버튼에 전파·기본 동작 차단(더블탭 누수 가드) → 닫기 전후 지도 중심·SITE 좌표 이동 0 ③ (#85730) 지도 더블탭·더블클릭으로 새 SITE 찍기 — 줌 16 미만(원거리)이면 찍지 않고 「조금 더 확대해서 위치를 찍어 주세요」 안내 토스트 · 검색 이동은 기존 그대로 ④ (#85730·#85733) 분석 실행·검색·반경 변경·중심 재설정 때 스마트 자동 줌(fit) — 모바일은 상단 검색/칩 바 + 하단 시트·탭 바 제외 가시 지도 영역, PC는 좌측 패널 제외 가시 지도 영역 안에 선택 영역(반경 원·다각형) 전체가 여백과 함께 와이드하게 딱 맞도록 자동 축소/확대 · 이미 적정하게 들어와 있으면 점프 없음 · ?v=219329',
     '2027.01.01-v21.9.30.28 — (#85571) 동·읍·면 이름만 검색해도 전국 동명 후보 드롭다운 + (#85601·#85629) 숙박업 마커 초슬림 칩(구분(객실수)) + (#85651·#85657) zone-near 세대수 숫자 표시: ① (#85571) 전국 법정동 4,764곳 정적 색인 data/dongs.json(≈60KB gzip · 검색창 첫 포커스/입력 때 1회 지연 로드 · 초기 로드 0요청) — ‘중리동’처럼 동·읍·면 이름(또는 일부)만 입력하면 같은 이름 > 시작 > 포함 순 · 현재 지도 중심 가까운 순으로 「시·도 시·군·구 동명」 한 줄 후보 전체 표시(헤더 ‘OO동 전국 N곳 · 가까운 순’ · 거리 배지) · 후보 탭/클릭 시 검색창에 「시·도 시·군·구 동명」 채우고 드롭다운 닫힘 + 해당 좌표로 이동·조사(광역 동 줌 14/15 유지) · 엔터/검색 시 후보 1곳이면 바로 이동, 여러 곳이면 목록 펼침 · 숫자·도로명·주소·상호명 검색(‘대전 유성구 죽동 700-3’ 등)은 기존 경로 그대로 보존 ② (#85601·#85629) 숙박 밀집지에서 긴 상호명 배지가 지도를 덮던 문제 — 상권 인프라 「숙박업」 제목·목록·상세 카드·lodfocus 핀은 풀 상호명(「만월호텔 중리점 · 35실」) 그대로 유지하고, 지도 마커 라벨만 「구분(객실수)」 초슬림 칩으로 압축(호텔(35) · 모텔(18) · 여관(19) · 여인숙(5) · 객실 없으면 여인숙/숙박 · 상호에 호텔/모텔/여관/여인숙 있으면 상호 우선, 없으면 업태에서 판별 · 높이 18px·폰트 9px·패딩 5px) ③ (#85651·#85657) 다각형·반경 영역 밖 zone-near(R+50m 회색 참고 · 집계 제외 유지) 세대수 원(.bdot.out)이 빈 회색 점만 보이던 문제 — 회색 배경(#94A3B8) + 흰 숫자로 안쪽과 같은 크기·세대수 숫자 표시(zone-near bdot 래퍼의 이중 흐림 제거 · zone-far 숨김 그대로) · ?v=219328',
     '2026.12.31-v21.9.30.27 — 관광·숙박·인력소 5종 레이어(data/poi-ext/ 시도별 gz 79개 · 77,410곳 · 좌표 93.63%) 화면 연결 + 추가 수정 3건: ① 새 레이어 5종 = 「숙박·상권」 펜션·민박(pension) · 콘도·관광숙박(condo) · 캠핑장(camping) · 도시민박(urban_bnb) + 「기업·기타」 인력소(job_center) — 분석 완료 뒤 650ms 지연으로 현재 시·도 5종 샤드(.json.gz) 1회 백그라운드 로드 + 세션 캐시(초기 로드 0요청) → 현재 권역(반경/다각형 + 50m 링) 안 좌표 보유 건수만 계산 ② (#85511 최종 규칙) 기본 숨김(LAYER_SESSION_ONLY · 앱 열 때·좌표 이동 시 숨김 · 마커 0 · 접힘)은 「상가 업소(storePills)」·「학원·교습소(academy)」 2개만 — 숙박업(lodging)·새 5종은 >0건이면 기본 ON(컬러 · 자동 펼침 · 지도 마커 표시) · 0건이면 행 자동 숨김 · 사용자가 행을 눌러 끄면 「숨김 상태 (터치/클릭 시 보임)」 토글 → 다시 누르면 ON 복귀 · 지도 레이어 팝업(옵션값 13개)과 양방향 동기화 ③ 하위 목록 = 상호 · 거리 · 구분(sub) · 객실수(N실 — 있을 때만 · 캠핑장은 원본 사이트 수 없음 → 미표시) · 모바일 항목 탭은 focusOnLayerItem 기존 규칙(상세 카드 없이 시트 최소화 + SITE → 항목 화살표 + 3초 복귀) · PC·마커 탭은 상세 카드(구분·거리·객실수·시설면적·인허가일·주소) · 행 오른쪽 요약은 펜션·민박·콘도·관광숙박만 객실수 합계 「N곳 · M실」, 캠핑장·도시민박·인력소는 「N곳」 ④ (#85470·IMG_0160) 농협·축협·수협·하나로마트·NH 는 SSM(기업형 슈퍼) 에서 제외 → 중형 마트 「마트 인접」(담배·영업시간·생활 구매 경합 점검 · 100m 이내 「· 영향 큼」) — isCoopMartName·martBrandOf·f.ssmNh·f.martMid·aiInsight 분기 정리(예: 속초양양축산농협 하나로마트 본점 87m → 「마트 인접 · 영향 큼」) ⑤ (#85498·IMG_0161·IMG_0162) 숙박업 레이어 ON 이면 영역 내 숙박업 전체 마커 상시 표시 — v21.9.30.3 lodgingReveal 기본 숨김/1곳만 규칙 제거 → 간결한 갈색 배지 「상호 · N실」 전부 노출(OFF 면 숨김 · 목록 항목 클릭 시 lodfocus 강조 + 화살표 연결 유지) ⑥ (#85524·IMG_0163) 하단 모바일 시트 요약 바 「조사 중…」 → 「상권 조사중」 (시트 미니바 · 요약값 · 유동 범례 대기 문구 일괄) · ?v=219327',
@@ -36915,15 +37073,26 @@
        · UI 고유키는 (cat, sub, id, org) 조합(같은 id·org 가 유료/무료에 함께 있는 2건만 sub 로 구분)
      ========================================================= */
   var POI_EXT_BASE = './data/poi-ext/';
-  var POI_EXT_VER = '219327';
-  var POI_EXT_KEYS = ['pension', 'condo', 'camping', 'urban_bnb', 'job_center'];
-  var POI_EXT_KEY = { pension: 1, condo: 1, camping: 1, urban_bnb: 1, job_center: 1 };
+  var POI_EXT_VER = '219330';
+  var POI_EXT_KEYS = ['pension', 'condo', 'camping', 'urban_bnb', 'job_center', 'dept_outlet', 'study_room', 'golf', 'sports', 'fishing', 'trail', 'logistics'];
+  var POI_EXT_KEY = { pension: 1, condo: 1, camping: 1, urban_bnb: 1, job_center: 1, dept_outlet: 1, study_room: 1, golf: 1, sports: 1, fishing: 1, trail: 1, logistics: 1 };
+  /* v21.9.30.30 — library 샤드는 독립 레이어가 아니라 기존 「도서관」 행·카드의 열람좌석수(seats) 보강용으로만 같은 로더로 함께 받는다 */
+  var POI_EXT_AUX_KEYS = ['library'];
+  var POI_EXT_FETCH_KEYS = POI_EXT_KEYS.concat(POI_EXT_AUX_KEYS);
   var POI_EXT = {
     pension: { label: '펜션·민박', short: '펜션', ch: '펜', color: '#0F766E', z: 462, roomsSum: true },
     condo: { label: '콘도·관광숙박', short: '콘도', ch: '콘', color: '#1D4ED8', z: 462, roomsSum: true },
     camping: { label: '캠핑장', short: '캠핑', ch: '캠', color: '#15803D', z: 462, noRooms: true },
     urban_bnb: { label: '도시민박', short: '민박', ch: '민', color: '#9333EA', z: 462 },
-    job_center: { label: '인력소', short: '인력', ch: '인', color: '#475569', z: 462 }
+    job_center: { label: '인력소', short: '인력', ch: '인', color: '#475569', z: 462 },
+    /* v21.9.30.30 — 신규 7종 (마커는 compact 칩: 긴 상호명 대신 값 요약 · 풀 상호명은 title·상세 카드·클릭 강조) */
+    dept_outlet: { label: '백화점·아울렛', short: '백화점·아울렛', ch: '백', color: '#BE185D', z: 462, compact: true },
+    study_room: { label: '독서실', short: '독서실', ch: '독', color: '#A21CAF', z: 462, compact: true },
+    golf: { label: '골프장', short: '골프장', ch: '골', color: '#4D7C0F', z: 462, compact: true },
+    sports: { label: '스포츠', short: '스포츠', ch: '스', color: '#0E7490', z: 462, compact: true },
+    fishing: { label: '낚시터', short: '낚시터', ch: '낚', color: '#0369A1', z: 462, compact: true },
+    trail: { label: '국립공원 탐방로', short: '탐방로', ch: '탐', color: '#166534', z: 462, compact: true },
+    logistics: { label: '물류센터', short: '물류센터', ch: '물', color: '#78350F', z: 462, compact: true }
   };
   var POI_EXT_MAX = 80;   /* 지도 마커 상한(목록·개수는 전체 · 목록은 60곳씩 「더 보기」) */
   var POI_EXT_RING_M = 50;
@@ -36972,7 +37141,7 @@
     if (poiExtSidoState[sido] === 'ok') return Promise.resolve(true);
     if (poiExtSidoP[sido]) return poiExtSidoP[sido];
     poiExtSidoState[sido] = 'loading';
-    var jobs = POI_EXT_KEYS.map(function (k) {
+    var jobs = POI_EXT_FETCH_KEYS.map(function (k) {
       var key = poiExtShardKey(k, sido);
       return poiExtFetchGz(k, sido).then(function (d) {
         if (d && d.notFound) { poiExtShards[key] = { items: [] }; return true; }
@@ -36992,6 +37161,7 @@
       try {
         if (poiExtSidoNow() === sido) {
           for (var j = 0; j < POI_EXT_KEYS.length; j++) { var k2 = POI_EXT_KEYS[j]; if (layers[k2]) renderPoiExtMarkers(k2); }
+          if (layers.library && typeof renderLibraryMarkers === 'function') renderLibraryMarkers();   /* v21.9.30.30 — library 샤드 seats 로 도서관 열람좌석수 보강 */
         }
       } catch (eR) {}
       try { updateInfra(); } catch (eU) {}
@@ -37084,16 +37254,43 @@
       return res;
     } catch (e) { return null; }
   }
-  /* 목록 항목(거리순) — 인프라 아코디언(onLayerDetailHtml)·「켜진 레이어」 공용: 상호 · 구분(sub) · 객실수(N실 — 있을 때만) */
+  /* v21.9.30.30 — 신규 데이터셋 표기 헬퍼 (빈 값은 생략) */
+  function poiExtAreaTxt(a) { var n = Number(a); return (isFinite(n) && n > 0) ? (fmt(Math.round(n)) + '㎡') : ''; }
+  function poiExtLenTxt(m) { var n = Number(m); if (!isFinite(n) || n <= 0) return ''; return n >= 1000 ? ((Math.round(n / 100) / 10).toFixed(1) + 'km').replace('.0km', 'km') : (fmt(Math.round(n)) + 'm'); }
+  function poiExtMinTxt(m) { var n = Number(m); return (isFinite(n) && n > 0) ? (fmt(Math.round(n)) + '분') : ''; }
+  /* 목록 행 오른쪽 구분(sub) — 데이터셋별 요약 */
+  function poiExtSubTxt(k, it, ent) {
+    var kk = String(it.k || it.sub || '').trim();
+    if (k === 'dept_outlet') return [kk, poiExtAreaTxt(it.area)].filter(Boolean).join(' · ');
+    if (k === 'study_room') return [kk, (Number(it.seat) > 0 ? '정원 ' + fmt(Number(it.seat)) + '석' : '')].filter(Boolean).join(' · ');
+    if (k === 'golf') return [kk, (Number(it.members) > 0 ? '회원 ' + fmt(Number(it.members)) + '명' : ''), poiExtAreaTxt(it.area)].filter(Boolean).join(' · ');
+    if (k === 'sports') return [kk, (Number(it.cap) > 0 ? '수용 ' + fmt(Number(it.cap)) + '명' : '')].filter(Boolean).join(' · ');
+    if (k === 'fishing') return [kk, String(it.wty || '').trim(), (Number(it.cap) > 0 ? '최대 ' + fmt(Number(it.cap)) + '명' : ''), String(it.fish || '').trim()].filter(Boolean).join(' · ');
+    if (k === 'trail') return [String(it.park || '').trim(), poiExtLenTxt(it.len), (Number(it.up) > 0 ? '오르기 ' + fmt(Number(it.up)) + '분' : '')].filter(Boolean).join(' · ');
+    if (k === 'logistics') return [kk, (Number(it.area) > 0 ? '보관 ' + poiExtAreaTxt(it.area) : '')].filter(Boolean).join(' · ');
+    return [String(it.sub || '').trim(), (ent.rooms ? fmt(ent.rooms) + '실' : '')].filter(Boolean).join(' · ');
+  }
+  /* 지도 마커 컴팩트 칩 — 긴 상호명 대신 값 요약(정원 68석 · 최대 94명 · 계룡산 1.6km · 8,355㎡ · 구분) · 풀 상호명은 title·상세 카드·클릭 강조 */
+  function poiExtChipText(k, it) {
+    var nm = String(it.name || '').replace(/\s+/g, ' ').trim();
+    if (k === 'dept_outlet') return String(it.k || '백화점·아울렛');
+    if (k === 'study_room') return Number(it.seat) > 0 ? ('정원 ' + fmt(Number(it.seat)) + '석') : (String(it.k || '독서실'));
+    if (k === 'golf') { var gk = String(it.k || '').trim(); return (gk && gk !== '미분류') ? gk : '골프장'; }
+    if (k === 'sports') return String(it.k || '스포츠');
+    if (k === 'fishing') return Number(it.cap) > 0 ? ('최대 ' + fmt(Number(it.cap)) + '명') : String(it.k || '낚시터');
+    if (k === 'trail') return [String(it.park || '').trim() || '탐방로', poiExtLenTxt(it.len)].filter(Boolean).join(' ');
+    if (k === 'logistics') return Number(it.area) > 0 ? poiExtAreaTxt(it.area) : String(it.k || '물류센터');
+    return nm || ((POI_EXT[k] && POI_EXT[k].label) || '');
+  }
+  /* 목록 항목(거리순) — 인프라 아코디언(onLayerDetailHtml)·「켜진 레이어」 공용 */
   function poiExtListItems(k) {
     var def = POI_EXT[k] || { label: '' };
     var got = poiExtItemsInArea(k);
     if (!got) return [];
     return got.list.map(function (ent) {
       var it = ent.it;
-      var subTxt = [String(it.sub || '').trim(), (ent.rooms ? fmt(ent.rooms) + '실' : '')].filter(Boolean).join(' · ');
       return {
-        name: String(it.name || def.label), sub: subTxt, lat: ent.lat, lng: ent.lng, dist: ent.dist,
+        name: String(it.name || def.label), sub: poiExtSubTxt(k, it, ent), lat: ent.lat, lng: ent.lng, dist: ent.dist,
         open: (function (item) { return function () { try { showPoiExtDetail(k, item); } catch (e) {} }; })(it)
       };
     });
@@ -37113,9 +37310,10 @@
       (function (ent) {
         var it = ent.it, cd = ent.dist, rooms = ent.rooms;
         var nm = String(it.name || def.label).replace(/\s+/g, ' ').trim() || def.label;
-        var ttl = nm + ' · ' + (it.sub || def.label) + (rooms ? ' · ' + rooms + '실' : '') + ' · 직선 ' + compDistTxt(cd);
+        var chip = def.compact ? poiExtChipText(k, it) : nm;
+        var ttl = nm + ' · ' + (def.compact ? (poiExtSubTxt(k, it, ent) || def.label) : (it.sub || def.label)) + (rooms ? ' · ' + rooms + '실' : '') + ' · 직선 ' + compDistTxt(cd);
         var html = detailZ
-          ? '<div class="lymk lypoi lypoi-' + k + '" style="--lc:' + def.color + '" title="' + esc(ttl) + '"><i class="lyb">' + esc(def.ch) + '</i><b>' + esc(nm) + '</b></div>'
+          ? '<div class="lymk lypoi lypoi-' + k + '" style="--lc:' + def.color + '" title="' + esc(ttl) + '" data-chip="' + esc(chip) + '" data-full="' + esc(nm) + '"><i class="lyb">' + esc(def.ch) + '</i><b>' + esc(chip) + '</b></div>'
           : '<div class="lydot lypoidot" style="background:' + def.color + '" title="' + esc(ttl) + '"></div>';
         arr.push(ENGINE.addMarker({
           lat: ent.lat, lng: ent.lng, html: html, wrapClass: 'ly-wrap', zIndex: def.z,
@@ -37135,23 +37333,178 @@
       try { if (layers[k] && state && state.active) renderPoiExtMarkers(k); else clearLayerMarkers(k); } catch (e) {}
     }
   }
+  /* 상세 카드 — 데이터셋별 항목, 값이 없는 항목(v:null · 공란)은 빈칸 없이 생략 */
   function showPoiExtDetail(k, it) {
     if (!it) return;
     var def = POI_EXT[k] || { label: '', short: '정보', color: '#334155' };
     var ref = polyRefPoint();
     var lat = Number(it.lat), lng = Number(it.lng);
     var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
+    var kk = String(it.k || it.sub || '').trim();
+    var distTxt = (dist != null) ? ('직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist)) : '';
+    if (k === 'dept_outlet' || k === 'study_room' || k === 'golf' || k === 'sports' || k === 'fishing' || k === 'trail' || k === 'logistics') {
+      var rows = [];
+      function addR(label, val, wide, cls) { if (val == null || val === '') return; rows.push([label, '<span class="v">' + esc(String(val)) + '</span>', wide ? 'wide' : '', cls || 'exp-lite']); }
+      if (k === 'dept_outlet') {
+        addR('구분', kk);
+        addR('거리', distTxt, false, 'exp-strong');
+        addR('시설면적', poiExtAreaTxt(it.area));
+        addR('인허가일', it.licenseDate || '');
+        addR('주소', it.addr || '', true);
+      } else if (k === 'study_room') {
+        addR('구분', kk);
+        addR('거리', distTxt, false, 'exp-strong');
+        if (Number(it.seat) > 0) addR('정원', fmt(Number(it.seat)) + '석');
+        addR('전화', it.tel || '');
+        addR('주소', it.addr || '', true);
+      } else if (k === 'golf') {
+        addR('구분', kk);
+        addR('거리', distTxt, false, 'exp-strong');
+        if (Number(it.members) > 0) addR('회원수', '회원 ' + fmt(Number(it.members)) + '명');
+        addR('면적', poiExtAreaTxt(it.area));
+        addR('인허가일', it.licenseDate || '');
+        addR('주소', it.addr || '', true);
+      } else if (k === 'sports') {
+        addR('구분', kk);
+        addR('거리', distTxt, false, 'exp-strong');
+        if (Number(it.cap) > 0) addR('수용인원', '수용 ' + fmt(Number(it.cap)) + '명');
+        addR('면적', poiExtAreaTxt(it.area));
+        addR('가능 종목', it.ev || '');
+        addR('주소', it.addr || '', true);
+      } else if (k === 'fishing') {
+        addR('유형', kk);
+        addR('거리', distTxt, false, 'exp-strong');
+        addR('운영 형태', it.wty || '');
+        addR('어종', it.fish || '');
+        if (Number(it.cap) > 0) addR('최대 수용인원', '최대 ' + fmt(Number(it.cap)) + '명');
+        var feeT = String(it.fee == null ? '' : it.fee).trim();
+        if (feeT && feeT !== '0') addR('요금', feeT);
+        addR('주소', it.addr || '', true);
+      } else if (k === 'trail') {
+        addR('국립공원', it.park ? (it.park + '국립공원') : '');
+        addR('구간', it.sub || it.k || '');
+        addR('거리', distTxt, false, 'exp-strong');
+        addR('길이', poiExtLenTxt(it.len));
+        var tUp = poiExtMinTxt(it.up), tDn = poiExtMinTxt(it.dn);
+        if (tUp || tDn) addR('소요시간', [tUp ? '오르기 ' + tUp : '', tDn ? '내려오기 ' + tDn : ''].filter(Boolean).join(' · '));
+      } else if (k === 'logistics') {
+        addR('관련법', kk);
+        addR('거리', distTxt, false, 'exp-strong');
+        addR('보관면적', poiExtAreaTxt(it.area));
+        if (Number(it.cold) > 0) addR('냉동·냉장', poiExtAreaTxt(it.cold));
+        addR('취급품목', it.goods || '');
+        addR('주소', it.addr || '', true);
+      }
+      openLayerDetail({ badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '', spec: rows, note: '', lat: lat, lng: lng });
+      return;
+    }
     var rooms = (!def.noRooms && Number(it.rooms) > 0) ? Number(it.rooms) : 0;
     var area = Number(it.area) > 0 ? Number(it.area) : 0;
     var spec = [
       (it.sub ? ['구분', '<span class="v">' + esc(it.sub) + '</span>', '', 'exp-lite'] : null),
-      (dist != null ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null),
+      (dist != null ? ['거리', '<span class="v">' + distTxt + '</span>', '', 'exp-strong'] : null),
       (rooms ? ['객실수', '<span class="v">' + fmt(rooms) + '실</span>', '', 'exp-lite'] : null),
       (area ? ['시설면적', '<span class="v">' + fmt(Math.round(area)) + '㎡</span>', '', 'exp-lite'] : null),
       (it.licenseDate ? ['인허가일', '<span class="v">' + esc(it.licenseDate) + '</span>', '', 'exp-lite'] : null),
       (it.addr ? ['주소', '<span class="v">' + esc(it.addr) + '</span>', 'wide', 'exp-lite'] : null)
     ].filter(Boolean);
     openLayerDetail({ badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '', spec: spec, note: '', lat: lat, lng: lng });
+  }
+  /* =========================================================
+     v21.9.30.30 (#85961) — 면·군 단위 「슈퍼·연쇄점」 1줄 요약 행 (레이어 아님 · 지도 마커 0)
+       · 현재 조사 지역이 면(읍·면) 또는 군(시·군·구=군) 단위일 때만 동작 — 시·구 도심은 기존 그대로(행 없음)
+       · 상가 업소(layerState.data.stores) + 경쟁점(storeCompetitors)에서 슈퍼·마트·연쇄점(편의점)·식료품 소매만 중복 없이 추출
+       · 「상가 업소」 전체(storePills)는 여전히 기본 숨김 유지 — 이 요약 행과 무관
+       ========================================================= */
+  function ruralRetailIsRural() {
+    try {
+      if (!state || !state.active || !state.dataset) return false;
+      var dl = state.dataset.dongs || [];
+      if (!dl.length) return false;
+      for (var i = 0; i < dl.length; i++) {
+        var d = dl[i] || {}, sgg = String(d.sgg || '').trim();
+        if (!sgg) { var ix = (typeof findDongByCode === 'function') ? findDongByCode(d.code || '') : null; if (ix) sgg = String(ix.sgg || '').trim(); }
+        if (/군$/.test(sgg)) return true;
+        var parts = String(d.name || '').trim().split(/\s+/).filter(Boolean);
+        for (var p = 0; p < parts.length; p++) if (/(읍|면)$/.test(parts[p])) return true;
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+  function ruralRetailNormName(s) {
+    var t = String(s || '').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g, '').replace(/\s+/g, '').replace(/[()\[\]·,.\-]/g, '');
+    /* 편의점 브랜드 표기 통일: 씨유=CU · 지에스25=GS25 · 이마트24=E24 · 세븐일레븐=SE (경쟁점 이름과 상가 업소 이름 매칭) */
+    t = t.replace(/^씨유/i, 'CU').replace(/^지에스25|^지에스|^GS25/i, 'GS25').replace(/^이마트24|^E24/i, 'E24').replace(/^세븐일레븐|^7-?ELEVEN/i, 'SE');
+    return t.toUpperCase();
+  }
+  function ruralRetailShopCat(st) {
+    var l = String((st && st.lcls) || '').trim(), m = String((st && st.mcls) || '').trim(), sc = String((st && st.scls) || '').trim();
+    var nm = String((st && (st.name || st.bizesNm)) || '');
+    if (l && l !== '소매') return '';
+    if (m === '종합 소매') return sc || m;   /* 슈퍼마켓 · 편의점(연쇄점) 등 */
+    if (m === '식료품 소매') return sc || m;   /* 정육점 · 채소/과일 · 반찬/식료품 등 */
+    if (/(슈퍼|마트|하나로|농협|축협|수협|더프레시)/.test(nm)) return m || '소매';
+    return '';
+  }
+  function showRuralRetailDetail(st) {
+    if (!st) return;
+    var ref = polyRefPoint();
+    var lat = Number(st.lat), lng = Number(st.lng);
+    var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
+    var nm = String(st.name || (((st.bizesNm || '') + ' ' + (st.brchNm || '')).replace(/\s+/g, ' ').trim()) || '소매점');
+    var spec = [
+      (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
+      ((st.mcls || st.scls) ? ['업종', '<span class="v">' + esc([st.mcls, st.scls].filter(Boolean).join(' · ')) + '</span>', '', 'exp-lite'] : null),
+      (st.addr ? ['주소', '<span class="v">' + esc(st.addr) + '</span>', 'wide', 'exp-lite'] : null)
+    ].filter(Boolean);
+    openLayerDetail({ badge: '슈퍼·연쇄점', color: '#B45309', name: nm, line: '', meta: '', spec: spec, note: '', lat: lat, lng: lng });
+  }
+  function ruralRetailStat() {
+    try {
+      if (!ruralRetailIsRural()) { try { ON_LAYER_ITEMS.rural_retail = []; } catch (eOLr) {} return null; }
+      var d = layerState && layerState.data && layerState.data.stores;
+      if (!d || !d.ok) return null;
+      var ref = infraRefPoint();
+      var rlat = Number(ref && ref.lat), rlng = Number(ref && ref.lng);
+      if (!isFinite(rlat) || !isFinite(rlng)) { rlat = Number(state.center.lat); rlng = Number(state.center.lng); }
+      var out = [], seenN = {}, compC = {};
+      function ckey(lat, lng) { return Number(lat).toFixed(4) + ',' + Number(lng).toFixed(4); }
+      /* 1) 경쟁점 — 슈퍼·마트(kind=mart) + 편의점 연쇄점(kind=cv) */
+      var comps = storeCompetitors(d, rlat, rlng) || [];
+      for (var i = 0; i < comps.length; i++) {
+        var c = comps[i];
+        if (!c || !isFinite(c.lat) || !isFinite(c.lng) || !c.lat || !c.lng) continue;
+        if (c.kind !== 'mart' && c.kind !== 'cv') continue;
+        if (!poiExtInArea(Number(c.lat), Number(c.lng))) continue;
+        var cn = String((c.kind === 'cv' ? (typeof compTitle === 'function' ? compTitle(c) : '') : '') || c.name || c.bizesNm || c.brchNm || (c.kind === 'mart' ? '슈퍼·마트' : '편의점')).trim();
+        var cnk = ruralRetailNormName(cn);
+        if (cnk && seenN[cnk]) continue;
+        if (cnk) seenN[cnk] = 1;
+        compC[ckey(c.lat, c.lng)] = 1;
+        var csub = c.kind === 'mart' ? ('슈퍼·마트' + (c.brand === 'NH' ? ' · 농협' : (c.brand === 'SSM' ? ' · SSM' : ''))) : '편의점';
+        out.push({ name: cn, sub: csub, lat: Number(c.lat), lng: Number(c.lng), dist: Math.round(haversine(rlat, rlng, Number(c.lat), Number(c.lng))),
+          open: (function (cc) { return function () { try { showCompetitorDetail(cc); } catch (e) {} }; })(c) });
+      }
+      /* 2) 상가 업소 — 종합 소매(슈퍼마켓·편의점)·식료품 소매만, 경쟁점과 중복 제거 */
+      var sts = d.stores || [];
+      for (var j = 0; j < sts.length; j++) {
+        var st = sts[j];
+        if (!st || !isFinite(st.lat) || !isFinite(st.lng) || !st.lat || !st.lng) continue;
+        var cat = ruralRetailShopCat(st);
+        if (!cat) continue;
+        if (!poiExtInArea(Number(st.lat), Number(st.lng))) continue;
+        var sn = String(st.name || (((st.bizesNm || '') + ' ' + (st.brchNm || '')).replace(/\s+/g, ' ').trim()) || cat);
+        var snk = ruralRetailNormName(sn), sck = ckey(st.lat, st.lng);
+        if (snk && seenN[snk]) continue;
+        if (compC[sck]) continue;
+        if (snk) seenN[snk] = 1;
+        out.push({ name: sn, sub: cat, lat: Number(st.lat), lng: Number(st.lng), dist: Math.round(haversine(rlat, rlng, Number(st.lat), Number(st.lng))),
+          open: (function (ss) { return function () { try { showRuralRetailDetail(ss); } catch (e) {} }; })(st) });
+      }
+      out.sort(function (a, b) { return a.dist - b.dist || String(a.name).localeCompare(String(b.name), 'ko'); });
+      try { ON_LAYER_ITEMS.rural_retail = out; } catch (eOL) {}
+      return { n: out.length, list: out };
+    } catch (e) { return null; }
   }
   window.MM = {
     state: state,
@@ -37482,6 +37835,10 @@
     setLayerOn: setLayerOn,
     /* v21.9.30.27 검증용 — 관광·숙박·인력소 5종 레이어 */
     poiExtDebug: function () { return { sido: poiExtSidoNow(), state: JSON.parse(JSON.stringify(poiExtSidoState)), shards: Object.keys(poiExtShards), loadSeq: poiExtLoadSeq, stat: (function () { var o = {}; for (var i = 0; i < POI_EXT_KEYS.length; i++) { var k = POI_EXT_KEYS[i]; var s = poiExtStat(k); var gg = poiExtItemsInArea(k); o[k] = { n: s ? s.n : null, rooms: s ? s.rooms : 0, inZone: gg ? gg.list.length : null, roomsSum: gg ? gg.rooms : null, items: ON_LAYER_ITEMS[k] ? ON_LAYER_ITEMS[k].length : 0, markers: (layerMarkers[k] && layerMarkers[k].length) || 0, on: !!layers[k], open: !!optRowOpen[k] }; } return o; })(), memo: Object.keys(poiExtMemo.map) }; },
+    /* v21.9.30.30 검증용 — 면·군 슈퍼·연쇄점 요약 · 공공기관 세분화 분류 · 도서관 좌석 매칭 */
+    ruralRetailDebug: function () { var r = ruralRetailStat(); return { rural: ruralRetailIsRural(), n: r ? r.n : null, list: r ? r.list.slice(0, 12).map(function (x) { return { name: x.name, sub: x.sub, dist: x.dist }; }) : [], items: (ON_LAYER_ITEMS.rural_retail || []).length }; },
+    pubOrgKindOf: function (name) { var it = (name && typeof name === 'object') ? name : { name: name }; return { kind: pubOrgKind(it), label: pubOrgLabel(it), short: pubOrgShort(it) }; },
+    poiExtChipText: poiExtChipText, poiExtSubTxt: poiExtSubTxt, poiLibSeatsOf: poiLibSeatsOf,
     poiExtInArea: poiExtInArea, poiExtLoadSido: poiExtLoadSido, renderPoiExtMarkers: renderPoiExtMarkers, showPoiExtDetail: showPoiExtDetail, POI_EXT: POI_EXT,
     npsState: function () { return npsState; },
     tobaccoPeek: tbPeekDebug,
