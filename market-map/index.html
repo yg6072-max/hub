@@ -821,6 +821,8 @@
   /* v21.9.28 (#80014) — 광역 구간(차량 · 반경 >1km) 마커 일부 생략 안내 1줄 (일반 반경에서는 숨김) */
   .sum-wide-note { margin: 4px 1px 0; font-size: 11px; font-weight: 600; color: #64748B; letter-spacing: -0.01em; line-height: 1.35; }
   .sum-wide-note.hidden { display: none !important; }
+  /* v21.9.30.10 — 일부 집계 안내 1줄(11px muted + '일부 집계'만 amber) · 완전 집계 동에서는 hidden */
+  .sum-partial-note b { color: #B45309; font-weight: 700; }
   .sumval { display: inline-flex; align-items: baseline; gap: 3px; }
   .sumval b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--key); font-variant-numeric: tabular-nums; }
   .sumval span { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
@@ -4146,6 +4148,8 @@
     </div>
     <!-- v21.9.28 (#80014) — 광역 구간(차량 · 반경 >1km)에서만 보이는 마커 일부 생략 안내 1줄 -->
     <div class="sum-wide-note hidden" id="wideNote">광역 구간은 가독성을 위해 지도 마커 일부를 생략 · 합계는 전체 기준</div>
+    <!-- v21.9.30.10 — 읍/면 건축물대장 ri-merge 부분 반환(complete:false · truncated · titleTotal>count)일 때만 보이는 1줄 -->
+    <div class="sum-wide-note sum-partial-note hidden" id="ledgerPartialNote" role="status" aria-live="polite"></div>
     <!-- v21.5.8 — 수동 제외한 건물이 있을 때만 보이는 1줄 바(0건이면 숨김) -->
     <div class="exclbar hidden" id="exclBar" role="status" aria-live="polite">
       <span class="excl-txt">제외됨 <b id="exclCount">0</b>건</span>
@@ -8808,6 +8812,7 @@
       var pd0 = document.getElementById('typeDetail-' + t); if (pd0) pd0.classList.remove('zhide');
     });
     var te0 = $('typerowsEmpty'); if (te0) te0.classList.add('hidden');
+    var lpn0 = $('ledgerPartialNote'); if (lpn0) { lpn0.classList.add('hidden'); lpn0.textContent = ''; }
   }
   function setSummaryLoading(on) {
     state.summaryLoading = !!on;
@@ -8823,6 +8828,19 @@
     if (totalBld) totalBld.textContent = '건물 ' + fmt(res.bld) + '개' + (res.unk ? ' · 일부 포함 ' + res.unk + '곳 세대 미산입' : '');
     if (areaInfo) areaInfo.textContent = areaShort();
     var wn0 = $('wideNote'); if (wn0) wn0.classList.toggle('hidden', !wideZone());   /* v21.9.28 (#80014) — 광역 구간 마커 일부 생략 안내 */
+    /* v21.9.30.10 — 건축물대장 일부 집계(읍/면 ri-merge 부분 반환) 안내: 상태가 있을 때만 1줄, 없으면 DOM 0 */
+    var lpn = $('ledgerPartialNote');
+    if (lpn) {
+      var lp = state.dataset && state.dataset.ledgerPartial;
+      if (lp && Number(lp.count) > 0) {
+        var lpN = Number(lp.count) || 0, lpM = Math.max(Number(lp.total) || 0, lpN);
+        lpn.innerHTML = '<b>일부 집계</b> (' + fmt(lpN) + (lpM > lpN ? '/' + fmt(lpM) : '') + '건) · 대규모 읍/면은 공공데이터 조회 한도로 일부만 반영';
+        lpn.classList.remove('hidden');
+      } else {
+        lpn.textContent = '';
+        lpn.classList.add('hidden');
+      }
+    }
     sheetScope.textContent = scopeShort();
     if (miniTotal) miniTotal.textContent = fmt(res.total);
     if (miniScope) miniScope.textContent = scopeShort();
@@ -14383,7 +14401,7 @@
      ========================================================= */
   /* v2 (2026-12-26): 주거 7종 분류·구 대장 추정 표시 반영 — 구버전 캐시(v1)와 분리해 옛 분류(붉은 아파트 태그 등)가 다시 뜨지 않게 한다 */
   /* v20.10.2 (2026-12-27): 동별 행에 도로명주소(addr) 추가·상가동 같은 비주거 행 제외 — 구버전 캐시(도로명주소 없는 dongRows)와 분리 */
-  var IDB_NAME = 'spoton_ledger_cache_v5', IDB_STORE = 'dongs', IDB_VER = 1;
+  var IDB_NAME = 'spoton_ledger_cache_v6', IDB_STORE = 'dongs', IDB_VER = 1;   /* v21.9.30.10 — ds.ledgerPartial 보존 위해 v6 */
   var LS_CACHE_PREF = 'spoton_cache_pref_v1';
   var LS_LAYERS = 'spoton_layers_v1';
   var cachePref = { fast: true, ttlDays: 7, ghost: true };
@@ -14429,7 +14447,7 @@
   function cacheFresh(ds) { return !!(ds && ds.savedAt && (Date.now() - ds.savedAt) <= cacheTtlMs()); }
 
   var idbPromise = null;
-  try { if (window.indexedDB && indexedDB.deleteDatabase) { indexedDB.deleteDatabase('spoton_ledger_cache_v1'); indexedDB.deleteDatabase('spoton_ledger_cache_v2'); indexedDB.deleteDatabase('spoton_ledger_cache_v3'); indexedDB.deleteDatabase('spoton_ledger_cache_v4'); } } catch (e) { /* 구버전 캐시 정리 */ }
+  try { if (window.indexedDB && indexedDB.deleteDatabase) { indexedDB.deleteDatabase('spoton_ledger_cache_v1'); indexedDB.deleteDatabase('spoton_ledger_cache_v2'); indexedDB.deleteDatabase('spoton_ledger_cache_v3'); indexedDB.deleteDatabase('spoton_ledger_cache_v4'); indexedDB.deleteDatabase('spoton_ledger_cache_v5'); } } catch (e) { /* 구버전 캐시 정리 */ }
   function idbOpen() {
     if (idbPromise) return idbPromise;
     if (!window.indexedDB) { idbPromise = Promise.resolve(null); return idbPromise; }
@@ -14938,8 +14956,10 @@
       var firstNext = tr.truncated ? tr.nextPage : null;
       var MAX_EXTRA = 24;
       var firstCount = titles.length;
+      var riMeta = first.riMerge || null;   /* v21.9.30.10 — 읍/면 ri-merge 메타: complete:false(예산·실패)·truncated면 일부 집계로 보존 */
       if (!firstNext || firstCount >= total) {
-        return { titles: titles, recaps: recaps, titleTotal: total, recapTotal: rr.totalCount || recaps.length };
+        var earlyPartial = (titles.length < total) || !!(riMeta && riMeta.complete === false);
+        return { titles: titles, recaps: recaps, titleTotal: total, recapTotal: rr.totalCount || recaps.length, riMerge: riMeta, riPartial: earlyPartial };
       }
       var PAGE_SIZE = 100, MAX_PAGE_NO = 500;
       var stride = Number(tr.pagesFetched) > 0 ? Number(tr.pagesFetched) : 0;
@@ -15023,7 +15043,8 @@
           });
         }
         return tail().then(function () {
-          return { titles: titles, recaps: recaps, titleTotal: total, recapTotal: rr.totalCount || recaps.length };
+          var fullPartial = (titles.length < total) || !!(riMeta && riMeta.complete === false);
+          return { titles: titles, recaps: recaps, titleTotal: total, recapTotal: rr.totalCount || recaps.length, riMerge: riMeta, riPartial: fullPartial };
         });
       });
     });
@@ -17667,7 +17688,8 @@
           savedAt: Date.now(), buildings: bs, partial: partial,
           center: center, centerName: fullName,
           shardBuilt: shardRes ? (shardRes.built || '') : '',
-          stats: { titleTotal: ledgerRes ? ledgerRes.titleTotal : 0, recapTotal: ledgerRes ? ledgerRes.recapTotal : 0, candidates: cands.length, geocoded: bs.length, dropped: pri.length - bs.length, uniqueAddr: totalQ, ms: Date.now() - t0,
+          ledgerPartial: (ledgerRes && ledgerRes.riPartial) ? { count: (ledgerRes.titles || []).length, total: Math.max(Number(ledgerRes.titleTotal) || 0, (ledgerRes.titles || []).length) } : null,
+          stats: { titleTotal: ledgerRes ? ledgerRes.titleTotal : 0, recapTotal: ledgerRes ? ledgerRes.recapTotal : 0, ledgerPartial: !!(ledgerRes && ledgerRes.riPartial), candidates: cands.length, geocoded: bs.length, dropped: pri.length - bs.length, uniqueAddr: totalQ, ms: Date.now() - t0,
             priority: { mode: priMode, pri: pri.length, rest: rest.length, priQ: priQN },
             shard: shardRes ? { built: shardRes.built || '', hit: shardHit, needGeo: shardNeed < 0 ? 0 : shardNeed } : null }
         };
@@ -17928,10 +17950,12 @@
   /* 동별 데이터셋들 → 하나의 병합 데이터셋 (mgmBldrgstPk / 지번 키로 중복 제거) */
   function composeMergedDataset(items, centerPoint) {
     var seen = {}, bs = [], dongs = [], failed = [];
+    var lpCount = 0, lpTotal = 0;   /* v21.9.30.10 — 일부 집계(ri-merge 부분 반환) 동 합산 */
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       if (!it.ds) { failed.push(it.meta); continue; }
       var ds = it.ds;
+      if (ds.ledgerPartial) { lpCount += Number(ds.ledgerPartial.count) || 0; lpTotal += Number(ds.ledgerPartial.total) || 0; }
       dongs.push({ code: ds.dongCode, name: ds.dongName, label: ds.label, savedAt: ds.savedAt, sido: ds.sido || '', sgg: ds.sgg || '' });
       for (var j = 0; j < ds.buildings.length; j++) {
         var b = ds.buildings[j];
@@ -17948,6 +17972,7 @@
     var merged = {
       kind: 'live', dongCode: primary.code, dongName: primary.name, dongs: dongs, label: label,
       savedAt: Date.now(), buildings: bs,
+      ledgerPartial: lpCount > 0 ? { count: lpCount, total: Math.max(lpTotal, lpCount) } : null,
       center: centerPoint || { lat: state.center.lat, lng: state.center.lng },
       centerName: state.centerName || label
     };
@@ -33684,11 +33709,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.9';
+  var APP_VERSION = '2026.12.31-v21.9.30.10';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.10 — 읍/면 건축물대장 일부 집계 안내: ① fetchLedgerDong이 Worker /api/ledger ri-merge 응답의 riMerge.complete:false · truncated · titleTotal>count 상태를 riPartial로 보존(완전 집계 읍/면·도시 동은 false) ② 동별 ds.ledgerPartial → 병합 데이터셋까지 합산 전달(+ IndexedDB 캐시 v6로 보존) ③ 지도보기 시트 전체 세대수 아래 11px 안내 1줄 「일부 집계 (N/M건) · 대규모 읍/면은 공공데이터 조회 한도로 일부만 반영」(일부 집계만 amber · 없으면 DOM 0 · 로딩 중 숨김) · ?v=219310',
     '2026.12.31-v21.9.30.9 — (#83668·#83673·#83686·#83696·#83706·#83716·#83734·#83744·#83755·#83760·IMG_0133·IMG_0134) 정비구역 전용 모드 승격 + 슈퍼/마트 어드바이스 톤 + 상가 업소수 중복 정리: ① (#83668~#83716) 상단 8칩 신축APT 옆 「정비구역」 전용 모드 — data/redev-zones.json(redevState) 재사용 · 시·도→시·군·구 관심 지역 · 유형 칩(재개발/재건축/주거환경개선) · 표(구/구역명/단계/예정세대/거리) · 항목 탭 지도 점프+상세 카드 · 분석지도↔정비구역 1탭 왕복(보던 지도 위치 유지) · 공유 그리드+`SITE` 핀+바깥 회색 마스크(Polygon 구멍 0ms 밀착)·바깥 클릭 해제 규칙 동일 · 모바일 항목 탭 시 시트 최소화→3초 자동 복귀(sheetAutoRArm) · PC 좌측 시트 유지 · 분석지도 레이어/상권 인프라 옵션·레이어 팝업에서 「정비구역」 행 제거 ② (#83734·#83744·IMG_0133) 특이사항 로컬 마트/슈퍼 어드바이스 — 상호 「슈퍼」→「인근 슈퍼 영향 고려 필요」 · 「마트」→「인근 마트 영향 고려 필요」 · 애매→「인근 마트·슈퍼 영향 고려 필요」 · 100m 이내는 「영향 큼 · 확인 필요」 ③ (#83755·#83760·IMG_0134) 상가 업소 펼침 안쪽 중복 「상가 업소수 N곳」 한 줄 삭제(세부 업종 칩·건물별 목록 유지) · ?v=219309',
     '2026.12.31-v21.9.30.8 — (#83624·IMG_0132) 특이사항 학교명 정식 표기 + 담배거리 조례 연동: ① 학교명 축약 폐지 — 「대전죽동초 818명 배후」 → 「대전죽동초등학교 818명 배후」(초·중·고 → 초등학교·중학교·고등학교 정식 명칭 그대로 · 대학 → 「대학교 정원 N명」) ② 담배거리 주의 판정이 100m 하드코딩이던 버그 수정 — 담당설정 조례/수동 기준(devTobLimit().m · 예: 대전 유성구 50m) 연동 · 50m 초과 100m 이하(유성구)에서는 경고 미표시 · ?v=219308',
     '2026.12.31-v21.9.30.7 — (#83588·IMG_0131) 상권 인프라 「학교 · 대학」 행 제목·개수 동적 정리: ① 제목 — 초·중·고만 있으면 「학교」 · 대학만 있으면 「대학」 · 둘 다 있으면 「학교 · 대학」(예: 유성초 1곳뿐인데 「· 대학」이 붙던 문제 수정) ② 오른쪽 개수 — 「초·중·고 1곳」 → 「1곳」(다른 옵션 행 「26곳」과 동일 톤 · 대학 입학정원은 아래 작은 줄 유지) · ?v=219307',
