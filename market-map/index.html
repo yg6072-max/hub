@@ -22837,7 +22837,20 @@
     var ch = document.querySelector('.optchev[data-optchev="' + k + '"]');
     var row = document.querySelector('[data-optrow="' + k + '"]');
     if (ch) ch.setAttribute('aria-expanded', optRowOpen[k] ? 'true' : 'false');
-    if (row) row.setAttribute('aria-expanded', optRowOpen[k] ? 'true' : 'false');
+    if (row) {
+      row.setAttribute('aria-expanded', optRowOpen[k] ? 'true' : 'false');
+      /* v21.9.30.11 (#83998) — 1줄 아코디언 상태를 큰 버튼(제목)의 aria·라벨에도 동기화 */
+      var mb = row.querySelector('.optmain');
+      if (mb) {
+        mb.setAttribute('aria-expanded', optRowOpen[k] ? 'true' : 'false');
+        mb.setAttribute('aria-pressed', optRowOpen[k] ? 'true' : 'false');
+        var iv = row.querySelector('.ival');
+        var cnt = iv ? String(iv.textContent || '').replace(/[^0-9]/g, '') : '';
+        var lbl = row.getAttribute('aria-label') || '';
+        var al = lbl + (cnt ? ' ' + cnt + '곳' : '') + ' — ' + (optRowOpen[k] ? '목록 접기' : '목록 펼치기') + (row.classList.contains('off') ? ' · 지도 레이어 켜기' : '');
+        mb.setAttribute('aria-label', al); mb.setAttribute('title', al);
+      }
+    }
     if (panel) {
       panel.classList.toggle('open', !!optRowOpen[k]);
       panel.setAttribute('aria-hidden', optRowOpen[k] ? 'false' : 'true');
