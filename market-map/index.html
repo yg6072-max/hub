@@ -655,7 +655,7 @@
   .infrarow.optrow.off .optoff { display: inline-block; }
   .infrarow.optrow:not(.off) .iname { color: var(--key2, #2563EB); }
   .infrarow.optrow:not(.off) .optmain:active .iicon { transform: scale(0.94); }
-  .infraoptcap { margin-top: 2px; }
+  .optgroupcap { margin-top: 4px; }
   .infrarow[aria-expanded="true"] .irchev { transform: rotate(90deg); color: var(--key2); }
   @media (prefers-reduced-motion: reduce) { .infrarow .irchev { transition: none; } }
   /* v21.0.9 (#66090) — 상권 인프라 거리순 상세 목록 아코디언 */
@@ -4123,7 +4123,7 @@
       <div class="f-sec">
         <div class="f-title">상권 인프라</div>
         <div class="infrarows" id="infraRows">
-          <div class="infracap" data-icat="trade">상권 · 숙박</div>
+          <div class="infracap" data-icat="trade">숙박·상권</div>
           <button type="button" class="infrarow" data-layer="stores" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="ival" id="infra-stores">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-stores" data-detail="stores" aria-hidden="true"><div class="idd-in"></div></div>
           <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -4137,7 +4137,8 @@
           <button type="button" class="infrarow" data-layer="edu" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.2"/><path d="M21 9.5V15"/></svg></i><span class="iname">학교 · 대학</span><span class="ival" id="infra-edu">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-edu" data-detail="edu" aria-hidden="true"><div class="idd-in"></div></div>
           <!-- v21.9.30.5 (#83172·#83184·#83195) — 데이터가 있는 옵션 레이어만 숙박업과 같은 아코디언 행으로 자동 생성 (0건 숨김) -->
-          <div id="infraOptRows"></div>
+          <div id="infraOptRowsEdu"></div>
+          <div id="infraOptGroups"></div>
         </div>
       </div>
 
@@ -22468,6 +22469,7 @@
       var cap = document.querySelector('.infracap[data-icat="' + c + '"]');
       if (!cap) return;
       var any = capMap[c].some(function (k) { return visN[k]; });
+      if (c === 'edu') { var eo = document.getElementById('infraOptRowsEdu'); if (eo && eo.children.length) any = true; }   /* v21.9.30.5 (#83384) — 학원·교습소·유치원·도서관 행이 있으면 「교육」 소제목 유지 */
       cap.classList.toggle('hidden', !any);
     });
     try { updateOnLayers(); } catch (eOL1) {}
@@ -22648,15 +22650,22 @@
     { key: 'academy', label: '학원·교습소', color: '#2563EB' },   /* v21.9.30.5 (#83360) — 보라 대신 시그니처 블루 */
     { key: 'library', label: '도서관', color: '#146C94' },
     { key: 'factory', label: '공단·기업', color: '#0F766E' },
-    { key: 'newapt', label: '신축APT', color: '#1D6FE8' },
+    { key: 'newapt', label: '신축·입주예정', color: '#1D6FE8' },
     { key: 'pubs', label: '공공기관', color: '#1E3A8A' },
     { key: 'redev', label: '정비구역', color: '#1E3A5F' }
+  ];
+  /* v21.9.30.5 (#83384) — 성격별 카테고리 소제목으로 묶음: 교통(기존) · 교육(기존+아래) · 의료 · 기업·공공 · 개발 · 하위 0건 카테고리는 자동 숨김 */
+  var OPT_ROW_GROUPS = [
+    { cap: '', host: 'edu', keys: ['academy', 'kinder', 'library'] },
+    { cap: '의료', keys: ['hospitals'] },
+    { cap: '기업·공공', keys: ['factory', 'pubs'] },
+    { cap: '개발', keys: ['newapt', 'redev'] }
   ];
   var optRowOpen = {};
   function optRowSyncOpen(k) {
     var panel = document.getElementById('optDetail-' + k);
     var ch = document.querySelector('.optchev[data-optchev="' + k + '"]');
-    var row = document.querySelector('#infraOptRows [data-optrow="' + k + '"]');
+    var row = document.querySelector('[data-optrow="' + k + '"]');
     if (ch) ch.setAttribute('aria-expanded', optRowOpen[k] ? 'true' : 'false');
     if (row) row.setAttribute('aria-expanded', optRowOpen[k] ? 'true' : 'false');
     if (panel) {
@@ -22669,39 +22678,52 @@
       }
     }
   }
+  function optRowHtml(d, s0) {
+    var aLbl = d.label + ' ' + fmt(s0.n) + '곳 — ' + (s0.on ? '지도에서 끄기' : '지도에 켜기');
+    return '<div class="infrarow optrow' + (s0.on ? '' : ' off') + '" data-optrow="' + d.key + '" role="group" aria-label="' + esc(d.label) + '">' +
+      '<button type="button" class="optmain" aria-pressed="' + (s0.on ? 'true' : 'false') + '" aria-label="' + esc(aLbl) + '" title="' + esc(aLbl) + '">' +
+        '<i class="iicon" style="background:' + d.color + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>' +
+        '<span class="iname">' + esc(d.label) + '</span><span class="optoff">숨김</span>' +
+        '<span class="ival"><b>' + fmt(s0.n) + '</b>곳</span>' +
+      '</button>' +
+      '<button type="button" class="optchev" data-optchev="' + d.key + '" aria-expanded="' + (optRowOpen[d.key] ? 'true' : 'false') + '" aria-label="' + esc(d.label) + ' 목록 펼치기 / 접기">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' +
+      '</button></div>' +
+      '<div class="infradetail" id="optDetail-' + d.key + '" data-optdetail="' + d.key + '" aria-hidden="' + (optRowOpen[d.key] ? 'false' : 'true') + '"><div class="idd-in"></div></div>';
+  }
   function renderOptRows() {
-    var wrap = document.getElementById('infraOptRows');
-    if (!wrap) return;
+    var hosts = { edu: document.getElementById('infraOptRowsEdu'), grp: document.getElementById('infraOptGroups') };
+    if (!hosts.edu || !hosts.grp) return;
     var list = [];
     if (state && state.active && !extraInfoBusyNow()) list = extraInfoListNow();
     var byKey = {};
     for (var i = 0; i < list.length; i++) byKey[list[i].key] = list[i];
-    var rows = [];
-    for (var j = 0; j < OPT_ROW_DEFS.length; j++) {
-      var x = byKey[OPT_ROW_DEFS[j].key];
-      if (x && typeof x.n === 'number' && x.n > 0) rows.push({ d: OPT_ROW_DEFS[j], x: x });
+    var defByKey = {};
+    for (var q = 0; q < OPT_ROW_DEFS.length; q++) defByKey[OPT_ROW_DEFS[q].key] = OPT_ROW_DEFS[q];
+    var sigAll = [], eduHtml = '', grpHtml = '', opened = [];
+    for (var g = 0; g < OPT_ROW_GROUPS.length; g++) {
+      var G = OPT_ROW_GROUPS[g], rowsHtml = '', cnt = 0;
+      for (var k = 0; k < G.keys.length; k++) {
+        var key = G.keys[k], x = byKey[key];
+        if (!x || typeof x.n !== 'number' || !(x.n > 0)) continue;
+        var d0 = defByKey[key];
+        if (!d0) continue;
+        sigAll.push(key + ':' + x.n + ':' + (x.on ? 1 : 0));
+        rowsHtml += optRowHtml(d0, x);
+        if (optRowOpen[key]) opened.push(key);
+        cnt++;
+      }
+      if (!cnt) continue;
+      if (G.host === 'edu') eduHtml += rowsHtml;
+      else grpHtml += '<div class="infracap optgroupcap" data-optcap="' + esc(G.cap) + '">' + esc(G.cap) + '</div>' + rowsHtml;
     }
-    var sig = rows.map(function (r) { return r.d.key + ':' + r.x.n + ':' + (r.x.on ? 1 : 0); }).join(',');
-    if (wrap.getAttribute('data-sig') === sig) return;
-    wrap.setAttribute('data-sig', sig);
-    if (!rows.length) { wrap.innerHTML = ''; return; }
-    var html = '<div class="infracap infraoptcap" data-icat="opt">레이어</div>';
-    for (var r = 0; r < rows.length; r++) {
-      var d = rows[r].d, s0 = rows[r].x;
-      var aLbl = d.label + ' ' + fmt(s0.n) + '곳 — ' + (s0.on ? '지도에서 끄기' : '지도에 켜기');
-      html += '<div class="infrarow optrow' + (s0.on ? '' : ' off') + '" data-optrow="' + d.key + '" role="group" aria-label="' + esc(d.label) + '">' +
-        '<button type="button" class="optmain" aria-pressed="' + (s0.on ? 'true' : 'false') + '" aria-label="' + esc(aLbl) + '" title="' + esc(aLbl) + '">' +
-          '<i class="iicon" style="background:' + d.color + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>' +
-          '<span class="iname">' + esc(d.label) + '</span><span class="optoff">숨김</span>' +
-          '<span class="ival"><b>' + fmt(s0.n) + '</b>곳</span>' +
-        '</button>' +
-        '<button type="button" class="optchev" data-optchev="' + d.key + '" aria-expanded="' + (optRowOpen[d.key] ? 'true' : 'false') + '" aria-label="' + esc(d.label) + ' 목록 펼치기 / 접기">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' +
-        '</button></div>' +
-        '<div class="infradetail" id="optDetail-' + d.key + '" data-optdetail="' + d.key + '" aria-hidden="' + (optRowOpen[d.key] ? 'false' : 'true') + '"><div class="idd-in"></div></div>';
-    }
-    wrap.innerHTML = html;
-    for (var q = 0; q < rows.length; q++) { if (optRowOpen[rows[q].d.key]) optRowSyncOpen(rows[q].d.key); }
+    var sig = sigAll.join(',');
+    if (hosts.edu.getAttribute('data-sig') === sig && hosts.grp.getAttribute('data-sig') === sig) return;
+    hosts.edu.setAttribute('data-sig', sig);
+    hosts.grp.setAttribute('data-sig', sig);
+    hosts.edu.innerHTML = eduHtml;
+    hosts.grp.innerHTML = grpHtml;
+    for (var o = 0; o < opened.length; o++) optRowSyncOpen(opened[o]);
   }
   function updateExtraInfo() {
     try {
@@ -22724,7 +22746,8 @@
     } catch (e) {}
   }
   (function bindOptRows() {
-    var wrap = document.getElementById('infraOptRows');
+    var wraps = [document.getElementById('infraOptRowsEdu'), document.getElementById('infraOptGroups')];
+    wraps.forEach(function (wrap) {
     if (!wrap) return;
     wrap.addEventListener('click', function (e) {
       var t = e.target;
@@ -22759,6 +22782,7 @@
         var it = arr[idx];
         if (it) focusOnLayerItem(ik, it);
       }
+    });
     });
   })();
   /* ---------- v19: 접이식 「범례」 — 업소수 시각 범례 + 레이어 ON/OFF ---------- */
