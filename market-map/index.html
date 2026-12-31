@@ -14561,7 +14561,8 @@
      · 최초 진입·깨끗한 저장소 = 기본값 7개 ON(세대수·이름표·경쟁점·버스정류장·지하철역·학교·대학·숙박업·유동 히트맵), 옵션값 9개 OFF
      · 이전 스키마(__v 2184 등)로 저장된 값은 __v=2189 1회 마이그레이션으로 새 기본값 7 ON / 9 OFF 로 정리한다
      · 이후 사용자가 레이어 팝업에서 직접 켜고 끈 값은 __v 2189 와 함께 저장되어 그대로 존중 */
-  var LAYER_SCHEMA_V = '219312';
+  /* v21.9.30.13 (#84101·#84113) — 스키마 219313 1회 강제 리셋: v21.9.30.12 에서 저장된 academy:true(탭으로 켠 값 포함) 가 PC localStorage 에 남아 있어도 다음 로드에서 기본값(storePills:false · academy:false)으로 확실히 정리한다 */
+  var LAYER_SCHEMA_V = '219313';
   try {
     var _ly = JSON.parse(localStorage.getItem(LS_LAYERS) || '{}');
     if (_ly && typeof _ly === 'object') {
@@ -18042,6 +18043,9 @@
     try { if (typeof mapTempHighlightsReset === 'function') mapTempHighlightsReset(); } catch (eSA0c2) {}   /* v21.9.30.3 — 숙박 임시 핀 · 업종 강조 · 클릭 흔적 초기화(재조회 전) */
     try { clearAreaLayerMarkers(); } catch (eSA0c) {}   /* v21.3.5 — 새 분석 시작 즉시 이전 레이어 잔상 제거 */
     lpBegin();
+    /* v21.9.30.13 (#84101) — 새 조사 시작: 사용자가 직접 접은 행 표시(infraUserClosed · optRowUserClosed)를 비워 >0 항목 자동 펼침을 다시 적용한다(같은 조사 동안에는 접힘 유지) */
+    try { for (var _ucK in infraUserClosed) delete infraUserClosed[_ucK]; } catch (eSAuc1) {}
+    try { for (var _ucK2 in optRowUserClosed) delete optRowUserClosed[_ucK2]; } catch (eSAuc2) {}
     /* v21.3.7 (#69141) — 1순위(세대수 + /api/stores 경쟁점)를 syncArea 시작과 동시에 최우선 병렬 호출.
        2순위(학교·유치원·학원·도서관·공단·숙박·버스·지하철 등 보조 레이어)는 1순위 응답 도착 직후 백그라운드 호출. */
     priorityArea = { seq: seq, storesNeeded: storesLayerNeeded(), storesSettled: false, datasetReady: false, secondaryStarted: false, finished: false, waitTimer: null, skipStoresRefreshOnce: false };
@@ -22657,9 +22661,15 @@
     updateConvLine();
     try { if (typeof refreshSheetAi === 'function') refreshSheetAi(); } catch (eAi2) {}
     try { updateExtraInfo(); } catch (eXI0) {}   /* v21.9.10 (#76568) — 지도보기 「추가 정보」 칩 갱신 (옵션 행 렌더 후 카테고리 소제목 갱신) */
-    /* v21.9.30.11 (#83998) — 초슬림 큰 카테고리 4개(교통 · 숙박·상권 · 교육 · 기업·기타): 카테고리 안에 보이는 행이 1개 이상일 때만 소제목 표시(옵션 행 렌더 뒤 계산) */
+    /* v21.9.30.11 (#83998) — 초슬림 큰 카테고리 4개(교통 · 숙박·상권 · 교육 · 기업·기타): 카테고리 안에 보이는 행이 1개 이상일 때만 소제목 표시(옵션 행 렌더 뒤 계산)
+       v21.9.30.13 (#84101) — syncInfraCaps() 로 분리: 옵션 행이 비동기로 늦게 도착해 renderOptRows 가 다시 그릴 때도 소제목을 즉시 맞춘다 */
+    try { syncInfraCaps(); } catch (eCap0) {}
+  }
+  /* v21.9.30.13 (#84101) — 카테고리 소제목(교통 · 숙박·상권 · 교육 · 기업·기타) 표시 동기화: 보이는 행이 0개면 숨김 */
+  function syncInfraCaps() {
+    function _visLn(n) { var r = document.querySelector('#infraRows .infrarow[data-layer="' + n + '"]'); return !!(r && !r.classList.contains('hidden')); }
     var eoNow = document.getElementById('infraOptRowsEdu'), bzNow = document.getElementById('infraOptRowsBiz');
-    var capShow = { transit: !!(visN.bus || visN.subway), trade: !!(visN.lodging || visN.stores), edu: !!(visN.edu || (eoNow && eoNow.children.length)), biz: !!(bzNow && bzNow.children.length) };
+    var capShow = { transit: (_visLn('bus') || _visLn('subway')), trade: (_visLn('lodging') || _visLn('stores')), edu: (_visLn('edu') || !!(eoNow && eoNow.children.length)), biz: !!(bzNow && bzNow.children.length) };
     Object.keys(capShow).forEach(function (c) {
       var cap = document.querySelector('#infraRows .infracap[data-icat="' + c + '"]');
       if (cap) cap.classList.toggle('hidden', !capShow[c]);
@@ -22874,6 +22884,7 @@
     redev: '<path d="M12 4.2l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 15.8l8 4 8-4"/>'
   };
   var optRowOpen = {};
+  var optRowUserClosed = {};   /* v21.9.30.13 (#84101) — 사용자가 직접 접은 옵션 행: 같은 조사 동안(다음 syncArea 전까지) 자동 펼침 재적용 금지 */
   function optRowSyncOpen(k) {
     var panel = document.getElementById('optDetail-' + k);
     var ch = document.querySelector('.optchev[data-optchev="' + k + '"]');
@@ -22940,9 +22951,11 @@
         if (!hasN0 && !acadSoft) continue;
         var d0 = defByKey[key];
         if (!d0) continue;
-        sigAll.push(key + ':' + x.n + ':' + (x.on ? 1 : 0) + (x.busy ? 'b' : ''));
-        rowsHtml += optRowHtml(d0, x);
+        /* v21.9.30.13 (#84101) — 나머지 옵션 항목(유치원·도서관·공단·기업·종합병원·신축·입주예정·공공기관)은 값(>0건)이 있고 레이어 ON이면 자동 기본 펼침 · 사용자가 직접 접은 행은 같은 조사 동안 접힘 유지 · 학원·교습소는 절대 자동 펼침 금지 */
+        if (key !== 'academy' && hasN0 && x.on && !optRowOpen[key] && !optRowUserClosed[key]) optRowOpen[key] = true;
         if (optRowOpen[key] && !x.on) optRowOpen[key] = false;   /* v21.9.30.12 (#84041) — 레이어가 OFF로 돌아가면(부채꼴 전체 복귀·레이어 팝업 OFF) 펼침도 접는다 */
+        sigAll.push(key + ':' + x.n + ':' + (x.on ? 1 : 0) + (x.busy ? 'b' : '') + (optRowOpen[key] ? 'o' : 'c'));
+        rowsHtml += optRowHtml(d0, x);
         if (optRowOpen[key]) opened.push(key);
         cnt++;
       }
@@ -22957,6 +22970,7 @@
     hosts.edu.innerHTML = eduHtml;
     hosts.biz.innerHTML = bizHtml;
     for (var o = 0; o < opened.length; o++) optRowSyncOpen(opened[o]);
+    try { syncInfraCaps(); } catch (eCap1) {}
   }
   /* v21.9.30.11 (#83964) — 열린 옵션 행 상세 목록을 데이터 도착·지도 갱신 뒤 자동 새로고침(비동기 레이어 로드 후 목록 표시) */
   function optOpenSyncAll() {
@@ -23017,8 +23031,9 @@
       if (rowEl) {
         var ck = rowEl.getAttribute('data-optrow');
         if (!ck) return;
-        if (optRowOpen[ck]) { optRowOpen[ck] = false; optRowSyncOpen(ck); return; }
+        if (optRowOpen[ck]) { optRowOpen[ck] = false; optRowUserClosed[ck] = true; optRowSyncOpen(ck); return; }   /* v21.9.30.13 (#84101) — 직접 접음 표시: 같은 조사 동안 자동 재펼침 금지 */
         optRowOpen[ck] = true;
+        optRowUserClosed[ck] = false;
         if (!layers[ck]) setLayerOn(ck, true);
         optRowSyncOpen(ck);
         setTimeout(function () {
@@ -33805,11 +33820,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.12';
+  var APP_VERSION = '2026.12.31-v21.9.30.13';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.13 — (#84101·#84113) 「상가 업소·학원·교습소」 제외 나머지 상권 인프라 > 0건 자동 펼침 / 0건 자동 숨김: ① 초슬림 옵션 행(유치원·도서관·공단·기업·종합병원·신축·입주예정·공공기관)은 조사 완료 시 값(>0건)이 있고 레이어 ON이면 자동 펼침 · 기본 행(버스정류장·지하철역·숙박업·학교·대학)의 > 0건 자동 펼침 유지 ② 0건·오류·미조회(레이어 OFF) 행은 메뉴 행 자체를 숨기고 보이는 행이 0개인 카테고리 소제목도 숨김(옵션 행 비동기 렌더 후에도 즉시 반영) ③ 사용자가 직접 접은 행은 같은 조사 동안 자동 재펼침 금지 · 새 조사(syncArea) 시작 시 초기화 ④ 상가 업소·학원·교습소는 현행 유지: 기본 OFF 회색(숨김)·접힘·지도 미표시 · 탭 시 컬러 복귀+펼침+지도 표시 · 자동 펼침 없음 ⑤ LAYER_SCHEMA_V 219313 1회 강제 리셋으로 v21.9.30.12 에서 저장된 academy:true(PC localStorage) 도 기본 OFF 로 정리 · ?v=219313',
     '2026.12.31-v21.9.30.12 — (#84041) 「상가 업소(업소수)」·「학원·교습소」 기본 OFF(회색·접힘) + 클릭 시 표시: ① 기본값 — 업소수(storePills)·학원·교습소(academy) 기본 OFF(지도에 기본 알약/핀 0 · LAYER_SCHEMA_V 219312 1회 마이그레이션으로 기존 기본 ON 저장값 정리 · 「기본값」 버튼도 새 기본값) ② 상권 인프라 — 「상가 업소」·「학원·교습소」는 OFF여도 회색 1줄(「숨김」 배지 · 상가 업소는 개수 유지 · 학원은 켜기 전 「켜서 조회」)로 유지 · 자동 펼침 금지(조사 완료 시 접힘 · 숙박업 >0 기본 펼침·버스·학교 기존 유지) ③ 회색 행 탭 → 지도 레이어 ON(컬러 복귀) + 목록 펼침 · 다시 탭 → 접힘(OFF는 레이어 팝업에서 그대로) ④ 부채꼴 — 업소/학원·교습소 단독 필터 정상 · 전체 복귀 시 스냅샷 복원(기본 OFF 유지) · 기본 상태 배지 「전체」(업소수 OFF를 「세대」로 오판하지 않음) ⑤ 레이어 팝업 옵션값 라벨 갱신 · ?v=219312',
     '2026.12.31-v21.9.30.11 — (#83941·IMG_0137) 부채꼴 4버튼 정리 — 경쟁점은 상시 노출로 부채꼴 메뉴에서 제거: ① 부채꼴 버튼 5 → 4개(전체 · 세대 · 업소 · 학원·교습소) · data-vs="comp" 버튼·CSS·연결선 스포크 제거 ② 4버튼 균등 호 재배치(반경 160px · 26° 간격 -90°→-64°→-38°→-12° · 아크 r=112 · 스포크 4개) — 모바일·PC 겹침·화면 밖 0 ③ 세대·업소·학원·교습소 단독 필터에서 버스·경쟁점 상시 유지 동작 그대로(레이어 설정 OFF면 따름) ④ 제거된 단독 필터 값("comp")이 상태·저장값에 남아 있으면 전체("all")로 안전 폴백(enterViewOnly·setViewMode·normalizeViewOnly·레거시 저장값 정리) · (#83964·#83976·#83988·#83998·IMG_0139) 상권 인프라 재편 — 초슬림 큰 카테고리 4개(교통 · 숙박·상권 · 교육 · 기업·기타, 각 카테고리에 보이는 행이 있을 때만 11px 1줄 소제목 · 0개면 숨김): ⑤ 0건·오류·「켜서 조회」(레이어 OFF) 행 자동 숨김(레이어 제어는 레이어 팝업 유지) ⑥ 고정 순서 — 버스정류장 → 지하철역 → 숙박업(값 있으면 기본 펼침) → 상가 업소 → 학교·대학 → 학원·교습소 → 유치원 → 도서관 → 공단·기업 → 종합병원 → 신축·입주예정 → 공공기관 ⑦ 모든 행 1줄 아코디언 — 행 아무 곳이나 탭 = 즉시 펼침 ↔ 다시 탭 = 접힘 · 펼칠 때 레이어 OFF면 지도 레이어도 함께 ON ⑧ 슬림화 — 기본 행 28px · 서브값 행 32px · 펼침 목록 30px · 소제목 여백 최소(5px/4px) · 비동기 레이어 로드 후 열린 목록 자동 새로고침 · ?v=219311',
     '2026.12.31-v21.9.30.10 — 읍/면 건축물대장 일부 집계 안내 + 부채꼴 단독 필터(#83861·#83876·#83888): ① fetchLedgerDong이 Worker /api/ledger ri-merge 응답의 riMerge.complete:false · truncated · titleTotal>count 상태를 riPartial로 보존(완전 집계 읍/면·도시 동은 false) ② 동별 ds.ledgerPartial → 병합 데이터셋까지 합산 전달(+ IndexedDB 캐시 v6로 보존) ③ 지도보기 시트 전체 세대수 아래 11px 안내 1줄 「일부 집계 (N/M건) · 대규모 읍/면은 공공데이터 조회 한도로 일부만 반영」(일부 집계만 amber · 없으면 DOM 0 · 로딩 중 숨김) ④ 부채꼴 단독 필터(세대·업소·학원·교습소·경쟁점) 통합 가시성 제어(state.viewOnly): 선택 그룹 + 상시 유지(버스·경쟁점 — 레이어 설정 OFF면 따름)만 남기고 학원·교습소·학교·기타 옵션 레이어·히트맵 등 숨김 · 진입 직전 설정 스냅샷 후 전체 복귀/이탈 시 그대로 복원(localStorage 저장 안 함 · SITE 핀·권역 유지) ⑤ (#83911) 특이사항 SSM/마트/슈퍼 카드 표준 문구 — 「SSM 인접」= 내용 「점포명 Nm · 장보기·PB 가격 경쟁 영향 점검」 · 「마트 인접」/「슈퍼 인접」/「마트·슈퍼 인접」= 내용 「점포명 Nm · 담배·영업시간·생활 구매 경합 점검」 · 100m 이내 제목 「· 영향 큼」 유지 · ?v=219310',
