@@ -162,6 +162,8 @@
   }
   .bmark.off, .bmark.hide { display: none; }
   .bmark.farout { display: none; }
+  /* v21.9.30.5 (#83261) — 빨간 중심 핀(.cm-wrap/.cmark · SITE)은 레이더·와이프·모든 마커 오버레이보다 항상 맨 앞 */
+  .cm-wrap { z-index: 1200 !important; }
   .cmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
     width: 16px; height: 16px; border-radius: 50%;
@@ -182,22 +184,23 @@
   .cmark.cpin::before { display: none; }
   .cmark .cpin-halo { display: none; }
   /* v21.0.3 (#65308) — 빨간 중심 핀 동심원 펄스 타깃 링 2겹 (부동산지인 느낌): transform·opacity만 사용 · pointer-events none · prefers-reduced-motion 존중 */
-  .cmark .cpulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; border: 1.5px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.07); opacity: 0; transform: scale(1); will-change: transform, opacity; animation: cmPulse 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+  /* v21.9.30.5 (#83220·#83235·#83252) — 숨쉬기 파장을 도너츠(가운데 투명 구멍)로: 빨간 핀 안쪽에서 시작하지 않고 핀 바깥에서 퍼진다 */
+  .cmark .cpulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; border: 1.5px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.07); -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 5.6px, rgba(0,0,0,1) 6.4px); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 5.6px, rgba(0,0,0,1) 6.4px); opacity: 0; transform: scale(1.6); will-change: transform, opacity; animation: cmPulse 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
   .cmark .cpulse.cpulse-b { animation-delay: 1.4s; }
   @keyframes cmPulse {
-    0% { transform: scale(1); opacity: 0; }
+    0% { transform: scale(1.6); opacity: 0; }
     8% { opacity: 0.7; }
     55% { opacity: 0.26; }
-    100% { transform: scale(4.6); opacity: 0; }
+    100% { transform: scale(5.2); opacity: 0; }
   }
   /* v21.7.9 (#73933·IMG_0045) — 반경·도보·차량·다각형 모든 모드: 레이더 스캔 중(body.zone-scanning · sonar-on · radar-hold · scan-hold · sonar-hold)에도
      중심 빨간원(.cmark)의 흰 테두리(2px solid #FFFFFF)는 그대로 유지한다(v21.6.9의 border-color: transparent 제거) —
      바깥쪽 숨쉬는 파장 링(.cpulse)만 스캔 중 숨기고, 스캔이 끝나 클래스가 빠지면 부드럽게 복귀(cmPulse 0%→8% 페이드인) */
   body.zone-scanning .cmark, body.sonar-on .cmark, body.radar-hold .cmark, body.scan-hold .cmark, body.sonar-hold .cmark, body.summary-loading .cmark { border-color: #FFFFFF; box-shadow: 0 1px 5px rgba(239, 68, 68, 0.42), 0 1px 3px rgba(15, 23, 42, 0.28); }
-  body.zone-scanning .cmark .cpulse, body.sonar-on .cmark .cpulse, body.radar-hold .cmark .cpulse, body.scan-hold .cmark .cpulse, body.sonar-hold .cmark .cpulse, body.summary-loading .cmark .cpulse, body.survey-busy .cmark .cpulse, body.radar-live .cmark .cpulse { animation: none !important; opacity: 0 !important; transform: scale(1); display: none !important; }   /* v21.9.28 (#79655) — body.radar-live: ZONE_SCAN 레이더가 도는 동안(페이드 꼬리 포함) 파장 완전 숨김 → 레이더 완료 직후에만 복귀 */
+  body.zone-scanning .cmark .cpulse, body.sonar-on .cmark .cpulse, body.radar-hold .cmark .cpulse, body.scan-hold .cmark .cpulse, body.sonar-hold .cmark .cpulse, body.summary-loading .cmark .cpulse, body.survey-busy .cmark .cpulse, body.radar-live .cmark .cpulse, body.wipe-revealing .cmark .cpulse { animation: none !important; opacity: 0 !important; transform: scale(1); display: none !important; }   /* v21.9.28 (#79655) — body.radar-live: ZONE_SCAN 레이더가 도는 동안(페이드 꼬리 포함) 파장 완전 숨김 → 레이더 완료 직후에만 복귀 */
   @media (prefers-reduced-motion: reduce) {
     .cmark { transition: none; }
-    .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.4); }
+    .cmark .cpulse { animation: none; opacity: 0.3; transform: scale(2.6); }
     .cmark .cpulse.cpulse-b { display: none; }
   }
   /* v21.9.1 (#75309·IMG_0078) — 중심 빨간 핀(.cmark) 바로 아래 「SITE」 라벨: 빨간 굵은 글씨 + 흰 외곽선 · 근거리(줌 ≥15)에서만 표시(광역 줌 ≤14 자동 숨김 · body.cmark-site-on) */
@@ -1230,14 +1233,14 @@
   #zoneScan .zr-disc { position: absolute; inset: 0; border-radius: 50%; border: 0; outline: 0; box-shadow: none; background: conic-gradient(from 0deg at 50% 50%, rgba(37,99,235,0) 0deg, rgba(37,99,235,0) 132deg, rgba(37,99,235,0.10) 196deg, rgba(37,99,235,0.22) 248deg, rgba(37,99,235,0.38) 296deg, rgba(59,130,246,0.60) 330deg, rgba(59,130,246,0.86) 349deg, rgba(96,165,250,0.98) 357.5deg, rgba(219,234,254,1) 359.4deg, rgba(37,99,235,0) 360deg); -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 22px, rgba(0,0,0,0.30) 26px, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.96) 40%, rgba(0,0,0,0.80) 58%, rgba(0,0,0,0.42) 78%, rgba(0,0,0,0) 98%); mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 22px, rgba(0,0,0,0.30) 26px, rgba(0,0,0,0.92) 34%, rgba(0,0,0,0.96) 40%, rgba(0,0,0,0.80) 58%, rgba(0,0,0,0.42) 78%, rgba(0,0,0,0) 98%); opacity: 0; transform: rotate(0deg); will-change: transform, opacity; }
   #zoneScan .zr-wrap.in .zr-disc { animation: zrSweep 1s linear 1 both; }   /* v21.2.5 (#68026) — 등속(linear) 1.0초: t=0 12시(0°) → 250ms 3시 → 500ms 6시 → 750ms 9시 → 1000ms 12시 완료 · conic-gradient 선두 엣지(359.4°→360° 컷)가 rotate(0)에서 정확히 12시를 가리킴 */
   @keyframes zrSweep { 0% { transform: rotate(0deg); opacity: 0; } 9% { transform: rotate(32.4deg); opacity: 1; } 80% { transform: rotate(288deg); opacity: 1; } 100% { transform: rotate(360deg); opacity: 0; } }
-  #zoneScan .zr-rim { position: absolute; inset: 0; border-radius: 50%; border: 0; outline: 0; box-shadow: none; background: radial-gradient(circle closest-side at 50% 50%, rgba(59,130,246,0) 0%, rgba(59,130,246,0) 34%, rgba(59,130,246,0.12) 58%, rgba(96,165,250,0.28) 80%, rgba(59,130,246,0.10) 93%, rgba(59,130,246,0) 100%); -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 22px, rgba(0,0,0,1) 30px, rgba(0,0,0,1) 100%); mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 22px, rgba(0,0,0,1) 30px, rgba(0,0,0,1) 100%); opacity: 0; transform: scale(0.14); transform-origin: 50% 50%; will-change: transform, opacity; }
+  #zoneScan .zr-rim { position: absolute; inset: 0; border-radius: 50%; border: 0; outline: 0; box-shadow: none; background: radial-gradient(circle closest-side at 50% 50%, rgba(59,130,246,0) 0%, rgba(59,130,246,0) 34%, rgba(59,130,246,0.12) 58%, rgba(96,165,250,0.28) 80%, rgba(59,130,246,0.10) 93%, rgba(59,130,246,0) 100%); -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 22px, rgba(0,0,0,1) 30px, rgba(0,0,0,1) 100%); mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 22px, rgba(0,0,0,1) 30px, rgba(0,0,0,1) 100%); opacity: 0; transform: scale(0.62); transform-origin: 50% 50%; will-change: transform, opacity; }
   #zoneScan .zr-wrap.in .zr-rim { animation: zrWave 1s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
-  @keyframes zrWave { 0% { opacity: 0; transform: scale(0.14); } 22% { opacity: 1; } 64% { opacity: 0.55; } 100% { opacity: 0; transform: scale(1); } }
+  @keyframes zrWave { 0% { opacity: 0; transform: scale(0.62); } 22% { opacity: 1; } 64% { opacity: 0.55; } 100% { opacity: 0; transform: scale(1); } }   /* v21.9.30.5 (#83235·#83252) — 내부 22px 구멍(스케일 0.62 → 13.6px)이 빨간 핀(반지름 10px) 바깥에서 시작하는 도너츠 파장 */
   /* v21.3.6 (#68992) — 비샤드 실시간 조회 대기 중: 데이터가 도착할 때까지 12시→12시 360° 레이더를 끊김 없이 연속 회전(linear infinite) · 도착하면 .loop 를 빼고 위 1.0초 zrSweep(12시 출발)으로 마무리 */
   #zoneScan .zr-wrap.in.loop .zr-disc { animation: zrLoop 1s linear infinite; }
   @keyframes zrLoop { 0% { transform: rotate(0deg); opacity: 1; } 100% { transform: rotate(360deg); opacity: 1; } }
   #zoneScan .zr-wrap.in.loop .zr-rim { animation: zrWaveLoop 1.5s cubic-bezier(0.33, 0, 0.67, 1) infinite; }
-  @keyframes zrWaveLoop { 0% { opacity: 0; transform: scale(0.14); } 28% { opacity: 0.72; } 72% { opacity: 0.28; } 100% { opacity: 0; transform: scale(1); } }
+  @keyframes zrWaveLoop { 0% { opacity: 0; transform: scale(0.62); } 28% { opacity: 0.72; } 72% { opacity: 0.28; } 100% { opacity: 0; transform: scale(1); } }
   /* v21.4.3 (#69691) · v21.7.6 (#73616) — 도보·차량·다각형 권역(poly-clip): 회전하는 스캔 부채꼴과 무테 확산 파장(테두리 없음) 모두 권역 폴리곤(clip-path: polygon) 안쪽에서만 퍼진다 */
   /* ② 미니 조사원 탐색 (신규 실시간 조사) */
   #zoneScan .zw-base { fill: none; stroke: rgba(37,99,235,0.36); stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 0.5 6; }
@@ -3465,6 +3468,9 @@
   body.mode-exp.shared-grid-on .cm-wrap.shared-pin, body.mode-tobacco.shared-grid-on .cm-wrap.shared-pin { display: block !important; visibility: visible !important; opacity: 1 !important; position: absolute; }
   body.mode-exp.shared-grid-on .cm-wrap.shared-pin *, body.mode-tobacco.shared-grid-on .cm-wrap.shared-pin * { visibility: visible !important; }
   body.mode-exp.shared-grid-on .cm-wrap.shared-pin .cpulse, body.mode-tobacco.shared-grid-on .cm-wrap.shared-pin .cpulse { visibility: visible !important; }   /* v21.9.30.1 (#81630) — 담배공고도 공유 그리드 SITE 핀 유지 */
+  /* v21.9.30.5 (#83210·#83220) — 공유 그리드 SITE 핀에서도 스캔·레이더·와이프 중 .cpulse 완전 숨김(위 visibility: visible !important 무력화) */
+  body.shared-grid-on:is(.tobacco-peek-on,.mode-closed,.mode-exp,.mode-tobacco):is(.zone-scanning,.sonar-on,.radar-hold,.scan-hold,.sonar-hold,.summary-loading,.survey-busy,.radar-live,.wipe-revealing) .cm-wrap.shared-pin .cpulse,
+  body.shared-grid-on:is(.tobacco-peek-on,.mode-closed,.mode-exp,.mode-tobacco):is(.zone-scanning,.sonar-on,.radar-hold,.scan-hold,.sonar-hold,.summary-loading,.survey-busy,.radar-live,.wipe-revealing) .cm-wrap.shared-pin .cpulse * { display: none !important; animation: none !important; opacity: 0 !important; visibility: hidden !important; }
   @media (min-width: 900px) {
     body.tobacco-peek-on #detail { left: 16px; bottom: 16px; max-height: calc(100dvh - 76px); }
     body.tobacco-peek-on.tb-panel-side #detail { left: 436px; }
@@ -15152,7 +15158,7 @@
   var livePillPct = $('livePillPct'), livePillBar = $('livePillBar');
   /* v20.12 — 진행률 표시는 rAF + 지수 감쇠(lerp)로 매 프레임 부드럽게 따라간다.
      lp.target = 실제 우선 집합(그리드 안) 처리 비율에서 나온 목표, lp.pct = 화면 표시값 · CSS transition 없이 transform: scaleX 로 GPU 합성 */
-  var lp = { on: false, pct: 0, target: 0, label: '', names: [], jobs: {}, done: 0, timer: null, raf: 0, finishing: false, finishScheduled: false, startedAt: 0, labelTimer: null, outTimer: null, hideTimer: null, lastPctText: -1, auxHold: false, auxTimer: null, auxStartedAt: 0 };
+  var lp = { on: false, pct: 0, target: 0, label: '', names: [], jobs: {}, done: 0, timer: null, raf: 0, finishing: false, finishScheduled: false, startedAt: 0, labelTimer: null, outTimer: null, hideTimer: null, lastPctText: -1, auxHold: false, auxTimer: null, auxStartedAt: 0, estMs: 6000, timeTimer: null };
 
   /* 0~70% 라벨: '해당(둔산동) 상권조사 중입니다.' / 여러 동이면 '해당(갈마동,월평동) …' (최대 3개, 4개 이상은 외 N곳)
      v20.4 — 완료한 동 수를 ' (n/total동)' 로 함께 표시 */
@@ -15231,6 +15237,10 @@
     clearInterval(lp.timer); clearTimeout(lp.outTimer); clearTimeout(lp.hideTimer); clearTimeout(lp.labelTimer);
     lp.on = true; lp.jobs = {}; lp.pct = 0; lp.target = 0; lp.label = ''; lp.names = []; lp.done = 0;
     lp.finishing = false; lp.finishScheduled = false; lp.startedAt = Date.now(); lp.lastPctText = -1;
+    /* v21.9.30.5 (#83300) — 예상 소요(6초) 기준 시간 비례 균등 보간: 0→95%를 시간에 비례해 올리고 실제 완료 순간 100% 스냅 */
+    lp.estMs = 6000;
+    clearInterval(lp.timeTimer);
+    lp.timeTimer = setInterval(lpTickTime, 100);
     lpAuxHoldStop();
     /* v20.10.1 (#63543) — 상권조사 시작 시 권역 팝오버는 반드시 닫혀 있어야 한다(조사 카드·지도를 가리지 않게 · 주변 버튼 복귀) */
     if (typeof radiusPopOpen === 'function' && typeof radiusPopIsOpen === 'function' && radiusPopIsOpen()) radiusPopOpen(false);
@@ -15264,6 +15274,14 @@
     lpLabel(lpCurLabel(lp.pct));   // (n/total동) 문구 즉시 갱신
   }
   function lpKick() { if (!lp.on) return; lpTick(); }
+  /* v21.9.30.5 (#83300) — 시간 비례 크리프: 경과/예상(6s) × 95% (실제 단계 값보다 크면 그쪽 우선 · 절대 뒤로 가지 않음) */
+  function lpTickTime() {
+    if (!lp.on) { clearInterval(lp.timeTimer); lp.timeTimer = null; return; }
+    var el = Date.now() - lp.startedAt;
+    var est = lp.estMs > 0 ? lp.estMs : 6000;
+    var tp = Math.min(95, 95 * el / est);
+    if (tp > lp.target && !(lp.auxHold)) lpPaint(tp);
+  }
   function lpTick() {
     if (!lp.on) return;
     var keys = Object.keys(lp.jobs), sum = 0, i;
@@ -15277,6 +15295,7 @@
     if (!lp.on || lp.finishScheduled) return;
     lp.finishScheduled = true;
     lp.on = false;
+    clearInterval(lp.timeTimer); lp.timeTimer = null;
     lpAuxHoldStop();
     try { surveyBusySync(); } catch (eSb2) {}
     if (lp.raf) { try { cancelAnimationFrame(lp.raf); } catch (e) {} lp.raf = 0; }
@@ -15308,6 +15327,7 @@
     lp.on = false;
     if (lp.raf) { try { cancelAnimationFrame(lp.raf); } catch (e) {} lp.raf = 0; }
     clearInterval(lp.timer); lp.timer = null;
+    clearInterval(lp.timeTimer); lp.timeTimer = null;
     clearTimeout(lp.outTimer);
     livePill.classList.add('out');
     lp.hideTimer = setTimeout(function () {
@@ -15340,7 +15360,7 @@
       if (document.body.classList.contains('mode-tobacco') || document.body.classList.contains('mode-kinder') || document.body.classList.contains('mode-newapt') || document.body.classList.contains('mode-exp') || document.body.classList.contains('mode-closed')) return;
       PIN_BUSY.on = true; PIN_BUSY.saw = false;
       clearTimeout(PIN_BUSY.t);
-      PIN_BUSY.t = setTimeout(function () { PIN_BUSY.on = false; PIN_BUSY.saw = false; try { surveyBusySync(); } catch (ePBT) {} }, 12000);
+      PIN_BUSY.t = setTimeout(function () { PIN_BUSY.on = false; PIN_BUSY.saw = false; try { surveyBusySync(); } catch (ePBT) {} }, 30000);   /* v21.9.30.5 (#83289) — 드래그 재분석은 완료+와이프까지 survey-busy 유지(최대 30초 안전 해제) */
       document.body.classList.add('survey-busy');
       try { surveyBusySync(); } catch (ePBS) {}
     } catch (e) {}
@@ -15371,11 +15391,15 @@
            v21.9.30.1 (#81578) — 레이더가 아직 페이드아웃 중이면 그 시간만큼 미루고「레이더 정지 후에만」 같은 SITE 픽셀 중심에서 실행(겹침 0) */
         try {
           var __wd = (typeof ZONE_SCAN !== 'undefined' && ZONE_SCAN && ZONE_SCAN.fadeRemain) ? ZONE_SCAN.fadeRemain() : 0;
+          /* v21.9.30.5 (#83278) — 레이더 페이드 → 원형 와이프 → 그 뒤에만 .cpulse 숨쉬기 (3단계 겹침 0) */
+          try { document.body.classList.add('wipe-revealing'); } catch (eWr0) {}
+          clearTimeout(resultWipeFailsafeT);
+          resultWipeFailsafeT = setTimeout(function () { resultWipeFailsafeT = 0; try { document.body.classList.remove('wipe-revealing'); } catch (eWf) {} }, 1800);
           if (__wd > 0) {
             clearTimeout(resultWipeDelayT);
             resultWipeDelayT = setTimeout(function () {
               resultWipeDelayT = 0;
-              try { if (document.body && document.body.classList.contains('survey-busy')) return; if (typeof startResultWipe === 'function') startResultWipe(); } catch (eW1) {}
+              try { if (document.body && document.body.classList.contains('survey-busy')) { document.body.classList.remove('wipe-revealing'); return; } if (typeof startResultWipe === 'function') startResultWipe(); } catch (eW1) {}
             }, Math.ceil(__wd) + 8);
           } else { startResultWipe(); }
         } catch (eW) {}
@@ -15411,7 +15435,7 @@
   }
   /* v21.9.3 (#75527·#75537) — 완료 순간 결과 레이어(마커·히트맵·권역 도형 = Naver 지도 결과 pane z=100)를
      중심 좌표에서 바깥으로 clip-path: circle(0%→150%) 로 약 0.52s ease-out 와이프 공개 후 clip-path: none 정리 */
-  var resultWipeTimer = 0, resultWipeRaf = 0, resultWipeDelayT = 0;
+  var resultWipeTimer = 0, resultWipeRaf = 0, resultWipeDelayT = 0, resultWipeFailsafeT = 0;
   function resultWipePane() {
     try {
       if (typeof ENGINE === 'undefined' || !ENGINE) return null;
@@ -15450,12 +15474,13 @@
   }
   function startResultWipe(retry) {
     try {
-      if (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) return;
-      if (typeof state === 'undefined' || !state || !state.active) return;
-      if (typeof dedActive === 'function' && dedActive()) return;
+      if (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) { try { document.body.classList.remove('wipe-revealing'); } catch (eWpr) {} return; }
+      if (typeof state === 'undefined' || !state || !state.active) { try { document.body.classList.remove('wipe-revealing'); } catch (eWpv) {} return; }
+      if (typeof dedActive === 'function' && dedActive()) { try { document.body.classList.remove('wipe-revealing'); } catch (eWpd) {} return; }
       var pane = resultWipePane();
       if (!pane) {   /* v21.9.28 — pane 탐색이 한 박자 늦었을 때 1회만 재시도 */
         if (!retry) setTimeout(function () { try { startResultWipe(1); } catch (eWr) {} }, 60);
+        else { try { document.body.classList.remove('wipe-revealing'); } catch (eWpn) {} }
         return;
       }
       var c = resultWipeCenter();
@@ -16819,7 +16844,7 @@
     function stop() {
       if (!init()) return;
       looping = false; finalizing = false; pending = false;
-      try { if (document.body) document.body.classList.remove('radar-live'); } catch (eRn2) {}
+      /* v21.9.30.5 (#83210) — stop() 페이드아웃 중에도 radar-live 유지 → finishHide()에서 해제 */
       loopIdleSince = 0; loopStartedAt = 0;
       clearTimeout(fadeTimer); fadeTimer = null;
       clearTimeout(radarTimer); radarTimer = null;
@@ -16849,7 +16874,8 @@
       sonarEndNotify();
       setHold(false);
       sonarPingOff();
-      try { if (document.body) document.body.classList.remove('zone-scanning', 'radar-hold', 'scan-hold', 'sonar-on', 'sonar-hold', 'radar-live'); } catch (e1) {}
+      /* v21.9.30.5 (#83210) — 페이드아웃(240ms) 중에는 radar-live 유지(→ .cpulse 겹침 0) · finishHide()에서만 해제 */
+      try { if (document.body) document.body.classList.remove('zone-scanning', 'radar-hold', 'scan-hold', 'sonar-on', 'sonar-hold'); } catch (e1) {}
       if (zrWrap) zrWrap.classList.remove('in', 'loop');
       if (root) { root.classList.remove('on'); root.classList.add('out'); }
       on = false;
@@ -33060,7 +33086,7 @@
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
-    '2026.12.31-v21.9.30.5 — (#82790·#82830·#82842·#82854·#82865·#82868·#82879·#82890·#82893·#82904·#82971·#82983·#82996·#83018·#83030·#83033) 레이어 옵션 카드 전체 · 옵션값 기본 ON · 학원·교습소 분리 · 인허가 폰트/탭 정리: ① (#82790) 상권분석 시트 학교·대학 아래 「레이어 옵션」 카드 — 지도 레이어 옵션값 9개(업소수·종합병원·유치원·학원·교습소·도서관·공단·기업·신축APT·공공기관·정비구역) + 추가 상권(숙박 · 기본 OFF)을 0건이어도 빠짐없이 상시 표시 · 칩에 개수/조회 중…/OFF · 탭 = 즉시 ON/OFF · 지도 레이어 체크박스와 1:1 양방향 동기화(0건이던 죽동로 72에서 카드가 숨던 원인 해소) ② (#82830) 옵션값 9개 기본 ON(LAYER_SCHEMA_V 219305 1회 마이그레이션) · 숙박 기본 OFF 유지 ③ (#82830) 업소수 ↔ 학원·교습소 분리 — /api/stores에서 교육(학원·교습소) 제거(totalCount·byLarge·stores) → 업소수 알약·상가 목록·상권내 업종·상가 업소수 모두 일반 업소만 · 상권내 업종에서 학원 제외 후 비중 100% 재계산 ④ (#82842·#82854·#82865·#82868·#82879) 부채꼴 5버튼 확정 — 전체 · 세대 · 업소 · 학원·교습소(단독 보기 토글) · 경쟁점(맨 아래) · 기존 「추가」 팝업/코드 제거 · 레이어 조작 시 팝업·토스트 없음 ⑤ (#82890·#82893) 인허가 PDF 출력 순서 2단 행 — 번호 원형 배지 20px + 제목 12.5px/600 + 설명 11px/400(기울임 0 · em font-style normal 전수) · 상호 빈 값 「· 상호:」 라벨 제거 ⑥ (#82904) 사업장 전화번호 입력란 삭제 ⑦ (#82971) 주업태·주종목 3단 라벨 — 비워 놓음 | 일반 입력 | 가매장 정보 (3열 균등) ⑧ (#82983·#82996·#83018·#83030·#83033) 하단 4탭 2줄 라벨 — 상권분석 (MAP) · 인허가 (FORM) · 담당설정 (PROFILE) · 환경설정 (Setup) · ⑨ (#83135) 대전 5개 구(동·중·서·유성·대덕) 담배소매인 거리 조례 50m 확인됨 — 담당설정 조례표 「50m · 확인됨 · 대전 OO구 규칙」 · 거리 화살표 상한 자동 50m · ⑩ (#83172·#83184·#83195) 레이어 옵션 카드 삭제 → 상권 인프라 안 숙박업과 같은 아코디언 행(데이터 있는 레이어만 자동 생성 · 0건 숨김 · 큰 제목 탭 = 레이어 ON/OFF 토글/숨김 표시 · 화살표 탭 = 거리순 목록 · 항목 탭 = SITE 화살표 연결 유지 · 레이어 체크박스 1:1) · ?v=219305',
+    '2026.12.31-v21.9.30.5 — (#82790·#82830·#82842·#82854·#82865·#82868·#82879·#82890·#82893·#82904·#82971·#82983·#82996·#83018·#83030·#83033) 레이어 옵션 카드 전체 · 옵션값 기본 ON · 학원·교습소 분리 · 인허가 폰트/탭 정리: ① (#82790) 상권분석 시트 학교·대학 아래 「레이어 옵션」 카드 — 지도 레이어 옵션값 9개(업소수·종합병원·유치원·학원·교습소·도서관·공단·기업·신축APT·공공기관·정비구역) + 추가 상권(숙박 · 기본 OFF)을 0건이어도 빠짐없이 상시 표시 · 칩에 개수/조회 중…/OFF · 탭 = 즉시 ON/OFF · 지도 레이어 체크박스와 1:1 양방향 동기화(0건이던 죽동로 72에서 카드가 숨던 원인 해소) ② (#82830) 옵션값 9개 기본 ON(LAYER_SCHEMA_V 219305 1회 마이그레이션) · 숙박 기본 OFF 유지 ③ (#82830) 업소수 ↔ 학원·교습소 분리 — /api/stores에서 교육(학원·교습소) 제거(totalCount·byLarge·stores) → 업소수 알약·상가 목록·상권내 업종·상가 업소수 모두 일반 업소만 · 상권내 업종에서 학원 제외 후 비중 100% 재계산 ④ (#82842·#82854·#82865·#82868·#82879) 부채꼴 5버튼 확정 — 전체 · 세대 · 업소 · 학원·교습소(단독 보기 토글) · 경쟁점(맨 아래) · 기존 「추가」 팝업/코드 제거 · 레이어 조작 시 팝업·토스트 없음 ⑤ (#82890·#82893) 인허가 PDF 출력 순서 2단 행 — 번호 원형 배지 20px + 제목 12.5px/600 + 설명 11px/400(기울임 0 · em font-style normal 전수) · 상호 빈 값 「· 상호:」 라벨 제거 ⑥ (#82904) 사업장 전화번호 입력란 삭제 ⑦ (#82971) 주업태·주종목 3단 라벨 — 비워 놓음 | 일반 입력 | 가매장 정보 (3열 균등) ⑧ (#82983·#82996·#83018·#83030·#83033) 하단 4탭 2줄 라벨 — 상권분석 (MAP) · 인허가 (FORM) · 담당설정 (PROFILE) · 환경설정 (Setup) · ⑨ (#83300) 조사 진행률 시간 비례 균등 보간 — 0→95%를 예상 6초 기준 시간 비례(100ms 간격) · 실제 완료 순간 100% 스냅 · ⑩ (#83210·#83220·#83235·#83252·#83261·#83278·#83289) 레이더·숨쉬기 겹침 근본 수정: finishNow/stop 페이드아웃 중 radar-live 유지 → finishHide에서만 해제 · 공유 그리드 SITE 핀 .cpulse 스캔 중 강제 숨김 · 레이더·숨쉬기 도너츠(핀 바깥 투명 구멍) · 빨간 중심 핀 z-index 1200 맨 앞 · 완료 순서 레이더 → 와이프(wipe-revealing) → 숨쉬기 3단계 · 드래그 재분석 미리보기 차단 유지 · ⑨ (#83135) 대전 5개 구(동·중·서·유성·대덕) 담배소매인 거리 조례 50m 확인됨 — 담당설정 조례표 「50m · 확인됨 · 대전 OO구 규칙」 · 거리 화살표 상한 자동 50m · ⑩ (#83172·#83184·#83195) 레이어 옵션 카드 삭제 → 상권 인프라 안 숙박업과 같은 아코디언 행(데이터 있는 레이어만 자동 생성 · 0건 숨김 · 큰 제목 탭 = 레이어 ON/OFF 토글/숨김 표시 · 화살표 탭 = 거리순 목록 · 항목 탭 = SITE 화살표 연결 유지 · 레이어 체크박스 1:1) · ?v=219305',
     '2026.12.31-v21.9.30.4 — (#82192·#82195·#82206·#82216·#82228·#82245·#82257·#82269·#82279·#82287·#82299·#82302·#82306·#82318·#82330·#82339·#82351·#82358·#82362·#82376·#82379·#82381·#82392·#82409·#82426·#82438·#82450·#82459~#82531·#82572·#82597·#82608·#82619·#82628·#82631·#82642·#82653) 인허가 다이어트·담배 거리 화살표·추가 상권: ① (#82192·#82195·#82206) 담배소매인 모드 SITE → 가까운 담배소매인 핀 흐르는 점선 화살표 + 직선 Nm (담당설정 조례 자동/수동 50·100m 연동 · 미확인 지자체 100m · 최대 10개 +N곳) ② (#82216) 신축APT·노유자시설 진입·관심 지역 변경 시 목록 1번 물건으로 자동 이동 + .sel-trace ③ (#82228) 상단 7칩 담배공고 | 신축APT 사이 1px 세로 구분선 ④ (#82245·#82257·#82269·#82279·#82287·#82299·#82302) 인허가 PC 좌 37% 고밀도 컴팩트 폼 / 우 63% 큰 A4 미리보기 · 전역 「신청 유형」 카드 삭제(기본 신규) · 서식 줄 오른쪽 유형 칩(신규 블루·정정 앰버·지원 서식만 토글)+필요사항 태그 · 서식별 유형대로만 미리보기·PDF 출력 ⑤ (#82597) 신청자·공동명의·위임자 3행 정렬(이름|주민번호 · 주소+주소 찾기 전체 폭 · 동·호|연락처) · 주소+동·호 PDF 조합 ⑥ (#82608·#82619·#82628·#82631) 종량제봉투 판매소 자동 매칭 — 사업장 주소 비면 담당설정 개발 담당지역으로 자동 결정(2곳 이상 1클릭 칩) ⑦ (#82642·#82653) 위임장 민원명 자동 — 사업자등록(별지 4·11호) 공식 위임란 그대로 · 그 외 모든 서식 뒤 기본 위임장/공동사업자 위임장에 「{민원명}과 관련한 모든 사항」 ⑧ (#82306~#82381) 담당설정 3카드 초슬림 — 브랜드 5열 균등 BI/브랜드명(CU·GS25·세븐일레븐·이마트24·개인) · GPS 시·도 자동 선택+가까운 구·군 우선 · 기본 반경 카드 삭제(레일 마지막 반경 영구 기억) · 조례 위치 기준 자동 매칭(서울 100m·부산 50m·미확인 100m 확인 필요) ⑨ (#82392·#82409·#82572) 전 탭 토큰 통일 ⑩ (#82426~#82450) 경쟁점 목록 24px flush-left BI + 2줄 행 ⑪ (#82459~#82531) 「상권내 업종」 헤더 줄 「표시 중 [전체 보기]」 · 「추가 상권」= 비중 막대+컬러 점 알약+헤더 [해제](숙박 포함·기본 OFF·부채꼴 추가와 1:1)',
     '2026.12.31-v21.9.30.3 — (#81900·#81903·#81959·#81969·#81980·#81992·#82004·#82019·#82021·#82023·#82034·#82048·#82070·#82075·#82094·#82108·#82122·#82128) 설치 모드·상가핀·선택흔적: ① (#81900·#81903) 담당설정에서 담당지역을 저장하면 siteon-shards manifest 와 대조해 해당 시·군·구 동 샤드(.json.gz)를 Cache API(siteon-shards-v1)에 자동 설치 — 진행 바 + [백그라운드로 계속] · 샤드 없는 지역은 즉시 「현재 샤드 미제공 지역 · 실시간 조회로 동작합니다」 안내 ② (#81959) 상가 업소 건물 묶음 줄 클릭 → 아코디언 펼침과 동시에 지도에 건물 위치 핀 + SITE → 건물 흐르는 점선 화살표 · 상위 중분류 칩 클릭 → 해당 업종 핀 임시 강조(재클릭 해제) ③ (#81969·#81980) 기본 분석지도에서 흰 「숙박」 알약 핀 제외 — 숙박업 목록 항목 클릭 또는 상가 업소 › 일반 숙박 칩일 때만 표시 · 숙박업 항목 클릭 시 포커스 핀에 실제 상호 · 객실 수(예: 허니 · 18실) ④ (#81992·#82004) 시트 내 전 목록 공통 클릭 흔적 .sel-trace(#EFF6FF + 왼쪽 3px #2563EB + 제목 볼드 · 다른 항목 누르면 이동) ⑤ (#82019·#82021·#82023·#82048) 추가 레이어 카드 — 발견 항목 1건 이상이면 기본 펼침 · 헤더 「발견된 레이어 · 눌러서 선택 활성화」 + 접힘 요약 · 0건 숨김 · 지도 레이어 기본 OFF 유지 · (#82034) 공단·기업 조회 실패 토스트/빈 오류 줄 제거(조용히 숨김) ⑥ (#82070·#82075) PC 우측 레일 팝업(권역·레이어·범례) 우측 하단 하단 정렬(레일 왼쪽)으로 이동 · (#82094·#82108) PC 부채꼴 버튼을 시트 바로 옆(시트 열림 420px / 접힘·없음 16px)으로 이동하고 위·오른쪽으로 펼침 — 현재 모드 알약 겹침 0 ⑦ (#82122·#82128) 부채꼴 5번째 버튼 「추가」 — 발견된 추가 레이어 선택 팝업(0건 숨김 · 시트 카드와 1:1 동기화)',
     '2026.12.31-v21.9.30.2 — (#81715·#81722·IMG_0123·#81740·#81754·#81766·#81775·#81806·#81820·#81834·#81848·#81867·#81245) 인허가 공식 서식 5종 PDF 연결 + 준비물 첨부 A4 합본 + 동 검색 광역 보기: ① (#81715·#81722) 인허가 「사업장 정보」 순서 — 사업장 주소 + [지도 주소]·[주소 찾기] 위로, 층·호 아래로 · 모바일에서 두 버튼을 라벨 줄 우측으로 빼 사업장 주소 입력칸 전체 폭 100% ② (#81754) 「신청자(경영주) 정보」 — 신청자 1 (경영주) / 공동명의 시 신청자 2 (공동명의) · 위임장은 법정 표기(위임인·수임인) 유지 ③ (#81740·#81766) 공식 서식 5종 실제 앞장 PDF 연결 — 담배 소매인지정신청서(별지 제12호) · 식품 영업 신고서(별지 제37호 · 휴게음식점/식품자동판매기) · 건강기능식품 영업신고서(별지 제6호) · 안전상비의약품 판매자 등록신청서(별지 제9호) → 각각 [신청서 앞장 → 위임장 뒷장] · 식품 신고서 성명·주소 괄호 안내문 masks[] 흰색 마스킹 · (#81245) 식품용수 기본 수돗물 √ · 지하수 선택 가능(기본 미체크) · 서식에 필요한 사업자등록번호·전화·영업면적·이메일 조건부 입력 ④ (#81775·#81806·#81820·#81834·#81848) 준비물 [첨부] — 공통·서식별 준비물 각 줄 우측 [첨부](파일명·장수·× 삭제) · 이미지/PDF를 브라우저 메모리에서만 받아 A4 비율 유지 합본 · 체크박스 ON/OFF와 PDF 포함 1:1 연동(해제 시 실시간 미리보기 쪽수·PDF 즉시 제외) · 담당설정 5번 카드 제거 → 대리인 신분증 사본 업로드·안내(현재 기기 보관 · 모바일↔PC 연동 안 됨) · 포함/제외 토글을 인허가 「위임자 (대리인 · 담당자)」 섹션으로 통합(기본 ON) ⑤ (#81867) 메인 검색 자동완성 — 순수 동/읍/면/리 검색이면 맨 첫 줄 「OO동 전체 보기 (광역 지도)」 전용 항목 → 광역 줌(모바일 14·PC 15) 이동 · ?v=219302',
