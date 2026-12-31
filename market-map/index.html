@@ -21672,8 +21672,10 @@
     var b = document.body.classList;
     if (b.contains('mode-tobacco') || b.contains('mode-kinder') || b.contains('mode-newapt') || b.contains('mode-exp') || b.contains('mode-closed')) return;
     if (state.sheetCollapsed) { try { setCollapsed(false); } catch (e) {} }
-    var sb = document.getElementById('sBody');
-    if (sb && typeof sc === 'number' && sc > 0) { try { sb.scrollTop = sc; } catch (e2) {} }
+    if (typeof sc !== 'number' || !(sc > 0)) return;
+    /* v21.9.30.5 (#83427) — 펼침 직후 높이 전환이 끝난 뒤에도 이전 스크롤 위치 유지(늦게 스크롤이 0으로 리셋되는 것 방지) */
+    var applySc = function () { if (state.sheetCollapsed) return; var sb = document.getElementById('sBody'); if (sb) { try { sb.scrollTop = sc; } catch (e2) {} } };
+    applySc(); setTimeout(applySc, 120); setTimeout(applySc, 340);
   }
   function sheetAutoRRestoreDed() {
     if (!isMobileViewport()) return;
