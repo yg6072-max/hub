@@ -475,10 +475,10 @@
   .detail { position: fixed; z-index: 620; left: 50%; transform: translateX(-50%); width: calc(100% - 20px); max-width: var(--col); bottom: calc(var(--sheet-h) + 10px + var(--tab-h, 0px)); border-radius: 16px; padding: 11px 14px 12px; transition: bottom 0.25s, opacity 0.15s; }
   body.sheet-open .detail { opacity: 0; pointer-events: none; }
   .detail .dclose { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 16px; font-weight: 700; cursor: pointer; }
-  .detail .d-top { display: flex; align-items: center; gap: 6px; padding-right: 30px; min-width: 0; }
+  .detail .d-top { display: flex; align-items: center; gap: 8px; padding-right: 30px; min-width: 0; }   /* v21.9.30.16 (#84490·IMG_0147) — 아이콘·제목 간격 6→8px */
   .detail .dtag { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
   .detail .dtag svg { width: 12px; height: 12px; display: block; }
-  .detail .d-top strong { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* v21.9.9 (#76319) 제목은 항상 1줄만 */
+  .detail .d-top strong { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* v21.9.9 (#76319) 제목은 항상 1줄만 · v21.9.30.16 (#84490) flex:1 1 auto; min-width:0 — 긴 상호명이 우측 [거리뷰]·× 버튼 밑으로 밀리지 않게 */
   .detail .d-num { margin-top: 3px; display: flex; align-items: baseline; gap: 3px; }
   .detail .d-num b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
   .detail .d-num span { font-size: 12px; font-weight: 700; color: var(--quiet); }
@@ -652,8 +652,16 @@
   .infrarow.optrow .optchev { flex: none; width: 30px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: #94A3B8; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .infrarow.optrow .optchev svg { width: 13px; height: 13px; display: block; transition: transform 0.2s ease, color 0.2s ease; }
   .infrarow.optrow .optchev[aria-expanded="true"] svg { transform: rotate(90deg); color: var(--key2); }
-  .infrarow .optoff { display: none; flex: none; font-size: 10px; font-weight: 800; color: #94A3B8; border: 1px solid #E2E8F0; border-radius: 999px; padding: 1px 6px; line-height: 1.3; }   /* v21.9.30.12 (#84041) — 상가 업소(업소수) 기본 OFF 회색 행에도 같은 「숨김」 배지 */
-  .infrarow.off .optoff { display: inline-block; }
+  .infrarow .optoff { display: none; flex: none; align-items: baseline; gap: 3px; white-space: nowrap; font-size: 10px; font-weight: 800; color: #94A3B8; border: 1px solid #E2E8F0; border-radius: 999px; padding: 1px 6px; line-height: 1.3; }   /* v21.9.30.12 (#84041) — 상가 업소(업소수) 기본 OFF 회색 행에도 같은 「숨김」 배지 */
+  .infrarow.off .optoff { display: inline-flex; }
+  /* v21.9.30.16 (#84412) — 「숨김」 → 디바이스별 「숨김 상태 (터치 시 보임 / 클릭 시 보임)」: PC(≥900px·fine pointer)는 클릭, 모바일·터치(≤899px 또는 coarse pointer)는 터치 안내 */
+  .infrarow .optoff .og-main { font-size: 10px; font-weight: 800; color: #94A3B8; }
+  .infrarow .optoff .og-hint { font-size: 9px; font-weight: 700; color: #A3AFBF; letter-spacing: -0.01em; }
+  .infrarow .optoff .og-hint.og-m { display: none; }
+  @media (max-width: 899px), (pointer: coarse) {
+    .infrarow .optoff .og-hint.og-p { display: none; }
+    .infrarow .optoff .og-hint.og-m { display: inline; }
+  }
   .infrarow.optrow .ival.optq { font-size: 11.5px; font-weight: 700; color: var(--quiet); }   /* v21.9.30.12 (#84041) — 개수 미확보(기본 OFF) 시 「켜서 조회」·「조회 중…」 슬림 회색 텍스트 */
   /* v21.9.30.6 (#834xx·IMG_0129) — 옵션 레이어 제목은 기본 인프라 행과 같은 진한 검정(--text) · OFF일 때만 .infrarow.off 흐림 */
   .infrarow.optrow .optmain .iname { color: var(--text); }
@@ -1031,6 +1039,7 @@
   .cpr { margin-top: 9px; }
   .cpr.hidden { display: none !important; }
   .cpr-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cpr-grid1 { display: grid; grid-template-columns: 1fr; gap: 6px; }   /* v21.9.30.16 (#84437·IMG_0145) — 담당설정 기준이 명시(수동 50/100 · 조례 확인됨)된 경우 적용 기준 1칸 전체 폭 */
   .cpr-card { border: 1px solid #E2E8F0; border-radius: 12px; padding: 8px 10px 9px; background: #FFFFFF; min-width: 0; }
   .cpr-k { font-size: 10px; font-weight: 700; color: #64748B; letter-spacing: -0.01em; }
   .cpr-v { margin-top: 2px; font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -3494,11 +3503,13 @@
   .ds-chip.on i { background: rgba(255, 255, 255, 0.92) !important; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18); }
 
   /* ③ 경쟁점 상세 카드 — 상단 우측 [거리뷰] + [✕] 나란히 */
-  .detail .d-headacts { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 3; }
+  .detail .d-headacts { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 3; flex: none; white-space: nowrap; }
   .detail .d-headacts .dclose { position: static; top: auto; right: auto; flex: none; }
-  .detail .d-headacts .d-pano-top { height: 30px; padding: 0 10px 0 8px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .detail .d-headacts .d-pano-top { height: 30px; padding: 0 10px 0 8px; font-size: 11.5px; font-weight: 800; white-space: nowrap; flex: none; }
   .detail .d-headacts .d-pano-top svg { width: 15px; height: 15px; }
-  .detail.has-pano .d-top { padding-right: 112px; }
+  .detail.has-pano .d-top { padding-right: var(--pano-pad, 122px); }   /* v21.9.30.16 (#84490) — 실제 [거리뷰]+× 폭 + 8px(JS 측정값) · 기본 122px */
+  /* v21.9.30.16 (#84490·IMG_0147) — 담배소매인 상세 카드(#tbReport) 긴 상호명: 1줄 말줄임 대신 깔끔한 2줄 허용(버튼과 겹침 0) */
+  .detail.tbre-detail .d-top strong { flex: 1 1 auto; min-width: 0; font-size: 13.5px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
 
   /* ⑤⑥ 우아한 접힘 · 펼침 — 공통 곡선 cubic-bezier(0.22, 1, 0.36, 1) 0.34s */
   .s-chev svg { transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -4224,7 +4235,7 @@
           <div class="infracap hidden" data-icat="trade">숙박·상권</div>
           <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-lodging" data-detail="lodging" aria-hidden="true"><div class="idd-in"></div></div>
-          <button type="button" class="infrarow" data-layer="stores" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="optoff">숨김</span><span class="ival" id="infra-stores">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="infrarow" data-layer="stores" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.6L5.6 4.8h12.8l1.4 4.8"/><path d="M5.2 9.6V20h13.6V9.6"/><path d="M9.5 20v-4.8h5V20"/><path d="M9 12.4v1.2M15 12.4v1.2"/></svg></i><span class="iname">상가 업소</span><span class="optoff"><span class="og-main">숨김 상태</span><span class="og-hint og-m">(터치 시 보임)</span><span class="og-hint og-p">(클릭 시 보임)</span></span><span class="ival" id="infra-stores">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-stores" data-detail="stores" aria-hidden="true"><div class="idd-in"></div></div>
           <div class="infracap hidden" data-icat="edu">교육</div>
           <button type="button" class="infrarow" data-layer="edu" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.8V16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.2"/><path d="M21 9.5V15"/></svg></i><span class="iname">학교 · 대학</span><span class="ival" id="infra-edu">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -6933,7 +6944,15 @@
     var nearVal = nearCv ? nearTxt.replace(/m$/, '<span>m</span>').replace(/km$/, '<span>km</span>') : '–';
     var distVal = (dist >= 1000 ? (dist / 1000).toFixed(1) : dist) + '<span>' + (dist >= 1000 ? 'km' : 'm') + '</span>';
     var tob50 = dist > 50, tob100 = dist > 100;
-    var tobLimM = 0; try { if (typeof devTobLimit === 'function') tobLimM = devTobLimit().m; } catch (eTobL) {}   /* v21.9.30 — 담당설정 조례/수동 기준과 연동 */
+    var tobLimM = 0, tobExplicit = false;   /* v21.9.30 — 담당설정 조례/수동 기준과 연동
+       v21.9.30.16 (#84437·IMG_0145) — tobExplicit: 담당설정에 기준이 명시된 경우(수동 50/100 또는 조례 확인됨) = 1칸 전체 폭 적용 표시 · 미설정(자동/확인 전)이면 기존 50m/100m 2칸 비교 유지 */
+    try {
+      if (typeof devTobLimit === 'function') {
+        var tobLimObj = devTobLimit() || {};
+        tobLimM = Number(tobLimObj.m) || 0;
+        tobExplicit = (tobLimObj.mode === 'manual') || !!tobLimObj.autoKnown;
+      }
+    } catch (eTobL) {}
     var bld = nearestBuildingTo(c.lat, c.lng, 25);
     var bldAreaM2 = (bld && Number(bld.totArea) > 0) ? Number(bld.totArea) : 0;
     var rowsHtml = '';
@@ -6953,10 +6972,14 @@
       '<div class="cpr-card"><div class="cpr-k">인접 편의점 (직선)</div><div class="cpr-v">' + nearVal + '</div><div class="cpr-s">' + esc(nearSub) + '</div></div>' +
       '</div>' +
       tobBlockHtml +
-      '<div class="cpr-grid2 cpr-tob">' +
-      '<div class="cpr-badge ' + (tob50 ? 'ok' : 'warn') + (tobLimM === 50 ? ' sel' : '') + '"><span class="bk">50m 기준' + (tobLimM === 50 ? ' · 적용' : '') + '</span><b>' + (tob50 ? '여유' : '주의') + '</b></div>' +
-      '<div class="cpr-badge ' + (tob100 ? 'ok' : 'warn') + (tobLimM === 100 ? ' sel' : '') + '"><span class="bk">100m 기준' + (tobLimM === 100 ? ' · 적용' : '') + '</span><b>' + (tob100 ? '여유' : '주의') + '</b></div>' +
-      '</div>' +
+      (tobExplicit && tobLimM
+        ? ('<div class="cpr-grid1 cpr-tob">' +
+          '<div class="cpr-badge ' + ((dist > tobLimM) ? 'ok' : 'warn') + ' sel"><span class="bk">' + tobLimM + 'm 기준 · 담당설정 적용</span><b>' + ((dist > tobLimM) ? '여유' : '주의') + '</b></div>' +
+          '</div>')
+        : ('<div class="cpr-grid2 cpr-tob">' +
+          '<div class="cpr-badge ' + (tob50 ? 'ok' : 'warn') + (tobLimM === 50 ? ' sel' : '') + '"><span class="bk">50m 기준' + (tobLimM === 50 ? ' · 적용' : '') + '</span><b>' + (tob50 ? '여유' : '주의') + '</b></div>' +
+          '<div class="cpr-badge ' + (tob100 ? 'ok' : 'warn') + (tobLimM === 100 ? ' sel' : '') + '"><span class="bk">100m 기준' + (tobLimM === 100 ? ' · 적용' : '') + '</span><b>' + (tob100 ? '여유' : '주의') + '</b></div>' +
+          '</div>')) +
       '<div class="cpr-table">' + rowsHtml +
       '</div>' +
       '<button type="button" class="cpr-toggle" id="cprCircleBtn" role="switch" aria-checked="false" aria-pressed="false"><span class="cpr-tg-tx"><b>교집합 반경 표시</b><small>후보지와 동일 반경 <span id="cprCircleRad">' + state.radius + 'm</span></small></span><span class="cpr-sw" aria-hidden="true"><i></i></span><span class="cpr-tg-state" id="cprCircleState">꺼짐</span></button>' +
@@ -9559,14 +9582,36 @@
   }
   /* 토지이용계획원 — landUse 필드가 생기면 자동 표시, 없으면 안내 문구만 */
   /* 토지이음(토지이용계획원) 연동 —
-     eum.go.kr에 19자리 PNU 직링크(luLandDet.jsp?pnu=…)를 넣어도 서버가 필지 조회 결과를 채워 주지 않고
-     (2026-12-26 실측: 상세 페이지는 200으로 열리지만 소재지·지역지구등 표가 비어 있고, 사이트 자체 주소 조회도 코드 -1 오류),
-     실패·차단에 대비해 지번 주소를 클립보드에 자동 복사한 뒤 토지이음을 연다. */
+     v21.9.30.16 (#84423) — 19자리 PNU 직통 URL 실측 확인(폼 파라미터 add=land&isNoScr=script&mode=search&pnu=…&s_type=1&selGbn=umd):
+     소재지·지목·면적·개별공시지가·용도지역·확인도면·행위제한내용까지 정상 표시된다.
+     (2026-12-26 주석의 「pnu 직링크 불가」는 ?pnu=… 단독 호출 시의 옛 결과 — 위 파라미터 조합은 동작한다.)
+     · 19자리 PNU가 있는 건물: lnkEum 이 이 필지 상세로 바로 열림(클립보드 복사 없음)
+     · PNU를 만들 수 없는 건물만 폴백: EUM_URL + 지번 주소 자동 복사 → 토지이음에서 붙여넣어 확인 */
   var EUM_URL = 'https://www.eum.go.kr/web/ar/lu/luLandDet.jsp';
+  var EUM_DET_QS = '?add=land&isNoScr=script&mode=search&pnu=';
+  var EUM_DET_TAIL = '&s_type=1&selGbn=umd';
   function eumAddrOf(b) {
     if (!b) return '';
     var s = String(b.jibun || b.address || '').trim();
     return s.replace(/\s*\([^)]*\)\s*$/, '').replace(/번지\s*$/, '').trim();
+  }
+  /* v21.9.30.16 (#84423) — 건물의 19자리 PNU: b.pnu 우선 · 없으면 b.sd(10) + b.gb(산 0/1) + b.bun(4) + b.ji(4) 조합 · 만들 수 없으면 '' */
+  function eumPnuOf(b) {
+    if (!b) return '';
+    var p = String(b.pnu == null ? '' : b.pnu).replace(/\D/g, '');
+    if (p.length === 19) return p;
+    var sd = String(b.sd == null ? '' : b.sd).replace(/\D/g, '');
+    if (sd.length >= 10) {
+      var bun = Number(b.bun) || 0, ji = Number(b.ji) || 0;
+      if (bun > 0) {
+        var san = String(b.gb == null ? '0' : b.gb).trim() === '1' ? '1' : '0';
+        return sd.slice(0, 10) + san + pad4(bun) + pad4(ji);
+      }
+    }
+    return '';
+  }
+  function eumDetUrl(pnu) {
+    return EUM_URL + EUM_DET_QS + pnu + EUM_DET_TAIL;
   }
   function copyPlainText(text) {
     if (!text) return Promise.resolve(false);
@@ -9605,17 +9650,29 @@
       }
     }
     var addr = eumAddrOf(b);
+    var pnu = eumPnuOf(b);   /* v21.9.30.16 (#84423) — 19자리 PNU 있으면 토지이음 필지 상세 직통 URL */
     if (lnkEum) {
-      lnkEum.href = EUM_URL;
-      if (addr) lnkEum.title = '토지이음에서 토지이용계획 열기 · 누르면 지번 주소 자동 복사';
+      if (pnu) {
+        lnkEum.href = eumDetUrl(pnu);
+        lnkEum.setAttribute('data-pnu', pnu);
+        lnkEum.title = '토지이음에서 이 필지(지번) 바로 열기';
+      } else {
+        lnkEum.href = EUM_URL;
+        lnkEum.removeAttribute('data-pnu');
+        if (addr) lnkEum.title = '토지이음에서 토지이용계획 열기 · 누르면 지번 주소 자동 복사';
+      }
     }
     if (parts.length) { dLandNote.textContent = parts.join(' · '); dLandNote.classList.add('has'); }
+    else if (pnu) { dLandNote.textContent = '토지이음에서 이 필지(지번) 바로 열기'; dLandNote.classList.remove('has'); }
     else if (addr) { dLandNote.textContent = '누르면 지번 주소 자동 복사 · 토지이음에서 붙여넣어 확인'; dLandNote.classList.remove('has'); }
     else { dLandNote.textContent = '용도지역·지구 · 행위제한 확인'; dLandNote.classList.remove('has'); }
   }
   if (lnkEum) {
     lnkEum.addEventListener('click', function () {
       var b = detailBuildingById(state.selectedId);
+      var pnu = eumPnuOf(b);
+      /* v21.9.30.16 (#84423) — PNU 직통 링크: 새 탭으로 필지 상세를 바로 연다(클립보드 복사·차단과 무관 · preventDefault 안 함) */
+      if (pnu) { toast('토지이음에서 해당 필지를 엽니다', 1800); return; }
       var addr = eumAddrOf(b);
       if (!addr) { toast('토지이음에서 주소로 검색해 조회하세요', 2800); return; }
       copyPlainText(addr).then(function (ok) {
@@ -9626,7 +9683,7 @@
   var detailHideTimer = 0;
   function detailShowBegin() {
     if (detailHideTimer) { try { clearTimeout(detailHideTimer); } catch (eD0) {} detailHideTimer = 0; }
-    try { detailEl.classList.remove('d-closing', 'hidden'); } catch (eD1) {}
+    try { detailEl.classList.remove('d-closing', 'hidden', 'tbre-detail'); } catch (eD1) {}
   }
   function hideDetail() {
     state.selectedId = null;
@@ -9862,6 +9919,14 @@
     var pbtn = $('btnDetailPano');
     if (pbtn) pbtn.classList.toggle('hidden', !show);
     if (detailEl) detailEl.classList.toggle('has-pano', show);
+    /* v21.9.30.16 (#84490·IMG_0147) — 상단 우측 [거리뷰]+× 실제 폭 + 8px 만큼 제목 오른쪽 여백을 확보해 긴 상호명과 버튼 겹침 0 */
+    try {
+      if (detailEl && show) {
+        var haW = 0; var haEl = detailEl.querySelector('.d-headacts');
+        if (haEl) haW = Math.ceil(haEl.getBoundingClientRect().width || 0);
+        if (haW > 0) detailEl.style.setProperty('--pano-pad', (haW + 8) + 'px');
+      }
+    } catch (ePad) {}
     /* v21.9.22 (#78266) — 신축APT 상세 카드: [거리뷰] 옆 [조감도 · 배치도] 외부 링크(네이버 이미지 검색) */
     var aero = $('btnDetailAero');
     var showAero = !!(show && detailAeroUrl && aero);
@@ -10365,12 +10430,24 @@
   Array.prototype.forEach.call(document.querySelectorAll('.infrarow[data-layer]'), function (row) {
     row.addEventListener('click', function () {
       var n = row.getAttribute('data-layer');
+      /* v21.9.30.16 (#84398) — 「상가 업소」(업소수 storePills) 행은 켜짐 ↔ 숨김 토글:
+         숨김(회색)에서 탭 → 업소수 ON + 펼침(지도 마커 표시) · 켜진 상태에서 다시 탭 → 업소수 OFF(「숨김 상태」 배지·회색·접힘·지도 마커 0) 복귀 */
+      if (n === 'stores') {
+        if (infraOpen[n]) {
+          infraUserClosed[n] = true;
+          closeInfraDetail(n);
+          if (layers.storePills) setLayerOn('storePills', false);
+          return;
+        }
+        infraUserClosed[n] = false;
+        if (!layers.storePills) setLayerOn('storePills', true);   /* v21.5.4 — 레이어 ON 안내 토스트 무음화 */
+        openInfraDetail(n);
+        return;
+      }
       if (infraOpen[n]) { infraUserClosed[n] = true; closeInfraDetail(n); return; }
       infraUserClosed[n] = false;
-      /* v21.9.30.12 (#84041) — 「상가 업소」 행은 업소수(storePills) 상태를 따른다: 회색(OFF)에서 탭 → 업소수 레이어 ON(컬러 복귀) + 목록 펼침 · 다시 탭 → 접힘 */
-      var needOn = (n === 'stores') ? !layers.storePills : !layers[n];
-      if (needOn) {
-        setLayerOn(n === 'stores' ? 'storePills' : n, true);   /* v21.5.4 — 레이어 ON 안내 토스트 무음화 */
+      if (!layers[n]) {
+        setLayerOn(n, true);   /* v21.5.4 — 레이어 ON 안내 토스트 무음화 */
       }
       openInfraDetail(n);
     });
@@ -23168,6 +23245,8 @@
   };
   var optRowOpen = {};
   var optRowUserClosed = {};   /* v21.9.30.13 (#84101) — 사용자가 직접 접은 옵션 행: 같은 조사 동안(다음 syncArea 전까지) 자동 펼침 재적용 금지 */
+  /* v21.9.30.16 (#84412) — 「숨김 상태 (터치 시 보임 / 클릭 시 보임)」 배지 HTML — 상가 업소(정적 HTML)와 옵션 행 공통 */
+  var OPTOFF_BADGE_HTML = '<span class="optoff"><span class="og-main">숨김 상태</span><span class="og-hint og-m">(터치 시 보임)</span><span class="og-hint og-p">(클릭 시 보임)</span></span>';
   function optRowSyncOpen(k) {
     var panel = document.getElementById('optDetail-' + k);
     var ch = document.querySelector('.optchev[data-optchev="' + k + '"]');
@@ -23206,7 +23285,7 @@
     return '<div class="infrarow optrow' + (s0.on ? '' : ' off') + '" data-optrow="' + d.key + '" role="group" aria-label="' + esc(d.label) + '">' +
       '<button type="button" class="optmain" aria-pressed="' + (optRowOpen[d.key] ? 'true' : 'false') + '" aria-expanded="' + (optRowOpen[d.key] ? 'true' : 'false') + '" aria-label="' + esc(aLbl) + '" title="' + esc(aLbl) + '">' +
         '<i class="iicon" style="background:' + d.color + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (OPT_ROW_ICON[d.key] || '<circle cx="12" cy="12" r="4.5" fill="#fff" stroke="none"/>') + '</svg></i>' +
-        '<span class="iname">' + esc(d.label) + '</span><span class="optoff">숨김</span>' +
+        '<span class="iname">' + esc(d.label) + '</span>' + OPTOFF_BADGE_HTML +
         '<span class="ival' + (hasN ? '' : ' optq') + '">' + valHtml + '</span>' +
       '</button>' +
       '<button type="button" class="optchev" data-optchev="' + d.key + '" aria-expanded="' + (optRowOpen[d.key] ? 'true' : 'false') + '" aria-label="' + esc(d.label) + ' 목록 펼치기 / 접기">' +
@@ -23316,7 +23395,13 @@
       if (rowEl) {
         var ck = rowEl.getAttribute('data-optrow');
         if (!ck) return;
-        if (optRowOpen[ck]) { optRowOpen[ck] = false; optRowUserClosed[ck] = true; optRowSyncOpen(ck); return; }   /* v21.9.30.13 (#84101) — 직접 접음 표시: 같은 조사 동안 자동 재펼침 금지 */
+        if (optRowOpen[ck]) {
+          /* v21.9.30.13 (#84101) — 직접 접음 표시: 같은 조사 동안 자동 재펼침 금지
+             v21.9.30.16 (#84398) — 기본 OFF 「학원·교습소」는 재탭 시 숨김 복귀(「상가 업소」와 동일한 켜짐 ↔ 숨김 토글) */
+          optRowOpen[ck] = false; optRowUserClosed[ck] = true; optRowSyncOpen(ck);
+          if (ck === 'academy' && layers.academy) setLayerOn('academy', false);
+          return;
+        }
         optRowOpen[ck] = true;
         optRowUserClosed[ck] = false;
         if (!layers[ck]) setLayerOn(ck, true);
@@ -25549,7 +25634,7 @@
       /* v21.9.23 (#78605) — 전환·양도양수 시 거리 제한 무관 실무 단서 (기존 2줄 레이아웃 유지 · 짧게 '·' 연결)
          v21.9.30.8 (#83624·IMG_0132) — 하드코딩 100m 제거 · 담당설정 조례/수동 기준(devTobLimit().m · 예: 대전 유성구 50m)과 연동 */
       var tobLim = 100; try { if (typeof devTobLimit === 'function') tobLim = Number(devTobLimit().m) || 100; } catch (eTobA) {}
-      if (f.cvNear <= tobLim) add('warn', '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + ' (' + tobLim + 'm 이내) · 전환 시 거리 제한 무관 (지자체 기준)');
+      if (f.cvNear <= tobLim) add('warn', '담배거리 주의 — 최근접 편의점 ' + compDistTxt(f.cvNear) + ' (' + tobLim + 'm 이내) · 전환 시 거리 제한 무관');   /* v21.9.30.16 (#84437·IMG_0144) — 끝의 「(지자체 기준)」 삭제 */
     }
     if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) add('info', '집합건물 상가가 다수(건물 ' + fmt(f.multiN) + '곳 · 업소 비중 ' + Math.round(f.multiShare * 100) + '%) — 상주인원은 점검 필요');
     if (f.martCount > 0 && f.martNear != null && f.martNear <= 300) {
@@ -34112,11 +34197,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.15';
+  var APP_VERSION = '2026.12.31-v21.9.30.16';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.16 — (#84398·#84412·#84423·#84437·#84468·#84490) ① (#84398) 「상가 업소」·「학원·교습소」 아코디언 재탭 시 숨김 복귀 — 숨김(회색)에서 탭 = 레이어 ON + 펼침(지도 마커 표시) · 켜진 상태에서 다시 탭 = 레이어 OFF(숨김·접힘·지도 마커 0 · 레이어 팝업 체크박스·부채꼴 상태 동기화) ② (#84412) 숨김 배지 문구 디바이스별 — 모바일(≤899px 또는 터치) 「숨김 상태 (터치 시 보임)」 · PC 「숨김 상태 (클릭 시 보임)」 · 켜짐(OFF 복귀 시 동일 문구 재표시) ③ (#84423) 토지이음 19자리 PNU 직통 링크 — luLandDet.jsp?add=land&isNoScr=script&mode=search&pnu={19자리}&s_type=1&selGbn=umd (b.pnu 또는 sd+gb+bun+ji 조합 · 클립보드 복사 없이 새 탭 바로 열기 · PNU 없는 건물만 기존 주소 복사 폴백) · 안내 문구 「토지이음에서 이 필지(지번) 바로 열기」 ④ (#84437·IMG_0144) 특이사항 「담배거리 주의」 끝의 「(지자체 기준)」 삭제 ⑤ (#84437·IMG_0145) 경쟁점 상세 카드 담배 기준 — 담당설정에 기준이 명시(수동 50/100 · 조례 확인됨)된 경우 설정 기준 1칸 전체 폭 「Nm 기준 · 담당설정 적용 | 여유/주의」 · 미설정(자동/확인 전)은 기존 50m/100m 2칸 비교 유지 ⑥ (#84468·IMG_0146) 담배소매인 4사 본사 법인명 브랜드 보정 — (주)코리아세븐 → 7-ELEVEN(세븐일레븐 · SE 아이콘) · 비지에프리테일/BGF리테일 → CU · 지에스리테일/GS리테일 → GS25(GS수퍼·GS더프레시 제외) · 이마트24/emart24 → 이마트24 (핀 아이콘·상세 카드 아이콘·브랜드 라벨 일관) ⑦ (#84490·IMG_0147) 상세 카드 헤더 겹침 수정 — d-top gap 8px · 제목 flex:1; min-width:0 · 담배소매인 상세 카드(#tbReport) 긴 상호명 2줄 허용 · [거리뷰]+× 실측 폭+8px 만큼 제목 오른쪽 여백 동적 확보 · ?v=219316',
     '2026.12.31-v21.9.30.15 — (#84263·#84281·#84284·#84286·#84288) 경쟁점 핀 수동 위치 이동(간편 드래그 + 즉시 저장 + 재계산): ① 경쟁점 상세 카드에 [위치 이동] 버튼 — 누르면 해당 경쟁점 마커 1개만 드래그 가능(draggable) + 점선 펄스 강조 + 하단 안내 칩 「핀을 끌어 새 위치에 놓으세요 · 완료」 · 상세 카드는 잠시 닫힘 ② 놓는 순간(dragend) 다이얼로그 없이 즉시 localStorage(SITEON_COMP_PIN_FIX_V1 · 이 기기 전용 · 다른 사용자 공유 안 됨) 저장 → 직선거리·도보·담배 50/100m 배지·특이사항(SSM/마트/슈퍼 인접·담배거리)·경쟁점 목록·AI 요약·담배소매인 스냅 좌표까지 보정 좌표로 즉시 재계산·재렌더 + 상세 카드 다시 열림 + 토스트 「위치 보정됨 · 저장됨 (내 기기 전용)」 ③ 다시 열린 카드에 「보정됨」 배지 + [원래대로] — 누르면 저장 삭제 → 원본 좌표·거리 복원 ④ 250m 미리보기·메인 분석 경쟁점 공통 파이프라인(storeCompetitors · polyPreviewCollect)에서 오버라이드 즉시 적용(_pinFixed · _origLat · _origLng 보존) · 네이버 지도·Leaflet 폴백 두 엔진 래퍼 모두 setDraggable 지원 ⑤ UI_TAP_SEL 에 #compMoveChip 추가(지도 더블탭 SITE 이동 차단) · 이동 중 재렌더 보류 · ?v=219315',
     '2026.12.31-v21.9.30.14 — (#84140·#84153·#84166) ① (#84140) 레이어(복합상권 과밀) 안내창 노출 시간 5초 → 10초(DENSITY_AUTO_CLOSE_MS 10000) ② (#84153) 부채꼴(지도 레이어) 누를 때 SITE 좌표가 옮겨지던 버그 — 부채꼴 UI(#viewSeg)가 UI 터치 가드(UI_TAP_SEL · 650ms 더블탭 차단)에서 빠져 있어 부채꼴이 닫힌 직후 같은 자리를 다시 누르면 뒤쪽 지도 더블탭(420ms·56px)으로 새던 문제 → #viewSeg 를 가드에 추가 + 부채꼴 래퍼·버튼 이벤트 전파(pointerdown/mousedown/touchstart/click/dblclick) 차단(#densityNotice·#zoneBadge·#mapNotice·#toast 도 목록 포함) · setViewMode/enterViewOnly/exitViewOnly 는 state.center·지도 중심을 건드리지 않음(전수 확인) ③ (#84166) 학원·교습소 기본 OFF여도 조사 완료 시 백그라운드로 개수만 조회(NEIS 목록+좌표 지오코딩 캐시 · 지도 마커 0) → 회색 「숨김 · N곳」(켜서 조회 제거 · 0건이면 행 자동 숨김 · 로딩 중 조회 중… · 실패 시 조회 실패) · 행·부채꼴로 켰을 때만 마커 표시 · ?v=219314',
     '2026.12.31-v21.9.30.13 — (#84101·#84113) 「상가 업소·학원·교습소」 제외 나머지 상권 인프라 > 0건 자동 펼침 / 0건 자동 숨김: ① 초슬림 옵션 행(유치원·도서관·공단·기업·종합병원·신축·입주예정·공공기관)은 조사 완료 시 값(>0건)이 있고 레이어 ON이면 자동 펼침 · 기본 행(버스정류장·지하철역·숙박업·학교·대학)의 > 0건 자동 펼침 유지 ② 0건·오류·미조회(레이어 OFF) 행은 메뉴 행 자체를 숨기고 보이는 행이 0개인 카테고리 소제목도 숨김(옵션 행 비동기 렌더 후에도 즉시 반영) ③ 사용자가 직접 접은 행은 같은 조사 동안 자동 재펼침 금지 · 새 조사(syncArea) 시작 시 초기화 ④ 상가 업소·학원·교습소는 현행 유지: 기본 OFF 회색(숨김)·접힘·지도 미표시 · 탭 시 컬러 복귀+펼침+지도 표시 · 자동 펼침 없음 ⑤ LAYER_SCHEMA_V 219313 1회 강제 리셋으로 v21.9.30.12 에서 저장된 academy:true(PC localStorage) 도 기본 OFF 로 정리 · ?v=219313',
@@ -34416,6 +34502,35 @@
     if (oc) return { code: oc, color: '#475569' };
     return { code: '개편', color: '#475569' };
   }
+  /* v21.9.30.16 (#84468·IMG_0146) — 담배소매인 4사 본사 법인명 → 브랜드 보정
+     · (주)코리아세븐 · 주식회사 코리아세븐 → 세븐일레븐 (7-ELEVEN 등록상표 · SE 아이콘)   ※ 예: (주)코리아세븐 대전관평타운점 (대전 유성구 관평동 테크노3로 66)
+     · (주)비지에프리테일 · BGF리테일 → CU
+     · (주)지에스리테일 · GS리테일 → GS25 (단, 상호에 GS수퍼·GS더프레시·GS THE FRESH 가 든 슈퍼마켓은 편의점이 아니므로 제외)
+     · 이마트24 · emart24 → 이마트24 */
+  function tbCorpBrandOf(name) {
+    var s = String(name || '');
+    if (!s) return null;
+    if (/코리아\s*세븐|korea\s*seven|7\s*-?\s*eleven/i.test(s)) return { cat: 'cvs', brand: '세븐일레븐' };
+    if (/(?:비지에프|BGF)\s*리테일/i.test(s)) return { cat: 'cvs', brand: 'CU' };
+    if (/(?:지에스|GS)\s*리테일/i.test(s)) {
+      if (/GS\s*(?:수퍼|슈퍼|더\s*프레시|THE\s*FRESH)|지에스\s*(?:수퍼|슈퍼|더\s*프레시)|GS\s*THEFRESH/i.test(s)) return null;
+      return { cat: 'cvs', brand: 'GS25' };
+    }
+    if (/이마트\s*\(?\s*(?:e-?mart\s*)?\)?\s*24|emart\s*24/i.test(s)) return { cat: 'cvs', brand: '이마트24' };
+    return null;
+  }
+  /* 시·도 샤드 items 를 로드할 때 샤드의 cat:'other'·brand:null 본사 법인명 상호를 브랜드로 보정한다(원본 데이터는 그대로 두고 메모리에서만) */
+  function tbNormalizeItems(items) {
+    if (!items || !items.length) return items;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it) continue;
+      if (it.cat === 'cvs' && it.brand) continue;   /* 이미 분류된 항목은 건드리지 않는다 */
+      var r = tbCorpBrandOf(it.name);
+      if (r) { it.cat = r.cat; it.brand = r.brand; }
+    }
+    return items;
+  }
   /* v21.9.27 (#79563) — 4사(CU·GS25·SE·E24)가 아닌 개인편의점·구 체인 CVS → 개인 CVS BI
      · cat==='cvs' 비-4사(개편·씨스페이스·바이더웨이·미니스톱·위드미 등)는 물론 상호에 구 체인이 명확히 든 항목까지
      · 마트·슈퍼 일반 소매점과 담배는 기존 규칙 유지 (false → tbOtherImgKey 3분기) */
@@ -34525,6 +34640,7 @@
     }
     p = p.then(function (d) {
       if (!d || !d.items) throw new Error('bad_shard');
+      try { tbNormalizeItems(d.items); } catch (eNorm) {}   /* v21.9.30.16 (#84468) — 4사 본사 법인명 → 브랜드 보정 */
       tbShards[sido] = d;
       try { delete tbShardP[sido]; } catch (e1) {}
       return d;
@@ -35488,6 +35604,7 @@
     try { clearCompCircle(); setStorePillFocus(''); } catch (e0) {}
     detailShowBegin();
     detailEl.classList.remove('tob-detail', 'tob-closing');
+    detailEl.classList.add('tbre-detail');   /* v21.9.30.16 (#84490·IMG_0147) — 담배소매인 상세 카드 긴 상호명 2줄 허용 */
     try { setDetailGeo(it.lat, it.lng, it.name || '', it.addr || ''); } catch (ePG5) {}
     var dt = $('dType');
     if (tbIsPersonalCvs(it)) { setDetailBadge(dt, '개인 CVS', '#475569'); }   /* v21.9.27 (#79563) — 4사 외·구 체인 CVS 상세 BI */
