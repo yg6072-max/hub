@@ -653,7 +653,8 @@
   .infrarow.optrow .optchev[aria-expanded="true"] svg { transform: rotate(90deg); color: var(--key2); }
   .infrarow.optrow .optoff { display: none; flex: none; font-size: 10px; font-weight: 800; color: #94A3B8; border: 1px solid #E2E8F0; border-radius: 999px; padding: 1px 6px; line-height: 1.3; }
   .infrarow.optrow.off .optoff { display: inline-block; }
-  .infrarow.optrow:not(.off) .iname { color: var(--key2, #2563EB); }
+  /* v21.9.30.6 (#834xx·IMG_0129) — 옵션 레이어 제목은 기본 인프라 행과 같은 진한 검정(--text) · OFF일 때만 .infrarow.off 흐림 */
+  .infrarow.optrow .optmain .iname { color: var(--text); }
   .infrarow.optrow:not(.off) .optmain:active .iicon { transform: scale(0.94); }
   .optgroupcap { margin-top: 4px; }
   .infrarow[aria-expanded="true"] .irchev { transform: rotate(90deg); color: var(--key2); }
@@ -22288,6 +22289,7 @@
   }
   var onLayerOpen = {};
   var onLayerLimit = {};
+  var ON_LAYER_FULL_CAP = 60;   /* v21.9.30.6 (#834xx·IMG_0129) — 「더 보기」 절단 없이 한 번에 펼치는 기본 상한(60곳) */
   function onLayerItemsSorted(k) {
     var arr = (ON_LAYER_ITEMS[k] || []).slice();
     arr.sort(function (a, b) { return (a.dist || 0) - (b.dist || 0) || String(a.name).localeCompare(String(b.name), 'ko'); });
@@ -22296,7 +22298,7 @@
   function onLayerDetailHtml(k) {
     var items = onLayerItemsSorted(k);
     if (!items.length) return '<div class="idd-note">현재 권역 내 없음</div>';
-    var lim = Math.min(items.length, onLayerLimit[k] || INFRA_DETAIL_STEP);
+    var lim = Math.min(items.length, Math.max(ON_LAYER_FULL_CAP, onLayerLimit[k] || 0));
     var rows = '';
     for (var i = 0; i < lim; i++) {
       var it = items[i];
@@ -22308,7 +22310,7 @@
         '</button>';
     }
     var html = '<div class="idd-box">' + rows;
-    if (items.length > lim) html += '<button type="button" class="idd-more" data-onmore="' + k + '">더 보기 (+' + fmt(Math.min(INFRA_DETAIL_STEP, items.length - lim)) + '곳)</button>';
+    if (items.length > lim) html += '<button type="button" class="idd-more" data-onmore="' + k + '">더 보기 (+' + fmt(Math.min(ON_LAYER_FULL_CAP, items.length - lim)) + '곳)</button>';
     html += '</div>';
     return html;
   }
@@ -22377,7 +22379,7 @@
       var more = t && t.closest ? t.closest('.idd-more[data-onmore]') : null;
       if (more) {
         var mk = more.getAttribute('data-onmore');
-        onLayerLimit[mk] = (onLayerLimit[mk] || INFRA_DETAIL_STEP) + INFRA_DETAIL_STEP;
+        onLayerLimit[mk] = Math.max(ON_LAYER_FULL_CAP, onLayerLimit[mk] || 0) + ON_LAYER_FULL_CAP;
         renderOnLayerDetail(mk);
         return;
       }
@@ -22720,6 +22722,17 @@
     { cap: '기업·공공', keys: ['factory', 'pubs'] },
     { cap: '개발', keys: ['newapt', 'redev'] }
   ];
+  /* v21.9.30.6 (#834xx·IMG_0129) — 옵션 레이어 행 아이콘: 기본 인프라 행과 같은 흰색 선(2.4) 아이콘 8종 */
+  var OPT_ROW_ICON = {
+    academy: '<path d="M12 6.6C10.2 5.2 7.8 4.8 4.5 5v12.4c3.3-.2 5.7.2 7.5 1.6 1.8-1.4 4.2-1.8 7.5-1.6V5c-3.3-.2-5.7.2-7.5 1.6z"/><path d="M12 6.6v12.4"/>',
+    kinder: '<path d="M4.5 11L12 5l7.5 6"/><path d="M6.3 10v8.6h11.4V10"/><path d="M9.4 14.1c1.5 1.6 3.7 1.6 5.2 0"/>',
+    library: '<rect x="4.3" y="5" width="3.4" height="14" rx="0.9"/><rect x="9.8" y="5" width="3.4" height="14" rx="0.9"/><path d="M15.5 5.9l3.2-.8 2.9 13.6-3.2.8z"/>',
+    hospitals: '<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/>',
+    factory: '<path d="M4 20v-8.6l4.4 2.7v-2.7l4.4 2.7V7.4l7 3.9V20z"/><path d="M3 20h18"/><path d="M16.5 14.6v2.2"/>',
+    pubs: '<path d="M3 10l9-5.2L21 10z"/><path d="M5.3 10v9.5M9.8 10v9.5M14.2 10v9.5M18.7 10v9.5"/><path d="M3.8 19.5h16.4"/>',
+    newapt: '<rect x="4.6" y="7.5" width="6" height="12.5" rx="0.9"/><rect x="11.4" y="4.2" width="8" height="15.8" rx="0.9"/><path d="M7.6 11h.01M7.6 14.2h.01"/><path d="M14.5 8h1.8M14.5 11.2h1.8M14.5 14.4h1.8"/>',
+    redev: '<path d="M12 4.2l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 15.8l8 4 8-4"/>'
+  };
   var optRowOpen = {};
   function optRowSyncOpen(k) {
     var panel = document.getElementById('optDetail-' + k);
@@ -22741,7 +22754,7 @@
     var aLbl = d.label + ' ' + fmt(s0.n) + '곳 — ' + (s0.on ? '지도에서 끄기' : '지도에 켜기');
     return '<div class="infrarow optrow' + (s0.on ? '' : ' off') + '" data-optrow="' + d.key + '" role="group" aria-label="' + esc(d.label) + '">' +
       '<button type="button" class="optmain" aria-pressed="' + (s0.on ? 'true' : 'false') + '" aria-label="' + esc(aLbl) + '" title="' + esc(aLbl) + '">' +
-        '<i class="iicon" style="background:' + d.color + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg></i>' +
+        '<i class="iicon" style="background:' + d.color + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (OPT_ROW_ICON[d.key] || '<circle cx="12" cy="12" r="4.5" fill="#fff" stroke="none"/>') + '</svg></i>' +
         '<span class="iname">' + esc(d.label) + '</span><span class="optoff">숨김</span>' +
         '<span class="ival"><b>' + fmt(s0.n) + '</b>곳</span>' +
       '</button>' +
@@ -22827,7 +22840,7 @@
       var more = t.closest('.idd-more[data-onmore]');
       if (more) {
         var mk = more.getAttribute('data-onmore');
-        onLayerLimit[mk] = (onLayerLimit[mk] || INFRA_DETAIL_STEP) + INFRA_DETAIL_STEP;
+        onLayerLimit[mk] = Math.max(ON_LAYER_FULL_CAP, onLayerLimit[mk] || 0) + ON_LAYER_FULL_CAP;
         optRowSyncOpen(mk);
         return;
       }
@@ -33184,11 +33197,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.5';
+  var APP_VERSION = '2026.12.31-v21.9.30.6';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.6 — (IMG_0129) 옵션 레이어 아코디언 3항목 핀셋 패치: ① 옵션 레이어 행 아이콘 — 단순 점(circle) → 기본 인프라 행과 같은 흰색 선(2.4) 아이콘 8종(학원·교습소 = 펼친 책 · 유치원 = 웃는 집 · 도서관 = 책 세 권 · 종합병원 = 십자가 메디컬 · 공단·기업 = 공장 · 공공기관 = 기둥 청사 · 신축·입주예정 = 아파트 · 정비구역 = 레이어) ② 옵션 레이어 제목 색 — 학원·교습소 등 ON 상태 파랑 → 기본 행 「학교 · 대학」과 동일한 진한 검정(#0F172A · OFF일 때만 흐림) ③ 거리순 목록 전체 펼침 — 「더 보기」 10건 절단 제거 · 연 목록은 한 번에 전체(최대 60곳 · 초과 시 더 보기 60곳 단위) 렌더 · ?v=219306',
     '2026.12.31-v21.9.30.5 — (#82790·#82830·#82842·#82854·#82865·#82868·#82879·#82890·#82893·#82904·#82971·#82983·#82996·#83018·#83030·#83033) 레이어 옵션 카드 전체 · 옵션값 기본 ON · 학원·교습소 분리 · 인허가 폰트/탭 정리: ① (#82790) 상권분석 시트 학교·대학 아래 「레이어 옵션」 카드 — 지도 레이어 옵션값 9개(업소수·종합병원·유치원·학원·교습소·도서관·공단·기업·신축APT·공공기관·정비구역) + 추가 상권(숙박 · 기본 OFF)을 0건이어도 빠짐없이 상시 표시 · 칩에 개수/조회 중…/OFF · 탭 = 즉시 ON/OFF · 지도 레이어 체크박스와 1:1 양방향 동기화(0건이던 죽동로 72에서 카드가 숨던 원인 해소) ② (#82830) 옵션값 9개 기본 ON(LAYER_SCHEMA_V 219305 1회 마이그레이션) · 숙박 기본 OFF 유지 ③ (#82830) 업소수 ↔ 학원·교습소 분리 — /api/stores에서 교육(학원·교습소) 제거(totalCount·byLarge·stores) → 업소수 알약·상가 목록·상권내 업종·상가 업소수 모두 일반 업소만 · 상권내 업종에서 학원 제외 후 비중 100% 재계산 ④ (#82842·#82854·#82865·#82868·#82879) 부채꼴 5버튼 확정 — 전체 · 세대 · 업소 · 학원·교습소(단독 보기 토글) · 경쟁점(맨 아래) · 기존 「추가」 팝업/코드 제거 · 레이어 조작 시 팝업·토스트 없음 ⑤ (#82890·#82893) 인허가 PDF 출력 순서 2단 행 — 번호 원형 배지 20px + 제목 12.5px/600 + 설명 11px/400(기울임 0 · em font-style normal 전수) · 상호 빈 값 「· 상호:」 라벨 제거 ⑥ (#82904) 사업장 전화번호 입력란 삭제 ⑦ (#82971) 주업태·주종목 3단 라벨 — 비워 놓음 | 일반 입력 | 가매장 정보 (3열 균등) ⑧ (#82983·#82996·#83018·#83030·#83033) 하단 4탭 2줄 라벨 — 상권분석 (MAP) · 인허가 (FORM) · 담당설정 (PROFILE) · 환경설정 (Setup) · ⑨ (#83300·#83316·#83328) 조사 진행률 정속 주행(linear) — 경로별 최근 3회 실측 평균(localStorage · 기본 6초) 기준 elapsed/est × 97% 등속 · job 값 급발진 제거 · 완료 순간 100% 스냅 · ⑩ (#83210·#83220·#83235·#83252·#83261·#83278·#83289) 레이더·숨쉬기 겹침 근본 수정: finishNow/stop 페이드아웃 중 radar-live 유지 → finishHide에서만 해제 · 공유 그리드 SITE 핀 .cpulse 스캔 중 강제 숨김 · 레이더·숨쉬기 도너츠(핀 바깥 투명 구멍) · 빨간 중심 핀 z-index 1200 맨 앞 · 완료 순서 레이더 → 와이프(wipe-revealing) → 숨쉬기 3단계 · 드래그 재분석 미리보기 차단 유지 · ⑨ (#83135) 대전 5개 구(동·중·서·유성·대덕) 담배소매인 거리 조례 50m 확인됨 — 담당설정 조례표 「50m · 확인됨 · 대전 OO구 규칙」 · 거리 화살표 상한 자동 50m · ⑩ (#83172·#83184·#83195) 레이어 옵션 카드 삭제 → 상권 인프라 안 숙박업과 같은 아코디언 행(데이터 있는 레이어만 자동 생성 · 0건 숨김 · 큰 제목 탭 = 레이어 ON/OFF 토글/숨김 표시 · 화살표 탭 = 거리순 목록 · 항목 탭 = SITE 화살표 연결 유지 · 레이어 체크박스 1:1) · ?v=219305',
     '2026.12.31-v21.9.30.4 — (#82192·#82195·#82206·#82216·#82228·#82245·#82257·#82269·#82279·#82287·#82299·#82302·#82306·#82318·#82330·#82339·#82351·#82358·#82362·#82376·#82379·#82381·#82392·#82409·#82426·#82438·#82450·#82459~#82531·#82572·#82597·#82608·#82619·#82628·#82631·#82642·#82653) 인허가 다이어트·담배 거리 화살표·추가 상권: ① (#82192·#82195·#82206) 담배소매인 모드 SITE → 가까운 담배소매인 핀 흐르는 점선 화살표 + 직선 Nm (담당설정 조례 자동/수동 50·100m 연동 · 미확인 지자체 100m · 최대 10개 +N곳) ② (#82216) 신축APT·노유자시설 진입·관심 지역 변경 시 목록 1번 물건으로 자동 이동 + .sel-trace ③ (#82228) 상단 7칩 담배공고 | 신축APT 사이 1px 세로 구분선 ④ (#82245·#82257·#82269·#82279·#82287·#82299·#82302) 인허가 PC 좌 37% 고밀도 컴팩트 폼 / 우 63% 큰 A4 미리보기 · 전역 「신청 유형」 카드 삭제(기본 신규) · 서식 줄 오른쪽 유형 칩(신규 블루·정정 앰버·지원 서식만 토글)+필요사항 태그 · 서식별 유형대로만 미리보기·PDF 출력 ⑤ (#82597) 신청자·공동명의·위임자 3행 정렬(이름|주민번호 · 주소+주소 찾기 전체 폭 · 동·호|연락처) · 주소+동·호 PDF 조합 ⑥ (#82608·#82619·#82628·#82631) 종량제봉투 판매소 자동 매칭 — 사업장 주소 비면 담당설정 개발 담당지역으로 자동 결정(2곳 이상 1클릭 칩) ⑦ (#82642·#82653) 위임장 민원명 자동 — 사업자등록(별지 4·11호) 공식 위임란 그대로 · 그 외 모든 서식 뒤 기본 위임장/공동사업자 위임장에 「{민원명}과 관련한 모든 사항」 ⑧ (#82306~#82381) 담당설정 3카드 초슬림 — 브랜드 5열 균등 BI/브랜드명(CU·GS25·세븐일레븐·이마트24·개인) · GPS 시·도 자동 선택+가까운 구·군 우선 · 기본 반경 카드 삭제(레일 마지막 반경 영구 기억) · 조례 위치 기준 자동 매칭(서울 100m·부산 50m·미확인 100m 확인 필요) ⑨ (#82392·#82409·#82572) 전 탭 토큰 통일 ⑩ (#82426~#82450) 경쟁점 목록 24px flush-left BI + 2줄 행 ⑪ (#82459~#82531) 「상권내 업종」 헤더 줄 「표시 중 [전체 보기]」 · 「추가 상권」= 비중 막대+컬러 점 알약+헤더 [해제](숙박 포함·기본 OFF·부채꼴 추가와 1:1)',
     '2026.12.31-v21.9.30.3 — (#81900·#81903·#81959·#81969·#81980·#81992·#82004·#82019·#82021·#82023·#82034·#82048·#82070·#82075·#82094·#82108·#82122·#82128) 설치 모드·상가핀·선택흔적: ① (#81900·#81903) 담당설정에서 담당지역을 저장하면 siteon-shards manifest 와 대조해 해당 시·군·구 동 샤드(.json.gz)를 Cache API(siteon-shards-v1)에 자동 설치 — 진행 바 + [백그라운드로 계속] · 샤드 없는 지역은 즉시 「현재 샤드 미제공 지역 · 실시간 조회로 동작합니다」 안내 ② (#81959) 상가 업소 건물 묶음 줄 클릭 → 아코디언 펼침과 동시에 지도에 건물 위치 핀 + SITE → 건물 흐르는 점선 화살표 · 상위 중분류 칩 클릭 → 해당 업종 핀 임시 강조(재클릭 해제) ③ (#81969·#81980) 기본 분석지도에서 흰 「숙박」 알약 핀 제외 — 숙박업 목록 항목 클릭 또는 상가 업소 › 일반 숙박 칩일 때만 표시 · 숙박업 항목 클릭 시 포커스 핀에 실제 상호 · 객실 수(예: 허니 · 18실) ④ (#81992·#82004) 시트 내 전 목록 공통 클릭 흔적 .sel-trace(#EFF6FF + 왼쪽 3px #2563EB + 제목 볼드 · 다른 항목 누르면 이동) ⑤ (#82019·#82021·#82023·#82048) 추가 레이어 카드 — 발견 항목 1건 이상이면 기본 펼침 · 헤더 「발견된 레이어 · 눌러서 선택 활성화」 + 접힘 요약 · 0건 숨김 · 지도 레이어 기본 OFF 유지 · (#82034) 공단·기업 조회 실패 토스트/빈 오류 줄 제거(조용히 숨김) ⑥ (#82070·#82075) PC 우측 레일 팝업(권역·레이어·범례) 우측 하단 하단 정렬(레일 왼쪽)으로 이동 · (#82094·#82108) PC 부채꼴 버튼을 시트 바로 옆(시트 열림 420px / 접힘·없음 16px)으로 이동하고 위·오른쪽으로 펼침 — 현재 모드 알약 겹침 0 ⑦ (#82122·#82128) 부채꼴 5번째 버튼 「추가」 — 발견된 추가 레이어 선택 팝업(0건 숨김 · 시트 카드와 1:1 동기화)',
