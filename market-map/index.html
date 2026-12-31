@@ -1251,6 +1251,12 @@
      · .zr-rim 은 border·box-shadow 없이 속이 빈 무테 확산 파장(radial-gradient) — 중심에서 바깥으로 번지며 투명하게 사라진다 */
   #zoneScan .zr-wrap { position: absolute; left: 0; top: 0; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: opacity 0.26s ease; will-change: transform, opacity; }
   #zoneScan.radar-mode .zr-wrap.in { opacity: 1; }
+  /* v21.9.30.18 (#84616) — 레이더 도는 동안 빨간 SITE 핀을 빔 위에 유지(미러 핀 #zrPin):
+     · 네이버 지도 마커(.cm-wrap)는 #map 내부 z-index 0 스태킹 컨텍스트에 갇혀 #zoneScan(z-index 2)보다 아래에 그려진다(position: static + 상위 div z-index 0)
+       → 22px 구멍을 없애면 빔이 핀 위를 지나며 빨간 핀·SITE 라벨이 파랗게 물든다(실측: 중심 4px 지점 [162,98,147])
+     · #zoneScan 안에 같은 모양의 미러 핀을 두고 updateRadar()가 매 프레임 핀 중심(pinCenterLocal)에 맞춰 배치 → 빔은 핀 뒤에서 뻗어 나오고 핀은 선명한 빨강 유지 */
+  #zoneScan .zr-pin { display: none; position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; cursor: default; }
+  #zoneScan.radar-mode .zr-pin { display: flex; }
   /* v21.9.30.18 (#84616) — 레이더 빔을 빨간 SITE 핀 정중앙(0px)에서 바로 뻗게: v21.9.30 (#80906·#80911)의 22px 투명 구멍 제거(핀 반지름 8px 바깥으로 14px 공백이 생겨 빔이 핀에서 떨어져 둥둥 떠 도는 것처럼 보이던 원인) · 빨간 SITE 핀(z-index 1200)이 중심을 덮는다 · transform-origin: 50% 50% 명시 */
   #zoneScan .zr-disc { position: absolute; inset: 0; border-radius: 50%; border: 0; outline: 0; box-shadow: none; background: conic-gradient(from 0deg at 50% 50%, rgba(37,99,235,0) 0deg, rgba(37,99,235,0) 132deg, rgba(37,99,235,0.10) 196deg, rgba(37,99,235,0.22) 248deg, rgba(37,99,235,0.38) 296deg, rgba(59,130,246,0.60) 330deg, rgba(59,130,246,0.86) 349deg, rgba(96,165,250,0.98) 357.5deg, rgba(219,234,254,1) 359.4deg, rgba(37,99,235,0) 360deg); -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.96) 40%, rgba(0,0,0,0.80) 58%, rgba(0,0,0,0.42) 78%, rgba(0,0,0,0) 98%); mask-image: radial-gradient(circle closest-side at 50% 50%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.96) 40%, rgba(0,0,0,0.80) 58%, rgba(0,0,0,0.42) 78%, rgba(0,0,0,0) 98%); opacity: 0; transform: rotate(0deg); transform-origin: 50% 50%; will-change: transform, opacity; }
   #zoneScan .zr-wrap.in .zr-disc { animation: zrSweep 1s linear 1 both; }   /* v21.2.5 (#68026) — 등속(linear) 1.0초: t=0 12시(0°) → 250ms 3시 → 500ms 6시 → 750ms 9시 → 1000ms 12시 완료 · conic-gradient 선두 엣지(359.4°→360° 컷)가 rotate(0)에서 정확히 12시를 가리킴 */
@@ -3985,7 +3991,7 @@
 
 <div id="mapWrap"><div id="map" aria-label="지도"></div><div id="mapVeil" aria-hidden="true"></div><div id="zoneMask" aria-hidden="true"><svg id="zoneMaskSvg" xmlns="http://www.w3.org/2000/svg"><path id="zoneMaskPath" fill-rule="evenodd" clip-rule="evenodd" d=""/></svg></div><!-- v21.2 (#66269·#66279) — 2단 시그니처 상권조사 애니메이션 오버레이 (SVG clipPath · pointer-events none · JS ZONE_SCAN 이 지도 이동/줌에 동기화)
      ① 캐시 즉시 완료 = 중심 빨간원(.cmark) 실측 중심에서 퍼지는 테두리 없는 360° 그라데이션 레이더 1바퀴(#zrWrap · 1.0초 — v21.7.6 #73616) + 같은 1.0초 동안 실제 도로 4~6구간을 훑는 미니 조사원(레이더 동안 마커·요약 숨김 → 끝나면 페이드인) · ② 신규 실시간 조사 = 미니 조사원이 실제 도로망 10~16구간을 4방위·중심→외곽 순회(#zwWorld · 걸은 길 stroke-dashoffset 파란 채움) -->
-<div id="zoneScan" aria-hidden="true"><div id="zrWrap" class="zr-wrap"><div id="zrRim" class="zr-rim"></div><div id="zrDisc" class="zr-disc"></div></div><svg id="zsSvg" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="zscanClip"><path id="zscanPath" d=""/></clipPath></defs><g id="zwClip" clip-path="url(#zscanClip)"><g id="zwWorld"><path id="zwBase" class="zw-base" d=""/><g id="zwShadeG"></g><g id="zwLineG"></g><g id="zwWalker" class="zw-walker"><circle class="zw-walker-halo" r="13" fill="rgba(37,99,235,0.16)"/><g class="zw-walker-body"><circle r="8.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><circle cy="-2.6" r="2.05" fill="#2563EB"/><path d="M-3 4.1 C-3 1.4 -1.6 0.3 0 0.3 C1.6 0.3 3 1.4 3 4.1 Z" fill="#2563EB"/></g></g></g></g></svg></div></div>
+<div id="zoneScan" aria-hidden="true"><div id="zrWrap" class="zr-wrap"><div id="zrRim" class="zr-rim"></div><div id="zrDisc" class="zr-disc"></div></div><svg id="zsSvg" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="zscanClip"><path id="zscanPath" d=""/></clipPath></defs><g id="zwClip" clip-path="url(#zscanClip)"><g id="zwWorld"><path id="zwBase" class="zw-base" d=""/><g id="zwShadeG"></g><g id="zwLineG"></g><g id="zwWalker" class="zw-walker"><circle class="zw-walker-halo" r="13" fill="rgba(37,99,235,0.16)"/><g class="zw-walker-body"><circle r="8.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/><circle cy="-2.6" r="2.05" fill="#2563EB"/><path d="M-3 4.1 C-3 1.4 -1.6 0.3 0 0.3 C1.6 0.3 3 1.4 3 4.1 Z" fill="#2563EB"/></g></g></g></g></svg><div id="zrPin" class="cmark zr-pin" aria-hidden="true"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span><span class="csite" aria-hidden="true">SITE</span></div></div></div>
 
 
 <!-- ===== 지도 인증 실패 안내 / OSM 임시 지도 폴백 ===== -->
@@ -16430,7 +16436,7 @@
 
     var root = null, svg = null, clipEl = null;
     var baseEl = null, shadeG = null, lineG = null, walkerEl = null, worldEl = null;
-    var zrWrap = null, zrDisc = null, zrRim = null;
+    var zrWrap = null, zrDisc = null, zrRim = null, zrPin = null;
     var initDone = false;
     var on = false, mode = '';  // '' | 'walker' | 'radar'
     var pending = false;        // 실시간 조사 진행 중 — 레이더 선행 후 도로/건물이 도착하면 조사원으로 이어 걷기
@@ -16462,7 +16468,7 @@
       if (!root) return false;
       svg = $('zsSvg'); clipEl = $('zscanPath');
       baseEl = $('zwBase'); shadeG = $('zwShadeG'); lineG = $('zwLineG'); walkerEl = $('zwWalker');
-      worldEl = $('zwWorld'); zrWrap = $('zrWrap'); zrDisc = $('zrDisc'); zrRim = $('zrRim');
+      worldEl = $('zwWorld'); zrWrap = $('zrWrap'); zrDisc = $('zrDisc'); zrRim = $('zrRim'); zrPin = $('zrPin');
       if (!svg || !clipEl || !baseEl || !shadeG || !lineG || !walkerEl || !worldEl || !zrWrap || !zrDisc) return false;
       initDone = true;
       return true;
@@ -17155,6 +17161,11 @@
           zrWrap.style.clipPath = '';
           zrWrap.style.webkitClipPath = '';
         }
+      }
+      /* v21.9.30.18 (#84616) — 레이더 빔 위에 그리는 미러 핀(빨간 SITE 핀)을 같은 중심에 매 프레임 배치 */
+      if (zrPin) {
+        zrPin.style.left = cpx[0].toFixed(2) + 'px';
+        zrPin.style.top = cpx[1].toFixed(2) + 'px';
       }
     }
     function radarFrame() {
@@ -34231,7 +34242,7 @@
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
-    '2026.12.31-v21.9.30.18 — (#84616) 레이더를 빨간 SITE 핀 중심에서 바로 회전 — ① .zr-disc 마스크에서 v21.9.30의 22px 투명 구멍 제거 → 중심(0px)부터 빔 시작(핀 반지름 8px 바깥 14px 공백으로 빔이 핀에서 떨어져 보이던 문제) · 0.95 0% → 0.96 40% → 0.80 58% → 0.42 78% → 0 98% · transform-origin: 50% 50% 명시 ② .zr-rim 마스크 22px 구멍 제거 → 중심 0에서 10px 핀 바깥까지 자연 페이드인(radial-gradient 자체의 0~34% 투명 도너츠 유지) ③ pinCenterLocal() — .cmark getBoundingClientRect(뷰포트)에서 #zoneScan rect(left·top)를 빼 #zoneScan 로컬 좌표(= project() 좌표계)로 변환 → 레이더 원점 vs SITE 핀 중심 오차 0.0px ④ .cmark .cpulse 도너츠 마스크·radar-live 중 .cpulse 숨김 규칙 그대로 유지 · SITE 핀 z-index 1200 맨 앞 유지 · ?v=219318',
+    '2026.12.31-v21.9.30.18 — (#84616) 레이더를 빨간 SITE 핀 중심에서 바로 회전 — ① .zr-disc 마스크에서 v21.9.30의 22px 투명 구멍 제거 → 중심(0px)부터 빔 시작(핀 반지름 8px 바깥 14px 공백으로 빔이 핀에서 떨어져 보이던 문제) · 0.95 0% → 0.96 40% → 0.80 58% → 0.42 78% → 0 98% · transform-origin: 50% 50% 명시 ② .zr-rim 마스크 22px 구멍 제거 → 중심 0에서 10px 핀 바깥까지 자연 페이드인(radial-gradient 자체의 0~34% 투명 도너츠 유지) ③ pinCenterLocal() — .cmark getBoundingClientRect(뷰포트)에서 #zoneScan rect(left·top)를 빼 #zoneScan 로컬 좌표(= project() 좌표계)로 변환 → 레이더 원점 vs SITE 핀 중심 오차 0.0px ④ 미러 핀(#zrPin · #zoneScan 안 z-index 5) — 네이버 마커 .cm-wrap 은 상위 z-index 0 스태킹 컨텍스트에 갇혀 레이더(z-index 2)보다 아래에 그려져 빔이 핀 위를 지나며 빨간 핀이 파랗게 물들던 것(라이브 실측 r=4px [162,98,147]) → 레이더 중엔 미러 핀이 빔 위에서 선명한 빨간 SITE 핀 유지 · .cmark .cpulse 도너츠 마스크·radar-live 중 .cpulse 숨김 규칙 그대로 유지 · ?v=219318',
     '2026.12.31-v21.9.30.17 — 토지이음 PNU 11번째 자리 핫픽스 — 표준 PNU 11번째 자리(1=일반·대지 · 2=산)로 변환: ① 건축물대장 platGbCd(0=대지·1=산)를 그대로 붙여 3020012100007000003 처럼 만들던 v21.9.30.16 버그 → eumPnuOf(b) 안에서만 0→1(대지)·1→2(산) 변환 ② b.pnu 19자리도 11번째 자리가 0이면 1(산이면 2)로 변환 · b.gb=1(산)인데 11번째 자리가 1이면 2로 보정 ③ sd+gb+bun+ji 폴백 조합도 0→1·1→2 변환 ④ b.pnu 원본·중복 키·건축물대장 조인은 변경 없음 · eum.go.kr 「대전광역시 유성구 죽동 700-3」 정상 조회 확인 · ?v=219317',
     '2026.12.31-v21.9.30.16 — (#84398·#84412·#84423·#84437·#84468·#84490) ① (#84398) 「상가 업소」·「학원·교습소」 아코디언 재탭 시 숨김 복귀 — 숨김(회색)에서 탭 = 레이어 ON + 펼침(지도 마커 표시) · 켜진 상태에서 다시 탭 = 레이어 OFF(숨김·접힘·지도 마커 0 · 레이어 팝업 체크박스·부채꼴 상태 동기화) ② (#84412) 숨김 배지 문구 디바이스별 — 모바일(≤899px 또는 터치) 「숨김 상태 (터치 시 보임)」 · PC 「숨김 상태 (클릭 시 보임)」 · 켜짐(OFF 복귀 시 동일 문구 재표시) ③ (#84423) 토지이음 19자리 PNU 직통 링크 — luLandDet.jsp?add=land&isNoScr=script&mode=search&pnu={19자리}&s_type=1&selGbn=umd (b.pnu 또는 sd+gb+bun+ji 조합 · 클립보드 복사 없이 새 탭 바로 열기 · PNU 없는 건물만 기존 주소 복사 폴백) · 안내 문구 「토지이음에서 이 필지(지번) 바로 열기」 ④ (#84437·IMG_0144) 특이사항 「담배거리 주의」 끝의 「(지자체 기준)」 삭제 ⑤ (#84437·IMG_0145) 경쟁점 상세 카드 담배 기준 — 담당설정에 기준이 명시(수동 50/100 · 조례 확인됨)된 경우 설정 기준 1칸 전체 폭 「Nm 기준 · 담당설정 적용 | 여유/주의」 · 미설정(자동/확인 전)은 기존 50m/100m 2칸 비교 유지 ⑥ (#84468·IMG_0146) 담배소매인 4사 본사 법인명 브랜드 보정 — (주)코리아세븐 → 7-ELEVEN(세븐일레븐 · SE 아이콘) · 비지에프리테일/BGF리테일 → CU · 지에스리테일/GS리테일 → GS25(GS수퍼·GS더프레시 제외) · 이마트24/emart24 → 이마트24 (핀 아이콘·상세 카드 아이콘·브랜드 라벨 일관) ⑦ (#84490·IMG_0147) 상세 카드 헤더 겹침 수정 — d-top gap 8px · 제목 flex:1; min-width:0 · 담배소매인 상세 카드(#tbReport) 긴 상호명 2줄 허용 · [거리뷰]+× 실측 폭+8px 만큼 제목 오른쪽 여백 동적 확보 · ?v=219316',
     '2026.12.31-v21.9.30.15 — (#84263·#84281·#84284·#84286·#84288) 경쟁점 핀 수동 위치 이동(간편 드래그 + 즉시 저장 + 재계산): ① 경쟁점 상세 카드에 [위치 이동] 버튼 — 누르면 해당 경쟁점 마커 1개만 드래그 가능(draggable) + 점선 펄스 강조 + 하단 안내 칩 「핀을 끌어 새 위치에 놓으세요 · 완료」 · 상세 카드는 잠시 닫힘 ② 놓는 순간(dragend) 다이얼로그 없이 즉시 localStorage(SITEON_COMP_PIN_FIX_V1 · 이 기기 전용 · 다른 사용자 공유 안 됨) 저장 → 직선거리·도보·담배 50/100m 배지·특이사항(SSM/마트/슈퍼 인접·담배거리)·경쟁점 목록·AI 요약·담배소매인 스냅 좌표까지 보정 좌표로 즉시 재계산·재렌더 + 상세 카드 다시 열림 + 토스트 「위치 보정됨 · 저장됨 (내 기기 전용)」 ③ 다시 열린 카드에 「보정됨」 배지 + [원래대로] — 누르면 저장 삭제 → 원본 좌표·거리 복원 ④ 250m 미리보기·메인 분석 경쟁점 공통 파이프라인(storeCompetitors · polyPreviewCollect)에서 오버라이드 즉시 적용(_pinFixed · _origLat · _origLng 보존) · 네이버 지도·Leaflet 폴백 두 엔진 래퍼 모두 setDraggable 지원 ⑤ UI_TAP_SEL 에 #compMoveChip 추가(지도 더블탭 SITE 이동 차단) · 이동 중 재렌더 보류 · ?v=219315',
