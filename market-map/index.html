@@ -22538,21 +22538,21 @@
       } else if (k === 'kinder') {
         out.n = extraInfoKinderCount();
       } else if (k === 'academy') {
-        if (layers.academy) {
-          var arrA = (typeof ON_LAYER_ITEMS !== 'undefined' && ON_LAYER_ITEMS && ON_LAYER_ITEMS.academy) || null;
-          if (arrA) out.n = arrA.length;
-        } else if (extraInfoLastN.academy > 0) out.n = extraInfoLastN.academy;   /* v21.9.30.5 (#83184) — OFF 로 목록 비워져도 행은 남아 「숨김」 표시(다시 켜기 가능) */
+        /* v21.9.30.5 (#83184) — OFF 로 목록이 비워지거나 재로딩 중이어도 마지막 개수로 행 유지(「숨김」/재조회) */
+        var arrA = (typeof ON_LAYER_ITEMS !== 'undefined' && ON_LAYER_ITEMS && ON_LAYER_ITEMS.academy) || null;
+        if (layers.academy && arrA && arrA.length) out.n = arrA.length;
+        else if (extraInfoLastN.academy > 0) out.n = extraInfoLastN.academy;
+        else if (layers.academy && arrA) out.n = 0;
       } else if (k === 'factory') {
         if (!layers.factory) { var fc0 = extraInfoFactoryCachedCount(); out.n = fc0 > 0 ? fc0 : null; }
-        else if (!out.busy) out.n = extraInfoFactoryCachedCount();
+        else if (!out.busy) { var fc1 = extraInfoFactoryCachedCount(); out.n = fc1 > 0 ? fc1 : (extraInfoLastN.factory > 0 ? extraInfoLastN.factory : 0); }
+        else if (extraInfoLastN.factory > 0) out.n = extraInfoLastN.factory;
       } else {
         var items = extraInfoItemsOf(k);
         if (items) out.n = extraInfoCount(k);
       }
     } catch (eC) {}
     if (out.n !== null && out.n > 0) extraInfoLastN[k] = out.n;
-    if (out.n === null && layers[k] && extraInfoLastN[k] > 0) out.n = extraInfoLastN[k];
-    if (out.n === 0 && !layers[k] && extraInfoLastN[k] > 0 && (k === 'academy' || k === 'factory')) out.n = extraInfoLastN[k];
     return out;
   }
   function extraInfoItemsOf(k) {
