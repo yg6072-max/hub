@@ -14924,7 +14924,8 @@
      · 이전 스키마(__v 2184 등)로 저장된 값은 __v=2189 1회 마이그레이션으로 새 기본값 7 ON / 9 OFF 로 정리한다
      · 이후 사용자가 레이어 팝업에서 직접 켜고 끈 값은 __v 2189 와 함께 저장되어 그대로 존중 */
   /* v21.9.30.13 (#84101·#84113) — 스키마 219313 1회 강제 리셋: v21.9.30.12 에서 저장된 academy:true(탭으로 켠 값 포함) 가 PC localStorage 에 남아 있어도 다음 로드에서 기본값(storePills:false · academy:false)으로 확실히 정리한다 */
-  var LAYER_SCHEMA_V = '219313';
+  /* v21.9.30.21 (#84819·#84840) — 스키마 219321 1회 강제 리셋: v21.9.30.16~20 에서 사용자가 탭으로 켜 둔 storePills:true · academy:true 가 기기 localStorage 에 남아 있어도 최초 진입(다음 로드)에서 무조건 기본값(업소수 OFF · 학원·교습소 OFF = 회색 「숨김 상태 (터치 시 보임)」·접힘·지도 마커 0)으로 고정한다 */
+  var LAYER_SCHEMA_V = '219321';
   try {
     var _ly = JSON.parse(localStorage.getItem(LS_LAYERS) || '{}');
     if (_ly && typeof _ly === 'object') {
@@ -34292,11 +34293,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.20';
+  var APP_VERSION = '2026.12.31-v21.9.30.21';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.21 — (#84819·#84840·IMG_0151) 「상가 업소」 최초 진입 무조건 「숨김 상태 (터치 시 보임)」 고정 — LAYER_SCHEMA_V 219321 1회 강제 리셋: ① 기기 localStorage 에 v21.9.30.16~20 에서 탭으로 켜 둔 storePills:true · academy:true 가 남아 있어도 다음 로드에서 기본값(업소수 OFF · 학원·교습소 OFF)으로 1회 정리 → 「상가 업소」·「학원·교습소」 모두 회색 「숨김 상태 (터치 시 보임 / PC 클릭 시 보임)」·접힘·지도 마커 0 · 「269곳 / 집합상가 57개 >」 ② 완전 초기 진입(빈 localStorage)에서도 동일 ③ 상가 업소 1회 탭 = ON·펼침·마커 표시 · 2회 탭 = 숨김 복귀(v21.9.30.16 양방향 토글 유지) ④ 새 주소 검색 시에도 상가 업소 자동 ON·자동 펼침 없음(infraOpen.stores=false 유지) · ?v=219321',
     '2026.12.31-v21.9.30.20 — (#84768) 다각형 모드 중심부 150m 원형 그리드 + 다각형 점선 진한 파랑: ① 다각형 모드 1단계에서 중심부(후보 물건 빨간 중심 핀·state.polyCenter)를 찍으면 그 좌표 기준 반경 150m 원형 가이드 그리드(POLY_GUIDE_RADIUS_M = 150 · naver.maps.Circle / Leaflet L.circle · #2563EB · weight 1.5 · opacity 0.65 · shortdash · fillOpacity 0.04 · clickable false · zIndex 1)를 지도에 표시 ② 중심부를 다시 찍거나 「중심 재지정」·「취소」·모드 전환·초기화·다각형 완료(확정)·전용 모드/담배소매인 보기 진입 시 즉시 제거(clearPolyGuideCircle — renderPolygon 첫 줄에서 매번 정리 후 조건 재생성) ③ 기존 250m 경쟁점 미리보기(POLY_PREVIEW_RADIUS_M)는 그대로 유지(원형 그리드만 150m) ④ 다각형 점선 그리드 색을 진한 파랑으로 — 완료 외곽선 #1D6FE8 → #1E3A8A(weight 4 · dash 7,5) · 그리는 중 #2563EB → #1D4ED8(weight 2 · shortdash 5,6) · 공유 그리드(담배소매인·폐점점검·만료점검) 완료 다각형 테두리도 #1E3A8A 통일 ⑤ ENGINE.addCircle이 strokeStyle·dashArray를 직접 받을 수 있게 확장(기존 호출 기본값 유지) · ?v=219320',
     '2026.12.31-v21.9.30.19 — (#84718) 마커가 레이더 빔에 맞춰 닦아 내듯 순차 등장 — ① 실시간 조사 100% 완료(finishNow)가 연속 회전(looping) 레이더를 즉시 끊어(마커 한꺼번에 등장) 별도 원형 clip-path 와이프(clip-path circle)만 재생하던 흐름 → looping 중이면 12시→12시 마지막 1.0초 스윕(startFinalSweep · zrSweep linear)으로 마무리하고 마커마다 빔 도달 방위각(--sd = atan2(dx,dy)/360×1000ms) 순간 opacity 0→1 + sonarPing 스케일 팝 ② 같은 순간 시작하던 별도 원형 와이프(clip-path circle 0→150%)는 beamRevealed 구간(ZONE_SCAN.beamRevealed())에 통째로 생략 → 빔 회전과 따로 놀던 작은 원형 잘림 제거 · 빔이 지나간 뒤쪽부터 마커가 하나씩 켜짐 ③ 요약 숫자·히트맵 공개는 스윕 끝(RADAR_MS) 유지 · .cpulse 숨쉬기는 finishHide()의 radar-live 해제 후에만 복귀(기존 규칙 유지) · 취소·에러·리셋 stop()·새 조사 hide()는 beamRevealUntil=0으로 즉시 정지 경로 그대로 ④ 소나 순차 등장을 막던 진짜 원인 — v21.9.0 body.survey-busy .bm-wrap/.ly-wrap { opacity: 0 !important; transition: none !important } 가 스윕 중(sonar-on·radar-hold 로 survey-busy 유지)에도 모든 마커를 0 으로 눌러 .sn-ping 의 --sd 전환이 전부 무효 → 스윕 종료 순간 한꺼번에 등장하던 것: survey-busy 숨김 규칙에서 .sn-ping 마커(:not(.sn-ping))와 그 자식 설명선(.nlead-dot/.nlead-line)을 opacity·transition 숨김 대상에서 제외(pointer-events:none 은 유지) · ?v=219319',
     '2026.12.31-v21.9.30.18 — (#84616) 레이더를 빨간 SITE 핀 중심에서 바로 회전 — ① .zr-disc 마스크에서 v21.9.30의 22px 투명 구멍 제거 → 중심(0px)부터 빔 시작(핀 반지름 8px 바깥 14px 공백으로 빔이 핀에서 떨어져 보이던 문제) · 0.95 0% → 0.96 40% → 0.80 58% → 0.42 78% → 0 98% · transform-origin: 50% 50% 명시 ② .zr-rim 마스크 22px 구멍 제거 → 중심 0에서 10px 핀 바깥까지 자연 페이드인(radial-gradient 자체의 0~34% 투명 도너츠 유지) ③ pinCenterLocal() — .cmark getBoundingClientRect(뷰포트)에서 #zoneScan rect(left·top)를 빼 #zoneScan 로컬 좌표(= project() 좌표계)로 변환 → 레이더 원점 vs SITE 핀 중심 오차 0.0px ④ 미러 핀(#zrPin · #zoneScan 안 z-index 5) — 네이버 마커 .cm-wrap 은 상위 z-index 0 스태킹 컨텍스트에 갇혀 레이더(z-index 2)보다 아래에 그려져 빔이 핀 위를 지나며 빨간 핀이 파랗게 물들던 것(라이브 실측 r=4px [162,98,147]) → 레이더 중엔 미러 핀이 빔 위에서 선명한 빨간 SITE 핀 유지 · .cmark .cpulse 도너츠 마스크·radar-live 중 .cpulse 숨김 규칙 그대로 유지 · ?v=219318',
