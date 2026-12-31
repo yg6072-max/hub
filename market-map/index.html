@@ -21667,15 +21667,16 @@
     sheetAutoR.fn = fn;
     sheetAutoR.t = setTimeout(function () { sheetAutoR.t = 0; var f = sheetAutoR.fn; sheetAutoR.fn = null; try { if (f) f(); } catch (e) {} }, 3000);
   }
-  function sheetAutoRRestoreAnalysis(sc) {
+  function sheetAutoRRestoreAnalysis(sc, wasOpen) {
     if (!isMobileViewport()) return;
     var b = document.body.classList;
     if (b.contains('mode-tobacco') || b.contains('mode-kinder') || b.contains('mode-newapt') || b.contains('mode-exp') || b.contains('mode-closed')) return;
-    if (state.sheetCollapsed) { try { setCollapsed(false); } catch (e) {} }
+    if (wasOpen) { try { setSheet(true); } catch (e0) {} }   /* 이전이 펼침(전체) 상태였으면 그대로 복원 */
+    else if (state.sheetCollapsed) { try { setCollapsed(false); } catch (e) {} }
     if (typeof sc !== 'number' || !(sc > 0)) return;
     /* v21.9.30.5 (#83427) — 펼침 직후 높이 전환이 끝난 뒤에도 이전 스크롤 위치 유지(늦게 스크롤이 0으로 리셋되는 것 방지) */
     var applySc = function () { if (state.sheetCollapsed) return; var sb = document.getElementById('sBody'); if (sb) { try { sb.scrollTop = sc; } catch (e2) {} } };
-    applySc(); setTimeout(applySc, 120); setTimeout(applySc, 340);
+    applySc(); setTimeout(applySc, 120); setTimeout(applySc, 340); setTimeout(applySc, 520);
   }
   function sheetAutoRRestoreDed() {
     if (!isMobileViewport()) return;
@@ -22095,10 +22096,11 @@
     } catch (eHdI) {}
     /* v21.9.12 (#76817) — 모바일만 시트를 접힘 미니바로 내려 지도 노출 · PC(≥900px)는 시트를 열린 채 유지(접혀 있었을 때만 펼침) */
     var __scI = 0; try { var __sbI = document.getElementById('sBody'); __scI = __sbI ? (__sbI.scrollTop || 0) : 0; } catch (eSci) {}
+    var __wasOpenI = !!state.sheetOpen;
     if (isMobileViewport()) {
       if (state.sheetOpen) setSheet(false);
       if (!state.sheetCollapsed) setCollapsed(true);
-      try { sheetAutoRArm(function () { sheetAutoRRestoreAnalysis(__scI); }); } catch (eArmI) {}
+      try { sheetAutoRArm(function () { sheetAutoRRestoreAnalysis(__scI, __wasOpenI); }); } catch (eArmI) {}
     } else if (state.sheetCollapsed) {
       try { setCollapsed(false); } catch (eFcPC) {}
     }
@@ -22343,10 +22345,11 @@
     clearFocusPulse();
     /* v21.9.12 (#76817) — 모바일만 시트 자동 접힘 · PC는 「지도보기」 시트 유지(상세 카드와 나란히 보며 이어서 눌러볼 수 있도록) */
     var __scL = 0; try { var __sbL = document.getElementById('sBody'); __scL = __sbL ? (__sbL.scrollTop || 0) : 0; } catch (eScl) {}
+    var __wasOpenL = !!state.sheetOpen;
     if (isMobileViewport()) {
       if (state.sheetOpen) setSheet(false);
       if (!state.sheetCollapsed) setCollapsed(true);
-      try { sheetAutoRArm(function () { sheetAutoRRestoreAnalysis(__scL); }); } catch (eArmL) {}
+      try { sheetAutoRArm(function () { sheetAutoRRestoreAnalysis(__scL, __wasOpenL); }); } catch (eArmL) {}
     } else if (state.sheetCollapsed) {
       try { setCollapsed(false); } catch (eFcPC2) {}
     }
