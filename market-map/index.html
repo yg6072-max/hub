@@ -5203,7 +5203,7 @@
           map: map, center: new naver.maps.LatLng(opts.lat, opts.lng), radius: opts.radius,
           strokeColor: opts.strokeColor || '#EF4444', strokeWeight: opts.strokeWeight || 1.8,
           strokeOpacity: opts.strokeOpacity == null ? 0.95 : opts.strokeOpacity,
-          strokeStyle: opts.dashed === false ? 'solid' : 'dash',
+          strokeStyle: opts.strokeStyle || (opts.dashed === false ? 'solid' : 'dash'),   /* v21.9.30.20 (#84768) — strokeStyle 직접 지정(150m 원형 그리드 shortdash) */
           fillColor: opts.fillColor || '#EF4444', fillOpacity: opts.fillOpacity == null ? 0.05 : opts.fillOpacity,
           clickable: false, zIndex: opts.zIndex || 8
         });
@@ -5429,7 +5429,7 @@
         var c = L.circle([opts.lat, opts.lng], {
           radius: opts.radius, color: opts.strokeColor || '#EF4444', weight: opts.strokeWeight || 1.8,
           opacity: opts.strokeOpacity == null ? 0.95 : opts.strokeOpacity,
-          dashArray: opts.dashed === false ? null : '6 5',
+          dashArray: opts.dashArray || (opts.dashed === false ? null : '6 5'),   /* v21.9.30.20 (#84768) — dashArray 직접 지정 */
           fillColor: opts.fillColor || '#EF4444', fillOpacity: opts.fillOpacity == null ? 0.05 : opts.fillOpacity,
           interactive: false
         }).addTo(map);
@@ -11533,6 +11533,11 @@
   var polyPath = null;
   var vertexMarkers = [];
   var polyCenterMarker = null;   // v20.10 — 다각형 후보 물건 빨간 중심 핀 마커
+  var polyGuideCircle = null;    // v21.9.30.20 (#84768) — 다각형 모드 중심부 150m 원형 가이드 그리드
+  var POLY_GUIDE_RADIUS_M = 150; // v21.9.30.20 (#84768) — 중심부 반경 150m 원형 그리드
+  function clearPolyGuideCircle() {
+    if (polyGuideCircle) { try { polyGuideCircle.remove(); } catch (ePGC) {} polyGuideCircle = null; }
+  }
 
   function clampRadius(r) { return Math.max(100, Math.min(1000, Math.round(Number(r) || 200))); }
   function applyRadiusUI(r) {
@@ -12469,6 +12474,7 @@
       try { ENGINE.showCircle(false); } catch (eSgS) {}
       if (zoneOverlay) { try { zoneOverlay.remove(); } catch (eSgU) {} zoneOverlay = null; zoneOverlayKey = ''; }
       if (polyPath) { try { polyPath.remove(); } catch (eSgV) {} polyPath = null; }
+      clearPolyGuideCircle();   /* v21.9.30.20 (#84768) — 공유 그리드 해제 시 150m 원형 가이드도 제거 */
     }
     try {
       var pmS = document.querySelector('#map .cpin-wrap');
@@ -12477,6 +12483,7 @@
     try { updateTobaccoMask(); } catch (eSgM) {}
   }
   function renderPolygon() {
+    clearPolyGuideCircle();   /* v21.9.30.20 (#84768) — 매 렌더마다 150m 원형 그리드 정리 후 아래 조건에서만 재생성 */
     if (dedActive() && !sharedGridMode()) return;   /* v21.4.4 — 전용 모드에서는 다각형 도형 숨김 (#76126 폐점점검 · #81151 만료점검은 공유 예외) */
     if (sharedGridOn()) {
       /* v21.9.8 (#76126) — 담배소매인·폐점점검: 완료된 다각형 테두리(polyPath)만 유지 · 꼭짓점 원은 제거
@@ -12496,7 +12503,7 @@
         try { polyCenterMarker.wrap.classList.toggle('shared-pin', !DED.outerSel); } catch (eSgz10) {}
       } else if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (eSg3) {} polyCenterMarker = null; }
       if (!polyClosedNow) return;
-      polyPath = ENGINE.addPath(state.poly, true, { color: '#1D6FE8', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#1D6FE8', fillOpacity: 0.10 });
+      polyPath = ENGINE.addPath(state.poly, true, { color: '#1E3A8A', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#1E3A8A', fillOpacity: 0.10 });   /* v21.9.30.20 (#84768) — 진한 파랑 점선 */
       return;
     }
     if (polyPath) { polyPath.remove(); polyPath = null; }
@@ -12504,6 +12511,15 @@
     vertexMarkers = [];
     if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (e) {} polyCenterMarker = null; }
     if (!ENGINE || state.mode !== 'polygon') return;
+    /* v21.9.30.20 (#84768) — 다각형 모드에서 중심부(후보 물건)를 찍으면 반경 150m 원형 가이드 그리드 — 그리는 중에만 표시, 완료·모드 해제·초기화 시 clearPolyGuideCircle로 제거 */
+    if (state.polyCenter && state.polyCenter.length === 2 && !(state.polyClosed && state.poly.length >= 3)) {
+      polyGuideCircle = ENGINE.addCircle({
+        lat: state.polyCenter[0], lng: state.polyCenter[1], radius: POLY_GUIDE_RADIUS_M,
+        strokeColor: '#2563EB', strokeWeight: 1.5, strokeOpacity: 0.65,
+        strokeStyle: 'shortdash', dashArray: '5 5', dashed: true,
+        fillColor: '#2563EB', fillOpacity: 0.04, zIndex: 1
+      });
+    }
     /* v20.10 (#63141) — 후보 물건 빨간 중심 핀: 1단계에서 찍은 위치에 고정 표시, 다각형 완성 후에도 유지(드래그 없음 · 반경 모드 .cmark와 같은 스타일 + 옅은 붉은 링) */
     if (state.polyCenter && state.polyCenter.length === 2) {
       var pinClosed = !!(state.polyClosed && state.poly.length >= 3);
@@ -12514,10 +12530,11 @@
       });
     }
     if (!state.poly.length) return;
-    /* v21.9.1 (#75238·IMG_0075) — 완료된 다각형 경계: 더 촘촘한 파랑(#1D6FE8) 점선(weight 4 · [7,5] → stroke-dasharray:7,5) · 그리는 중은 얇은 파랑 shortdash 유지 */
+    /* v21.9.1 (#75238·IMG_0075) — 완료된 다각형 경계: 더 촘촘한 파랑(#1D6FE8) 점선(weight 4 · [7,5] → stroke-dasharray:7,5) · 그리는 중은 얇은 파랑 shortdash 유지
+       v21.9.30.20 (#84768) — 점선 그리드를 진한 파랑으로: 완료 #1E3A8A · 그리는 중 #1D4ED8 */
     polyPath = ENGINE.addPath(state.poly, state.polyClosed, state.polyClosed
-      ? { color: '#1D6FE8', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#1D6FE8', fillOpacity: 0.10 }
-      : { color: '#2563EB', weight: 2, strokeStyle: 'shortdash', dashArray: '5 6', dash: true });
+      ? { color: '#1E3A8A', weight: 4, strokeStyle: [7, 5], dashArray: '7 5', fillColor: '#1E3A8A', fillOpacity: 0.10 }
+      : { color: '#1D4ED8', weight: 2, strokeStyle: 'shortdash', dashArray: '5 6', dash: true });
 
     /* v21.9.1 (#75238·IMG_0076) — 완료된 다각형은 꼭짓점 원(.vmark) 숨김 · 그리는 중·다시 편집(꼭짓점 추가)·중심 재지정 때만 표시 */
     if (state.polyClosed) return;
@@ -34000,6 +34017,7 @@
       if (mode !== 'closed') {
         if (zoneOverlay) { try { zoneOverlay.remove(); } catch (e5) {} zoneOverlay = null; zoneOverlayKey = ''; }
         if (polyPath) { try { polyPath.remove(); } catch (e6) {} polyPath = null; }
+        clearPolyGuideCircle();   /* v21.9.30.20 (#84768) — 전용 모드 진입 시 150m 원형 가이드 제거 */
       }
       if (vertexMarkers && vertexMarkers.length) { vertexMarkers.forEach(function (v) { try { v.remove(); } catch (e7) {} }); vertexMarkers = []; }
       if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (e8) {} polyCenterMarker = null; }
@@ -34274,11 +34292,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.19';
+  var APP_VERSION = '2026.12.31-v21.9.30.20';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.20 — (#84768) 다각형 모드 중심부 150m 원형 그리드 + 다각형 점선 진한 파랑: ① 다각형 모드 1단계에서 중심부(후보 물건 빨간 중심 핀·state.polyCenter)를 찍으면 그 좌표 기준 반경 150m 원형 가이드 그리드(POLY_GUIDE_RADIUS_M = 150 · naver.maps.Circle / Leaflet L.circle · #2563EB · weight 1.5 · opacity 0.65 · shortdash · fillOpacity 0.04 · clickable false · zIndex 1)를 지도에 표시 ② 중심부를 다시 찍거나 「중심 재지정」·「취소」·모드 전환·초기화·다각형 완료(확정)·전용 모드/담배소매인 보기 진입 시 즉시 제거(clearPolyGuideCircle — renderPolygon 첫 줄에서 매번 정리 후 조건 재생성) ③ 기존 250m 경쟁점 미리보기(POLY_PREVIEW_RADIUS_M)는 그대로 유지(원형 그리드만 150m) ④ 다각형 점선 그리드 색을 진한 파랑으로 — 완료 외곽선 #1D6FE8 → #1E3A8A(weight 4 · dash 7,5) · 그리는 중 #2563EB → #1D4ED8(weight 2 · shortdash 5,6) · 공유 그리드(담배소매인·폐점점검·만료점검) 완료 다각형 테두리도 #1E3A8A 통일 ⑤ ENGINE.addCircle이 strokeStyle·dashArray를 직접 받을 수 있게 확장(기존 호출 기본값 유지) · ?v=219320',
     '2026.12.31-v21.9.30.19 — (#84718) 마커가 레이더 빔에 맞춰 닦아 내듯 순차 등장 — ① 실시간 조사 100% 완료(finishNow)가 연속 회전(looping) 레이더를 즉시 끊어(마커 한꺼번에 등장) 별도 원형 clip-path 와이프(clip-path circle)만 재생하던 흐름 → looping 중이면 12시→12시 마지막 1.0초 스윕(startFinalSweep · zrSweep linear)으로 마무리하고 마커마다 빔 도달 방위각(--sd = atan2(dx,dy)/360×1000ms) 순간 opacity 0→1 + sonarPing 스케일 팝 ② 같은 순간 시작하던 별도 원형 와이프(clip-path circle 0→150%)는 beamRevealed 구간(ZONE_SCAN.beamRevealed())에 통째로 생략 → 빔 회전과 따로 놀던 작은 원형 잘림 제거 · 빔이 지나간 뒤쪽부터 마커가 하나씩 켜짐 ③ 요약 숫자·히트맵 공개는 스윕 끝(RADAR_MS) 유지 · .cpulse 숨쉬기는 finishHide()의 radar-live 해제 후에만 복귀(기존 규칙 유지) · 취소·에러·리셋 stop()·새 조사 hide()는 beamRevealUntil=0으로 즉시 정지 경로 그대로 ④ 소나 순차 등장을 막던 진짜 원인 — v21.9.0 body.survey-busy .bm-wrap/.ly-wrap { opacity: 0 !important; transition: none !important } 가 스윕 중(sonar-on·radar-hold 로 survey-busy 유지)에도 모든 마커를 0 으로 눌러 .sn-ping 의 --sd 전환이 전부 무효 → 스윕 종료 순간 한꺼번에 등장하던 것: survey-busy 숨김 규칙에서 .sn-ping 마커(:not(.sn-ping))와 그 자식 설명선(.nlead-dot/.nlead-line)을 opacity·transition 숨김 대상에서 제외(pointer-events:none 은 유지) · ?v=219319',
     '2026.12.31-v21.9.30.18 — (#84616) 레이더를 빨간 SITE 핀 중심에서 바로 회전 — ① .zr-disc 마스크에서 v21.9.30의 22px 투명 구멍 제거 → 중심(0px)부터 빔 시작(핀 반지름 8px 바깥 14px 공백으로 빔이 핀에서 떨어져 보이던 문제) · 0.95 0% → 0.96 40% → 0.80 58% → 0.42 78% → 0 98% · transform-origin: 50% 50% 명시 ② .zr-rim 마스크 22px 구멍 제거 → 중심 0에서 10px 핀 바깥까지 자연 페이드인(radial-gradient 자체의 0~34% 투명 도너츠 유지) ③ pinCenterLocal() — .cmark getBoundingClientRect(뷰포트)에서 #zoneScan rect(left·top)를 빼 #zoneScan 로컬 좌표(= project() 좌표계)로 변환 → 레이더 원점 vs SITE 핀 중심 오차 0.0px ④ 미러 핀(#zrPin · #zoneScan 안 z-index 5) — 네이버 마커 .cm-wrap 은 상위 z-index 0 스태킹 컨텍스트에 갇혀 레이더(z-index 2)보다 아래에 그려져 빔이 핀 위를 지나며 빨간 핀이 파랗게 물들던 것(라이브 실측 r=4px [162,98,147]) → 레이더 중엔 미러 핀이 빔 위에서 선명한 빨간 SITE 핀 유지 · .cmark .cpulse 도너츠 마스크·radar-live 중 .cpulse 숨김 규칙 그대로 유지 · ?v=219318',
     '2026.12.31-v21.9.30.17 — 토지이음 PNU 11번째 자리 핫픽스 — 표준 PNU 11번째 자리(1=일반·대지 · 2=산)로 변환: ① 건축물대장 platGbCd(0=대지·1=산)를 그대로 붙여 3020012100007000003 처럼 만들던 v21.9.30.16 버그 → eumPnuOf(b) 안에서만 0→1(대지)·1→2(산) 변환 ② b.pnu 19자리도 11번째 자리가 0이면 1(산이면 2)로 변환 · b.gb=1(산)인데 11번째 자리가 1이면 2로 보정 ③ sd+gb+bun+ji 폴백 조합도 0→1·1→2 변환 ④ b.pnu 원본·중복 키·건축물대장 조인은 변경 없음 · eum.go.kr 「대전광역시 유성구 죽동 700-3」 정상 조회 확인 · ?v=219317',
@@ -35734,6 +35753,7 @@
         if (ENGINE) { ENGINE.showCenterMarker(false); }
         if (vertexMarkers && vertexMarkers.length) { vertexMarkers.forEach(function (v) { try { v.remove(); } catch (eP3) {} }); vertexMarkers = []; }
         if (polyCenterMarker) { try { polyCenterMarker.remove(); } catch (eP4) {} polyCenterMarker = null; }
+        clearPolyGuideCircle();   /* v21.9.30.20 (#84768) — 담배소매인 순간 보기 진입 시 150m 원형 가이드 제거 */
         clearPolyPreview();
         hideCompIntersectCircle();
         if (layers.heat) { clearLayerMarkers('heat'); hideHeatLegend(); heatInfo = null; }
