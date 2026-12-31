@@ -5171,6 +5171,15 @@
       pageToLatLng: function (x, y) {
         try {
           var r = document.getElementById('map').getBoundingClientRect();
+          /* v21.9.30.29 (#85730) — Naver getProjection() 스냅샷은 줌 변화 없는 지도 이동(morph) 뒤에도 옛 화면 기준을 돌려줘
+             더블탭 좌표가 엉뚱한 곳(예: 이전 초기 화면)으로 찍히던 문제 → 현재 중심(getCenter)·줌(getZoom) + 월드좌표로 정확히 계산 */
+          var c = map.getCenter(), z = Number(map.getZoom());
+          if (c && isFinite(z)) {
+            var px = x - r.left, py = y - r.top;
+            var wx = lngToWorldX(c.lng(), z) + (px - r.width / 2);
+            var wy = latToWorldY(c.lat(), z) + (py - r.height / 2);
+            return { lat: worldYToLat(wy, z), lng: worldXToLng(wx, z) };
+          }
           var pr = map.getProjection();
           var ll = pr.fromOffsetToCoord(new naver.maps.Point(x - r.left, y - r.top));
           if (ll) return { lat: ll.lat(), lng: ll.lng() };
@@ -5181,6 +5190,13 @@
       latLngToPage: function (lat, lng) {
         try {
           var r = document.getElementById('map').getBoundingClientRect();
+          /* v21.9.30.29 (#85730) — pageToLatLng 와 같은 이유로 현재 중심·줌 + 월드좌표 기준으로 계산(스냅샷 스테일 회피) */
+          var c = map.getCenter(), z = Number(map.getZoom());
+          if (c && isFinite(z)) {
+            var px = r.width / 2 + (lngToWorldX(Number(lng), z) - lngToWorldX(c.lng(), z));
+            var py = r.height / 2 + (latToWorldY(Number(lat), z) - latToWorldY(c.lat(), z));
+            return { x: r.left + px, y: r.top + py };
+          }
           var pr = map.getProjection();
           var pt = pr.fromCoordToOffset(new naver.maps.LatLng(Number(lat), Number(lng)));
           if (pt) return { x: r.left + pt.x, y: r.top + pt.y };
@@ -8047,16 +8063,29 @@
     if (!isFinite(la) || !isFinite(ln)) { showCompetitorDetail(c); return; }
     clearTimeout(compFocusTimer);
     if (isMobileViewport()) {
-      /* 모바일: 시트를 접힘 미니바로 내려 핀 노출 → 약 1.2초 빨간 링·화살표로 콕 짚은 뒤 카드 오픈 */
+      /* v21.9.30.29 (#85714) — 모바일 경쟁점 목록도 상권 인프라 공통 규칙:
+         1번째 탭 = 상세 카드 없이 5초 미리보기(빨간 링·SITE→항목 화살표) → 원래 리스트 복귀 · 같은 항목 2번째 탭 = 카드 오픈 */
+      var __pkC = mobPreviewKey('cp', compTitle(c), la, ln);
+      var zM = (z < 17) ? 17 : z;   /* v21.9.30.29 (#85714) — 모바일 미리보기 최소 17: 가까운 경쟁점도 화살표가 보이도록 */
+      if (mobPreviewIsSame(__pkC)) {
+        try { sheetAutoRCancel(); } catch (eC0) {}
+        try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eC1) {}
+        mobDetailReturnArm();
+        if (state.sheetOpen) { try { setSheet(false); } catch (eC2) {} }
+        if (!state.sheetCollapsed) { try { setCollapsed(true); } catch (eC3) {} }
+        try { compPinPan(la, ln, zM, true); } catch (eC4) {}
+        try { showTargetFocus(la, ln, '', 'competitors'); } catch (eC5) {}
+        try { showCompetitorDetail(c); } catch (eC6) {}
+        setTimeout(function () { try { compPinAboveDetail(la, ln, z); } catch (eC7) {} }, 60);
+        return;
+      }
+      var __scC = 0; try { var __sbC = document.getElementById('sBody'); __scC = __sbC ? (__sbC.scrollTop || 0) : 0; } catch (eScC) {}
+      var __wasOpenC = !!state.sheetOpen;
       if (state.sheetOpen) { try { setSheet(false); } catch (e1) {} }
       if (!state.sheetCollapsed) { try { setCollapsed(true); } catch (e2) {} }
-      try { compPinPan(la, ln, z, true); } catch (e3) {}
+      try { compPinPan(la, ln, zM, true); } catch (e3) {}
       try { showTargetFocus(la, ln, '', 'competitors'); } catch (e4) {}
-      compFocusTimer = setTimeout(function () {
-        compFocusTimer = 0;
-        try { showCompetitorDetail(c); } catch (e5) {}
-        setTimeout(function () { try { compPinAboveDetail(la, ln, z); } catch (e6) {} }, 60);
-      }, 1200);
+      mobPreviewArm(__pkC, function () { sheetAutoRRestoreAnalysis(__scC, __wasOpenC); });
     } else {
       /* PC: 카드(left 436px) 옆 가시 지도 영역으로 이동 → 화살표·링 → 카드 즉시 */
       try { compPinPan(la, ln, z, true); } catch (e7) {}
@@ -9851,6 +9880,8 @@
     } catch (eTpBack) {}
     try { syncDetailOpenClass(); } catch (eDE2) {}
     try { syncDedDetailSide(); } catch (eDDS0) {}
+    /* v21.9.30.29 (#85714) — 미리보기 2번째 탭으로 연 상세 카드를 ×로 닫으면 원래 리스트로 복귀 */
+    try { if (typeof mobDetailReturnFire === 'function') mobDetailReturnFire(); } catch (eMbR) {}
   }
   /* v21.9.22 (#78197·#78208·#78219) — 전용 모드 PC 상세 카드 옆 배치:
      좌측 목록 시트(#dedSheet)가 보이면 상세 카드를 시트 옆(left 436px — 분석지도 경쟁점 상세와 동일)으로 · 시트가 없으면 맨 왼쪽(left 16px) */
@@ -9918,7 +9949,10 @@
       ENGINE.setView(b.lat, b.lng, z, true);
     }
   }
-  $('detailClose').addEventListener('click', function () {
+  $('detailClose').addEventListener('click', function (e) {
+    /* v21.9.30.29 (#85730) — 상세 카드 × 닫기: 클릭·터치가 뒤쪽 지도(더블탭·지도 클릭)로 새지 않게 전파·기본 동작 차단
+       닫기 경로는 지도 중심(state.center·map.getCenter())을 옮기지 않는다(이동 0) */
+    try { if (e) { e.stopPropagation(); e.preventDefault(); } } catch (eCg0) {}
     /* v21.4.6 (#70187) — 담배공고 상세 카드의 × 닫기: 리스트 와이드 시트를 바로 다시 펴고 핀 강조 해제 */
     if (DED.mode === 'tobacco' && DED.selId) { dedTobCloseDetail(); return; }
     if (DED.mode === 'newapt' && DED.selId) { dedNaCloseDetail(); return; }
@@ -9927,6 +9961,19 @@
     if (DED.mode === 'redev' && DED.selId) { dedRedevCloseDetail(); return; }
     hideDetail(); refreshAll();
   });
+  /* v21.9.30.29 (#85730·#85733) — 모든 카드 닫기(×) 버튼: 포인터·터치·클릭·더블클릭이 뒤쪽 지도로 새지 않도록 전파 차단(더블탭 누수 가드) */
+  (function bindCloseTapGuards() {
+    var closeIds = ['detailClose', 'settingsClose', 'regClose', 'panoClose', 'densityClose', 'legendClose', 'layerClose', 'polyX', 'tpBack'];
+    closeIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el._closeTapGuarded) return;
+      el._closeTapGuarded = true;
+      ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'dblclick'].forEach(function (n) {
+        el.addEventListener(n, function (ev) { try { ev.stopPropagation(); } catch (eG0) {} }, { passive: true });
+      });
+      el.addEventListener('click', function (ev) { try { ev.stopPropagation(); } catch (eG1) {} try { ev.preventDefault(); } catch (eG2) {} }, false);
+    });
+  })();
   /* v21.5.8 — 건물·단지 상세 카드 「이 건물 제외」 · 요약 시트 「제외됨 N건 · 복원」 */
   (function bindBuildingExcludeUI() {
     var btnEx = $('btnExcludeBld');
@@ -10381,10 +10428,12 @@
     });
   }
   if (sGrab) sGrab.addEventListener('click', function () {
+    try { sheetAutoRCancel(); } catch (eCanGr) {}   /* v21.9.30.29 (#85714) — 수동 시트 조작 → 미리보기 자동 복귀 취소 */
     if (state.sheetOpen) { setSheet(false); return; }
     setCollapsed(!state.sheetCollapsed);
   });
   if (sMini) sMini.addEventListener('click', function () {
+    try { sheetAutoRCancel(); } catch (eCanMi) {}   /* v21.9.30.29 (#85714) — 수동 펼침 → 미리보기 자동 복귀 취소 */
     /* v21.7.9 (#74121·IMG_0050) — 접힘 미니바를 탭하면 짧은 peek(≈305px · 상단 세대수 숫자 잘림)가 아니라
        AI분석·환경설정 패널과 같은 전체 높이(setSheet(true) · 탭 패널과 같은 top/height)로 펼친다 */
     if (state.sheetCollapsed) setSheet(true);
@@ -12205,6 +12254,7 @@
     updateTopVar();
     closeAllInfraDetails();
     clearFocusPulse();
+    try { mobPreviewReset(); } catch (eMpr) {}   /* v21.9.30.29 (#85714) */
     if (typeof refreshLayers === 'function') refreshLayers();
     updateInfra();
     updateGuideStart();
@@ -12250,6 +12300,7 @@
     updatePill();
     if (!state.active) activate();
     else { try { updateRadiusGuide(); } catch (eSc1) {} try { refreshAll(); } catch (eSc2) {} }
+    try { fitToArea(true); } catch (eSc4) {}   /* v21.9.30.29 (#85730·#85733) — 새 SITE 로 분석 시작: 선택 영역이 가시 지도 영역 안에 딱 맞게(이미 들어와 있으면 점프 없음) */
     try { refreshCenterAddr(); } catch (eSc3) {}
     state.lastTextHint = '';
     onAreaChanged('');
@@ -13142,22 +13193,90 @@
     var wy = latToWorldY(midLat, z) - (cy - window.innerHeight / 2);
     ENGINE.setView(worldYToLat(wy, z), worldXToLng(wx, z), z, animate !== false);
   }
+  /* v21.9.30.29 (#85730·#85733) — 스마트 자동 줌(선택 영역 fit):
+     ※ 분석 실행·주소 검색·반경 변경·중심 재설정 때 — 현재 줌이 너무 확대돼 선택 영역(반경 원·다각형)이 화면 밖으로 잘리거나, 너무 축소돼 영역이 작아 보이면
+       · 모바일(≤900px): 상단 검색/칩 바 + 하단 시트·탭 바를 제외한 가시 지도 영역 안에
+       · PC(>900px): 좌측 사이드 패널을 제외한 가시 지도 영역 안에
+       선택 영역 전체가 여유 여백(14px)과 함께 「와이드하고 딱 맞게」 들어오도록 부드럽게 1회 축소/확대
+     ※ 이미 적정 범위 안에 깔끔히 들어와 있으면 불필요한 점프를 하지 않는다 */
+  function zoneFitBounds() {
+    if (state.mode === 'radius') {
+      var c = state.center;
+      if (!c || !isFinite(c.lat) || !isFinite(c.lng)) return null;
+      var R = Number(state.radius) || 0;
+      if (!(R > 0)) return null;
+      var dLat = R / 110540;
+      var dLng = R / (111320 * Math.cos(c.lat * Math.PI / 180));
+      return { minLat: c.lat - dLat, maxLat: c.lat + dLat, minLng: c.lng - dLng, maxLng: c.lng + dLng };
+    }
+    if (state.mode === 'polygon' && state.poly && state.poly.length >= 2) {
+      var la = [], ln = [];
+      for (var i = 0; i < state.poly.length; i++) { la.push(Number(state.poly[i][0])); ln.push(Number(state.poly[i][1])); }
+      var minLa = Math.min.apply(null, la), maxLa = Math.max.apply(null, la), minLn = Math.min.apply(null, ln), maxLn = Math.max.apply(null, ln);
+      if (!isFinite(minLa) || !isFinite(maxLa) || !isFinite(minLn) || !isFinite(maxLn)) return null;
+      return { minLat: minLa, maxLat: maxLa, minLng: minLn, maxLng: maxLn };
+    }
+    return null;
+  }
+  function fitVisibleRect() {
+    var r = visibleRect();
+    /* v21.9.30.29 — 모바일에서 시트가 전체 열림이면 지도 가시 영역이 거의 없어 fit 이 과도하게 축소되므로,
+       시트가 접힘(54px) 상태일 때의 지도 영역 기준으로 맞춘다(시트를 내렸을 때 선택 영역이 딱 보이도록) */
+    try {
+      if (window.innerWidth < 900 && state.sheetOpen) {
+        var topB = topEl.getBoundingClientRect().bottom + 10;
+        var cb = document.getElementById('topModeBar');
+        if (cb) { var cbr = cb.getBoundingClientRect(); if (cbr.height > 0 && cbr.bottom + 8 > topB) topB = cbr.bottom + 8; }
+        r = { x0: 10, y0: topB, x1: window.innerWidth - 58, y1: window.innerHeight - COLLAPSED_H - tabH() - 8 };
+      }
+    } catch (eFvr) {}
+    return r;
+  }
+  function smartFitTarget(bb) {
+    var r = fitVisibleRect();
+    var aw = Math.max(80, r.x1 - r.x0), ah = Math.max(120, r.y1 - r.y0);
+    var margin = 14;
+    var maxW = Math.max(56, aw - margin * 2), maxH = Math.max(56, ah - margin * 2);
+    var midLat = (bb.minLat + bb.maxLat) / 2, midLng = (bb.minLng + bb.maxLng) / 2;
+    var wM = Math.max(1, (bb.maxLng - bb.minLng) * 111320 * Math.cos(midLat * Math.PI / 180));
+    var hM = Math.max(1, (bb.maxLat - bb.minLat) * 110540);
+    var z = zoomForSpan(midLat, wM, hM, maxW, maxH, 18, 9);   /* 들어오는 가장 큰 정수 줌 */
+    var cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+    var wx = lngToWorldX(midLng, z) - (cx - window.innerWidth / 2);
+    var wy = latToWorldY(midLat, z) - (cy - window.innerHeight / 2);
+    return { lat: worldYToLat(wy, z), lng: worldXToLng(wx, z), z: z, maxW: maxW, maxH: maxH };
+  }
+  function smartFitAlreadyOk(bb, tgt) {
+    try {
+      var zc = Number(ENGINE.getZoom());
+      if (!isFinite(zc) || zc < tgt.z - 1e-6) return false;   /* 너무 축소돼 있으면 확대 실행 */
+      var r = fitVisibleRect();
+      var cc = ENGINE.getCenter();
+      if (!cc || !isFinite(cc.lat) || !isFinite(cc.lng)) return false;
+      var midLat = (bb.minLat + bb.maxLat) / 2, midLng = (bb.minLng + bb.maxLng) / 2;
+      /* v21.9.30.29 — Naver getProjection() 스냅샷은 팬/줌 직후 옛 좌표를 돌려줄 수 있어 월드 좌표 + getCenter/getZoom 으로 계산 */
+      var px = window.innerWidth / 2 + (lngToWorldX(midLng, zc) - lngToWorldX(cc.lng, zc));
+      var py = window.innerHeight / 2 + (latToWorldY(midLat, zc) - latToWorldY(cc.lat, zc));
+      var mpp = 156543.03392 * Math.cos(midLat * Math.PI / 180) / Math.pow(2, zc);
+      var wM = Math.max(1, (bb.maxLng - bb.minLng) * 111320 * Math.cos(midLat * Math.PI / 180));
+      var hM = Math.max(1, (bb.maxLat - bb.minLat) * 110540);
+      var hw = wM / 2 / mpp, hh = hM / 2 / mpp;
+      var m = 6;
+      return (px - hw >= r.x0 + m) && (px + hw <= r.x1 - m) && (py - hh >= r.y0 + m) && (py + hh <= r.y1 - m);
+    } catch (e) { return false; }
+  }
   function fitToArea(animate) {
     if (!ENGINE) return;
     /* v21.9.30 (#80976) — 순수 동/읍/면/리 이름 검색: 해당 동 전체가 보이는 광역 줌(14~15) 유지, 자동 재분석·강제 줌인 덮어쓰기 방지 */
     if (state.wideDongFit && state.wideDongFit.on) { ENGINE.setView(state.center.lat, state.center.lng, state.wideDongFit.zoom, animate !== false); return; }
-    if (state.mode === 'radius') {
-      var dLat = state.radius / 110540;
-      var dLng = state.radius / (111320 * Math.cos(state.center.lat * Math.PI / 180));
-      /* 반경 원은 정수 줌에서 딱 떨어지지 않아, 화면 폭/가시 높이를 조금 넘기는 것까지 허용해 가장 크게 맞춤 */
-      fitToBox(state.center.lat - dLat, state.center.lat + dLat, state.center.lng - dLng, state.center.lng + dLng, animate, 17, { slackW: 70, slackH: window.innerWidth < 900 ? 80 : 60 });
-    } else if (state.poly.length >= 2) {
-      var la = state.poly.map(function (p) { return p[0]; });
-      var ln = state.poly.map(function (p) { return p[1]; });
-      fitToBox(Math.min.apply(null, la), Math.max.apply(null, la), Math.min.apply(null, ln), Math.max.apply(null, ln), animate, 17);
-    } else {
-      ENGINE.setView(state.center.lat, state.center.lng, 16, animate !== false);
+    var bb = zoneFitBounds();
+    if (bb) {
+      var tgt = smartFitTarget(bb);
+      if (smartFitAlreadyOk(bb, tgt)) return;   /* 이미 가시 영역 안에 적정하게 들어와 있으면 불필요한 점프 없음 */
+      ENGINE.setView(tgt.lat, tgt.lng, tgt.z, animate !== false);
+      return;
     }
+    ENGINE.setView(state.center.lat, state.center.lng, 16, animate !== false);
   }
 
   $('zIn').addEventListener('click', function () { ENGINE.zoomBy(1); });
@@ -18956,6 +19075,7 @@
   var centerDongTimer = null;
   function onAreaChanged(textHint) {
     if (textHint != null) state.lastTextHint = textHint;
+    try { mobPreviewReset(); } catch (eMpr0) {}   /* v21.9.30.29 (#85714) — 새 권역 조사 = 이전 항목 미리보기 상태 초기화 */
     try { syncCompCircleArea(); } catch (e0) {}   /* v21.4.3 — 중심·권역이 바뀐 새 지역 재조사면 반경 교집합 원 즉시 해제 */
     try { syncGuidePill(); } catch (e1) {}         /* v21.4.3 (#69709) — 이미 분석된 상태·재조사 중에는 「현 위치 상권분석 시작」 알약을 다시 띄우지 않는다 */
     setSummaryLoading(true);   // v17.4 — 새 영역 조회를 시작하는 즉시 「분석 중…」으로 전환(이전 숫자·0세대 번쩍임 방지)
@@ -22197,14 +22317,14 @@
       if (!ld || !ld.ok) return null;
       (ld.items || []).forEach(function (it) {
         var sub = (it.kind || '숙박업') + ((it.rooms || 0) > 0 ? ' · ' + fmt(it.rooms) + '실' : '');
-        push(it.name, sub, it.lat, it.lng);
+        push(it.name, sub, it.lat, it.lng, { _open: (function (x) { return function () { try { showLodgingDetail(x); } catch (e) {} }; })(it) });   /* v21.9.30.29 — 모바일 2번째 탭 상세 카드 */
       });
     } else if (n === 'bus') {
       var bd = layerState.data.bus;
       if (!bd || !bd.ok) return null;
       (bd.stops || []).forEach(function (s) {
         var sub = (s.routeCount !== null && s.routeCount !== undefined) ? ('노선 ' + fmt(s.routeCount) + '개') : '';
-        push(s.name, sub, s.lat, s.lng);
+        push(s.name, sub, s.lat, s.lng, { _open: (function (x) { return function () { try { showBusDetail(x); } catch (e) {} }; })(s) });   /* v21.9.30.29 — 모바일 2번째 탭 상세 카드 */
       });
     } else if (n === 'subway') {
       var stList = subwayStaticItems();
@@ -22215,7 +22335,8 @@
           var sub = (s.exit && s.exit.no) ? (s.exit.no + '번 출구 · 약 ' + subwayExitDistTxt(s.exit.dist)) : '';
           if (s.daily) sub += (sub ? ' · ' : '') + '일 승하차 ' + fmtMan(s.daily.total) + '명';
           else if (trS && trS.ok) sub += (sub ? ' · ' : '') + '이용량 미수집';
-          out.push({ name: s.name, sub: sub, lat: s.lat, lng: s.lng, dist: s.dist, _exit: s.exit });
+          out.push({ name: s.name, sub: sub, lat: s.lat, lng: s.lng, dist: s.dist, _exit: s.exit,
+            _open: (function (x) { return function () { try { showSubwayDetail({ name: x.rawName || String(x.name || '').replace(/역$/, ''), lat: x.lat, lng: x.lng, dist: x.dist, daily: x.daily, _exit: x.exit }, trS); } catch (e) {} }; })(s) });   /* v21.9.30.29 — 모바일 2번째 탭 상세 카드 */
         });
       } else {
         var tr = layerState.data.transit;
@@ -22223,7 +22344,7 @@
         (tr.stops || []).forEach(function (s) {
           if (s.kind !== 'subway') return;
           var sub = s.daily ? ('일 승하차 ' + fmtMan(s.daily.total) + '명') : '이용량 미수집';
-          push(s.name + '역', sub, s.lat, s.lng);
+          push(s.name + '역', sub, s.lat, s.lng, { _open: (function (x) { return function () { try { showSubwayDetail(x, tr); } catch (e) {} }; })(s) });   /* v21.9.30.29 — 모바일 2번째 탭 상세 카드 */
         });
       }
     } else if (n === 'edu') {
@@ -22233,12 +22354,12 @@
         if (!sc || !sc.schoolNm) return;
         var stu = findSchoolStudent(sc.schoolNm, sc.schoolSe);
         var sub = (sc.schoolSe || '학교') + (stu && stu.students != null ? ' · 학생 ' + fmt(stu.students) + '명' : '');
-        push(sc.schoolNm, sub, sc.lat, sc.lng);
+        push(sc.schoolNm, sub, sc.lat, sc.lng, { _open: (function (x) { return function () { try { showSchoolDetail(x); } catch (e) {} }; })(sc) });   /* v21.9.30.29 — 모바일 2번째 탭 상세 카드 */
       });
       ((ed.univ && ed.univ.ok && ed.univ.items) || []).forEach(function (u) {
         if (!u || !u.schoolNm) return;
         var sub = (u.univSeNm || '대학') + (u.quota != null && Number(u.quota) > 0 ? ' · 정원 ' + fmt(u.quota) + '명' : '');
-        push(String(u.schoolNm).replace(/^국립/, ''), sub, u.lat, u.lng);
+        push(String(u.schoolNm).replace(/^국립/, ''), sub, u.lat, u.lng, { _open: (function (x) { return function () { try { showUnivDetail(x); } catch (e) {} }; })(u) });   /* v21.9.30.29 — 모바일 2번째 탭 상세 카드 */
       });
     } else if (n === 'stores') {
       var sd = layerState.data.stores;
@@ -22248,11 +22369,13 @@
         var nm = st.name || ((st.bizesNm || '') + ' ' + (st.brchNm || '')).replace(/\s+/g, ' ').trim();
         var cat = st.scls || st.mcls || st.lcls || '';
         var sub = cat + (st.flrNo ? ' · ' + st.flrNo + '층' : '');
-        push(nm, sub, st.lat, st.lng, { lcls: st.lcls || '', mcls: st.mcls || '', bld: st.bldNm || st.addr || '', bldNm: st.bldNm || '', addr: st.addr || '' });
+        push(nm, sub, st.lat, st.lng, { lcls: st.lcls || '', mcls: st.mcls || '', bld: st.bldNm || st.addr || '', bldNm: st.bldNm || '', addr: st.addr || '',
+          _open: (function (x) { return function () { try { var bb = storeBldDetailObjForStore(x); if (bb) showStoreListDetail(bb); } catch (e) {} }; })(st) });   /* v21.9.30.29 — 모바일 2번째 탭 상세 카드(그 업소의 건물 업소 목록) */
       });
       if (!out.length) {   /* 좌표 있는 개별 업소가 없을 때만 집합상가 건물로 폴백 */
         (sd.buildings || []).forEach(function (b) {
-          push(b.name || b.addr || '상가 건물', '업소 ' + fmt(b.count) + '곳', b.lat, b.lng, { bld: b.name || b.addr || '', bldNm: b.name || '', addr: b.addr || '' });
+          push(b.name || b.addr || '상가 건물', '업소 ' + fmt(b.count) + '곳', b.lat, b.lng, { bld: b.name || b.addr || '', bldNm: b.name || '', addr: b.addr || '',
+            _open: (function (x) { return function () { try { showStoreListDetail(x); } catch (e) {} }; })(b) });
         });
       }
     } else return null;
@@ -22655,19 +22778,70 @@
   }
   /* v21.9.30.5 (#83413·#83416·#83427·#83449) — 모바일: 하위 항목 클릭 → 시트 최소화 → 약 3초 뒤 자동 복귀(이전 스크롤 유지 · 지도 조작·수동 열기 시 즉시 취소) · PC 는 시트 유지 */
   var sheetAutoR = { t: 0, fn: null };
+  /* v21.9.30.29 (#85714) — 모바일 상권 인프라 항목 미리보기 상태 (아래 공용 규칙 블록 참고) */
+  var MOB_PREVIEW_MS = 5000;
+  var mobPrevItem = { key: '', restore: null };
+  var mobDetailBack = null;
   function sheetAutoRCancel() { if (sheetAutoR.t) { try { clearTimeout(sheetAutoR.t); } catch (e) {} sheetAutoR.t = 0; } sheetAutoR.fn = null; }
-  function sheetAutoRArm(fn) {
+  function sheetAutoRArm(fn, ms) {
     sheetAutoRCancel();
     if (typeof isMobileViewport !== 'function' || !isMobileViewport() || typeof fn !== 'function') return;
     sheetAutoR.fn = fn;
-    sheetAutoR.t = setTimeout(function () { sheetAutoR.t = 0; var f = sheetAutoR.fn; sheetAutoR.fn = null; try { if (f) f(); } catch (e) {} }, 3000);
+    var __dur = (Number(ms) > 0) ? Number(ms) : 3000;   /* v21.9.30.29 (#85714) — 상권 인프라 항목 미리보기는 5000ms (그 외 기존 3000ms 유지) */
+    sheetAutoR.t = setTimeout(function () { sheetAutoR.t = 0; var f = sheetAutoR.fn; sheetAutoR.fn = null; try { if (f) f(); } catch (e) {} }, __dur);
+  }
+  /* =========================================================
+     v21.9.30.29 (#85714) — 모바일 「상권 인프라」 전 항목 공통 탭 규칙
+     ① 1번째 탭 = 상세 카드(#detail) 열지 않음 · 시트 접힘(54px) + SITE→항목 화살표 · 5초(5000ms) → 원래 리스트(스크롤·펼친 아코디언 그대로) 자동 복귀
+     ② 같은 항목 한 번 더 탭(5초 미리보기 중 또는 방금 포커스된 동일 항목) = 5초 타이머 취소 + 상세 카드 오픈 · 카드 닫기(×) → 리스트 복귀
+     ③ 다른 항목 탭 = 기존 타이머 리셋 + 새 항목 5초 미리보기(카드 없음)
+     ④ PC(>900px) = 기존 그대로(클릭 시 바로 상세 카드 + 화살표 강조)
+     ========================================================= */
+  function mobPreviewKey(scope, name, lat, lng) { return String(scope) + '|' + String(name == null ? '' : name) + '|' + Number(lat).toFixed(5) + ',' + Number(lng).toFixed(5); }
+  function mobPreviewReset() { mobPrevItem = { key: '', restore: null }; mobDetailBack = null; }
+  function mobPreviewIsSame(key) { return !!(key && mobPrevItem.key === key && mobPrevItem.restore); }
+  function mobPreviewArm(key, restoreFn) {
+    try { sheetAutoRArm(function () { if (restoreFn) restoreFn(); }, MOB_PREVIEW_MS); } catch (e1) {}
+    /* sheetAutoRArm 내부의 sheetAutoRCancel 이 키를 지우므로 arm 뒤에 설정한다 */
+    mobPrevItem = { key: key || '', restore: (typeof restoreFn === 'function') ? restoreFn : null };
+  }
+  function mobDetailReturnArm() { mobDetailBack = mobPrevItem.restore || null; }
+  function mobDetailReturnFire() {
+    if (!mobDetailBack) return;
+    var f = mobDetailBack; mobDetailBack = null;
+    mobPrevItem.key = '';   /* 카드 닫으면 이 항목 사이클 종료 — 다음 탭은 다시 1번째 탭(미리보기)부터 */
+    setTimeout(function () { try { f(); } catch (e) {} }, 210);
+  }
+  /* 리스트 항목 → 상세 카드 오픈 함수 (기본 인프라 목록은 infraDetailItems 가 _open 을 붙이고, 주거 유형 항목은 bid→건물 카드) */
+  function mobInfraItemOpenFn(n, item) {
+    if (!item) return null;
+    if (typeof item._open === 'function') return item._open;
+    if (item.bid) return function () { try { var b = detailBuildingById(item.bid); if (b) selectBuilding(b, false); } catch (e) {} };
+    return null;
+  }
+  /* 상가 업소 목록의 개별 업소 항목 → 그 업소가 속한 건물 객체(showStoreListDetail 용) */
+  function storeBldDetailObjForStore(st) {
+    try {
+      var d = layerState && layerState.data && layerState.data.stores;
+      if (!d || !d.ok || !st) return null;
+      var tiers = storeBuildingTiers(d), all = (tiers.multi || []).concat(tiers.single || []);
+      var bkey = String(st.bldNm || '').trim(), ad = String(st.addr || '').trim();
+      var i, b;
+      for (i = 0; i < all.length; i++) { b = all[i]; if (!b) continue; if (ad && b.addr && String(b.addr).trim() === ad) return b; }
+      for (i = 0; i < all.length; i++) { b = all[i]; if (!b) continue; if (bkey && b.name && String(b.name).trim() === bkey) return b; }
+      var cand = { name: bkey, addr: ad, lat: Number(st.lat), lng: Number(st.lng), count: 0 };
+      cand.count = storeItemsForBuilding(cand).length;
+      return (cand.count > 0) ? cand : null;
+    } catch (e) { return null; }
   }
   function sheetAutoRRestoreAnalysis(sc, wasOpen) {
     if (!isMobileViewport()) return;
     var b = document.body.classList;
     if (b.contains('mode-tobacco') || b.contains('mode-kinder') || b.contains('mode-newapt') || b.contains('mode-exp') || b.contains('mode-closed') || b.contains('mode-redev')) return;
+    var __mkPrev = mobPrevItem.key;   /* 복귀 중 setSheet/setCollapsed 가 sheetAutoRCancel 로 키를 지워도 「방금 포커스된 항목」 키 유지 */
     if (wasOpen) { try { setSheet(true); } catch (e0) {} }   /* 이전이 펼침(전체) 상태였으면 그대로 복원 */
     else if (state.sheetCollapsed) { try { setCollapsed(false); } catch (e) {} }
+    try { mobPrevItem.key = __mkPrev; } catch (eMkR) {}
     if (typeof sc !== 'number' || !(sc > 0)) return;
     /* v21.9.30.5 (#83427) — 펼침 직후 높이 전환이 끝난 뒤에도 이전 스크롤 위치 유지(늦게 스크롤이 0으로 리셋되는 것 방지) */
     var applySc = function () { if (state.sheetCollapsed) return; var sb = document.getElementById('sBody'); if (sb) { try { sb.scrollTop = sc; } catch (e2) {} } };
@@ -23089,24 +23263,46 @@
   /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 강조(전 레이어 공통: 기존 마커 빨간 링 + 중심 핀→대상 방향선·화살표, 마커 없으면 빨간 정적 링) */
   function focusInfraItem(n, item) {
     if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
+    var __mobF = isMobileViewport();
+    var __zMinF = __mobF ? 17 : 16;   /* v21.9.30.29 (#85714) — 모바일 미리보기는 최소 17: 항목이 가깝고 이름표가 넓어도 SITE→항목 화살표가 또렷하게 보이도록 */
+    var __zF = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
+    if (!isFinite(__zF) || __zF < __zMinF) __zF = __zMinF;
+    var __pkF = mobPreviewKey('inf', n + ':' + (item.bid || item.name || ''), item.lat, item.lng);
+    var __ofF = __mobF ? mobInfraItemOpenFn(n, item) : null;
+    /* v21.9.30.29 (#85714) — 모바일: 같은 항목을 한 번 더 탭하면 5초 자동 복귀 타이머를 취소하고 상세 카드(#detail) 오픈 */
+    if (__mobF && __ofF && mobPreviewIsSame(__pkF)) {
+      try { sheetAutoRCancel(); } catch (eF0) {}
+      try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eF1) {}
+      mobDetailReturnArm();
+      if (state.sheetOpen) { try { setSheet(false); } catch (eF2) {} }
+      if (!state.sheetCollapsed) { try { setCollapsed(true); } catch (eF3) {} }
+      if (n === 'lodging') {
+        var ldIt2 = lodgingFindDataItem(item) || item;
+        lodgingRevealSet('one', ldIt2);
+        try { if (state.active) renderLayerMarkers('lodging'); } catch (eF4) {}
+      }
+      try { ENGINE.setView(Number(item.lat), Number(item.lng), __zF, true); } catch (eF5) {}
+      try { showTargetFocus(item.lat, item.lng, item.bid, n); } catch (eF6) {}
+      setTimeout(function () { try { __ofF(); } catch (eF7) {} }, 60);
+      return;
+    }
     clearFocusPulse();
     /* v21.9.26 (#79474·#79477) — 경쟁점 #detail 카드가 열린 채 상권 인프라(상가 업소 등) 목록에서 다른 항목을 누르면 이전 상세 카드를 먼저 깔끔하게 닫고 새 항목을 강조한다 */
     try {
-      if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) hideDetail();
+      if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); }
     } catch (eHdI) {}
     /* v21.9.12 (#76817) — 모바일만 시트를 접힘 미니바로 내려 지도 노출 · PC(≥900px)는 시트를 열린 채 유지(접혀 있었을 때만 펼침) */
     var __scI = 0; try { var __sbI = document.getElementById('sBody'); __scI = __sbI ? (__sbI.scrollTop || 0) : 0; } catch (eSci) {}
     var __wasOpenI = !!state.sheetOpen;
-    if (isMobileViewport()) {
+    if (__mobF) {
       if (state.sheetOpen) setSheet(false);
       if (!state.sheetCollapsed) setCollapsed(true);
-      try { sheetAutoRArm(function () { sheetAutoRRestoreAnalysis(__scI, __wasOpenI); }); } catch (eArmI) {}
+      /* v21.9.30.29 (#85714) — 3초 → 5초 유지 · 같은 항목 2번째 탭 = 상세 카드 */
+      mobPreviewArm(__pkF, function () { sheetAutoRRestoreAnalysis(__scI, __wasOpenI); });
     } else if (state.sheetCollapsed) {
       try { setCollapsed(false); } catch (eFcPC) {}
     }
-    var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
-    if (!isFinite(z)) z = 16;
-    if (z < 16) z = 16;
+    var z = __zF;
     /* v21.9.30.3 (#81969·#81980) — 숙박업 항목 클릭: 그 항목만 상호 · 객실 수(예: 허니 · 18실) 포커스 핀으로 표시 */
     if (n === 'lodging') {
       var ldIt = lodgingFindDataItem(item) || item;
@@ -23140,20 +23336,42 @@
       var stbH = t && t.closest ? t.closest('.stb-h') : null;
       if (stbH) {   /* v21.9.20 (#77822) — 건물별 묶음 아코디언 펼침/접힘 */
         var stb = stbH.parentNode;
+        var giB = Number(stb.getAttribute('data-bi'));
+        var grpB = storeBuildingGroups(infraDetailData['stores'] || [])[giB];
+        var firstB = grpB && grpB.items && grpB.items.length ? grpB.items[0].it : null;
+        var __mobB = isMobileViewport();
+        var __pkB = (firstB && isFinite(Number(firstB.lat)) && isFinite(Number(firstB.lng))) ? mobPreviewKey('stb', 'stores:' + (grpB.key || grpB.label || ''), firstB.lat, firstB.lng) : '';
+        /* v21.9.30.29 (#85714) — 모바일: 방금 미리보기한 같은 상가 건물 줄을 한 번 더 탭 → 5초 타이머 취소 + 건물 업소 목록 상세 카드 */
+        if (__mobB && __pkB && mobPreviewIsSame(__pkB)) {
+          var __bldB = storeBldDetailObjForStore(firstB);
+          if (__bldB) {
+            try { sheetAutoRCancel(); } catch (eB0) {}
+            try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eB1) {}
+            mobDetailReturnArm();
+            if (state.sheetOpen) { try { setSheet(false); } catch (eB2) {} }
+            if (!state.sheetCollapsed) { try { setCollapsed(true); } catch (eB3) {} }
+            try {
+              var zB2 = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 17); if (!isFinite(zB2) || zB2 < 17) zB2 = 17;
+              ENGINE.setView(Number(firstB.lat), Number(firstB.lng), zB2, true);
+              showTargetFocus(Number(firstB.lat), Number(firstB.lng), '', 'storeBld');
+            } catch (eB4) {}
+            setTimeout(function () { try { showStoreListDetail(__bldB); } catch (eB5) {} }, 50);
+            return;
+          }
+        }
         var opened = !!(stb && stb.classList.toggle('open'));
-        stbH.setAttribute('aria-expanded', opened ? 'true' : 'false');
-        var giOpen = Number(stb.getAttribute('data-bi')); storeBldOpen[giOpen] = opened;   /* 지도 이동/재렌더에도 펼침 유지 */
+        stbH.setAttribute('aria-expanded', opened ? 'true' : 'false'); storeBldOpen[giB] = opened;   /* 지도 이동/재렌더에도 펼침 유지 */
         /* v21.9.30.3 (#81959) — 펼침과 동시에 지도에 해당 건물 위치 핀 + SITE → 건물 흐르는 점선 화살표 */
         if (opened) {
           try {
-            var giB = Number(stb.getAttribute('data-bi'));
-            var grpB = storeBuildingGroups(infraDetailData['stores'] || [])[giB];
-            var firstB = grpB && grpB.items && grpB.items.length ? grpB.items[0].it : null;
             if (firstB && isFinite(Number(firstB.lat)) && isFinite(Number(firstB.lng))) {
               clearFocusPulse();
-              if (isMobileViewport()) {
+              var __scB = 0; try { var __sbB = document.getElementById('sBody'); __scB = __sbB ? (__sbB.scrollTop || 0) : 0; } catch (eScB) {}
+              var __wasOpenB = !!state.sheetOpen;
+              if (__mobB) {
                 if (state.sheetOpen) setSheet(false);
                 if (!state.sheetCollapsed) setCollapsed(true);
+                if (__pkB) mobPreviewArm(__pkB, function () { sheetAutoRRestoreAnalysis(__scB, __wasOpenB); });   /* v21.9.30.29 (#85714) — 5초 뒤 리스트 복귀 */
               } else if (state.sheetCollapsed) { try { setCollapsed(false); } catch (eFCb) {} }
               var zB = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 17); if (!isFinite(zB) || zB < 17) zB = 17;   /* 건물이 SITE 가까이 있어도 화살표가 보이도록 최소 17 */
               ENGINE.setView(Number(firstB.lat), Number(firstB.lng), zB, true);
@@ -23360,31 +23578,49 @@
   }
   function focusOnLayerItem(k, item) {
     if (!item || !ENGINE) return;
+    var __mobL = isMobileViewport();
+    var __pkL = mobPreviewKey('ol', k + ':' + (item.name || ''), item.lat, item.lng);
+    /* v21.9.30.29 (#85714) — 모바일: 같은 항목을 한 번 더 탭하면 5초 자동 복귀 타이머를 취소하고 상세 카드(#detail) 오픈 */
+    if (__mobL && typeof item.open === 'function' && mobPreviewIsSame(__pkL)) {
+      try { sheetAutoRCancel(); } catch (eL0) {}
+      try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eL1) {}
+      mobDetailReturnArm();
+      if (state.sheetOpen) { try { setSheet(false); } catch (eL2) {} }
+      if (!state.sheetCollapsed) { try { setCollapsed(true); } catch (eL3) {} }
+      var zL = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
+      if (!isFinite(zL) || zL < 17) zL = 17;   /* v21.9.30.29 (#85714) — 모바일 미리보기 최소 17 */
+      if (isFinite(item.lat) && isFinite(item.lng)) {
+        try { ENGINE.setView(Number(item.lat), Number(item.lng), zL, true); } catch (eL4) {}
+        try { showTargetFocus(item.lat, item.lng, item.bid, k); } catch (eL5) {}
+      }
+      setTimeout(function () { try { item.open(); } catch (eL6) {} }, 60);
+      return;
+    }
     clearFocusPulse();
     /* v21.9.30.23 (#84921) — 이전에 열려 있던 상세 카드가 지도·SITE→항목 화살표를 가리지 않도록 먼저 닫는다 */
     try {
-      if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) hideDetail();
+      if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); }
     } catch (eHdL) {}
     /* v21.9.12 (#76817) — 모바일만 시트 자동 접힘 · PC는 「지도보기」 시트 유지(상세 카드와 나란히 보며 이어서 눌러볼 수 있도록) */
     var __scL = 0; try { var __sbL = document.getElementById('sBody'); __scL = __sbL ? (__sbL.scrollTop || 0) : 0; } catch (eScl) {}
     var __wasOpenL = !!state.sheetOpen;
-    var __mobL = isMobileViewport();
     if (__mobL) {
       if (state.sheetOpen) setSheet(false);
       if (!state.sheetCollapsed) setCollapsed(true);
-      try { sheetAutoRArm(function () { sheetAutoRRestoreAnalysis(__scL, __wasOpenL); }); } catch (eArmL) {}
+      /* v21.9.30.29 (#85714) — 3초 → 5초 유지 · 같은 항목 2번째 탭 = 상세 카드 */
+      mobPreviewArm(__pkL, function () { sheetAutoRRestoreAnalysis(__scL, __wasOpenL); });
     } else if (state.sheetCollapsed) {
       try { setCollapsed(false); } catch (eFcPC2) {}
     }
+    var zMinL = __mobL ? 17 : 16;   /* v21.9.30.29 (#85714) — 모바일 미리보기 최소 17(가깝고 이름표가 넓어도 화살표 표시) */
     var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
-    if (!isFinite(z) || z < 16) z = 16;
+    if (!isFinite(z) || z < zMinL) z = zMinL;
     if (isFinite(item.lat) && isFinite(item.lng)) {
       try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (e1) {}
       /* v21.8.8 (#74796·#74812) — 전 레이어 동일: 기존 마커 빨간 링(.aptfocus) + 중심 핀→대상 점선·화살표, 마커를 못 찾으면 빨간 정적 링(.aptfocus-ring) */
       showTargetFocus(item.lat, item.lng, item.bid, k);
     }
-    /* v21.9.30.23 (#84921) — 모바일(< 900px)에서 리스트 항목을 탭해 시트가 접히는(3초 자동 복귀) 동안에는 큰 상세 카드를 자동으로 열지 않는다
-       → SITE ──▶ 항목 화살표와 지도 핀만 바로 강조해 보여 주고, 상세 카드는 지도 위 핀을 직접 탭했을 때만 열림 · PC(≥900px)는 지도가 넓으므로 기존처럼 상세 카드 자동 열림 유지 */
+    /* v21.9.30.29 (#85714) — 모바일 1번째 탭은 상세 카드를 열지 않는다(5초 미리보기 → 리스트 복귀 · 같은 항목 2번째 탭 또는 지도 핀 직접 탭 = 카드) · PC(≥900px)는 기존처럼 상세 카드 자동 열림 유지 */
     if (!__mobL && typeof item.open === 'function') setTimeout(function () { try { item.open(); } catch (e2) {} }, 80);
   }
   (function bindOnLayerRows() {
@@ -29609,6 +29845,13 @@
       var now = Date.now();
       if (uiTapRecent(now)) return;   /* v21.9.30.1 (#81516) — UI 조작 직후 탭으로는 SITE 를 옮기지 않는다 */
       if (now - lastDoubleCenterAt < 450) return;   /* 클릭 2회 + 네이티브 dblclick 중복 발동 방지 */
+      /* v21.9.30.29 (#85730) — 원거리(줌 아웃)에서 더블탭으로 새 SITE 좌표를 찍지 않는다: 건물·도로가 식별되는 zoom 16 이상만 허용 → 확대 안내 토스트 */
+      var __zTap = 16; try { __zTap = Number(ENGINE.getZoom()); } catch (eZt0) {}
+      if (isFinite(__zTap) && __zTap < 16) {
+        try { toast('조금 더 확대해서 위치를 찍어 주세요', 2200); } catch (eZt1) {}
+        lastMapTap.t = 0;
+        return;
+      }
       lastDoubleCenterAt = now;
       lastMapTap.t = 0;
       setCenterFromMap(p);
@@ -34802,11 +35045,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.28';
+  var APP_VERSION = '2027.01.01-v21.9.30.29';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.29 — (#85714·#85730·#85733) 모바일 「상권 인프라」 전 항목 공통 탭 규칙 + 닫기(×) 누수 차단 + 원거리 더블탭 차단 + 분석 시 스마트 자동 줌: ① (#85714) 모바일(≤900px) 상권 인프라·옵션 레이어·경쟁점 목록·주거 유형·상가 건물 줄 등 모든 리스트 항목 공통 — 1번째 탭 = 상세 카드 열지 않음(열려 있던 카드 있으면 닫음) · 시트 접힘(54px) + 빨간 링·SITE→항목 화살표 · 5초(3000→5000ms) 유지 → 원래 리스트(스크롤 위치·펼친 아코디언 그대로) 자동 복귀 · 같은 항목 2번째 탭 = 5초 타이머 취소 + 상세 카드(#detail) 오픈(닫기 × → 리스트 복귀) · 다른 항목 탭 = 타이머 리셋 후 새 5초 미리보기 · 5초 안에 시트 ⌄/⌃·그립 수동 조작 = 타이머 취소 · 지도 핀 직접 탭·PC(>900px)는 기존대로 카드 오픈 ② (#85730) 상세 카드 닫기(×) 등 모든 카드 닫기 버튼에 전파·기본 동작 차단(더블탭 누수 가드) → 닫기 전후 지도 중심·SITE 좌표 이동 0 ③ (#85730) 지도 더블탭·더블클릭으로 새 SITE 찍기 — 줌 16 미만(원거리)이면 찍지 않고 「조금 더 확대해서 위치를 찍어 주세요」 안내 토스트 · 검색 이동은 기존 그대로 ④ (#85730·#85733) 분석 실행·검색·반경 변경·중심 재설정 때 스마트 자동 줌(fit) — 모바일은 상단 검색/칩 바 + 하단 시트·탭 바 제외 가시 지도 영역, PC는 좌측 패널 제외 가시 지도 영역 안에 선택 영역(반경 원·다각형) 전체가 여백과 함께 와이드하게 딱 맞도록 자동 축소/확대 · 이미 적정하게 들어와 있으면 점프 없음 · ?v=219329',
     '2027.01.01-v21.9.30.28 — (#85571) 동·읍·면 이름만 검색해도 전국 동명 후보 드롭다운 + (#85601·#85629) 숙박업 마커 초슬림 칩(구분(객실수)) + (#85651·#85657) zone-near 세대수 숫자 표시: ① (#85571) 전국 법정동 4,764곳 정적 색인 data/dongs.json(≈60KB gzip · 검색창 첫 포커스/입력 때 1회 지연 로드 · 초기 로드 0요청) — ‘중리동’처럼 동·읍·면 이름(또는 일부)만 입력하면 같은 이름 > 시작 > 포함 순 · 현재 지도 중심 가까운 순으로 「시·도 시·군·구 동명」 한 줄 후보 전체 표시(헤더 ‘OO동 전국 N곳 · 가까운 순’ · 거리 배지) · 후보 탭/클릭 시 검색창에 「시·도 시·군·구 동명」 채우고 드롭다운 닫힘 + 해당 좌표로 이동·조사(광역 동 줌 14/15 유지) · 엔터/검색 시 후보 1곳이면 바로 이동, 여러 곳이면 목록 펼침 · 숫자·도로명·주소·상호명 검색(‘대전 유성구 죽동 700-3’ 등)은 기존 경로 그대로 보존 ② (#85601·#85629) 숙박 밀집지에서 긴 상호명 배지가 지도를 덮던 문제 — 상권 인프라 「숙박업」 제목·목록·상세 카드·lodfocus 핀은 풀 상호명(「만월호텔 중리점 · 35실」) 그대로 유지하고, 지도 마커 라벨만 「구분(객실수)」 초슬림 칩으로 압축(호텔(35) · 모텔(18) · 여관(19) · 여인숙(5) · 객실 없으면 여인숙/숙박 · 상호에 호텔/모텔/여관/여인숙 있으면 상호 우선, 없으면 업태에서 판별 · 높이 18px·폰트 9px·패딩 5px) ③ (#85651·#85657) 다각형·반경 영역 밖 zone-near(R+50m 회색 참고 · 집계 제외 유지) 세대수 원(.bdot.out)이 빈 회색 점만 보이던 문제 — 회색 배경(#94A3B8) + 흰 숫자로 안쪽과 같은 크기·세대수 숫자 표시(zone-near bdot 래퍼의 이중 흐림 제거 · zone-far 숨김 그대로) · ?v=219328',
     '2026.12.31-v21.9.30.27 — 관광·숙박·인력소 5종 레이어(data/poi-ext/ 시도별 gz 79개 · 77,410곳 · 좌표 93.63%) 화면 연결 + 추가 수정 3건: ① 새 레이어 5종 = 「숙박·상권」 펜션·민박(pension) · 콘도·관광숙박(condo) · 캠핑장(camping) · 도시민박(urban_bnb) + 「기업·기타」 인력소(job_center) — 분석 완료 뒤 650ms 지연으로 현재 시·도 5종 샤드(.json.gz) 1회 백그라운드 로드 + 세션 캐시(초기 로드 0요청) → 현재 권역(반경/다각형 + 50m 링) 안 좌표 보유 건수만 계산 ② (#85511 최종 규칙) 기본 숨김(LAYER_SESSION_ONLY · 앱 열 때·좌표 이동 시 숨김 · 마커 0 · 접힘)은 「상가 업소(storePills)」·「학원·교습소(academy)」 2개만 — 숙박업(lodging)·새 5종은 >0건이면 기본 ON(컬러 · 자동 펼침 · 지도 마커 표시) · 0건이면 행 자동 숨김 · 사용자가 행을 눌러 끄면 「숨김 상태 (터치/클릭 시 보임)」 토글 → 다시 누르면 ON 복귀 · 지도 레이어 팝업(옵션값 13개)과 양방향 동기화 ③ 하위 목록 = 상호 · 거리 · 구분(sub) · 객실수(N실 — 있을 때만 · 캠핑장은 원본 사이트 수 없음 → 미표시) · 모바일 항목 탭은 focusOnLayerItem 기존 규칙(상세 카드 없이 시트 최소화 + SITE → 항목 화살표 + 3초 복귀) · PC·마커 탭은 상세 카드(구분·거리·객실수·시설면적·인허가일·주소) · 행 오른쪽 요약은 펜션·민박·콘도·관광숙박만 객실수 합계 「N곳 · M실」, 캠핑장·도시민박·인력소는 「N곳」 ④ (#85470·IMG_0160) 농협·축협·수협·하나로마트·NH 는 SSM(기업형 슈퍼) 에서 제외 → 중형 마트 「마트 인접」(담배·영업시간·생활 구매 경합 점검 · 100m 이내 「· 영향 큼」) — isCoopMartName·martBrandOf·f.ssmNh·f.martMid·aiInsight 분기 정리(예: 속초양양축산농협 하나로마트 본점 87m → 「마트 인접 · 영향 큼」) ⑤ (#85498·IMG_0161·IMG_0162) 숙박업 레이어 ON 이면 영역 내 숙박업 전체 마커 상시 표시 — v21.9.30.3 lodgingReveal 기본 숨김/1곳만 규칙 제거 → 간결한 갈색 배지 「상호 · N실」 전부 노출(OFF 면 숨김 · 목록 항목 클릭 시 lodfocus 강조 + 화살표 연결 유지) ⑥ (#85524·IMG_0163) 하단 모바일 시트 요약 바 「조사 중…」 → 「상권 조사중」 (시트 미니바 · 요약값 · 유동 범례 대기 문구 일괄) · ?v=219327',
     '2026.12.31-v21.9.30.26 — (#85179·#85209·#85231·#85242·#85252) 경쟁점 현황 참고 1줄 2종(집계 미포함): ① (#85179·#85209) 좌표 미확인 담배소매인 안내 — 현재 분석 위치(sd/sgg/emd/ri 주소 토큰 · 법정동 코드로 읍·면 보강)와 일치하는 lat/lng 없는(null) 영업/정상 담배소매인이 있으면 경쟁점 현황 카드에 슬림 1줄 「좌표 미확인 담배소매인 N건 (예: 중앙슈퍼 · 물걸리 718호 외 2건 · 현장 확인 필요)」 — 탭하면 펼침(상호 · 주소 · 지정일·차수 · 영업/정상 · 좌표 없음, 같은 리 우선 정렬 · 최대 40건) · 지도 핀·집계(담배거리·경쟁점 수) 절대 미포함 · data/tobacco-all/{시도}.json.gz 샤드를 분석 완료 후 650ms 지연 1회 로드(세션 캐시 tbShards 재사용 · 초기 로딩 영향 0) ② (#85231·#85242·#85252) 범위 밖 가까운 편의점 참고 — 반경/다각형 영역 안 편의점 경쟁점이 0곳일 때만 중심 좌표(polyRefPoint) 기준 같은 샤드의 좌표 있는 편의점(cat cvs · 제외 경쟁점 제외) 가장 가까운 1곳을 직선 거리와 함께 1줄 표시 「가까운 편의점: GS25 홍천내촌 (8.1km · 범위 밖 참고)」 · 거리 1,000m 미만 「NNN m」 / 이상 「X.X km」 · 집계 「편의점 총 0곳」 그대로(중복 표시 없음 — 경쟁점 1곳 이상이면 미노출) · ?v=219326',
@@ -37115,7 +37359,11 @@
     polyGuideDebug: function () { return { radius: POLY_GUIDE_RADIUS_M, outLimitM: polyGuideOutM(), hasCircle: !!polyGuideCircle, radiusNow: (polyGuideCircle && polyGuideCircle.ov && typeof polyGuideCircle.ov.getRadius === 'function') ? Number(polyGuideCircle.ov.getRadius()) : null, center: state.polyCenter ? state.polyCenter.slice() : null, mode: state.mode, closed: !!state.polyClosed }; },
     polyOutRingIn: polyOutRingIn, polyGuideOutM: polyGuideOutM, polyGuideCenterLL: polyGuideCenterLL, zoneVisualClass: zoneVisualClass,
     setPolyGuideRadius: applyPolyGuideRadius,
-    sheetAutoDebug: function () { return { pending: !!sheetAutoR.t }; },
+    sheetAutoDebug: function () { return { pending: !!sheetAutoR.t, ms: MOB_PREVIEW_MS }; },
+    /* v21.9.30.29 (#85714·#85730) 검증용 — 모바일 미리보기 상태 · 가시 지도 영역 · 스마트 fit */
+    mobPreviewDebug: function () { return { key: mobPrevItem.key, hasRestore: !!mobPrevItem.restore, detailBack: !!mobDetailBack, previewMs: MOB_PREVIEW_MS }; },
+    visibleRectDebug: function () { try { return visibleRect(); } catch (e) { return null; } },
+    smartFitDebug: function () { try { var bb = zoneFitBounds(); if (!bb) return null; var tgt = smartFitTarget(bb); return { bb: bb, target: tgt, curZoom: (ENGINE && ENGINE.getZoom) ? Number(ENGINE.getZoom()) : null, alreadyOk: smartFitAlreadyOk(bb, tgt), rect: visibleRect(), fitRect: fitVisibleRect() }; } catch (e) { return null; } },
     toast: toast,   /* v21.9.22 검증용 */
     /* v21.8.6 검증용 — 모바일 업종 칩 바 · 시트 자동 접힘 상태 */
     storeMixDebug: function () {
