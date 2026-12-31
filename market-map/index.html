@@ -5715,7 +5715,11 @@
       var isOut = !b._in && !sel;
       el.classList.toggle('out', isOut);
       /* v21.2.7 (#68359) — 권역 경계 +50m 완충 버퍼 밖의 소규모(100세대 미만) 회색 참고 이름표는 숨김(단지급 대형만 유지) */
-      if (x.big) el.classList.toggle('outfar', isOut && distOutsideZone(b.lat, b.lng) > OUT_REF_BUFFER_M && (Number(b.households) || 0) < OUT_REF_MIN_HH);
+      if (x.big) {
+        /* v21.9.30.25 (#85165) — 다각형 모드: 경계 +100m 대신 원형 가이드 반경 R + 50m 까지 회색 참고 이름표 유지 */
+        var outFarNow = (state.mode === 'polygon' && polyGuideCenterLL()) ? !polyOutRingIn(b.lat, b.lng) : (distOutsideZone(b.lat, b.lng) > OUT_REF_BUFFER_M);
+        el.classList.toggle('outfar', isOut && outFarNow && (Number(b.households) || 0) < OUT_REF_MIN_HH);
+      }
       el.classList.toggle('sel', sel);
       if (el.classList.contains('hide')) el.classList.remove('hide');
       if (x.big) updateAnameText(el, b);
@@ -7095,6 +7099,31 @@
     if (sc === '슈퍼마켓' && /(초|중|고|학교)\s*매점/.test(nm)) return true;   /* 이름이 학교 매점(초매점·중매점·고매점·학교매점) */
     return false;
   }
+  /* v21.9.30.25 (#85165) — 다각형 모드: 다각형 밖 ~ 원형 가이드 반경 R+50m 회색 참고 표시용 업소 알약·1곳 배지 계산에만
+     확장 조회(polyCompState · 다각형 외접 반경 +350m /api/stores)의 업소·건물을 합친다.
+     상가 업소수(totalCount)·상권내 업종(byLarge)·경쟁점 집계는 원본 d 그대로 (집계 미포함). */
+  function polyOutRingCandidate() {
+    return !!(state && state.mode === 'polygon' && polyAreaClosed() && polyGuideCenterLL());
+  }
+  function storeTiersDataForMap(d) {
+    try {
+      if (!d || !d.ok || compBufMode() !== 'poly' || !polyCompState.ok) return d;
+      if (!polyOutRingCandidate()) return d;
+      var moreS = polyCompState.stores || [], moreB = polyCompState.buildings || [];
+      if (!moreS.length && !moreB.length) return d;
+      if (d._tierView && d._tierView._psKey === polyCompState.key) return d._tierView;
+      var bSeen = {}, sSeen = {}, bs = [], st = [], i;
+      function pushB(b) { if (!b) return; var k = String(b.addr || b.name || '') || (Math.round(Number(b.lat || 0) * 1e4) + ',' + Math.round(Number(b.lng || 0) * 1e4)); if (bSeen[k]) return; bSeen[k] = 1; bs.push(b); }
+      function pushS(s) { if (!s) return; var k = String(s.name || '') + '|' + String(s.addr || '') + '|' + Math.round(Number(s.lat || 0) * 1e4) + ',' + Math.round(Number(s.lng || 0) * 1e4); if (sSeen[k]) return; sSeen[k] = 1; st.push(s); }
+      for (i = 0; i < moreB.length; i++) pushB(moreB[i]);
+      for (i = 0; i < (d.buildings || []).length; i++) pushB(d.buildings[i]);
+      for (i = 0; i < moreS.length; i++) pushS(moreS[i]);
+      for (i = 0; i < (d.stores || []).length; i++) pushS(d.stores[i]);
+      var view = { ok: true, buildings: bs, stores: st, totalCount: d.totalCount, byLarge: d.byLarge, buildingTotal: d.buildingTotal, _psKey: polyCompState.key };
+      d._tierView = view;
+      return view;
+    } catch (e) { return d; }
+  }
   function storeBuildingTiers(d) {
     var multi = [], single = [];
     if (!d || !d.ok) return { multi: multi, single: single };
@@ -7478,9 +7507,9 @@
     return false;
   }
   /* v20.7 — 다각형 모드에서 경쟁점만 '외접 반경 + 350m'까지 커버하도록 별도 조회한 /api/stores 응답(소상공인 경쟁점·업종 업소) */
-  var polyCompState = { key: '', pending: false, ok: false, failed: false, competitors: [], stores: [] };
+  var polyCompState = { key: '', pending: false, ok: false, failed: false, competitors: [], stores: [], buildings: [] };
   function resetPolyCompState() {
-    polyCompState = { key: '', pending: false, ok: false, failed: false, competitors: [], stores: [] };
+    polyCompState = { key: '', pending: false, ok: false, failed: false, competitors: [], stores: [], buildings: [] };
   }
   function naverCompCacheLoad() {
     if (naverCompCacheMem) return naverCompCacheMem;
@@ -7829,7 +7858,7 @@
     if (!cq) return;
     var ckey = mode + ':' + cq.lat.toFixed(4) + ',' + cq.lng.toFixed(4) + ':' + cq.radius;
     if (polyCompState.key === ckey && (polyCompState.pending || polyCompState.ok)) return;
-    polyCompState = { key: ckey, pending: true, ok: false, failed: false, competitors: [], stores: [] };
+    polyCompState = { key: ckey, pending: true, ok: false, failed: false, competitors: [], stores: [], buildings: [] };
     fetch(layerUrlFor('stores', cq, null), { headers: { 'Accept': 'application/json' } }).then(function (r) {
       return r.json().catch(function () { return null; });
     }).then(function (d) {
@@ -7839,6 +7868,7 @@
       polyCompState.ok = true;
       polyCompState.competitors = d.competitors || [];
       polyCompState.stores = (mode === 'poly') ? (d.stores || []) : [];   /* v21.3.5 — 도보 버퍼는 경쟁점만 확장 */
+      polyCompState.buildings = (mode === 'poly') ? (d.buildings || []) : [];   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 업소 알약용 건물 집계 */
       if (layerState.data.stores && layerState.data.stores.ok) rebuildStoresCompetitors();
       if ((state.tab === 'permit' || state.tab === 'cfg' || state.tab === 'src')) { if (tabPanel && !tabPanel.classList.contains('hidden')) renderTabPanel(); }
     }).catch(function () {
@@ -10582,11 +10612,43 @@
   var OUT_REF_BUFFER_M = 100;
   var OUT_REF_MIN_HH = 100;
   var ZONE_FADE_OUT_M = 100;   /* 경계 밖 +100m 초과 → opacity 0 · pointer-events none (시각 규칙만 · 집계 숫자는 그대로) */
+  /* v21.9.30.25 (#85165·IMG_0158) — 다각형 모드 외곽 회색 참고 표시:
+     다각형 바깥이면서 원형 가이드 그리드 반경(POLY_GUIDE_RADIUS_M) + 50m 이내(중심 polyCenter 기준) → 회색(zone-near, 집계 제외)
+     그 바깥 → 투명 숨김(zone-far) · 반경 모드(+100m 규칙)는 그대로 유지 */
+  var POLY_OUT_DIM_M = 50;
+  function polyGuideOutM() {
+    var R = (typeof POLY_GUIDE_RADIUS_M === 'number' && isFinite(POLY_GUIDE_RADIUS_M)) ? POLY_GUIDE_RADIUS_M : 150;
+    return R + POLY_OUT_DIM_M;
+  }
+  function polyGuideCenterLL() {
+    if (!state || state.mode !== 'polygon' || !state.polyClosed || !state.poly || state.poly.length < 3) return null;
+    if (!(state.polyCenter && state.polyCenter.length === 2)) return null;
+    var la = Number(state.polyCenter[0]), ln = Number(state.polyCenter[1]);
+    if (!isFinite(la) || !isFinite(ln) || (!la && !ln)) return null;
+    return { lat: la, lng: ln };
+  }
+  /* 다각형 밖 ~ R + 50m 회색 참고 링 안인지 (다각형 안쪽은 zoneInside 가 먼저 처리) */
+  function polyOutRingIn(lat, lng) {
+    var c = polyGuideCenterLL();
+    if (!c) return false;
+    var la = Number(lat), ln = Number(lng);
+    if (!isFinite(la) || !isFinite(ln) || (!la && !ln)) return false;
+    var d = haversine(la, ln, c.lat, c.lng);
+    return isFinite(d) && d <= polyGuideOutM() + 0.01;
+  }
   function zoneVisualClass(lat, lng) {
     if (!state || !state.active) return '';
     var la = Number(lat), ln = Number(lng);
     if (!isFinite(la) || !isFinite(ln) || (!la && !ln)) return '';
     if (zoneInside(la, ln)) return '';
+    /* v21.9.30.25 (#85165) — 다각형 모드: 다각형 밖 ~ 원형 가이드 반경 R + 50m = 회색 참고 · 그 바깥은 숨김 */
+    if (state.mode === 'polygon' && polyAreaClosed()) {
+      var pc = polyGuideCenterLL();
+      if (pc) {
+        var dc = haversine(la, ln, pc.lat, pc.lng);
+        if (isFinite(dc)) return dc <= polyGuideOutM() ? 'zone-near' : 'zone-far';
+      }
+    }
     var d = distOutsideZone(la, ln);
     if (!isFinite(d)) return '';
     return d > ZONE_FADE_OUT_M ? 'zone-far' : 'zone-near';
@@ -11584,6 +11646,8 @@
       try { renderPolygon(); } catch (ePgrRp) {}
     }
     syncPolyGuideRadiusUI(!!opts.syncInput);
+    /* v21.9.30.25 (#85165) — 원형 반경 입력 변경 시 다각형 외곽 회색 참고 범위(R + 50m)도 즉시 연동 */
+    try { if (state && state.mode === 'polygon' && state.polyClosed) { styleMarkers(); declutter(); scheduleZoneVisualSweep(); } } catch (ePgrSw) {}
     return v;
   }
   function bindPolyGuideRadiusUI() {
@@ -18733,7 +18797,8 @@
   function inFetchCircle(lat, lng) {
     var q = areaCircleQuery();
     if (!q) return true;
-    return haversine(Number(lat), Number(lng), q.lat, q.lng) <= q.radius + 2;
+    if (haversine(Number(lat), Number(lng), q.lat, q.lng) <= q.radius + 2) return true;
+    return polyOutRingIn(lat, lng);   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시도 통과 */
   }
   /* v20.7 — 경쟁점 조회 전용 원: 다각형 모드이면 외접 반경 + 350m(최대 2km)까지 받아 경계 +350m 경쟁점을 빠짐없이 조회
      v21.3.5 — 도보(분) 권역은 반경 + 50m까지 받아 경계 밖 +50m 지점의 경쟁점(예: 도보 2분에서 잘리던 바로 코앞 CU)을 표시 */
@@ -18889,7 +18954,7 @@
          아래 경쟁점 배지 분기(layers.stores)에서도 참조하므로 if (layers.storePills) 밖으로 이동 */
       var storeComps = layers.stores ? (function () { var cc0 = polyRefPoint(); return storeCompetitors(d, cc0.lat, cc0.lng); })() : [];
       if (layers.storePills) {
-      var tierData = storeBuildingTiers(d);
+      var tierData = storeBuildingTiers(storeTiersDataForMap(d));
       var allStoreB = tierData.multi;
       if (wideZone()) allStoreB = allStoreB.filter(function (bb) { return bb && bb.lat && bb.lng && zoneInside(bb.lat, bb.lng); });   // v20.4 — 광역 모드: 자율형 권역 안의 사가 건물만
       storeShopAnchorResolve(allStoreB);
@@ -19426,6 +19491,7 @@
   function hospitalInArea(h) {
     if (!state || !state.active) return false;
     if (zoneInside(h.lat, h.lng)) return true;
+    if (polyOutRingIn(h.lat, h.lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(h.lat, h.lng);
     return isFinite(dout) && dout <= HOSP_NEAR_BUFFER_M;
   }
@@ -19685,6 +19751,7 @@
     var lat = Number(r[15]), lng = Number(r[16]);
     if (!isFinite(lat) || !isFinite(lng)) return false;
     if (zoneInside(lat, lng)) return true;
+    if (polyOutRingIn(lat, lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(lat, lng);
     return isFinite(dout) && dout <= KINDER_NEAR_BUFFER_M;
   }
@@ -19969,6 +20036,7 @@
     if (!state || !state.active) return false;
     if (!isFinite(lat) || !isFinite(lng)) return false;
     if (zoneInside(lat, lng)) return true;
+    if (polyOutRingIn(lat, lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(lat, lng);
     return isFinite(dout) && dout <= ACAD_NEAR_BUFFER_M;
   }
@@ -20220,6 +20288,7 @@
     var lat = Number(lib.lat), lng = Number(lib.lng);
     if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return false;
     if (zoneInside(lat, lng)) return true;
+    if (polyOutRingIn(lat, lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(lat, lng);
     return isFinite(dout) && dout <= LIB_NEAR_BUFFER_M;
   }
@@ -20394,6 +20463,7 @@
     var lat = Number(it.lat), lng = Number(it.lng);
     if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return false;
     if (zoneInside(lat, lng)) return true;
+    if (polyOutRingIn(lat, lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(lat, lng);
     return isFinite(dout) && dout <= NEWAPT_NEAR_BUFFER_M;
   }
@@ -20633,6 +20703,7 @@
     var lat = Number(it.lat), lng = Number(it.lng);
     if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return false;
     if (zoneInside(lat, lng)) return true;
+    if (polyOutRingIn(lat, lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(lat, lng);
     return isFinite(dout) && dout <= PUBS_NEAR_BUFFER_M;
   }
@@ -20826,6 +20897,7 @@
     var lat = Number(it.lat), lng = Number(it.lng);
     if (!isFinite(lat) || !isFinite(lng) || !lat || !lng) return false;
     if (zoneInside(lat, lng)) return true;
+    if (polyOutRingIn(lat, lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(lat, lng);
     return isFinite(dout) && dout <= RDV_NEAR_BUFFER_M;
   }
@@ -21200,6 +21272,7 @@
     if (!state || !state.active) return false;
     if (!isFinite(lat) || !isFinite(lng)) return false;
     if (zoneInside(lat, lng)) return true;
+    if (polyOutRingIn(lat, lng)) return true;   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     var dout = distOutsideZone(lat, lng);
     return isFinite(dout) && dout <= FAC_NEAR_BUFFER_M;
   }
@@ -21768,7 +21841,7 @@
   function eduSchoolInZone(sc) {
     if (!sc || !isFinite(sc.lat) || !isFinite(sc.lng) || !sc.lat || !sc.lng) return false;
     if (!state.active) return true;
-    var ok = distOutsideZone(Number(sc.lat), Number(sc.lng)) <= EDU_OUT_SLACK_M;
+    var ok = distOutsideZone(Number(sc.lat), Number(sc.lng)) <= EDU_OUT_SLACK_M || polyOutRingIn(Number(sc.lat), Number(sc.lng));   /* v21.9.30.25 (#85165) — 다각형 밖 ~ R+50m 회색 참고 표시(집계 미포함) */
     if (ok) {
       var rp = polyRefPoint();
       if (rp && isFinite(rp.lat) && isFinite(rp.lng)) sc._zd = Math.round(haversine(rp.lat, rp.lng, Number(sc.lat), Number(sc.lng)));
@@ -34421,11 +34494,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.24';
+  var APP_VERSION = '2026.12.31-v21.9.30.25';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.25 — (#85165·IMG_0158) 다각형 모드 외곽 회색 참고 표시 — 다각형 바깥 ~ 원형 가이드 그리드 반경(POLY_GUIDE_RADIUS_M) + 50m 이내(중심 polyCenter 기준 거리)의 배지·마커를 일반 반경 모드의 영역 외 값처럼 연한 회색(zone-near · grayscale · opacity 0.55)으로 표시하고 그 바깥은 숨김(zone-far): ① zoneVisualClass — 다각형 안쪽은 기존처럼 컬러(집계 포함) · 다각형 밖은 polyCenter 까지 거리 ≤ R+50m 면 회색 참고 표시, 초과면 투명 숨김(기존 다각형 경계 +100m 규칙 대체) ② 반경 모드(+100m 규칙)는 그대로 ③ 집계 변경 0 — 세대수·상가 업소수(totalCount)·경쟁점 수·AI 분석 등은 다각형 안쪽 기준 그대로, 회색 참고 표시용 마커만 허용(병원·유치원·학원·도서관·신축APT·공공기관·정비구역·공단·기업·학교 inArea 필터에 polyOutRingIn 추가 · 다각형 밖 아파트 이름표 outfar 도 R+50m 기준) · 업소 알약·1곳 배지는 확장 조회(polyCompState · 외접 반경+350m)의 업소·건물을 표시용으로만 합쳐 R+50m 링까지 회색 표시(inFetchCircle 도 링 허용 · 업소수 집계는 원본 그대로) ④ 원형 반경 입력값(50~1000m) 변경 즉시 회색 참고 범위도 새 R+50m 로 연동(styleMarkers · declutter · zone sweep) · ?v=219325',
     '2026.12.31-v21.9.30.24 — (#85056·#85075·#85079·IMG_0154) 상권 유형 「주택가(일반)」 분리 — 단독·저층 주택 위주 권역이 「주택가(다가구/원룸)」로 잘못 분류되던 문제: ① aiTradeType 주택가 판정에서 저층 비중(lowP = 빌라+단독 ≥ 40%) 조건을 기존 daga(주택가(다가구/원룸))로 넣던 것을 새 유형 normal_house 「주택가(일반)」으로 분리(점수 34 + lowP ≥ 60 ? 10 : 4 그대로) ② 다가구·원룸 밀집지(dagaP ≥ 20 또는 다가구+오피스텔·도시형 ≥ 45)는 기존대로 「주택가(다가구/원룸)」 유지 ③ 예: 강원 홍천군 화촌면 산초울로80번길 14(외삼포리) 단독주택 26세대(100%) → 「주택가(일반)」 ④ 아파트·아파트+다가구·로드사이드 판정 변경 없음 ⑤ (#85101·#85114·#85117·IMG_0156 vs IMG_0150) 다각형 모드 선 정리 — ㉠ 외곽 원형 가이드 그리드(polyGuideCircle): shortdash 점선 → 반경 모드 원과 동일한 실선(strokeStyle solid · dashArray null · dashed false · #2563EB · weight 2 · strokeOpacity 0.95 · fillOpacity 0.03) ㉡ 안쪽 다각형(polyPath — 완료 · 그리는 중 · 공유 그리드): 점선 유지(완료 [7,5] weight 4 · 그리는 중 shortdash 5,6 weight 2) + 선·채움 색상 진한 네이비 #1E3A8A·#1D4ED8 → #2563EB 통일 · ?v=219324',
     '2026.12.31-v21.9.30.23 — (#84921·#84962·#84986·#85001) 4건 묶음 패치: ① (#84921·f_03·f_08·f_20·f_25) 모바일에서 상권 인프라·옵션 리스트 항목(버스정류장·지하철역·숙박업·학교·유치원·도서관·상가 업소·학원·교습소·켜진 레이어 전체) 탭 시 큰 상세 카드가 지도를 덮어 SITE → 항목 화살표를 가리던 문제 — 모바일(< 900px)에서 리스트 항목을 탭해 시트가 접히는 동안에는 상세 카드를 자동으로 열지 않고 화살표·지도 핀만 강조(이전에 열려 있던 상세 카드는 먼저 닫음 · 3초 뒤 시트 자동 복귀 유지 · 상세 카드는 지도 위 핀을 직접 탭할 때만 열림) · PC(≥900px)는 기존처럼 상세 카드 자동 열림 유지 ② (#84962·IMG_0153) 모바일 시트 ⌄ 접기 화살표(#sChev) 탭이 뒤쪽 지도로 새지 않게 pointerdown·touchstart·touchend·click·dblclick 전파 차단 + 대기 중인 시트 자동 복귀 취소 + 시트 접힘 경로에서 지도 중심(state.center·map.getCenter()) 이동 0 ③ (#84986) 다각형 모드 원형 가이드 그리드를 그리는 중은 물론 분석 중·분석 완료(확정) 후에도 계속 유지 — 반경 모드 복귀·중심 재지정·초기화·전용 모드/담배소매인 보기 진입 때만 제거 ④ (#85001) 원형 반경 직접 입력 — 다각형 패널에 「원형 반경 [150] m」 초슬림 입력칸(기본 150 · 50~1000m 클램프 · localStorage cvs_poly_guide_radius_v1 유지 · input/change 즉시 원형 리사이즈) · ?v=219323',
     '2026.12.31-v21.9.30.22 — (#84879) 「상가 업소(업소수)」·「학원·교습소」 앱 열 때마다 무조건 「숨김 상태」 고정 — storePills·academy 를 localStorage 영구 저장/복원 대상에서 빼는 세션 전용 키(LAYER_SESSION_ONLY)로 분리: ① 앱 실행 중에는 행·레이어 팝업·부채꼴로 켜고 끄기 정상(1탭 ON+펼침 · 2탭 숨김 · 같은 세션 새 주소 검색 시 현재 토글 유지) ② 페이지 새로고침·앱 재실행(로드)마다 저장값과 무관하게 storePills:false · academy:false · 접힘 · 회색 「숨김 상태 (터치/클릭 시 보임)」 · 지도 마커 0 으로 초기화(이전 v21.9.30.21 은 1회성 스키마 219321 리셋이라 이후 켜 둔 값이 다음 로드에 유지됐음) ②-1 (#84893) 좌표가 실제로 바뀐 새 조사(주소 검색 · 핀 드래그 · 더블탭 이동 · 내 위치 이동)에서도 두 레이어를 숨김 상태로 리셋(infraOpen.stores=false · optRowOpen.academy=false · 마커 0) · 같은 좌표에서 반경·도보·차량 권역만 바꾼 재조사는 유지(lastSurveyCenter 1m 비교) ③ 저장 시에도 두 키는 항상 false 로 기록 ④ 나머지 레이어(bus·subway·schools·kinder·library·hospitals·factory·pubs·newapt 등) localStorage 저장/복원은 그대로(스키마 값 219321 유지 — bump 안 함) · ?v=219322',
@@ -36254,7 +36328,8 @@
     railTips: function () { return { tips: document.querySelectorAll('#mapRail .rrail-col [data-tip]').length, titles: document.querySelectorAll('#mapRail .rrail-col [title]').length }; },
     updateInfra: updateInfra,
     /* v21.9.30.23 검증용 — 다각형 원형 가이드(#84986·#85001) · 시트 자동 복귀(#84921·#84962) */
-    polyGuideDebug: function () { return { radius: POLY_GUIDE_RADIUS_M, hasCircle: !!polyGuideCircle, radiusNow: (polyGuideCircle && polyGuideCircle.ov && typeof polyGuideCircle.ov.getRadius === 'function') ? Number(polyGuideCircle.ov.getRadius()) : null, center: state.polyCenter ? state.polyCenter.slice() : null, mode: state.mode, closed: !!state.polyClosed }; },
+    polyGuideDebug: function () { return { radius: POLY_GUIDE_RADIUS_M, outLimitM: polyGuideOutM(), hasCircle: !!polyGuideCircle, radiusNow: (polyGuideCircle && polyGuideCircle.ov && typeof polyGuideCircle.ov.getRadius === 'function') ? Number(polyGuideCircle.ov.getRadius()) : null, center: state.polyCenter ? state.polyCenter.slice() : null, mode: state.mode, closed: !!state.polyClosed }; },
+    polyOutRingIn: polyOutRingIn, polyGuideOutM: polyGuideOutM, polyGuideCenterLL: polyGuideCenterLL, zoneVisualClass: zoneVisualClass,
     setPolyGuideRadius: applyPolyGuideRadius,
     sheetAutoDebug: function () { return { pending: !!sheetAutoR.t }; },
     toast: toast,   /* v21.9.22 검증용 */
