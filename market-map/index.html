@@ -9595,17 +9595,32 @@
     var s = String(b.jibun || b.address || '').trim();
     return s.replace(/\s*\([^)]*\)\s*$/, '').replace(/번지\s*$/, '').trim();
   }
-  /* v21.9.30.16 (#84423) — 건물의 19자리 PNU: b.pnu 우선 · 없으면 b.sd(10) + b.gb(산 0/1) + b.bun(4) + b.ji(4) 조합 · 만들 수 없으면 '' */
+  /* v21.9.30.16 (#84423) — 건물의 19자리 PNU: b.pnu 우선 · 없으면 b.sd(10) + b.gb(산 0/1) + b.bun(4) + b.ji(4) 조합 · 만들 수 없으면 ''
+     v21.9.30.17 — 토지이음 표준 PNU 11번째 자리(필지 구분)는 1=일반(대지) · 2=산.
+     건축물대장 platGbCd(0=대지·1=산)를 그대로 붙이면 3020012100007000003 이 되어 eum.go.kr 이 4017(입력하신 지번이 검색되지 않습니다)을 반환한다.
+     → 변환은 오직 이 함수 안에서만 한다(b.pnu 원본·중복 키·건축물대장 조인은 그대로). */
+  function eumPnuStdGb(gbRaw) {
+    var g = String(gbRaw == null ? '' : gbRaw).trim();
+    if (g === '1') return '2';   /* 산 */
+    if (g === '0') return '1';   /* 대지 */
+    return g;                    /* 이미 표준값(1·2)이면 그대로 */
+  }
   function eumPnuOf(b) {
     if (!b) return '';
     var p = String(b.pnu == null ? '' : b.pnu).replace(/\D/g, '');
-    if (p.length === 19) return p;
+    var gbRaw = String(b.gb == null ? '' : b.gb).trim();
+    if (p.length === 19) {
+      var d11 = p.charAt(10);
+      if (d11 === '0') p = p.slice(0, 10) + (gbRaw === '1' ? '2' : '1') + p.slice(11);   /* 건축물대장 0(대지)→1 · 산(gb=1)이면 2 */
+      else if (gbRaw === '1' && d11 === '1') p = p.slice(0, 10) + '2' + p.slice(11);   /* 건축물대장 1(산)이 대지 코드 자리에 들어간 경우 → 2 */
+      return p;
+    }
     var sd = String(b.sd == null ? '' : b.sd).replace(/\D/g, '');
     if (sd.length >= 10) {
       var bun = Number(b.bun) || 0, ji = Number(b.ji) || 0;
       if (bun > 0) {
-        var san = String(b.gb == null ? '0' : b.gb).trim() === '1' ? '1' : '0';
-        return sd.slice(0, 10) + san + pad4(bun) + pad4(ji);
+        var pnuGb = eumPnuStdGb(gbRaw === '1' ? '1' : '0');   /* 건축물대장 0→1(대지) · 1→2(산) */
+        return sd.slice(0, 10) + pnuGb + pad4(bun) + pad4(ji);
       }
     }
     return '';
@@ -34197,11 +34212,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2026.12.31-v21.9.30.16';
+  var APP_VERSION = '2026.12.31-v21.9.30.17';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2026.12.31-v21.9.30.17 — 토지이음 PNU 11번째 자리 핫픽스 — 표준 PNU 11번째 자리(1=일반·대지 · 2=산)로 변환: ① 건축물대장 platGbCd(0=대지·1=산)를 그대로 붙여 3020012100007000003 처럼 만들던 v21.9.30.16 버그 → eumPnuOf(b) 안에서만 0→1(대지)·1→2(산) 변환 ② b.pnu 19자리도 11번째 자리가 0이면 1(산이면 2)로 변환 · b.gb=1(산)인데 11번째 자리가 1이면 2로 보정 ③ sd+gb+bun+ji 폴백 조합도 0→1·1→2 변환 ④ b.pnu 원본·중복 키·건축물대장 조인은 변경 없음 · eum.go.kr 「대전광역시 유성구 죽동 700-3」 정상 조회 확인 · ?v=219317',
     '2026.12.31-v21.9.30.16 — (#84398·#84412·#84423·#84437·#84468·#84490) ① (#84398) 「상가 업소」·「학원·교습소」 아코디언 재탭 시 숨김 복귀 — 숨김(회색)에서 탭 = 레이어 ON + 펼침(지도 마커 표시) · 켜진 상태에서 다시 탭 = 레이어 OFF(숨김·접힘·지도 마커 0 · 레이어 팝업 체크박스·부채꼴 상태 동기화) ② (#84412) 숨김 배지 문구 디바이스별 — 모바일(≤899px 또는 터치) 「숨김 상태 (터치 시 보임)」 · PC 「숨김 상태 (클릭 시 보임)」 · 켜짐(OFF 복귀 시 동일 문구 재표시) ③ (#84423) 토지이음 19자리 PNU 직통 링크 — luLandDet.jsp?add=land&isNoScr=script&mode=search&pnu={19자리}&s_type=1&selGbn=umd (b.pnu 또는 sd+gb+bun+ji 조합 · 클립보드 복사 없이 새 탭 바로 열기 · PNU 없는 건물만 기존 주소 복사 폴백) · 안내 문구 「토지이음에서 이 필지(지번) 바로 열기」 ④ (#84437·IMG_0144) 특이사항 「담배거리 주의」 끝의 「(지자체 기준)」 삭제 ⑤ (#84437·IMG_0145) 경쟁점 상세 카드 담배 기준 — 담당설정에 기준이 명시(수동 50/100 · 조례 확인됨)된 경우 설정 기준 1칸 전체 폭 「Nm 기준 · 담당설정 적용 | 여유/주의」 · 미설정(자동/확인 전)은 기존 50m/100m 2칸 비교 유지 ⑥ (#84468·IMG_0146) 담배소매인 4사 본사 법인명 브랜드 보정 — (주)코리아세븐 → 7-ELEVEN(세븐일레븐 · SE 아이콘) · 비지에프리테일/BGF리테일 → CU · 지에스리테일/GS리테일 → GS25(GS수퍼·GS더프레시 제외) · 이마트24/emart24 → 이마트24 (핀 아이콘·상세 카드 아이콘·브랜드 라벨 일관) ⑦ (#84490·IMG_0147) 상세 카드 헤더 겹침 수정 — d-top gap 8px · 제목 flex:1; min-width:0 · 담배소매인 상세 카드(#tbReport) 긴 상호명 2줄 허용 · [거리뷰]+× 실측 폭+8px 만큼 제목 오른쪽 여백 동적 확보 · ?v=219316',
     '2026.12.31-v21.9.30.15 — (#84263·#84281·#84284·#84286·#84288) 경쟁점 핀 수동 위치 이동(간편 드래그 + 즉시 저장 + 재계산): ① 경쟁점 상세 카드에 [위치 이동] 버튼 — 누르면 해당 경쟁점 마커 1개만 드래그 가능(draggable) + 점선 펄스 강조 + 하단 안내 칩 「핀을 끌어 새 위치에 놓으세요 · 완료」 · 상세 카드는 잠시 닫힘 ② 놓는 순간(dragend) 다이얼로그 없이 즉시 localStorage(SITEON_COMP_PIN_FIX_V1 · 이 기기 전용 · 다른 사용자 공유 안 됨) 저장 → 직선거리·도보·담배 50/100m 배지·특이사항(SSM/마트/슈퍼 인접·담배거리)·경쟁점 목록·AI 요약·담배소매인 스냅 좌표까지 보정 좌표로 즉시 재계산·재렌더 + 상세 카드 다시 열림 + 토스트 「위치 보정됨 · 저장됨 (내 기기 전용)」 ③ 다시 열린 카드에 「보정됨」 배지 + [원래대로] — 누르면 저장 삭제 → 원본 좌표·거리 복원 ④ 250m 미리보기·메인 분석 경쟁점 공통 파이프라인(storeCompetitors · polyPreviewCollect)에서 오버라이드 즉시 적용(_pinFixed · _origLat · _origLng 보존) · 네이버 지도·Leaflet 폴백 두 엔진 래퍼 모두 setDraggable 지원 ⑤ UI_TAP_SEL 에 #compMoveChip 추가(지도 더블탭 SITE 이동 차단) · 이동 중 재렌더 보류 · ?v=219315',
     '2026.12.31-v21.9.30.14 — (#84140·#84153·#84166) ① (#84140) 레이어(복합상권 과밀) 안내창 노출 시간 5초 → 10초(DENSITY_AUTO_CLOSE_MS 10000) ② (#84153) 부채꼴(지도 레이어) 누를 때 SITE 좌표가 옮겨지던 버그 — 부채꼴 UI(#viewSeg)가 UI 터치 가드(UI_TAP_SEL · 650ms 더블탭 차단)에서 빠져 있어 부채꼴이 닫힌 직후 같은 자리를 다시 누르면 뒤쪽 지도 더블탭(420ms·56px)으로 새던 문제 → #viewSeg 를 가드에 추가 + 부채꼴 래퍼·버튼 이벤트 전파(pointerdown/mousedown/touchstart/click/dblclick) 차단(#densityNotice·#zoneBadge·#mapNotice·#toast 도 목록 포함) · setViewMode/enterViewOnly/exitViewOnly 는 state.center·지도 중심을 건드리지 않음(전수 확인) ③ (#84166) 학원·교습소 기본 OFF여도 조사 완료 시 백그라운드로 개수만 조회(NEIS 목록+좌표 지오코딩 캐시 · 지도 마커 0) → 회색 「숨김 · N곳」(켜서 조회 제거 · 0건이면 행 자동 숨김 · 로딩 중 조회 중… · 실패 시 조회 실패) · 행·부채꼴로 켰을 때만 마커 표시 · ?v=219314',
