@@ -23400,10 +23400,24 @@
       var el = document.querySelector(st && st.poly ? '.cpin-wrap .cmark' : '.cm-wrap:not(.cpin-wrap) .cmark');
       if (el && el.getBoundingClientRect) {
         var r = el.getBoundingClientRect();
-        if (r && r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        if (r && r.width > 0 && r.height > 0) {
+          /* v21.9.30.37 (#87121) — 방향 점선이 빨간 SITE 원·「SITE」 라벨 뒤에서 시작하도록 마커 실측 반지름과 라벨 사각형을 함께 돌려준다 */
+          var lab = null;
+          try {
+            var lb = el.querySelector('.csite');
+            if (lb && lb.getBoundingClientRect && document.body.classList.contains('cmark-site-on')) {
+              var lr = lb.getBoundingClientRect();
+              if (lr && lr.width > 0 && lr.height > 0) lab = { x1: lr.left, y1: lr.top, x2: lr.right, y2: lr.bottom };
+            }
+          } catch (eLb) {}
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2, label: lab };
+        }
       }
     } catch (e0) {}
-    try { return ENGINE.latLngToPage(st.ref.lat, st.ref.lng); } catch (e1) {}
+    try {
+      var P = ENGINE.latLngToPage(st.ref.lat, st.ref.lng);
+      return P ? { x: P.x, y: P.y, r: 8, label: null } : null;
+    } catch (e1) {}
     return null;
   }
   function updateAptDirSvg(st) {
@@ -23444,12 +23458,33 @@
     var edge = Math.min(tx, ty);
     var tipD = len - edge - 2;   /* 화살촉 끝 = 링 바깥 가장자리에서 2px 바깥 */
     if (tipD < 16) { hideAptDirSvg(); return; }
+    /* v21.9.30.37 (#87121) — 방향 점선이 빨간 SITE 원·「SITE」 라벨 위로 삐져나오지 않게 그 뒤에서 시작
+       · #aptDirSvg(z-index 605)는 지도 마커(.cm-wrap z-index 1200)보다 위 레이어 → 시작점을 마커 반지름 + 2px 바깥으로 밀고,
+         라벨 쪽(아래)으로 향하면 라벨 사각형(+2px)을 지난 지점부터 그려 SITE 원·라벨이 항상 선 위에 보이게 한다 */
+    var siteR0 = (A.r && isFinite(A.r)) ? Number(A.r) : 8;
+    var startD = siteR0 + 2;
+    if (A.label) {
+      var t0 = 0, t1 = 1e9, okL = true, lblPad = 2;
+      var axs = [[A.x, ux, A.label.x1 - lblPad, A.label.x2 + lblPad], [A.y, uy, A.label.y1 - lblPad, A.label.y2 + lblPad]];
+      for (var ai = 0; ai < 2 && okL; ai++) {
+        var o0 = axs[ai][0], d0 = axs[ai][1], lo0 = axs[ai][2], hi0 = axs[ai][3];
+        if (Math.abs(d0) < 1e-6) { if (o0 < lo0 || o0 > hi0) okL = false; continue; }
+        var u0 = (lo0 - o0) / d0, v0 = (hi0 - o0) / d0;
+        if (u0 > v0) { var w0 = u0; u0 = v0; v0 = w0; }
+        if (u0 > t0) t0 = u0;
+        if (v0 < t1) t1 = v0;
+        if (t0 > t1) okL = false;
+      }
+      if (okL && t1 > 0) startD = Math.max(startD, t1 + 1.2);
+    }
+    if (tipD - startD < 12) { hideAptDirSvg(); return; }
     var px = A.x + ux * tipD, py = A.y + uy * tipD;
     var bx = px - ux * 11, by = py - uy * 11;   /* 화살촉 밑변 중심 */
     var qx = -uy, qy = ux;
     var x1 = bx + qx * 5.4, y1 = by + qy * 5.4, x2 = bx - qx * 5.4, y2 = by - qy * 5.4;
     var lx = bx + ux * 1.5, ly = by + uy * 1.5;   /* 점선은 화살촉 밑변 살짝 앞까지 */
-    aptDirLineEl.setAttribute('d', 'M' + A.x.toFixed(1) + ' ' + A.y.toFixed(1) + ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1));
+    var sx = A.x + ux * startD, sy = A.y + uy * startD;   /* 시작점 = SITE 원(·라벨) 바깥 */
+    aptDirLineEl.setAttribute('d', 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' L' + lx.toFixed(1) + ' ' + ly.toFixed(1));
     aptDirArrowEl.setAttribute('d', 'M' + px.toFixed(1) + ' ' + py.toFixed(1) + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z');
     aptDirSvgEl.classList.add('on');
     st.deg = Math.round(((Math.atan2(ux, -uy) * 180 / Math.PI) + 360) % 360 * 10) / 10;
@@ -36375,7 +36410,7 @@
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
-    '2027.01.01-v21.9.30.37 — (#87057·#87087·#87092) 스플래시 정리 + PC(≥1024px) 상단 수평 1줄 절충안: ① (#87057) 스플래시 일러스트(cvs-4brands.png · ?v=219337) 중앙 핀을 1안(미니멀 핀 + 반경 아크)으로 교체 · 중복 정사각 아이콘(.ss-mark) 제거 · CVS SITE:MAP 워드마크와 로딩 스피너를 일러스트 바로 아래로 끌어올려 간격 정리 ② (#87087·#87092) PC ≥1024px 에서 왼쪽 「1안 로고 + CVS SITE:MAP + 4사 스트립 + 검색창」을 한 장의 화이트 카드로 묶고 오른쪽 9개 모드 칩 바를 카드 세로 중앙에 수평 1줄 정렬 — 1280×900 에서 노유자시설(점검) 끝까지 잘림·가로 스크롤 0(9칩 폰트 11px·패딩·간격 미세 최적화 · --top-h 98px 유지 · 카드 상단 파란 테두리 없음) · 1안 로고·9칩 아이콘·방문 흔적(.vs)·우측 레일 유지 · 모바일(390×844)·900~1023px 기존 유지 · ?v=219337',
+    '2027.01.01-v21.9.30.37 — (#87057·#87087·#87092) 스플래시 정리 + PC(≥1024px) 상단 수평 1줄 절충안: ① (#87057) 스플래시 일러스트(cvs-4brands.png · ?v=219337) 중앙 핀을 1안(미니멀 핀 + 반경 아크)으로 교체 · 중복 정사각 아이콘(.ss-mark) 제거 · CVS SITE:MAP 워드마크와 로딩 스피너를 일러스트 바로 아래로 끌어올려 간격 정리 ② (#87087·#87092) PC ≥1024px 에서 왼쪽 「1안 로고 + CVS SITE:MAP + 4사 스트립 + 검색창」을 한 장의 화이트 카드로 묶고 오른쪽 9개 모드 칩 바를 카드 세로 중앙에 수평 1줄 정렬 — 1280×900 에서 노유자시설(점검) 끝까지 잘림·가로 스크롤 0(9칩 폰트 11px·패딩·간격 미세 최적화 · --top-h 98px 유지 · 카드 상단 파란 테두리 없음) · 1안 로고·9칩 아이콘·방문 흔적(.vs)·우측 레일 유지 · 모바일(390×844)·900~1023px 기존 유지 ③ (#87121) 중심 SITE → 선택 항목 방향 점선(빨간 점선·화살촉)이 빨간 SITE 원·「SITE」 라벨 위로 삐져나오던 z-order 버그 — 선 시작점을 SITE 마커 실측 반지름 + 2px 바깥으로 밀고, 아래쪽으로 향하면 「SITE」 라벨 사각형(+2px)을 지난 지점부터 그려 원·라벨이 항상 선 위에 보이게 수정 · ?v=219337',
     '2027.01.01-v21.9.30.36 — (#86977·#87016·#87028·#87040) 오른쪽 플로팅 메뉴 전 모드 통일 + 상단 브랜드 헤더 상시 표시 + 세션 방문(visited) 흔적: ① (#86977) 분석지도·담배소매인·폐점점검·만료점검·담배공고·신축APT·건축인허가·정비구역·노유자시설 전 9모드에서 오른쪽 플로팅 메뉴(우측 레일 9항목: 내위치·반경·다각형·레이어·범례·거리뷰·일반/위성·＋/－ + 권역·레이어·범례 팝오버) 항상 표시 — 전용 모드 7종의 레일 항목·팝오버 숨김 규칙 제거 · 모바일 전용 모드 목록 시트는 신축APT·노유자도 기본 접힘(56px)으로 통일하고 접힘 상태 높이를 56px 고정값으로 계산해 레일이 어중간한 높이·아이콘 전용으로 굳지 않게 정리 · 지도 드래그·줌 중에만 .rail-hide 로 잠깐 숨겼다가 정지 후 약 400ms 뒤 복귀 · 전용 모드에서 반경·도보·차량 선택/적용·다각형은 기존처럼 분석지도로 복귀 ② (#87016) 상단 9개 모드 칩 활성(active) 스타일 9개 전부 유지 + 이번 세션에 눌러본(방문한) 칩은 연한 파랑 틴트 테두리·우상단 작은 파랑 점으로 흔적 유지(세션 Set · localStorage 저장 없음 · active 칩은 기존 파랑 그대로) ③ (#87028) 각 모드 내부 필터 칩(#dsChips .ds-chip · 관심지역 #dsPkBody .ds-pk-chip)·연도 탭(#dsNaTabs·#dsExpTabs·#dsClosedTabs)·목록 행(#dsBody .trow/.krow/.cl-row/.ex-row/.na-row/.ar-row/.rd-row · 담배소매인 #tbPanelBody .trow)에도 같은 방문 흔적 — 필터·정렬·지도 이동으로 목록이 다시 그려져도 자동 재적용 ④ (#87040) 분석지도처럼 상단 브랜드 헤더(1안 로고 + CVS SITE:MAP + 4사 미니 아이콘 바)를 전 9모드 PC·모바일에서 상단 고정 상시 표시 — 전용 모드에서 .top 안 브랜드 헤더(.apphead)만 남기고 검색창·진행률·안내 알약 숨김 · 모바일 모드 칩 바는 헤더 아래(44px)로 내려 겹침 0 · PC는 헤더(16~46px)·목록 시트(60px~)·모드 칩 바(436px 열, 54px) 제자리에서 겹침 0 · ?v=219336',
     '2027.01.01-v21.9.30.35 — (#86956) 하단 4탭 독 라벨 2번째 줄 영문((MAP)·(FORM)·(PROFILE)·(Setup)) 제거 → 1줄 한글 「상권분석 · 인허가 · 내정보 · 설정」 통일(PC·모바일 공통 · aria-label 동일) · 아이콘-라벨 3px·라벨 11px 세로 중앙 정렬 · ?v=219335',
     '2027.01.01-v21.9.30.34 — (#86933) 「현 위치 상권분석 시작」 알약 왼쪽 파란 원형 핀 아이콘을 헤더·스플래시·로그인과 같은 1안(미니멀 핀 + 반경 아크 · 그라데이션 id cvsLogoGradGps) SVG 타일로 통일 교체 · ?v=219334',
