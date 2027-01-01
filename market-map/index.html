@@ -236,7 +236,7 @@
   .aptdir-svg .aptdir-arrow { fill: #EF4444; stroke: #FFFFFF; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(255, 255, 255, 0.95)); }
   @keyframes aptDirFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -13; } }
   @media (prefers-reduced-motion: reduce) { .aptdir-svg .aptdir-line { animation: none; } }
-  body.survey-busy .aptdir-svg, body.mode-tobacco .aptdir-svg, body.mode-kinder .aptdir-svg, body.mode-newapt .aptdir-svg, body.mode-exp .aptdir-svg, body.mode-closed .aptdir-svg, body.mode-redev .aptdir-svg, body.mode-arch .aptdir-svg, body.tobacco-peek-on .aptdir-svg, body.store-mix-on .aptdir-svg { display: none !important; }
+  body.survey-busy .aptdir-svg, body.mode-tobacco .aptdir-svg, body.mode-kinder .aptdir-svg, body.mode-newapt .aptdir-svg, body.mode-exp .aptdir-svg, body.mode-closed .aptdir-svg, body.mode-redev .aptdir-svg, body.mode-arch .aptdir-svg, body.store-mix-on .aptdir-svg { display: none !important; }   /* v21.9.30.52 (#88993) — 담배소매인(tobacco-peek-on) 목록에서 항목을 누르면 SITE→핀 강조 화살표가 마커 위로 보이도록 제외 */
   .vmark {
     position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
     width: 18px; height: 18px; border-radius: 50%;
@@ -3811,6 +3811,9 @@
   .smx-chips::-webkit-scrollbar { display: none; }
   .smx-chips .smx-chip { flex: none; height: 26px; padding: 0 8px 0 7px; font-size: 10.5px; gap: 3px; }
   .smx-chips .smx-chip em { display: none; }
+  /* v21.9.30.52 (#88894·#88905·#88910·#88922·IMG_0213) — 업종 칩 1줄 안내 (11px · #64748B · margin-top 5px · 390px에서도 1줄) */
+  .smx-hint { margin-top: 5px; font-size: 11px; font-weight: 600; color: #64748B; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; }
+  .smx-chips.hidden + .smx-hint { display: none; }
 
   /* ---------- v21.9.30.1 (#81310~#81356) 지도보기 「추가 레이어」 덩어리 카드 — 반경 안에 실제 있는 항목만 개수 칩 · 눌러서 펼치고 칩으로 즉시 ON/OFF (지도 기본 OFF 유지) ---------- */
   .xinfo-sec { margin-top: 10px; }
@@ -4825,6 +4828,8 @@
         </div>
         <div class="smx-bar" id="storeMixBar" role="group" aria-label="상권내 업종 비율 막대"></div>
         <div class="smx-chips" id="storeMixChips" role="group" aria-label="업종별 칩 — 누르면 지도에서 그 업종만 보기"></div>
+        <!-- v21.9.30.52 (#88894·#88905·#88910·#88922·IMG_0213) — 「눌러보지 않을 수 있어서」 칩 줄 바로 아래 1줄 안내 (기존 칩 크기·가로 스크롤은 그대로) -->
+        <div class="smx-hint" id="storeMixHint">업종 칩을 누르면 지도에서 해당 업종만 표시돼요</div>
         <div class="smx-empty hidden" id="storeMixEmpty">반경 내 상가 업소가 없습니다.</div>
       </div>
       <div class="f-sec">
@@ -5062,10 +5067,10 @@
   <section class="bldm-sheet">
     <div class="bldm-head">
       <div class="bldm-ttl"><b>토지이용계획</b></div>
-      <div class="bldm-acts"><button type="button" id="landPrint" class="bldm-print" aria-label="토지이용계획 인쇄·PDF 저장" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9V3.8h11V9"/><rect x="3.5" y="9" width="17" height="8.2" rx="2"/><path d="M6.5 14.5h11v5.7h-11z"/><path d="M16.6 11.6h.8"/></svg><span>인쇄</span></button><a id="landEum" class="bldm-print" href="https://www.eum.go.kr/web/am/amMain.jsp" target="_blank" rel="noopener" aria-label="토지이음 원문 새 탭으로 열기"><span>토지이음 원문</span></a><button type="button" id="landClose" class="bldm-x" aria-label="토지이용계획 닫기">×</button></div>
+      <div class="bldm-acts"><button type="button" id="landPrint" class="bldm-print" aria-label="토지이용계획 인쇄·PDF 저장" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9V3.8h11V9"/><rect x="3.5" y="9" width="17" height="8.2" rx="2"/><path d="M6.5 14.5h11v5.7h-11z"/><path d="M16.6 11.6h.8"/></svg><span>인쇄</span></button><!-- v21.9.30.52 (#88942·IMG_0214) — 헤더 [토지이음 원문] 버튼 삭제([인쇄]·[×]만 · 오류·PNU 부재 폴백 링크는 유지) --><button type="button" id="landClose" class="bldm-x" aria-label="토지이용계획 닫기">×</button></div>
     </div>
     <div class="bldm-body" id="landBody"></div>
-    <div class="bldm-foot" id="landFoot">출처: 국토교통부 토지이음(eum.go.kr) 토지이용계획 · 실데이터</div>
+    <div class="bldm-foot" id="landFoot">출처: 국토교통부 토지이음(eum.go.kr)</div>
   </section>
 </div>
 
@@ -8144,7 +8149,17 @@
       try { e.preventDefault(); e.stopPropagation(); } catch (eLc0) {}
       try { landOpen(); } catch (eLc1) {}
     });
-    if (rc) rc.addEventListener('click', function () { bldChipCopySiteAddr('iros'); });
+    /* v21.9.30.52 (#88881·IMG_0212) — [등기부등본] 앵커 클릭이 #sHead(시트 헤더) click 핸들러로 버블해 시트를 닫던 버그 차단
+       · stopPropagation 만 하고 preventDefault 는 하지 않는다 → 새 탭(target=_blank) 기본 동작은 그대로 열림 */
+    if (rc) rc.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (eRc0) {} bldChipCopySiteAddr('iros'); });
+    /* 3칩 줄 전체도 시트 드래그/토글 핸들러로 전파 차단 (터치로 칩을 눌러도 시트가 접히지 않게) */
+    var chipRow = $('bldChipRow');
+    if (chipRow) {
+      ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'dblclick'].forEach(function (n) {
+        chipRow.addEventListener(n, function (e) { try { e.stopPropagation(); } catch (eCr0) {} }, { passive: true });
+      });
+      chipRow.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (eCr1) {} });
+    }
     try { syncBldChip(); } catch (eC) {}
   })();
   /* =========================================================
@@ -11612,29 +11627,26 @@
       applySheetH(oh);
     }
   }
-  /* 접힘(54px 미니바) ↔ 펼침(기본) — isCollapsed 클래스 하나로 제어 */
+  /* 접힘(최소 54px 미니바) ↔ 펼침(최대)
+     v21.9.30.52 (#88881·IMG_0212) — 시트 높이는 「최소(54px)」 ↔ 「최대」 2단만 유지한다.
+     · setCollapsed(false) = 최대(open)로 스냅 (중간 peek 높이로 두지 않는다)
+     · setCollapsed(true) / setSheet(false) = 최소(54px 미니바)로 스냅 */
   function setCollapsed(on) {
     var c = !!on;
-    if (!c) { try { sheetAutoRCancel(); } catch (eCanC) {} }   /* v21.9.30.5 (#83427) — 수동 펼침 → 자동 복귀 취소 */
-    else { try { sheetAutoRCancel(); } catch (eCanC2) {} }   /* v21.9.30.23 (#84962) — 수동 접힘(⌄) 취소 → 뒤늦은 3초 자동 복귀(시트 재펼침) 방지 */
-    if (c) {
-      if (state.sheetOpen) {
-        state.sheetOpen = false;
-        sheetEl.classList.remove('open');
-        document.body.classList.remove('sheet-open');
-        collapsePoiBrands();
-      }
-      state.sheetCollapsed = true;
-      sheetEl.classList.add('isCollapsed');
-      sheetEl.style.height = COLLAPSED_H + 'px';
-      applySheetH(COLLAPSED_H);
-    } else {
-      state.sheetCollapsed = false;
-      sheetEl.classList.remove('isCollapsed');
-      sheetEl.style.height = peekH + 'px';
-      applySheetH(peekH);
-      try { var sbPk = document.getElementById('sBody'); if (sbPk) sbPk.scrollTop = 0; } catch (eSbPk) {}   /* v21.7.9 (#74121) — 상단 숫자 잘림 방지 */
+    if (!c) { try { setSheet(true); } catch (eCanC0) {} return; }   /* 펼침 = 최대 */
+    try { sheetAutoRCancel(); } catch (eCanC2) {}   /* v21.9.30.23 (#84962) — 수동 접힘(⌄) 취소 → 뒤늦은 3초 자동 복귀(시트 재펼침) 방지 */
+    if (state.sheetOpen) {
+      state.sheetOpen = false;
+      sheetEl.classList.remove('open');
+      document.body.classList.remove('sheet-open');
+      collapsePoiBrands();
     }
+    state.sheetCollapsed = true;
+    sheetEl.classList.remove('open');
+    sheetEl.classList.add('isCollapsed');
+    sheetEl.style.height = COLLAPSED_H + 'px';
+    applySheetH(COLLAPSED_H);
+    try { var sbPk = document.getElementById('sBody'); if (sbPk) sbPk.scrollTop = 0; } catch (eSbPk) {}   /* v21.7.9 (#74121) — 상단 숫자 잘림 방지 · 중간 높이 잔여 scrollTop 정리 */
     try { updateStoreMixDock(); } catch (eSMdC) {}   /* v21.8.6 — 접힘 상태에 맞춰 모바일 업종 칩 바 표시/숨김 */
     setTimeout(declutter, 300);
   }
@@ -11644,10 +11656,34 @@
     if (state.sheetOpen) setSheet(false);
     if (!state.sheetCollapsed) setCollapsed(true);
   }
+  /* v21.9.30.52 (#88881·IMG_0212) — 시트 높이를 현재 상태(최대/최소)로 정확히 스냅.
+     iOS Safari 외부 탭([등기부등본] 등) 복귀·주소창 표시/숨김·화면 회전으로 innerHeight/visualViewport 가 바뀌어도
+     중간(peek) 높이에 멈추지 않도록 재적용한다 (자동 복귀 타이머는 건드리지 않는다) */
+  function sheetSnapTwo() {
+    if (!state.active) return;
+    try { if (document.body.classList.contains('mm-idle')) return; } catch (eSt0) {}
+    if (state.sheetOpen) {
+      state.sheetCollapsed = false;
+      sheetEl.classList.remove('isCollapsed');
+      sheetEl.classList.add('open');
+      applyOpenSheetHeight();
+      return;
+    }
+    if (!state.sheetCollapsed) {
+      state.sheetCollapsed = true;
+      document.body.classList.remove('sheet-open');
+      try { collapsePoiBrands(); } catch (eSt1) {}
+    }
+    sheetEl.classList.remove('open');
+    sheetEl.classList.add('isCollapsed');
+    sheetEl.style.height = COLLAPSED_H + 'px';
+    applySheetH(COLLAPSED_H);
+  }
   function setSheet(open) {
-    if (open) { try { sheetAutoRCancel(); } catch (eCanS) {} }
-    if (!open && state.sheetCollapsed) return;
-    if (open && state.sheetCollapsed) {
+    /* v21.9.30.52 (#88881·IMG_0212) — 닫힘(setSheet(false))은 항상 「최소」(54px 미니바)로 스냅 — 중간(peek) 높이로 멈추지 않는다 */
+    if (!open) { if (!state.sheetCollapsed) setCollapsed(true); return; }
+    try { sheetAutoRCancel(); } catch (eCanS) {}
+    if (state.sheetCollapsed) {
       state.sheetCollapsed = false;
       sheetEl.classList.remove('isCollapsed');
       sheetEl.style.height = peekH + 'px';
@@ -11685,8 +11721,11 @@
     setTimeout(declutter, 300);
   }
   sHead.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('input, button, label.radbox')) return;
-    setSheet(!state.sheetOpen);
+    /* v21.9.30.52 (#88881·IMG_0212) — 3칩 줄([건축물대장]·[토지이용계획]·[등기부등본]) 클릭은 시트 토글로 새지 않게 제외
+       (특히 <a target="_blank"> [등기부등본] 클릭이 여기로 버블 → setSheet(false) → 시트가 중간 높이 334px 로 줄어들던 원인) */
+    if (e.target && e.target.closest && e.target.closest('#bldChipRow, .bldchiprow, .bldchip, a, input, button, label.radbox')) return;
+    /* v21.9.30.52 — 최대 ↔ 최소 2단 토글(펼침이면 최소로, 아니면 최대로) */
+    if (state.sheetOpen) setCollapsed(true); else setSheet(true);
   });
   if (sChev) {
     /* v21.9.30.23 (#84962·IMG_0153) — 시트 접기 화살표(⌄) 터치가 뒤쪽 지도 탭·더블탭·드래그로 새지 않게 전파를 차단하고,
@@ -11706,14 +11745,15 @@
   }
   if (sGrab) sGrab.addEventListener('click', function () {
     try { sheetAutoRCancel(); } catch (eCanGr) {}   /* v21.9.30.29 (#85714) — 수동 시트 조작 → 미리보기 자동 복귀 취소 */
-    if (state.sheetOpen) { setSheet(false); return; }
-    setCollapsed(!state.sheetCollapsed);
+    /* v21.9.30.52 (#88881) — 최대 ↔ 최소 2단 토글 */
+    if (state.sheetOpen) { setCollapsed(true); return; }
+    setSheet(true);
   });
   if (sMini) sMini.addEventListener('click', function () {
     try { sheetAutoRCancel(); } catch (eCanMi) {}   /* v21.9.30.29 (#85714) — 수동 펼침 → 미리보기 자동 복귀 취소 */
     /* v21.7.9 (#74121·IMG_0050) — 접힘 미니바를 탭하면 짧은 peek(≈305px · 상단 세대수 숫자 잘림)가 아니라
        AI분석·환경설정 패널과 같은 전체 높이(setSheet(true) · 탭 패널과 같은 top/height)로 펼친다 */
-    if (state.sheetCollapsed) setSheet(true);
+    if (state.sheetCollapsed || !state.sheetOpen) setSheet(true);   /* v21.9.30.52 — 항상 최대로 펼침 */
   });
   /* v21.6.2 (IMG_0023) — 펼친 요약 시트의 「AI분석 ›」(하단 탭에 AI분석 탭 있음) · 「추가 상권 정보 ›」 버튼 삭제(상권 인프라는 펼치면 바로 표시) */
   /* 손가락 스와이프: 아래로 = open→peek→접힘, 위로 = 접힘→peek→open */
@@ -11742,15 +11782,23 @@
     if (!t) return;
     var dy = t.clientY - sw.y, dx = t.clientX - sw.x;
     if (Math.abs(dy) < 24 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    /* v21.9.30.52 (#88881) — 스와이프도 최대 ↔ 최소 2단만: 아래로 = 최소(54px) · 위로 = 최대 */
     if (dy > 0) {
-      if (state.sheetOpen) setSheet(false);
-      else if (!state.sheetCollapsed) setCollapsed(true);
+      if (state.sheetOpen || !state.sheetCollapsed) setCollapsed(true);
     } else {
-      if (state.sheetCollapsed) setCollapsed(false);
-      else if (!state.sheetOpen) setSheet(true);
+      if (!state.sheetOpen) setSheet(true);
     }
   }, { passive: true });
   sheetEl.addEventListener('touchcancel', function () { sheetSwipe = null; }, { passive: true });
+  /* v21.9.30.52 (#88881·IMG_0212) — 외부 탭([등기부등본] 등) 복귀·화면 회전·Safari 주소창 변화 때마다 시트 높이를 최대/최소로 스냅 */
+  (function bindSheetTwoSnap() {
+    var snapLater = function (ms) { setTimeout(function () { try { sheetSnapTwo(); } catch (e) {} }, ms || 60); };
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) snapLater(60); });
+    window.addEventListener('focus', function () { snapLater(60); });
+    window.addEventListener('pageshow', function () { snapLater(60); });
+    window.addEventListener('orientationchange', function () { snapLater(380); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { snapLater(80); });
+  })();
   /* =========================================================
      v21.2.1 (#67636·IMG_9926) — 하단 시트 주거 7종 아코디언 드릴다운
      · 줄 클릭: 바로 아래에 해당 유형 단지/건물 목록(거리순(가까운 순) · 같으면 세대수순 · 이름/주소 + 세대수 + 거리) 펼침
@@ -14709,6 +14757,7 @@
     } catch (e) { return false; }
   }
   function fitToArea(animate) {
+    try { if (typeof dedViewLockUserHit === 'function') dedViewLockUserHit(); } catch (eVLFA) {}   /* v21.9.30.52 (#89016) — 새 분석·검색 등 사용자 주도 fit 은 시점 보존 잠금 해제 */
     if (!ENGINE) return;
     /* v21.9.30 (#80976) — 순수 동/읍/면/리 이름 검색: 해당 동 전체가 보이는 광역 줌(14~15) 유지, 자동 재분석·강제 줌인 덮어쓰기 방지 */
     if (state.wideDongFit && state.wideDongFit.on) { ENGINE.setView(state.center.lat, state.center.lng, state.wideDongFit.zoom, animate !== false); return; }
@@ -24355,6 +24404,8 @@
     var chipsEl = document.getElementById('storeMixChips');
     var hdAct = document.getElementById('storeMixHdAct');   /* v21.9.30.4 (#82498·#82506) — 하단 박스 제거 → 헤더 줄 「음식 표시 중 [전체 보기]」 */
     var emptyEl = document.getElementById('storeMixEmpty');
+    var hintEl = document.getElementById('storeMixHint');   /* v21.9.30.52 (#88922) — 칩 아래 1줄 안내(선택 시 문맥 문구) */
+    if (hintEl) hintEl.textContent = state.storeMixFilter ? '같은 칩을 다시 누르면 지도 표시가 해제돼요' : '업종 칩을 누르면 지도에서 해당 업종만 표시돼요';
     var valid = false;
     for (var v = 0; v < calc.buckets.length; v++) if (calc.buckets[v].key === state.storeMixFilter) valid = true;
     if (state.storeMixFilter && (!valid || !(layers.stores || layers.storePills))) {
@@ -24850,7 +24901,8 @@
     fishing: '.lymk.lypoi-fishing, .lydot',
     trail: '.lymk.lypoi-trail, .lydot',
     logistics: '.lymk.lypoi-logistics, .lydot',
-    traffic: '.trfsign, .trflab'   /* v21.9.30.44 (#87857) — 교통 도로 번호판 마커·강조 라벨 */
+    traffic: '.trfsign, .trflab',   /* v21.9.30.44 (#87857) — 교통 도로 번호판 마커·강조 라벨 */
+    tobacco: '.tbpin, .tp-dot'   /* v21.9.30.52 (#88993) — 담배소매인 목록 선택 강조: 해당 핀에 빨간 링 + SITE→핀 화살표(마커 위) */
   };
   var FOCUS_GENERIC_SEL = '.lymk, .aname, .bdot, .sname, .hp-pin, .nap-pin, .pub-pin, .rdv-pin, .lydot';
   function focusMarkerElAt(lat, lng, preferSel) {
@@ -24885,6 +24937,7 @@
   function showTargetFocus(lat, lng, bid, kind) {
     lat = Number(lat); lng = Number(lng);
     if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
+    try { if (typeof dedViewLockUserHit === 'function') dedViewLockUserHit(); } catch (eVLF) {}   /* v21.9.30.52 (#89016) — 선택 강조 = 사용자 주도 이동 */
     clearFocusPulse();
     var st = { el: null, ringMk: null, path: null, arrow: null, deg: null, distM: null, retry: 0, raf: 0, ref: null, lat: lat, lng: lng, arrowGapPx: 2, poly: (state.mode === 'polygon'), startPx: null, coordEnd: (kind === 'competitors') };
     aptFocusState = st;
@@ -32734,9 +32787,10 @@
       if (ENGINE) ENGINE.invalidateSize();
       updateTabVar();
       updateTopVar();
-      if (state.sheetOpen) { applyOpenSheetHeight(); }
+      /* v21.9.30.52 (#88881·IMG_0212) — 시트는 최대/최소 2단: 리사이즈 뒤에도 중간(peek) 높이 없이 현재 상태로 스냅 */
+      if (state.active) { try { sheetSnapTwo(); } catch (eSnR) {} }
+      else if (state.sheetOpen) { applyOpenSheetHeight(); }
       else if (state.sheetCollapsed) { sheetEl.style.height = COLLAPSED_H + 'px'; applySheetH(COLLAPSED_H); }
-      else if (state.active) { peekH = Math.ceil(sheetEl.getBoundingClientRect().height); sheetEl.style.height = peekH + 'px'; applySheetH(peekH); }
       else applySheetH(0);
       try { updateStoreMixDock(); } catch (eSMdR) {}   /* v21.8.6 — 모바일 ↔ PC 폭 변경 시 업종 칩 바 재계산 */
       declutter();
@@ -33677,6 +33731,7 @@
     var T = dedTobState();
     if (DED.mode !== 'tobacco' || !T.ready) return;
     var k = dedTobAnchorKey(T);
+    if (dedViewLockOn() || dedSuppressAutoFit()) { T.fitPend = false; T.fitKey = k; return; }   /* v21.9.30.52 (#89005·#89016) — 모드 칩 전환 직후 자동 fit 금지(비동기 geo 완료 포함) */
     if (!force && T.fitKey === k) return;
     T.fitKey = k; T.fitPend = true; T.fitDeadline = Date.now() + 16000;
     clearTimeout(T.fitTimer); T.fitTimer = 0;
@@ -34651,7 +34706,8 @@
   function dedOpenKinder() {
     var K = dedKinState();
     dedSetHead('kinder', '');
-    K.viewInit = false;   /* v21.9.30.4 (#82216) — 진입 시 목록 1번 물건으로 자동 이동 + .sel-trace (기존: 현재 뷰포트 유지) */
+    K.viewInit = dedViewLockOn();   /* v21.9.30.4 (#82216) — 진입 시 목록 1번 물건으로 자동 이동 + .sel-trace
+                                       v21.9.30.52 (#89005·#89016) — 다른 모드 칩에서 넘어올 때는 보고 있던 시점 유지(1번 이동 생략) */
     dedKinRender();
     return K;
   }
@@ -35124,7 +35180,8 @@
   function dedOpenNewApt() {
     var A = dedNaState();
     dedSetHead('newapt', '');
-    A._viewInit = false;   /* v21.9.30.4 (#82216) — 진입 시 목록 1번 물건으로 자동 이동 + .sel-trace (기존: 현재 뷰포트 유지) */
+    A._viewInit = dedViewLockOn();   /* v21.9.30.4 (#82216) — 진입 시 목록 1번 물건으로 자동 이동 + .sel-trace
+                                        v21.9.30.52 (#89005·#89016) — 다른 모드 칩에서 넘어올 때는 보고 있던 시점 유지(1번 이동 생략) */
     if (A.ready) dedNaRender();
     else dedNaLoad();
     return A;
@@ -37187,12 +37244,12 @@
         var el = $('archGeoProg'); if (el) el.textContent = fmt(done) + '/' + fmt(total);
       }, function () {
         if (DED.mode !== 'arch') return;
-        A.fitNext = true;
+        A.fitNext = !dedSuppressAutoFit();   /* v21.9.30.52 (#89016) — 모드 칩 전환 직후 비동기 지오코딩 완료가 시점을 덮지 않게 */
         dedArchRender();
       });
       return;
     }
-    A.fitNext = true;
+    A.fitNext = !dedSuppressAutoFit();   /* v21.9.30.52 (#89016) */
     dedArchRender();
   }
   function dedArchRender() {
@@ -37286,7 +37343,7 @@
   function dedArchRenderPins() {
     var A = dedArchState();
     if (DED.mode !== 'arch' || !ENGINE) return;
-    if (A.fitNext) { A.fitNext = false; dedArchFitView(false); }
+    if (A.fitNext) { A.fitNext = false; if (!dedSuppressAutoFit()) dedArchFitView(false); }   /* v21.9.30.52 (#89016) — 전환 직후 자동 fit 차단 */
     var items = dedArchPinItems();
     DED.lastItems = items;
     dedRenderPins(items);
@@ -37710,6 +37767,7 @@
   /* 상세 카드가 열린 상태에서 핀이 카드·상단 바에 가리지 않는 지도 영역 가운데에 오도록 초점 이동 */
   function dedFocusPoint(lat, lng, animate) {
     if (!ENGINE) return;
+    dedViewLockUserHit();   /* v21.9.30.52 (#89016) — 목록 선택 등 사용자 주도 이동은 시점 보존 잠금 해제 */
     var z = 16; try { z = Number(ENGINE.getZoom()); } catch (e) {}
     if (!isFinite(z)) z = 16;
     z = Math.max(15, Math.min(17, z));
@@ -38353,10 +38411,58 @@
   /* =========================================================
      진입 · 복귀 (완전 분리)
      ========================================================= */
+  /* =========================================================
+     v21.9.30.52 (#89005·#89016) — 상단 전용 모드 칩 간 전환 시 지도 시점(center·zoom) 보존 가드
+     · 전환 순간의 center·zoom 을 기록 → 3.2초 동안 자동 fit(신축APT·노유자 1번 이동 · 담배공고 fit · 만료점검 fit 등)을 건너뛰고,
+       비동기 콜백(데이터 로드 완료 등)이 시점을 바꿨더라도 전환 순간 시점으로 되돌린다
+     · 사용자가 지도를 직접 만지거나(pointerdown/touchstart/wheel) 목록 항목·검색으로 이동하면 해제
+     ========================================================= */
+  var dedViewLock = null;
+  var dedAutoFitSuppress = false;   /* 모드 칩 전환 직후 비동기 콜백(지오코딩 완료 등)의 자동 fitNext 까지 차단 — 사용자 동작 시 해제 */
+  function dedSuppressAutoFit() { return !!dedAutoFitSuppress; }
+  function dedViewLockOn() { return !!(dedViewLock && Date.now() < dedViewLock.until && !dedViewLock.user); }
+  function dedViewLockUserHit() { if (dedViewLock) dedViewLock.user = true; dedAutoFitSuppress = false; }
+  function dedViewLockArm(ms) {
+    if (!ENGINE || !ENGINE.getCenter || !ENGINE.getZoom) return;
+    var c = null, z = NaN;
+    try { c = ENGINE.getCenter(); z = Number(ENGINE.getZoom()); } catch (e0) {}
+    if (!c || !isFinite(c.lat) || !isFinite(c.lng) || !isFinite(z)) return;
+    dedViewLock = { lat: Number(c.lat), lng: Number(c.lng), z: z, until: Date.now() + (Number(ms) > 0 ? Number(ms) : 4000), user: false };
+    var L = dedViewLock;
+    [90, 420, 1100, 2200, 3100].forEach(function (d) {
+      setTimeout(function () {
+        if (dedViewLock !== L || L.user || !ENGINE || Date.now() > L.until) return;
+        try {
+          var cc = ENGINE.getCenter(), zz = Number(ENGINE.getZoom());
+          if (!cc || !isFinite(zz)) return;
+          var dM = haversine(L.lat, L.lng, Number(cc.lat), Number(cc.lng));
+          if (dM > 1.2 || Math.abs(zz - L.z) > 0.001) ENGINE.setView(L.lat, L.lng, L.z, false);
+        } catch (e1) {}
+      }, d);
+    });
+  }
+  (function bindDedViewLockUser() {
+    try {
+      var mv = document.getElementById('map'); if (!mv) return;
+      ['pointerdown', 'touchstart', 'wheel'].forEach(function (n) {
+        mv.addEventListener(n, function () { dedViewLockUserHit(); }, { passive: true });
+      });
+      ['dedSheet', 'tbPanel'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', function () { dedViewLockUserHit(); }, true);   /* 목록 행·지역/필터 칩 선택 = 사용자 동작 */
+      });
+    } catch (e0) {}
+  })();
   function enterDedicated(mode) {
     if (mode !== 'tobacco' && mode !== 'kinder' && mode !== 'newapt' && mode !== 'exp' && mode !== 'closed' && mode !== 'redev' && mode !== 'arch') return;   /* CLOSED-MODE hook */
     if (DED.mode === mode) { exitDedicated(); return; }
     if (!ENGINE) { try { toast('지도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.'); } catch (e0) {} return; }
+    /* v21.9.30.52 (#89005·#89016) — 다른 전용 모드·담배소매인 순간 보기에서 칩으로 넘어올 때: 보고 있던 지도 중심·줌을 그대로 유지 */
+    try {
+      var __vlFrom = DED.mode || ((typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) ? 'tobpeek' : '');
+      if (__vlFrom && __vlFrom !== mode) { dedAutoFitSuppress = true; dedViewLockArm(); }
+      else if (!__vlFrom) dedAutoFitSuppress = false;   /* 분석지도에서 첫 진입은 기존 동작 유지 */
+    } catch (eVL0) {}
     try { if (state.tab && state.tab !== 'map') setTab('map'); } catch (eTabD0) {}   /* v21.9.30.43 (#87823) — 하단 탭 패널(인허가·내정보·설정)을 연 채 전용 모드로 들어오면 패널을 닫고 진입(담배소매인 tbPeekSet 과 동일) */
     try { if (tbPeek && tbPeek.on) tbPeekSet(false); } catch (eTB1) {}
     try { if (typeof trafficHiClear === 'function' && trafficHi && trafficHi.on) trafficHiClear(); } catch (eTRD) {}   /* v21.9.30.42 — 전용 모드 진입 시 교통 도로 강조 해제 */
@@ -38436,6 +38542,7 @@
   }
   function exitDedicated() {
     if (!dedActive()) return;
+    try { dedAutoFitSuppress = false; dedViewLock = null; } catch (eVLX) {}   /* v21.9.30.52 (#89016) — 분석지도 복귀 시 전환 잠금 해제 */
     DED.mode = ''; DED.selId = ''; DED.lastItems = []; DED.outerSel = false;
     dedClearPins();
     document.body.classList.remove('mode-tobacco', 'mode-kinder', 'mode-newapt', 'mode-exp', 'mode-closed', 'mode-redev', 'mode-arch');   /* CLOSED-MODE hook */
@@ -38754,11 +38861,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.51';
+  var APP_VERSION = '2027.01.02-v21.9.30.52';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.02-v21.9.30.52 — (#88881·IMG_0212·#88894·#88905·#88910·#88922·IMG_0213·#88942·IMG_0214·#88971·IMG_0215·#88993·#89005·#89016) [등기부등본] 3칩 시트 2단 고정 · 업종 칩 아래 1줄 안내 · 토지이용계획 헤더/출처 슬림 · 담배 거리 점선 60/110m 제한 · 마커↔화살표 우선순위 · 모드 칩 전환 시점 유지: ① (#88881·IMG_0212) [등기부등본] <a target=_blank> 클릭이 #sHead(시트 헤더) 핸들러로 버블 → setSheet(false) → 시트가 중간 높이(334px)로 줄어들던 버그 수정 — 3칩 줄(#bldChipRow)에 pointerdown/touchstart/click 전파 차단 + #sHead 핸들러에서 3칩·a 제외 + 시트는 「최소(54px)」↔「최대」 2단만 유지(setSheet(false)→최소, setCollapsed(false)→최대, sHead·sGrab·스와이프 토글 정리) + resize·visibilitychange·focus·pageshow·orientationchange·visualViewport 변화 때 현재 상태로 스냅(sheetSnapTwo) ② (#88894·#88905·#88910·#88922·IMG_0213) 상권내 업종 칩(#storeMixChips) 바로 아래 1줄 안내 「업종 칩을 누르면 지도에서 해당 업종만 표시돼요」 추가(11px #64748B · margin-top 5px · 390px 1줄 · 선택 시 「같은 칩을 다시 누르면 지도 표시가 해제돼요」 · 기존 칩 크기·가로 스크롤은 그대로) ③ (#88942·IMG_0214) [토지이용계획] 모달 헤더 [토지이음 원문] 버튼 삭제([인쇄]·[×]만 · 오류·PNU 부재 폴백 「토지이음에서 열기」 링크는 유지) + 하단 출처 「출처: 국토교통부 토지이음(eum.go.kr)」 1줄로 슬림화 ④ (#88971·IMG_0215) 담배소매인 거리 점선·「직선 약 Nm」 라벨을 조례 제한 +10m 이내만 표시(50m 지역=60m 이내 · 100m 지역=110m 이내 · 그 바깥 담배소매인은 핀만 유지) + 「SITE」 글자 라벨(.csite)을 장애물에 포함(+6px 여백 → 「직선 약 85m」 라벨이 SITE 글자에 붙던 것 분리) ⑤ (#88993) 기본은 마커(핀·라벨 z 940~1200) > 화살표·점선(z 1 · #tobDirSvg) · 리스트에서 항목을 누르면 그 항목의 SITE→핀 강조 화살표(#aptDirSvg z 605)가 마커 위 맨 위로 올라오고 5초 뒤 자동 해제로 원복(담배소매인 목록 tbPanelSelect 에 showTargetFocus 연결 · 선택 중 정적 점선 중복 생략) ⑥ (#89005·#89016) 상단 전용 모드 칩 간 전환(담배소매인 순간 보기 포함) 시 보고 있던 지도 center·zoom 그대로 유지 — 전환 순간 시점을 잠그고 3.2초 동안 자동 fit(신축APT·노유자 1번 항목 이동 · 담배공고 fit · 만료점검 fit 등)을 건너뛰며 async 콜백이 시점을 바꾸면 전환 순간 시점으로 복원(지도 직접 터치·목록 선택·검색 분석은 잠금 해제) · ?v=219352',
     '2027.01.01-v21.9.30.51 — (#88822·#88836·#88841·IMG_0208) 지도 레이어 기본값 25 / 옵션값 2 재정립 + 신축 안내줄 삭제 + 내정보 담당지역 편의점 통계 연동·업데이트 일자: ① (#88822·IMG_0208) 지도 레이어 팝업을 「기본값 25개 · 기본 ON」 / 「옵션값 2개 · 기본 OFF」 로 재정립 — 현재 기본 ON 인 25개(세대수·이름표 · 경쟁점 · 버스정류장 · 지하철역 · 학교·대학 · 숙박업 · 유동 히트맵 · 종합병원 · 유치원 · 펜션·민박 · 콘도·관광숙박 · 캠핑장 · 도시민박 · 인력소 · 백화점·아울렛 · 독서실 · 골프장 · 스포츠 · 낚시터 · 국립공원 탐방로 · 물류센터 · 도서관 · 공단·기업 · 신축·입주예정 · 공공기관)를 「기본값」으로 이동하고 옵션값은 「업소수」·「학원·교습소」 딱 2개만(기본 OFF) · 마커 동작·기본 ON/OFF 상태는 그대로 · 기본값(25 ON / 2 OFF)·전체 켜기·전체 끄기 동작 유지 ② 지도 레이어 팝업 하단 「현재 2027-01 이후 입주예정만 표시」 안내 줄 삭제 ③ (#88836·#88841) 내정보 › 담당지역 편의점 통계 — 「전체지역」 옵션 제거(리포트 시·도 전환 칩 삭제), 2 · 개발 담당지역에서 선택한 시·도 값으로만 표시하고 미선택이면 「담당지역을 선택하면 해당 지역 통계가 표시됩니다」 안내 · 사용자가 고른 시·도가 현재 위치 자동값으로 덮이던 문제 수정 · 시·도·시·군·구 선택 변경·내정보 탭 열기 즉시 연동(선택한 담당지역 표시) · 카드·리포트에 최근 데이터 업데이트 일자(업데이트 2027-01-01 기준 · 폐점 이력 2026-12-31 기준) 또렷하게 표시 · ?v=219351',
     '2027.01.01-v21.9.30.50 — (#88745·#88751·#88710·#88659·#88680·IMG_0202) 상단 헤더 9모드 통일·분석 그리드 유지·담배 점선 이탈 수정·[토지이용계획] 앱 내 모달: ① (#88745) 9개 전 모드(분석지도 + 전용 8모드) 상단 헤더 100% 동일 — v21.9.30.45(#88091)에서 숨겼던 전용 모드 상단 주소 검색창(.searchrow)을 되살리고 · 모드별 #suggest 숨김 해제(검색 드롭다운 정상) · PC 상단 카드(.top-inner::before) 높이 42px 특례 제거(94px 복원) · PC 전용 시트(#dedSheet·#tbPanel) 시작선을 --top-h 아래(+10px)로 재계산 · 검색 시 SITE 이동 동작 동일 · ② (#88751) 이미 분석 완료(state.active·state.dataset) 상태에서 담배소매인·폐점점검·만료점검 등 전용 모드로 이동하면 반경 원·도보/차량 권역·완료 다각형·150m 가이드 원 그리드 도형은 그대로 유지하고 어두운 바깥 회색 마스크(overlay dimming)만 걷어 밝은 지도로 표시 · 분석 전 바로 전용 모드 진입은 기존대로 그리드 없음 · ③ (#88710·ScreenRecording_01-01-2027 22-58-32) 담배소매인 거리 점선 #tobDirSvg — 지도 dragstart·zoom_start·zoom_changed 즉시 숨김(tb-susp) → idle·dragend 에 새 SITE·마커 화면 좌표로 재계산 후 표시(빨간 50m 원과 동기화 · 이탈 0px) + 「직선 약 Nm」 라벨끼리 겹치거나 SITE 핀을 가리지 않도록 후보 확대(위치 11곳×오프셋 5×좌우) · 겹침 가중 강화 · 겹침 없는 배치 우선 + 우측 플로팅 레일 항목 flex:none(아이템 압축 금지) · 전용 모드 fitRail 하단 여유에 --tab-h 포함 · 모바일 레일 불투명 흰 배경(backdrop-filter 제거) + rail-hide/return transform 제거(iOS Safari 합성 잘림·깜빡임 방지) · ④ (#88659·#88680·IMG_0202) [토지이용계획] 칩 → 외부 새 탭 대신 앱 내 모달(건축물대장 모달과 같은 시트 · 씨리얼 종합정보 양식 표) — Worker GET /api/landuse?pnu={19자리}(토지이음 eum.go.kr HTML EUC-KR 파싱 + api.eum.go.kr 개별공시지가 XML · 엣지 캐시 24h · CORS) → 소재지·지번·지목·면적 + 개별공시지가 → 「국토의 계획 및 이용에 관한 법률」에 따른 지역·지구 등 / 다른 법령 등에 따른 지역·지구 등(법령명·지정내용, 절대보호구역·상대보호구역 은은한 강조 배지) / 「토지이용규제 기본법 시행령」 제9조 제4항 각 호 · 헤더 [인쇄](A4 1장) [토지이음 원문] [×] · 오류·PNU 부재 시 안내 + [토지이음에서 열기] 폴백 · [건축물대장]·[등기부등본] 칩 동작 유지 · ?v=219350',
     '2027.01.01-v21.9.30.49 — (#88620·#88632·#88647) 인력소 레이어를 「현장·일용직 직업소개소」만 표시 + 「유료/무료」 라벨·배지 전면 제거: ① (#88620·#88647) 원본 gz(data/poi-ext/job_center)는 유지하고 앱 로드 시 상호 기준 정밀 필터 — 「무료」(공공·복지·대한노인회·시니어·장애인·자활·상공회의소 등) 1,309곳 전부 제외 + 「유료」 중 비-현장직 키워드(간병·요양·산모·산후·케어 등 돌봄 / 파출·가사·도우미 등 가사 / 여성·복지·장애인·다문화 등 복지 / 컨설팅·커리어·스카우트·엔터 등 사무·연예 / 맘 브랜드) 2,326곳 제외 → 전국 16,145곳 → 12,510곳(제외 3,635곳 · 현장 일용직 인력소개소만 유지, 「테크노인력·이노인력개발·청년인력·새마을인력·농가사랑인력·건설 안전도우미」 오탐 방지) ② (#88632) 「무료/유료 의미 없어」 — 목록 행의 유료/무료 구분 텍스트 제거(상호 | 거리만) · 상세 카드 KPI 보조문구에서 유료/무료 제거 · 지도 마커 라벨 「인력(유)/인력(무)」 → 「인력」 · ?v=219349',
@@ -40000,7 +40108,7 @@
       lat: Number(it.lat), lng: Number(it.lng), html: tbPinHtml(it), wrapClass: 'tb-wrap', zIndex: it.cat === 'cvs' ? 960 : 950,
       onClick: function () { lastOverlayClick = Date.now(); tbShowDetail(it); }
     });
-    try { mh._ll = { lat: Number(it.lat), lng: Number(it.lng), name: it.name || '' }; } catch (eLl) {}   /* v21.9.30.42 (#87678) — 화살표 대상 = 화면에 실제 그린 핀 좌표(스냅·필터 반영) */
+    try { mh._ll = { lat: Number(it.lat), lng: Number(it.lng), name: it.name || '', id: String(it.id || ((it.name || '') + '|' + (it.addr || ''))) }; } catch (eLl) {}   /* v21.9.30.42 (#87678) — 화살표 대상 = 화면에 실제 그린 핀 좌표(스냅·필터 반영) · v21.9.30.52 (#88993) 선택된 핀 id */
     tbPeek.pins.push(mh);
   }
   /* =========================================================
@@ -40277,6 +40385,9 @@
       if (ENGINE) ENGINE.setView(Number(it.lat), Number(it.lng), z, true);
     } catch (e0) {}
     try { tbShowDetail(it); } catch (e1) {}
+    /* v21.9.30.52 (#88993) — 리스트에서 누른 항목: SITE→해당 핀 화살표·점선을 마커 위(맨 위)로 띄워 경로·거리를 한눈에 보여 주고
+       5초 뒤 자동 해제(clearFocusPulse) → 평소에는 마커가 화살표보다 위(정적 담배 점선 z 1 < 마커 940~1200) */
+    try { showTargetFocus(Number(it.lat), Number(it.lng), '', 'tobacco'); } catch (eTf0) {}
     try { syncTbPanelSide(); } catch (e2) {}
     try { setTimeout(syncTbPanelSide, 80); setTimeout(syncTbPanelSide, 260); } catch (e2b) {}
     try {
@@ -40404,7 +40515,9 @@
      · 제한 거리(devTobLimit().m · 50/100m) 이내 = 빨간 강조 · 바로 바깥 근접(nearLim = max(180, lim×3), 최대 500m) = 기본(슬레이트) 톤 */
   function tbDirCalc() {
     var lim = 50; try { if (typeof devTobLimit === 'function') lim = Number(devTobLimit().m) || 50; } catch (eL) {}
-    var nearLim = Math.min(500, Math.max(180, lim * 3));
+    /* v21.9.30.52 (#88971·IMG_0215) — 점선·거리 라벨은 조례 제한 +10m 이내만: 50m 지역=60m 이내 · 100m 지역=110m 이내
+       · 그 바깥(60m 초과 / 110m 초과)의 먼 담배소매인은 지도 핀만 두고 점선·라벨은 생략(화면 정리) */
+    var nearLim = lim + 10;
     var c = null; try { c = (typeof polyRefPoint === 'function') ? polyRefPoint() : (state && state.center); } catch (eR) { c = state && state.center; }
     if (!c || !c.lat || !c.lng) c = (state && state.center) || null;
     var out = { lim: lim, nearLim: nearLim, list: [], more: 0, total: 0, on: false, drawn: 0 };
@@ -40416,8 +40529,8 @@
       if (!ll || !isFinite(ll.lat) || !isFinite(ll.lng)) continue;
       var dist = haversine(c.lat, c.lng, ll.lat, ll.lng);
       if (!isFinite(dist)) continue;
-      if (dist <= lim) hitsIn.push({ lat: ll.lat, lng: ll.lng, dist: dist, name: ll.name || '', near: false });
-      else if (dist <= nearLim) hitsNear.push({ lat: ll.lat, lng: ll.lng, dist: dist, name: ll.name || '', near: true });
+      if (dist <= lim) hitsIn.push({ lat: ll.lat, lng: ll.lng, dist: dist, name: ll.name || '', id: ll.id || '', near: false });
+      else if (dist <= nearLim) hitsNear.push({ lat: ll.lat, lng: ll.lng, dist: dist, name: ll.name || '', id: ll.id || '', near: true });
     }
     hitsIn.sort(function (a, b) { return a.dist - b.dist; });
     hitsNear.sort(function (a, b) { return a.dist - b.dist; });
@@ -40519,14 +40632,16 @@
   function tbDirMarkerBoxes() {
     var out = [];
     try {
-      var els = document.querySelectorAll('#map .tb-wrap .tbpin, #map .tb-wrap .tp-dot, #map .tb-wrap .dmcl, #map .ly-wrap .lymk, #map .ly-wrap .sname, #map .ly-wrap .aname, #map .cm-wrap .cmark, #map .tblim-wrap .tblim-badge, #map .nap-wrap .nap-pin');
+      /* v21.9.30.52 (#88971·IMG_0215) — 「SITE」 글자 라벨(.csite)도 장애물에 포함(+5px 여백): 「직선 약 85m」 라벨이 SITE 글자에 바짝 붙지 않게 */
+      var els = document.querySelectorAll('#map .tb-wrap .tbpin, #map .tb-wrap .tp-dot, #map .tb-wrap .dmcl, #map .ly-wrap .lymk, #map .ly-wrap .sname, #map .ly-wrap .aname, #map .cm-wrap .cmark, #map .cm-wrap .csite, #map .tblim-wrap .tblim-badge, #map .nap-wrap .nap-pin');
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         if (!el || !el.getBoundingClientRect) continue;
         var r = el.getBoundingClientRect();
         if (r.width < 2 || r.height < 2) continue;
         if (r.right < -20 || r.left > window.innerWidth + 20 || r.bottom < -20 || r.top > window.innerHeight + 20) continue;
-        out.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
+        var pad0 = (el.classList && el.classList.contains('csite')) ? 6 : 0;   /* v21.9.30.52 (#88971) — SITE 글자 바깥 6px 여백까지 회피 */
+        out.push({ x1: r.left - pad0, y1: r.top - pad0, x2: r.right + pad0, y2: r.bottom + pad0 });
       }
     } catch (e) {}
     return out;
@@ -40564,13 +40679,15 @@
     A = { x: A.x - ox, y: A.y - oy };   /* 그리기용 팬 로컬 좌표 */
     var obs = tbDirMarkerBoxes();
     for (var ob0 = 0; ob0 < obs.length; ob0++) { obs[ob0].x1 -= ox; obs[ob0].x2 -= ox; obs[ob0].y1 -= oy; obs[ob0].y2 -= oy; }
-    obs.push({ x1: A.x - siteR, y1: A.y - siteR, x2: A.x + siteR, y2: A.y + siteR });   /* v21.9.30.50 (#88710) — SITE 핀(빨간 중심·SITE 라벨)도 장애물로 명시 */
+    obs.push({ x1: A.x - siteR - 4, y1: A.y - siteR - 4, x2: A.x + siteR + 4, y2: A.y + siteR + 4 });   /* v21.9.30.50 (#88710) — SITE 핀(빨간 중심·SITE 라벨)도 장애물로 명시 · v21.9.30.52 (#88971) 바깥 4px 여백 추가 */
     function ovlArea(a, b) { var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1), h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1); return (w > 0 && h > 0) ? w * h : 0; }
     var placedLb = [];
     var W = window.innerWidth || 390, H = window.innerHeight || 844;
     var drawn = 0;
     for (var i = 0; i < res.list.length; i++) {
       var it = res.list[i], T = null;
+      /* v21.9.30.52 (#88993) — 리스트에서 선택된 핀은 마커 위 강조 화살표(#aptDirSvg)가 따로 그려지므로 정적 점선·라벨은 생략(이중선 방지) */
+      if (it.id && tbPeek.selId && String(it.id) === String(tbPeek.selId)) continue;
       try { T = ENGINE.latLngToPage(it.lat, it.lng); } catch (e2) {}
       if (!T) continue;
       T = { x: T.x - ox, y: T.y - oy };   /* 팬 로컬 좌표 */
@@ -40790,6 +40907,7 @@
       try { updateTopVar(); } catch (eTv2) {}   /* v21.9.30.45 (#88091) — 검색창 복원 뒤 상단 높이 재계산 */
       if (tbPeek.detailOpen && detailEl && !detailEl.classList.contains('hidden')) { try { hideDetail(); } catch (e2) {} }
       tbPeek.detailOpen = false;
+      try { if (typeof clearFocusPulse === 'function') clearFocusPulse(); } catch (eFP0) {}   /* v21.9.30.52 (#88993) — 담배소매인 종료 시 선택 강조 화살표 원복 */
       /* v21.9.4 (#75917) — 분석지도 복원: 숨겨 둔 분석지도 권역 원·중심 핀·도형·히트맵·마커를 원래 상태 그대로 되살린다 */
       try {
         if (ENGINE && state.active) {
