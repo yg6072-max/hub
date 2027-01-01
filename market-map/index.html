@@ -699,6 +699,18 @@
   .trafficline { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; margin: 2px 0 4px; padding: 6px 10px; border-radius: 10px; background: #F0F9FF; border: 1px solid #BAE6FD; font-size: 10.5px; line-height: 1.35; color: #0C4A6E; letter-spacing: -0.02em; }
   .trafficline.hidden { display: none !important; }
   .trafficline .tl-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #0284C7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16); }
+  /* v21.9.30.44 (#87857·IMG_0184) — 도로 등급별 공식 번호판 인라인 SVG (외부 이미지 의존 0) · 파란 점 ● 대체 */
+  .rsvg { display: inline-block; height: 16px; width: auto; flex: none; vertical-align: middle; overflow: visible; }
+  .trafficline .tl-road { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+  .trafficline .tl-road .rsvg { height: 17px; }
+  .trafficline .tl-road > span { min-width: 0; }
+  .trade-roadline .rsvg { height: 16px; }
+  .trfmark .trfsign { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; }
+  .trfmark .trfsign .rsvg { display: block; height: 30px; width: auto; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.34)); }
+  .trfmark .trfsign .trfping { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin-left: -15px; margin-top: -15px; border-radius: 50%; pointer-events: none; animation: trfPinPulse 2.2s ease-out infinite; }
+  .trfmark .trflab { gap: 5px; }
+  .trfmark .trflab .rsvg { height: 14px; }
+  @media (prefers-reduced-motion: reduce) { .trfmark .trfsign .trfping { animation: none; } }
   .trafficline .tl-road { font-weight: 900; color: #075985; }
   .trafficline .tl-stat { font-weight: 700; color: #334155; }
   .infrarow[aria-expanded="true"] .irchev { transform: rotate(90deg); color: var(--key2); }
@@ -4663,7 +4675,7 @@
           <button type="button" class="infrarow" data-layer="subway" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="13" rx="3"/><path d="M5.5 11.5h13"/><path d="M9.5 17l-1.5 3.5M14.5 17l1.5 3.5"/><circle cx="8.8" cy="14.2" r="0.9" fill="#fff" stroke="none"/><circle cx="15.2" cy="14.2" r="0.9" fill="#fff" stroke="none"/></svg></i><span class="iname">지하철역</span><span class="ival" id="infra-subway">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-subway" data-detail="subway" aria-hidden="true"><div class="idd-in"></div></div>
           <!-- v21.9.30.32 — 교통 섹션: 전국 도로 교통량 1행(분석 완료 뒤 1회 지연 로드 · 초기 0요청) -->
-          <button type="button" class="trafficline hidden" id="infraTrafficLine" aria-label="도로 교통량 — 누르면 지도에서 이 국도를 강조 표시"><i class="tl-dot" aria-hidden="true"></i><b class="tl-road" id="infraTrafficRoad"></b><span class="tl-stat" id="infraTrafficStat"></span></button>
+          <button type="button" class="trafficline hidden" id="infraTrafficLine" aria-label="도로 교통량 — 누르면 지도에서 이 국도를 강조 표시"><b class="tl-road" id="infraTrafficRoad"></b><span class="tl-stat" id="infraTrafficStat"></span></button>
           <div class="infracap hidden" data-icat="trade">숙박·상권</div>
           <button type="button" class="infrarow" data-layer="lodging" aria-pressed="false" aria-expanded="false"><i class="iicon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8.5"/><path d="M4 13.5h16v5.5"/><path d="M20 13.5v-2.2a2.3 2.3 0 0 0-2.3-2.3H10.5v4.5"/><circle cx="7.1" cy="11" r="1.5"/></svg></i><span class="iname">숙박업</span><span class="ival" id="infra-lodging">켜서 조회</span><svg class="irchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           <div class="infradetail" id="infraDetail-lodging" data-detail="lodging" aria-hidden="true"><div class="idd-in"></div></div>
@@ -23935,7 +23947,8 @@
     sports: '.lymk.lypoi-sports, .lydot',
     fishing: '.lymk.lypoi-fishing, .lydot',
     trail: '.lymk.lypoi-trail, .lydot',
-    logistics: '.lymk.lypoi-logistics, .lydot'
+    logistics: '.lymk.lypoi-logistics, .lydot',
+    traffic: '.trfsign, .trflab'   /* v21.9.30.44 (#87857) — 교통 도로 번호판 마커·강조 라벨 */
   };
   var FOCUS_GENERIC_SEL = '.lymk, .aname, .bdot, .sname, .hp-pin, .nap-pin, .pub-pin, .rdv-pin, .lydot';
   function focusMarkerElAt(lat, lng, preferSel) {
@@ -27016,16 +27029,18 @@
     try {
       var zr = (typeof trafficZoneRoadBest === 'function') ? trafficZoneRoadBest('roadside') : null;
       if (!zr || !zr.ref) return '';
-      var isHw = String(zr.hw || '').toLowerCase().indexOf('motorway') === 0;
-      var roadTxt = (isHw ? '고속국도 ' : '국도 ') + zr.ref + '호선' + (zr.name ? '(' + zr.name + ')' : '');
-      var adtTxt = '';
+      var hwL = String(zr.hw || '').toLowerCase();
+      var isHw = hwL.indexOf('motorway') === 0;
+      var roadTxt = (isHw ? '고속국도 ' : (/^secondary/.test(hwL) ? '지방도 ' : '국도 ')) + zr.ref + '호선' + (zr.name ? '(' + zr.name + ')' : '');
+      var adtTxt = '', onCls = '';
       try {
         var tr = trafficNearest();
-        if (tr && String(tr.roadNo) === String(zr.ref)) adtTxt = '일평균 ' + fmt(tr.adt) + '대';
+        if (tr && String(tr.roadNo) === String(zr.ref)) { adtTxt = '일평균 ' + fmt(tr.adt) + '대'; if (trafficHi.on && trafficHi.key === tr.key) onCls = ' on'; }
       } catch (e0) {}
       var aria = roadTxt + (adtTxt ? ' · ' + adtTxt : '') + ' — 누르면 지도에서 도로 강조';
-      return '<button type="button" class="trade-roadline" id="tradeRoadLine" data-act="tradeRoad" aria-label="' + esc(aria) + '">' +
-        '<i class="trl-dot" aria-hidden="true"></i><b class="trl-road">' + esc(roadTxt) + '</b>' +
+      return '<button type="button" class="trade-roadline' + onCls + '" id="tradeRoadLine" data-act="tradeRoad" aria-label="' + esc(aria) + '">' +
+        roadSignSvg(roadSignKind(null, zr.hw), zr.ref) +   /* v21.9.30.44 (#87857) — 파란 점 ● 대신 도로 등급별 번호판 SVG */
+        '<b class="trl-road">' + esc(roadTxt) + '</b>' +
         (adtTxt ? '<span class="trl-adt">' + esc(adtTxt) + '</span>' : '') +
         '<em class="trl-go">지도 강조</em></button>';
     } catch (e) { return ''; }
@@ -27612,11 +27627,59 @@
       if (!tr) { el.classList.add('hidden'); try { if (trafficHi.on) trafficHiClear(); } catch (eT0) {} return; }
       if (trafficHi.on && trafficHi.key !== tr.key) { try { trafficHiClear(); } catch (eT1) {} }   /* v21.9.30.42 (#87545·#87555) — 권역·지점이 바뀌면 이전 강조 해제 */
       var rd = document.getElementById('infraTrafficRoad'), stt = document.getElementById('infraTrafficStat');
-      if (rd && rd.textContent !== tr.label) rd.textContent = tr.label;
+      if (rd) { var rsig = tr.key + '|' + tr.label + '|' + String(tr.roadNo || '') + '|' + tr.dtype; if (rd._rsig !== rsig) { rd.innerHTML = roadSignSvg(roadSignKind(tr.dtype, null), tr.roadNo) + '<span>' + esc(tr.label) + '</span>'; rd._rsig = rsig; } }   /* v21.9.30.44 (#87857) — 파란 점 ● 대신 도로 등급별 번호판 SVG */
       if (stt && stt.textContent !== tr.statLine) stt.textContent = tr.statLine;
       el.setAttribute('title', tr.label + ' · ' + tr.statLine + (tr.srcYear ? ' · 기준 ' + tr.srcYear + '년' : '') + (tr.kind ? ' · ' + tr.kind : '') + ' · 누르면 지도에서 도로 강조');
       el.classList.remove('hidden');
     } catch (e) {}
+  }
+  /* ---------- v21.9.30.44 (#87857·IMG_0184) — 도로 등급별 공식 번호판 SVG (인라인 · 외부 이미지 0)
+     · 고속국도(expressway): 빨강 상단(#DC2626) + 파랑 방패 몸통(#0052A4) · 흰 굵은 숫자
+     · 일반국도(national): 파랑 타원(#0052A4) · 흰 굵은 숫자
+     · 지방도(local): 노랑 직사각형(#FACC15) · 진파랑 굵은 숫자(#0F2D6B)
+     · 시내도로·군도·국지도·기타(city): 흰 팔각형 + 파랑 테두리(#0052A4) · 진파랑 굵은 숫자 ---------- */
+  function roadSignKind(dtype, hw) {
+    var d = String(dtype == null ? '' : dtype).trim().toLowerCase();
+    if (/expressway|고속국도|고속도로/.test(d)) return 'expressway';
+    if (/national|일반국도|국도/.test(d)) return 'national';
+    if (/local|지방도/.test(d)) return 'local';
+    if (/city|시내도로|군도|국지도/.test(d)) return 'city';
+    if (d === '1') return 'expressway';
+    if (d === '2') return 'national';
+    if (d === '3' || d === '5') return 'local';
+    if (d) return 'city';
+    var h = String(hw || '').toLowerCase();
+    if (/^motorway/.test(h)) return 'expressway';
+    if (/^(trunk|primary)/.test(h)) return 'national';
+    if (/^secondary/.test(h)) return 'local';
+    return 'city';
+  }
+  function roadSignSvg(kind, num) {
+    var k = (kind === 'expressway' || kind === 'national' || kind === 'local') ? kind : 'city';
+    var n = String(num == null ? '' : num).replace(/\s+/g, '');
+    if (!n) return '';
+    var fs = n.length <= 1 ? 21 : (n.length === 2 ? 18.5 : (n.length === 3 ? 14 : 11.5));
+    var FF = "Arial, 'Helvetica Neue', 'Apple SD Gothic Neo', sans-serif";
+    var mkHead = function (w, h) { return '<svg class="rsvg rsvg-' + k + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'; };
+    if (k === 'expressway') {
+      return mkHead(40, 44) +
+        '<path d="M4.4 12.2L8.7 3.4l5.5 3.2L20 2.2l5.8 4.4 5.5-3.2 4.3 8.8Z" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M4.8 13.4h30.4v12.4c0 8.4-6.6 13.8-15.2 16.6-8.6-2.8-15.2-8.2-15.2-16.6Z" fill="#0052A4" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<text x="20" y="' + (27.5 + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-family="' + FF + '" font-size="' + fs + '" font-weight="900" fill="#FFFFFF">' + esc(n) + '</text></svg>';
+    }
+    if (k === 'national') {
+      return mkHead(46, 30) +
+        '<ellipse cx="23" cy="15" rx="21.4" ry="13.2" fill="#0052A4" stroke="#FFFFFF" stroke-width="2.2"/>' +
+        '<text x="23" y="' + (15 + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-family="' + FF + '" font-size="' + fs + '" font-weight="900" fill="#FFFFFF">' + esc(n) + '</text></svg>';
+    }
+    if (k === 'local') {
+      return mkHead(46, 30) +
+        '<rect x="2.4" y="2.4" width="41.2" height="25.2" rx="2" fill="#FACC15" stroke="#FFFFFF" stroke-width="2.4"/>' +
+        '<text x="23" y="' + (15 + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-family="' + FF + '" font-size="' + fs + '" font-weight="900" fill="#0F2D6B">' + esc(n) + '</text></svg>';
+    }
+    return mkHead(46, 36) +
+      '<polygon points="13.5,3 32.5,3 43,13.5 43,22.5 32.5,33 13.5,33 3,22.5 3,13.5" fill="#FFFFFF" stroke="#0052A4" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<text x="23" y="' + (18 + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-family="' + FF + '" font-size="' + fs + '" font-weight="900" fill="#0F2D6B">' + esc(n) + '</text></svg>';
   }
   function trafficDtypeLabel(dtype, roadNo) {
     roadNo = String(roadNo == null ? '' : roadNo).trim();
@@ -27845,6 +27908,7 @@
     trafficHi.items = []; trafficHi.marker = null; trafficHi.on = false; trafficHi.key = ''; trafficHi.reqId++; trafficHi.phase = 0; trafficHi.roadCount = 0; trafficHi.spot = null; trafficHi.src = '';
     try { var el = document.getElementById('infraTrafficLine'); if (el) el.classList.remove('on'); } catch (e3) {}
     try { var trl = document.getElementById('tradeRoadLine'); if (trl) trl.classList.remove('on'); } catch (e3b) {}
+    try { if (typeof clearFocusPulse === 'function' && aptFocusState && aptFocusState.traf) clearFocusPulse(); } catch (eF0) {}   /* v21.9.30.44 (#87857) — 교통 강조 해제 시 SITE→도로 화살표·링도 함께 정리 */
     try { document.body.classList.remove('trf-hi-on'); } catch (e4) {}
   }
   function trafficOverpassRoadQuery(tr, around) {
@@ -27886,14 +27950,46 @@
     var id = trafficHi.reqId;
     var pinLat = (tr.viaRoad && tr.pinLat != null) ? tr.pinLat : tr.lat;
     var pinLng = (tr.viaRoad && tr.pinLng != null) ? tr.pinLng : tr.lng;
+    /* v21.9.30.44 (#87857) — 통과 도로(viaRoad): 가장 가까운 도로 점이 SITE 핀에 붙으면(예: 대포동 13m) SITE→도로 화살표가 가려지므로
+       권역 안 강조 도로 위에서 SITE 에서 가장 먼 지점에 번호판을 세워 화살표·번호판이 또렷하게 보이게 한다 */
+    if (tr.viaRoad) {
+      try {
+        var refP = trafficRefPoint(), roadP = null, zrP = trafficZoneRoadInfo();
+        if (zrP && zrP.ok && zrP.roads) { for (var ziP = 0; ziP < zrP.roads.length; ziP++) { if (String(zrP.roads[ziP].ref) === String(tr.roadNo)) { roadP = zrP.roads[ziP]; break; } } }
+        if (refP && roadP && roadP.runs && roadP.runs.length) {
+          var farD = -1, farLa = pinLat, farLn = pinLng;
+          for (var riP = 0; riP < roadP.runs.length; riP++) {
+            var runP = roadP.runs[riP]; if (!runP) continue;
+            for (var rjP = 0; rjP < runP.length; rjP++) {
+              var ddP = haversine(refP.lat, refP.lng, runP[rjP][0], runP[rjP][1]);
+              if (ddP > farD) { farD = ddP; farLa = runP[rjP][0]; farLn = runP[rjP][1]; }
+            }
+          }
+          if (farD > 0) { pinLat = farLa; pinLng = farLn; }
+        }
+      } catch (ePinP) {}
+    }
     trafficHi.on = true; trafficHi.key = tr.key; trafficHi.spot = { lat: pinLat, lng: pinLng };
     try { var el = document.getElementById('infraTrafficLine'); if (el) el.classList.add('on'); } catch (e0) {}
     try { var trl = document.getElementById('tradeRoadLine'); if (trl) trl.classList.add('on'); } catch (e0b) {}
     try { document.body.classList.add('trf-hi-on'); } catch (e1) {}
     try {
       var lab = tr.road + ' · 일평균 ' + fmt(tr.adt) + '대';
-      trafficHi.marker = ENGINE.addMarker({ lat: pinLat, lng: pinLng, wrapClass: 'trf-wrap', zIndex: 470, clickable: false, html: '<div class="trfmark"><span class="trfdot"></span><span class="trflab">' + esc(lab) + '</span></div>' });
+      var sgn = roadSignSvg(roadSignKind(tr.dtype, null), tr.roadNo);   /* v21.9.30.44 (#87857·IMG_0184) — 도로 등급별 공식 번호판 */
+      var pinHtml = sgn ? ('<span class="trfsign"><span class="trfping"></span>' + sgn + '</span>') : '<span class="trfdot"></span>';
+      var labHtml = '<span class="trflab">' + (sgn ? sgn : '') + '<span>' + esc(lab) + '</span></span>';
+      trafficHi.marker = ENGINE.addMarker({ lat: pinLat, lng: pinLng, wrapClass: 'trf-wrap', zIndex: 470, clickable: false, html: '<div class="trfmark">' + pinHtml + labHtml + '</div>' });
     } catch (e2) {}
+    /* v21.9.30.44 (#87857·IMG_0179) — SITE → 측정 지점/통과 도로 번호판까지 흐르는 점선 화살표 + 필요 시 뷰포트 맞춤
+       · 모바일 = 5초 미리보기와 함께 자동 정리 · PC = 도로 강조를 끌 때까지 화살표 유지 */
+    try {
+      if (typeof showTargetFocus === 'function' && isFinite(Number(pinLat)) && isFinite(Number(pinLng))) {
+        showTargetFocus(Number(pinLat), Number(pinLng), '', 'traffic');
+        if (aptFocusState) aptFocusState.traf = true;
+        if (!isMobileViewport() && focusPulseTimer) { try { clearTimeout(focusPulseTimer); } catch (eFP0) {} focusPulseTimer = 0; }
+      }
+    } catch (eAF) {}
+    try { trafficHiFit(pinLat, pinLng); } catch (eVF) {}
     if (!String(tr.roadNo || '').trim() || !ENGINE.addPath) return;   /* 도로선 조회 불가 → 핀+라벨 폴백 유지 */
     /* v21.9.30.42 (#87641) — 권역 안 국도 통과(viaRoad): 이미 스캔해 둔 그 국도 도로선을 그대로 강조(추가 Overpass 0) */
     if (tr.viaRoad) {
@@ -27937,12 +28033,63 @@
     }
     attempt();
   }
+  function trafficRefPoint() {
+    /* SITE 기준점: 반경 모드 = state.center · 다각형 모드 = 후보 물건 핀(state.polyCenter, 없으면 null) */
+    try {
+      if (state.mode === 'polygon') { if (state.polyCenter && state.polyCenter.length === 2) return { lat: Number(state.polyCenter[0]), lng: Number(state.polyCenter[1]) }; return null; }
+      if (state.center && isFinite(state.center.lat) && isFinite(state.center.lng)) return { lat: Number(state.center.lat), lng: Number(state.center.lng) };
+    } catch (e) {}
+    return null;
+  }
+  /* v21.9.30.44 (#87857) — 교통 강조 시 SITE·대상 도로 번호판이 가시 지도 영역 밖이면 둘 다 들어오게 1회 맞춤 */
+  function trafficHiFit(pinLat, pinLng) {
+    try {
+      if (!ENGINE || typeof fitVisibleRect !== 'function' || typeof zoomForSpan !== 'function') return;
+      var ref = trafficRefPoint();
+      var pla = Number(pinLat), pln = Number(pinLng);
+      if (!ref || !isFinite(ref.lat) || !isFinite(ref.lng) || !isFinite(pla) || !isFinite(pln)) return;
+      var zc = Number(ENGINE.getZoom()); if (!isFinite(zc)) return;
+      var cc = ENGINE.getCenter(); if (!cc || !isFinite(cc.lat) || !isFinite(cc.lng)) return;
+      var r = fitVisibleRect(), m = 20;
+      var _in = function (lat, lng) {
+        var x = window.innerWidth / 2 + (lngToWorldX(lng, zc) - lngToWorldX(cc.lng, zc));
+        var y = window.innerHeight / 2 + (latToWorldY(lat, zc) - latToWorldY(cc.lat, zc));
+        return x >= r.x0 + m && x <= r.x1 - m && y >= r.y0 + m && y <= r.y1 - m;
+      };
+      if (_in(ref.lat, ref.lng) && _in(pla, pln)) return;   /* SITE·번호판 모두 보이면 불필요한 이동 0 */
+      var la0 = Math.min(ref.lat, pla), la1 = Math.max(ref.lat, pla), ln0 = Math.min(ref.lng, pln), ln1 = Math.max(ref.lng, pln);
+      var padM = 90, midLat = (la0 + la1) / 2, midLng = (ln0 + ln1) / 2, cosM = Math.max(0.2, Math.cos(midLat * Math.PI / 180));
+      var dLatP = padM / 110540, dLngP = padM / (111320 * cosM);
+      var wM = Math.max(1, (ln1 - ln0 + dLngP * 2) * 111320 * cosM);
+      var hM = Math.max(1, (la1 - la0 + dLatP * 2) * 110540);
+      var aw = Math.max(120, r.x1 - r.x0), ah = Math.max(120, r.y1 - r.y0);
+      var zFit = zoomForSpan(midLat, wM, hM, Math.max(56, aw - 2 * m), Math.max(56, ah - 2 * m), 18, 9);
+      var zUse = Math.min(zc, zFit);   /* 확대는 하지 않고, 화면 밖이면 들어오도록 축소·이동만 */
+      var cx = (r.x0 + r.x1) / 2, cy = (r.y0 + r.y1) / 2;
+      var wx = lngToWorldX(midLng, zUse) - (cx - window.innerWidth / 2);
+      var wy = latToWorldY(midLat, zUse) - (cy - window.innerHeight / 2);
+      ENGINE.setView(worldYToLat(wy, zUse), worldXToLng(wx, zUse), zUse, true);
+    } catch (e) {}
+  }
   function trafficHiToggle() {
     try {
       if (!state || !state.active) return;
       var tr = trafficNearest();
       if (!tr) return;
-      if (trafficHi.on && trafficHi.key === tr.key) { trafficHiClear(); return; }
+      if (trafficHi.on && trafficHi.key === tr.key) { trafficHiClear(); return; }   /* PC·모바일 공통: 강조 중 재탭 = 해제 */
+      if (isMobileViewport()) {
+        /* v21.9.30.44 (#87857·IMG_0179) — 모바일 교통량 행 · 로드사이드 1줄: 공통 5초 미리보기 규칙 연결
+           ① 시트 잠시 내림 ② 도로 숨쉬기 강조 + 번호판 마커 + SITE→도로 화살표 ③ 5초 뒤 원래 리스트·스크롤 자동 복귀(강조는 유지) */
+        var sc = 0; try { var sb = document.getElementById('sBody'); sc = sb ? (sb.scrollTop || 0) : 0; } catch (eSc) {}
+        var wasOpen = !!state.sheetOpen;
+        if (state.sheetOpen) { try { setSheet(false); } catch (eSh) {} }
+        if (!state.sheetCollapsed) { try { setCollapsed(true); } catch (eCo) {} }
+        trafficHiStart(tr);
+        var pinLa = (tr.viaRoad && tr.pinLat != null) ? tr.pinLat : tr.lat, pinLn = (tr.viaRoad && tr.pinLng != null) ? tr.pinLng : tr.lng;
+        var pk = mobPreviewKey('trf', tr.key, pinLa, pinLn);
+        mobPreviewArm(pk, function () { try { sheetAutoRRestoreAnalysis(sc, wasOpen); } catch (eR) {} });
+        return;
+      }
       trafficHiStart(tr);
     } catch (e) {}
   }
@@ -37698,11 +37845,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.43';
+  var APP_VERSION = '2027.01.01-v21.9.30.44';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.44 — (#87857·IMG_0179·IMG_0184) 교통량 5초 미리보기·복귀 + 도로별 공식 번호판 SVG: ① 모바일 「교통량」 행(상권 인프라) · 「로드사이드」 1줄 탭 시 시트가 잠시 내려가고 지도에 도로 숨쉬기 강조 + 공식 번호판 마커 + SITE→측정 지점/통과 도로 화살표(필요 시 뷰포트 맞춤) → 5초 뒤 원래 리스트·스크롤 자동 복귀(강조 유지 · 다시 탭하면 해제) · PC 는 클릭 토글 그대로 ② 도로 등급별 공식 번호판 인라인 SVG 4종 — 고속국도(빨강 상단+파랑 방패 몸통) · 일반국도(파랑 타원) · 지방도(노랑 사각) · 시내도로/군도(흰 팔각+파랑 테두리) ③ 지도 측정점 핀 · 국도 N호선 강조 라벨 · 교통량 행 · 로드사이드 1줄의 파란 점(●)을 해당 도로 등급의 번호판 SVG 로 통일 표시 · ?v=219344',
     '2027.01.01-v21.9.30.43 — (#87823·IMG_0183) 상단 9개 모드 전체에서 하단 4탭 바(상권분석·인허가·내정보·설정) 상시 유지: ① 담배소매인(tobacco-peek-on) + 전용 모드 7개(담배공고·폐점점검·만료점검·신축APT·건축인허가·정비구역·노유자시설)의 #tabbar display:none 규칙 제거 → 9/9 모드에서 하단 4탭 항상 표시 ② 전용 모드에서도 하단 탭 전환(인허가 풀스크린 · 내정보 · 설정 패널) 정상 열림 — #tabPanel 숨김 해제 + 패널 열림 시 목록 시트 물러남 + 전용 모드 진입 시 열린 탭 패널 자동 닫힘 ③ 하단 시트(.dedsheet)·우측 레일(.rrail)·상세 카드(#detail)·담배소매인 왼쪽 레이어 버튼(#viewSeg)·네이버 지도 로고/저작권 표기를 --tab-h 만큼 위로 올려 4탭 바와 겹침 0 (모바일·PC 공통 · PC 좌측 컬럼 하단 정렬 유지) · ?v=219343',
     '2027.01.01-v21.9.30.42 — (#87493·#87525·#87535·#87545·#87555·#87567·#87572·#87580·#87598·#87603) 최종 마감 통합: ① (#87493) 인허가 탭 PC(≥1280px) 3단 워크벤치 — 좌 입력(점포명·주소·대표자·공동명의·담당자 등 기존 폼 ~316px) / 가운데 출력(공식 서식 5종 체크 + 준비물·수수료·출력 순서 + 출력 카드: PDF 생성 → PDF 다운로드·인쇄 ~264px) / 우 실시간 A4 미리보기(나머지 · 헤더 버튼은 가운데 열로 이동) · 열마다 독립 스크롤(위치 보존) · 모바일(<1024px)·1024~1279px 는 기존 세로·2단 흐름 그대로 ② (#87525) 업데이트 내역 — PC(≥1024px) 중앙 모달(max-width 720px·max-height 78vh) + 상단 고정 헤더(업데이트 내역·× 닫기) + 내부 스크롤 + 버전별 카드(13px/line-height 1.55 · ①~⑳ 항목· | 구분마다 줄바꿈 · 최신 배지) · 모바일(<1024px) 앱 정보의 업데이트 내역 버튼 숨김(PC 화면으로 보기는 전체 폭) ③ (#87535) 우측 플로팅 팝오버(#radiusPop·#layerPop·#mapLegend) 상단을 우측 레일 「반경」 버튼 높이에 맞춰 정렬 · 유동 수요 추정치 막대(#heatLegend) 위까지만 높이 제한 → 겹침 0px ④ (#87545·#87555) 교통 국도 — 실제 분석 권역(R) + 200m 이내(또는 권역 안) 측정 지점만 교통 카드 노출(6.3km 떨어진 국도 7호선 숨김) · 교통 카드를 누르면 측정 지점 핀 + 라벨(국도 N호선 · 일평균 N대) + OSM Overpass(ref=N) 실제 국도 도로선을 유동 수요 추정치처럼 은은하게 숨 쉬는(pulse) 글로우 라인으로 강조(다시 누르면 해제 · Overpass 실패/0건 시 핀+라벨 폴백) ⑤ (#87567·#87572) 다각형 편집 팝업(#panelPoly) — PC(≥900px) 상단 9칩 바 아래(top ≥ 88px)로 이동 겹침 0 · 상권 유형 「다가구/원룸」 기준 강화(dagaP ≥ 40 또는 다가구 10세대 이상 && dagaP ≥ 25 → 속초 도문동 1501-1 다가구 2·단독 7 = 22% 은 「주택가(일반)」 · 송촌동 95.8%·복대동 63.6% 회귀 정상) ⑥ (#87580) 분석 완료 직후 스마트 자동 줌 — PC 여백 실측(좌측 카드폭 + 24 · 상단 칩 바 하단 + 24 · 우측 레일 + 24 · 하단 독 + 24) 기준으로 와이드하면 확대·확대돼 있으면 축소해 전체 영역과 마커가 한눈에 들어오게 자동 fit ⑦ (#87598·#87603) 전용 모드 4종(담배소매인·폐점점검·만료점검·담배공고) 진입 시 기준 시·도 = 상시 현재 지도/GPS 위치(속초 → 강원) · 피커 변경은 그 세션에서만 · 내정보 「내 담당지역」은 캐시 기준 + 담당지역 편의점 통계 기본값 + GPS 미확보 시 폴백 ⑧ (#87641) 권역 안을 국도(ref=N)가 실제로 지나가면 교통 카드 노출 — OSM Overpass 로 권역 안 도로를 스캔해 같은 번호 인근 측정 지점을 「국도 N호선(도로명) · 인근 측정점(6.7km) 참고」로 표시(도문동 896 안쪽 마을처럼 국도가 지나가지 않으면 계속 숨김) · 총 세대수 ≤ 50 인 소규모 입지에 trunk/primary(간선·국도)가 권역 안을 지나가면 상권 유형 「로드사이드」(대포동 299-2 15세대 다가구 4·단독 11 · 국도 7호선 동해대로) · Overpass 지연·실패 시 기존 측정 지점 거리 기준(R+200m)으로 안전 폴백 ⑨ (#87656) 상권 유형 「로드사이드」 배지 바로 아래 1줄 도로 정보(국도 7호선(동해대로) · 일평균 20,399대 · 누르면 지도에서 도로 숨쉬기 강조) ⑩ (#87678) 담배소매인 모드 SITE → 가까운 담배소매인 흐르는 점선 화살표 복구 — 대상을 화면에 실제 그린 핀(스냅 좌표·전체/브랜드/개인 필터 반영) 기준으로 바꾸고 모드 진입·필터 변경·SITE 드래그/이동·시·도 변경·반경 변경 때마다 즉시 갱신(제한 거리 50m 밖 대포동 핀들도 표시) ⑪ (#87700·#87705·#87718·#87729) 담배소매인 모드 SITE 기준 제한 거리(devTobLimit().m 연동 · 기본 50m) 빨간 점선 원(#DC2626 · dashed · 연한 틴트) + 원 테두리 Nm 배지(12시 기본 · 마커와 겹치면 360° 둘레 빈 각도로 자동 배치) · 제한 거리 이내 핀은 빨간 강조 화살표+직선 Nm, 바로 바깥 근접(max(180m, lim×3))은 기본 톤 화살표+직선 Nm · 모드 종료 시 숨김 · SITE 이동·드래그 즉시 추종 · ?v=219342',
     '2027.01.01-v21.9.30.41 — (#87477·#87485·#87514) 내정보 탭 「담당지역 편의점 통계」 카드 + 「크게 보기」 리포트 시트: ① 「2 · 개발 담당지역」 바로 아래 컴팩트 요약 카드 — 담당지역 시·도 설정 값(또는 전체)에 실시간 연동 · 총 운영 점포 · 브랜드별 점포 수/마켓쉐어(CU·GS25·세븐일레븐·이마트24·기타·개인 누적 바 + 2열 수치) · 최신 연도(2026) 신규 지정·실제 폐점·순증·증감율·폐점율(KPI 5칸) ② 「크게 보기」 리포트 시트 — 시·도 빠른 전환 칩(전체+16개 시·도) · 브랜드 점유율 막대 · 2022~2026 연도별 동향 표(신규 지정·실제 폐점(외 전환·재지정)·순증·증감율·폐점율·말 추정 운영점포) · 시·군·구별(전체는 시·도별) 점포 분포 막대 · 계산 기준 각주 ③ 데이터: 기존 정적 data/tobacco-cvs.json.gz(52,445곳) + data/tobacco-closed/(시·도 지연 로드) · 외부 API 0건 · 내정보 탭 첫 진입 시에만 지연 로드(초기 지도 로드 0요청) · ?v=219341',
@@ -40497,7 +40645,8 @@
     },
     trafficDebug: function () { var n = trafficNearest(); return { loaded: !!(trafficState.data && trafficState.data.spots), spots: trafficState.data ? trafficState.data.spots.length : 0, timer: !!trafficState.timer, errAt: trafficState.errAt || 0, rural: trafficRuralNow(), near: n }; },
     /* v21.9.30.42 검증용 — 교통 도로 강조 · 레일 팝오버 정렬 · 전용 모드 현재 위치 시·도 */
-    trafficHiDebug: function () { return { on: trafficHi.on, key: trafficHi.key, marker: !!trafficHi.marker, items: trafficHi.items.length, roadCount: trafficHi.roadCount, timer: !!trafficHi.timer, src: trafficHi.src, cls: (function () { var e = document.getElementById('infraTrafficLine'); return e ? e.className : ''; })() }; },
+    trafficHiDebug: function () { return { on: trafficHi.on, key: trafficHi.key, marker: !!trafficHi.marker, items: trafficHi.items.length, roadCount: trafficHi.roadCount, timer: !!trafficHi.timer, src: trafficHi.src, cls: (function () { var e = document.getElementById('infraTrafficLine'); return e ? e.className : ''; })(), sign: (function () { var e = document.querySelector('.trf-wrap .trfsign .rsvg'); return e ? { kind: (e.getAttribute('class') || '').replace('rsvg rsvg-', '').replace('rsvg', '').trim(), num: (e.querySelector('text') || {}).textContent || '' } : null; })(), labSign: !!document.querySelector('.trf-wrap .trflab .rsvg'), focus: (aptFocusState ? { traf: !!aptFocusState.traf, arrow: !!(aptDirSvgEl && aptDirSvgEl.classList.contains('on')), deg: aptFocusState.deg, distM: aptFocusState.distM, elCls: aptFocusState.el ? String(aptFocusState.el.className || '') : '', ring: !!(aptFocusState.ringMk) } : null), sheet: { open: !!state.sheetOpen, collapsed: !!state.sheetCollapsed, timer: !!sheetAutoR.t, prevKey: mobPrevItem.key } }; },
+    roadSign: { kind: roadSignKind, svg: roadSignSvg },
     trafficNearZone: trafficNearZone,
     railPopDebug: function () { var o = {}; ['radiusPop', 'layerPop', 'mapLegend', 'modeRadius', 'heatLegend'].forEach(function (id) { var e = document.getElementById(id); if (!e) return; var b = e.getBoundingClientRect(); o[id] = { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), on: !e.classList.contains('hidden'), disp: getComputedStyle(e).display }; }); return o; },
     dedLiveSidoDebug: function () { return { key: dedLiveSidoKey(), short: dedLiveSidoShort(), tob: dedLiveTobSido(), peekLabel: tbPeekSidoLabel() }; },
