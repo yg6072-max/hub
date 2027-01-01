@@ -924,8 +924,8 @@
     0%, 100% { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16), 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 0 rgba(37, 99, 235, 0.26); transform: scale(1); }
     50% { box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 6px rgba(37, 99, 235, 0.0), 0 0 18px 2px rgba(37, 99, 235, 0.32); transform: scale(1.035); }
   }
-  .gcpill .gcp-ico { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--key2); color: #FFFFFF; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.32); }
-  .gcpill .gcp-ico svg { width: 13px; height: 13px; display: block; }
+  .gcpill .gcp-ico { flex: none; width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: none; box-shadow: none; }   /* v21.9.30.34 (#86933) — 1안 로고 SVG 자체 배경 */
+  .gcpill .gcp-ico svg { width: 22px; height: 22px; display: block; }
   .gcpill:active { filter: brightness(0.95); }
   .gcpill.busy { opacity: 0.6; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .gcpill { animation: none; } }
@@ -4200,7 +4200,8 @@
     <!-- v21.0.8 (#65875·#65883·IMG_9894) — 초기 큰 흰색 카드 삭제 → 1줄 초슬림 유리 알약 「현 위치 분석 시작」 (~36px · 중복 안내 없음 · 분석 시작 또는 지도 탭 시 자동 숨김) -->
     <div id="guidePill" class="guidepill" role="status">
       <button type="button" id="btnLocGuide" class="gcpill" aria-label="현 위치 상권분석 시작">
-        <span class="gcp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg></span>
+        <!-- v21.9.30.34 (#86933) — 1안 미니멀 핀 + 반경 아크 (현 위치 버튼) -->
+        <span class="gcp-ico" aria-hidden="true"><svg viewBox="0 0 64 64" width="22" height="22" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cvsLogoGradGps" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#cvsLogoGradGps)"/><ellipse cx="32" cy="46" rx="16" ry="5.2" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="2.6"/><path d="M32 13c-8.3 0-15 6.4-15 14.3 0 9.7 12.1 19.3 14.1 20.8.5.4 1.3.4 1.8 0 2-1.5 14.1-11.1 14.1-20.8C47 19.4 40.3 13 32 13z" fill="#FFFFFF"/><circle cx="32" cy="27" r="5.5" fill="#1D4ED8"/></svg></span>
         <span id="gcStartLabel">현 위치 상권분석 시작</span>
       </button>
     </div>
@@ -36222,11 +36223,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.33';
+  var APP_VERSION = '2027.01.01-v21.9.30.34';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.34 — (#86933) 「현 위치 상권분석 시작」 알약 왼쪽 파란 원형 핀 아이콘을 헤더·스플래시·로그인과 같은 1안(미니멀 핀 + 반경 아크 · 그라데이션 id cvsLogoGradGps) SVG 타일로 통일 교체 · ?v=219334',
     '2027.01.01-v21.9.30.33 — (#86781·#86794·#86815·#86885·#86874·#86898·#86915) 건축인허가 정제·예고 + 사이드 메뉴 깜빡임 수정 + 로고 1안 + 오른쪽 레일 상시 표시: ① (#86781) 왼쪽 사이드 패널 깜빡임 — 건축인허가 상세의 1층 상가 조회가 끝날 때 상세 카드를 통째로 다시 열어(카드 페이드 0→1 재생 + 모바일 목록 시트 재숨김·3초 복귀 반복) 깜빡이던 문제 → 상세 카드 재오픈 없이 1층 상가 칸만 제자리 갱신 · 이미 열린 같은 행 재탭 시 재오픈 금지 · 시트 내림/복귀 멱등화(이미 내려가 있으면 타이머 재설정 안 함 · 복귀 시 상세 카드가 열려 있으면 46px 미니바로만 복귀) ② (#86794) 건축인허가에서 사용승인(완료) 건 완전 삭제(목록·핀·집계·칩) — 허가(#D97706)·착공(#2563EB) 2색만 ③ (#86815) 기본 필터 = 신축(archGbCdNm=신축) + 미사용승인 · 증축·개축·대수선·기타는 「증축·기타」 토글(기본 OFF) · 배지 「신축·허가」「신축·착공」「증축·착공」 · 미착공 허가 중 착공예정/착공연기일이 있으면 「신축예정」 예고 배지 + 예정/연기 YYYY.MM.DD · D-XX(목록·카드·핀) ④ (#86885) 오늘 이전 종료 정제 — 사용승인 제외 · 실제착공 2년 이내만 공사중 유지 · 착공예정/연기일이 오늘 이전이면 제외 · 일정 없는 허가는 최근 1년만 · 정렬 신축예정(미래 착공예정) → 공사중(사용승인 전) → 허가 → 거리순 ⑤ (#86915) 조회 지역 기준 — 상권분석 조회 중(state.active)이면 SITE 중심 법정동 · 없으면 현 위치(GPS, 불가 시 지도 중심) ⑥ (#86874) 헤더·스플래시·로그인 로고를 1안(미니멀 핀 + 반경 아크, 그라데이션 id 각각 고유) SVG로 교체 ⑦ (#86898) 건축인허가에서도 오른쪽 플로팅 메뉴(내위치·반경·다각형·레이어·범례·거리뷰·일반/위성) 상시 표시 · 지도 이동 중에만 자동 숨김 · 반경/다각형 선택 시 분석지도로 복귀 · ?v=219333',
     '2027.01.01-v21.9.30.32 — (#86479·#86491·#86530·#86556·#86597·IMG_0173·IMG_0174·IMG_0175) 5건 묶음: ① (#86479·#86491·#86530) 숙박업 전체(호텔·모텔·여관·여인숙·숙박) + 신규 12종(pension·condo·camping·urban_bnb·job_center·dept_outlet·study_room·golf·sports·fishing·trail·logistics) 라벨을 버스·담배공고처럼 실제 좌표 점(.lylead-dot) + 짧은 설명선(.lylead-line) + 초슬림 칩 리더 구조로 통일 — 숙박업은 기존 초슬림 라벨(호텔(35)·모텔(18) 등) 유지, 신규 12종은 줌 아웃에도 점(.lydot)으로 숨기지 않고 카테고리 짧은 칩(펜션(5)·콘도(120)·캠핑·도시민박·인력(유)·물류(5,707㎡)·골프·스포츠·낚시·탐방로·독서실(93)·아울렛 등) ② (#86556·IMG_0173·IMG_0174) 실제 그리드(zoneInside) 밖 항목을 상권 인프라·켜진 레이어·요약표·리스트·상세 카드 집계와 표시에서 전부 제외(다각형·원형·도보·차량 전 모드 공통) — 지도 위 회색 참고 표시(zone-near R+50m)는 그대로 유지(예: 도보 3분 그리드 밖 양양동양인력 224m → 인력소 1곳 집계·목록 미노출) ③ (#86597·IMG_0175) 만료 1·2차 추정은 오직 브랜드 편의점(CU·GS25·세븐일레븐·이마트24·씨스페이스·미니스톱·위드미·바이더웨이·스토리웨이)만 — 일반슈퍼·마트·담배·개인 점포는 카드에 지정일 YY-MM-DD만 표시하고 차수·만료 추정·D-day·빨간 만료 핀 배지·금년 만료(추정)·만료점검 대상에서 모두 제외 ④ 전국 도로 교통량 정적 데이터(data/traffic-national.json.gz · 156KB · 3,983지점) 연결 — 초기 로드 0요청 → 상권분석 완료 뒤 1회 지연 로드(메모리 캐시) · 중심 기준 10km 이내 측정지점(일평균 2만대 이상 간선 최근접 우선)을 교통 섹션 1행(예: 국도 7호선 (양양 조산) · 일평균 23,657대 · 승용급 86% / 화물 11% · 피크 11시 · 거리 3.5km) · 읍·면·군 지역은 특이사항에도 1줄 자동 강조 ⑤ data/tobacco-cvs.json(+2,243곳 서울 7개 자치구 일반/구내) 배포 + data/tobacco-all/서울특별시.json.gz·manifest(rt 일반 1,953·구내 290 · retailerTypeKnown 30,291) 동기화 ⑥ (#86695·#86724·IMG_0176) 개인 CVS(개편·etc·구 체인 등 개인 CVS로 표시되는 점포)는 만료 1·2차 추정·D-day·만료 핀 배지·금년 만료(추정)·만료점검에서 완전 제외(지정일만 표시) + Worker v21.6.10 — 네이버 상호 공백 제거 뒤 CUKORAIL연수원점처럼 영문 브랜드가 붙어도 CU·GS25·세븐일레븐(SEVEN-ELEVEN·7-ELEVEN)·이마트24(E-MART24) 정상 인식(개인 CVS 오분류 수정, CU KORAIL연수원점 → CU 보라 BI) · ?v=219332',
     '2027.01.01-v21.9.30.31 — (#86364·IMG_0171) 건축인허가 전용 모드(상단 9칩 · 신축APT 오른쪽) + 상권 인프라 「슈퍼·연쇄점」 블록 제거: ① 상단 칩 「건축인허가」 — 상권분석 중심 좌표의 법정동(sigunguCd + bjdongCd)을 기준으로 Worker /api/arch-pms(국토교통부 건축HUB 건축인허가정보 getApBasisOulnInfo · 24시간 엣지 캐시)를 조회 · 상태 3색(허가 #D97706 · 착공 #2563EB · 사용승인 #059669) — useAprDay 있으면 사용승인 · realStcnsDay 있으면 착공(공사중) · archPmsDay만 있으면 허가(예정/대기) ② 기본 기간 「최근 3년」(archPmsDay·착공예정·착공연기·실제착공·사용승인 중 아무 날짜가 3년 이내) + 기간 칩(1년·3년·5년·전체) · 상태 칩(허가·착공·사용승인)으로 좁히기 ③ 목록 표(지번·건물·용도·상태·허가일·거리) — SITE 기준 직선 거리순(지번 주소를 네이버 지오코딩해 핀 표시 · 위치 미확인은 뒤로) · 같은 필지에 여러 허가 이력이 있으면 가장 최근 1건을 대표 핀으로 묶고 목록에는 전부 표시 ④ 상세 카드: 허가일 · 착공예정/연기/실제착공일 · 사용승인일 · 주용도 · 건축구분 · 연면적 · 세대수 · 1층 상가 여부(같은 허가의 지상 1층 층별개요 getApFlrOulnInfo — 근린생활시설·판매시설·음식점 등 상가성 여부) · 주소 (건축주·건축사·준공예정일은 API 미제공이라 표시하지 않음) ⑤ 상단 「관심 지역」 버튼 숨김(중심 법정동 자동) · 공유 그리드(반경·다각형 테두리 + SITE 핀 + 바깥 회색 마스크) · 모바일 시트 접힘·3초 자동 복귀 · PC 좌측 시트 유지 · 항목 클릭 시 지도 이동+상세 카드 · 「분석지도」 칩으로 1탭 복귀 ⑥ (#86364·IMG_0171) 상권 인프라 「숙박·상권」의 「슈퍼·연쇄점」 요약 블록 완전 제거 — rural_retail 정의·행·아이콘·상세·집계 코드 삭제(중복 편의점이 나열되던 영역 자체 삭제) · ?v=219331',
