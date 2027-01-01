@@ -2499,6 +2499,13 @@
   .dedsheet.collapsed .ds-chips { display: none; }
   .dedsheet.collapsed .ds-body { display: none; }   /* v21.4.6 (#70231·#70234·IMG_9975) — 접힘 상태에서 반쯤 잘린 글자 0px */
   .dedsheet.collapsed .ds-picker { display: none; }
+  /* v21.9.30.59 (#90378·#90413·#90480) — 모바일(≤899px) 열린 바텀시트 = 좌우 0 풀폭(상단 좌우 라운드 유지)
+     · 열림(펼침) 상태에서 좌우 10px 틈으로 뒤 지도가 비치거나 틈·가장자리 터치로 지도가 흔들리던 문제 제거
+     · 접힘 미니바(.collapsed/.isCollapsed)·PC 컬럼은 기존 그대로 */
+  @media (max-width: 899px) {
+    .sheet.open:not(.isCollapsed) { left: 0; right: 0; width: 100%; max-width: none; transform: none; border-left: 0; border-right: 0; border-radius: 20px 20px 0 0; }
+    .dedsheet:not(.collapsed):not(.hidden) { left: 0; right: 0; max-width: none; margin: 0; border-left: 0; border-right: 0; border-radius: 20px 20px 0 0; }
+  }
   /* v21.6.8 (#72680·#72683) — PC 전용 모드: 좌측 16px·404px 컬럼 · 펼친 목록 시트는 전용 상단 바(16px) 바로 아래(60px)~하단 16px · 상세 카드는 그 위(같은 컬럼)로 슬라이드되어 올라온다 */
   @media (min-width: 900px) {
     .dedbar { left: 16px; right: auto; width: 404px; top: 16px; }
@@ -3066,7 +3073,7 @@
   .dmpin.xc .cbadge, .dmpin.na .cbadge, .dmpin.rdv .cbadge, .dmpin.arc .cbadge { top: -12px; right: -6px; }
   /* 파란 분석 그리드 외곽선 거리 배지 (빨간 50m/100m 배지와 같은 언어 · #2563EB · 흰 테두리) */
   .grdlim-wrap { background: transparent; border: 0; overflow: visible; pointer-events: none !important; }
-  .grdlim-badge { opacity: 0.6; position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 7px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 1.5px #FFFFFF, 0 1px 5px rgba(15, 23, 42, 0.28); pointer-events: none; }
+  .grdlim-badge { opacity: 1; position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 7px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 1.5px #FFFFFF, 0 1px 5px rgba(15, 23, 42, 0.28); pointer-events: none; }
   /* 폐점점검 동일 주소 재취득(명의 변경) 1줄 안내 */
   .d-spec .sp.reacq { background: #ECFDF5; border: 1px solid #A7F3D0; }
   .d-spec .sp.reacq .k { color: #047857; font-weight: 800; }
@@ -4611,7 +4618,7 @@
   .tobdir-svg .tobdir-lb.near { fill: #475569; }
   .tobdir-svg .tobdir-lb-bg.near { stroke: rgba(100, 116, 139, 0.32); }
   .tblim-wrap { background: transparent; border: 0; overflow: visible; pointer-events: none !important; }
-  .tblim-badge { opacity: 0.6; position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 6px; border-radius: 999px; background: #DC2626; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.94), 0 1px 5px rgba(15, 23, 42, 0.28); pointer-events: none; }
+  .tblim-badge { opacity: 1; position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; height: 18px; padding: 0 6px; border-radius: 999px; background: #DC2626; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.94), 0 1px 5px rgba(15, 23, 42, 0.28); pointer-events: none; }
   /* #87656 — 상권 유형 「로드사이드」 배지 바로 아래 1줄 도로 정보(국도 7호선(동해대로) · 일평균 N대 · 누르면 지도 도로 강조) */
   .trade-roadline { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 5px; padding: 3px 9px 3px 8px; border-radius: 999px; border: 1px solid rgba(37, 99, 235, 0.16); background: rgba(255, 255, 255, 0.78); color: #334155; font: inherit; font-size: 11px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.16s, border-color 0.16s; }
   .trade-roadline:active { background: #FFFFFF; }
@@ -5369,13 +5376,7 @@
         <div class="lg-head"><strong>아이콘 · 배지 범례</strong><button type="button" id="legendClose" class="lg-close" aria-label="범례 닫기">×</button></div>
         <!-- v21.9.30.58 (#90517·#90541·#90558·#90572·#90586) — 범례 전면 정돈: 주거·세대수(6종 + 믹스 + 테두리 기준) / 상가·업소수 / 학교·교육·시설 / 교통·기타 -->
         <div class="lg-swatches" id="lgSwatches">
-          <!-- v21.9.30.58 (#90624) — 세대 범례(일반 / 복합 + 테두리 유·무 기준 + 믹스) ── 구분선 ── 종목별 범례(주택 6종 · 상가 · 시설 · 교통) -->
-          <div class="lg-sec"><b>세대 범례</b><span>핀 모양 · 테두리 기준</span></div>
-          <div class="lg-kind" data-lgkind="general"><i class="lg-house" style="--c:#2563EB" aria-hidden="true"></i><b>일반</b><span>테두리 있음 · <em>흰색 1.5px 테두리</em> (원형 핀)</span></div>
-          <div class="lg-kind" data-lgkind="complex"><i class="lg-aname" aria-hidden="true"></i><b>복합</b><span>흰 테두리 없음 · <em>유형색 외곽선</em> (이름표·동 칩)</span></div>
-          <div class="lg-kind" data-lgkind="mix"><i class="lg-house lg-mix" aria-hidden="true"></i><b>믹스</b><span>여러 유형이 섞인 핀·클러스터 (다색 스와치)</span></div>
-          <div class="lg-note" id="lgBorderNote"><span><b>테두리 기준</b> · 일반 원형 핀 = <b>흰색 1.5px</b> · 복합 이름표·동 칩 = <b>유형색 외곽선</b> · 선택 = <b>검정 링</b> · 원 밖(out) = <b>회색</b></span></div>
-          <div class="lg-div" aria-hidden="true"></div>
+          <!-- v21.9.30.59 (#90901·IMG_0279) — 맨 위 「세대 범례」 블록(일반·복합·믹스) + 「테두리 기준」 안내 박스 삭제 → 「종목별 범례」부터 시작 -->
           <div class="lg-sec"><b>종목별 범례</b><span>핀 색 = 요약 카드 6종과 1:1</span></div>
           <div class="lg-i wide" id="lgHouseTypes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;white-space:normal;"></div>
           <span class="lg-i"><i class="lg-dot">N</i><span>세대수 (원형 핀·숫자)</span></span>
@@ -7009,6 +7010,8 @@
     if (document.body && document.body.classList.contains('sonar-on')) { layoutDeferred = true; return; }
     if (wideZone()) { layoutOverlayWide(); return; }   // v20.4 — 광역 모드: O(N²) 개별 점·라벨 충돌 회피 루프 대신 경량 배치
     var vp = visibleRect();
+    /* v21.9.30.59 (#90769) — 유치원 마커 이격 오프셋 초기화(매 레이아웃마다 원위치에서 재계산 · 남은 오프셋이 고정 박스로 잡히지 않게) */
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lykinder, .lydot.lykinderdot'), function (el) { if (el.style.transform) el.style.transform = ''; });
     /* v17.5 — 반경 마커 A안: 줌 16 미만이면 파랑 원 안의 세대수 숫자를 숨긴다(작은 점으로) */
     var bdotZ = Number(ENGINE.getZoom());
     document.body.classList.toggle('bdot-num-off', isFinite(bdotZ) && bdotZ < 16);
@@ -7153,6 +7156,50 @@
       }
       placed.push(best.box);
     });
+    /* 3-1) v21.9.30.59 (#90769·IMG_0275) — 유치원 마커(.lykinder 이름표 · .lykinderdot 점) ↔ 학교 마커(이름표 · 앵커 점) 겹침 분리
+       · 같은/근접 위치(양양유치원 ↔ 양양초등학교 등)에서 서로 겹치면 위 → 아래 → 좌 → 우 순으로 빈 자리로 자동 이격(최대 4단계 · 화면 밖으로는 안 나감) */
+    (function kinderSchoolSep() {
+      var kEls = document.querySelectorAll('.lymk.lykinder, .lydot.lykinderdot');
+      if (!kEls.length) return;
+      var schBoxes = [];
+      Array.prototype.forEach.call(document.querySelectorAll('.lylead.schlead'), function (root) {
+        var sn = root.querySelector('.sname'), dt = root.querySelector('.schdot');
+        var b1 = sn ? boxOf(sn) : null; if (b1) schBoxes.push(b1);
+        var b2 = dt ? boxOf(dt) : null; if (b2) schBoxes.push(b2);
+      });
+      if (!schBoxes.length) return;
+      var kDirs = [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }];
+      for (var ki = 0; ki < kEls.length; ki++) {
+        var el = kEls[ki];
+        if (el.style.transform) el.style.transform = '';
+        var base = boxOf(el); if (!base) continue;
+        var hitS = 0;
+        for (var si = 0; si < schBoxes.length; si++) hitS += ovl(base, schBoxes[si]);
+        if (!hitS) continue;
+        var kh = base.y2 - base.y1, kw = base.x2 - base.x1;
+        var step = Math.round(Math.max(kh + 6, 24));
+        var bestK = null;
+        for (var di = 0; di < kDirs.length; di++) {
+          for (var st = 1; st <= 4; st++) {
+            var kdx = kDirs[di].x * step * st, kdy = kDirs[di].y * step * st;
+            var kb = { x1: base.x1 + kdx, y1: base.y1 + kdy, x2: base.x2 + kdx, y2: base.y2 + kdy };
+            if (kb.x1 < vp.x0 || kb.x2 > vp.x1 || kb.y1 < vp.y0 || kb.y2 > vp.y1) continue;
+            var sc = (st - 1) * 10 + di * 3;
+            for (var s2 = 0; s2 < schBoxes.length; s2++) sc += ovl(kb, schBoxes[s2]) * 5;
+            for (var pi = 0; pi < placed.length; pi++) {
+              var pb = placed[pi];
+              if (Math.abs(pb.x1 - base.x1) < 0.6 && Math.abs(pb.y1 - base.y1) < 0.6 && Math.abs(pb.x2 - base.x2) < 0.6 && Math.abs(pb.y2 - base.y2) < 0.6) continue;   /* 자기 자신(원위치) 박스는 제외 */
+              sc += ovl(kb, pb) * 2;
+            }
+            if (!bestK || sc < bestK.score) bestK = { score: sc, dx: kdx, dy: kdy, box: kb };
+          }
+        }
+        if (bestK && bestK.score < 2000) {
+          el.style.transform = 'translate(-50%, -50%) translate(' + bestK.dx + 'px, ' + bestK.dy + 'px)';
+          placed.push(bestK.box);
+        } else placed.push(base);
+      }
+    })();
     /* 4) 버스·「N 업소」 알약 (.lylead:not(.schlead)) */
     var roots = Array.prototype.slice.call(document.querySelectorAll('.lylead:not(.schlead)'));
     var pillItems = [];
@@ -8278,6 +8325,31 @@
     for (i = 1; i < items.length; i++) if (bldAreaNum(items[i].totArea) > bldAreaNum(best.totArea)) best = items[i];
     return best;
   }
+  /* v21.9.30.59 (#90340·#90348·#90353·#90365·IMG_0263·IMG_0264) — 건축물대장·토지이용계획 상단 1줄 통일: 「{도로명} ({실제 지번})」
+     · 도로명 = SITE 도로명주소(state.centerAddr)에서 괄호 지번 제거 → 예: 강원특별자치도 양양군 양양읍 양양로 61
+     · 실제 지번 = 건축물대장 표제부 platPlc(또는 토지이음 소재지)의 「○○리/동/가 번지」 → 예: 남문리 18-6
+     · 지번을 확보하면 맨 위 굵은 줄을 「도로명 (지번)」으로 바꾸고 아래 중복 회색 지번 줄은 삭제 */
+  function bldRoadBaseAddr(addr) {
+    return String(addr || '').replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
+  }
+  function bldShortJibunOf(addr) {
+    var a = String(addr || '').replace(/\s+/g, ' ').trim();
+    if (!a) return '';
+    var m = /(?:\S*(?:특별시|광역시|특별자치시|특별자치도|도|시|군|구)\s+)*(\S+(?:리|동|가))\s*((?:산\s*)?\d+(?:\s*-\s*\d+)?)\s*(?:번지)?\s*$/.exec(a);
+    if (m) return m[1] + ' ' + m[2].replace(/\s+/g, '');
+    var m2 = /((?:산\s*)?\d+(?:\s*-\s*\d+)?)\s*(?:번지)?\s*$/.exec(a);
+    if (m2) return m2[1].replace(/\s+/g, '');
+    return '';
+  }
+  function bldDocAddrLine(roadAddr, jibunSrc) {
+    var roadRaw = String(roadAddr || '').replace(/\s+/g, ' ').trim();
+    var base = bldRoadBaseAddr(roadRaw);
+    var jb = bldShortJibunOf(jibunSrc);
+    if (!jb) return roadRaw || String(jibunSrc || '').trim();
+    if (!base) return String(jibunSrc || '').trim();
+    if (/\d+(?:-\d+)?$/.test(base.replace(/\s+/g, ' ').trim()) && base.indexOf('(') < 0 && /(리|동|가)\s*\d/.test(base)) return base;   /* 도로명 없는 지번주소면 그대로 */
+    return base + ' (' + jb + ')';
+  }
   function bldTopRow(label, valHtml) {
     return '<tr><th scope="row">' + esc(label) + '</th><td>' + (valHtml || '<span class="bldm-na">미제공</span>') + '</td></tr>';
   }
@@ -8316,12 +8388,14 @@
     } else {
       flrHtml = '<div class="bldm-flrwrap"><div class="bldm-flrhint">층별개요 정보가 제공되지 않았습니다.</div></div>';
     }
-    var sub = String(t.platPlc || '').trim();
-    if (titleCount > 1) sub += (sub ? ' · ' : '') + '이 필지 건물 ' + titleCount + '동';
+    /* v21.9.30.59 (#90340·#90348·#90353·#90365) — platPlc 실제 지번 확보 시 맨 위 굵은 1줄을 「{도로명} ({실제 지번})」으로 교체 + 중복 회색 지번 줄 삭제 */
+    var platPlcRaw = String(t.platPlc || '').trim();
+    var headAddr = bldDocAddrLine(addr, platPlcRaw);
+    var sub = (titleCount > 1) ? ('이 필지 건물 ' + titleCount + '동') : '';
     var d = new Date();
     var today = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
-    var html = '<div class="bldm-printhd"><b>건축물대장</b><span>' + esc(addr) + ' · 출력 ' + esc(today) + '</span></div>' +
-      '<div class="bldm-dochead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg><div><div class="bldm-docaddr" id="bldDocAddr">' + esc(addr) + '</div>' + (sub ? '<div class="bldm-docsub">' + esc(sub) + '</div>' : '') + '</div></div>' +
+    var html = '<div class="bldm-printhd"><b>건축물대장</b><span>' + esc(headAddr) + ' · 출력 ' + esc(today) + '</span></div>' +
+      '<div class="bldm-dochead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg><div><div class="bldm-docaddr" id="bldDocAddr">' + esc(headAddr) + '</div>' + (sub ? '<div class="bldm-docsub">' + esc(sub) + '</div>' : '') + '</div></div>' +
       '<table class="bldm-tbl bldm-top" aria-label="표제부"><tbody>' + rows + '</tbody></table>' + flrHtml;
     if (bldBodyEl) bldBodyEl.innerHTML = html;
   }
@@ -8451,9 +8525,12 @@
     } else {
       priceHtml = '<div class="land-price na"><span>개별공시지가(㎡당)</span><b>미제공</b></div>';
     }
-    var html = '<div class="bldm-printhd"><b>토지이용계획</b><span>' + esc(addr) + ' · 출력 ' + esc(landToday()) + '</span></div>' +
+    /* v21.9.30.59 (#90365·IMG_0263) — 토지이용계획 맨 위 1줄도 건축물대장과 같은 「{도로명} ({실제 지번})」 포맷으로 통일(두 모달 주소 불일치 제거) */
+    var landRoadNow = String((state && state.centerAddr) || '').trim();
+    var landHeadAddr = landRoadNow ? bldDocAddrLine(landRoadNow, addr) : addr;
+    var html = '<div class="bldm-printhd"><b>토지이용계획</b><span>' + esc(landHeadAddr) + ' · 출력 ' + esc(landToday()) + '</span></div>' +
       '<div class="land-doc">' +
-      '<div class="land-dochead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg><div><div class="land-docaddr">' + esc(addr) + '</div></div></div>' +
+      '<div class="land-dochead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11.2A6.5 6.5 0 0 1 12 3.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/></svg><div><div class="land-docaddr">' + esc(landHeadAddr) + '</div></div></div>' +
       '<table class="landt landt-basic" aria-label="소재지·지번·지목·면적"><colgroup><col style="width:46%"><col style="width:24%"><col style="width:14%"><col style="width:16%"></colgroup>' +
       '<thead><tr><th>소재지</th><th>지번</th><th>지목</th><th>면적</th></tr></thead>' +
       '<tbody><tr><td class="lb-addr">' + esc(sp.place) + '</td><td>' + esc(sp.jibun || '—') + '</td><td>' + esc(d.jimok || '—') + '</td><td>' + esc(area || '—') + '</td></tr></tbody></table>' +
@@ -11996,6 +12073,7 @@
     applySheetH(COLLAPSED_H);
     try { var sbPk = document.getElementById('sBody'); if (sbPk) sbPk.scrollTop = 0; } catch (eSbPk) {}   /* v21.7.9 (#74121) — 상단 숫자 잘림 방지 · 중간 높이 잔여 scrollTop 정리 */
     try { updateStoreMixDock(); } catch (eSMdC) {}   /* v21.8.6 — 접힘 상태에 맞춰 모바일 업종 칩 바 표시/숨김 */
+    try { updateTopVar(); } catch (eTVc) {}   /* v21.9.30.59 (#90480) — 시트 접힘 때 상단 9칩 바 재배치 */
     setTimeout(declutter, 300);
   }
   /* v17.1 (#59775) — 메인 지도 탭 시 하단 시트·탭 패널 자동 접기 */
@@ -12064,6 +12142,7 @@
       try { var sbC = document.getElementById('sBody'); if (sbC) sbC.scrollTop = 0; } catch (eSbC) {}
     }
     document.body.classList.toggle('sheet-open', state.sheetOpen);
+    try { updateTopVar(); } catch (eTVs) {}   /* v21.9.30.59 (#90480) — 시트 펼침/접힘 때 상단 9칩 바 재배치 */
     if (state.sheetOpen) setViewSegOpen(false);
     try { updateStoreMixDock(); } catch (eSMdS) {}   /* v21.8.6 — 시트 펼침/접힘에 맞춰 모바일 업종 칩 바 표시/숨김 */
     setTimeout(declutter, 300);
@@ -14896,7 +14975,13 @@
         var shown = cs.display !== 'none' && cs.visibility !== 'hidden';
         if (shown) {
           var topY;
-          if (rect.height > 0.5) topY = Math.round(rect.bottom + 6);
+          /* v21.9.30.59 (#90480·IMG_0268) — 헤더 실측 높이를 #top · .top-inner · 검색폼 중 가장 아래 기준으로(시트 최대 확장·safe-area 변화 때 9칩이 검색창에 반절 잘리던 문제) */
+          var tiElV = topEl.querySelector('.top-inner');
+          var tiBtm = tiElV ? tiElV.getBoundingClientRect().bottom : 0;
+          var sfElV = document.getElementById('searchForm');
+          var sfBtm = (sfElV && getComputedStyle(sfElV).display !== 'none') ? sfElV.getBoundingClientRect().bottom : 0;
+          var headBtm = Math.max(rect.bottom, tiBtm, sfBtm);
+          if (rect.height > 0.5 || headBtm > 0.5) topY = Math.round(headBtm + 6);
           else {
             var db = document.getElementById('dedBar');
             var dbR = db && !db.classList.contains('hidden') ? db.getBoundingClientRect() : null;
@@ -14941,6 +15026,29 @@
     try { syncHeatLegendWidth(); } catch (e0) {}
     try { fitRail(); } catch (e) {}   /* v21.3.8 — 상단 검색창·진행률 바 높이 변화에 맞춰 우측 레일 세로 컴팩트 단계 재계산 */
   }
+  /* v21.9.30.59 (#90480·IMG_0268) — 모바일 상단 9칩 바(#topModeBar) 자동 재배치 가드
+     · 시트 최대 확장 후 헤더·safe-area·visualViewport 높이가 바뀌어도 9칩 바가 검색창에 반절 가리지 않게 #top 실측 높이로 다시 배치 */
+  (function topBarGuard() {
+    var tG = null;
+    function reTop() { if (tG) { clearTimeout(tG); } tG = setTimeout(function () { tG = null; try { updateTopVar(); } catch (e0) {} }, 40); }
+    try {
+      if (typeof ResizeObserver !== 'undefined' && topEl) {
+        var roT = new ResizeObserver(function () { reTop(); });
+        roT.observe(topEl);
+        var tiG = topEl.querySelector('.top-inner'); if (tiG) roT.observe(tiG);
+      }
+    } catch (e1) {}
+    try {
+      window.addEventListener('resize', reTop);
+      window.addEventListener('orientationchange', function () { setTimeout(reTop, 120); });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', reTop);
+        window.visualViewport.addEventListener('scroll', reTop);
+      }
+      window.addEventListener('pageshow', function () { setTimeout(reTop, 60); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(reTop, 60); });
+    } catch (e2) {}
+  })();
   /* v21.9.3 (#75447) — PC 상단 칩 바가 #heatLegend(유동 추정치 알약) 왼쪽을 침범하지 않도록 실제 폭을 --hl-w 로 공유 */
   function syncHeatLegendWidth() {
     var w = 0;
@@ -28676,15 +28784,16 @@
       f.martGroup = null;    /* 기업형 SSM(노브랜드·GS더프레시·이마트에브리데이·롯데슈퍼·홈플러스익스프레스 등) · 대형마트(코스트코 등) 중 가장 가까운 매장 */
       f.martMid = null;      /* v21.9.30.27 (#85470·IMG_0160) — 중형 마트(농협·축협·수협·하나로마트·NH) 중 가장 가까운 매장 — SSM 아님 */
       f.martLocal = null;    /* 일반 로컬 마트/슈퍼(MART) 중 가장 가까운 매장 */
+      f.martNearList = [];    /* v21.9.30.59 (#90461·#90466) — 300m 이내 마트 전부(유형 키 · 거리) → 같은 유형 2곳 이상이면 특이사항 1장 카드로 병합 */
       for (var mfi = 0; mfi < marts.length; mfi++) {
         var mt0 = marts[mfi];
         if (!mt0 || !(Number(mt0.dist) <= 300)) continue;
         var nmx = String(mt0.name || '') + ' ' + String(mt0.bizesNm || '') + ' ' + String(mt0._full || '');
         /* v21.9.30.27 (#85470) — 농협/축협/수협/하나로마트/NH 는 SSM 이 아니라 중형 마트(「마트 인접」) — 브랜드 판정과 무관하게 상호로도 확인 */
-        if (isCoopMartName(nmx) || mt0.brand === 'NH') { f.martFlags.nh = true; f.martFlags.mid = true; if (!f.martMid) f.martMid = mt0; }
-        else if (mt0.brand === 'SSM') { f.martFlags.ssm = true; if (!f.martGroup) f.martGroup = mt0; }
-        else if ((function () { var _nmc = nmx.replace(/바이\s*코스트코|코스트코\s*구매\s*대행|하이\s*마트/g, ' '); return /홈플러스|이마트|롯데마트|코스트코|트레이더스|노브랜드|빅마트|메가마트|원마트|GS\s*더\s*프레시|GS\s*THE\s*FRESH|이마트에브리데이|롯데슈퍼/i.test(_nmc); })()) { f.martFlags.big = true; if (!f.martGroup) f.martGroup = mt0; }   /* v21.9.30.57 (#89984·IMG_0256) — 바이코스트코·코스트코구매대행·하이마트 오탐 제외 */
-        else if (!f.martLocal) f.martLocal = mt0;
+        if (isCoopMartName(nmx) || mt0.brand === 'NH') { f.martFlags.nh = true; f.martFlags.mid = true; if (!f.martMid) f.martMid = mt0; f.martNearList.push({ key: '마트 인접', sub: '담배·영업시간·생활 구매 경합 점검', title: compTitle(mt0), dist: Number(mt0.dist) || 0 }); }
+        else if (mt0.brand === 'SSM') { f.martFlags.ssm = true; if (!f.martGroup) f.martGroup = mt0; f.martNearList.push({ key: 'SSM 인접', sub: '장보기·PB 가격 경쟁 영향 점검', title: compTitle(mt0), dist: Number(mt0.dist) || 0 }); }
+        else if ((function () { var _nmc = nmx.replace(/바이\s*코스트코|코스트코\s*구매\s*대행|하이\s*마트/g, ' '); return /홈플러스|이마트|롯데마트|코스트코|트레이더스|노브랜드|빅마트|메가마트|원마트|GS\s*더\s*프레시|GS\s*THE\s*FRESH|이마트에브리데이|롯데슈퍼/i.test(_nmc); })()) { f.martFlags.big = true; if (!f.martGroup) f.martGroup = mt0; f.martNearList.push({ key: 'SSM 인접', sub: '장보기·PB 가격 경쟁 영향 점검', title: compTitle(mt0), dist: Number(mt0.dist) || 0 }); }   /* v21.9.30.57 (#89984·IMG_0256) — 바이코스트코·코스트코구매대행·하이마트 오탐 제외 */
+        else { if (!f.martLocal) f.martLocal = mt0; var _mkN = String(compTitle(mt0) || ''); var _mkS = _mkN.indexOf('슈퍼') >= 0, _mkM = _mkN.indexOf('마트') >= 0; f.martNearList.push({ key: ((_mkS && !_mkM) ? '슈퍼' : (_mkM && !_mkS ? '마트' : '마트·슈퍼')) + ' 인접', sub: '담배·영업시간·생활 구매 경합 점검', title: _mkN, dist: Number(mt0.dist) || 0 }); }
       }
     }
     /* 경쟁점(편의점) — v21.9.4 편의점 전용 */
@@ -28759,7 +28868,8 @@
           });
         } catch (eEk) {}
       })(keys[ek]);
-      var own = 0, rival = 0, total = 0, reacq = 0;
+      var own = 0, rival = 0, total = 0, ownList = [];
+      var refCg = null; try { refCg = polyRefPoint(); } catch (eRg) { refCg = null; }
       var bd = (typeof devProfile === 'function') ? devProfile() : null;
       var myCode = '';
       if (bd && bd.brand) myCode = ({ e24: 'E24', gs25: 'GS25', cu: 'CU', se7: 'SE' })[bd.brand] || '';
@@ -28776,15 +28886,19 @@
             inside = pointInPoly(la, ln, state.poly);
           }
           if (!inside) continue;
-          var isReacq = (it.kind === 'reacq');
-          if (!isReacq && it.kind === 'actual') { try { if (clReacqReclassifyOne(it)) isReacq = true; } catch (eRq1) {} }
-          if (isReacq) { reacq++; continue; }   /* v21.9.30.57 — 재취득(재운영 중)은 실제 폐업 집계에서 제외 */
+          /* v21.9.30.59 (#90739) — status replaced(재지정·재운영 중)는 폐점으로 보지 않는다: 진짜 closed(kind actual · 재취득 재분류 제외)만 집계 */
+          if (it.kind !== 'actual') continue;
+          try { if (clReacqReclassifyOne(it)) continue; } catch (eRq1) {}
           total++;
-          if (myCode) { if (String(it.brand || '') === myCode) own++; else rival++; }
+          if (myCode && String(it.brand || '') === myCode) {
+            own++;
+            ownList.push({ disp: it.disp || it.name || '', closeDate: String(it.closeDate || ''), lat: la, lng: ln, dist: refCg ? haversine(refCg.lat, refCg.lng, la, ln) : 0 });
+          } else rival++;
         }
       }
-      if (!total && !reacq) return null;
-      return { total: total, own: own, rival: rival, brand: myCode, reacq: reacq };
+      if (!total) return null;
+      ownList.sort(function (a, b) { return (a.dist - b.dist) || String(b.closeDate).localeCompare(String(a.closeDate)); });
+      return { total: total, own: own, rival: rival, brand: myCode, ownList: ownList };
     } catch (e) { return null; }
   }
   /* v21.9.30 (#81151) — 이미 로드된 만료점검 데이터(DED.exp.rows) 기준 그리드 내 만료 예정 점포 수 · 0건·미로드 시 null · 추가 API 호출 0 */
@@ -28833,21 +28947,30 @@
       /* v21.9.30.10 (#83911) — 특이사항 카드 표준 문구:
          · SSM(노브랜드·GS더프레시·홈플러스익스프레스·이마트에브리데이·하나로마트 등) 「SSM 인접」 — 점포명 Nm · 장보기·PB 가격 경쟁 영향 점검
          · 동네 마트 「마트 인접」 · 슈퍼 「슈퍼 인접」 · 애매하면 「마트·슈퍼 인접」 — 점포명 Nm · 담배·영업시간·생활 구매 경합 점검 · 100m 이내는 제목 뒤 「· 영향 큼」 유지 */
-      if (f.martGroup) {
-        var mg = f.martGroup, gd = Number(mg.dist) || 0;
-        add('warn', 'SSM 인접' + (gd <= 100 ? ' · 영향 큼' : '') + ' — ' + compTitle(mg) + ' ' + compDistTxt(gd) + '\n장보기·PB 가격 경쟁 영향 점검');   /* v21.9.30.53 (#89102·IMG_0221) — 본문 2줄: 점포명 거리 / 안내 문구 */
+      /* v21.9.30.59 (#90461·#90466·IMG_0268) — 특이사항 중복 병합(1안): 같은 유형(마트 인접 / SSM 인접 / 슈퍼 인접) 2곳 이상이면 1장 카드로
+         · 제목: 「마트 인접 2곳 · 영향 큼」 (100m 이내 하나라도 있으면 자동 승격)
+         · 2줄: 「알마트 18m · 하나로마트 본점 120m」 (거리순)
+         · 3줄: 「담배·영업시간·생활 구매 경합 점검」 (유형 안내 1회) */
+      var mkList = (f.martNearList && f.martNearList.length) ? f.martNearList.slice() : [];
+      if (!mkList.length) {
+        if (f.martGroup) mkList.push({ key: 'SSM 인접', sub: '장보기·PB 가격 경쟁 영향 점검', title: compTitle(f.martGroup), dist: Number(f.martGroup.dist) || 0 });
+        if (f.martMid) mkList.push({ key: '마트 인접', sub: '담배·영업시간·생활 구매 경합 점검', title: compTitle(f.martMid), dist: Number(f.martMid.dist) || 0 });
+        if (f.martLocal) { var lnmF = String(compTitle(f.martLocal) || ''); var hsF = lnmF.indexOf('슈퍼') >= 0, hmF = lnmF.indexOf('마트') >= 0; mkList.push({ key: ((hsF && !hmF) ? '슈퍼' : (hmF && !hsF ? '마트' : '마트·슈퍼')) + ' 인접', sub: '담배·영업시간·생활 구매 경합 점검', title: compTitle(f.martLocal), dist: Number(f.martLocal.dist) || 0 }); }
       }
-      /* v21.9.30.27 (#85470·IMG_0160) — 중형 마트(농협·축협·수협·하나로마트·NH)는 SSM 대신 「마트 인접」 · 담배·영업시간·생활 구매 경합 점검 · 100m 이내 「· 영향 큼」 */
-      if (f.martMid) {
-        var mm = f.martMid, mmd = Number(mm.dist) || 0;
-        add('warn', '마트 인접' + (mmd <= 100 ? ' · 영향 큼' : '') + ' — ' + compTitle(mm) + ' ' + compDistTxt(mmd) + '\n담배·영업시간·생활 구매 경합 점검');   /* v21.9.30.53 (#89102·IMG_0221) — 본문 2줄 */
+      mkList.sort(function (a, b) { return (a.dist - b.dist) || String(a.title).localeCompare(String(b.title), 'ko'); });
+      var mkGroups = {}, mkOrder = [];
+      for (var mki = 0; mki < mkList.length; mki++) {
+        var mkIt = mkList[mki]; if (!mkIt || !mkIt.key) continue;
+        if (!mkGroups[mkIt.key]) { mkGroups[mkIt.key] = []; mkOrder.push(mkIt.key); }
+        mkGroups[mkIt.key].push(mkIt);
       }
-      if (f.martLocal) {
-        var mlc = f.martLocal, ld = Number(mlc.dist) || 0;
-        var lnm = String(compTitle(mlc) || '');
-        var hasSup = lnm.indexOf('슈퍼') >= 0, hasMar = lnm.indexOf('마트') >= 0;
-        var kindW = (hasSup && !hasMar) ? '슈퍼' : (hasMar && !hasSup ? '마트' : '마트·슈퍼');
-        add('warn', kindW + ' 인접' + (ld <= 100 ? ' · 영향 큼' : '') + ' — ' + compTitle(mlc) + ' ' + compDistTxt(ld) + '\n담배·영업시간·생활 구매 경합 점검');   /* v21.9.30.53 (#89102·IMG_0221) — 본문 2줄 */
+      for (var mko = 0; mko < mkOrder.length; mko++) {
+        var mkK = mkOrder[mko], mkArr = mkGroups[mkK].slice().sort(function (a, b) { return a.dist - b.dist; });
+        if (!mkArr.length) continue;
+        var mkMin = Number(mkArr[0].dist) || 0;
+        var mkHead = mkK + (mkArr.length >= 2 ? (' ' + mkArr.length + '곳') : '') + (mkMin <= 100 ? ' · 영향 큼' : '');
+        var mkNames = mkArr.map(function (x) { return String(x.title || '') + ' ' + compDistTxt(Number(x.dist) || 0); }).join(' · ');
+        add('warn', mkHead + ' — ' + mkNames + '\n' + (mkArr[0].sub || '담배·영업시간·생활 구매 경합 점검'));
       }
     }
     if (f.topB && f.topB.hh >= 500 && /apt|mix|urban|officetel/.test(f.topB.type || '')) {
@@ -28873,16 +28996,13 @@
     if (f.storesOk && f.storeCount === 0) add('info', '반경 내 상가 업소 0곳');
     var _clh = closedGridHistory();
     if (_clh) {
-      var _ct, _rqTxt = _clh.reacq > 0 ? (' (재취득·재운영 ' + _clh.reacq + '곳 제외)') : '';
-      if (_clh.total > 0) {
-        if (_clh.brand) {
-          if (_clh.own > 0 && _clh.rival > 0) _ct = '그리드 내에 인근 과거 자사 ' + _clh.own + '곳 · 경쟁점 ' + _clh.rival + '곳 폐점 정보가 있습니다.' + _rqTxt + ' 확인 바랍니다.';
-          else if (_clh.own > 0) _ct = '그리드 내에 인근 과거 자사 ' + _clh.own + '곳 폐점 정보가 있습니다.' + _rqTxt + ' 확인 바랍니다.';
-          else _ct = '그리드 내에 인근 과거 경쟁점 ' + _clh.rival + '곳 폐점 정보가 있습니다.' + _rqTxt + ' 확인 바랍니다.';
-        } else _ct = '그리드 내에 인근 과거 폐점 정보가 있습니다.' + _rqTxt + ' 확인 바랍니다.';
-        add('warn', _ct);
-      } else if (_clh.reacq > 0) {
-        add('info', '그리드 내 과거 폐점 이력 ' + _clh.reacq + '곳은 재취득(재운영 중)으로 실제 폐업에서 제외했습니다.');
+      /* v21.9.30.59 (#90720·#90725·#90739) — 2줄 통일: 「과거 자사 폐점 이력 (N곳)」 / 「{점포명} · {폐업일}」 (외톨이 「바랍니다.」 제거) · 카드 클릭 시 해당 위치로 지도 이동 */
+      var _ownL = _clh.ownList || [];
+      if (_clh.own > 0 && _ownL.length) {
+        var _cSub = _ownL.slice(0, 3).map(function (x) { var cd = String(x.closeDate || ''); return String(x.disp || '') + ' · ' + (cd.length >= 10 ? (cd.slice(2, 4) + '.' + cd.slice(5, 7) + '.' + cd.slice(8, 10)) : cd); }).join(' / ') + (_ownL.length > 3 ? (' 외 ' + (_ownL.length - 3) + '곳') : '');
+        add('warn', '과거 자사 폐점 이력 (' + _clh.own + '곳) — ' + _cSub, { act: 'closedhist', lat: _ownL[0].lat, lng: _ownL[0].lng, tip: _ownL[0].disp + ' (' + _ownL[0].closeDate + ') 위치로 이동' });
+      } else if (_clh.rival > 0) {
+        add('warn', '그리드 내에 인근 과거 경쟁점 ' + _clh.rival + '곳 폐점 정보가 있습니다. 확인 바랍니다.');
       }
     }
     var _exh = expGridUpcoming();
@@ -28905,9 +29025,9 @@
           /* v21.9.30.53 (#89102·IMG_0221) — 본문 2줄 구조: 1줄째 점포명 거리(.ai-chip-sub) / 2줄째 안내 문구(.ai-chip-sub2) — 한 단어만 3줄째로 떨어지지 않게 word-break: keep-all 유지 */
           var subParts = String(mm[2]).split(/\s*\n\s*/).filter(function (x) { return x; });
           var subHtml = subParts.map(function (p, si) { return '<span class="ai-chip-sub' + (si ? ' ai-chip-sub2' : '') + '">' + esc(p) + '</span>'; }).join('');
-          return '<div class="ai-chip ' + n.kind + ' ai-chip-2l' + (n.act ? ' ai-chip-act' : '') + (n.act === 'traffic' ? ' ai-chip-traffic' : '') + '"' + (n.act ? (' data-ai-act="' + esc(n.act) + '" role="button" tabindex="0" title="누르면 지도에서 도로 강조"') : '') + '><span class="ai-chip-tx"><span class="ai-chip-main">' + esc(mm[1]) + '</span>' + subHtml + '</span></div>';
+          return '<div class="ai-chip ' + n.kind + ' ai-chip-2l' + (n.act ? ' ai-chip-act' : '') + (n.act === 'traffic' ? ' ai-chip-traffic' : '') + (n.act === 'closedhist' ? ' ai-chip-closedhist' : '') + '"' + (n.act ? (' data-ai-act="' + esc(n.act) + '"' + (n.lat != null ? (' data-ai-lat="' + esc(n.lat) + '" data-ai-lng="' + esc(n.lng) + '"') : '') + ' role="button" tabindex="0" title="' + esc(n.act === 'traffic' ? '누르면 지도에서 도로 강조' : (n.tip || '누르면 해당 위치로 지도 이동')) + '"') : '') + '><span class="ai-chip-tx"><span class="ai-chip-main">' + esc(mm[1]) + '</span>' + subHtml + '</span></div>';
         }
-        return '<div class="ai-chip ' + n.kind + (n.act ? ' ai-chip-act' : '') + '"' + (n.act ? (' data-ai-act="' + esc(n.act) + '" role="button" tabindex="0"') : '') + '>' + esc(tx) + '</div>';
+        return '<div class="ai-chip ' + n.kind + (n.act ? ' ai-chip-act' : '') + (n.act === 'closedhist' ? ' ai-chip-closedhist' : '') + '"' + (n.act ? (' data-ai-act="' + esc(n.act) + '"' + (n.lat != null ? (' data-ai-lat="' + esc(n.lat) + '" data-ai-lng="' + esc(n.lng) + '"') : '') + ' role="button" tabindex="0" title="' + esc(n.act === 'traffic' ? '누르면 지도에서 도로 강조' : (n.tip || '누르면 해당 위치로 지도 이동')) + '"') : '') + '>' + esc(tx) + '</div>';
       }).join('') + '</div></div>';
   }
   /* =========================================================
@@ -29659,6 +29779,26 @@
     if (!e || (e.key !== 'Enter' && e.key !== ' ')) return;
     var t = e.target && e.target.closest ? e.target.closest('.ai-chip-act[data-ai-act="traffic"]') : null;
     if (t) { try { e.preventDefault(); } catch (ePD) {} trafficHiToggle(); }
+  });
+  /* v21.9.30.59 (#90725·#90739) — 특이사항 「과거 자사 폐점 이력」 카드 클릭/Enter → 해당 폐점 위치로 지도 이동(+확대) */
+  function closedHistCardGo(t) {
+    try {
+      if (!t) return;
+      var la = Number(t.getAttribute('data-ai-lat')), ln = Number(t.getAttribute('data-ai-lng'));
+      if (!(isFinite(la) && isFinite(ln) && la && ln) || !ENGINE || !ENGINE.setView) return;
+      var zNow = 16; try { zNow = Number(ENGINE.getZoom()) || 16; } catch (eZc) {}
+      ENGINE.setView(la, ln, Math.max(15, Math.min(17, zNow)), true);
+      try { toast(t.getAttribute('title') ? (String(t.getAttribute('title')).replace(/^누르면\s*/, '') + ' — 과거 폐점 위치') : '과거 폐점 위치로 이동했습니다', 2400); } catch (eTst) {}
+    } catch (e0) {}
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.ai-chip-act[data-ai-act="closedhist"]') : null;
+    if (t) { try { e.stopPropagation(); } catch (eSTc) {} closedHistCardGo(t); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!e || (e.key !== 'Enter' && e.key !== ' ')) return;
+    var t = e.target && e.target.closest ? e.target.closest('.ai-chip-act[data-ai-act="closedhist"]') : null;
+    if (t) { try { e.preventDefault(); } catch (ePDc) {} closedHistCardGo(t); }
   });
   /* 면·군(읍·면·군) 지역 여부 — 특이사항 교통량 1줄 자동 강조 대상 */
   function trafficRuralNow() {
@@ -34210,6 +34350,19 @@
         function (x) { return x && x.n && (x.n.storeName || x.n.title); },
         function (x) { return !!(x && x.st && x.st.diff != null && x.st.diff < 0); });
     });
+    /* v21.9.30.59 (#90856) — 기본 목록 = 현재 지도 화면 가까운 순 · 동거리(또는 좌표 미확인)는 위 마감 임박순 유지 */
+    try {
+      var tbRefV = dedViewRefPoint();
+      if (tbRefV) {
+        for (var tvi = 0; tvi < rows.length; tvi++) {
+          var tvo = rows[tvi], tvA = tobAddrList(T, tvo.n), tvD = Infinity;
+          for (var tvj = 0; tvj < tvA.length; tvj++) { var tvG = T.geo[tobGeoKey(tvo.n.id, tvj)]; if (tvG && isFinite(tvG[0]) && isFinite(tvG[1])) { var tvM = haversine(tbRefV.lat, tbRefV.lng, tvG[0], tvG[1]); if (tvM < tvD) tvD = tvM; } }
+          tvo._viewDist = tvD;
+        }
+        var tvOrd = new Map(); for (var tvk = 0; tvk < rows.length; tvk++) tvOrd.set(rows[tvk], tvk);
+        rows.sort(function (a, b) { var da = a._viewDist, db = b._viewDist; if (da !== db) return da - db; return tvOrd.get(a) - tvOrd.get(b); });
+      }
+    } catch (eNVt) {}
     T.rows = rows;
     var todayCnt = 0;
     for (var q = 0; q < favRows.length; q++) if (favRows[q].st.diff === 0) todayCnt++;
@@ -34243,7 +34396,7 @@
       try { dedTobScheduleFit(false); } catch (eFit2) {}
       return;
     }
-    var ref = dedRefPoint();
+    var ref = dedViewRefPoint() || dedRefPoint();   /* v21.9.30.59 (#90856) — 목록 거리 표시 기준도 현재 지도 화면 기준으로 통일 */
     /* v21.5.0 (#70699) — 담배공고 시트 본문 긴 안내문 삭제: 타이틀·칩·리스트만 */
     var html = [];
     for (var r = 0; r < rows.length; r++) html.push(dedTobRowHtml(rows[r], ref));
@@ -34829,7 +34982,7 @@
         var cr = dedKinClosedRow(c, csd); dedKinApplyCachedGeo(K, cr); out.push(cr);
       }
     }
-    out.sort(function (a, b) {
+    var kinBaseCmp = function (a, b) {
       /* v21.4.7 — 아파트 단지·상가(apt → aptEst 추정) 최우선 정렬 → 기존 위험도·폐원·충원율순 */
       var ap = a.aptKind === 'apt' ? 0 : (a.aptKind === 'est' ? 1 : 2), bp = b.aptKind === 'apt' ? 0 : (b.aptKind === 'est' ? 1 : 2);
       if (ap !== bp) return ap - bp;
@@ -34841,7 +34994,10 @@
       var da = a.rec == null ? 0 : a.rec, db = b.rec == null ? 0 : b.rec;
       if (da !== db) return da - db;
       return String(a.name).localeCompare(String(b.name), 'ko');
-    });
+    };
+    out.sort(kinBaseCmp);
+    /* v21.9.30.59 (#90856) — 기본 목록 = 현재 지도 화면 가까운 순 · 동거리는 위 단지·위험도·충원율순 (좌표 없는 항목은 뒤) */
+    try { dedNearViewSort(out, function (r) { return [r.lat, r.lng]; }, kinBaseCmp); } catch (eNVk) {}
     return out;
   }
   /* v21.9.30.57 (#89676·#89681·#89686·IMG_0247) — 노유자시설(점검) 필터 간소화
@@ -35346,11 +35502,9 @@
     try {
       /* v21.9.30.57 (#89657) — 노유자시설 관심 지역도 실시간 위치(SITE > GPS) 우선 · 저장된 사용자 선택(즐겨찾기)이 없을 때만 */
       if (!K._userFav) {
-        var rawFav = null; try { rawFav = localStorage.getItem(KIN_FAV_LS); } catch (eKF0) {}
-        if (!rawFav) {
-          var lvK = dedUnifiedSidoShortNorm(); if (lvK === '광주·전남') lvK = '광주';
-          if (lvK && KIN_SIDO_BY_SHORT[lvK] && (K.favs.length !== 1 || K.favs[0] !== lvK)) { K.favs = [lvK]; K.limit = 40; K.allRows = []; K.rows = []; }
-        }
+        /* v21.9.30.59 (#90856) — 기본 관심 지역 = 현재 지도 화면 위치 시·도 (저장된 예전 선택보다 지도 기준 우선 · 필터에서 직접 바꾼 값은 세션 유지) */
+        var lvK = dedUnifiedSidoShortNorm(); if (lvK === '광주·전남') lvK = '광주';
+        if (lvK && KIN_SIDO_BY_SHORT[lvK] && (K.favs.length !== 1 || K.favs[0] !== lvK)) { K.favs = [lvK]; K.limit = 40; K.allRows = []; K.rows = []; }
       }
     } catch (eK0) {}
     K.viewInit = dedViewLockOn();   /* v21.9.30.4 (#82216) — 진입 시 목록 1번 물건으로 자동 이동 + .sel-trace
@@ -35505,20 +35659,27 @@
   function dedNaSort(A, rows) {
     var k = A.sortKey, dir = A.sortDir;
     function ymVal(x) { var s = String((x && x.ymk) || ''); if (/^\d{4}$/.test(s)) s += '-12'; return /^\d{4}-\d{2}$/.test(s) ? s : ''; }
-    rows.sort(function (a, b) {
-      var d = 0;
-      if (k === 'hh') d = a.hh - b.hh;
-      else if (k === 'name') d = String(a.name).localeCompare(String(b.name), 'ko');
-      else {
-        /* v21.9.29 (#80252) — 관심지역 전체 통합 기준 입주(예고)일 오름차순 정렬 · 날짜 미상은 항상 맨 뒤 · 같은 날짜는 단지명순 */
-        var va = ymVal(a), vb = ymVal(b);
-        var cN = dedDateCmp(a, b, ymVal, function (x) { return x.name; });
-        if (!va || !vb) { if (!va && !vb) return cN; return va ? -1 : 1; }
-        return cN * (dir < 0 ? -1 : 1);
-      }
-      if (!d) d = a.i - b.i;
-      return d * dir;
-    });
+    if (k === 'hh' || k === 'name') {
+      rows.sort(function (a, b) {
+        var d = (k === 'hh') ? (a.hh - b.hh) : String(a.name).localeCompare(String(b.name), 'ko');
+        if (!d) d = a.i - b.i;
+        return d * dir;
+      });
+      return rows;
+    }
+    /* v21.9.29 (#80252) — 관심지역 전체 통합 기준 입주(예고)일 오름차순 정렬 · 날짜 미상은 항상 맨 뒤 · 같은 날짜는 단지명순 */
+    var ymCmp = function (a, b) {
+      var va = ymVal(a), vb = ymVal(b);
+      var cN = dedDateCmp(a, b, ymVal, function (x) { return x.name; });
+      if (!va || !vb) { if (!va && !vb) return cN; return va ? -1 : 1; }
+      return cN * (dir < 0 ? -1 : 1);
+    };
+    /* v21.9.30.59 (#90856) — 기본(입주년월) 정렬 = 현재 지도 화면 가까운 순 우선 · 같은 거리는 위 입주년월순 (좌표 없는 단지는 뒤) */
+    var naRefV = null; try { naRefV = dedViewRefPoint(); } catch (eNVn) { naRefV = null; }
+    if (naRefV) {
+      for (var i = 0; i < rows.length; i++) { var la = Number(rows[i].lat), ln = Number(rows[i].lng); rows[i]._viewDist = (isFinite(la) && isFinite(ln) && la && ln) ? haversine(naRefV.lat, naRefV.lng, la, ln) : Infinity; }
+      rows.sort(function (a, b) { var da = a._viewDist, db = b._viewDist; if (da !== db) return da - db; return ymCmp(a, b); });
+    } else rows.sort(ymCmp);
     return rows;
   }
   function naYearOpts(sel, yMin, yMax) {
@@ -35889,7 +36050,7 @@
       DED.exp = {
         cache: {}, loadP: {}, sidoKey: '', items: [], loading: false, err: '',
         years: [], year: 0, yearChosen: false,
-        only4: true, includeOther: false, sort: 'expiry',   /* v21.9.30.54 (#89271) — 만료순(기본) / 가까운순 */
+        only4: true, includeOther: false, sort: 'near',   /* v21.9.30.59 (#90856) — 가까운순(기본 · 현재 지도 화면 기준) / 만료순 토글 유지 */
         region: reg || { sido: '', sg: '', dg: '' },
         rows: [], _viewInit: false
       };
@@ -35990,6 +36151,7 @@
     var E = dedExpState();
     dedSetHead('exp', '');
     E._viewInit = true;   /* v21.9.8 (#76101) — 상단 칩 진입 시 현재 지도 뷰포트 유지 (지역 필터를 바꿀 때만 fitBounds) */
+    E.sort = 'near';   /* v21.9.30.59 (#90856) — 모드 진입 기본 = 현재 지도 화면 가까운순 */
     E.years = exYearsNow();
     if (E.years.indexOf(E.year) < 0) { E.year = E.years[0]; E.yearChosen = false; }
     /* v21.9.30.42 (#87598·#87603) — 진입 시 기준 시·도 = 상시 현재 지도/GPS 위치(세션 한정 · 피커로 바꾸면 이 세션에서만 이동) */
@@ -36033,6 +36195,33 @@
     if (ENGINE && ENGINE.getCenter) { var ec = ENGINE.getCenter(); if (ec && isFinite(ec.lat) && isFinite(ec.lng)) return { lat: Number(ec.lat), lng: Number(ec.lng) }; }
     if (state && state.center && isFinite(state.center.lat) && isFinite(state.center.lng)) return { lat: Number(state.center.lat), lng: Number(state.center.lng) };
     return null;
+  }
+  /* =========================================================
+     v21.9.30.59 (#90856) — 전용 8모드(담배소매인·폐점점검·만료점검·담배공고·신축APT·건축인허가·정비구역·노유자) 기본 조회/목록
+       = 현재 지도 화면 기준(검색·분석한 SITE → 없으면 현재 위치(GPS) → 지도 중심) 가까운 순으로 통일.
+     · 다른 지역/전체 보기는 기존처럼 상단 「관심 지역」 필터에서 사용자가 직접 변경
+     · 각 모드의 기존 정렬 기준(폐업일·마감임박·만료일·입주년월·위험도·허가상태 등)은 같은 거리일 때 보조 정렬로 유지
+     ========================================================= */
+  function dedViewRefPoint() { return exSortRefPoint(); }
+  function dedViewDistTxt(m) { return (!isFinite(m) || m == null) ? '' : (m >= 1000 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm'); }
+  function dedNearViewSort(rows, getLL, tieCmp) {
+    if (!rows || rows.length < 2) return rows;
+    var ref = dedViewRefPoint(); if (!ref) return rows;   /* 기준점 없으면 기존 정렬 유지 */
+    var i, ll;
+    for (i = 0; i < rows.length; i++) {
+      ll = null; try { ll = getLL(rows[i]); } catch (e0) { ll = null; }
+      rows[i]._viewDist = (ll && ll[0] != null && ll[1] != null && isFinite(Number(ll[0])) && isFinite(Number(ll[1])) && Number(ll[0]) !== 0 && Number(ll[1]) !== 0)
+        ? haversine(ref.lat, ref.lng, Number(ll[0]), Number(ll[1])) : Infinity;
+    }
+    var ord = new Map();
+    for (i = 0; i < rows.length; i++) ord.set(rows[i], i);
+    rows.sort(function (a, b) {
+      var da = a._viewDist, db = b._viewDist;
+      if (da !== db) return da - db;   /* 좌표 없는 항목(Infinity)은 뒤로 */
+      if (tieCmp) { var c = tieCmp(a, b); if (c) return c; }
+      return ord.get(a) - ord.get(b);
+    });
+    return rows;
   }
   function exSortUi(E) {
     var sortEl = $('dsExpSort');
@@ -36529,7 +36718,7 @@
       DED.closed = {
         sidoKey: '', items: [], loading: false, err: '',
         years: [], year: 0,             /* 0 = 전체 */
-        showActual: true, showCross: true, showSame: false, showReacq: true,   /* v21.9.30.57 — 재취득(재운영) 기본 ON */
+        showActual: true, showCross: false, showSame: false, showReacq: false,   /* v21.9.30.59 (#90878) — 기본 = 실제 폐점만 · 재지정(replaced)·재운영 중은 사용자가 칩을 눌렀을 때만 표시 */
         region: reg || { sido: '', sg: '', dg: '' },
         rows: [], _viewInit: false, _firstEntry: true,
         fitNext: false, pinKey: '',   /* v21.9.8 (#76101·#76126) — fitNext: 지역 필터 직접 선택 때만 fitBounds · pinKey: 뷰포트 핀 재렌더 중복 방지 */
@@ -36567,7 +36756,7 @@
     if (P.kind === 'actual') return !!E.showActual;
     if (P.kind === 'cross') return !!E.showCross;
     if (P.kind === 'same') return !!E.showSame;
-    if (P.kind === 'reacq') return E.showReacq !== false;   /* v21.9.30.57 — 재취득(재운영) */
+    if (P.kind === 'reacq') return !!E.showReacq;   /* v21.9.30.59 (#90878) — 재취득(재운영) 기본 숨김 · 칩을 눌렀을 때만 */
     return true;
   }
   function clSidoFromCenter() {
@@ -36601,6 +36790,8 @@
     dedSetHead('closed', '');
     /* v21.9.8 (#76101) — 상단 칩 진입 시 현재 지도 뷰포트 유지 · fitNext=false (지역 필터를 직접 바꿀 때만 fitBounds) */
     E.fitNext = false; E.pinKey = '';
+    /* v21.9.30.59 (#90878) — 모드 진입 기본값 = 실제 폐점만 (재지정·재운영 중은 칩을 눌렀을 때만) */
+    E.showActual = true; E.showCross = false; E.showSame = false; E.showReacq = false;
     /* v21.9.30.42 (#87598·#87603) — 진입 시 기준 시·도 = 상시 현재 지도/GPS 위치(세션 한정 · 피커로 바꾸면 이 세션에서만 이동) */
     var liveCl = dedLiveSidoShort();
     if (liveCl && (E.region.sido !== liveCl || E.region.sg || E.region.dg)) { E.region = { sido: liveCl, sg: '', dg: '' }; DED.selId = ''; }
@@ -36680,9 +36871,10 @@
     var yCnt = { all: 0, byYear: {} }, fCnt = { actual: 0, cross: 0, same: 0, reacq: 0 };
     for (var j = 0; j < base.length; j++) {
       var Q = base[j];
+      /* v21.9.30.59 (#90878) — 유형 칩 숫자는 켜짐/꺼짐과 무관하게 그 해 유형별 실제 건수(꺼진 유형도 몇 곳인지 보이게) */
+      if (E.year === 0 || Q.year === E.year) fCnt[Q.kind] = (fCnt[Q.kind] || 0) + 1;
       if (!clKindOk(E, Q)) continue;
       yCnt.all++; yCnt.byYear[Q.year] = (yCnt.byYear[Q.year] || 0) + 1;
-      if (E.year === 0 || Q.year === E.year) fCnt[Q.kind] = (fCnt[Q.kind] || 0) + 1;
     }
     var rows = [], sCnt = { actual: 0, cross: 0, same: 0, reacq: 0 };
     for (var k = 0; k < base.length; k++) {
@@ -36692,6 +36884,8 @@
       rows.push(R);
       sCnt[R.kind] = (sCnt[R.kind] || 0) + 1;
     }
+    /* v21.9.30.59 (#90856) — 기본 목록 = 현재 지도 화면(검색 SITE·보고 있는 위치) 가까운 순 · 동거리는 최신 폐업일순 */
+    try { dedNearViewSort(rows, function (P) { var g = clClosedGeoOf(P); return [g.lat, g.lng]; }, function (a, b) { return String(b.closeDate || '').localeCompare(String(a.closeDate || '')); }); } catch (eNVc) {}
     E.rows = rows;
     E.sum = { total: rows.length, actual: sCnt.actual, cross: sCnt.cross, same: sCnt.same, reacq: sCnt.reacq };
     var rTxt = clRegionLabel(E.region);
@@ -36705,7 +36899,7 @@
     if (chEl) chEl.classList.remove('hidden');
     if (chEl) chEl.innerHTML =
       '<button type="button" class="ds-chip' + (E.showActual ? ' on' : '') + '" data-ch="clt:actual" title="실제 폐점 — 폐업 후 다른 편의점으로 이어지지 않은 점포"><i style="background:#DC2626"></i>실제 폐점<span class="n">' + fmt(fCnt.actual) + '</span></button>' +
-      '<button type="button" class="ds-chip' + (E.showReacq !== false ? ' on' : '') + '" data-ch="clt:reacq" title="재취득(재운영) — 동일 주소 담배소매인이 다시 지정(명의 변경·브랜드 전환)되어 실제 폐업에서 제외한 점포"><i style="background:#059669"></i>재취득(재운영)<span class="n">' + fmt(fCnt.reacq) + '</span></button>' +
+      '<button type="button" class="ds-chip' + (E.showReacq ? ' on' : '') + '" data-ch="clt:reacq" title="재취득(재운영) — 동일 주소 담배소매인이 다시 지정(명의 변경·브랜드 전환)되어 실제 폐업에서 제외한 점포"><i style="background:#059669"></i>재취득(재운영)<span class="n">' + fmt(fCnt.reacq) + '</span></button>' +
       '<button type="button" class="ds-chip' + (E.showCross ? ' on' : '') + '" data-ch="clt:cross" title="브랜드 전환(교차) — 폐업 후 다른 편의점 브랜드로 재지정"><i style="background:#0891B2"></i>브랜드 전환(교차)<span class="n">' + fmt(fCnt.cross) + '</span></button>' +
       '<button type="button" class="ds-chip' + (E.showSame ? ' on' : '') + '" data-ch="clt:same" title="동일 브랜드 재지정(행정) — 같은 브랜드가 다시 지정된 행정성 재지정 · 기본 숨김"><i style="background:#64748B"></i>동일 브랜드 재지정(행정)<span class="n">' + fmt(fCnt.same) + '</span></button>';
     var missing = 0;
@@ -36735,7 +36929,7 @@
           (bi ? '<span class="rlead cvbi" style="--c:' + Pr.brandColor + '">' + bi + '</span>' : '<span class="rlead txt" style="background:' + Pr.brandColor + '">' + esc(Pr.brandCode) + '</span>') +
           '<span class="rmain">' +
             '<span class="rtitle">' + esc(Pr.disp) + '</span>' +
-            '<span class="rsub">' + esc(place) + '<span class="dotsep">·</span>' + esc(clAddrS) + '</span>' +
+            '<span class="rsub">' + (isFinite(Pr._viewDist) ? ('<span class="ex-dist">' + esc(dedViewDistTxt(Pr._viewDist)) + '</span><span class="dotsep">·</span>') : '') + esc(place) + '<span class="dotsep">·</span>' + esc(clAddrS) + '</span>' +
           '</span>' +
           '<span class="rright">' +
             '<span class="rdate">' + esc(Pr.ym) + '</span>' +
@@ -36904,7 +37098,7 @@
     var loadedIds = [];
     for (var ki = 0; ki < keys.length; ki++) if (clShardCache[keys[ki]]) loadedIds.push(keys[ki]);
     if (box.zoom >= 13) clEnsureActive(loadedIds);   /* v21.9.9 (#76166) — 현재 영업 중 담배소매인(tobacco-all) 샤드로 실좌표 스냅 준비 (줌 13+ 근거리에서만) */
-    var rkey = [Math.round(box.cx * 1e4), Math.round(box.cy * 1e4), box.zoom, box.W, box.H, loadedIds.join(','), E.year, (E.showActual ? 1 : 0), (E.showCross ? 1 : 0), (E.showSame ? 1 : 0), String(DED.selId || ''), clActiveIdx[loadedIds[0]] ? 1 : 0, Object.keys(clSnapMap).length ? 1 : 0].join('|');
+    var rkey = [Math.round(box.cx * 1e4), Math.round(box.cy * 1e4), box.zoom, box.W, box.H, loadedIds.join(','), E.year, (E.showActual ? 1 : 0), (E.showCross ? 1 : 0), (E.showSame ? 1 : 0), (E.showReacq ? 1 : 0), String(DED.selId || ''), clActiveIdx[loadedIds[0]] ? 1 : 0, Object.keys(clSnapMap).length ? 1 : 0].join('|');
     if (rkey === E.pinKey) return;
     E.pinKey = rkey;
     var items = [];
@@ -37475,7 +37669,7 @@
     var R = dedRedevState();
     if (DED.mode !== 'redev') return;
     var all = dedRedevAll();
-    var ref = null; try { ref = polyRefPoint(); } catch (e0) {}
+    var ref = null; try { ref = dedViewRefPoint() || polyRefPoint(); } catch (e0) {}   /* v21.9.30.59 (#90856) — 현재 지도 화면(SITE → GPS → 지도 중심) 기준 거리순 */
     var hasRef = !!(ref && isFinite(ref.lat) && isFinite(ref.lng));
     var base = [], distOf = {};
     for (var i = 0; i < all.length; i++) {
@@ -38040,19 +38234,19 @@
     return rows;
   }
   function dedArchApplyGeoSort(rows) {
-    var ref = null; try { ref = polyRefPoint(); } catch (e0) {}
+    var ref = null; try { ref = dedViewRefPoint() || polyRefPoint(); } catch (e0) {}   /* v21.9.30.59 (#90856) — 현재 지도 화면(SITE → GPS → 지도 중심) 기준 */
     var hasRef = !!(ref && isFinite(Number(ref.lat)) && isFinite(Number(ref.lng)));
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
       r.dist = (r.hasCoord && hasRef) ? Math.round(haversine(Number(ref.lat), Number(ref.lng), r.lat, r.lng)) : null;
     }
-    /* v21.9.30.33 (#86885) — 정렬: 미래 착공예정(신축예정) 최상단 → 공사중(사용승인 전) → 최근 허가 → 같은 순위 거리순 */
+    /* v21.9.30.59 (#90856) — 기본 정렬: 현재 지도 화면 가까운 순(좌표 있는 항목 우선) → 같은 거리는 v21.9.30.33 기준(미래 착공예정(신축예정) → 공사중(사용승인 전) → 최근 허가) */
     rows.sort(function (a, b) {
-      var ra = arcRowOrder(a), rb = arcRowOrder(b);
-      if (ra !== rb) return ra - rb;
       var ac = a.hasCoord ? 1 : 0, bc = b.hasCoord ? 1 : 0;
       if (ac !== bc) return bc - ac;
       if (ac && bc && a.dist !== b.dist) return a.dist - b.dist;
+      var ra = arcRowOrder(a), rb = arcRowOrder(b);
+      if (ra !== rb) return ra - rb;
       if (ra === 0) return (a.sched8 < b.sched8 ? -1 : (a.sched8 > b.sched8 ? 1 : 0)) || String(a.id).localeCompare(String(b.id));
       return (b.lastDay > a.lastDay ? 1 : (b.lastDay < a.lastDay ? -1 : 0)) || String(b.archDay).localeCompare(String(a.archDay)) || String(a.id).localeCompare(String(b.id));
     });
@@ -39527,6 +39721,9 @@
       dedClearPins();
     }
     DED.mode = mode;
+    /* v21.9.30.59 (#90856) — 모드에 새로 진입할 때마다 관심 지역 기본값 = 현재 지도 화면(SITE → GPS → 지도 중심) 기준으로 재설정
+       · 세션 중 사용자가 「관심 지역」 필터에서 바꾼 값은 그 모드에 머무는 동안 유지(다른 모드 갔다 오면 다시 지도 기준) */
+    try { if (DED.kin) DED.kin._userFav = false; if (DED.na) DED.na._userRegion = false; if (DED.redev) DED.redev._userRegion = false; } catch (eVR0) {}
     DED.selId = ''; DED.lastItems = []; DED.lastZoom = -1;
     if (DED.tobCal) { DED.tobCal.open = false; DED.tobCal.id = ''; }
     dedClearPins();
@@ -39655,8 +39852,8 @@
     var exCnt = {}; if (X && X.rows) for (var xe = 0; xe < X.rows.length; xe++) { var xr = X.rows[xe]; exCnt[xr.retailerType || ''] = (exCnt[xr.retailerType || ''] || 0) + 1; }
     return {
       mode: DED.mode, sel: DED.selId, pins: DED.pins.length, lastItems: (DED.lastItems || []).length,
-      closed: (function () { var C = DED.closed; if (!C) return null; return { sido: C.region.sido, sg: C.region.sg, dg: C.region.dg, sidoKey: C.sidoKey, year: C.year, years: C.years, showActual: !!C.showActual, showCross: !!C.showCross, showSame: !!C.showSame, showReacq: C.showReacq !== false, loading: !!C.loading, err: C.err, items: (C.items || []).length, rows: (C.rows || []).length, sum: C.sum, cacheKeys: Object.keys(clShardCache || {}), clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPins: document.querySelectorAll('#map .dm-wrap .dmpin.tp.cl').length, tabs: !!(document.getElementById('dsClosedTabs') && !document.getElementById('dsClosedTabs').classList.contains('hidden')), pickerOpen: !!(function () { var p = document.getElementById('dsPicker'); return p && !p.classList.contains('hidden'); })() }; })(),   /* CLOSED-MODE hook */
-      exp: X ? { sido: X.region.sido, sg: X.region.sg, dg: X.region.dg, sidoKey: X.sidoKey, year: X.year, years: X.years, only4: !!X.only4, includeOther: !!X.includeOther, loading: !!X.loading, err: X.err, items: (X.items || []).length, rows: (X.rows || []).length, cvs4: (X.rows || []).filter(function (r) { return r.is4; }).length, other: (X.rows || []).filter(function (r) { return !r.is4; }).length, rt: exCnt, cacheKeys: Object.keys(X.cache || {}), clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPins: document.querySelectorAll('#map .dm-wrap .dmpin.ex').length, pickerOpen: !!(function () { var p = document.getElementById('dsPicker'); return p && !p.classList.contains('hidden'); })() } : null,
+      closed: (function () { var C = DED.closed; if (!C) return null; return { sido: C.region.sido, sg: C.region.sg, dg: C.region.dg, sidoKey: C.sidoKey, year: C.year, years: C.years, showActual: !!C.showActual, showCross: !!C.showCross, showSame: !!C.showSame, showReacq: !!C.showReacq, loading: !!C.loading, err: C.err, items: (C.items || []).length, rows: (C.rows || []).length, sum: C.sum, cacheKeys: Object.keys(clShardCache || {}), clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPins: document.querySelectorAll('#map .dm-wrap .dmpin.tp.cl').length, tabs: !!(document.getElementById('dsClosedTabs') && !document.getElementById('dsClosedTabs').classList.contains('hidden')), pickerOpen: !!(function () { var p = document.getElementById('dsPicker'); return p && !p.classList.contains('hidden'); })() }; })(),   /* CLOSED-MODE hook */
+      exp: X ? { sido: X.region.sido, sg: X.region.sg, dg: X.region.dg, sidoKey: X.sidoKey, year: X.year, years: X.years, only4: !!X.only4, includeOther: !!X.includeOther, sort: X.sort, loading: !!X.loading, err: X.err, items: (X.items || []).length, rows: (X.rows || []).length, cvs4: (X.rows || []).filter(function (r) { return r.is4; }).length, other: (X.rows || []).filter(function (r) { return !r.is4; }).length, rt: exCnt, cacheKeys: Object.keys(X.cache || {}), clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPins: document.querySelectorAll('#map .dm-wrap .dmpin.ex').length, pickerOpen: !!(function () { var p = document.getElementById('dsPicker'); return p && !p.classList.contains('hidden'); })() } : null,
       arch: (function () { var AH = DED.arch; if (!AH) return null; return { dongCode: AH.dongCode, dongName: AH.dongName, dongShort: AH.dongShort, loading: !!AH.loading, err: AH.err, errMsg: AH.errMsg, includeExt: !!AH.includeExt, planOnly: !!AH.planOnly, show: AH.show, counts: AH.counts, kindCounts: AH.kindCounts, completedCount: AH.completedCount, items: (AH.items || []).length, totalCount: AH.totalCount, truncated: !!AH.truncated, rows: (AH.rows || []).length, withCoord: (AH.rows || []).filter(function (r) { return r.hasCoord; }).length, geo: Object.keys(AH.geo || {}).length, geoFail: Object.keys(AH.geoFail || {}).length, geoTried: AH.geoTried || 0, geoPending: Object.keys(AH.geoPending || {}).length, rowsDom: document.querySelectorAll('#dsBody .ar-row').length, pinCards: document.querySelectorAll('#map .dm-wrap .dmpin.arc').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, chips: document.querySelectorAll('#dsChips .ds-chip').length, floorCache: Object.keys(AH.floorCache || {}).length, floorPending: Object.keys(AH.floorPending || {}).length, detailOpen: !!(document.getElementById('detail') && !document.getElementById('detail').classList.contains('hidden')), favBtnHidden: (function () { var f = document.getElementById('dsFavBtn'); return f ? getComputedStyle(f).display === 'none' : null; })() }; })(),
       redev: RD ? { region: RD.region, loading: !!RD.loading, err: RD.err, all: (RD.all || []).length, rows: (RD.rows || []).length, withCoord: (RD.rows || []).filter(function (r) { return r.hasCoord; }).length, show: RD.show, rowsDom: document.querySelectorAll('#dsBody .rd-row').length, pinCards: document.querySelectorAll('#map .dm-wrap .dmpin.rdv').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, fitNext: !!RD.fitNext, pickerOpen: !!(function () { var p = document.getElementById('dsPicker'); return p && !p.classList.contains('hidden'); })() } : null,
       na: A ? { ready: A.ready, loading: A.loading, err: A.err, curYm: A.curYm || (typeof naCurYm === 'function' ? naCurYm() : ''), rawCount: A.rawCount, pastCount: A.pastCount, items: (A.items || []).length, region: A.region, ymFrom: A.ymFrom, ymTo: A.ymTo, yearFilter: A.yearFilter, tierFilter: A.tierFilter, sortKey: A.sortKey, sortDir: A.sortDir, rows: (A.rows || []).length, hh: naHh, clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPills: document.querySelectorAll('#map .dm-wrap .dmpin.na').length, pinCards: document.querySelectorAll('#map .dm-wrap .dmpin.na .na-top').length, vis: (typeof naVisibleRect === 'function' ? naVisibleRect() : null) } : null,
@@ -39925,11 +40122,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.02-v21.9.30.58';
+  var APP_VERSION = '2027.01.02-v21.9.30.59';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.02-v21.9.30.59 — (#90856·#90878·#90901·#90340·#90348·#90353·#90365·#90378·#90413·#90480·#90430·#90442·#90461·#90466·#90720·#90725·#90739·#90769·IMG_0263·IMG_0264·IMG_0266·IMG_0268·IMG_0273~IMG_0279) 8건 통합: ① (#90856) 전용 8모드 기본 목록 = 현재 지도 화면 기준 가까운 순(검색·분석 SITE → GPS → 지도 중심 · 폐점점검·만료점검·담배공고·신축APT·노유자·정비구역·건축인허가·담배소매인 통일 · 관심 지역은 종전처럼 필터에서 변경) ② (#90878) 폐점점검 기본 = 실제 폐점만 — 재지정·재운영 중(status replaced · 재취득/브랜드 전환/동일 브랜드 재지정) 기본 숨김 · 사용자가 해당 칩을 눌렀을 때만 지도·목록에 표시 ③ (#90901·IMG_0279) 범례 상단 「세대 범례」(일반·복합·믹스) + 「테두리 기준」 안내 박스 삭제 → 「종목별 범례」부터 시작 ④ (#90340·#90348·#90353·#90365·IMG_0263·IMG_0264) 건축물대장·토지이용계획 상단 1줄 「{도로명} ({실제 지번})」 통일 — 실제 지번(platPlc) 확보 시 맨 위 굵은 줄 교체 + 중복 회색 지번 줄 삭제, 토지이용계획도 같은 포맷 ⑤ (#90378·#90413·#90480·IMG_0268) 모바일 열린 바텀시트 풀폭(left/right 0 · 상단 라운드 유지) + 상단 9칩 바가 검색창 헤더에 반절 잘리던 문제 수정(시트 개폐·safe-area·visualViewport 변화 때마다 #top 실측 높이로 재배치) ⑥ (#90430·#90442·IMG_0266) 거리 배지 전체 opacity 1 — 파란 150m·200m·도보/차량/유효상권(grdlim-badge) · 빨간 담배 50m·100m(tblim-badge) ⑦ (#90461·#90466·#90720·#90725·#90739·IMG_0268·IMG_0273·IMG_0274) 특이사항 중복 병합(1안) — 마트/SSM/슈퍼 인접 동일 유형 2곳 이상 1장 카드(「마트 인접 2곳 · 영향 큼」 / 거리순 「알마트 18m · 하나로마트 본점 120m」 / 안내 1회) + 「과거 자사 폐점 이력 (N곳)」 2줄(점포명 · 폐업일) · replaced 완전 제외 · 카드 클릭 시 해당 위치로 지도 이동 ⑧ (#90769·IMG_0275) 유치원 마커(.lykinder·lykinderdot) ↔ 학교(이름표·앵커 점) 겹침 시 위/아래/좌/우 자동 이격 + 양양읍 「모텔(19)」 원인 확인(행안부 원본 좌표 Bessel→WGS84 근사 변환 약 24m 오차 · 앱 로직 아님)',
     '2027.01.02-v21.9.30.58 — (#90008·#90020·#90045·#90092·#90121~#90168·#90195·#90200·#90222·#90225·IMG_0258~IMG_0261) 5건 통합: ① (#90008·#90020) 전국 초·중·고 학생수 정적 내장(data/school-students.json.gz · 290KB · 11,988개교 · KESS 2026-04-01 확정치) 연동 — 학교 레이어 켤 때 1회 지연 로드 · (sido, sgg, lvl, name) 우선/폴백 (name, lvl) 매칭 · 학교 마커 2줄(학교명 / N명) 복구 · 설정 › 데이터 출처에 KESS 행 추가 ② (#90045·#90092) iOS 키보드 올라올 때 권역 선택 팝오버(#radiusPop) 가려짐 수정 — kb-open 중에도 팝오버 고정 · 상단 컴팩트(visualViewport 높이 안에 직접입력 + 적용 버튼) · 포커스 중 바깥 탭으로 닫힘 방지 ③ (#90121~#90168) 특이사항 「도로 교통량」 2줄(참고 / 일평균) + 상권 인프라 중복 교통량 행 삭제(특이사항 카드 클릭 시 도로 숨쉬기 강조 유지) ④ (#90195·#90200·IMG_0260) 모바일 접힘 시트 요약 바 오른쪽 ^ → 「상세 ⌃」 1줄 pill ⑤ (#90222·#90225·IMG_0261) 기존 차수 표기 전수 제거 → 현재 연도 기준 {N}년차 (추정) 통일 ⑥ (#90271·#90295) 지도 드래그 중 우측 레일 자동 숨김 복구 — 모바일 railFadeIn 종료 미처리로 .rail-return(fill both → opacity 1)이 남아 .rail-hide 를 덮던 버그 수정(분석지도 + 전용 8모드 공통) ⑦ (#90517·#90523·#90527·#90541·#90558·#90572·#90586·IMG_0269) 세대수 핀/원 색 = 요약 카드 주택 6종 컬러 1:1(아파트 빨강·도시형 핑크·오피스텔 앰버·연립·빌라 보라·다가구 파랑·단독주택 초록 · 원 밖 회색 유지) + 범례 섹션 정돈(주거 6종·믹스·테두리 기준·상가·학교·교통)',
     '2027.01.02-v21.9.30.57 — (#89568·#89573·#89579·#89584·#89589·IMG_0242·#89747·IMG_0249·#89605·#89608·IMG_0243·#89615·#89620·#89626·#89631·IMG_0244·#89657·IMG_0246·#89676·#89681·#89686·IMG_0247·#89736·IMG_0248·#89759·#89762·#89776·#89787·#89799·IMG_0251·#89823·#89834·IMG_0252·#89930·#89944·IMG_0255·#89984·IMG_0256) 5건 통합 + 긴급 보완: ① (#89568~#89589·IMG_0242·IMG_0249) 폐점점검·분석지도 재취득(명의 변경·재운영 중) 자동 분리 — 동일 주소 현재 영업 담배소매인 대조로 실제 폐점에서 제외 → 「재지정 (재운영 중)」/「전환 (재운영 중)」(모서리 배지 재지정/전환 · 카드 유형 · 지도 2단 카드 배지 · 목록 · 특이사항 집계까지 일관 · 연초록 재취득 1줄 유지 · 「재취득(재운영)」 필터 칩 신설) ② (#89605·#89608·IMG_0243) 거리 배지(파란 분석 그리드 {R}m/유효상권/도보·차량 + 담배 빨간 50m/100m) 기본 6시(180°) 고정 · 겹치면 설명선 없이 360° 빈 각도 이동 · 투명도 60% ③ (#89615~#89631·IMG_0244) 모바일 우측 레일 위치·크기 고정(탭바+접힘 미니바+12px+유동 알약 38px) · 전용 모드·heat-on·시트 상태와 무관하게 점프 0px · − 버튼 잘림 0px(드래그 숨김 유지) ④ (#89657·IMG_0246) 전용 8개 모드 관심 지역 우선순위 통일 — 검색/분석 SITE 지역 > 실시간 GPS 지역 > 내정보 담당지역 폴백 (신축APT·정비구역·건축인허가·노유자 포함) ⑤ (#89676·#89681·#89686·IMG_0247) 노유자시설 필터 간소화 — 전체(기본)·고위험·주의·양호·폐원·아파트 내 단일 선택으로 정리(유치원/어린이집/폐원추정 유형 토글 · 단지·상가 · 제외 시설 포함 제거) ⑥ (#89736·IMG_0248) 담배소매인 모드 핀 「만료」 모서리 배지·빨간 점 제거 → 순수 BI 마커 ⑦ (#89759·#89762·#89776·#89787) 기존 차수 표기 폐지 → 지정일(년도) 기준 만료 {N}년차(5·10·15년차) + 실시간 연도 기준 「현재 {N}년차/신규」를 만료점검·담배소매인·경쟁점 상세 지정일 옆에 표시 ⑧ (#89799·IMG_0251) 만료점검 2단 카드 상단 행 가운데 정렬 + 모서리 배지 「만료」→「만료예정」 ⑨ (#89823·#89834·IMG_0252) 동일 번지·같은 호(또는 호 미기재) 편의점 브랜드 전환 중복 제거 — 담배소매인 최신 지정 기준 현재 브랜드 1곳만 표시 + 상세에 「이전 브랜드 전환」 1줄(호 다르면 유지) ⑩ (#89930·#89944·IMG_0255) 특이사항 담배거리 주의 — 「{점포명} {N}m ({제한}m 이내) / 기존 점포 브랜드 전환(양도·양수) 시 거리 제한 무관」 ⑪ (#89984·IMG_0256) SSM 오탐 — 바이코스트코·코스트코구매대행·하이마트 제외 · ?v=219357',
     '2027.01.02-v21.9.30.56 — (#89480·#89485·#89490·IMG_0241·#89452·#89455·#89459) 숨김 레이어 안내 배너 1안 개편 + PC 왼쪽 사이드 9모드 전수 점검·정렬·핵심 정리: ① (#89480·#89485·#89490·IMG_0241) 상단 안내 배너를 복합상권 기준 → 실제 데이터 기준으로 전면 개편: 분석 결과에 「상가업소수(totalCount > 0)」 또는 「학원·교습소(건수 > 0)」가 실제로 있고 기본 숨김(OFF)일 때만 표시(둘 다 0곳·이미 켜짐이면 숨김) · 문구 1안 「{있는 항목만}가 기본 숨김 상태입니다. / 필요한 항목은 레이어(옵션)에서 켜서 확인하세요.」 · 학원 건수 도착 시 자동 재평가 ② (#89452·#89455·#89459) PC 1280 왼쪽 사이드 9모드 정렬 통일 — 헤더 좌우 패딩 12px(카드 좌변과 칼각) · 담배소매인 목록 첫 행 패딩 통일 · 건축인허가 우측 컬럼 순서(날짜 위·배지 아래) 통일 ③ 군더더기 정리 — 폐점점검 행 주소 중복 행정구역 접두 제거 · 건축인허가 행 우측과 중복되는 날짜·D-day 제거 · 노유자시설 행 중복 충원율%·원아 0명 제거 및 「충원율」 라벨 통일 · 담배공고 「마감」 중복 제거 · 폐점점검 상세 중복 「개업일」 행 제거 (담배공고 상세 달력·공고문 PDF/다운로드 유지) · ?v=219356',
@@ -41398,7 +41596,7 @@
   function tbPanelRender(list) {
     var body = $('tbPanelBody'); if (!body) return;
     tbPeek.list = list || [];
-    var ref = (typeof polyRefPoint === 'function' ? polyRefPoint() : (state.center || { lat: 0, lng: 0 }));
+    var ref = (typeof dedViewRefPoint === 'function' ? (dedViewRefPoint() || polyRefPoint()) : polyRefPoint()) || state.center || { lat: 0, lng: 0 };   /* v21.9.30.59 (#90856) — 현재 지도 화면(SITE → GPS → 지도 중심) 거리순 */
     var rows = [];
     for (var ri = 0; ri < tbPeek.list.length; ri++) {
       var it0 = tbPeek.list[ri];
@@ -43153,6 +43351,9 @@
     showFactoryDetail: showFactoryDetail,
     showFactoryGroupDetail: showFactoryGroupDetail,
     setLayerOn: setLayerOn,
+    /* v21.9.30.59 검증용 — 전용 모드 지도 기준점 · 상단 9칩 바 위치 */
+    viewRef: function () { return dedViewRefPoint(); },
+    topModeBarDebug: function () { var b = document.getElementById('topModeBar'), t = document.getElementById('top'); if (!b || !t) return null; var br = b.getBoundingClientRect(), tr = t.getBoundingClientRect(); return { barTop: Math.round(br.top), barBottom: Math.round(br.bottom), barInlineTop: b.style.top || '', topBottom: Math.round(tr.bottom), topH: Math.round(tr.height), barH: Math.round(br.height), overlap: Math.max(0, Math.min(br.bottom, tr.bottom) - Math.max(br.top, tr.top)) }; },
     /* v21.9.30.27 검증용 — 관광·숙박·인력소 5종 레이어 */
     gridDebug: function () {
       try {
