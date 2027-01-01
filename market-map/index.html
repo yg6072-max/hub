@@ -3455,11 +3455,21 @@
      · 모바일(≤899px): 하단 바텀시트 · PC(≥900px): 지도 영역 중앙 카드(씨리얼 종합정보 스타일 표)
      · 인쇄(@media print): 배경 지도·앱 UI 전부 숨기고 대장 표만 A4 1장(세로)
      ========================================================= */
-  .bldchiprow { display: flex; align-items: center; gap: 6px; margin-top: 1px; }
+  .bldchiprow { display: flex; align-items: center; flex-wrap: nowrap; gap: 5px; margin-top: 1px; min-width: 0; max-width: 100%; }
   .bldchiprow.hidden { display: none !important; }
-  .bldchip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; border: 1px solid #BFDBFE; background: var(--keysoft); color: var(--key); font: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .bldchip svg { width: 13px; height: 13px; flex: none; }
+  .bldchip { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 3px; height: 24px; padding: 0 8px 0 6px; border-radius: 999px; border: 1px solid #BFDBFE; background: var(--keysoft); color: var(--key); font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .bldchip svg { width: 12.5px; height: 12.5px; flex: none; }
+  a.bldchip:link, a.bldchip:visited { color: var(--key); text-decoration: none; }
   .bldchip:active { background: #DBEAFE; transform: scale(0.97); }
+  /* v21.9.30.47 (#88378) — 건축물대장 모달 「위반건축물 여부」 칸 (data/viol-bld.json.gz 공개 데이터) */
+  .bldm-viol { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; row-gap: 2px; max-width: 100%; }
+  .bldm-viol b { font-weight: 800; }
+  .bldm-viol-red { color: #DC2626; }
+  .bldm-viol-dt { color: #B91C1C; font-weight: 700; word-break: break-word; }
+  .bldm-viol-sub { color: #475569; font-weight: 700; }
+  .bldm-viol-load { color: var(--faint); font-weight: 600; }
+  .bldm-viol-base { font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: -0.01em; white-space: nowrap; }
+  .bldm-viol-link { display: inline-block; font-size: 10.5px; font-weight: 800; color: #2563EB; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
   .bldm { position: fixed; inset: 0; z-index: 820; display: flex; align-items: flex-end; justify-content: center; }
   .bldm.hidden { display: none !important; }
   .bldm-back { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.42); }
@@ -3524,6 +3534,10 @@
     body.bld-open #bldModal .bldm-top th, body.bld-open #bldModal .bldm-top td { padding: 6px 6px !important; }
     body.bld-open #bldModal .bldm-flr td { padding: 5px 4px !important; }
     body.bld-open #bldModal .bldm-flr tr.is1 td { background: #EFF6FF !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    /* v21.9.30.47 — 위반건축물 강조(빨강)와 세움터 링크는 A4 인쇄에서도 그대로 */
+    body.bld-open #bldModal .bldm-viol { column-gap: 4px !important; }
+    body.bld-open #bldModal .bldm-viol-red, body.bld-open #bldModal .bldm-viol-dt { color: #DC2626 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body.bld-open #bldModal .bldm-viol-link { color: #2563EB !important; }
   }
   /* 상세 카드 안 작은 [거리뷰] 버튼 */
   .detail .d-pano { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -4702,8 +4716,8 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
     </div>
-    <!-- v21.9.30.46 (#88219·IMG_0194) — SITE 주소 줄 바로 아래(전체 반경 세대수 위) 작은 [건축물대장] 칩 1개 · 경쟁점 영역은 그대로 -->
-    <div class="bldchiprow hidden" id="bldChipRow"><button type="button" id="btnBldLedger" class="bldchip" aria-label="이 번지 건축물대장 보기 — 로그인 없이 열람·인쇄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.5h16"/><path d="M5.5 20.5V9.5h13v11"/><path d="M3.5 9.5L12 3.5l8.5 6"/><path d="M9.3 20.5v-5.2h5.4v5.2"/><path d="M9.8 12.4h1.2M13 12.4h1.2"/></svg><span>건축물대장</span></button></div>
+    <!-- v21.9.30.47 (#88403·#88413·#88419·IMG_0200) — SITE 주소 줄 바로 아래 3칩 1줄: [건축물대장] [토지이용계획] [등기부등본] · 경쟁점 영역은 그대로 -->
+    <div class="bldchiprow hidden" id="bldChipRow"><button type="button" id="btnBldLedger" class="bldchip" aria-label="이 번지 건축물대장 보기 — 로그인 없이 열람·인쇄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.5h16"/><path d="M5.5 20.5V9.5h13v11"/><path d="M3.5 9.5L12 3.5l8.5 6"/><path d="M9.3 20.5v-5.2h5.4v5.2"/><path d="M9.8 12.4h1.2M13 12.4h1.2"/></svg><span>건축물대장</span></button><a id="btnBldLand" class="bldchip" href="https://www.eum.go.kr/web/am/amMain.jsp" target="_blank" rel="noopener" aria-label="토지이용계획 — SITE 주소 복사 후 토지이음 새 탭 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.2l5.3-2.1 6.4 2.1 5.3-2.1v13.7l-5.3 2.1-6.4-2.1-5.3 2.1z"/><path d="M8.8 4.1v13.7"/><path d="M15.2 6.2v13.7"/></svg><span>토지이용계획</span></a><a id="btnBldReg" class="bldchip" href="https://www.iros.go.kr/" target="_blank" rel="noopener" aria-label="등기부등본 — SITE 주소 복사 후 인터넷등기소 새 탭 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7.2L18.5 8v12.5H7z"/><path d="M14.2 3.5V8h4.3"/><path d="M9.8 12h5.4M9.8 15h5.4"/></svg><span>등기부등본</span></a></div>
   </div>
   <div class="s-body" id="sBody">
     <div class="sumrow">
@@ -7590,6 +7604,29 @@
     var row = $('bldChipRow'); if (!row) return;
     if (state && state.center) row.classList.remove('hidden'); else row.classList.add('hidden');
   }
+  /* v21.9.30.47 (#88403·#88413·#88419·IMG_0200) — SITE 3칩: [토지이용계획]·[등기부등본] 누르면 현재 SITE 주소 자동 복사 + 토스트
+     · 새 탭 열기는 앵커(target=_blank) 기본 동작으로 즉시 처리(팝업 차단·비동기 클립보드 경합 없음)
+     · 토지이음 https://www.eum.go.kr/web/am/amMain.jsp · 인터넷등기소 https://www.iros.go.kr/ */
+  var bldChipCopyLast = null;
+  var BLD_TOOL_TOAST = { eum: '주소 복사됨 · 토지이음에서 붙여넣기', iros: '주소 복사됨 · 인터넷등기소에서 붙여넣기' };
+  function bldChipSiteAddr() {
+    var a = String((state && state.centerAddr) || '').trim();
+    if (!a) {
+      try {
+        var cp = polyRefPoint();
+        var b = cp ? nearestBuildingTo(cp.lat, cp.lng, 25) : null;
+        if (b) a = String(b.address || b.jibun || '').trim();
+      } catch (e0) {}
+    }
+    return a;
+  }
+  function bldChipCopySiteAddr(kind) {
+    var addr = bldChipSiteAddr();
+    var msg = BLD_TOOL_TOAST[kind] || '주소 복사됨';
+    var rec = bldChipCopyLast = { tool: kind, ok: false, addr: addr, at: Date.now() };
+    if (!addr) { toast('SITE 주소가 없어 복사하지 못했습니다 · 새 탭에서 주소로 검색해 주세요', 3000); return; }
+    copyPlainText(addr).then(function (ok) { rec.ok = !!ok; toast(ok ? msg : (msg + ' · 주소를 직접 복사해 주세요'), 2400); });
+  }
   function bldStateMsgHtml(title, sub) {
     return '<div class="bldm-state"><b>' + esc(title) + '</b>' + (sub ? '<span class="bldm-st2">' + esc(sub) + '</span>' : '') + '</div>';
   }
@@ -7606,6 +7643,186 @@
       if (v) return v;
     }
     return '';
+  }
+  /* =========================================================
+     v21.9.30.47 (#88378·#88403) — 위반건축물 공개 데이터(data/viol-bld.json.gz · 7,432건) 연동
+     · 초기 로드 0요청 → [건축물대장] 모달을 열 때만 1회 지연 로드(세션 캐시 · 재요청 0)
+     · 매칭 1순위: 표제부 platPlc(지번) 정규화 + 시군구 코드(bld.sd 5자리 · coveredSgg[].cd) → 2순위: 도로명주소(newPlatPlc)
+     · 적발 필지 → 빨간 「위반건축물 (적발/시정일 · 위반내용)」+ 공개 기준일
+     · 공개 시군구 미매칭 → 「미적발 (공개 기준)」 · 동 단위 지자체 → 「동 내 N건 · 확인필요」/「미적발 (동 단위 기준)」
+     · 그 외(대전·양양 등) → 「확인필요」 + 세움터 확인 링크
+     ========================================================= */
+  var VIOL_DATA_URL = './data/viol-bld.json.gz';
+  var VIOL_DATA_VER = '219347';
+  var VIOL_SEUMTEO_URL = 'https://cloud.eais.go.kr/';
+  /* 2026-06-30 행안부 법정동코드 개편: 부천시 41190→원미구 41192·소사구 41194·오정구 41196 / 순천시 45150→12150 / 광주 서구 29140→12240 */
+  var VIOL_CODE_ALIAS = { '41190': ['41192', '41194', '41196'], '45150': ['12150'], '29140': ['12240'] };
+  var violState = { data: null, idx: null, p: null, errAt: 0 };
+  /* 지번 정규화: '경기도 부천시 오정구 고강동 1번지' → '고강동 1' · '충청북도 청주시 상당구 가덕면 계산리 208-2번지' → '가덕면 계산리 208-2' */
+  function violNormJibun(s) {
+    var t = String(s == null ? '' : s).replace(/번지/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    var tk = t.split(' '), i, ni = -1;
+    for (i = tk.length - 1; i >= 1; i--) {
+      if (/^\d+(?:-\d+)?$/.test(tk[i]) || /^산\d+(?:-\d+)?$/.test(tk[i])) { ni = i; break; }
+    }
+    if (ni < 1) return '';
+    var num = tk[ni], dongIdx = ni - 1;
+    if (/^\d+(?:-\d+)?$/.test(tk[ni]) && tk[ni - 1] === '산') {
+      if (ni < 2) return '';
+      num = '산' + tk[ni]; dongIdx = ni - 2;
+    }
+    var dong = (dongIdx >= 0) ? tk[dongIdx] : '';
+    if (!/(동|리|가)$/.test(dong)) return '';
+    var san = num.charAt(0) === '산', body = san ? num.slice(1) : num, pp = body.split('-');
+    var a = parseInt(pp[0], 10), b = pp.length > 1 ? parseInt(pp[1], 10) : 0;
+    if (!isFinite(a) || a < 0) return '';
+    var nn = (san ? '산' : '') + a + (b > 0 ? '-' + b : '');
+    var pre = '';
+    if (/리$/.test(dong) && dongIdx >= 1 && /(읍|면)$/.test(tk[dongIdx - 1])) pre = tk[dongIdx - 1] + ' ';
+    return pre + dong + ' ' + nn;
+  }
+  /* 도로명 정규화: '(양재동) · 1층 · 층/호' 제거 후 '도로명+건물번호' (예: '강남대로8길 14 (양재동) 1층' → '강남대로8길14') */
+  function violRoadKey(s) {
+    var t = String(s == null ? '' : s).replace(/\([^)]*\)/g, ' ').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    var tk = t.split(' '), i, ni = -1;
+    for (i = tk.length - 1; i >= 1; i--) { if (/^\d+(?:-\d+)?$/.test(tk[i])) { ni = i; break; } }
+    if (ni < 1) return '';
+    var road = tk[ni - 1] || '';
+    if (!/(로|길)\d*(번길)?$/.test(road)) return '';
+    var pp = tk[ni].split('-'), a = parseInt(pp[0], 10), b = pp.length > 1 ? parseInt(pp[1], 10) : 0;
+    if (!isFinite(a)) return '';
+    return road.replace(/\s+/g, '') + a + (b > 0 ? '-' + b : '');
+  }
+  function violBuildIndex(d) {
+    var meta = (d && d.meta) || {}, items = (d && d.items) || [];
+    var idx = { byJibun: {}, byRoad: {}, coveredBySd: {}, dongBySd: {}, covered: meta.coveredSgg || [], dongOnly: meta.dongOnly || [], total: items.length, built: meta.built || '' };
+    function reg(map, entry) {
+      var cd = String(entry.cd || '');
+      var cds = [cd], ex = VIOL_CODE_ALIAS[cd];
+      if (ex) cds = cds.concat(ex);
+      for (var k = 0; k < cds.length; k++) if (cds[k]) map[cds[k]] = entry;
+    }
+    var i;
+    for (i = 0; i < idx.covered.length; i++) reg(idx.coveredBySd, idx.covered[i]);
+    for (i = 0; i < idx.dongOnly.length; i++) reg(idx.dongBySd, idx.dongOnly[i]);
+    for (i = 0; i < items.length; i++) {
+      var it = items[i] || {}, sg = String(it.sigungu || '');
+      var jk = violNormJibun(it.jibun);
+      if (sg && jk && !idx.byJibun[sg + '|' + jk]) idx.byJibun[sg + '|' + jk] = it;
+      var rk = violRoadKey(it.road);
+      if (sg && rk && !idx.byRoad[sg + '|' + rk]) idx.byRoad[sg + '|' + rk] = it;
+    }
+    return idx;
+  }
+  function violLoad() {
+    if (violState.idx) return Promise.resolve(violState.idx);
+    if (violState.p) return violState.p;
+    if (typeof DecompressionStream !== 'function' || typeof Response !== 'function') return Promise.reject(new Error('no_decompression'));
+    violState.p = fetch(VIOL_DATA_URL + '?v=' + VIOL_DATA_VER, { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('viol ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).text();
+    }).then(function (txt) {
+      var d = JSON.parse(txt);
+      violState.data = d;
+      violState.idx = violBuildIndex(d);
+      violState.p = null;
+      return violState.idx;
+    }, function (e) { violState.p = null; violState.errAt = Date.now(); throw e; });
+    return violState.p;
+  }
+  function violFmtDate(v) {
+    var s = String(v || '').trim();
+    if (/^\d{4}$/.test(s)) return s + '년';
+    return s;
+  }
+  function violEval(t, bld) {
+    var idx = violState.idx;
+    if (!idx) return { kind: 'loading' };
+    var sd = String((bld && bld.sd) || '').replace(/\D/g, '');
+    var sg5 = sd.slice(0, 5);
+    var cov = idx.coveredBySd[sg5] || null, don = idx.dongBySd[sg5] || null;
+    if (!cov && !don) {   /* 코드 표에 없으면 법정동 코드 → 시군구 정식 명칭으로 한 번 더 대조(정확 일치만) */
+      try {
+        var f0 = findDongByCode(sd);
+        var full = (f0 && f0.sido && f0.sgg) ? (f0.sido + ' ' + f0.sgg) : '';
+        if (full) {
+          var j;
+          for (j = 0; j < idx.covered.length && !cov; j++) if (idx.covered[j].name === full) cov = idx.covered[j];
+          for (j = 0; j < idx.dongOnly.length && !don; j++) if (idx.dongOnly[j].name === full) don = idx.dongOnly[j];
+        }
+      } catch (e0) {}
+    }
+    if (cov) {
+      var hit = null;
+      var jk = violNormJibun(t && t.platPlc);
+      if (jk) hit = idx.byJibun[cov.name + '|' + jk] || null;
+      if (!hit) {
+        var rk = violRoadKey(t && t.newPlatPlc);
+        if (rk) hit = idx.byRoad[cov.name + '|' + rk] || null;
+      }
+      if (!hit) {   /* 표제부 도로명이 비었을 때 platPlc 에 도로명이 들어 있는 경우 */
+        var rk2 = violRoadKey(t && t.platPlc);
+        if (rk2) hit = idx.byRoad[cov.name + '|' + rk2] || null;
+      }
+      if (hit) return { kind: 'viol', item: hit, base: cov.base || '', src: hit.src || '' };
+      return { kind: 'clean', base: cov.base || '', name: cov.name };
+    }
+    if (don) {
+      var dn = '';
+      try { var f1 = findDongByCode(sd); dn = (f1 && f1.dong) || ''; } catch (e1) {}
+      var n = (dn && don.dongs && don.dongs[dn]) ? Number(don.dongs[dn]) : 0;
+      if (n > 0) return { kind: 'dong', n: n, dong: dn, base: don.base || '' };
+      if (!dn) return { kind: 'unknown', base: don.base || '' };
+      return { kind: 'dongclean', dong: dn, base: don.base || '' };
+    }
+    return { kind: 'unknown' };
+  }
+  function violSeumteoLink() {
+    return '<a class="bldm-viol-link" href="' + VIOL_SEUMTEO_URL + '" target="_blank" rel="noopener" aria-label="세움터에서 이 건물의 위반건축물 여부 확인">세움터 확인</a>';
+  }
+  function violResultHtml(r) {
+    if (!r) return '';
+    if (r.kind === 'loading') return '<span class="bldm-viol-load">확인 중…</span>';
+    if (r.kind === 'viol') {
+      var it = r.item || {}, ps = [];
+      var dt = violFmtDate(it.date); if (dt) ps.push(dt);
+      if (it.detail) ps.push(String(it.detail));
+      var h = '<b class="bldm-viol-red">위반건축물</b>' + (ps.length ? ' <span class="bldm-viol-dt">(' + esc(ps.join(' · ')) + ')</span>' : '');
+      if (r.base) h += ' <span class="bldm-viol-base">공개 기준일 ' + esc(r.base) + '</span>';
+      return h;
+    }
+    if (r.kind === 'clean') return '<span class="bldm-viol-sub">미적발 (공개 기준)</span> ' + violSeumteoLink() + (r.base ? ' <span class="bldm-viol-base">' + esc(r.base) + ' 기준</span>' : '');
+    if (r.kind === 'dong') return '<b class="bldm-viol-red">동 내 ' + fmt(r.n) + '건 · 확인필요</b> ' + violSeumteoLink() + (r.base ? ' <span class="bldm-viol-base">' + esc(r.base) + ' 기준' + (r.dong ? ' · ' + esc(r.dong) : '') + '</span>' : '');
+    if (r.kind === 'dongclean') return '<span class="bldm-viol-sub">미적발 (동 단위 기준)</span> ' + violSeumteoLink() + (r.base ? ' <span class="bldm-viol-base">' + esc(r.base) + ' 기준' + (r.dong ? ' · ' + esc(r.dong) : '') + '</span>' : '');
+    return '<span class="bldm-viol-sub">확인필요</span> ' + violSeumteoLink();
+  }
+  function violRowHtml(t, bld) {
+    var apiV = bldViolationText(t);
+    if (apiV) return '<span id="bldViolVal" class="bldm-viol">' + esc(apiV) + '</span>';
+    if (!violState.idx) return '<span id="bldViolVal" class="bldm-viol"><span class="bldm-viol-load">확인 중…</span></span>';
+    return '<span id="bldViolVal" class="bldm-viol">' + violResultHtml(violEval(t, bld)) + '</span>';
+  }
+  function violSyncRow(t, bld) {
+    var el = $('bldViolVal'); if (!el) return;
+    var apiV = bldViolationText(t);
+    el.className = 'bldm-viol';
+    if (apiV) { el.textContent = apiV; return; }
+    el.innerHTML = violResultHtml(violState.idx ? violEval(t, bld) : { kind: 'unknown' });
+  }
+  function violApplyLater(seq, t, bld) {
+    if (violState.idx) { violSyncRow(t, bld); return; }
+    violLoad().then(function () {
+      if (seq !== bldMSt.seq || !bldModalOpen()) return;
+      violSyncRow(t, bld);
+    }, function () {
+      if (seq !== bldMSt.seq || !bldModalOpen()) return;
+      violSyncRow(t, bld);
+    });
   }
   /* 단일 필지 표제부 — Worker /api/ledger(에 type=title · bun · ji) */
   function bldLedgerTitleFetch(bld) {
@@ -7653,7 +7870,7 @@
     rows += bldTopRow('용적률(%)', vl > 0 ? esc(bldNumTxt(vl, 2)) + '%' : '');
     rows += bldTopRow('가구수', esc(fmt(Number(t.fmlyCnt) || 0)));
     rows += bldTopRow('세대수', esc(fmt(Number(t.hhldCnt) || 0)));
-    rows += bldTopRow('위반건축물 여부', esc(bldViolationText(t)));
+    rows += bldTopRow('위반건축물 여부', violRowHtml(t, bld));   /* v21.9.30.47 (#88378) — data/viol-bld.json.gz 공개 데이터(적발/미적발/확인필요) */
 
     var flrHtml = '';
     if (flr.length) {
@@ -7711,6 +7928,7 @@
       var dAddr = addr || String(t.newPlatPlc || t.platPlc || '').trim();
       bldRenderDoc(t, bld, flr, dAddr, items.length);
       if (pp) pp.disabled = false;
+      violApplyLater(seq, t, bld);   /* v21.9.30.47 — 모달 열 때만 viol-bld.json.gz 1회 지연 로드 후 「위반건축물 여부」 칸 갱신 */
     }).catch(function () {
       if (seq !== bldMSt.seq || !bldModalOpen()) return;
       if (bldBodyEl) bldBodyEl.innerHTML = bldStateMsgHtml('건축물대장을 불러오지 못했습니다', '네트워크 상태를 확인하고 잠시 후 다시 눌러 주세요.');
@@ -7729,6 +7947,10 @@
     if (pb) pb.addEventListener('click', closeBldLedger);
     if (pp) pp.addEventListener('click', function () { if (!pp.disabled) { try { window.print(); } catch (eP) {} } });
     document.addEventListener('keydown', function (e) { if (e && e.key === 'Escape' && bldModalOpen()) closeBldLedger(); });
+    /* v21.9.30.47 (#88403·#88413·#88419·IMG_0200) — [토지이용계획]·[등기부등본] 칩: SITE 주소 자동 복사 + 토스트(새 탭은 앵커 기본 동작으로 열림) */
+    var lc = $('btnBldLand'), rc = $('btnBldReg');
+    if (lc) lc.addEventListener('click', function () { bldChipCopySiteAddr('eum'); });
+    if (rc) rc.addEventListener('click', function () { bldChipCopySiteAddr('iros'); });
     try { syncBldChip(); } catch (eC) {}
   })();
   function showCompetitorDetail(c) {
@@ -38219,11 +38441,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.46';
+  var APP_VERSION = '2027.01.01-v21.9.30.47';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.47 — (#88356·#88378·#88403·#88413·#88419·#88450·IMG_0200·IMG_0201) SITE 3칩 + 위반건축물 공개 데이터 + 담배소매인 좌표 복구: ① (#88403·#88413·#88419·IMG_0200) SITE 주소 바로 아래 [건축물대장] 오른쪽에 [토지이용계획]·[등기부등본] 2칩 추가 — 3칩 1줄 나란히(nowrap · 모바일 390px 안 잘림 · 겹침 0px) · [토지이용계획] 누르면 현재 SITE 주소 클립보드 자동 복사 + 토스트 「주소 복사됨 · 토지이음에서 붙여넣기」 + 토지이음(https://www.eum.go.kr/web/am/amMain.jsp) 새 탭 · [등기부등본] 누르면 주소 복사 + 「주소 복사됨 · 인터넷등기소에서 붙여넣기」 + 인터넷등기소(https://www.iros.go.kr/) 새 탭 ② (#88378) 건축물대장 모달 「위반건축물 여부」 칸 — data/viol-bld.json.gz(7,432건 · 필지 단위 4개 시군구: 서울 서초·경기 부천·충북 청주 4개 구·전남광주 순천 + 동 단위 4개 구: 부산 사하·동·중구·광주 서구) 모달 열 때만 1회 지연 로드(초기 0요청 · 세션 캐시) · 표제부 platPlc 정규화 지번 + 시군구 코드 대조 1순위 → 도로명주소 2순위 매칭 · 적발 필지 빨간 「위반건축물 (적발/시정일 · 위반내용)」+ 공개 기준일 · 공개 시군구 미매칭 「미적발 (공개 기준)」 · 동 단위 지자체 「동 내 N건 · 확인필요」/「미적발 (동 단위 기준)」 · 그 외(대전·양양 등) 「확인필요」 + 세움터 확인 링크(https://cloud.eais.go.kr/) · A4 인쇄에서도 빨간 강조 유지 ③ (#88450·IMG_0201) 담배소매인 좌표 미확인 14,014건 → 4,179건(9,835건 복구 · 70.2%) 반영 — data/tobacco-all 재빌드 16개 시·도 샤드 + 대전광역시.json + manifest · TB_MANIFEST_V 219347 · 양양읍 남문리 50-2 실좌표 표시(양양농협하나로마트·세븐일레븐(시외버스터미널) 등) · ?v=219347',
     '2027.01.01-v21.9.30.46 — (#88209·#88219·#88227·#88230·#88281·#88286·#88291·#88296·IMG_0194·IMG_0195·IMG_0081) 로그인 없는 건축물대장 모달 + 경쟁점 1층 면적 용도 정리: ① (#88219·IMG_0194) 분석지도 요약 시트 SITE 주소 줄 바로 아래(전체 반경 세대수 위) 작은 [건축물대장] 칩 1개 — 경쟁점 영역·목록은 그대로, 외부 로그인·씨리얼 링크·내정보 없음 ② (#88209·IMG_0081·#88296) 칩을 누르면 로그인 없는 씨리얼(seereal.lh.or.kr) 종합정보 스타일 대장 모달 — 기존 Worker(BldRgstHubService getBrTitleInfo 표제부 + getBrFlrOulnInfo 층별개요) 실데이터만 사용(크롬·엣지·사파리 동일) · 상단 표(주용도명·기타용도·사용승인일자·구조명·건축면적·연면적·건폐율·용적률·가구수·세대수·위반건축물 여부) + 하단 층별 표(층·구분·구조·면적·기타용도, 1층 강조) · 값이 없으면 가짜 없이 미제공 · 도로·미등록 필지 안내 ③ (#88296) 모달 헤더 [인쇄] 버튼 — @media print 로 배경 지도·앱 UI 숨기고 대장 표만 A4 1장으로 출력/PDF 저장 · 헤더 제목·인쇄·× 겹침 0 ④ (#88227·#88230·IMG_0195) 경쟁점 상세 카드 1층 면적 줄 — 지상 1층만 합산하고, 상단 건물 전체(연면적) 용도와 겹치는 주거 용도(다가구주택·단독주택 등)를 빼고 실제 1층 용도(근린생활시설·소매점·사무소 등)만 표기(없으면 면적만) ⑤ Worker /api/ledger 단일 필지(bun) 응답에 strctCdNm·bcRat·vlRat·heit 등 표제부 상세 필드 + /api/floors pk·strctCdNm 추가(캐시 v=9·v=3) · ?v=219346',
     '2027.01.01-v21.9.30.45 — (#88035·#88056·#88079·#88091·#88103·#88106·#88133·#88170·#88179·#88191) 상세 카드 헤더 겹침·마커 라벨·담배소매인 점선·검색창·그리드 정리: ① (#88035·IMG_0187) 전 카테고리 중간 상세 카드 헤더 행 — [카테고리 배지+제목](.d-top)과 [거리뷰·×](.d-headacts)를 절대배치 대신 독립 flex 행(.d-head · 최소 30px)으로 묶어 아래 2칸 KPI 그리드(학생수 등)와 겹침 0px · 390×844·1280×900 실측 · ② (#88056·IMG_0188) 마커 라벨 1줄 고정(.sname .sn-top nowrap+ellipsis) + 같은 캠퍼스 학교/유치원 라벨 겹침 방지 — 유치원 칩(.lymk.lykinder)을 고정 장애물(fixedSel·obsSel·layoutOverlayWide)에 등록해 학교 이름표·업소 알약·기업·학원 핀이 비켜 배치 · ③ (#88079·IMG_0189) 담배소매인 — SITE 기준 파란 점(circle) 제거, 점선은 SITE 빨간 마커 바깥 가장자리에서 출발, #tobDirSvg 를 네이버 마커 팬(z103) 안 z-index 1 로 옮겨 모든 점선·거리 라벨이 마커(경쟁점·마트·CU·세븐일레븐·SITE) 뒤에 그려짐 + 거리 라벨은 마커 박스·다른 라벨과 겹침을 최소화하는 (위치×좌우) 자동 선택 · ④ (#88091) 담배소매인(tobacco-peek-on)도 전용 모드 8개 공통 규칙으로 상단 주소 검색창 숨김(+PC 상단 카드 42px · --top-h 재계산) · ⑤ (#88103·#88106) 담배소매인 거리 라벨 「직선 Nm」→「직선 약 Nm」 통일(지도 SVG 라벨·거리순 목록 행) · ⑥ (#88133) 회색 바깥 마스크·상권분석 그리드(반경 원·도보/차량 권역·완료 다각형·150m 가이드 원)는 분석지도 모드에서만 표시 — 전용 모드 8개에서는 숨기고(분석 상태·중심·데이터는 유지) 분석지도 복귀 시 그대로 복원(담배소매인 자체 빨간 50m/100m 제한 원·직선 약 Nm 화살표는 유지) · ⑦ (#88170·#88179·IMG_0193) 지도 위 도로 번호판 핀(.trfsign) 40% 축소 — 고속 ~25×27(27px)·국도/지방도 ~28×18(18px)·시내도로 ~28×22(22px), 위 라벨 칩은 기존 유지 · ⑧ (#88191) 교통량 카드·로드사이드 판정·#tradeRoadLine·지도 번호판 마커 기준을 「반경 내 스침」이 아니라 SITE(중심)에서 주도로(국도/고속국도/지방도 간선)까지 최단 거리 ≤ 60m 로 강화(OSM 도로 선분 실측 · 안쪽 단지·스침 숨김) · ?v=219345',
     '2027.01.01-v21.9.30.44 — (#87857·IMG_0179·IMG_0184) 교통량 5초 미리보기·복귀 + 도로별 공식 번호판 SVG: ① 모바일 「교통량」 행(상권 인프라) · 「로드사이드」 1줄 탭 시 시트가 잠시 내려가고 지도에 도로 숨쉬기 강조 + 공식 번호판 마커 + SITE→측정 지점/통과 도로 화살표(필요 시 뷰포트 맞춤) → 5초 뒤 원래 리스트·스크롤 자동 복귀(강조 유지 · 다시 탭하면 해제) · PC 는 클릭 토글 그대로 ② 도로 등급별 공식 번호판 인라인 SVG 4종 — 고속국도(빨강 상단+파랑 방패 몸통) · 일반국도(파랑 타원) · 지방도(노랑 사각) · 시내도로/군도(흰 팔각+파랑 테두리) ③ 지도 측정점 핀 · 국도 N호선 강조 라벨 · 교통량 행 · 로드사이드 1줄의 파란 점(●)을 해당 도로 등급의 번호판 SVG 로 통일 표시 · ?v=219344',
@@ -38499,7 +38722,7 @@
      ② 상권조사 중 「담배소매인」 순간 보기 토글(기존 마커 DOM·상태 보존 · 주변 소매인 핀)
      ========================================================= */
   var TB_DATA_BASE = './data/tobacco-all/';
-  var TB_MANIFEST_V = '21925';   /* v21.9.25 (#79376) — S4 유령 담배소매인 32곳 제거 반영 캐시 키 */
+  var TB_MANIFEST_V = '219347';   /* v21.9.30.47 (#88450) — 담배소매인 좌표 복구 9,835건(좌표 미확인 14,014→4,179) 반영 캐시 키 */
   var tbManifest = null, tbManifestP = null;
   var tbShards = {};        // sido → shard JSON (메모리 캐시 · 세션 내 재요청 없음)
   var tbShardP = {};        // sido → 로딩 Promise
@@ -40918,6 +41141,13 @@
     /* v21.9.30.46 검증용 — 로그인 없는 건축물대장 모달 · 1층 면적/용도 요약 */
     openBldLedger: openBldLedger,
     closeBldLedger: closeBldLedger,
+    /* v21.9.30.47 검증용 — 위반건축물 공개 데이터(viol-bld.json.gz) · 3칩 주소 복사 기록 */
+    violState: function () { return { loaded: !!violState.idx, total: violState.idx ? violState.idx.total : 0, built: violState.idx ? violState.idx.built : '', covered: violState.idx ? violState.idx.covered.length : 0, dongOnly: violState.idx ? violState.idx.dongOnly.length : 0 }; },
+    violEval: function (t, bld) { try { var r = violEval(t || {}, bld || {}); return { kind: r.kind, base: r.base || '', n: r.n || 0, dong: r.dong || '', item: r.item ? { jibun: r.item.jibun, road: r.item.road, date: r.item.date, detail: r.item.detail, src: r.item.src } : null }; } catch (e0) { return null; } },
+    violNormJibun: violNormJibun,
+    violRoadKey: violRoadKey,
+    bldChipCopyLast: function () { return bldChipCopyLast; },
+    bldChipSiteAddr: bldChipSiteAddr,
     bldModalOpen: bldModalOpen,
     bldFloorsForPk: bldFloorsForPk,
     bldFloor1Summary: bldFloor1Summary,
