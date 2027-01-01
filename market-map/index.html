@@ -708,9 +708,11 @@
   .infradetail .idd-box { margin: 1px 0 4px 28px; padding: 2px 0 2px 2px; border-left: 2px solid #E2E8F0; }
   .idrow { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 30px; padding: 3px 4px 3px 9px; border: 0; border-radius: 8px; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* v21.9.30.11 (#83964) — 펼침 목록 행 슬림(34→30px) */
   .idrow:active { background: #F1F5F9; }
-  .idrow .idname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
-  .idrow .idsub { flex: 0 1 auto; min-width: 0; max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; color: var(--quiet); }
-  .idrow .iddist { flex: none; min-width: 38px; text-align: right; font-size: 11.5px; font-weight: 800; color: var(--key); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* v21.9.30.39 (#87362·#87365·#87367) — 사이드 시트 일반 목록 행 타이포 정돈: 일반 행 13px/500 #1E293B · 보조 11.5px/400 #64748B · 1위(최근접)만 700 #0F172A */
+  .idrow .idname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; color: #1E293B; letter-spacing: -0.02em; }
+  .idrow:first-child .idname { font-weight: 700; color: #0F172A; }
+  .idrow .idsub { flex: 0 1 auto; min-width: 0; max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 400; color: #64748B; }
+  .idrow .iddist { flex: none; min-width: 38px; text-align: right; font-size: 11.5px; font-weight: 400; color: #64748B; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .idrow .idgo { flex: none; width: 11px; height: 11px; color: #94A3B8; }
   .idd-note { padding: 6px 4px 6px 9px; font-size: 11px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
   .idd-more { display: inline-flex; align-items: center; gap: 3px; margin: 3px 0 3px 9px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; font: inherit; font-size: 11px; font-weight: 800; color: var(--key); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -746,7 +748,7 @@
   /* v21.9.30.3 (#81992·#82004) — 시트 내 전 목록 공통 클릭 흔적(.sel-trace): 연한 블루 배경 #EFF6FF + 왼쪽 3px #2563EB 바 + 제목 볼드 · 다른 항목을 누르면 새 항목으로 이동 */
   .sel-trace { background-color: #EFF6FF !important; box-shadow: inset 3px 0 0 0 #2563EB !important; }
   .sel-trace .idname, .sel-trace .stb-nm, .sel-trace .nm, .sel-trace .tr-name, .sel-trace .kr-name,
-  .sel-trace .na-name, .sel-trace .ex-name, .sel-trace .cl-name, .sel-trace .fc-main .nm { font-weight: 900 !important; }
+  .sel-trace .na-name, .sel-trace .ex-name, .sel-trace .cl-name, .sel-trace .fc-main .nm { font-weight: 700 !important; }   /* v21.9.30.39 (#87367) — 과한 900 볼드 → 700 */
   .trow.sel-trace, .krow.sel-trace { border-color: #BFDBFE !important; }
   @media (prefers-reduced-motion: reduce) { .stb-chev { transition: none; } }
 
@@ -1031,6 +1033,24 @@
   .detail { z-index: 620; max-height: calc(100vh - var(--sheet-h) - var(--top-h, 190px) - 24px - var(--tab-h, 0px)); max-height: calc(100dvh - var(--sheet-h) - var(--top-h, 190px) - 24px - var(--tab-h, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
   .detail::-webkit-scrollbar { width: 0; height: 0; display: none; }
   @media (min-width: 900px) { .detail { max-height: calc(100vh - 32px - var(--tab-h, 0px)); } }
+  /* =========================================================
+     v21.9.30.39 (#87269·#87272) — 상세 카드 상단 2칸 KPI 헤드라인 (전 카테고리 통일)
+     · 좌측 박스(고정 · 연회색 #F8FAFC): 거리 Nm/km + 도보 약 N분
+     · 우측 박스(핵심 KPI · 카테고리 색 틴트): 라벨 + 큰 값(단위) + 보조 1줄 · 값이 없으면 슬레이트 #F1F5F9 + 「미제공」
+     · 기존 경쟁점 카드(.cpr-card)와 같은 디자인 언어 · 컴팩트 높이(약 58~64px)
+     ========================================================= */
+  .dkpi { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 7px; }
+  .dkpi.hidden { display: none !important; }
+  .dkpi-b { min-width: 0; border: 1px solid #E2E8F0; border-radius: 12px; padding: 6px 10px 6px; background: #F8FAFC; }
+  .dkpi-k { font-size: 10px; font-weight: 700; color: #64748B; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dkpi-v { margin-top: 1px; font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dkpi-v.sm { font-size: 17px; letter-spacing: -0.02em; }
+  .dkpi-v span { font-size: 12px; font-weight: 700; color: #64748B; margin-left: 1px; }
+  .dkpi-s { margin-top: 1px; font-size: 10px; font-weight: 600; color: #64748B; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dkpi-v.na { color: #94A3B8; font-size: 17px; letter-spacing: -0.02em; }
+  .dkpi-r.na { background: #F1F5F9; border-color: #E2E8F0; }
+  .dkpi-r.na .dkpi-k { color: #64748B; }
+  .dkpi-b .dkpi-v.na + .dkpi-s, .dkpi-l .dkpi-v.na { color: #94A3B8; }
   .d-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; }
   .d-spec.hidden, .d-specnote.hidden, .d-land.hidden { display: none !important; }
   .d-spec .sp { display: flex; align-items: baseline; gap: 5px; min-width: 0; padding: 5px 7px; border-radius: 8px; background: rgba(15, 23, 42, 0.045); }
@@ -2343,6 +2363,16 @@
     .dnotice .dn-ico svg { width: 12px; height: 12px; }
     .dnotice .dn-txt { font-size: 10px; line-height: 1.4; letter-spacing: -0.03em; }
     .dnotice .dn-close { height: 27px; padding: 0 8px; font-size: 10.5px; }
+  }
+  /* v21.9.30.39 (#87325) — PC(≥1024px) 복합상권 과밀 안내 배너: 우측 상단(어정쩡) → 상단 9개 모드 칩 바 바로 아래 좌측 정렬(left 436px · top 86px) 컴팩트
+     · 왼쪽 상단 카드(right 426px)와 겹침 0 · 칩 바(bottom 79px) 아래 · zoneBadge(82px)가 보이면 그 아래로 · 우측 레일(44px+16px)과 겹침 0 · 모바일/900~1023px 기존 유지 */
+  @media (min-width: 1024px) {
+    .dnotice { left: 436px; right: auto; top: 86px; width: auto; max-width: min(520px, calc(100vw - 436px - 76px)); gap: 6px; padding: 5px 6px 5px 8px; border-radius: 12px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.08); }
+    .dnotice .dn-ico { width: 18px; height: 18px; }
+    .dnotice .dn-ico svg { width: 11px; height: 11px; }
+    .dnotice .dn-txt { flex: 0 1 auto; font-size: 10px; line-height: 1.32; letter-spacing: -0.03em; }
+    .dnotice .dn-close { height: 24px; padding: 0 8px; border-radius: 8px; font-size: 10.5px; }
+    #zoneBadge:not(.hidden) ~ #densityNotice { top: 112px; }
   }
 
   /* =========================================================
@@ -4016,9 +4046,11 @@
   .cp-list .cp-badge.cp-sq .cp-sqt { width: 24px; height: 24px; border-radius: 6px; font-size: 9px; }
   .cp-list .cp-badge.cp-sq .cp-sqt.s-ssm { font-size: 8px; }
   .cp-list .tp-li .cp-rw { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
-  .cp-list .tp-li .nm { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; width: 100%; font-size: 12.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* v21.9.30.39 (#87362·#87365·#87367) — 타이포 위계: 최인접 1위 13.5px/700 #0F172A · 나머지 13px/500 #1E293B · 보조 거리 11.5px/400 #64748B */
+  .cp-list .tp-li .nm { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; width: 100%; font-size: 13px; font-weight: 500; color: #1E293B; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp-list .tp-li.cp-nearrow .nm { font-size: 13.5px; font-weight: 700; color: #0F172A; }
   .cp-list .tp-li .nm .nm-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cp-list .tp-li .cp-rw .vl { font-size: 11px; font-weight: 600; color: #64748B; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .cp-list .tp-li .cp-rw .vl { font-size: 11.5px; font-weight: 400; color: #64748B; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
   /* ⑦ #82459~#82531 상권내 업종 · 추가 상권 — 헤더 줄 액션(표시 중 [전체 보기]/[해제]) + 비중 막대 + 컬러 점 알약 */
   .smx-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px 4px; height: 26px; box-sizing: border-box; overflow: hidden; }
@@ -4109,14 +4141,13 @@
      · 현재 선택(.active·.on·.sel) 스타일은 그대로 두고, 비활성(=이미 다녀온) 항목에만 연한 파랑 틴트 + 작은 파랑 점/왼쪽 바
      ========================================================= */
   .tmchip { position: relative; }
-  .tmchip.vs:not(.active) { border-color: rgba(37, 99, 235, 0.32); background: rgba(239, 246, 255, 0.94); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.10), 0 1px 2px rgba(15, 23, 42, 0.05); }
-  .tmchip.vs::after { content: ''; position: absolute; top: 2px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #2563EB; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.96); pointer-events: none; }
-  .tmchip.vs.active::after { display: none; }
+  /* v21.9.30.39 (#87380) — 상단 9개 모드 칩 바의 .vs 방문 점·연한 파랑 틴트/테두리 흔적은 전부 제거(선택된 칩만 기존 파랑 active)
+     · 방문 흔적은 왼쪽 사이드 메뉴의 리스트 행(전용 모드 8개 내부 목록 행 + 필터/서브 목록 행 + 분석지도 사이드 메뉴 .idrow 행)에만 같은 톤으로 유지 */
   .ds-chip, .ds-exptabs button { position: relative; }
   .ds-chip.vs:not(.on) { border-color: rgba(37, 99, 235, 0.30); background: rgba(239, 246, 255, 0.90); color: #1D4ED8; }
   .ds-chip.vs:not(.on)::after { content: ''; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: #2563EB; pointer-events: none; }
   .ds-exptabs button.vs:not(.on) { border-color: rgba(37, 99, 235, 0.30); background: rgba(239, 246, 255, 0.88); color: #1E3A8A; }
-  .trow.vs:not(.sel), .krow.vs:not(.sel), .cl-row.vs:not(.sel), .ex-row.vs:not(.sel), .na-row.vs:not(.sel), .ar-row.vs:not(.sel), .rd-row.vs:not(.sel) { background: linear-gradient(90deg, rgba(239, 246, 255, 0.95) 0%, rgba(248, 250, 255, 0.92) 34%, rgba(255, 255, 255, 0.96) 100%); box-shadow: inset 2.5px 0 0 rgba(37, 99, 235, 0.42); }
+  .trow.vs:not(.sel), .krow.vs:not(.sel), .cl-row.vs:not(.sel), .ex-row.vs:not(.sel), .na-row.vs:not(.sel), .ar-row.vs:not(.sel), .rd-row.vs:not(.sel), .idrow.vs:not(.sel-trace) { background: linear-gradient(90deg, rgba(239, 246, 255, 0.95) 0%, rgba(248, 250, 255, 0.92) 34%, rgba(255, 255, 255, 0.96) 100%); box-shadow: inset 2.5px 0 0 rgba(37, 99, 235, 0.42); }
 </style>
 </head>
 <body class="mm-idle" data-sector="cv">
@@ -4279,42 +4310,42 @@
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>
       <span class="tmlab" id="btnSectorName">분석지도</span>
     </button>
-    <button type="button" id="railTobacPeek" class="tmchip" style="--c:#BE123C" aria-pressed="false" aria-label="담배소매인 — 잠시 상권 마커 숨기고 주변 담배소매인 보기" title="담배소매인 — 잠시 상권 마커를 숨기고 주변 담배소매인(편의점·일반 소매점)을 표시">
+    <button type="button" id="railTobacPeek" class="tmchip" style="--c:#475569" aria-pressed="false" aria-label="담배소매인 — 잠시 상권 마커 숨기고 주변 담배소매인 보기" title="담배소매인 — 잠시 상권 마커를 숨기고 주변 담배소매인(편의점·일반 소매점)을 표시">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h13v4H3z"/><path d="M16 14h3v4h-3"/><path d="M17 10c0-1.2 1.2-1.4 1.2-2.6"/><path d="M13 10c0-1.2 1.2-1.4 1.2-2.6"/></svg>
       <span class="tmlab">담배소매인</span>
     </button>
 <!-- === CLOSED-MODE START === -->
-    <button type="button" id="railClosedCheck" class="tmchip" style="--c:#334155" aria-pressed="false" aria-label="폐점점검 — 지도에서 전용 모드 열기" title="폐점점검 — 2022~2026 편의점 과거 폐점 이력 (실제 폐점 · 브랜드 전환 기본)">
+    <button type="button" id="railClosedCheck" class="tmchip" style="--c:#475569" aria-pressed="false" aria-label="폐점점검 — 지도에서 전용 모드 열기" title="폐점점검 — 2022~2026 편의점 과거 폐점 이력 (실제 폐점 · 브랜드 전환 기본)">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 5 4h14l1.5 5.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 13.2l5 4M14.5 13.2l-5 4"/></svg>
       <span class="tmlab">폐점점검</span>
     </button>
 <!-- === CLOSED-MODE END === -->
     <!-- v21.9.30 (#81209) — 칩 순서 재배치: 그리드 유지 4개(분석지도·담배소매인·폐점점검·만료점검) → 자유 탐색 3개(담배공고·신축APT·노유자시설) -->
-    <button type="button" id="railExpCheck" class="tmchip" style="--c:#7C3AED" aria-pressed="false" aria-label="만료점검 — 지도에서 전용 모드 열기" title="만료점검 — 담배소매인 지정일 기준 5년 주기 추정 만료 연도별 점검 (편의점 4사 기본)">
+    <button type="button" id="railExpCheck" class="tmchip" style="--c:#475569" aria-pressed="false" aria-label="만료점검 — 지도에서 전용 모드 열기" title="만료점검 — 담배소매인 지정일 기준 5년 주기 추정 만료 연도별 점검 (편의점 4사 기본)">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.2v2.6l1.8 1.1"/></svg>
       <span class="tmlab">만료점검</span>
     </button>
-    <button type="button" id="railTobacco" class="tmchip" style="--c:#0F766E" aria-pressed="false" aria-label="담배공고 — 지도에서 전용 모드 열기" title="담배공고 — 지도에서 전용 모드 (진행중 폐업·신축·지정취소·위치이전 공고)">
+    <button type="button" id="railTobacco" class="tmchip" style="--c:#475569" aria-pressed="false" aria-label="담배공고 — 지도에서 전용 모드 열기" title="담배공고 — 지도에서 전용 모드 (진행중 폐업·신축·지정취소·위치이전 공고)">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h4.5"/></svg>
       <span class="tmlab">담배공고</span>
     </button>
     <!-- v21.9.30.4 (#82228) — 앞 5칩(공유 그리드) | 끝 2칩(자유 탐색) 구분 1px 세로 벽 -->
     <span class="tm-sep" id="topModeSep" aria-hidden="true"></span>
-    <button type="button" id="railNewApt" class="tmchip" style="--c:#0284C7" aria-pressed="false" aria-label="신축APT — 지도에서 전용 모드 열기" title="신축APT — 입주예정 단지 공급물량 지도 (한국부동산원 · 2026-07~2028-06)">
+    <button type="button" id="railNewApt" class="tmchip" style="--c:#2563EB" aria-pressed="false" aria-label="신축APT — 지도에서 전용 모드 열기" title="신축APT — 입주예정 단지 공급물량 지도 (한국부동산원 · 2026-07~2028-06)">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/><path d="M8.5 10.5h1.5M14 10.5h1.5M8.5 13.5h1.5M14 13.5h1.5"/></svg>
       <span class="tmlab">신축APT</span>
     </button>
     <!-- v21.9.30.31 (#86364) — 건축인허가 전용 모드 칩 (신축APT 바로 오른쪽) -->
-    <button type="button" id="railArch" class="tmchip" style="--c:#4F46E5" aria-pressed="false" aria-label="건축인허가 — 지도에서 전용 모드 열기" title="건축인허가 — 상권분석 중심 법정동의 건축 허가·착공·사용승인 현황 (국토교통부 건축HUB)">
+    <button type="button" id="railArch" class="tmchip" style="--c:#2563EB" aria-pressed="false" aria-label="건축인허가 — 지도에서 전용 모드 열기" title="건축인허가 — 상권분석 중심 법정동의 건축 허가·착공·사용승인 현황 (국토교통부 건축HUB)">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20V9.5l6-4.5 6 4.5V20"/><path d="M9.5 20v-4.5h5V20"/><path d="M9.2 11.2h1.4M13.4 11.2h1.4"/></svg>
       <span class="tmlab">건축인허가</span>
     </button>
     <!-- v21.9.30.9 (#83668·#83673·#83716) — 정비구역 전용 모드 칩 (신축APT 바로 옆 · 레이어 중복 제거 후 상단 칩으로 일원화) -->
-    <button type="button" id="railRedev" class="tmchip" style="--c:#1E3A8A" aria-pressed="false" aria-label="정비구역 — 지도에서 전용 모드 열기" title="정비구역 — 전국 재개발·재건축·주거환경개선 정비구역 지도 (국토교통부 · 위치 확인 925곳)">
+    <button type="button" id="railRedev" class="tmchip" style="--c:#2563EB" aria-pressed="false" aria-label="정비구역 — 지도에서 전용 모드 열기" title="정비구역 — 전국 재개발·재건축·주거환경개선 정비구역 지도 (국토교통부 · 위치 확인 925곳)">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 15.8l8 4 8-4"/></svg>
       <span class="tmlab">정비구역</span>
     </button>
-    <button type="button" id="railKinder" class="tmchip" style="--c:#D97706" aria-pressed="false" aria-label="노유자시설(점검) — 지도에서 전용 모드 열기" title="노유자시설(점검)(어린이집·유치원) — 폐업 가능성 진단 지도">
+    <button type="button" id="railKinder" class="tmchip" style="--c:#2563EB" aria-pressed="false" aria-label="노유자시설(점검) — 지도에서 전용 모드 열기" title="노유자시설(점검)(어린이집·유치원) — 폐업 가능성 진단 지도">
       <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10.3v8.2A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-8.2"/><path d="M12 16.8s-2.7-1.7-2.7-3.5a1.55 1.55 0 0 1 2.7-1 1.55 1.55 0 0 1 2.7 1c0 1.8-2.7 3.5-2.7 3.5z"/></svg>
       <span class="tmlab">노유자시설(점검)</span>
     </button>
@@ -4332,6 +4363,8 @@
   <div class="d-num" id="dNum"><b id="dHh">0</b><span id="dHhUnit">세대</span><em id="dExtra"></em></div>
   <div class="d-poi hidden" id="dPoi"></div>
   <div class="d-meta" id="dMeta"></div>
+  <!-- v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI 헤드라인(좌 거리 | 우 핵심 지표 · 값 없으면 미제공) -->
+  <div id="dKpi" class="dkpi hidden" aria-label="핵심 지표"></div>
   <!-- v21.9.21 (#77889·#77892·#77909) — 상세 카드 대상 좌표로 바로 여는 작은 [거리뷰] 버튼 -->
   <div class="d-pano hidden" id="dPanoRow"><a class="dpanobtn dpano-link hidden" id="btnDetailAero" target="_blank" rel="noopener" aria-label="네이버 이미지 검색으로 단지 조감도·배치도 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="2.6"/><circle cx="8.6" cy="9.4" r="1.6"/><path d="M20.8 15.6l-4.6-4.4-5.4 5.2-2.3-2.1-5.3 5"/></svg><span>조감도 · 배치도</span></a></div>
   <div id="dXray" class="dxray hidden"></div>
@@ -7059,6 +7092,7 @@
     var _strp = $('stReport'); if (_strp) _strp.classList.add('hidden');
     var _tbp = $('tbReport'); if (_tbp) _tbp.classList.add('hidden');
     if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
+    dkpiHide();
   }
   /* 점포 반경 radius 내 배후 세대수 + 후보지와의 경합(중첩) 세대 — 현재 로드된 건물 메모리 계산(추가 API 0) */
   function competitorBackdrop(c, radius) {
@@ -7163,6 +7197,7 @@
     if (dSpec) dSpec.classList.add('hidden');
     if (dSpecNote) dSpecNote.classList.add('hidden');
     if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
+    dkpiHide();
     /* --- 3차 리포트 스타일 상세 --- */
     var pool = (cpListCache && cpListCache.length) ? cpListCache : storeCompetitors(layerState.data.stores, cp.lat, cp.lng);
     var nearCv = null, nd = Infinity;
@@ -7559,6 +7594,7 @@
     if (dSpec) dSpec.classList.add('hidden');
     if (dSpecNote) dSpecNote.classList.add('hidden');
     if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
+    dkpiHide();
     var html = '<div class="st-rep-head"><span class="k">입점 업소 목록</span><b>' + fmt(n) + '곳</b>' + (list.length < n ? '<em>목록 ' + fmt(list.length) + '곳</em>' : '') + '</div>';
     if (list.length) {
       html += '<div class="st-rep-list">' + list.map(function (s) {
@@ -9750,6 +9786,7 @@
     var _str = $('stReport'); if (_str) _str.classList.add('hidden');
     var _tb = $('tbReport'); if (_tb) _tb.classList.add('hidden');
     detailShowBegin();
+    dkpiHide();   /* v21.9.30.39 — 건물 상세 카드는 기존 dNum(세대수) 헤드라인 유지 · KPI 박스 숨김 */
     try { setDetailGeo(b.lat, b.lng, cleanBldDisplayName(b.name) || b.name, b.address); } catch (ePG4) {}
     dNum.classList.remove('hidden');
     dPoi.classList.add('hidden');
@@ -10081,6 +10118,7 @@
     var _strc = $('stReport'); if (_strc) _strc.classList.add('hidden');
     var _tbc = $('tbReport'); if (_tbc) _tbc.classList.add('hidden');
     if (dSpec) dSpec.classList.add('hidden'); if (dSpecNote) dSpecNote.classList.add('hidden'); if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
+    dkpiHide();
     var t = typeOf(c.type);
     var dt = $('dType');
     dt.innerHTML = typeIcon(c.type) + '<span>' + esc(t.label) + '</span>'; dt.style.background = t.soft; dt.style.color = t.color;
@@ -12596,8 +12634,9 @@
     if (!guidePill || !gcStartLabel) return;
     /* v20.11.5 (#64385) — 전국 공통 문구: 시작 버튼은 항상 「현 위치 분석 시작」, 헤더는 「현 위치 상권 분석」
        (위치 권한 허용·거부와 관계없이 특정 동 이름을 하드코딩하지 않는다)
-       v21.4.5 (#70122) — 최근 GPS도 실시간 GPS도 없는 전국 뷰 폴백에서는 「위치 검색 또는 지도 탭으로 상권분석 시작」 안내 */
-    var gLab = state.koreaFallback ? '위치 검색 또는 지도 탭으로 상권분석 시작' : '현 위치 상권분석 시작';
+       v21.9.30.39 (#87286·#87291) — 전국 뷰 폴백·GPS 대기 중에도 문구를 「현 위치 상권분석 시작」 하나로 항상 고정
+       (상태에 따라 문구가 바뀌며 깜빡이지 않게 · 클릭 시 GPS 시도 → 거부/불가 시 주소 검색창 포커스) */
+    var gLab = '현 위치 상권분석 시작';
     gcStartLabel.textContent = gLab;
     if (btnLocGuide) btnLocGuide.setAttribute('aria-label', gLab);
     if (gcLoc) gcLoc.textContent = '현 위치 상권 분석';
@@ -12833,8 +12872,7 @@
   /* 시작 카드의 「{행정동} 분석 시작」: 확인된 위치가 있으면 바로 조회, 없으면 1회 위치 요청(실패 시 현재 중심으로 시작) */
   function startGuideAnalysis(btn) {
     if (state.gps) { applyGpsLocation(state.gps.lat, state.gps.lng); return; }
-    /* v21.4.5 (#70122) — 전국 뷰 폴백에서 GPS도 없으면 · 전국 중심을 분석하지 않고 검색창으로 안내 */
-    if (state.koreaFallback) { try { qEl.focus(); qEl.scrollIntoView({ block: 'nearest' }); } catch (eKS) {} return; }
+    /* v21.9.30.39 (#87286·#87291) — 버튼 클릭: 먼저 GPS 시도 → 거부·불가(전국 뷰 폴백)면 주소 검색창으로 포커스(전국 중심은 분석하지 않음) */
     if (navigator.geolocation) {
       if (btn) btn.classList.add('busy');
       navigator.geolocation.getCurrentPosition(function (pos) {
@@ -12842,11 +12880,16 @@
         applyGpsLocation(pos.coords.latitude, pos.coords.longitude);
       }, function () {
         if (btn) btn.classList.remove('busy');
-        if (state.koreaFallback) { toast('위치를 가져오지 못했습니다. 주소를 검색하거나 지도를 탭해 주세요.', 3200); return; }
+        if (state.koreaFallback) {
+          try { qEl.focus(); qEl.scrollIntoView({ block: 'nearest' }); } catch (eKS) {}
+          toast('위치를 가져오지 못했습니다. 주소를 검색하거나 지도를 탭해 주세요.', 3200);
+          return;
+        }
         startAnalysisAtCenter();
       }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
       return;
     }
+    if (state.koreaFallback) { try { qEl.focus(); qEl.scrollIntoView({ block: 'nearest' }); } catch (eKS2) {} return; }
     startAnalysisAtCenter();
   }
 
@@ -19795,6 +19838,37 @@
     layerMarkers.subway = arr;
     scheduleDensityNotice();
   }
+  /* =========================================================
+     v21.9.30.39 (#87269·#87272) — 상세 카드 상단 2칸 KPI 헤드라인 렌더러
+     · kpi = { d: 거리(m)|null, k: 우측 라벨, v: 큰 값(문자열), u: 단위, s: 보조 1줄, c: 색(hex), na: 값 없음 → 미제공, ds: 거리 없을 때 보조 }
+     · 실데이터가 없으면 절대 숫자를 만들지 않는다 → 값 없음은 반드시 「미제공」(슬레이트 톤)
+     ========================================================= */
+  function dkpiRgba(hex, a) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) h = '2563EB';
+    return 'rgba(' + parseInt(h.slice(0, 2), 16) + ',' + parseInt(h.slice(2, 4), 16) + ',' + parseInt(h.slice(4, 6), 16) + ',' + a + ')';
+  }
+  function dkpiHtml(k) {
+    if (!k) return '';
+    var hasD = (k.d != null && k.d !== '' && isFinite(Number(k.d)));
+    var left;
+    if (hasD) {
+      var dn = Math.round(Number(k.d));
+      var dv = dn >= 1000 ? (((Math.round(dn / 100) / 10).toFixed(1)) + '<span>km</span>') : (fmt(dn) + '<span>m</span>');
+      left = '<div class="dkpi-v">' + dv + '</div><div class="dkpi-s">' + esc(compWalkTxt(dn)) + '</div>';
+    } else {
+      left = '<div class="dkpi-v na">미제공</div>' + (k.ds ? '<div class="dkpi-s">' + esc(k.ds) + '</div>' : '');
+    }
+    var hasV = (!k.na && k.v != null && String(k.v) !== '');
+    var right = hasV
+      ? ('<div class="dkpi-v' + (String(k.v).length >= 8 ? ' sm' : '') + '" style="color:' + esc(k.c || '#2563EB') + '">' + esc(String(k.v)) + (k.u ? '<span>' + esc(k.u) + '</span>' : '') + '</div>')
+      : '<div class="dkpi-v na">미제공</div>';
+    var rs = k.s ? ('<div class="dkpi-s">' + esc(k.s) + '</div>') : '';
+    return '<div class="dkpi-b dkpi-l"><div class="dkpi-k">거리</div>' + left + '</div>' +
+      '<div class="dkpi-b dkpi-r' + (hasV ? '' : ' na') + '"' + (hasV ? (' style="background:' + dkpiRgba(k.c, 0.07) + ';border-color:' + dkpiRgba(k.c, 0.32) + '"') : '') + '><div class="dkpi-k">' + esc(k.k || '') + '</div>' + right + rs + '</div>';
+  }
+  function dkpiHide() { var el = $('dKpi'); if (el) { el.innerHTML = ''; el.classList.add('hidden'); } }
   /* ---------- 레이어 공통 상세 카드 (기존 #detail 카드 재사용) ---------- */
   function openLayerDetail(o) {
     if (!detailEl) return;
@@ -19829,6 +19903,12 @@
     }
     /* v21.5.1 (#70804·IMG_9989·#70815) — 카드 하단 회색 설명 각주 삭제 */
     if (dSpecNote) { dSpecNote.textContent = ''; dSpecNote.classList.add('hidden'); }
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI 헤드라인(좌 거리 | 우 핵심 지표) · 없으면 숨김 */
+    var _dkpiEl = $('dKpi');
+    if (_dkpiEl) {
+      if (o.kpi) { _dkpiEl.innerHTML = dkpiHtml(o.kpi); _dkpiEl.classList.remove('hidden'); }
+      else { _dkpiEl.innerHTML = ''; _dkpiEl.classList.add('hidden'); }
+    }
     if (dLand) dLand.classList.add('hidden'); var _dxb = $('dXray'); if (_dxb) _dxb.classList.add('hidden');
     /* v21.9.21 (#77889·#77892·#77909) — 상세 카드 [거리뷰] 버튼용 좌표: o.lat/lng → 마커 탭 좌표(_pendingDetailGeo) → 없으면 숨김 */
     try {
@@ -19847,14 +19927,9 @@
   }
   function showSchoolDetail(sc) {
     var stu = findSchoolStudent(sc.schoolNm, sc.schoolSe);
-    /* v21.9.9 (#76319) — 공통 정리: 부제·운영상태·관할교육청·좌표 보정 삭제 · 거리 칸에 도보분 합침 · 핵심(거리·학생수)만 굵게 */
-    var spec = [
-      ['급별', '<span class="v">' + esc(sc.schoolSe || '-') + '</span>', '', 'exp-lite'],
-      sc.fondType ? ['설립구분', '<span class="v">' + esc(sc.fondType) + '</span>', '', 'exp-lite'] : null,
-      (sc.dist != null) ? ['거리', '<span class="v">직선 ' + fmt(sc.dist) + 'm · ' + compWalkTxt(sc.dist) + '</span>', '', 'exp-strong'] : null
-    ].filter(Boolean);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 학생수) · 하단 중복 수치(거리·학생수·급별·설립구분) 제거 · 급별·설립구분은 KPI 보조 1줄로 */
+    var spec = [];
     if (stu) {
-      if (stu.students != null) spec.push(['학생수', '<span class="v">' + fmt(stu.students) + '명</span>', '', 'exp-strong']);
       if (stu.classes != null) spec.push(['학급수', '<span class="v">' + fmt(stu.classes) + '학급</span>', '', 'exp-lite']);
       if (stu.studentsPerClass != null) spec.push(['학급당 학생수', '<span class="v">' + esc(String(stu.studentsPerClass)) + '명</span>', '', 'exp-lite']);
       if (stu.teachers != null) spec.push(['교원수', '<span class="v">' + fmt(stu.teachers) + '명</span>', '', 'exp-lite']);
@@ -19867,6 +19942,7 @@
       line: '',
       meta: [sc.addr, '교육부 전국초중등학교위치표준데이터' + (sc.referenceDate ? ' · 기준 ' + sc.referenceDate : '') + (stu ? ' · 학교알리미 공시 ' + stu.pbanYr : '')].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: sc.dist, k: '학생수', v: (stu && stu.students != null) ? fmt(stu.students) : '', u: '명', s: [sc.schoolSe, sc.fondType].filter(Boolean).join(' · '), c: '#2563EB', na: !(stu && stu.students != null) },
       note: (sc._nl ? '좌표는 네이버 지역 검색의 실제 학교 캠퍼스 위치로 보정했습니다. ' : '') + (stu ? ('학생수·학급수·교원수는 학교알리미 공시(apiType=09, ' + stu.pbanYr + '년) 기준입니다. 교실수는 해당 공시에 없어 표시하지 않습니다.') : '학교알리미 공시 매칭이 없어 학생수는 표시하지 않습니다(가짜 수치 없음).')
     });
   }
@@ -19877,11 +19953,10 @@
       var arr = Object.keys(u.quotaByField).map(function (k) { return { k: fieldKo[k] || k, v: u.quotaByField[k] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 3);
       fld = arr.map(function (x) { return x.k + ' ' + fmt(x.v); }).join(' · ');
     }
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 입학정원) · 대학 원천에는 학생수 필드가 없어 실데이터인 입학정원을 헤드라인으로(가짜 학생수 금지) · 중복 수치(거리·입학정원·설립구분) 제거 */
+    var quotaN = (u.quota != null && Number(u.quota) > 0) ? Number(u.quota) : 0;
     var spec = [
-      (u.quota != null && u.quota > 0) ? ['입학정원', '<span class="v">' + fmt(u.quota) + '명' + (u.quotaYear ? ' (' + esc(u.quotaYear) + '학년도)' : '') + '</span>', '', 'exp-strong'] : null,
       fld ? ['계열별 정원', '<span class="v">' + esc(fld) + '</span>', '', 'exp-lite'] : null,
-      u.fndnForm ? ['설립구분', '<span class="v">' + esc(u.fndnForm) + '</span>', '', 'exp-lite'] : null,
-      (u.dist != null) ? ['거리', '<span class="v">직선 ' + fmt(u.dist) + 'm · ' + compWalkTxt(u.dist) + '</span>', '', 'exp-strong'] : null,
       u.crtrYmd ? ['기준일', '<span class="v">' + esc(hospYmd(u.crtrYmd)) + '</span>', '', 'exp-lite'] : null,
       u.addr ? ['주소', '<span class="v">' + esc(u.addr) + '</span>', 'wide', 'exp-lite'] : null
     ].filter(Boolean);
@@ -19890,6 +19965,7 @@
       line: '',
       meta: [u.addr, '한국대학교육협의회 대학정보 · 한국교육개발원 입학정원' + (u.crtrYmd ? ' · 기준 ' + u.crtrYmd : '')].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: u.dist, k: '입학정원', v: quotaN ? fmt(quotaN) : '', u: '명', s: [u.fndnForm, u.quotaYear ? (u.quotaYear + '학년도') : ''].filter(Boolean).join(' · '), c: '#2563EB', na: !quotaN },
       note: '입학정원은 신입학 정원(재학생 수 아님) · 원본 API에 좌표가 없어 캠퍼스 좌표는 OSM 실측 좌표표로 보완했습니다.'
     });
   }
@@ -19916,10 +19992,10 @@
       var _rn = String(s.name || '').replace(/역$/, ''), _ref = infraRefPoint();
       for (var _si = 0; _si < subwayStaticData.length; _si++) if (subwayStaticData[_si].name === _rn) { ex0 = subwayNearExit(subwayStaticData[_si], _ref.lat, _ref.lng); break; }
     }
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 일평균 이용객) · 하단 중복(거리·일 승하차 합) 제거 */
+    var subTotal = (d.total != null) ? Number(d.total) : ((d.ride != null && d.goff != null) ? (Number(d.ride) + Number(d.goff)) : null);
     var spec = [
-      (s.dist != null) ? ['거리', '<span class="v">직선 ' + fmt(s.dist) + 'm · ' + compWalkTxt(s.dist) + '</span>', '', 'exp-strong'] : null,
       (ex0 && ex0.no) ? ['가까운 출구', '<span class="v">' + esc(ex0.no + '번 출구 · 약 ' + subwayExitDistTxt(ex0.dist)) + '</span>', '', 'exp-strong'] : null,
-      (d.total != null) ? ['일 승하차 합', '<span class="v">' + fmt(d.total) + '명</span>', '', 'exp-strong'] : null,
       (d.ride != null) ? ['일 승차', '<span class="v">' + fmt(d.ride) + '명</span>', '', 'exp-lite'] : null,
       (d.goff != null) ? ['일 하차', '<span class="v">' + fmt(d.goff) + '명</span>', '', 'exp-lite'] : null,
       (m.total != null) ? ['월 승하차 합', '<span class="v">' + fmt(m.total) + '명</span>', '', 'exp-lite'] : null,
@@ -19931,6 +20007,7 @@
       line: '',
       meta: [subwayRegionLine() + (hasD ? ' · 국토교통부 정류장별 경유노선별 이용량(15142065)' + (tr.dailyDate ? ' · 기준 ' + tr.dailyDate + (tr.dailyDow ? ' ' + tr.dailyDow : '') : '') : ' · OpenStreetMap 역·출구 좌표')],
       spec: spec,
+      kpi: { d: s.dist, k: '일평균 이용객', v: (subTotal != null) ? fmt(subTotal) : '', u: '명', s: '승·하차 합계', c: '#2563EB', na: subTotal == null },
       note: '이용량은 기준일 스냅샷입니다(일별 약 3~4주 지연) · 환승·하차 중복이 있어 그대로 유동인구가 아닙니다.'
     });
   }
@@ -19955,8 +20032,11 @@
     var tr = layerState.data.transit || {};
     var routes = s.routes || [];
     var walk = compWalkTxt(s.dist);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 노선 N개 + 주요 노선 요약) · 하단 거리 칸 제거 */
+    var routeN = routes.length || (Number(s.routeCount) > 0 ? Number(s.routeCount) : 0);
+    var routeSum = routes.slice(0, 3).map(function (r) { return String(r.no || '').trim(); }).filter(Boolean).join(' · ');
+    if (routeSum && routeN > 3) routeSum += ' 외 ' + (routeN - 3);
     var spec = [
-      ['거리', '<span class="v">직선 ' + fmt(s.dist) + 'm · ' + walk + '</span>', '', 'exp-strong'],
       s.no ? ['정류소번호', '<span class="v">' + esc(s.no) + '</span>', '', 'exp-lite'] : null
     ];
     if (d) {
@@ -19976,6 +20056,7 @@
       line: '',
       meta: '국토교통부 TAGO 버스정류소' + (d ? ' · 정류장별 이용량(15142065) ' + tr.dailyDate + (tr.dailyDow ? ' ' + tr.dailyDow : '') : ''),
       spec: spec.filter(Boolean),
+      kpi: { d: s.dist, k: '노선', v: routeN ? String(routeN) : '', u: '개', s: routeSum, c: '#2563EB', na: !routeN },
       note: d ? ('이용량은 기준일 스냅샷입니다(일별 약 3~4주 지연)' + (s.routeCount != null ? ' · 경유 노선 ' + fmt(s.routeCount) + '개' : '')) : '국토교통부 TAGO 정류소 좌표 기준 · 일 승하차 이용량은 아직 수집되지 않았습니다.'
     });
     setStorePillFocus('__all__');
@@ -19994,20 +20075,24 @@
     o = o || {};
     var isCamp = !!o.camping;
     var d = (o.dist != null && o.dist !== '' && isFinite(Number(o.dist))) ? Math.round(Number(o.dist)) : null;
-    var distTxt = (d != null) ? ('직선 ' + fmt(d) + 'm · ' + compWalkTxt(d)) : LODGING_CARD_NONE;
     var typeTxt = String(o.type || '').trim() || LODGING_CARD_NONE;
-    var roomsTxt = isCamp ? LODGING_CARD_NONE : ((Number(o.rooms) > 0) ? (fmt(Number(o.rooms)) + '실') : LODGING_CARD_NONE);
-    var areaTxt = (Number(o.area) > 0) ? (fmt(Math.round(Number(o.area))) + '㎡') : LODGING_CARD_NONE;
+    var roomN = (Number(o.rooms) > 0) ? Number(o.rooms) : 0;
+    var areaN = (Number(o.area) > 0) ? Math.round(Number(o.area)) : 0;
+    var areaTxt = areaN ? (fmt(areaN) + '㎡') : LODGING_CARD_NONE;
     var licTxt = lodgingCardDateTxt(o.licenseDate) || LODGING_CARD_NONE;
     var addrTxt = String(o.addr || '').trim() || LODGING_CARD_NONE;
-    return [
-      ['거리', '<span class="v">' + esc(distTxt) + '</span>', '', 'exp-strong'],
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 객실수·캠핑장 사이트수 + 면적) · 하단에는 유형·인허가일·주소만 */
+    var spec = [
       ['유형', '<span class="v">' + esc(typeTxt) + '</span>', '', 'exp-lite'],
-      [isCamp ? '사이트수' : '객실수', '<span class="v">' + esc(roomsTxt) + '</span>', '', 'exp-lite'],
-      ['면적', '<span class="v">' + esc(areaTxt) + '</span>', '', 'exp-lite'],
       ['인허가일', '<span class="v">' + esc(licTxt) + '</span>', '', 'exp-lite'],
       ['주소', '<span class="v">' + esc(addrTxt) + '</span>', 'wide', 'exp-lite']
     ];
+    var kpi = {
+      d: d, k: isCamp ? '사이트수' : '객실수',
+      v: isCamp ? '' : (roomN ? fmt(roomN) : ''), u: '실',
+      s: '면적 ' + areaTxt, c: o.color || '#2563EB', na: isCamp ? true : !roomN
+    };
+    return { spec: spec, kpi: kpi };
   }
   /* v12 — 숙박업 핀 상세 → v21.9.30.38 (#87182) 유사 숙박 공통 템플릿 적용 + 상단 [거리뷰] 좌표 전달 */
   function showLodgingDetail(it) {
@@ -20022,7 +20107,8 @@
       badge: '숙박', color: '#B45309', name: it.name || '숙박업소',
       line: '',
       meta: [road, '행정안전부 문화_숙박업 조회서비스 (영업 중)'].filter(Boolean).join(' · '),
-      spec: lodgingCardSpec({ dist: dist, type: typeTxt, rooms: it.rooms, area: 0, licenseDate: it.license, addr: road }),
+      spec: lodgingCardSpec({ dist: dist, type: typeTxt, rooms: it.rooms, area: 0, licenseDate: it.license, addr: road, color: '#2563EB' }).spec,
+      kpi: lodgingCardSpec({ dist: dist, type: typeTxt, rooms: it.rooms, area: 0, licenseDate: it.license, addr: road, color: '#2563EB' }).kpi,
       note: '',
       lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null
     });
@@ -20242,9 +20328,9 @@
     var bedsN = (st && st.beds != null && st.beds !== '' && isFinite(Number(st.beds))) ? Number(st.beds) : null;
     var staffN = (st && st.staff != null && st.staff !== '' && isFinite(Number(st.staff))) ? Number(st.staff) : null;
     var docTxt = (h.doctors != null) ? (fmt(h.doctors) + '명' + (h.specialists != null ? ' (전문의 ' + fmt(h.specialists) + ')' : '')) : '';
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 병상수 + 종별) · 하단 중복(거리·병상) 제거 */
+    var hubBeds = (bedsN != null && bedsN > 0) ? bedsN : 0;
     var spec = [
-      (bedsN != null && bedsN > 0) ? ['병상', '<span class="v">' + fmt(bedsN) + '병상</span>', '', 'exp-strong'] : null,
-      (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
       docTxt ? ['의사', '<span class="v">' + esc(docTxt) + '</span>', '', 'exp-lite'] : null,
       (staffN != null) ? ['직원', '<span class="v">' + fmt(staffN) + '명</span>', '', 'exp-lite'] : (st ? ['직원', '<span class="v">' + esc(hospStaffNoteTxt(st)) + '</span>', '', 'exp-lite'] : null),
       h.tel ? ['전화', '<span class="v"><a class="hptel" href="tel:' + esc(telRaw) + '">' + esc(h.tel) + '</a></span>', '', 'exp-lite'] : null,
@@ -20254,7 +20340,8 @@
       badge: badge, color: color, name: nm,
       line: '',
       meta: h.addr || '',
-      spec: spec
+      spec: spec,
+      kpi: { d: dist, k: '병상수', v: hubBeds ? fmt(hubBeds) : '', u: '병상', s: clFull || badge, c: '#0E7490', na: !hubBeds }
     });
     if (dSpec) {
       dSpec.insertAdjacentHTML('beforeend', '<div class="sp wide hp-row" id="hpLive"><span class="hp-load">병상 구성 · 기타인력 불러오는 중…</span></div>');
@@ -20465,12 +20552,11 @@
       if (room[2]) rp.push('실내체육장 ' + fmt(room[2]) + '㎡');
       bldTxt += (bldTxt ? ' · ' : '') + rp.join(' · ');
     }
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 현원 + 정원 N명 · 충원율 %) · 하단 중복(거리·현원·정원·충원율) 제거 */
+    var kdHas = (enr > 0 || cap > 0);
+    var kdSub = (cap > 0 ? ('정원 ' + fmt(cap) + '명') : LODGING_CARD_NONE) + (rate != null ? (' · 충원율 ' + rate + '%') : '');
     var spec = [
-      (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      ['현원', '<span class="v">' + fmt(enr) + '명</span>', '', 'exp-strong'],
-      (rate != null) ? ['충원율', '<span class="v" style="color:' + rateColor + '">' + rate + '%</span>', '', 'exp-lite'] : null,
       ['설립유형', '<span class="v">' + esc(ft) + '</span>', '', 'exp-lite'],
-      (cap > 0) ? ['정원', '<span class="v">' + fmt(cap) + '명</span>', '', 'exp-lite'] : null,
       (r[10] != null) ? ['학급수', '<span class="v">' + fmt(r[10]) + '개</span>', '', 'exp-lite'] : null,
       trendTxt ? ['반기 추이', '<span class="v">' + esc(trendTxt) + '</span>', 'wide'] : null,
       apt ? ['아파트 단지(추정)', '<span class="v">' + esc(apt[0]) + ' · ' + fmt(apt[1]) + '세대 · ' + fmt(apt[2]) + '동</span>', 'wide'] : null,
@@ -20485,6 +20571,7 @@
       line: '',
       meta: [r[3], '교육부 유치원알리미 공시 (15020786) · 2026년 2차 일반현황'].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: dist, k: '현원', v: kdHas ? fmt(enr) : '', u: '명', s: kdSub, c: '#059669', na: !kdHas },
       note: '정원·현원·충원율·반기 추이·건물규모는 유치원알리미 공시값입니다. 아파트 단지는 주소 매칭 기반 추정이며, 값이 없는 항목은 표시하지 않습니다.'
     });
     if (dSpec) {
@@ -20827,13 +20914,15 @@
     /* v21.6.2 (IMG_0019) — 수강료 행 삭제 */
     var crseList = String(it.crseList || '');
     if (crseList.length > 160) crseList = crseList.slice(0, 160) + '…';
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 운영 인원 — 일시수용 우선, 없으면 정원 / 없으면 미제공) · 하단 중복(거리·일시수용·정원) 제거 */
+    var acDtm = Number(it.dtm) > 0 ? Number(it.dtm) : 0;
+    var acFor = Number(it.tofor) > 0 ? Number(it.tofor) : 0;
+    var acMain = acDtm || acFor;
+    var acSub = acDtm ? ['일시수용', acFor ? ('정원 ' + fmt(acFor) + '명') : ''].filter(Boolean).join(' · ') : (acFor ? '정원 기준' : '');
     var spec = [
-      (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      (Number(it.dtm) > 0) ? ['일시수용능력', '<span class="v">' + fmt(it.dtm) + '명</span>', '', 'exp-strong'] : null,
       it.realm ? ['분야', '<span class="v">' + esc(it.realm) + '</span>', '', 'exp-lite'] : null,
       course ? ['교습과정', '<span class="v">' + esc(course) + '</span>', '', 'exp-lite'] : null,
       crseList ? ['교습과목', '<span class="v">' + esc(crseList) + '</span>', 'wide', 'exp-lite'] : null,
-      (Number(it.tofor) > 0) ? ['정원', '<span class="v">' + fmt(it.tofor) + '명</span>', '', 'exp-lite'] : null,
       it.tel ? ['전화', '<span class="v"><a class="actel" href="tel:' + esc(telRaw) + '">' + esc(it.tel) + '</a></span>', '', 'exp-lite'] : null,
       it.estblYmd ? ['설립일', '<span class="v">' + esc(hospYmd(it.estblYmd)) + '</span>', '', 'exp-lite'] : null,
       it.onLeave ? ['휴원', '<span class="v">휴원 기간 중</span>', '', 'exp-lite'] : null,
@@ -20844,6 +20933,7 @@
       line: '',
       meta: [it.address, '교육부 나이스(NEIS) 학원교습소정보 · 등록상태 ' + (it.status || '개원')].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: dist, k: '운영 인원', v: acMain ? fmt(acMain) : '', u: '명', s: acSub, c: '#4F46E5', na: !acMain },
       note: '정원·일시수용능력은 나이스 학원교습소정보 신고값입니다(교습소는 일시수용능력이 실질 규모). 나이스에는 강사수 항목이 없어 표시하지 않으며, 값이 없는 항목은 비워 둡니다. 좌표는 주소 기반 지오코딩 위치' + (g.from === 'local' ? ' (학원명 지역 검색 보정)' : '') + '입니다.'
     });
   }
@@ -21015,10 +21105,10 @@
     if (homeLbl.length > 46) homeLbl = homeLbl.slice(0, 46) + '…';
     /* v21.9.9 (#76319) — 전 상세 카드 공통 정리: 제목 1줄 · 중복 부제 제거 · 홈페이지 제거 · 도보분은 거리 칸에 합침 · 기준일 유지
        · 굵기 위계: 거리 1개만 exp-strong(800), 유형·운영시간·주소·전화·기준일은 보통(500) */
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 열람석·정원 N석 + 도서관 열람) · 하단 중복(거리·열람좌석수) 제거 */
+    var libSeats = poiLibSeatsOf(lib);
     var spec = [
       ['유형', '<span class="v">' + esc(type) + '</span>', '', 'exp-lite'],
-      (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      (poiLibSeatsOf(lib) > 0) ? ['열람좌석수', '<span class="v">' + fmt(poiLibSeatsOf(lib)) + '석</span>', '', 'exp-lite'] : null,
       wTxt ? ['평일 운영', '<span class="v">' + esc(wTxt) + '</span>', '', 'exp-lite'] : null,
       sTxt ? ['토요일 운영', '<span class="v">' + esc(sTxt) + '</span>', '', 'exp-lite'] : null,
       hTxt ? ['공휴일 운영', '<span class="v">' + esc(hTxt) + '</span>', '', 'exp-lite'] : null,
@@ -21034,6 +21124,7 @@
       line: '',
       meta: [lib.addr, '행안부 전국도서관표준데이터 (15013109)' + (lib.refDate ? ' · 기준일 ' + lib.refDate : '') + (lib.instt ? ' · 제공기관 ' + lib.instt : '')].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: dist, k: '열람석·정원', v: (libSeats > 0) ? fmt(libSeats) : '', u: '석', s: '도서관 열람', c: '#4F46E5', na: !(libSeats > 0) },
       note: '값은 행정안전부 전국도서관표준데이터에 등록된 제공기관(' + (lib.instt || '시·군·구') + ') 자료입니다. 같은 도서관이 시·구·교육청에 중복 등록된 경우 (이름, 좌표 100m) 기준 최신 기준일 1건만 표시합니다. 일평균 방문수·성인/학생 좌석 구분은 원천에 없어 표시하지 않으며, 값이 없는 항목은 비워 둡니다.'
     });
   }
@@ -21178,10 +21269,10 @@
     var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
     var color = newAptColorOf(it.type), tag = newAptTagOf(it.type);
     var ymTxt = newAptYmTxt(it.ym);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 입주예정일 YYYY.MM + N세대) · 하단 중복(거리·예정 세대수·입주예정월) 제거 */
+    var naYmDot = /^(\d{4})-(\d{2})$/.test(String(it.ym || '')) ? String(it.ym).replace('-', '.') : '';
+    var naHh = Number(it.households) > 0 ? Number(it.households) : 0;
     var spec = [
-      ['예정 세대수', '<span class="v">' + fmt(it.households) + '세대</span>', '', 'exp-strong'],
-      (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      ['입주예정월', '<span class="v">' + esc(ymTxt) + '</span>', '', 'exp-lite'],
       ['사업유형', '<span class="v">' + esc(tag) + '</span>', '', 'exp-lite'],
       it.addr ? ['주소', '<span class="v">' + esc(it.addr) + '</span>', 'wide', 'exp-lite'] : null
     ].filter(Boolean);
@@ -21191,6 +21282,7 @@
       line: '',
       meta: [it.addr, '한국부동산원 입주예정물량정보 (15111714) · 2026-06-30 기준 (추정치)'].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: dist, k: '입주예정일', v: naYmDot, s: naHh ? (fmt(naHh) + '세대') : '세대수 미제공', c: '#2563EB', na: !naYmDot },
       note: ''
     });
     detailAeroUrl = aeroSearchUrl(it.name); syncDetailAero();   /* v21.9.22 (#78266) — [조감도 · 배치도] 링크 */
@@ -21472,27 +21564,25 @@
     var lat = Number(it.lat), lng = Number(it.lng);
     var dist = (ref && isFinite(ref.lat) && isFinite(ref.lng) && isFinite(lat) && isFinite(lng)) ? Math.round(haversine(ref.lat, ref.lng, lat, lng)) : null;
     var cat = pubCat(it), ext = pubIsExt(it), col = pubColor(it);
-    var quota = Number(it.quota) || 0, staffTxt = '';
-    var distTxt = (dist != null) ? ('직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '') : '';
-    if (ext) staffTxt = quota ? ('정원 ' + fmt(quota) + '명') : '정원 비공개';
-    else if (pubHasActual(it) && quota) staffTxt = '현원 ' + fmt(it.actual) + '명 · 정원 ' + fmt(quota) + '명';
-    else if (pubHasActual(it)) staffTxt = '현원 ' + fmt(it.actual) + '명';
-    else if (quota) staffTxt = '정원 ' + fmt(quota) + '명';
+    var quota = Number(it.quota) || 0;
     var note = pubNoteClean(it.note);
-    /* v21.6.6 — 2차 확장 상세 카드는 초간결: badgeLabel + 기관명 · 직선·도보 · 인원(정원 N명 / 개별 정원 비공개) · 주소 · note 1줄 */
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 근무자수 — 실인원 우선, 없으면 정원 / 없으면 미제공) · sub 기관 구분 · 하단 중복(거리·인원) 제거 */
+    var staffN = pubHasActual(it) ? Number(it.actual) : (quota || 0);
     var spec = [
-      (dist != null) ? ['거리', '<span class="v">' + distTxt + '</span>', '', 'exp-strong'] : null,
-      (staffTxt ? ['인원', '<span class="v">' + esc(staffTxt) + '</span>', '', 'exp-strong'] : null),
       it.address ? ['주소', '<span class="v">' + esc(it.address) + '</span>', 'wide', 'exp-lite'] : null,
       (note ? ['참고', '<span class="v">' + esc(note) + '</span>', 'wide', 'exp-lite'] : null)
     ].filter(Boolean);
     var detailBadge = pubOrgLabel(it);
     var orgPart = ext ? '' : (it.orgType || cat.label);
     if (orgPart && orgPart === detailBadge) orgPart = '';
+    var pubSubParts = [detailBadge];
+    if (orgPart && orgPart !== detailBadge && orgPart !== '공공기관') pubSubParts.push(orgPart);
+    if (pubHasActual(it) && quota) pubSubParts.push('정원 ' + fmt(quota) + '명');
+    else if (ext && quota) pubSubParts.push('정원');
     openLayerDetail({
       badge: detailBadge, color: col, name: it.name,
-      line: '',
-      spec: spec
+      line: '', spec: spec,
+      kpi: { d: dist, k: '근무자수', v: staffN ? fmt(staffN) : '', u: '명', s: pubSubParts.filter(Boolean).join(' · '), c: '#2563EB', na: !staffN }
     });
   }
   /* =========================================================
@@ -21675,10 +21765,8 @@
     var ty = rdvTypeOf(it);
     var units = rdvUnits(it);
     var short = rdvLatestShort(it.latestNote);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 계획 세대수 + 진행 단계) · 하단 중복(거리·예정 세대수·추진단계) 제거 */
     var spec = [
-      (dist != null) ? ['거리', '<span class="v">직선 ' + compDistTxt(dist) + ' · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      units ? ['예정 세대수', '<span class="v">' + fmt(units) + '세대</span>', '', 'exp-strong'] : null,
-      it.stage ? ['추진단계', '<span class="v">' + esc(it.stage) + '</span>', '', 'exp-lite'] : null,
       it.implementer ? ['사업시행자', '<span class="v">' + esc(it.implementer) + '</span>', '', 'exp-lite'] : null,
       ((it.sido || it.sigungu) ? ['지역', '<span class="v">' + esc([it.sido, it.sigungu].filter(Boolean).join(' ')) + '</span>', 'wide', 'exp-lite'] : null),
       (short ? ['최신', '<span class="v">' + esc(short) + '</span>', 'wide', 'exp-lite'] : null)
@@ -21686,7 +21774,8 @@
     openLayerDetail({
       badge: ty.label, color: ty.color, name: it.name,
       line: '',
-      spec: spec
+      spec: spec,
+      kpi: { d: dist, k: '계획 세대수', v: units ? fmt(units) : '', u: '세대', s: it.stage || '단계 미상', c: '#2563EB', na: !units }
     });
   }
   /* =========================================================
@@ -22307,10 +22396,9 @@
     var hasCount = !!(nps && nps.c > 0);
     /* v21.5.3 (#70950·IMG_9991) — 국민연금 미수록/동명 중복(null)이어도 사원수 칩을 비우지 않고 짧은「미수록」칩으로 표시 */
     var npsNaTtl = '국민연금 가입 사업장 공개자료 미수록 · 동명 중복으로 특정 불가';
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(거리 | 종업원수 N명 — 국민연금 실데이터, 없으면 미제공) · sub 기업/업종 · 하단 중복(거리·사원수) 제거 */
+    var facSub = [(corp ? '기업' : '업체'), (nps && nps.ind) ? nps.ind : '', (npsGuess && hasCount) ? '시군구 추정' : ''].filter(Boolean).join(' · ');
     var spec = [
-      (dist != null) ? ['거리', '<span class="v">직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      hasCount ? ['사원수', '<span class="v" title="' + esc(npsTtl) + '">' + fmt(nps.c) + '명' + guessBadge + '</span>', '', 'exp-strong']
-               : ['사원수', '<span class="v nps-na" title="' + esc(npsNaTtl) + '">미수록</span>', '', 'exp-lite'],
       f.addr ? ['주소', '<span class="v">' + esc(f.addr) + '</span>', 'wide', 'exp-lite'] : null,
       areaTxt ? ['건축면적', '<span class="v">' + esc(areaTxt) + '</span>', '', 'exp-lite'] : null,
       (nps && nps.ind) ? ['업종', '<span class="v" title="' + esc(npsTtl) + '">' + esc(nps.ind) + (npsGuess && !(nps.c > 0) ? guessBadge : '') + '</span>', 'wide', 'exp-lite'] : null,
@@ -22333,6 +22421,7 @@
       badge: corp ? '기업' : '업체', color: corp ? FAC_COLOR : FAC_COLOR_SME, name: f.name,
       line: '',
       meta: '', spec: spec,
+      kpi: { d: dist, k: '종업원수', v: hasCount ? fmt(nps.c) : '', u: '명', s: facSub, c: '#2563EB', na: !hasCount },
       /* v21.4.4 (#70001) — 3단계: 미수록·동명 중복으로 특정 불가 → 빈 칸 대신 하단 안내 1줄 */
       note: hasNps
         ? ('사원수·업종: 국민연금 가입 사업장 공개자료' + (nps.month ? ' (' + nps.month + ' 기준)' : '') + (npsGuess ? ' · 같은 시군구 내 동일 이름 1곳만 존재해 시군구 일치 추정으로 표시' : ' · 이름·도로명 동시 일치 사업장만'))
@@ -26769,7 +26858,8 @@
     var topB = null;
     for (var i = 0; i < res.inside.length; i++) {
       var b = res.inside[i], eh = xrayEffHh(b);
-      if (!topB || eh > topB.hh) topB = { name: shortComplexName(b), hh: eh, type: b.type };
+      if (!topB || eh > topB.hh) topB = { name: shortComplexName(b), hh: eh, type: b.type,
+        inN: (b._xr && b._xr.inN != null) ? b._xr.inN : null, allN: (b._xr && b._xr.allN != null) ? b._xr.allN : null };
     }
     f.topB = topB;
     /* 상가(상권)정보 — 레이어 데이터가 실제로 있을 때만 (없는 값을 0으로 단정하지 않음) */
@@ -26952,7 +27042,13 @@
         add('warn', kindW + ' 인접' + (ld <= 100 ? ' · 영향 큼' : '') + ' — ' + compTitle(mlc) + ' ' + compDistTxt(ld) + ' · 담배·영업시간·생활 구매 경합 점검');
       }
     }
-    if (f.topB && f.topB.hh >= 500 && /apt|mix|urban|officetel/.test(f.topB.type || '')) add('good', '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대 배후');
+    if (f.topB && f.topB.hh >= 500 && /apt|mix|urban|officetel/.test(f.topB.type || '')) {
+      /* v21.9.30.39 (#87337·#87351) — 대단지 배후 초록 카드도 빨강/파랑 카드와 같은 2줄 구조: 1줄 「대단지 {이름} {N}세대 배후」 / 2줄 보조 「일부세대 흡수 판단 필요」 (일부 동만 포함이면 「N/M동 포함 · 일부세대 흡수 판단 필요」) */
+      var tbSub = (f.topB.inN != null && f.topB.allN != null && f.topB.inN < f.topB.allN)
+        ? (f.topB.inN + '/' + f.topB.allN + '동 포함 · 일부세대 흡수 판단 필요')
+        : '일부세대 흡수 판단 필요';
+      add('good', '대단지 ' + f.topB.name + ' ' + fmt(f.topB.hh) + '세대 배후 — ' + tbSub);
+    }
     if (f.eduOk && (f.schoolStu + f.univQuota) >= 500) {
       /* v21.9.30.1 (#81271·#81283·IMG_0115) — 「학생 818명 배후」 → 학교명+학생수 · 2곳 이상이면 「OO초 420명 / OO중 398명 배후」 */
       var ep = [];
@@ -31819,6 +31915,21 @@
       n.targetPlace ? ['위치', '<span class="v">' + esc(n.targetPlace) + '</span>', 'wide'] : null,
       (!gotGeo ? ['지도 위치', '<span class="v">' + (failed ? '위치 미지정 — 주소를 찾지 못했습니다' : '위치 확인 중…') + '</span>', 'wide'] : null)
     ].filter(Boolean);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 마감일 YY-MM-DD + D-N · 접수 상태) · 접수 상태 색: D-7 이내 빨강 · 마감 슬레이트 · 그 외 파랑 */
+    var tbEndTxt = end ? String(end).slice(2, 10) : '';
+    var tbSub = '';
+    if (end) tbSub = st.code === 'done' ? ('마감 · D+' + Math.abs(Number(st.diff) || 0)) : (st.diff === 0 ? '오늘 마감' : ('D-' + st.diff + ' · ' + (st.code === 'upcoming' ? '접수예정' : '접수중')));
+    var tbCol = st.code === 'done' ? '#64748B' : ((st.diff != null && st.diff <= 7) ? '#DC2626' : '#2563EB');
+    var tbDist = null;
+    try {
+      var tbRef0 = polyRefPoint();
+      if (tbRef0 && isFinite(tbRef0.lat) && isFinite(tbRef0.lng)) {
+        for (var tgi = 0; tgi < addrs.length; tgi++) {
+          var tgeo = T.geo[tobGeoKey(n.id, tgi)];
+          if (tgeo && isFinite(tgeo[0]) && isFinite(tgeo[1])) { tbDist = Math.round(haversine(tbRef0.lat, tbRef0.lng, Number(tgeo[0]), Number(tgeo[1]))); break; }
+        }
+      }
+    } catch (eTbK0) {}
     /* v21.4.6 — 리스트 와이드 시트를 아래로 물리고 상세 카드를 띄운다(× 닫기 → 리스트 복귀) */
     dedTobSetSheetAway(true);
     var detEl = $('detail');
@@ -31828,6 +31939,7 @@
       line: '',
       meta: [n.sido + ' ' + n.sigungu, '담배소매인 공고 알리미 · ' + (n.noticeNo || '')].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: tbDist, k: '마감일', v: tbEndTxt, s: tbSub, c: tbCol, na: !tbEndTxt },
       note: ''
     });
     if (detEl) {
@@ -32458,18 +32570,29 @@
     var rate = rec.rate;
     var rateTxt = rate == null ? '–' : ((rate % 1 === 0 ? rate.toFixed(0) : rate.toFixed(1)) + '%');
     var telRaw = String(rec.tel || '').replace(/[^0-9+]/g, '');
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 현원 / 정원 + 증감 ±N%) · 하단 중복(충원율·정원/현원·전년 정원·전년 원아) 제거 */
+    var kinDist = null;
+    try {
+      var kinRef = polyRefPoint();
+      if (kinRef && isFinite(kinRef.lat) && isFinite(kinRef.lng) && rec.lat != null && rec.lng != null && isFinite(Number(rec.lat)) && isFinite(Number(rec.lng))) kinDist = Math.round(haversine(kinRef.lat, kinRef.lng, Number(rec.lat), Number(rec.lng)));
+    } catch (eKinD) {}
+    var kinEnr = (rec.enr != null && rec.enr !== '' && isFinite(Number(rec.enr))) ? Number(rec.enr) : null;
+    var kinCap = (rec.cap != null && Number(rec.cap) > 0) ? Number(rec.cap) : 0;
+    var kinDiff = (rec.rec != null && rec.rec !== '' && isFinite(Number(rec.rec))) ? Number(rec.rec) : ((rec.deltaAll != null && rec.deltaAll !== '' && isFinite(Number(rec.deltaAll))) ? Number(rec.deltaAll) : null);
+    var kinPct = null;
+    if (kinDiff != null && kinEnr != null) { var kinPrev = kinEnr - kinDiff; if (kinPrev > 0) kinPct = Math.round(kinDiff / kinPrev * 1000) / 10; }
+    var kinSub = (kinPct != null) ? ('증감 ' + (kinPct > 0 ? '+' : '') + kinPct + '%') : (rate != null ? ('충원율 ' + rateTxt) : '');
+    var kinVal = '', kinNa = true;
+    if (kinEnr != null && kinCap) { kinVal = fmt(kinEnr) + ' / ' + fmt(kinCap); kinNa = false; }
+    else if (kinEnr != null && kinEnr > 0) { kinVal = fmt(kinEnr); kinNa = false; }
     var spec = [];
     spec.push(['구분', '<span class="v">' + esc(rec.typeLabel + ' · ' + rec.구분) + '</span>']);
     spec.push(['위험도', '<span class="v" style="color:' + rk.color + ';font-weight:800">' + esc((rec.kind === 'closed' ? '폐원 추정' : rk.label) + ' — ' + dedKinRiskWhy(rec)) + '</span>', 'wide']);
     if (rec.exclReason) spec.push(['전환 가능 필터', '<span class="v"><em class="kex">제외 대상</em> ' + esc(kinExclLabel(rec.exclReason)) + ' — 기본 목록·카운트에서 제외</span>', 'wide']);
     if (rec.aptKind) spec.push(['단지·상가', '<span class="v">' + (rec.aptKind === 'apt' ? ('아파트 단지 매칭' + (rec.apt ? ' · ' + esc(rec.apt[0]) : '')) : '주소에 아파트·단지·상가 표기(추정)') + ' <em class="kapt">🏘 단지·상가</em></span>', 'wide']);
     if (rec.kind === 'closed') {
-      if (rec.cap) spec.push(['전년 정원', '<span class="v">' + fmt(rec.cap) + '명</span>']);
-      if (rec.enr != null) spec.push(['전년 원아', '<span class="v">' + fmt(rec.enr) + '명' + (rate != null ? ' (' + rateTxt + ')' : '') + '</span>']);
       spec.push(['공시 비교', '<span class="v">2025년 2차 명단에 있었으나 2026년 2차 명단에 없음 (주소 같은 명칭변경 제외)</span>', 'wide']);
     } else {
-      spec.push([rec.kind === 'daycare' ? '충족률 (현원/정원)' : '충원율', '<span class="v" style="color:' + rk.color + '">' + rateTxt + '</span>']);
-      if (rec.cap) spec.push(['정원 / 현원', '<span class="v">' + fmt(rec.cap) + '명 / ' + fmt(rec.enr) + '명</span>']);
       if (rec.kind === 'kinder' && rec.hist && rec.hist.length) {
         var parts = [];
         for (var i = 0; i < rec.hist.length; i++) { var h = rec.hist[i]; parts.push((KINDER_LABELS[i] || ('시점' + (i + 1))) + ' ' + (h && h[0] != null ? fmt(h[0]) : '–')); }
@@ -32514,6 +32637,7 @@
       line: '',
       meta: [rec.addr, srcNote].filter(Boolean).join(' · '),
       spec: spec,
+      kpi: { d: kinDist, k: '현원 / 정원', v: kinVal, u: '명', s: kinSub, c: rk.color, na: kinNa },
       note: ''
     });
   }
@@ -32951,13 +33075,17 @@
     var dd = naDdayOf(it.ym);
     var q = encodeURIComponent(it.name + ' ' + (it.addr || ''));
     var naver = 'https://map.naver.com/p/search/' + q;
-    /* v21.9.3 (#75639) — 신축APT 상세 카드 정리: 중복 요약 줄 · 세대수 구간 행 삭제 · 입주예정 27년 2월 단축 + D-day 추가
-       · 굵기는 「입주예정」·「D-day」·「총 세대수」만(exp-strong) · 분양 구분·주소는 보통 굵기(exp-lite) */
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 입주예정일 YYYY.MM + N세대·D-day) · 하단 중복(입주예정·D-day·총 세대수) 제거 */
+    var naMDist = null;
+    try {
+      var naMRef = polyRefPoint();
+      if (naMRef && isFinite(naMRef.lat) && isFinite(naMRef.lng) && isFinite(Number(it.lat)) && isFinite(Number(it.lng))) naMDist = Math.round(haversine(naMRef.lat, naMRef.lng, Number(it.lat), Number(it.lng)));
+    } catch (eNaD) {}
+    var naMYm = naYmShort(it.ym);
+    if (!/^\d{4}\.\d{2}$/.test(naMYm)) naMYm = '';
+    var naMSub = (Number(it.hh) > 0 ? (fmt(it.hh) + '세대') : '세대수 미제공') + (dd ? (' · ' + dd) : '');
     var spec = [
       ['분양 구분', '<span class="v">' + esc(tag) + '</span>', '', 'exp-lite'],
-      ['입주예정', '<span class="v"><b>' + esc(ymTxt) + '</b></span>', '', 'exp-strong'],
-      dd ? ['D-day', '<span class="v"><b>' + esc(dd) + '</b></span>', '', 'exp-strong'] : null,
-      ['총 세대수', '<span class="v"><b>' + fmt(it.hh) + '세대</b></span>', '', 'exp-strong'],
       it.addr ? ['주소', '<span class="v">' + esc(it.addr) + '</span>', 'wide', 'exp-lite'] : null,
       ['길찾기', '<span class="v"><a class="na-link" href="' + esc(naver) + '" target="_blank" rel="noopener noreferrer">네이버 지도 보기 ↗</a></span>', 'wide']
     ].filter(Boolean);
@@ -32970,6 +33098,7 @@
       line: '',
       meta: '',
       spec: spec,
+      kpi: { d: naMDist, k: '입주예정일', v: naMYm, s: naMSub, c: '#2563EB', na: !naMYm },
       note: ''
     });
     detailAeroUrl = aeroSearchUrl(it.name); syncDetailAero();   /* v21.9.22 (#78266) — 신축APT 상세 카드 [거리뷰] 옆 [조감도 · 배치도] */
@@ -33371,14 +33500,22 @@
     var cyTxt = P.cycleIndex <= 1 ? '1차 (추정)' : (P.cycleIndex + '차 재계약 (추정)');
     var naver = 'https://map.naver.com/p/search/' + encodeURIComponent(P.disp + ' ' + (P.addr || ''));
     /* v21.9.3 (#75625) — 만료점검 상세 카드 정리: 중복 부제(지정일·차수·만료 D-day) · 위치 행 · 업종 행 삭제
-       · 날짜 YY-MM-DD 단축 · 굵기는 「만료 예정(추정)」·「소매인 구분」 2개만(exp-strong), 나머지는 보통 굵기(exp-lite) */
+       · 날짜 YY-MM-DD 단축 · 굵기는 「만료 예정(추정)」·「소매인 구분」 2개만(exp-strong), 나머지는 보통 굵기(exp-lite)
+       v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 만료일 YY-MM-DD + D-N) · D-90 이내 빨강 · D-180 이내 주황 · 그 외 파랑 · 하단 중복(만료일·D-day) 제거 */
     function dtShort(v) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || '')); return m ? (m[1].slice(2) + '-' + m[2] + '-' + m[3]) : String(v || ''); }
+    var exDist = null;
+    try {
+      var exRef = polyRefPoint();
+      if (exRef && isFinite(exRef.lat) && isFinite(exRef.lng) && isFinite(Number(P.lat)) && isFinite(Number(P.lng))) exDist = Math.round(haversine(exRef.lat, exRef.lng, Number(P.lat), Number(P.lng)));
+    } catch (eExD) {}
+    var exRem = (P.remainDays != null && P.remainDays !== '' && isFinite(Number(P.remainDays))) ? Number(P.remainDays) : null;
+    var exCol = (exRem == null) ? '#2563EB' : (exRem <= 90 ? '#DC2626' : (exRem <= 180 ? '#EA580C' : '#2563EB'));
+    var exVal = P.expDate ? dtShort(P.expDate) : '';
+    var exSub = (exRem != null) ? (((exRem < 0 ? 'D+' + Math.abs(exRem) : 'D-' + exRem)) + ' · 추정') : '';
     var spec = [
       P.addr ? ['주소', '<span class="v">' + esc(P.addr) + '</span>', 'wide', 'exp-lite'] : null,
       ['지정일', '<span class="v">' + esc(dtShort(P.licenseDate)) + '</span>', '', 'exp-lite'],
-      ['만료 예정(추정)', '<span class="v"><b>' + esc(dtShort(P.expDate)) + '</b></span>', '', 'exp-strong'],
       ['차수', '<span class="v">' + esc(cyTxt) + '</span>', '', 'exp-lite'],
-      ['D-day', '<span class="v">D-' + esc(String(P.remainDays)) + '</span>', '', 'exp-lite'],
       ['소매인 구분', '<span class="v"><b>' + esc(tm.label) + '</b></span>', '', 'exp-strong'],
       ['길찾기', '<span class="v"><a class="na-link" href="' + esc(naver) + '" target="_blank" rel="noopener noreferrer">네이버 지도 보기 ↗</a></span>', 'wide']
     ].filter(Boolean);
@@ -33391,6 +33528,7 @@
       line: '',
       meta: '',
       spec: spec,
+      kpi: { d: exDist, k: '만료일', v: exVal, s: exSub, c: exCol, na: !exVal },
       note: ''
     });
     if (detEl) {
@@ -34114,13 +34252,23 @@
     var geoRow = (gD.geo === 'snap')
       ? ['위치', '<div class="tbb-geo" data-geo="snap"><i></i>상가동 실위치</div>', 'wide', 'exp-lite']
       : (gD.geo === 'rep' ? ['위치', '<div class="tbb-geo rep" data-geo="rep"><i></i>단지 대표좌표</div>', 'wide', 'exp-lite'] : null);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 폐점일 YY-MM-DD + D+N 경과 · 슬레이트) · 하단 중복(폐업일) 제거 */
+    var clDist = null;
+    try {
+      var clRef = polyRefPoint();
+      var clG0 = clClosedGeoOf(P);
+      if (clRef && isFinite(clRef.lat) && isFinite(clRef.lng) && clG0 && isFinite(Number(clG0.lat)) && isFinite(Number(clG0.lng))) clDist = Math.round(haversine(clRef.lat, clRef.lng, Number(clG0.lat), Number(clG0.lng)));
+    } catch (eClD) {}
+    var clDays = P.closeDate ? dedDaysFromToday(P.closeDate) : null;
+    var clVal = P.closeDate ? dtShort(P.closeDate) : '';
+    if (clVal === '—') clVal = '';
+    var clSub = (clDays != null) ? ('D+' + Math.abs(clDays) + ' 경과') : '';
     var spec = [
       P.addr ? ['주소', '<span class="v">' + esc(P.addr) + '</span>', 'wide', 'exp-lite'] : ['주소', '<span class="v">주소 미상</span>', 'wide', 'exp-lite'],
       geoRow,
       ['유형', '<span class="v"><b>' + esc(P.kindLabel) + '</b></span>', '', 'exp-strong'],
       ['영업기간', '<span class="v">' + esc(termTxt) + '</span>', '', 'exp-lite'],
       ['개업일', '<span class="v">' + esc(openTxt) + '</span>', '', 'exp-lite'],
-      ['폐업일', '<span class="v"><b>' + esc(closeTxt) + '</b></span>', '', 'exp-strong'],
       ['폐업 구분', '<span class="v">' + esc(P.closeType) + '</span>', '', 'exp-lite'],
       ['브랜드', '<span class="v">' + esc(P.brandLabel) + (P.brandCode !== P.brandLabel ? (' (' + esc(P.brandCode) + ')') : '') + '</span>', '', 'exp-lite'],
       (P.kind !== 'actual') ? ['전환 브랜드', '<span class="v"><b>' + esc(convTxt) + '</b></span>', 'wide', 'exp-strong'] : null,
@@ -34131,7 +34279,8 @@
     var detEl = $('detail');
     if (detEl) detEl.classList.remove('tob-closing');
     try { if (P.hasCoord) { var _gd0 = clClosedGeoOf(P); if (_gd0 && isFinite(_gd0.lat) && isFinite(_gd0.lng)) _pendingDetailGeo = { lat: Number(_gd0.lat), lng: Number(_gd0.lng), t: Date.now() }; } } catch (ePG7) {}
-    openLayerDetail({ badge: P.kindShort, color: P.color, name: P.disp, line: '', meta: '', spec: spec, note: '' });
+    openLayerDetail({ badge: P.kindShort, color: P.color, name: P.disp, line: '', meta: '', spec: spec, note: '',
+      kpi: { d: clDist, k: '폐점일', v: clVal, s: clSub, c: '#475569', na: !clVal } });
     if (detEl) {
       detEl.classList.add('tob-detail');
       detEl.style.animation = 'none';
@@ -34543,10 +34692,8 @@
     var ty = rdvTypeOf({ type: P.type });
     var units = P.plannedUnits;
     var short = rdvLatestShort(P.latestNote);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 계획 세대수 + 진행 단계) · 하단 중복(거리·예정 세대수·추진단계) 제거 */
     var spec = [
-      (dist != null) ? ['거리', '<span class="v">직선 ' + compDistTxt(dist) + ' · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      units ? ['예정 세대수', '<span class="v">' + fmt(units) + '세대</span>', '', 'exp-strong'] : null,
-      P.stage ? ['추진단계', '<span class="v">' + esc(P.stage) + '</span>', '', 'exp-lite'] : null,
       P.implementer ? ['사업시행자', '<span class="v">' + esc(P.implementer) + '</span>', '', 'exp-lite'] : null,
       ((P.sido || P.sg) ? ['지역', '<span class="v">' + esc([P.sido, P.sg].filter(Boolean).join(' ')) + '</span>', 'wide', 'exp-lite'] : null),
       (short ? ['최신', '<span class="v">' + esc(short) + '</span>', 'wide', 'exp-lite'] : null),
@@ -34556,7 +34703,8 @@
     var detEl = $('detail');
     if (detEl) detEl.classList.remove('tob-closing');
     try { if (P.hasCoord) _pendingDetailGeo = { lat: P.lat, lng: P.lng, t: Date.now() }; } catch (eRPG) {}
-    openLayerDetail({ badge: ty.label, color: ty.color, name: P.name, line: '', spec: spec });
+    openLayerDetail({ badge: ty.label, color: ty.color, name: P.name, line: '', spec: spec,
+      kpi: { d: dist, k: '계획 세대수', v: units ? fmt(units) : '', u: '세대', s: P.stage || '단계 미상', c: '#2563EB', na: !units } });
     if (detEl) {
       detEl.classList.add('tob-detail');
       detEl.style.animation = 'none';
@@ -35241,11 +35389,25 @@
     var fKey = arcFloorKey(it);
     var F = A.floorCache[fKey];
     var fTxt = arcFloorTxt(F, P);
+    /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 신축예정 D-N 또는 공사중 + 예정·착공일 · 주황/파랑) · 하단 중복(거리·구분·상태·착공예정) 제거 */
+    var arK = '신축예정', arV = '', arS = '', arC = '#2563EB', arNa = true;
+    if (P.plan) {
+      var arDd = arcDday8(P.sched8);
+      arK = P.planLabel || '신축예정';
+      arV = isFinite(arDd) ? (arDd > 0 ? ('D-' + arDd) : 'D-DAY') : '';
+      arS = (P.schedDelay ? '연기 ' : '예정 ') + (arcDot8(P.sched8) || '');
+      arC = '#EA580C';
+      arNa = !arV;
+    } else if (P.phase === 'site') {
+      arK = '공사중';
+      arV = '공사중';
+      arS = arcDay8(it.realStcnsDay) ? ('착공 ' + arcFmtDay(it.realStcnsDay)) : '';
+      arC = '#2563EB';
+      arNa = false;
+    } else {
+      arS = arcDay8(it.archPmsDay) ? ('허가 ' + arcFmtDay(it.archPmsDay)) : '';
+    }
     var spec = [
-      (dist != null) ? ['거리', '<span class="v">직선 ' + compDistTxt(dist) + ' · ' + compWalkTxt(dist) + '</span>', '', 'exp-strong'] : null,
-      ['구분', '<span class="v"><b style="color:' + P.stColor + '">' + esc(P.badge) + '</b>' + (P.plan ? ' · <b style="color:#B45309">' + esc(P.planLabel) + '</b>' : (P.phase === 'site' ? ' · <b style="color:' + P.stColor + '">공사중(사용승인 전)</b>' : '')) + '</span>', '', 'exp-strong'],
-      ['상태', '<span class="v"><b style="color:' + stDef.color + '">' + esc(stDef.full) + '</b></span>', '', 'exp-strong'],
-      P.plan ? ['착공' + (P.schedDelay ? '연기' : '예정'), '<span class="v"><b style="color:#B45309">' + esc(P.planTxt) + '</b></span>', '', 'exp-strong'] : null,
       arcDay8(it.archPmsDay) ? ['허가일', '<span class="v">' + esc(arcFmtDay(it.archPmsDay)) + '</span>', '', 'exp-lite'] : null,
       arcDay8(it.stcnsSchedDay) ? ['착공예정일', '<span class="v">' + esc(arcFmtDay(it.stcnsSchedDay)) + '</span>', '', 'exp-lite'] : null,
       arcDay8(it.stcnsDelayDay) ? ['착공연기일', '<span class="v">' + esc(arcFmtDay(it.stcnsDelayDay)) + '</span>', '', 'exp-lite'] : null,
@@ -35262,7 +35424,8 @@
     var detEl = $('detail');
     if (detEl) detEl.classList.remove('tob-closing');
     try { if (P.hasCoord) _pendingDetailGeo = { lat: P.lat, lng: P.lng, t: Date.now() }; } catch (eP) {}
-    openLayerDetail({ badge: P.badge, color: P.stColor, name: P.name, line: '', spec: spec });
+    openLayerDetail({ badge: P.badge, color: P.stColor, name: P.name, line: '', spec: spec,
+      kpi: { d: dist, k: arK, v: arV, s: arS, c: arC, na: arNa } });
     if (detEl) {
       detEl.classList.add('tob-detail');
       detEl.style.animation = 'none';
@@ -36254,6 +36417,7 @@
       if (el.matches('#topModeBar .tmchip')) return 'top:' + (el.id || txt(el));
       if (el.matches('#dsChips .ds-chip')) return 'ch:' + (el.getAttribute('data-ch') || txt(el));
       if (el.matches('#dsPkBody .ds-pk-chip')) return 'pk:' + pkKey(el);
+      if (el.matches('.idrow')) return 'idrow:' + (el.getAttribute('data-trk') || txt(el));
       if (el.matches('#dsNaTabs button[data-na-year]')) return 'natab:' + el.getAttribute('data-na-year');
       if (el.matches('#dsExpTabs button[data-ex-year]')) return 'extab:' + el.getAttribute('data-ex-year');
       if (el.matches('#dsClosedTabs button[data-cl-year]')) return 'cltab:' + el.getAttribute('data-cl-year');
@@ -36269,7 +36433,7 @@
       if (el.matches('.rd-row')) return 'rdrow:' + (el.getAttribute('data-rdid') || txt(el));
       return '';
     }
-    var SEL = '#topModeBar .tmchip, #dsChips .ds-chip, #dsPkBody .ds-pk-chip, #dsNaTabs button[data-na-year], #dsExpTabs button[data-ex-year], #dsClosedTabs button[data-cl-year], .trow, .krow, .cl-row, .ex-row, .na-row, .ar-row, .rd-row';
+    var SEL = '#dsChips .ds-chip, #dsPkBody .ds-pk-chip, #dsNaTabs button[data-na-year], #dsExpTabs button[data-ex-year], #dsClosedTabs button[data-cl-year], .trow, .krow, .cl-row, .ex-row, .na-row, .ar-row, .rd-row, .idrow';   /* v21.9.30.39 (#87380) — 상단 모드 칩(.tmchip) 제외 · 사이드 메뉴 리스트 행(.idrow) 추가 */
     function add(k) { if (!k) return false; if (!VSET[k]) { VSET[k] = 1; VN++; return true; } return false; }
     function apply() {
       var els = document.querySelectorAll(SEL);
@@ -36286,12 +36450,8 @@
       var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
       if (t) note(t);
     }, true);
-    /* 현재 활성(active) 상단 모드 칩도 방문으로 기록 (초기 분석지도 포함 · 모드 전환 시 syncTopModeBar 가 호출) */
-    function syncActive() {
-      var act = document.querySelectorAll('#topModeBar .tmchip.active');
-      for (var i = 0; i < act.length; i++) { var k = vKey(act[i]); if (k) { if (add(k)) { try { act[i].classList.add('vs'); } catch (e1) {} } } }
-      apply();
-    }
+    /* v21.9.30.39 (#87380) — 상단 모드 칩은 방문 기록·흔적(.vs) 대상에서 제외 · 리스트 행/필터 칩만 다시 입힌다 */
+    function syncActive() { apply(); }
     /* 목록·칩·탭이 다시 그려지면(childList) 방문 흔적을 다시 입힌다 */
     var qT = 0;
     function queueApply() { if (qT) return; qT = setTimeout(function () { qT = 0; try { apply(); } catch (e0) {} }, 0); }
@@ -36428,11 +36588,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.38';
+  var APP_VERSION = '2027.01.01-v21.9.30.39';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.39 — (#87269·#87272) 전 카테고리 중간 상세 카드 상단 2칸 KPI 헤드라인 통일(좌 거리·도보 | 우 핵심 지표 + 보조 1줄 · 기존 경쟁점 카드 2칸 박스 톤 · 컴팩트 높이) — 숙박/콘도/펜션/도시민박 객실수(N실·면적) · 캠핑장 사이트수(미제공·면적) · 학원/교습소 운영 인원(일시수용 우선→정원) · 도서관/독서실 열람석·정원(N석) · 유치원/어린이집 현원(정원 N명·충원율 %) · 학교/대학교 학생수(대학은 실데이터 입학정원) · 지하철역 일평균 이용객(승·하차 합계) · 버스정류장 노선 N개(주요 노선 요약) · 병원 병상수(종별) · 공공기관 근무자수(실인원→정원·기관 구분) · 물류센터/백화점·아울렛 종사자수(원천에 없음 미제공·연면적) · 낚시터 수용자수(유형) · 스포츠/탐방로 관람석·이용인원(종목·공원명·거리) · 골프장 회원수(면적) · 공단/기업 종업원수(국민연금·기업/업종) · 인력소 운영시간(원천에 없음 미제공·유료/무료) · 폐점점검 폐점일+D+N 경과(슬레이트) · 만료점검 만료일+D-N(D-90 빨강·D-180 주황) · 담배공고 마감일+D-N·접수 상태 · 신축APT 입주예정일 YYYY.MM+N세대 · 건축인허가 신축예정 D-N/공사중+예정·착공일(주황/파랑) · 정비구역 계획 세대수+진행 단계 · 노유자시설(점검) 현원/정원+증감 ±N% — 값이 없으면 가짜 수치 없이 슬레이트 「미제공」 · 하단 일반 2열 칸에서 중복 수치(거리·핵심 지표·보조 1줄) 제거(유형·인허가/설립일·전화·주소·면적 등 실무 보조 정보만) · 경쟁점/담배소매인 카드·왼쪽 사이드 목록 메뉴는 기존 유지 · (#87286·#87291) 지도 중앙 안내 버튼(#btnLocGuide·#guidePill) 문구를 「현 위치 상권분석 시작」 하나로 항상 고정(GPS 대기·전국 뷰 폴백에서도 문구가 바뀌지 않음) · 클릭 시 GPS 시도 → 거부·불가면 주소 검색창 포커스 · (#87303·#87308) 상단 9개 모드 칩 아이콘 컬러 2계열 통일(담배소매인·폐점점검·만료점검·담배공고 슬레이트 #475569 / 신축APT·건축인허가·정비구역·노유자시설(점검) 시그니처 블루 #2563EB · active 칩은 기존 파랑 배경+흰 아이콘 유지) · (#87325) PC(≥1024px) 복합상권 과밀 안내 배너를 우측 상단 → 상단 9개 모드 칩 바 바로 아래 좌측 정렬(left 436px·top 86px·컴팩트 · zoneBadge가 보이면 top 112px · 모바일 기존 유지) | (#87337·#87351) 특이사항 「대단지 {이름} {N}세대 배후」 초록 카드를 빨강/파랑 카드와 같은 2줄 구조로 — 2줄 보조 「일부세대 흡수 판단 필요」(일부 동만 그리드 포함이면 「{inN}/{allN}동 포함 · 일부세대 흡수 판단 필요」) | (#87380) 상단 9개 모드 칩 바의 .vs 방문 점·연한 파랑 틴트/테두리 흔적 전부 제거(선택된 칩만 기존 파랑 active) · 방문 흔적은 왼쪽 사이드 메뉴 리스트 행(전용 모드 8개 목록 행·필터/서브 목록 행 + 분석지도 사이드 메뉴 .idrow 행)에만 같은 톤 유지 | (#87362·#87365·#87367) 타이포 위계 정돈 — 경쟁점 목록 최인접 1위 13.5px/700 #0F172A · 나머지 13px/500 #1E293B · 보조 거리 11.5px/400 #64748B / 사이드 시트 일반 목록 행(.idrow) 13px/500 #1E293B(최근접 1위만 700 #0F172A) · 보조 11.5px/400 #64748B · 클릭 흔적(.sel-trace) 굵기 900→700 · ?v=219339',
     '2027.01.01-v21.9.30.38 — (#87159·#87162) 하단 시트·유동 범례 로딩 문구 「상권 조사중」 → 「상권 분석중」 통일(4곳: zone-scanning 시트 미니바·시트 합계값·유동 범례 / survey-busy 시트 미니바) — 점(..·...) 없음 · 글자 호흡 깜빡임 애니메이션(zsBreath) 제거 · 기존 상단 진행 바 유지 | (#87182·#87195·#87207) 유사 숙박 5종(숙박업 · 콘도·관광숙박 · 펜션·민박 · 도시민박 · 캠핑장) 상세 카드 공통 템플릿 — 필드 순서·라벨·스타일 통일(거리 → 유형 → 객실수[캠핑장은 사이트수] → 면적 → 인허가일 → 주소) · 값이 없으면 빈칸 대신 「미제공」(객실수·사이트수·면적·인허가일 · 숙박업 요약의 「객실 미기재」도 「객실 미제공」) · 인허가일 YYYY.MM.DD 표기 통일 · 상단 [거리뷰] 버튼은 숙박업 카드에도 좌표를 넘겨 목록·마커 어느 경로로 열어도 표시 · ?v=219338',
     '2027.01.01-v21.9.30.37 — (#87057·#87087·#87092) 스플래시 정리 + PC(≥1024px) 상단 수평 1줄 절충안: ① (#87057) 스플래시 일러스트(cvs-4brands.png · ?v=219337) 중앙 핀을 1안(미니멀 핀 + 반경 아크)으로 교체 · 중복 정사각 아이콘(.ss-mark) 제거 · CVS SITE:MAP 워드마크와 로딩 스피너를 일러스트 바로 아래로 끌어올려 간격 정리 ② (#87087·#87092) PC ≥1024px 에서 왼쪽 「1안 로고 + CVS SITE:MAP + 4사 스트립 + 검색창」을 한 장의 화이트 카드로 묶고 오른쪽 9개 모드 칩 바를 카드 세로 중앙에 수평 1줄 정렬 — 1280×900 에서 노유자시설(점검) 끝까지 잘림·가로 스크롤 0(9칩 폰트 11px·패딩·간격 미세 최적화 · --top-h 98px 유지 · 카드 상단 파란 테두리 없음) · 1안 로고·9칩 아이콘·방문 흔적(.vs)·우측 레일 유지 · 모바일(390×844)·900~1023px 기존 유지 ③ (#87121) 중심 SITE → 선택 항목 방향 점선(빨간 점선·화살촉)이 빨간 SITE 원·「SITE」 라벨 위로 삐져나오던 z-order 버그 — 선 시작점을 SITE 마커 실측 반지름 + 2px 바깥으로 밀고, 아래쪽으로 향하면 「SITE」 라벨 사각형(+2px)을 지난 지점부터 그려 원·라벨이 항상 선 위에 보이게 수정 · ?v=219337',
     '2027.01.01-v21.9.30.36 — (#86977·#87016·#87028·#87040) 오른쪽 플로팅 메뉴 전 모드 통일 + 상단 브랜드 헤더 상시 표시 + 세션 방문(visited) 흔적: ① (#86977) 분석지도·담배소매인·폐점점검·만료점검·담배공고·신축APT·건축인허가·정비구역·노유자시설 전 9모드에서 오른쪽 플로팅 메뉴(우측 레일 9항목: 내위치·반경·다각형·레이어·범례·거리뷰·일반/위성·＋/－ + 권역·레이어·범례 팝오버) 항상 표시 — 전용 모드 7종의 레일 항목·팝오버 숨김 규칙 제거 · 모바일 전용 모드 목록 시트는 신축APT·노유자도 기본 접힘(56px)으로 통일하고 접힘 상태 높이를 56px 고정값으로 계산해 레일이 어중간한 높이·아이콘 전용으로 굳지 않게 정리 · 지도 드래그·줌 중에만 .rail-hide 로 잠깐 숨겼다가 정지 후 약 400ms 뒤 복귀 · 전용 모드에서 반경·도보·차량 선택/적용·다각형은 기존처럼 분석지도로 복귀 ② (#87016) 상단 9개 모드 칩 활성(active) 스타일 9개 전부 유지 + 이번 세션에 눌러본(방문한) 칩은 연한 파랑 틴트 테두리·우상단 작은 파랑 점으로 흔적 유지(세션 Set · localStorage 저장 없음 · active 칩은 기존 파랑 그대로) ③ (#87028) 각 모드 내부 필터 칩(#dsChips .ds-chip · 관심지역 #dsPkBody .ds-pk-chip)·연도 탭(#dsNaTabs·#dsExpTabs·#dsClosedTabs)·목록 행(#dsBody .trow/.krow/.cl-row/.ex-row/.na-row/.ar-row/.rd-row · 담배소매인 #tbPanelBody .trow)에도 같은 방문 흔적 — 필터·정렬·지도 이동으로 목록이 다시 그려져도 자동 재적용 ④ (#87040) 분석지도처럼 상단 브랜드 헤더(1안 로고 + CVS SITE:MAP + 4사 미니 아이콘 바)를 전 9모드 PC·모바일에서 상단 고정 상시 표시 — 전용 모드에서 .top 안 브랜드 헤더(.apphead)만 남기고 검색창·진행률·안내 알약 숨김 · 모바일 모드 칩 바는 헤더 아래(44px)로 내려 겹침 0 · PC는 헤더(16~46px)·목록 시트(60px~)·모드 칩 바(436px 열, 54px) 제자리에서 겹침 0 · ?v=219336',
@@ -38116,6 +38277,7 @@
     var dp = $('dPoi'); if (dp) dp.classList.add('hidden');
     var ds = $('dSpec'); if (ds) ds.classList.add('hidden');
     var dsn = $('dSpecNote'); if (dsn) dsn.classList.add('hidden');
+    dkpiHide();   /* v21.9.30.39 — 담배소매인 카드(기존 tbb 블록) 유지 */
     var dl = $('dLand'); if (dl) dl.classList.add('hidden');
     var dx = $('dXray'); if (dx) dx.classList.add('hidden');
     var cpr = $('cpReport'); if (cpr) cpr.classList.add('hidden');
@@ -38622,81 +38784,77 @@
     var kk = String(it.k || it.sub || '').trim();
     var distTxt = (dist != null) ? ('직선 ' + fmt(dist) + 'm · ' + compWalkTxt(dist)) : '';
     if (k === 'dept_outlet' || k === 'study_room' || k === 'golf' || k === 'sports' || k === 'fishing' || k === 'trail' || k === 'logistics') {
-      var rows = [];
+      /* v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI(좌 거리 | 우 핵심 지표 + 보조 1줄) 통일 · 실데이터 없는 값은 미제공(가짜 숫자 금지) · 하단 중복 수치 제거 */
+      var rows = [], ekpi = null;
       function addR(label, val, wide, cls) { if (val == null || val === '') return; rows.push([label, '<span class="v">' + esc(String(val)) + '</span>', wide ? 'wide' : '', cls || 'exp-lite']); }
+      var exAreaT = poiExtAreaTxt(it.area);
       if (k === 'dept_outlet') {
         addR('구분', kk);
-        addR('거리', distTxt, false, 'exp-strong');
-        addR('시설면적', poiExtAreaTxt(it.area));
         addR('인허가일', it.licenseDate || '');
         addR('주소', it.addr || '', true);
+        ekpi = { d: dist, k: '종사자수', v: '', s: '연면적 ' + (exAreaT || '미제공'), c: '#2563EB', na: true };
       } else if (k === 'study_room') {
+        var exSeatN = Number(it.seat) > 0 ? Number(it.seat) : 0;
         addR('구분', kk);
-        addR('거리', distTxt, false, 'exp-strong');
-        if (Number(it.seat) > 0) addR('정원', fmt(Number(it.seat)) + '석');
         addR('전화', it.tel || '');
         addR('주소', it.addr || '', true);
+        ekpi = { d: dist, k: '열람석·정원', v: exSeatN ? fmt(exSeatN) : '', u: '석', s: '독서실 정원', c: '#2563EB', na: !exSeatN };
       } else if (k === 'golf') {
+        var exMemN = Number(it.members) > 0 ? Number(it.members) : 0;
         addR('구분', kk);
-        addR('거리', distTxt, false, 'exp-strong');
-        if (Number(it.members) > 0) addR('회원수', '회원 ' + fmt(Number(it.members)) + '명');
-        addR('면적', poiExtAreaTxt(it.area));
         addR('인허가일', it.licenseDate || '');
         addR('주소', it.addr || '', true);
+        ekpi = { d: dist, k: '회원수', v: exMemN ? fmt(exMemN) : '', u: '명', s: '면적 ' + (exAreaT || '미제공'), c: '#15803D', na: !exMemN };
       } else if (k === 'sports') {
+        var exCapN = Number(it.cap) > 0 ? Number(it.cap) : 0;
         addR('구분', kk);
-        addR('거리', distTxt, false, 'exp-strong');
-        if (Number(it.cap) > 0) addR('수용인원', '수용 ' + fmt(Number(it.cap)) + '명');
-        addR('면적', poiExtAreaTxt(it.area));
-        addR('가능 종목', it.ev || '');
+        addR('면적', exAreaT);
         addR('주소', it.addr || '', true);
+        ekpi = { d: dist, k: '관람석·이용인원', v: exCapN ? fmt(exCapN) : '', u: '명', s: (it.ev || ''), c: '#2563EB', na: !exCapN };
       } else if (k === 'fishing') {
-        addR('유형', kk);
-        addR('거리', distTxt, false, 'exp-strong');
+        var exFCapN = Number(it.cap) > 0 ? Number(it.cap) : 0;
         addR('운영 형태', it.wty || '');
         addR('어종', it.fish || '');
-        if (Number(it.cap) > 0) addR('최대 수용인원', '최대 ' + fmt(Number(it.cap)) + '명');
         var feeT = String(it.fee == null ? '' : it.fee).trim();
         if (feeT && feeT !== '0') addR('요금', feeT);
         addR('주소', it.addr || '', true);
+        ekpi = { d: dist, k: '수용자수', v: exFCapN ? fmt(exFCapN) : '', u: '명', s: kk || '유형 미제공', c: '#0E7490', na: !exFCapN };
       } else if (k === 'trail') {
-        addR('국립공원', it.park ? (it.park + '국립공원') : '');
         addR('구간', it.sub || it.k || '');
-        addR('거리', distTxt, false, 'exp-strong');
-        addR('길이', poiExtLenTxt(it.len));
         var tUp = poiExtMinTxt(it.up), tDn = poiExtMinTxt(it.dn);
         if (tUp || tDn) addR('소요시간', [tUp ? '오르기 ' + tUp : '', tDn ? '내려오기 ' + tDn : ''].filter(Boolean).join(' · '));
+        ekpi = { d: dist, k: '관람석·이용인원', v: '', s: [(it.park ? (it.park + '국립공원') : ''), poiExtLenTxt(it.len)].filter(Boolean).join(' · '), c: '#2563EB', na: true };
       } else if (k === 'logistics') {
         addR('관련법', kk);
-        addR('거리', distTxt, false, 'exp-strong');
-        addR('보관면적', poiExtAreaTxt(it.area));
         if (Number(it.cold) > 0) addR('냉동·냉장', poiExtAreaTxt(it.cold));
         addR('취급품목', it.goods || '');
         addR('주소', it.addr || '', true);
+        ekpi = { d: dist, k: '종사자수', v: '', s: '연면적 ' + (exAreaT || '미제공'), c: '#2563EB', na: true };
       }
-      openLayerDetail({ badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '', spec: rows, note: '', lat: lat, lng: lng });
+      openLayerDetail({ badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '', spec: rows, note: '', lat: lat, lng: lng, kpi: ekpi });
       return;
     }
     if (k === 'pension' || k === 'condo' || k === 'camping' || k === 'urban_bnb') {
-      /* v21.9.30.38 (#87182·#87207) — 유사 숙박 4종도 숙박업과 같은 공통 템플릿(거리·유형·객실수(캠핑장은 사이트수)·면적·인허가일·주소 · 없으면 「미제공」) + 상단 [거리뷰] */
+      /* v21.9.30.38 (#87182·#87207) — 유사 숙박 4종도 숙박업과 같은 공통 템플릿(유형·인허가일·주소 · 없으면 「미제공」) + 상단 [거리뷰]
+         v21.9.30.39 (#87269·#87272) — 상단 2칸 KPI: 좌 거리 | 우 객실수(캠핑장 사이트수) + 면적 */
+      var lc0 = lodgingCardSpec({ dist: dist, type: kk || def.label, rooms: it.rooms, camping: k === 'camping', area: it.area, licenseDate: it.licenseDate, addr: it.addr, color: k === 'camping' ? '#15803D' : '#2563EB' });
       openLayerDetail({
         badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '',
-        spec: lodgingCardSpec({ dist: dist, type: kk || def.label, rooms: it.rooms, camping: k === 'camping', area: it.area, licenseDate: it.licenseDate, addr: it.addr }),
+        spec: lc0.spec, kpi: lc0.kpi,
         note: '', lat: lat, lng: lng
       });
       return;
     }
     var rooms = (!def.noRooms && Number(it.rooms) > 0) ? Number(it.rooms) : 0;
     var area = Number(it.area) > 0 ? Number(it.area) : 0;
+    /* v21.9.30.39 (#87269·#87272) — 인력소: 상단 2칸 KPI(거리 | 운영시간 — 원천에 필드 없음 → 미제공 + 유료/무료) · 하단 중복(거리·구분) 제거 */
     var spec = [
-      (it.sub ? ['구분', '<span class="v">' + esc(it.sub) + '</span>', '', 'exp-lite'] : null),
-      (dist != null ? ['거리', '<span class="v">' + distTxt + '</span>', '', 'exp-strong'] : null),
-      (rooms ? ['객실수', '<span class="v">' + fmt(rooms) + '실</span>', '', 'exp-lite'] : null),
-      (area ? ['시설면적', '<span class="v">' + fmt(Math.round(area)) + '㎡</span>', '', 'exp-lite'] : null),
       (it.licenseDate ? ['인허가일', '<span class="v">' + esc(it.licenseDate) + '</span>', '', 'exp-lite'] : null),
       (it.addr ? ['주소', '<span class="v">' + esc(it.addr) + '</span>', 'wide', 'exp-lite'] : null)
     ].filter(Boolean);
-    openLayerDetail({ badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '', spec: spec, note: '', lat: lat, lng: lng });
+    var gkpi = null;
+    if (k === 'job_center') gkpi = { d: dist, k: '운영시간', v: '', s: kk, c: '#2563EB', na: true };
+    openLayerDetail({ badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '', spec: spec, note: '', lat: lat, lng: lng, kpi: gkpi });
   }
   window.MM = {
     state: state,
