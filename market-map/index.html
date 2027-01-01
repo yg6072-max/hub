@@ -38572,11 +38572,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.48';
+  var APP_VERSION = '2027.01.01-v21.9.30.49';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.49 — (#88620·#88632·#88647) 인력소 레이어를 「현장·일용직 직업소개소」만 표시 + 「유료/무료」 라벨·배지 전면 제거: ① (#88620·#88647) 원본 gz(data/poi-ext/job_center)는 유지하고 앱 로드 시 상호 기준 정밀 필터 — 「무료」(공공·복지·대한노인회·시니어·장애인·자활·상공회의소 등) 1,309곳 전부 제외 + 「유료」 중 비-현장직 키워드(간병·요양·산모·산후·케어 등 돌봄 / 파출·가사·도우미 등 가사 / 여성·복지·장애인·다문화 등 복지 / 컨설팅·커리어·스카우트·엔터 등 사무·연예 / 맘 브랜드) 2,326곳 제외 → 전국 16,145곳 → 12,510곳(제외 3,635곳 · 현장 일용직 인력소개소만 유지, 「테크노인력·이노인력개발·청년인력·새마을인력·농가사랑인력·건설 안전도우미」 오탐 방지) ② (#88632) 「무료/유료 의미 없어」 — 목록 행의 유료/무료 구분 텍스트 제거(상호 | 거리만) · 상세 카드 KPI 보조문구에서 유료/무료 제거 · 지도 마커 라벨 「인력(유)/인력(무)」 → 「인력」 · ?v=219349',
     '2027.01.01-v21.9.30.48 — (#88542) [토지이용계획] 칩 1클릭 직통: SITE 번지의 19자리 PNU를 계산해 토지이음 필지 상세(https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?chk=0&isNoScr=script&mode=search&pnu={PNU}&selGbn=umd)로 바로 열림 — PNU = 시군구(5)+법정동(5)+필지구분(1=대지·2=산)+본번(4)+부번(4) · ① SITE 주소(state.centerAddr)의 지번 + 법정동코드10(state.bjdong 또는 resolveDongFromText) 우선(예: 양양읍 남문리 50-2 → 5183025021100500002 · 대전 유성구 죽동 712-1 → 3020012100107120001) · ② 주소로 못 만들면 가까운 건물(25m)의 pnu·sd/gb/bun/ji → eumPnuOf 변환 · ③ 둘 다 없을 때만 예전처럼 주소 복사 + 토지이음 메인(amMain.jsp) 폴백 · SITE 주소 변경·조사 완료 때마다 href 즉시 갱신 · [등기부등본] 칩은 그대로 주소 복사 + 인터넷등기소 · ?v=219348',
     '2027.01.01-v21.9.30.47 — (#88356·#88378·#88403·#88413·#88419·#88450·IMG_0200·IMG_0201) SITE 3칩 + 위반건축물 공개 데이터 + 담배소매인 좌표 복구: ① (#88403·#88413·#88419·IMG_0200) SITE 주소 바로 아래 [건축물대장] 오른쪽에 [토지이용계획]·[등기부등본] 2칩 추가 — 3칩 1줄 나란히(nowrap · 모바일 390px 안 잘림 · 겹침 0px) · [토지이용계획] 누르면 현재 SITE 주소 클립보드 자동 복사 + 토스트 「주소 복사됨 · 토지이음에서 붙여넣기」 + 토지이음(https://www.eum.go.kr/web/am/amMain.jsp) 새 탭 · [등기부등본] 누르면 주소 복사 + 「주소 복사됨 · 인터넷등기소에서 붙여넣기」 + 인터넷등기소(https://www.iros.go.kr/) 새 탭 ② (#88378) 건축물대장 모달 「위반건축물 여부」 칸 — data/viol-bld.json.gz(7,432건 · 필지 단위 4개 시군구: 서울 서초·경기 부천·충북 청주 4개 구·전남광주 순천 + 동 단위 4개 구: 부산 사하·동·중구·광주 서구) 모달 열 때만 1회 지연 로드(초기 0요청 · 세션 캐시) · 표제부 platPlc 정규화 지번 + 시군구 코드 대조 1순위 → 도로명주소 2순위 매칭 · 적발 필지 빨간 「위반건축물 (적발/시정일 · 위반내용)」+ 공개 기준일 · 공개 시군구 미매칭 「미적발 (공개 기준)」 · 동 단위 지자체 「동 내 N건 · 확인필요」/「미적발 (동 단위 기준)」 · 그 외(대전·양양 등) 「확인필요」 + 세움터 확인 링크(https://cloud.eais.go.kr/) · A4 인쇄에서도 빨간 강조 유지 ③ (#88450·IMG_0201) 담배소매인 좌표 미확인 14,014건 → 4,179건(9,835건 복구 · 70.2%) 반영 — data/tobacco-all 재빌드 16개 시·도 샤드 + 대전광역시.json + manifest · TB_MANIFEST_V 219347 · 양양읍 남문리 50-2 실좌표 표시(양양농협하나로마트·세븐일레븐(시외버스터미널) 등) · ?v=219347',
     '2027.01.01-v21.9.30.46 — (#88209·#88219·#88227·#88230·#88281·#88286·#88291·#88296·IMG_0194·IMG_0195·IMG_0081) 로그인 없는 건축물대장 모달 + 경쟁점 1층 면적 용도 정리: ① (#88219·IMG_0194) 분석지도 요약 시트 SITE 주소 줄 바로 아래(전체 반경 세대수 위) 작은 [건축물대장] 칩 1개 — 경쟁점 영역·목록은 그대로, 외부 로그인·씨리얼 링크·내정보 없음 ② (#88209·IMG_0081·#88296) 칩을 누르면 로그인 없는 씨리얼(seereal.lh.or.kr) 종합정보 스타일 대장 모달 — 기존 Worker(BldRgstHubService getBrTitleInfo 표제부 + getBrFlrOulnInfo 층별개요) 실데이터만 사용(크롬·엣지·사파리 동일) · 상단 표(주용도명·기타용도·사용승인일자·구조명·건축면적·연면적·건폐율·용적률·가구수·세대수·위반건축물 여부) + 하단 층별 표(층·구분·구조·면적·기타용도, 1층 강조) · 값이 없으면 가짜 없이 미제공 · 도로·미등록 필지 안내 ③ (#88296) 모달 헤더 [인쇄] 버튼 — @media print 로 배경 지도·앱 UI 숨기고 대장 표만 A4 1장으로 출력/PDF 저장 · 헤더 제목·인쇄·× 겹침 0 ④ (#88227·#88230·IMG_0195) 경쟁점 상세 카드 1층 면적 줄 — 지상 1층만 합산하고, 상단 건물 전체(연면적) 용도와 겹치는 주거 용도(다가구주택·단독주택 등)를 빼고 실제 1층 용도(근린생활시설·소매점·사무소 등)만 표기(없으면 면적만) ⑤ Worker /api/ledger 단일 필지(bun) 응답에 strctCdNm·bcRat·vlRat·heit 등 표제부 상세 필드 + /api/floors pk·strctCdNm 추가(캐시 v=9·v=3) · ?v=219346',
@@ -40760,6 +40761,27 @@
     trail: { label: '국립공원 탐방로', short: '탐방로', ch: '탐', color: '#166534', z: 462, compact: true },
     logistics: { label: '물류센터', short: '물류센터', ch: '물', color: '#78350F', z: 462, compact: true }
   };
+  /* v21.9.30.49 (#88620·#88632·#88647) — 인력소 정밀 필터: 화면에는 「현장·일용직 직업소개소」만 남긴다(원본 gz 는 그대로 유지 · 로드 시 상호·구분 기준 필터).
+     · ① sub === '무료' 전부 제외 = 공공·복지·대한노인회·시니어·장애인·자활·상공회의소 등 (전국 1,309곳)
+     · ② 「유료」 중 비-현장직 업종 키워드 제외(상호 기준) — 의료·돌봄 / 가사·파출 / 복지·공공·교육 / 사무·화이트칼라·연예 / 육아·산후 브랜드
+     · 오탐(진짜 현장 인력소가 키워드 안에 우연히 걸림) 방지 6가지: 「노인」 은 「노인력」(테크노인력·이노인력개발) 제외, 「가사」 는 「가사랑」(농가사랑인력) 제외, 「청년」 은 「청년인력」 제외, 「안전도우미」(건설 신호수)는 도우미 검사 전 제거, 「새마을」 은 유료 6곳이 모두 새마을인력·새마을직업소개소·새마을용역 등 현장 일용직이라 키워드에서 뺌, 「맘」 은 「맘모스」(맘모스직업소개소) 제외 */
+  var JC_EXCL_RULES = [
+    ['의료·돌봄', /간병|요양|보호사|병동|산모|산후|육아|베이비|아이돌봄|보모|간호|케어/],
+    ['가사·파출', /파출|가사(?!랑)|도우미|청소도우미|식모|주부|메이드|베이비시터|가정부|가사원/],
+    ['복지·공공·교육', /노인(?!력)|시니어|복지|장애인|자활|상공회의소|자원봉사|여성|청년(?!인력)|중장년|다문화|청소년|보훈|대학|학교|어린이집|유치원|교차로|벼룩시장|알바/],
+    ['사무·화이트칼라·연예', /엔터|매니지먼트|모델|캐스팅|연예|배우|엑스트라|헤드헌팅|서치펌|리크루팅|스카우트|커리어|컨설팅|면접|번역|통역|승무원|결혼|중매|외국어|강사|학원/],
+    ['육아·산후(추가)', /맘(?!모스)/]
+  ];
+  /* 반환: 제외 사유(빈 문자열이면 현장·일용직 인력소 → 표시) */
+  function jobCenterExclReason(it) {
+    if (!it) return '없음';
+    if (String(it.sub || '').trim() === '무료') return '무료(공공·복지)';
+    var nm = String(it.name || '');
+    var probe = nm.replace(/안전\s*도우미/g, '');   /* 건설 현장 안전도우미(신호수)는 현장직 → 「도우미」 오탐 방지 */
+    for (var i = 0; i < JC_EXCL_RULES.length; i++) { if (JC_EXCL_RULES[i][1].test(probe)) return JC_EXCL_RULES[i][0]; }
+    return '';
+  }
+  function isFieldJobCenter(it) { return !jobCenterExclReason(it); }
   var POI_EXT_MAX = 80;   /* 지도 마커 상한(목록·개수는 전체 · 목록은 60곳씩 「더 보기」) */
   var POI_EXT_RING_M = 50;
   var poiExtShards = {};        /* key: cat|sido → shard JSON (세션 캐시 · 재요청 없음) */
@@ -40811,7 +40833,11 @@
       var key = poiExtShardKey(k, sido);
       return poiExtFetchGz(k, sido).then(function (d) {
         if (d && d.notFound) { poiExtShards[key] = { items: [] }; return true; }
-        if (d && Array.isArray(d.items)) { poiExtShards[key] = d; return true; }
+        if (d && Array.isArray(d.items)) {
+          /* v21.9.30.49 (#88620·#88647) — 인력소는 현장·일용직 직업소개소만 남긴다(원본 gz 유지 · 세션 캐시에도 필터된 목록만 보관) */
+          if (k === 'job_center') d.items = d.items.filter(isFieldJobCenter);
+          poiExtShards[key] = d; return true;
+        }
         return false;
       }, function () { return false; });
     });
@@ -40928,6 +40954,7 @@
   function poiExtMinTxt(m) { var n = Number(m); return (isFinite(n) && n > 0) ? (fmt(Math.round(n)) + '분') : ''; }
   /* 목록 행 오른쪽 구분(sub) — 데이터셋별 요약 */
   function poiExtSubTxt(k, it, ent) {
+    if (k === 'job_center') return '';   /* v21.9.30.49 (#88632) — 「유료/무료」 구분 라벨 제거(목록 행은 상호 | 거리만) */
     var kk = String(it.k || it.sub || '').trim();
     if (k === 'dept_outlet') return [kk, poiExtAreaTxt(it.area)].filter(Boolean).join(' · ');
     if (k === 'study_room') return [kk, (Number(it.seat) > 0 ? '정원 ' + fmt(Number(it.seat)) + '석' : '')].filter(Boolean).join(' · ');
@@ -40948,7 +40975,7 @@
     if (k === 'condo') return '콘도' + rTxt;
     if (k === 'camping') return '캠핑';
     if (k === 'urban_bnb') return '도시민박';
-    if (k === 'job_center') { var jk = String(it.sub || it.k || '').trim(); return '인력' + (jk ? '(' + jk.charAt(0) + ')' : ''); }
+    if (k === 'job_center') return '인력';   /* v21.9.30.49 (#88632) — 「인력(유)/인력(무)」 → 「인력」 */
     if (k === 'dept_outlet') {
       var dk = String(it.k || it.sub || '').trim();
       if (dk === '아울렛') return '아울렛';
@@ -41090,13 +41117,14 @@
     }
     var rooms = (!def.noRooms && Number(it.rooms) > 0) ? Number(it.rooms) : 0;
     var area = Number(it.area) > 0 ? Number(it.area) : 0;
-    /* v21.9.30.39 (#87269·#87272) — 인력소: 상단 2칸 KPI(거리 | 운영시간 — 원천에 필드 없음 → 미제공 + 유료/무료) · 하단 중복(거리·구분) 제거 */
+    /* v21.9.30.39 (#87269·#87272) — 인력소: 상단 2칸 KPI(거리 | 운영시간 — 원천에 필드 없음 → 미제공) · 하단 중복(거리·구분) 제거
+       v21.9.30.49 (#88632) — KPI 보조문구의 유료/무료 표기 제거 */
     var spec = [
       (it.licenseDate ? ['인허가일', '<span class="v">' + esc(it.licenseDate) + '</span>', '', 'exp-lite'] : null),
       (it.addr ? ['주소', '<span class="v">' + esc(it.addr) + '</span>', 'wide', 'exp-lite'] : null)
     ].filter(Boolean);
     var gkpi = null;
-    if (k === 'job_center') gkpi = { d: dist, k: '운영시간', v: '', s: kk, c: '#2563EB', na: true };
+    if (k === 'job_center') gkpi = { d: dist, k: '운영시간', v: '', s: '', c: '#2563EB', na: true };
     openLayerDetail({ badge: def.short || def.label, color: def.color, name: String(it.name || def.label), line: '', meta: '', spec: spec, note: '', lat: lat, lng: lng, kpi: gkpi });
   }
   window.MM = {
@@ -41486,6 +41514,7 @@
     /* v21.9.30.30 검증용 — 공공기관 세분화 분류 · 도서관 좌석 매칭 (v21.9.30.31 — 슈퍼·연쇄점 제거) */
     pubOrgKindOf: function (name) { var it = (name && typeof name === 'object') ? name : { name: name }; return { kind: pubOrgKind(it), label: pubOrgLabel(it), short: pubOrgShort(it) }; },
     poiExtChipText: poiExtChipText, poiExtSubTxt: poiExtSubTxt, poiLibSeatsOf: poiLibSeatsOf,
+    jobCenterExclReason: jobCenterExclReason, isFieldJobCenter: isFieldJobCenter,   /* v21.9.30.49 검증용 */
     poiExtInArea: poiExtInArea, poiExtLoadSido: poiExtLoadSido, renderPoiExtMarkers: renderPoiExtMarkers, showPoiExtDetail: showPoiExtDetail, POI_EXT: POI_EXT,
     npsState: function () { return npsState; },
     tobaccoPeek: tbPeekDebug,
