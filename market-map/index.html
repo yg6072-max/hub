@@ -6138,6 +6138,7 @@
       ds.truncated = true;
     }
     state.dataset = ds;
+    try { if (typeof syncBldChip === 'function') syncBldChip(); } catch (eBC3) {}   /* v21.9.30.48 — 새 데이터셋의 가까운 건물 PNU 로 [토지이용계획] 칩 href 갱신 */
     try { var _bsig = 0; for (var _bi = 0; _bi < ds.buildings.length; _bi++) { var _b = ds.buildings[_bi]; if (_b && (Number(_b.households) > 0 || _b.type === 'apt' || _b.type === 'mix' || _b.type === 'urban' || _b.type === 'officetel' || _b.type === 'villa' || _b.type === 'daga' || _b.type === 'house')) _bsig++; } state._bldgSig = _bsig; } catch (e) { state._bldgSig = 0; }
     state._dxSig = 0;   /* v20.11.3 — 새 데이터셋의 동별 좌표 누적 신호 초기화 */
     state.selectedId = null;
@@ -7603,12 +7604,127 @@
   function syncBldChip() {
     var row = $('bldChipRow'); if (!row) return;
     if (state && state.center) row.classList.remove('hidden'); else row.classList.add('hidden');
+    try { syncBldLandChip(); } catch (eSL0) {}
   }
   /* v21.9.30.47 (#88403·#88413·#88419·IMG_0200) — SITE 3칩: [토지이용계획]·[등기부등본] 누르면 현재 SITE 주소 자동 복사 + 토스트
      · 새 탭 열기는 앵커(target=_blank) 기본 동작으로 즉시 처리(팝업 차단·비동기 클립보드 경합 없음)
      · 토지이음 https://www.eum.go.kr/web/am/amMain.jsp · 인터넷등기소 https://www.iros.go.kr/ */
   var bldChipCopyLast = null;
   var BLD_TOOL_TOAST = { eum: '주소 복사됨 · 토지이음에서 붙여넣기', iros: '주소 복사됨 · 인터넷등기소에서 붙여넣기' };
+  /* =========================================================
+     v21.9.30.48 (#88542) — [토지이용계획] 1클릭 직통: SITE 번지 19자리 PNU → 토지이음 필지 상세 바로 열기
+     · URL: https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?chk=0&isNoScr=script&mode=search&pnu={PNU}&selGbn=umd
+       (API 키·로그인·주소 붙여넣기 없이 해당 필지 상세 화면이 한 번에 열림 — 실측)
+     · PNU 19자리 = sigunguCd(5) + bjdongCd(5) + 필지구분(1=대지·2=산) + 본번(4) + 부번(4)
+       ① SITE 주소(state.centerAddr)의 지번 + 법정동코드10(state.bjdong 또는 resolveDongFromText) 우선
+          예: '강원특별자치도 양양군 양양읍 남문리 50-2' → 5183025021 + 1 + 0050 + 0002 = 5183025021100500002
+          예: '대전 유성구 죽동로280번길 24 (죽동 713-2)' → 3020012100 + 1 + 0713 + 0002 = 3020012100107130002
+       ② 주소로 못 만들면 가까운 건물(25m)의 pnu · sd/gb/bun/ji → eumPnuOf() 로 변환(건축물대장 gb 0=대지→1 · 1=산→2)
+       ③ 둘 다 없을 때만 예전 방식(주소 복사 + 토지이음 메인 amMain.jsp) 폴백
+     · 2026-06-30 행안부 법정동코드 개편 지역(DONG_RAW = 개편 코드)도 토지이음이 그대로 받는 것 실측(부천 오정구 고강동 1 · 순천 가곡동 357-1)
+     ========================================================= */
+  var EUM_LAND_DET_BASE = 'https://www.eum.go.kr/web/ar/lu/luLandDet.jsp';
+  var EUM_LAND_DET_QS = '?chk=0&isNoScr=script&mode=search&pnu=';
+  var EUM_LAND_DET_TAIL = '&selGbn=umd';
+  var EUM_LAND_MAIN = 'https://www.eum.go.kr/web/am/amMain.jsp';
+  var bldLandLast = null;
+  function eumSiteDetUrl(pnu) { return EUM_LAND_DET_BASE + EUM_LAND_DET_QS + pnu + EUM_LAND_DET_TAIL; }
+  /* 주소 텍스트 → 지번 { dong, san, bun, ji }
+     · '강원특별자치도 양양군 양양읍 남문리 50-2' · '… 남문리 산12-3' · '대전 유성구 죽동로280번길 24 (죽동 713-2)'
+     · 도로명 번호('…280번길 24')처럼 앞 토큰이 동/가/리/읍/면이 아니면 지번이 아님 → null */
+  function siteJibunOfText(addr) {
+    var a = String(addr == null ? '' : addr).replace(/\s+/g, ' ').trim();
+    if (!a) return null;
+    var cands = [];
+    var par = a.match(/\(([^()]*)\)\s*$/);
+    if (par) cands.push(par[1].trim());   /* 괄호 지번 우선: '… (죽동 713-2)' */
+    cands.push(a);                        /* 괄호가 지번이 아니면 전체 주소에서 재탐색 */
+    for (var ci = 0; ci < cands.length; ci++) {
+      var tk = cands[ci].split(' ').filter(Boolean);
+      for (var i = tk.length - 1; i >= 1; i--) {
+        var t = tk[i].replace(/번지$/, '');
+        var mm = t.match(/^(산)?\s*(\d+)(?:\s*-\s*(\d+))?$/);
+        if (!mm) continue;
+        var san = !!mm[1], dongIdx = i - 1;
+        if (!san && tk[i - 1] === '산') { san = true; dongIdx = i - 2; }
+        if (dongIdx < 0) continue;
+        if (!/(동|가|리|읍|면)$/.test(tk[dongIdx])) continue;
+        var bun = parseInt(mm[2], 10), ji = mm[3] ? parseInt(mm[3], 10) : 0;
+        if (!(bun > 0) || !isFinite(ji) || ji < 0) continue;
+        return { dong: tk[dongIdx], san: san, bun: bun, ji: ji };
+      }
+    }
+    return null;
+  }
+  /* 주소 + 법정동코드10 → { code, src } — 주소 텍스트가 우선, 안 되면 state.bjdong(같은 동일 때만) */
+  function siteDongCode10(addrText, jb) {
+    var hint = /^\d{10}$/.test(String((state && state.bjdong) || '')) ? String(state.bjdong) : '';
+    if (!hint && state && state.dataset && /^\d{10}$/.test(String(state.dataset.dongCode || ''))) hint = String(state.dataset.dongCode);
+    var r = null;
+    try { r = resolveDongFromText(addrText, hint ? { sigunguCd: hint.slice(0, 5) } : null); } catch (e0) {}
+    if (r && /^\d{10}$/.test(String(r.code || ''))) {
+      var rn = String(r.dong || ''), jn = jb ? String(jb.dong || '') : '';
+      if (!jn || rn.indexOf(jn) >= 0 || rn.split(' ').pop() === jn) return { code: String(r.code), src: 'addr' };
+    }
+    if (hint && jb) {
+      var hf = null; try { hf = findDongByCode(hint); } catch (eH) {}
+      var hn = hf ? String(hf.dong || '') : '';
+      if (hn && (hn.indexOf(jb.dong) >= 0 || hn.split(' ').pop() === jb.dong)) return { code: hint, src: 'bjdong' };
+    }
+    return null;
+  }
+  /* SITE(주소·법정동) 우선 → 가까운 건물 순으로 19자리 PNU — { pnu, src, jibun } | null */
+  function sitePnuOf(site, bld) {
+    var st = (site && typeof site === 'object') ? site : (state || {});
+    var addr = String((st.centerAddr != null ? st.centerAddr : ((state && state.centerAddr) || '')) || '').trim();
+    if (addr) {
+      var jb = siteJibunOfText(addr);
+      if (jb) {
+        var dc = siteDongCode10(addr, jb);
+        if (dc && dc.code) {
+          var pnu = dc.code + (jb.san ? '2' : '1') + pad4(jb.bun) + pad4(jb.ji);
+          if (/^\d{19}$/.test(pnu)) return { pnu: pnu, src: 'addr', jibun: jb.dong + ' ' + (jb.san ? '산' : '') + jb.bun + (jb.ji ? '-' + jb.ji : '') };
+        }
+      }
+    }
+    var b = bld;
+    if (b === undefined || b === null) {
+      try {
+        var cp = polyRefPoint();
+        if (!cp && state && state.center) cp = state.center;
+        b = cp ? nearestBuildingTo(cp.lat, cp.lng, 25) : null;
+      } catch (eB) { b = null; }
+    }
+    if (b) {
+      var bp = '';
+      try { bp = eumPnuOf(b); } catch (eP0) { bp = ''; }
+      if (/^\d{19}$/.test(bp)) return { pnu: bp, src: 'bld', jibun: String(b.jibun || b.address || '') };
+    }
+    return null;
+  }
+  function siteEumPnu() { var r = sitePnuOf(); return r ? r.pnu : ''; }
+  /* [토지이용계획] 칩 href 를 현재 SITE PNU 필지 상세 URL 로 즉시 세팅(없으면 토지이음 메인 + 주소 복사 폴백) */
+  function syncBldLandChip() {
+    var lc = $('btnBldLand'); if (!lc) return;
+    var r = null;
+    try { r = sitePnuOf(); } catch (eS0) { r = null; }
+    if (r && r.pnu) {
+      var u = eumSiteDetUrl(r.pnu);
+      lc.href = u;
+      lc.setAttribute('data-pnu', r.pnu);
+      lc.setAttribute('data-pnu-src', r.src);
+      lc.setAttribute('aria-label', '토지이용계획 — 이 번지 토지이음 상세 바로 열기');
+      lc.title = '토지이음에서 이 필지(지번) 바로 열기';
+      bldLandLast = { pnu: r.pnu, src: r.src, jibun: r.jibun || '', url: u, at: Date.now() };
+    } else {
+      lc.href = EUM_LAND_MAIN;
+      lc.removeAttribute('data-pnu');
+      lc.removeAttribute('data-pnu-src');
+      lc.setAttribute('aria-label', '토지이용계획 — SITE 주소 복사 후 토지이음 새 탭 열기');
+      lc.title = '';
+      bldLandLast = { pnu: '', src: '', jibun: '', url: EUM_LAND_MAIN, at: Date.now() };
+    }
+  }
   function bldChipSiteAddr() {
     var a = String((state && state.centerAddr) || '').trim();
     if (!a) {
@@ -7947,9 +8063,24 @@
     if (pb) pb.addEventListener('click', closeBldLedger);
     if (pp) pp.addEventListener('click', function () { if (!pp.disabled) { try { window.print(); } catch (eP) {} } });
     document.addEventListener('keydown', function (e) { if (e && e.key === 'Escape' && bldModalOpen()) closeBldLedger(); });
-    /* v21.9.30.47 (#88403·#88413·#88419·IMG_0200) — [토지이용계획]·[등기부등본] 칩: SITE 주소 자동 복사 + 토스트(새 탭은 앵커 기본 동작으로 열림) */
+    /* v21.9.30.47 (#88403·#88413·#88419·IMG_0200) — [토지이용계획]·[등기부등본] 칩: SITE 주소 자동 복사 + 토스트(새 탭은 앵커 기본 동작으로 열림)
+       v21.9.30.48 (#88542) — [토지이용계획] 은 PNU 19자리 직통 상세 URL(토지이음 필지 상세 1클릭) · PNU 없을 때만 주소 복사 폴백 */
     var lc = $('btnBldLand'), rc = $('btnBldReg');
-    if (lc) lc.addEventListener('click', function () { bldChipCopySiteAddr('eum'); });
+    if (lc) lc.addEventListener('click', function () {
+      var r = null;
+      try { r = sitePnuOf(); } catch (eL0) { r = null; }
+      if (r && r.pnu) {
+        var u = eumSiteDetUrl(r.pnu);
+        lc.href = u;
+        lc.setAttribute('data-pnu', r.pnu);
+        lc.setAttribute('data-pnu-src', r.src);
+        bldLandLast = { pnu: r.pnu, src: r.src, jibun: r.jibun || '', url: u, at: Date.now() };
+        toast('토지이음에서 이 필지(지번)를 엽니다', 1800);
+        return;   /* preventDefault 없음 → 앵커 기본 동작으로 새 탭에서 상세 화면 열림 */
+      }
+      lc.href = EUM_LAND_MAIN;
+      bldChipCopySiteAddr('eum');
+    });
     if (rc) rc.addEventListener('click', function () { bldChipCopySiteAddr('iros'); });
     try { syncBldChip(); } catch (eC) {}
   })();
@@ -38441,11 +38572,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.47';
+  var APP_VERSION = '2027.01.01-v21.9.30.48';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.48 — (#88542) [토지이용계획] 칩 1클릭 직통: SITE 번지의 19자리 PNU를 계산해 토지이음 필지 상세(https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?chk=0&isNoScr=script&mode=search&pnu={PNU}&selGbn=umd)로 바로 열림 — PNU = 시군구(5)+법정동(5)+필지구분(1=대지·2=산)+본번(4)+부번(4) · ① SITE 주소(state.centerAddr)의 지번 + 법정동코드10(state.bjdong 또는 resolveDongFromText) 우선(예: 양양읍 남문리 50-2 → 5183025021100500002 · 대전 유성구 죽동 712-1 → 3020012100107120001) · ② 주소로 못 만들면 가까운 건물(25m)의 pnu·sd/gb/bun/ji → eumPnuOf 변환 · ③ 둘 다 없을 때만 예전처럼 주소 복사 + 토지이음 메인(amMain.jsp) 폴백 · SITE 주소 변경·조사 완료 때마다 href 즉시 갱신 · [등기부등본] 칩은 그대로 주소 복사 + 인터넷등기소 · ?v=219348',
     '2027.01.01-v21.9.30.47 — (#88356·#88378·#88403·#88413·#88419·#88450·IMG_0200·IMG_0201) SITE 3칩 + 위반건축물 공개 데이터 + 담배소매인 좌표 복구: ① (#88403·#88413·#88419·IMG_0200) SITE 주소 바로 아래 [건축물대장] 오른쪽에 [토지이용계획]·[등기부등본] 2칩 추가 — 3칩 1줄 나란히(nowrap · 모바일 390px 안 잘림 · 겹침 0px) · [토지이용계획] 누르면 현재 SITE 주소 클립보드 자동 복사 + 토스트 「주소 복사됨 · 토지이음에서 붙여넣기」 + 토지이음(https://www.eum.go.kr/web/am/amMain.jsp) 새 탭 · [등기부등본] 누르면 주소 복사 + 「주소 복사됨 · 인터넷등기소에서 붙여넣기」 + 인터넷등기소(https://www.iros.go.kr/) 새 탭 ② (#88378) 건축물대장 모달 「위반건축물 여부」 칸 — data/viol-bld.json.gz(7,432건 · 필지 단위 4개 시군구: 서울 서초·경기 부천·충북 청주 4개 구·전남광주 순천 + 동 단위 4개 구: 부산 사하·동·중구·광주 서구) 모달 열 때만 1회 지연 로드(초기 0요청 · 세션 캐시) · 표제부 platPlc 정규화 지번 + 시군구 코드 대조 1순위 → 도로명주소 2순위 매칭 · 적발 필지 빨간 「위반건축물 (적발/시정일 · 위반내용)」+ 공개 기준일 · 공개 시군구 미매칭 「미적발 (공개 기준)」 · 동 단위 지자체 「동 내 N건 · 확인필요」/「미적발 (동 단위 기준)」 · 그 외(대전·양양 등) 「확인필요」 + 세움터 확인 링크(https://cloud.eais.go.kr/) · A4 인쇄에서도 빨간 강조 유지 ③ (#88450·IMG_0201) 담배소매인 좌표 미확인 14,014건 → 4,179건(9,835건 복구 · 70.2%) 반영 — data/tobacco-all 재빌드 16개 시·도 샤드 + 대전광역시.json + manifest · TB_MANIFEST_V 219347 · 양양읍 남문리 50-2 실좌표 표시(양양농협하나로마트·세븐일레븐(시외버스터미널) 등) · ?v=219347',
     '2027.01.01-v21.9.30.46 — (#88209·#88219·#88227·#88230·#88281·#88286·#88291·#88296·IMG_0194·IMG_0195·IMG_0081) 로그인 없는 건축물대장 모달 + 경쟁점 1층 면적 용도 정리: ① (#88219·IMG_0194) 분석지도 요약 시트 SITE 주소 줄 바로 아래(전체 반경 세대수 위) 작은 [건축물대장] 칩 1개 — 경쟁점 영역·목록은 그대로, 외부 로그인·씨리얼 링크·내정보 없음 ② (#88209·IMG_0081·#88296) 칩을 누르면 로그인 없는 씨리얼(seereal.lh.or.kr) 종합정보 스타일 대장 모달 — 기존 Worker(BldRgstHubService getBrTitleInfo 표제부 + getBrFlrOulnInfo 층별개요) 실데이터만 사용(크롬·엣지·사파리 동일) · 상단 표(주용도명·기타용도·사용승인일자·구조명·건축면적·연면적·건폐율·용적률·가구수·세대수·위반건축물 여부) + 하단 층별 표(층·구분·구조·면적·기타용도, 1층 강조) · 값이 없으면 가짜 없이 미제공 · 도로·미등록 필지 안내 ③ (#88296) 모달 헤더 [인쇄] 버튼 — @media print 로 배경 지도·앱 UI 숨기고 대장 표만 A4 1장으로 출력/PDF 저장 · 헤더 제목·인쇄·× 겹침 0 ④ (#88227·#88230·IMG_0195) 경쟁점 상세 카드 1층 면적 줄 — 지상 1층만 합산하고, 상단 건물 전체(연면적) 용도와 겹치는 주거 용도(다가구주택·단독주택 등)를 빼고 실제 1층 용도(근린생활시설·소매점·사무소 등)만 표기(없으면 면적만) ⑤ Worker /api/ledger 단일 필지(bun) 응답에 strctCdNm·bcRat·vlRat·heit 등 표제부 상세 필드 + /api/floors pk·strctCdNm 추가(캐시 v=9·v=3) · ?v=219346',
     '2027.01.01-v21.9.30.45 — (#88035·#88056·#88079·#88091·#88103·#88106·#88133·#88170·#88179·#88191) 상세 카드 헤더 겹침·마커 라벨·담배소매인 점선·검색창·그리드 정리: ① (#88035·IMG_0187) 전 카테고리 중간 상세 카드 헤더 행 — [카테고리 배지+제목](.d-top)과 [거리뷰·×](.d-headacts)를 절대배치 대신 독립 flex 행(.d-head · 최소 30px)으로 묶어 아래 2칸 KPI 그리드(학생수 등)와 겹침 0px · 390×844·1280×900 실측 · ② (#88056·IMG_0188) 마커 라벨 1줄 고정(.sname .sn-top nowrap+ellipsis) + 같은 캠퍼스 학교/유치원 라벨 겹침 방지 — 유치원 칩(.lymk.lykinder)을 고정 장애물(fixedSel·obsSel·layoutOverlayWide)에 등록해 학교 이름표·업소 알약·기업·학원 핀이 비켜 배치 · ③ (#88079·IMG_0189) 담배소매인 — SITE 기준 파란 점(circle) 제거, 점선은 SITE 빨간 마커 바깥 가장자리에서 출발, #tobDirSvg 를 네이버 마커 팬(z103) 안 z-index 1 로 옮겨 모든 점선·거리 라벨이 마커(경쟁점·마트·CU·세븐일레븐·SITE) 뒤에 그려짐 + 거리 라벨은 마커 박스·다른 라벨과 겹침을 최소화하는 (위치×좌우) 자동 선택 · ④ (#88091) 담배소매인(tobacco-peek-on)도 전용 모드 8개 공통 규칙으로 상단 주소 검색창 숨김(+PC 상단 카드 42px · --top-h 재계산) · ⑤ (#88103·#88106) 담배소매인 거리 라벨 「직선 Nm」→「직선 약 Nm」 통일(지도 SVG 라벨·거리순 목록 행) · ⑥ (#88133) 회색 바깥 마스크·상권분석 그리드(반경 원·도보/차량 권역·완료 다각형·150m 가이드 원)는 분석지도 모드에서만 표시 — 전용 모드 8개에서는 숨기고(분석 상태·중심·데이터는 유지) 분석지도 복귀 시 그대로 복원(담배소매인 자체 빨간 50m/100m 제한 원·직선 약 Nm 화살표는 유지) · ⑦ (#88170·#88179·IMG_0193) 지도 위 도로 번호판 핀(.trfsign) 40% 축소 — 고속 ~25×27(27px)·국도/지방도 ~28×18(18px)·시내도로 ~28×22(22px), 위 라벨 칩은 기존 유지 · ⑧ (#88191) 교통량 카드·로드사이드 판정·#tradeRoadLine·지도 번호판 마커 기준을 「반경 내 스침」이 아니라 SITE(중심)에서 주도로(국도/고속국도/지방도 간선)까지 최단 거리 ≤ 60m 로 강화(OSM 도로 선분 실측 · 안쪽 단지·스침 숨김) · ?v=219345',
@@ -41148,6 +41280,13 @@
     violRoadKey: violRoadKey,
     bldChipCopyLast: function () { return bldChipCopyLast; },
     bldChipSiteAddr: bldChipSiteAddr,
+    /* v21.9.30.48 검증용 — SITE 19자리 PNU(토지이음 직통) · 지번 파서 */
+    sitePnuOf: function () { try { return sitePnuOf(); } catch (eP0) { return null; } },
+    siteEumPnu: function () { try { return siteEumPnu(); } catch (eP1) { return ''; } },
+    siteJibunOfText: siteJibunOfText,
+    eumSiteDetUrl: eumSiteDetUrl,
+    syncBldLandChip: function () { try { syncBldLandChip(); return true; } catch (eP2) { return false; } },
+    bldLandLast: function () { return bldLandLast; },
     bldModalOpen: bldModalOpen,
     bldFloorsForPk: bldFloorsForPk,
     bldFloor1Summary: bldFloor1Summary,
