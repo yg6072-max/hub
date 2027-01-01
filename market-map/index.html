@@ -489,7 +489,8 @@
   .detail { position: fixed; z-index: 620; left: 50%; transform: translateX(-50%); width: calc(100% - 20px); max-width: var(--col); bottom: calc(var(--sheet-h) + 10px + var(--tab-h, 0px)); border-radius: 16px; padding: 11px 14px 12px; transition: bottom 0.25s, opacity 0.15s; }
   body.sheet-open .detail { opacity: 0; pointer-events: none; }
   .detail .dclose { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 16px; font-weight: 700; cursor: pointer; }
-  .detail .d-top { display: flex; align-items: center; gap: 8px; padding-right: 30px; min-width: 0; }   /* v21.9.30.16 (#84490·IMG_0147) — 아이콘·제목 간격 6→8px */
+  .detail .d-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 30px; }   /* v21.9.30.45 (#88035·IMG_0187) — 헤더 독립 flex 행(위치 absolute 제거) */
+  .detail .d-top { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; padding-right: 0; min-width: 0; }   /* v21.9.30.16 (#84490·IMG_0147) — 아이콘·제목 간격 6→8px */
   .detail .dtag { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
   .detail .dtag svg { width: 12px; height: 12px; display: block; }
   .detail .d-top strong { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* v21.9.9 (#76319) 제목은 항상 1줄만 · v21.9.30.16 (#84490) flex:1 1 auto; min-width:0 — 긴 상호명이 우측 [거리뷰]·× 버튼 밑으로 밀리지 않게 */
@@ -706,8 +707,12 @@
   .trafficline .tl-road > span { min-width: 0; }
   .trade-roadline .rsvg { height: 16px; }
   .trfmark .trfsign { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; }
-  .trfmark .trfsign .rsvg { display: block; height: 30px; width: auto; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.34)); }
-  .trfmark .trfsign .trfping { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin-left: -15px; margin-top: -15px; border-radius: 50%; pointer-events: none; animation: trfPinPulse 2.2s ease-out infinite; }
+  .trfmark .trfsign .rsvg { display: block; height: 22px; width: auto; filter: drop-shadow(0 1.4px 2.4px rgba(15, 23, 42, 0.34)); }
+  /* v21.9.30.45 (#88170·#88179·IMG_0193) — 지도 위 도로 번호판 핀 40% 축소(등급별 비율 유지): 고속 ~25×27 · 국도/지방도 ~28×18 · 시내도로 ~28×22 */
+  .trfmark .trfsign .rsvg-expressway { height: 27px; }
+  .trfmark .trfsign .rsvg-national, .trfmark .trfsign .rsvg-local { height: 18px; }
+  .trfmark .trfsign .rsvg-city { height: 22px; }
+  .trfmark .trfsign .trfping { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin-left: -12px; margin-top: -12px; border-radius: 50%; pointer-events: none; animation: trfPinPulse 2.2s ease-out infinite; }
   .trfmark .trflab { gap: 5px; }
   .trfmark .trflab .rsvg { height: 14px; }
   @media (prefers-reduced-motion: reduce) { .trfmark .trfsign .trfping { animation: none; } }
@@ -1927,7 +1932,9 @@
   .lylead.st3 .lylead-line { background: rgba(76, 29, 149, 0.5); }
   .sname { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 8px)); display: flex; flex-direction: column; align-items: stretch; max-width: 168px; border-radius: 7px; background: #FFFFFF; border: 1.5px solid var(--c, #146C94); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2); cursor: pointer; white-space: nowrap; overflow: visible; transition: box-shadow 0.15s, transform 0.12s; }
   .sname::after { content: ""; position: absolute; left: 50%; top: 100%; width: 0; height: 0; margin-left: -4px; margin-top: -1px; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--c, #146C94); }
-  .sname .sn-top { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 2px 6px 1px; border-radius: 5.5px 5.5px 0 0; background: var(--c, #146C94); color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .sname .sn-top { display: flex; align-items: center; justify-content: center; gap: 3px; padding: 2px 6px 1px; border-radius: 5.5px 5.5px 0 0; background: var(--c, #146C94); color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+  .sname .sn-top b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* v21.9.30.45 (#88056) — 마커 라벨은 항상 1줄 유지 */
+  .sname .sn-bot { white-space: nowrap; }
   .sname .sn-grade { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 13px; padding: 0 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.26); color: #FFFFFF; font-size: 8.5px; font-weight: 900; letter-spacing: -0.04em; font-style: normal; }
   .sname .sn-bot { display: flex; align-items: baseline; justify-content: center; gap: 2px; padding: 1px 6px 2px; border-radius: 0 0 5.5px 5.5px; background: #FFFFFF; color: #111214; font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.1; }
   .sname .sn-bot span { font-size: 9px; font-weight: 700; color: #4B5563; margin-left: 1px; }
@@ -2409,7 +2416,8 @@
   body.mode-tobacco #top .top-inner > *:not(.apphead), body.mode-kinder #top .top-inner > *:not(.apphead),
   body.mode-newapt #top .top-inner > *:not(.apphead), body.mode-exp #top .top-inner > *:not(.apphead),
   body.mode-closed #top .top-inner > *:not(.apphead), body.mode-redev #top .top-inner > *:not(.apphead),
-  body.mode-arch #top .top-inner > *:not(.apphead) { display: none !important; }
+  body.tobacco-peek-on #top .top-inner > *:not(.apphead),
+  body.mode-arch #top .top-inner > *:not(.apphead) { display: none !important; }   /* v21.9.30.45 (#88091) — 담배소매인도 전용 모드 8개 공통 규칙으로 상단 주소 검색창 숨김 */
   /* v21.9.30.36 (#86977) — 전 모드 오른쪽 플로팅 메뉴 통일: 권역·레이어·범례 팝오버(#radiusPop·#layerPop·#mapLegend)는 전용 모드에서도 그대로 표시 */
   body.mode-tobacco .bm-wrap, body.mode-tobacco .cm-wrap, body.mode-tobacco .vm-wrap, body.mode-tobacco .pm-wrap, body.mode-tobacco .ly-wrap, body.mode-tobacco .aptfocus-ring-wrap,
   body.mode-kinder .bm-wrap, body.mode-kinder .cm-wrap, body.mode-kinder .vm-wrap, body.mode-kinder .pm-wrap, body.mode-kinder .ly-wrap, body.mode-kinder .aptfocus-ring-wrap { display: none !important; }
@@ -3130,7 +3138,8 @@
     body.mode-tobacco .top-inner::before, body.mode-kinder .top-inner::before,
     body.mode-newapt .top-inner::before, body.mode-exp .top-inner::before,
     body.mode-closed .top-inner::before, body.mode-redev .top-inner::before,
-    body.mode-arch .top-inner::before { height: 42px; }
+    body.tobacco-peek-on .top-inner::before,
+    body.mode-arch .top-inner::before { height: 42px; }   /* v21.9.30.45 (#88091) — 담배소매인 상단 카드도 42px(검색창 숨김) */
     body.tab-permit-open .top-inner::before { display: none; }
     .searchbox.glass { background: #FFFFFF; border-color: #E2E8F0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
     .searchbox.glass .mag { color: #64748B; }
@@ -3722,11 +3731,11 @@
   .ds-chip.on i { background: rgba(255, 255, 255, 0.92) !important; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18); }
 
   /* ③ 경쟁점 상세 카드 — 상단 우측 [거리뷰] + [✕] 나란히 */
-  .detail .d-headacts { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; z-index: 3; flex: none; white-space: nowrap; }
+  .detail .d-headacts { position: static; top: auto; right: auto; display: flex; align-items: center; gap: 6px; z-index: 3; flex: none; white-space: nowrap; }   /* v21.9.30.45 (#88035·IMG_0187) — 절대배치 → 헤더 flex 행 안 정적 배치(아래 KPI 그리드와 겹침 0) */
   .detail .d-headacts .dclose { position: static; top: auto; right: auto; flex: none; }
   .detail .d-headacts .d-pano-top { height: 30px; padding: 0 10px 0 8px; font-size: 11.5px; font-weight: 800; white-space: nowrap; flex: none; }
   .detail .d-headacts .d-pano-top svg { width: 15px; height: 15px; }
-  .detail.has-pano .d-top { padding-right: var(--pano-pad, 122px); }   /* v21.9.30.16 (#84490) — 실제 [거리뷰]+× 폭 + 8px(JS 측정값) · 기본 122px */
+  .detail.has-pano .d-top { padding-right: 0; }   /* v21.9.30.45 (#88035) — [거리뷰]+× 가 헤더 flex 행 안에 있으므로 제목 오른쪽 여백 불필요 */
   /* v21.9.30.16 (#84490·IMG_0147) — 담배소매인 상세 카드(#tbReport) 긴 상호명: 1줄 말줄임 대신 깔끔한 2줄 허용(버튼과 겹침 0) */
   .detail.tbre-detail .d-top strong { flex: 1 1 auto; min-width: 0; font-size: 13.5px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.28; word-break: keep-all; overflow-wrap: anywhere; }
 
@@ -3947,7 +3956,8 @@
   .topmodebar .tm-sep { flex: 0 0 auto; width: 1px; height: 18px; margin: 0 4px; background: #CBD5E1; border-radius: 1px; pointer-events: none; align-self: center; }
 
   /* ② #82192·#82195·#82206 담배소매인 모드 SITE → 핀 직선거리 흐르는 점선 화살표 (SVG 오버레이 · 최대 10개) */
-  .tobdir-svg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 606; pointer-events: none; overflow: hidden; display: none; }
+  /* v21.9.30.45 (#88079) — 점선·거리 라벨을 마커 뒤(#mapWrap z-index 0 안쪽 · 마커 아래)에 그리도록 #mapWrap 안에 배치 */
+  .tobdir-svg { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; overflow: visible; display: none; }
   .tobdir-svg.on { display: block; }
   .tobdir-svg .tobdir-line { fill: none; stroke: #BE123C; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 5; stroke-dashoffset: 0; animation: tobDirFlow 1.1s linear infinite; filter: drop-shadow(0 1px 1.4px rgba(255, 255, 255, 0.95)); }
   .tobdir-svg .tobdir-arrow { fill: #BE123C; stroke: #FFFFFF; stroke-width: 1.1; stroke-linejoin: round; filter: drop-shadow(0 1px 1.4px rgba(255, 255, 255, 0.95)); }
@@ -4568,10 +4578,13 @@
 
 <!-- ===== 건물 상세 카드 ===== -->
 <div id="detail" class="detail glass hidden" role="dialog" aria-label="건물 상세">
-  <div class="d-headacts"><button type="button" class="dpanobtn d-pano-top hidden" id="btnDetailPano" aria-label="이 위치의 네이버 거리뷰 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12c2.7-4.2 5.8-6.3 9.2-6.3s6.5 2.1 9.2 6.3c-2.7 4.2-5.8 6.3-9.2 6.3S5.5 16.2 2.8 12z"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg><span>거리뷰</span></button><button type="button" id="detailClose" class="dclose" aria-label="닫기">×</button></div>
-  <div class="d-top">
-    <span class="dtag" id="dType">아파트</span>
-    <strong id="dName">샘플아파트</strong>
+  <!-- v21.9.30.45 (#88035·IMG_0187) — 헤더 행: 카테고리 배지+제목(d-top) 과 거리뷰+× (d-headacts) 를 한 flex 행으로 묶어 아래 2칸 KPI 그리드와 겹침 0 -->
+  <div class="d-head">
+    <div class="d-top">
+      <span class="dtag" id="dType">아파트</span>
+      <strong id="dName">샘플아파트</strong>
+    </div>
+    <div class="d-headacts"><button type="button" class="dpanobtn d-pano-top hidden" id="btnDetailPano" aria-label="이 위치의 네이버 거리뷰 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12c2.7-4.2 5.8-6.3 9.2-6.3s6.5 2.1 9.2 6.3c-2.7 4.2-5.8 6.3-9.2 6.3S5.5 16.2 2.8 12z"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg><span>거리뷰</span></button><button type="button" id="detailClose" class="dclose" aria-label="닫기">×</button></div>
   </div>
   <div class="d-num" id="dNum"><b id="dHh">0</b><span id="dHhUnit">세대</span><em id="dExtra"></em></div>
   <div class="d-poi hidden" id="dPoi"></div>
@@ -6282,7 +6295,7 @@
       var b = { x1: r.left, y1: r.top, x2: r.right, y2: r.bottom };
       placed.push(b); uiBoxes.push(b);
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lylib, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark'), function (el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lylib, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lykinder, .cmark'), function (el) {
       var r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) return;
       if (r.right < vp.x0 - 80 || r.left > vp.x1 + 80 || r.bottom < vp.y0 - 80 || r.top > vp.y1 + 80) return;
@@ -6722,7 +6735,7 @@
        v19.1 — 기업 핀(.lymk.lyco)은 고정 목록에서 빼고 5)단계에서 기존 배지를 피해 이동 배치 */
     /* v21.4.0 (#69251) — 기업/업체 배지(.lyfact)는 고정 목록에서 빼고 1-2단계에서 다른 주요 마커를 피해 설명선으로 비켜 배치 */
     /* v21.6.2 (IMG_0020) — 학원·교습소 알약(.lyacad)도 고정 목록에서 빼고 layoutRepBadges 에서 「N 업소」 점·알약과 겹치지 않게 자동 회피(설명선) */
-    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lylib, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .cmark';
+    var fixedSel = '.lymk.lycv, .lymk.lysec, .lymk.lylodging, .lymk.lylib, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lykinder, .cmark';   /* v21.9.30.45 (#88056) — 유치원 칩(.lykinder)도 고정 장애물: 같은 캠퍼스 학교/유치원 라벨 겹침 방지 */
     var solidBoxes = [];
     var bdotMap = {};   // v18 — data-bid → 세대수 원(.bdot) DOM (같은 건물 2곳+ 알약 설명선 출발점·중복 도트 제거)
     var bdotGeom = {};  // v21.1 — data-bid → { cx, cy, r } 세대수 원의 화면 중심·반지름(v21.1.1부터 원은 제자리 고정 · 실제 DOM 박스 기준)
@@ -7053,7 +7066,7 @@
       if (r.right < vp.x0 - 50 || r.left > vp.x1 + 50 || r.bottom < vp.y0 - 50 || r.top > vp.y1 + 50) return;
       obstacles.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lylodging, .hp-pin, .lymk.lylib, .lymk.lyfact, .lymk.lyacad, .sname, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .lymk.lystore.st1, .lymk.lystore.st1w, .cmark';
+    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lylodging, .hp-pin, .lymk.lylib, .lymk.lyfact, .lymk.lyacad, .sname, .lymk.lykinder, .lymk.lysud, .lymk.lysuniv, .lymk.lysub, .lymk.lyco, .lymk.lystore.st1, .lymk.lystore.st1w, .cmark';   /* v21.9.30.45 (#88056) — 유치원 칩도 회피 장애물 */
     Array.prototype.forEach.call(document.querySelectorAll(obsSel), addObs);
     Array.prototype.forEach.call(document.querySelectorAll('.lylead-dot'), addObs);
     var items = [];
@@ -7125,7 +7138,7 @@
       if (r.right < vp.x0 - 60 || r.left > vp.x1 + 60 || r.bottom < vp.y0 - 60 || r.top > vp.y1 + 60) return;
       obstacles.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
     }
-    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lybus, .lymk.lylodging, .hp-pin, .lymk.lylib, .lymk.lyfact, .lymk.lyacad, .lymk.lystore.leadpill, .lymk.lystore.st1, .lymk.lystore.st1w, .lymk.lysud, .lymk.lysub, .lymk.lyco, .cmark';
+    var obsSel = '.aname, .bdot, .dchip, .lymk.lycv, .lymk.lysec, .lymk.lybus, .lymk.lylodging, .hp-pin, .lymk.lylib, .lymk.lyfact, .lymk.lyacad, .lymk.lykinder, .lymk.lystore.leadpill, .lymk.lystore.st1, .lymk.lystore.st1w, .lymk.lysud, .lymk.lysub, .lymk.lyco, .cmark';   /* v21.9.30.45 (#88056) — 유치원 칩도 회피 장애물 */
     Array.prototype.forEach.call(document.querySelectorAll(obsSel), function (el) {
       if (el.closest && el.closest('.schlead')) return;
       addObs(el);
@@ -11302,8 +11315,8 @@
   }
   function renderZoneOverlay() {
     if (!ENGINE) return;
-    /* v21.9.8 (#76126) — 담배소매인(순간 보기)·폐점점검(body.mode-closed)은 분석지도 권역 그리드(원/권역 다각형 테두리)를 그대로 공유 · 나머지 전용 모드만 숨김 */
-    if (dedActive() && !sharedGridMode()) { try { ENGINE.showCircle(false); } catch (eDZ) {} return; }
+    /* v21.9.30.45 (#88133) — 상권분석 그리드(원/권역 다각형)는 분석지도 모드에서만 표시(전용 모드 8개 전부 숨김 · 상태 유지) */
+    if (dedAnyModeOn()) { try { ENGINE.showCircle(false); } catch (eDZ) {} if (zoneOverlay) { try { zoneOverlay.remove(); } catch (eDZ2) {} zoneOverlay = null; zoneOverlayKey = ''; } return; }
     var isR = state.mode === 'radius';
     var usePoly = isR && zonePolyActive();
     if (usePoly) {
@@ -13138,6 +13151,9 @@
   function sharedGridOn() {
     return (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) || sharedGridMode();
   }
+  /* v21.9.30.45 (#88133) — 회색 바깥 마스크·상권분석 그리드는 「분석지도」 모드에서만 표시(전용 모드 8개는 깨끗한 지도 · 상태는 유지) */
+  function dedAnyModeOn() { try { return !!((typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) || (typeof dedActive === 'function' && dedActive())); } catch (e) { return false; } }
+  function gridShowOnMap() { return !dedAnyModeOn(); }
   function syncSharedZoneGrid() {
     if (!ENGINE) return;
     if (!sharedGridOn()) {
@@ -13168,6 +13184,31 @@
       try { ENGINE.showCenterMarker(false); } catch (eSgC0) {}
       try { var cmS2 = document.querySelector('#map .cm-wrap.shared-pin:not(.cpin-wrap)'); if (cmS2) cmS2.classList.remove('shared-pin'); } catch (eSgP1) {}
     }
+    if (!gridShowOnMap()) {
+      /* v21.9.30.45 (#88133) — 전용 모드(담배소매인·폐점점검·만료점검·담배공고·신축APT·건축인허가·정비구역·노유자시설)에서는
+         회색 마스크·상권분석 그리드(반경 원·도보/차량 권역·완료 다각형·가이드 원)를 화면에서 숨긴다(분석 상태·데이터는 그대로 유지 → 분석지도 복귀 시 복원) */
+      try { ENGINE.showCircle(false); } catch (eSgH1) {}
+      if (zoneOverlay) { try { zoneOverlay.remove(); } catch (eSgH2) {} zoneOverlay = null; zoneOverlayKey = ''; }
+      if (polyPath) { try { polyPath.remove(); } catch (eSgH3) {} polyPath = null; }
+      try { clearPolyGuideCircle(); } catch (eSgH4) {}
+      /* 완료 다각형 분석이면 SITE(후보 물건) 핀은 공유 SITE 마커로 유지(그리드 테두리만 숨김) */
+      try {
+        var polyClosedNowD = !!(ENGINE && state.mode === 'polygon' && state.polyClosed && state.poly && state.poly.length >= 3);
+        if (polyClosedNowD && state.polyCenter && state.polyCenter.length === 2) {
+          if (!polyCenterMarker) {
+            polyCenterMarker = ENGINE.addMarker({
+              lat: state.polyCenter[0], lng: state.polyCenter[1], wrapClass: 'cm-wrap cpin-wrap',
+              html: '<div class="cmark cpin" title="후보 물건 (빨간 중심 · 경쟁점 거리 기준점)" aria-label="후보 물건"><i></i><span class="cpulse cpulse-a"></span><span class="cpulse cpulse-b"></span><span class="csite" aria-hidden="true">SITE</span></div>',
+              zIndex: 999, clickable: false
+            });
+          }
+          try { polyCenterMarker.setZ(999); } catch (eSP1) {}
+          try { polyCenterMarker.wrap.classList.toggle('shared-pin', !DED.outerSel); } catch (eSP2) {}
+        }
+      } catch (eSP0) {}
+      try { updateTobaccoMask(); } catch (eSgH6) {}
+      return;
+    }
     if (liveGrid && state.mode === 'radius') {
       renderZoneOverlay();   /* 반경 원 또는 도보·차량 권역 다각형(zoneOverlay) 테두리 */
     } else if (liveGrid && state.mode === 'polygon') {
@@ -13188,7 +13229,11 @@
   }
   function renderPolygon() {
     clearPolyGuideCircle();   /* v21.9.30.20 (#84768) — 매 렌더마다 150m 원형 그리드 정리 후 아래 조건에서만 재생성 */
-    if (dedActive() && !sharedGridMode()) return;   /* v21.4.4 — 전용 모드에서는 다각형 도형 숨김 (#76126 폐점점검 · #81151 만료점검은 공유 예외) */
+    if (dedAnyModeOn()) {   /* v21.9.30.45 (#88133) — 전용 모드에서는 완료 다각형·가이드 원 숨김(분석지도 복귀 시 renderPolygon 재호출로 복원) */
+      if (polyPath) { try { polyPath.remove(); } catch (ePg1) {} polyPath = null; }
+      try { clearPolyGuideCircle(); } catch (ePg2) {}
+      return;
+    }
     if (sharedGridOn()) {
       /* v21.9.8 (#76126) — 담배소매인·폐점점검: 완료된 다각형 테두리(polyPath)만 유지 · 꼭짓점 원은 제거
          v21.9.28 (#79889) — 완료 다각형이면 SITE 중심 핀(후보 물건 좌표)도 z-index 999로 그대로 표시 */
@@ -27699,8 +27744,9 @@
       var bestAny = null, bestMajor = null;
       /* v21.9.30.42 (#87641) — 권역 안을 실제로 지나가는 국도(ref=N · OSM)와 같은 번호의 인근 측정 지점은 「인근 측정점 참고」로 노출 */
       var zr = trafficZoneRoadInfo();
+      var zrOk = !!(zr && zr.ok);   /* OSM 도로 스캔 완료 여부(#88191) — 완료 전엔 측정점 자체 거리 ≤ 60m 로 임시 판정 */
       var zmap = null;
-      if (zr && zr.ok && zr.roads && zr.roads.length) {
+      if (zrOk && zr.roads && zr.roads.length) {
         for (var zi = 0; zi < zr.roads.length; zi++) { var zrd = zr.roads[zi]; if (zrd && zrd.ref) { if (!zmap) zmap = {}; zmap[String(zrd.ref)] = zrd; } }
       }
       var bestRoadAny = null, bestRoadMajor = null;
@@ -27713,13 +27759,16 @@
         if (!isFinite(la) || !isFinite(ln) || !la || !ln) continue;
         var dist = haversine(rla, rln, la, ln);
         if (!isFinite(dist) || dist > TRAFFIC_MAX_DIST_M) continue;
+        var rn = String(sp[4] == null ? '' : sp[4]).trim();
+        /* v21.9.30.45 (#88191) — 실제로 주도로를 낀 입지(SITE→주도로 최단 ≤ 60m)만: 반경 끝자락 스침·안쪽 단지(골목) 측정점 제외 */
+        var roadNear = zrOk ? !!(zmap && rn && zmap[rn]) : (dist <= TRAFFIC_MAINROAD_NEAR_M);
+        if (!roadNear) continue;
         var inNear = trafficNearZone(la, ln);   /* v21.9.30.42 (#87545) — 권역(R) + 200m 이내(또는 권역 안) 측정 지점만 */
         if (inNear) {
           if (!bestAny || dist < bestAny.dist) bestAny = { sp: sp, dist: dist, adt: adt };
           if (adt >= TRAFFIC_MAJOR_ADT && (!bestMajor || dist < bestMajor.dist)) bestMajor = { sp: sp, dist: dist, adt: adt };
         }
         if (zmap) {
-          var rn = String(sp[4] == null ? '' : sp[4]).trim();
           if (rn && zmap[rn]) {
             if (!bestRoadAny || dist < bestRoadAny.dist) bestRoadAny = { sp: sp, dist: dist, adt: adt, zroad: zmap[rn] };
             if (adt >= TRAFFIC_MAJOR_ADT && (!bestRoadMajor || dist < bestRoadMajor.dist)) bestRoadMajor = { sp: sp, dist: dist, adt: adt, zroad: zmap[rn] };
@@ -27752,6 +27801,7 @@
      · 교통 카드: 권역 안에 같은 번호(ref=N) 국도가 실제로 지나가면 인근 측정 지점 참고로 노출
      · 상권 유형: 총 세대수 ≤ 50 이고 trunk/primary(간선·국도) 가 권역 안을 지나가면 「로드사이드」
      · Overpass 실패/지연 시에는 기존 측정 지점 거리 기준(R+200m)만으로 안전 폴백 ---------- */
+  var TRAFFIC_MAINROAD_NEAR_M = 60;   /* v21.9.30.45 (#88191) — SITE(중심)에서 주도로(국도·고속국도·지방도 간선)까지 최단 거리 ≤ 60m 만 노출(스침·안쪽 단지 제외) */
   var trafficZoneRoad = { key: '', ok: false, roads: [], at: 0, src: '', pending: false, pendingKey: '', failAt: 0, failKey: '' };
   var trafficZoneRoadMem = {}, trafficZoneRoadReq = 0;
   function trafficZoneKey() {
@@ -27804,18 +27854,36 @@
       var pts = [];
       for (var j = 0; j < el.geometry.length; j++) { var g = el.geometry[j]; if (g && isFinite(g.lat) && isFinite(g.lon)) pts.push([g.lat, g.lon]); }
       if (pts.length < 2) continue;
+      /* v21.9.30.45 (#88191) — SITE(중심)에서 이 도로 선분까지의 최단 거리(m) · 최근접 점 (반경 끝자락 스침이 아닌 실제로 낀 입지 판정) */
+      var wayMin = Infinity, wayPin = null;
+      (function () {
+        var kx = 111320 * Math.cos(cen.lat * Math.PI / 180), ky = 110540;
+        for (var q1 = 1; q1 < pts.length; q1++) {
+          var a = pts[q1 - 1], b = pts[q1];
+          var ax = (a[1] - cen.lng) * kx, ay = (a[0] - cen.lat) * ky;
+          var bx = (b[1] - cen.lng) * kx, by = (b[0] - cen.lat) * ky;
+          var vx = bx - ax, vy = by - ay, vv = vx * vx + vy * vy;
+          var tt = vv > 0 ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / vv)) : 0;
+          var px2 = ax + vx * tt, py2 = ay + vy * tt;
+          var dm = Math.sqrt(px2 * px2 + py2 * py2);
+          if (dm < wayMin) { wayMin = dm; wayPin = [cen.lat + py2 / ky, cen.lng + px2 / kx]; }
+        }
+      })();
       var runs = heatClipRuns(pts, q, cen);
-      if (!runs || !runs.length) continue;
+      if ((!runs || !runs.length) && wayMin > TRAFFIC_MAINROAD_NEAR_M) continue;
+      var runsK = runs || [];
       var nm = String(tags.name || '').trim();
       for (var ri = 0; ri < refs.length; ri++) {
         var ref = refs[ri].replace(/[^0-9A-Za-z]/g, '');
         if (!ref) continue;
         var o = byRef[ref];
-        if (!o) o = byRef[ref] = { ref: ref, name: '', hw: hw, runs: [], lenM: 0, pin: null, pinDist: Infinity };
+        if (!o) o = byRef[ref] = { ref: ref, name: '', hw: hw, runs: [], lenM: 0, pin: null, pinDist: Infinity, dMin: Infinity };
         if (!o.name && nm) o.name = nm;
         if (/^(trunk|primary)$/.test(hw) && !/^(trunk|primary)$/.test(o.hw)) o.hw = hw;
-        for (var k = 0; k < runs.length; k++) {
-          var run = runs[k]; if (!run || run.length < 2) continue;
+        if (wayMin < o.dMin) o.dMin = wayMin;
+        if (wayPin && wayMin < o.pinDist) { o.pinDist = wayMin; o.pin = { lat: wayPin[0], lng: wayPin[1] }; }
+        for (var k = 0; k < runsK.length; k++) {
+          var run = runsK[k]; if (!run || run.length < 2) continue;
           o.runs.push(run);
           for (var s1 = 1; s1 < run.length; s1++) o.lenM += haversine(run[s1 - 1][0], run[s1 - 1][1], run[s1][0], run[s1][1]);
           for (var s2 = 0; s2 < run.length; s2++) {
@@ -27826,8 +27894,8 @@
       }
     }
     var out = [];
-    for (var k2 in byRef) { if (Object.prototype.hasOwnProperty.call(byRef, k2) && byRef[k2].pin) out.push(byRef[k2]); }
-    out.sort(function (a, b) { return b.lenM - a.lenM; });
+    for (var k2 in byRef) { if (Object.prototype.hasOwnProperty.call(byRef, k2) && byRef[k2].pin && byRef[k2].dMin <= TRAFFIC_MAINROAD_NEAR_M) out.push(byRef[k2]); }   /* #88191 — 60m 초과 도로 제외 */
+    out.sort(function (a, b) { return (b.lenM - a.lenM) || (a.dMin - b.dMin); });
     return out;
   }
   function trafficZoneRoadKick() {
@@ -37845,11 +37913,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.01-v21.9.30.44';
+  var APP_VERSION = '2027.01.01-v21.9.30.45';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.01-v21.9.30.45 — (#88035·#88056·#88079·#88091·#88103·#88106·#88133·#88170·#88179·#88191) 상세 카드 헤더 겹침·마커 라벨·담배소매인 점선·검색창·그리드 정리: ① (#88035·IMG_0187) 전 카테고리 중간 상세 카드 헤더 행 — [카테고리 배지+제목](.d-top)과 [거리뷰·×](.d-headacts)를 절대배치 대신 독립 flex 행(.d-head · 최소 30px)으로 묶어 아래 2칸 KPI 그리드(학생수 등)와 겹침 0px · 390×844·1280×900 실측 · ② (#88056·IMG_0188) 마커 라벨 1줄 고정(.sname .sn-top nowrap+ellipsis) + 같은 캠퍼스 학교/유치원 라벨 겹침 방지 — 유치원 칩(.lymk.lykinder)을 고정 장애물(fixedSel·obsSel·layoutOverlayWide)에 등록해 학교 이름표·업소 알약·기업·학원 핀이 비켜 배치 · ③ (#88079·IMG_0189) 담배소매인 — SITE 기준 파란 점(circle) 제거, 점선은 SITE 빨간 마커 바깥 가장자리에서 출발, #tobDirSvg 를 네이버 마커 팬(z103) 안 z-index 1 로 옮겨 모든 점선·거리 라벨이 마커(경쟁점·마트·CU·세븐일레븐·SITE) 뒤에 그려짐 + 거리 라벨은 마커 박스·다른 라벨과 겹침을 최소화하는 (위치×좌우) 자동 선택 · ④ (#88091) 담배소매인(tobacco-peek-on)도 전용 모드 8개 공통 규칙으로 상단 주소 검색창 숨김(+PC 상단 카드 42px · --top-h 재계산) · ⑤ (#88103·#88106) 담배소매인 거리 라벨 「직선 Nm」→「직선 약 Nm」 통일(지도 SVG 라벨·거리순 목록 행) · ⑥ (#88133) 회색 바깥 마스크·상권분석 그리드(반경 원·도보/차량 권역·완료 다각형·150m 가이드 원)는 분석지도 모드에서만 표시 — 전용 모드 8개에서는 숨기고(분석 상태·중심·데이터는 유지) 분석지도 복귀 시 그대로 복원(담배소매인 자체 빨간 50m/100m 제한 원·직선 약 Nm 화살표는 유지) · ⑦ (#88170·#88179·IMG_0193) 지도 위 도로 번호판 핀(.trfsign) 40% 축소 — 고속 ~25×27(27px)·국도/지방도 ~28×18(18px)·시내도로 ~28×22(22px), 위 라벨 칩은 기존 유지 · ⑧ (#88191) 교통량 카드·로드사이드 판정·#tradeRoadLine·지도 번호판 마커 기준을 「반경 내 스침」이 아니라 SITE(중심)에서 주도로(국도/고속국도/지방도 간선)까지 최단 거리 ≤ 60m 로 강화(OSM 도로 선분 실측 · 안쪽 단지·스침 숨김) · ?v=219345',
     '2027.01.01-v21.9.30.44 — (#87857·IMG_0179·IMG_0184) 교통량 5초 미리보기·복귀 + 도로별 공식 번호판 SVG: ① 모바일 「교통량」 행(상권 인프라) · 「로드사이드」 1줄 탭 시 시트가 잠시 내려가고 지도에 도로 숨쉬기 강조 + 공식 번호판 마커 + SITE→측정 지점/통과 도로 화살표(필요 시 뷰포트 맞춤) → 5초 뒤 원래 리스트·스크롤 자동 복귀(강조 유지 · 다시 탭하면 해제) · PC 는 클릭 토글 그대로 ② 도로 등급별 공식 번호판 인라인 SVG 4종 — 고속국도(빨강 상단+파랑 방패 몸통) · 일반국도(파랑 타원) · 지방도(노랑 사각) · 시내도로/군도(흰 팔각+파랑 테두리) ③ 지도 측정점 핀 · 국도 N호선 강조 라벨 · 교통량 행 · 로드사이드 1줄의 파란 점(●)을 해당 도로 등급의 번호판 SVG 로 통일 표시 · ?v=219344',
     '2027.01.01-v21.9.30.43 — (#87823·IMG_0183) 상단 9개 모드 전체에서 하단 4탭 바(상권분석·인허가·내정보·설정) 상시 유지: ① 담배소매인(tobacco-peek-on) + 전용 모드 7개(담배공고·폐점점검·만료점검·신축APT·건축인허가·정비구역·노유자시설)의 #tabbar display:none 규칙 제거 → 9/9 모드에서 하단 4탭 항상 표시 ② 전용 모드에서도 하단 탭 전환(인허가 풀스크린 · 내정보 · 설정 패널) 정상 열림 — #tabPanel 숨김 해제 + 패널 열림 시 목록 시트 물러남 + 전용 모드 진입 시 열린 탭 패널 자동 닫힘 ③ 하단 시트(.dedsheet)·우측 레일(.rrail)·상세 카드(#detail)·담배소매인 왼쪽 레이어 버튼(#viewSeg)·네이버 지도 로고/저작권 표기를 --tab-h 만큼 위로 올려 4탭 바와 겹침 0 (모바일·PC 공통 · PC 좌측 컬럼 하단 정렬 유지) · ?v=219343',
     '2027.01.01-v21.9.30.42 — (#87493·#87525·#87535·#87545·#87555·#87567·#87572·#87580·#87598·#87603) 최종 마감 통합: ① (#87493) 인허가 탭 PC(≥1280px) 3단 워크벤치 — 좌 입력(점포명·주소·대표자·공동명의·담당자 등 기존 폼 ~316px) / 가운데 출력(공식 서식 5종 체크 + 준비물·수수료·출력 순서 + 출력 카드: PDF 생성 → PDF 다운로드·인쇄 ~264px) / 우 실시간 A4 미리보기(나머지 · 헤더 버튼은 가운데 열로 이동) · 열마다 독립 스크롤(위치 보존) · 모바일(<1024px)·1024~1279px 는 기존 세로·2단 흐름 그대로 ② (#87525) 업데이트 내역 — PC(≥1024px) 중앙 모달(max-width 720px·max-height 78vh) + 상단 고정 헤더(업데이트 내역·× 닫기) + 내부 스크롤 + 버전별 카드(13px/line-height 1.55 · ①~⑳ 항목· | 구분마다 줄바꿈 · 최신 배지) · 모바일(<1024px) 앱 정보의 업데이트 내역 버튼 숨김(PC 화면으로 보기는 전체 폭) ③ (#87535) 우측 플로팅 팝오버(#radiusPop·#layerPop·#mapLegend) 상단을 우측 레일 「반경」 버튼 높이에 맞춰 정렬 · 유동 수요 추정치 막대(#heatLegend) 위까지만 높이 제한 → 겹침 0px ④ (#87545·#87555) 교통 국도 — 실제 분석 권역(R) + 200m 이내(또는 권역 안) 측정 지점만 교통 카드 노출(6.3km 떨어진 국도 7호선 숨김) · 교통 카드를 누르면 측정 지점 핀 + 라벨(국도 N호선 · 일평균 N대) + OSM Overpass(ref=N) 실제 국도 도로선을 유동 수요 추정치처럼 은은하게 숨 쉬는(pulse) 글로우 라인으로 강조(다시 누르면 해제 · Overpass 실패/0건 시 핀+라벨 폴백) ⑤ (#87567·#87572) 다각형 편집 팝업(#panelPoly) — PC(≥900px) 상단 9칩 바 아래(top ≥ 88px)로 이동 겹침 0 · 상권 유형 「다가구/원룸」 기준 강화(dagaP ≥ 40 또는 다가구 10세대 이상 && dagaP ≥ 25 → 속초 도문동 1501-1 다가구 2·단독 7 = 22% 은 「주택가(일반)」 · 송촌동 95.8%·복대동 63.6% 회귀 정상) ⑥ (#87580) 분석 완료 직후 스마트 자동 줌 — PC 여백 실측(좌측 카드폭 + 24 · 상단 칩 바 하단 + 24 · 우측 레일 + 24 · 하단 독 + 24) 기준으로 와이드하면 확대·확대돼 있으면 축소해 전체 영역과 마커가 한눈에 들어오게 자동 fit ⑦ (#87598·#87603) 전용 모드 4종(담배소매인·폐점점검·만료점검·담배공고) 진입 시 기준 시·도 = 상시 현재 지도/GPS 위치(속초 → 강원) · 피커 변경은 그 세션에서만 · 내정보 「내 담당지역」은 캐시 기준 + 담당지역 편의점 통계 기본값 + GPS 미확보 시 폴백 ⑧ (#87641) 권역 안을 국도(ref=N)가 실제로 지나가면 교통 카드 노출 — OSM Overpass 로 권역 안 도로를 스캔해 같은 번호 인근 측정 지점을 「국도 N호선(도로명) · 인근 측정점(6.7km) 참고」로 표시(도문동 896 안쪽 마을처럼 국도가 지나가지 않으면 계속 숨김) · 총 세대수 ≤ 50 인 소규모 입지에 trunk/primary(간선·국도)가 권역 안을 지나가면 상권 유형 「로드사이드」(대포동 299-2 15세대 다가구 4·단독 11 · 국도 7호선 동해대로) · Overpass 지연·실패 시 기존 측정 지점 거리 기준(R+200m)으로 안전 폴백 ⑨ (#87656) 상권 유형 「로드사이드」 배지 바로 아래 1줄 도로 정보(국도 7호선(동해대로) · 일평균 20,399대 · 누르면 지도에서 도로 숨쉬기 강조) ⑩ (#87678) 담배소매인 모드 SITE → 가까운 담배소매인 흐르는 점선 화살표 복구 — 대상을 화면에 실제 그린 핀(스냅 좌표·전체/브랜드/개인 필터 반영) 기준으로 바꾸고 모드 진입·필터 변경·SITE 드래그/이동·시·도 변경·반경 변경 때마다 즉시 갱신(제한 거리 50m 밖 대포동 핀들도 표시) ⑪ (#87700·#87705·#87718·#87729) 담배소매인 모드 SITE 기준 제한 거리(devTobLimit().m 연동 · 기본 50m) 빨간 점선 원(#DC2626 · dashed · 연한 틴트) + 원 테두리 Nm 배지(12시 기본 · 마커와 겹치면 360° 둘레 빈 각도로 자동 배치) · 제한 거리 이내 핀은 빨간 강조 화살표+직선 Nm, 바로 바깥 근접(max(180m, lim×3))은 기본 톤 화살표+직선 Nm · 모드 종료 시 숨김 · SITE 이동·드래그 즉시 추종 · ?v=219342',
@@ -39172,7 +39241,7 @@
   function tbMaskPolySync() {
     try {
       var closedMask = sharedGridMode();
-      var show = !!((tbPeek && tbPeek.on) || closedMask) && !!(state && state.active && state.center) && !DED.outerSel;
+      var show = !!((tbPeek && tbPeek.on) || closedMask) && !!(state && state.active && state.center) && !DED.outerSel && gridShowOnMap();   /* v21.9.30.45 (#88133) */
       if (!show) { tbMaskPolyRemove(); return; }
       if (!(window.naver && naver.maps && naver.maps.Polygon && ENGINE && ENGINE.map)) return;
       var rings = tbMaskGeoRings();
@@ -39239,7 +39308,7 @@
     try {
       var el = $('zoneMask'), path = $('zoneMaskPath');
       var closedMask = sharedGridMode();
-      var show = !!((tbPeek && tbPeek.on) || closedMask) && !!(state && state.active) && !DED.outerSel;
+      var show = !!((tbPeek && tbPeek.on) || closedMask) && !!(state && state.active) && !DED.outerSel && gridShowOnMap();   /* v21.9.30.45 (#88133) — 회색 마스크는 분석지도에서만 */
       /* v21.9.29 (#80189) — 지도 좌표계 Polygon(구멍) 마스크 우선 · 미지원 환경만 화면 SVG 폴백 */
       var usePoly = !!(window.naver && naver.maps && naver.maps.Polygon && ENGINE && ENGINE.map);
       if (usePoly) {
@@ -39320,7 +39389,7 @@
         '<span class="tr-main rmain"><span class="tr-name rtitle">' + esc(it.name || '담배소매점') + '</span>' +
         '<span class="tr-addr rsub">' + esc(it.addr || '') + '</span></span>' +
         '<span class="rright"><span class="rdate' + rcls + '">' + esc(rdate) + '</span>' +
-        '<span class="rsub2">' + esc(tm.cls === 'unk' ? '미확인' : tm.label) + (extra.length ? ('<span class="dotsep">·</span>' + esc(extra.join(' '))) : '') + '<span class="dotsep">·</span>직선 ' + compDistTxt(r0.d) + '</span></span></button>');
+        '<span class="rsub2">' + esc(tm.cls === 'unk' ? '미확인' : tm.label) + (extra.length ? ('<span class="dotsep">·</span>' + esc(extra.join(' '))) : '') + '<span class="dotsep">·</span>직선 약 ' + compDistTxt(r0.d) + '</span></span></button>');   /* v21.9.30.45 (#88103·#88106) — 직선 약 Nm 통일 */
     }
     if (rows.length > LIM) html.push('<div style="text-align:center;padding:6px 0 2px;font-size:10.5px;font-weight:700;color:#94A3B8;">가까운 ' + LIM + '곳만 표시 · 총 ' + fmt(rows.length) + '곳</div>');
     body.innerHTML = html.join('');
@@ -39575,6 +39644,36 @@
       }
     } catch (e) {}
   }
+  /* v21.9.30.45 (#88079·IMG_0189) — 점선·거리 라벨을 마커 뒤(z-index 아래)에 그리기:
+     네이버 지도 내부 마커 팬(마커들이 zIndex 로 정렬되는 컨테이너) 안에 z-index 1 로 SVG 를 장착하면
+     타일·반경 원(z101) 위, 모든 마커(z 450~1200) 아래에 그려진다(못 찾으면 body 기존 위치 유지) */
+  function tbDirAttachSvg(svg) {
+    try {
+      if (!svg) return;
+      var ref = document.querySelector('#map .tb-wrap, #map .ly-wrap, #map .cm-wrap');
+      var pane = ref && ref.parentElement && ref.parentElement.parentElement;
+      var mapEl = document.getElementById('map');
+      if (pane && mapEl && pane !== svg.parentNode && mapEl.contains(pane)) {
+        var cs = null; try { cs = getComputedStyle(pane); } catch (eCs) { cs = null; }
+        if (cs && cs.position === 'absolute') pane.appendChild(svg);
+      }
+    } catch (e) {}
+  }
+  function tbDirMarkerBoxes() {
+    var out = [];
+    try {
+      var els = document.querySelectorAll('#map .tb-wrap .tbpin, #map .tb-wrap .tp-dot, #map .tb-wrap .dmcl, #map .ly-wrap .lymk, #map .ly-wrap .sname, #map .ly-wrap .aname, #map .cm-wrap .cmark, #map .tblim-wrap .tblim-badge, #map .nap-wrap .nap-pin');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (!el || !el.getBoundingClientRect) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        if (r.right < -20 || r.left > window.innerWidth + 20 || r.bottom < -20 || r.top > window.innerHeight + 20) continue;
+        out.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
+      }
+    } catch (e) {}
+    return out;
+  }
   function tbDirRefresh() {
     var svg = document.getElementById('tobDirSvg'), note = document.getElementById('tobDirNote');
     if (!svg) return;
@@ -39586,35 +39685,73 @@
     if (!res.list.length) { svg.classList.remove('on'); if (note) { note.classList.remove('on'); note.textContent = ''; } return; }
     var A = null; try { A = ENGINE.latLngToPage(state.center.lat, state.center.lng); } catch (e1) {}
     if (!A) { tbDirArrowsHide(); return; }
+    tbDirAttachSvg(svg);
     var NS = 'http://www.w3.org/2000/svg';
     function mk(tag, attrs) { var el = document.createElementNS(NS, tag); for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; }
-    /* SITE 기준점 (파란 점) */
-    mk('circle', { 'class': 'tobdir-site', cx: A.x.toFixed(1), cy: A.y.toFixed(1), r: 5.2 });
+    /* v21.9.30.45 (#88079) — SITE 기준 파란 점(circle) 제거 · 점선은 SITE 마커(빨간 원) 바깥 가장자리에서 시작 */
+    var siteR = 10;
+    try {
+      var cmEl = document.querySelector('#map .cm-wrap:not(.cpin-wrap) .cmark');
+      if (cmEl && cmEl.getBoundingClientRect) {
+        var cmr = cmEl.getBoundingClientRect();
+        if (cmr.width > 4) { siteR = cmr.width / 2 + 1; A = { x: cmr.left + cmr.width / 2, y: cmr.top + cmr.height / 2 }; }
+      }
+    } catch (eSr) {}
+    var obs = tbDirMarkerBoxes();
+    function ovlArea(a, b) { var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1), h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1); return (w > 0 && h > 0) ? w * h : 0; }
+    var placedLb = [];
+    var W = window.innerWidth || 390, H = window.innerHeight || 844;
     var drawn = 0;
     for (var i = 0; i < res.list.length; i++) {
       var it = res.list[i], T = null;
       try { T = ENGINE.latLngToPage(it.lat, it.lng); } catch (e2) {}
       if (!T) continue;
       var dx = T.x - A.x, dy = T.y - A.y, len = Math.sqrt(dx * dx + dy * dy);
-      if (!isFinite(len) || len < 18) continue;
+      if (!isFinite(len) || len < siteR + 16) continue;
       var ux = dx / len, uy = dy / len;
       var tipD = len - 15;   /* 핀 점(반지름 약 12px) 바깥 가장자리 앞에서 정지 */
-      if (tipD < 8) continue;
+      if (tipD < siteR + 8) continue;
       var nearCls = it.near ? ' near' : '';
       var px = A.x + ux * tipD, py = A.y + uy * tipD;
       var bx = px - ux * 10, by = py - uy * 10, qx = -uy, qy = ux;
-      var lx = A.x + ux * 6, ly = A.y + uy * 6;
+      var lx = A.x + ux * siteR, ly = A.y + uy * siteR;   /* SITE 마커 바깥 가장자리에서 출발 */
       mk('path', { 'class': 'tobdir-line' + nearCls, d: 'M' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ' L' + (bx + ux * 1.2).toFixed(1) + ' ' + (by + uy * 1.2).toFixed(1) });
       mk('path', { 'class': 'tobdir-arrow' + nearCls, d: 'M' + px.toFixed(1) + ' ' + py.toFixed(1) + ' L' + (bx + qx * 5).toFixed(1) + ' ' + (by + qy * 5).toFixed(1) + ' L' + (bx - qx * 5).toFixed(1) + ' ' + (by - qy * 5).toFixed(1) + ' Z' });
-      /* 거리 라벨: 선 중간 지점에서 살짝 옆으로 — 제한 거리 이내 빨강 · 근접은 기본(슬레이트) 톤 (#87718) */
-      var mt = 0.56, mx = A.x + dx * mt, my = A.y + dy * mt;
-      var txt = '직선 ' + Math.max(1, Math.round(it.dist)) + 'm';
+      /* 거리 라벨(#88103·#88106 — '직선 약 Nm') · 선 중간 부근에서 마커를 가장 덜 가리는 (위치 t × 좌우 side) 선택 */
+      var txt = '직선 약 ' + Math.max(1, Math.round(it.dist)) + 'm';
       var lw = 0; for (var ci = 0; ci < txt.length; ci++) lw += /[\u3131-\uD79D]/.test(txt.charAt(ci)) ? 10.5 : 6.2;
-      var offX = -uy * 11, offY = ux * 11;
-      var cx = mx + offX, cy = my + offY;
       var rw = lw / 2 + 5, rh = 8.5;
-      mk('rect', { 'class': 'tobdir-lb-bg' + nearCls, x: (cx - rw).toFixed(1), y: (cy - rh - 3.5).toFixed(1), width: (rw * 2).toFixed(1), height: 17, rx: 8.5 });
-      var tEl = mk('text', { 'class': 'tobdir-lb' + nearCls, x: cx.toFixed(1), y: (cy + 0.5).toFixed(1), 'text-anchor': 'middle' });
+      var ts = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.2, 0.8];
+      var sides = [1, -1];
+      var offs = [14, 24, 36];
+      var bestLb = null;
+      for (var ti = 0; ti < ts.length; ti++) {
+        var t = ts[ti], mx = A.x + dx * t, my = A.y + dy * t;
+        for (var oi2 = 0; oi2 < offs.length; oi2++) {
+        for (var si = 0; si < sides.length; si++) {
+          var off = offs[oi2] * sides[si];
+          var cx = mx - uy * off, cy = my + ux * off;
+          var box = { x1: cx - rw, y1: cy - rh, x2: cx + rw, y2: cy + rh };
+          var sc = ti * 10 + (si ? 6 : 0) + oi2 * 16;
+          /* 화면 밖(상단 헤더·하단 시트·레일) 회피 */
+          if (box.x1 < 6 || box.x2 > W - 6 || box.y1 < 6 || box.y2 > H - 6) sc += 4000;
+          for (var oi = 0; oi < obs.length; oi++) sc += ovlArea(box, obs[oi]) * 40;
+          for (var pi = 0; pi < placedLb.length; pi++) sc += ovlArea(box, placedLb[pi]) * 20;
+          if (!bestLb || sc < bestLb.sc) bestLb = { sc: sc, cx: cx, cy: cy, box: box };
+        }
+        }
+      }
+      if (!bestLb) continue;
+      var cx2 = bestLb.cx, cy2 = bestLb.cy;
+      var box2 = bestLb.box;
+      /* 화면 밖이면 안쪽으로 클램프 */
+      if (box2.x1 < 4) { cx2 += 4 - box2.x1; }
+      if (box2.x2 > W - 4) { cx2 -= box2.x2 - (W - 4); }
+      if (box2.y1 < 4) { cy2 += 4 - box2.y1; }
+      if (box2.y2 > H - 4) { cy2 -= box2.y2 - (H - 4); }
+      placedLb.push({ x1: cx2 - rw, y1: cy2 - rh, x2: cx2 + rw, y2: cy2 + rh });
+      mk('rect', { 'class': 'tobdir-lb-bg' + nearCls, x: (cx2 - rw).toFixed(1), y: (cy2 - rh).toFixed(1), width: (rw * 2).toFixed(1), height: (rh * 2).toFixed(1), rx: rh });
+      var tEl = mk('text', { 'class': 'tobdir-lb' + nearCls, x: cx2.toFixed(1), y: (cy2 + 3.8).toFixed(1), 'text-anchor': 'middle' });
       tEl.textContent = txt;
       drawn++;
     }
@@ -39755,6 +39892,7 @@
       } catch (eTpS) {}
       if (btn) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
       try { syncTopModeBar(); } catch (eTmb2) {}
+      try { updateTopVar(); } catch (eTv1) {}   /* v21.9.30.45 (#88091) — 검색창 숨김(헤더 42px) 뒤 상단 높이 재계산 */
       try { closeRailPops(); } catch (e1) {}
       try { syncGuidePill(); } catch (eGp1) {}
       tbPeekRender();
@@ -39778,6 +39916,7 @@
       } catch (eTpH2) {}
       if (btn) { btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); }
       try { syncTopModeBar(); } catch (eTmb3) {}
+      try { updateTopVar(); } catch (eTv2) {}   /* v21.9.30.45 (#88091) — 검색창 복원 뒤 상단 높이 재계산 */
       if (tbPeek.detailOpen && detailEl && !detailEl.classList.contains('hidden')) { try { hideDetail(); } catch (e2) {} }
       tbPeek.detailOpen = false;
       /* v21.9.4 (#75917) — 분석지도 복원: 숨겨 둔 분석지도 권역 원·중심 핀·도형·히트맵·마커를 원래 상태 그대로 되살린다 */
