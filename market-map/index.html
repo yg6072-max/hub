@@ -1054,6 +1054,11 @@
   .gpsdot .gps-pulse { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: rgba(37, 99, 235, 0.24); animation: gpsPulse 2.4s ease-out infinite; pointer-events: none; }
   @keyframes gpsPulse { 0% { transform: scale(1); opacity: 0.6; } 70% { transform: scale(2.8); opacity: 0; } 100% { transform: scale(2.8); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .gpsdot .gps-pulse { animation: none; opacity: 0.3; transform: scale(1.8); } }
+  /* v21.9.30.69 (#92368·#92373·#92378) — 현위치 블루 방위각 화살표(부채꼴) · 방위각 수신 전에는 투명(파란 점만) · 회전은 부드럽게 */
+  .gpsdot .gps-head { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; transform: rotate(0deg); transform-origin: 50% 50%; opacity: 0; transition: transform 0.2s linear, opacity 0.2s ease; pointer-events: none; will-change: transform; }
+  .gpsdot.has-head .gps-head { opacity: 1; }
+  .gpsdot .gps-head svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .gpsdot .gps-head path { fill: rgba(37, 99, 235, 0.32); stroke: rgba(37, 99, 235, 0.55); stroke-width: 1.2; stroke-linejoin: round; }
 
   /* 범례 카드 헤더: 마커 ON/OFF · 초기화 */
   .mktoggle { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 0 7px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; font-size: 10px; font-weight: 800; color: var(--quiet); cursor: pointer; letter-spacing: -0.02em; white-space: nowrap; }
@@ -2914,6 +2919,14 @@
   .tbb-none { font-size: 11px; font-weight: 700; color: #94A3B8; letter-spacing: -0.01em; }
   /* v21.7.3 (#73179) — 상세 카드 좌표 기준 1줄: 보정됨 「상가동 실위치」 / 아파트·단지 미보정 「단지 대표좌표」 */
   .tbb-geo { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 9.5px; font-weight: 700; color: #64748B; letter-spacing: -0.01em; }
+  /* v21.9.30.69 (#92339) — 담배소매인 상세 카드 조례 실측 반경 1줄 (mixed 지역 차등 · 미확인) */
+  .tbb-ordin { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-top: 5px; font-size: 9.5px; font-weight: 700; color: #64748B; letter-spacing: -0.01em; line-height: 1.45; }
+  .tbb-ordin i { width: 5px; height: 5px; border-radius: 50%; background: #DC2626; flex: none; align-self: center; }
+  .tbb-ordin b { color: #B91C1C; font-weight: 800; }
+  .tbb-ordin.mix i { background: #EA580C; }
+  .tbb-ordin.mix b { color: #C2410C; }
+  .tbb-ordin.unk i { background: #94A3B8; }
+  .tbb-ordin.unk b { color: #475569; }
   .tbb-geo i { width: 5px; height: 5px; border-radius: 50%; background: #0EA5E9; flex: none; }
   .tbb-geo.rep { color: #B45309; }
   .tbb-geo.rep i { background: #D97706; }
@@ -9781,6 +9794,7 @@
       var zM = (z < 17) ? 17 : z;   /* v21.9.30.29 (#85714) — 모바일 미리보기 최소 17: 가까운 경쟁점도 화살표가 보이도록 */
       if (mobPreviewIsSame(__pkC)) {
         try { sheetAutoRCancel(); } catch (eC0) {}
+        try { mobListDetailCancel(); } catch (eC0m) {}
         try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eC1) {}
         mobDetailReturnArm();
         if (state.sheetOpen) { try { setSheet(false); } catch (eC2) {} }
@@ -9798,6 +9812,13 @@
       try { compPinPan(la, ln, zM, true); } catch (e3) {}
       try { showTargetFocus(la, ln, '', 'competitors'); } catch (e4) {}
       mobPreviewArm(__pkC, function () { sheetAutoRRestoreAnalysis(__scC, __wasOpenC); });
+      /* v21.9.30.69 (#92420) — 모바일: 3초 열람 뒤 경쟁점 상세 카드 자동 오픈 */
+      mobListDetailSchedule(function () {
+        try { sheetAutoRCancel(); } catch (eC8) {}
+        mobDetailReturnArm();
+        try { showCompetitorDetail(c); } catch (eC9) {}
+        setTimeout(function () { try { compPinAboveDetail(la, ln, z); } catch (eC10) {} }, 60);
+      }, 'competitors');
     } else {
       /* PC: 카드(left 436px) 옆 열린 지도 영역 중앙 상단으로 이동 → 화살표·링 → v21.9.30.64 (#91586) 3초 뒤 카드 오픈(공통 타이머) */
       var __ccFocused = false; try { __ccFocused = pcFocusView(la, ln, z, true); } catch (ePcC2) {}
@@ -11640,6 +11661,7 @@
   }
   var detailHideTimer = 0;
   function detailShowBegin() {
+    try { if (typeof mobListDetailCancel === 'function') mobListDetailCancel(); } catch (eMlcD) {}   /* v21.9.30.69 — 어떤 경로든 상세 카드가 열리면 모바일 3초 카드 타이머 취소 */
     try { if (typeof tbSelCircleHide === 'function') tbSelCircleHide(); } catch (eSclH) {}   /* v21.9.30.65 (#91612) — 다른 상세 카드가 열리면 담배소매인 선택 주황 점선 원 제거 */
     /* v21.9.30.64 (#91586) — 어떤 경로든 상세 카드가 열리면(지도 핀 직접 클릭 · 다른 목록 등) 대기 중인 PC 3초 카드 타이머는 취소 */
     try { if (typeof pcListDetailCancel === 'function') pcListDetailCancel(); } catch (ePcC0) {}
@@ -12262,6 +12284,7 @@
     /* v21.9.30.52 (#88881·IMG_0212) — 닫힘(setSheet(false))은 항상 「최소」(54px 미니바)로 스냅 — 중간(peek) 높이로 멈추지 않는다 */
     if (!open) { if (!state.sheetCollapsed) setCollapsed(true); return; }
     try { sheetAutoRCancel(); } catch (eCanS) {}
+    try { mobListDetailCancel(); } catch (eMlcS) {}   /* v21.9.30.69 — 사용자가 목록 시트를 다시 열면 대기 중인 모바일 3초 카드 타이머 취소 */
     if (state.sheetCollapsed) {
       state.sheetCollapsed = false;
       sheetEl.classList.remove('isCollapsed');
@@ -14300,9 +14323,98 @@
     if (gpsMarker) { gpsMarker.setPos(lat, lng); syncGpsMarkerDup(); return; }
     gpsMarker = ENGINE.addMarker({
       lat: lat, lng: lng, wrapClass: 'gps-wrap', zIndex: 160, clickable: false,   /* v21.4.3 — 라벨·분석 중심 핀 아래 */
-      html: '<div class="gpsdot" title="현재 위치" aria-label="현재 위치"><span class="gps-pulse"></span><span class="gps-core"></span></div>'
+      html: '<div class="gpsdot" title="현재 위치" aria-label="현재 위치"><span class="gps-pulse"></span><span class="gps-head" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 32 L17.1 10.7 A26 26 0 0 1 46.9 10.7 Z"/></svg></span><span class="gps-core"></span></div>'
     });
     syncGpsMarkerDup();
+    try { gpsHeadApply(); } catch (eGh0) {}
+  }
+  /* =========================================================
+     v21.9.30.69 (#92368·#92373·#92378) — 전 9모드 현위치 블루 방위각 화살표
+     · iOS Safari: 내위치 버튼 클릭(사용자 제스처)에서 DeviceOrientationEvent.requestPermission() 1회 요청 → webkitCompassHeading 실시간 회전
+     · Android/기타: deviceorientationabsolute / deviceorientation (360 - alpha) 자동 수신 (PC·센서 없음 → 파란 점만 표시, 오류 0)
+     · 이동 중 coords.heading(유효·speed > 0.5m/s)은 나침반 값이 없을 때만 폴백 회전
+     ========================================================= */
+  var gpsHead = { deg: null, rot: null, src: '', compassGot: false, attached: false, asked: false, watchId: null };
+  function gpsHeadApply() {
+    try {
+      var dot = (gpsMarker && gpsMarker.wrap && gpsMarker.wrap.querySelector) ? gpsMarker.wrap.querySelector('.gpsdot') : null;
+      if (!dot) return;
+      var has = (gpsHead.deg != null && isFinite(Number(gpsHead.deg)));
+      dot.classList.toggle('has-head', has);
+      var ar = dot.querySelector('.gps-head');
+      if (ar) {
+        var r = has ? (gpsHead.rot == null ? Number(gpsHead.deg) : Number(gpsHead.rot)) : 0;
+        ar.style.transform = 'rotate(' + r.toFixed(1) + 'deg)';
+        ar.setAttribute('data-deg', has ? String(Math.round(Number(gpsHead.deg))) : '');
+      }
+    } catch (e) {}
+  }
+  function gpsHeadSet(deg, src) {
+    deg = Number(deg);
+    if (!isFinite(deg)) return;
+    deg = ((deg % 360) + 360) % 360;
+    /* 359°→1° 처김에 역방향으로 한 바퀴 도는 것을 막는 최단 경로 연속 각도 */
+    var prev = (gpsHead.rot == null) ? deg : gpsHead.rot;
+    var prevN = ((prev % 360) + 360) % 360;
+    var d = deg - prevN;
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    gpsHead.rot = prev + d;
+    gpsHead.deg = deg; gpsHead.src = src || gpsHead.src || '';
+    gpsHeadApply();
+  }
+  function gpsHeadOnOrient(e) {
+    if (!e) return;
+    try {
+      if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
+        gpsHead.compassGot = true; gpsHeadSet(e.webkitCompassHeading, 'compass'); return;
+      }
+      if (typeof e.alpha === 'number' && isFinite(e.alpha)) {
+        gpsHead.compassGot = true; gpsHeadSet(360 - e.alpha, 'compass'); return;
+      }
+    } catch (err) {}
+  }
+  function gpsHeadAttach() {
+    if (gpsHead.attached) return;
+    gpsHead.attached = true;
+    try { window.addEventListener('deviceorientationabsolute', gpsHeadOnOrient, true); } catch (e1) {}
+    try { window.addEventListener('deviceorientation', gpsHeadOnOrient, true); } catch (e2) {}
+  }
+  function gpsHeadWatchStart() {
+    if (gpsHead.watchId != null) return;
+    if (!navigator.geolocation || !navigator.geolocation.watchPosition) return;
+    try {
+      gpsHead.watchId = navigator.geolocation.watchPosition(function (pos) {
+        try {
+          var c = pos && pos.coords; if (!c) return;
+          if (gpsHead.compassGot) return;   /* 나침반 값이 있으면 나침반 우선 */
+          var hd = c.heading, sp = Number(c.speed);
+          if (hd != null && isFinite(Number(hd)) && Number(hd) >= 0 && isFinite(sp) && sp > 0.5) gpsHeadSet(Number(hd), 'gps-heading');
+        } catch (e0) {}
+      }, function () {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
+    } catch (e1) {}
+  }
+  function gpsHeadKick() {
+    gpsHeadAttach();
+    try { gpsHeadWatchStart(); } catch (e1) {}
+    try {
+      var DOE = window.DeviceOrientationEvent;
+      if (DOE && typeof DOE.requestPermission === 'function' && !gpsHead.asked) {
+        gpsHead.asked = true;
+        var pr = null;
+        try { pr = DOE.requestPermission(); } catch (e2) { pr = null; }
+        if (pr && pr.then) pr.then(function () { gpsHeadAttach(); }).catch(function () {});
+      }
+    } catch (e3) {}
+  }
+  function gpsHeadDebug() {
+    var dot = null; try { dot = document.querySelector('#map .gpsdot'); } catch (e0) { dot = null; }
+    var ar = dot ? dot.querySelector('.gps-head') : null;
+    return {
+      deg: gpsHead.deg, rot: gpsHead.rot, src: gpsHead.src, compassGot: gpsHead.compassGot,
+      attached: gpsHead.attached, asked: gpsHead.asked, watch: gpsHead.watchId,
+      hasDot: !!dot, hasHead: !!(dot && dot.classList.contains('has-head')),
+      transform: ar ? (ar.style.transform || '') : '', dataDeg: ar ? (ar.getAttribute('data-deg') || '') : ''
+    };
   }
   /* 현 위치(GPS)와 분석 중심의 현재 줌 화면 픽셀 거리 */
   function gpsCenterPxDist() {
@@ -16386,7 +16498,9 @@
       toast('위치를 가져오지 못했습니다. 위치 권한을 확인해 주세요.');
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   }
-  $('btnCenter').addEventListener('click', function () { locateMe(this); });
+  // v21.9.30.69 — 센서(Android/PC) 자동 수신 리스너는 스크립트 로드 시 1회 연결 (iOS 는 내위치 클릭 제스처에서 권한 요청)
+  try { gpsHeadAttach(); } catch (eGha0) {}
+  $('btnCenter').addEventListener('click', function () { try { gpsHeadKick(); } catch (eGhk) {} locateMe(this); });
   (function bindGpsConfirm() {
     var keep = document.getElementById('gpsKeep'), nw = document.getElementById('gpsNew');
     if (keep) keep.addEventListener('click', function () { hideGpsConfirm(); });   /* 유지: 확인 바만 닫고 기존 분석 그대로 */
@@ -25243,6 +25357,53 @@
     sheetAutoR.t = setTimeout(function () { sheetAutoR.t = 0; var f = sheetAutoR.fn; sheetAutoR.fn = null; try { if (f) f(); } catch (e) {} }, __dur);
   }
   /* =========================================================
+     v21.9.30.69 (#92420·#92425) — 모바일(<900px) 상단 9모드 공통: 목록 항목 탭 → 시트 접기(미니바) + 지도 핀·원 3초 열람 → 상세 카드(#detail) 자동 오픈
+     · 재탭(다른 항목·같은 항목)·지도 드래그·모드 전환·다른 상세 카드 열기 → 이전 타이머 취소
+     · PC(≥900px) 기존 규칙(.64/.66/.67: 상위 5모드 3초 · 하위 4모드 즉시)은 그대로 유지
+     ========================================================= */
+  var MOB_LIST_DETAIL_MS = 3000;
+  var mobListDetail = { t: 0, fireCount: 0, cancelCount: 0, lastKind: '' };
+  function mobListDetailCancel() {
+    if (mobListDetail.t) { try { clearTimeout(mobListDetail.t); } catch (e) {} mobListDetail.t = 0; mobListDetail.cancelCount++; }
+  }
+  function mobListDetailSchedule(fn, kind) {
+    mobListDetailCancel();
+    if (typeof isMobileViewport !== 'function' || !isMobileViewport() || typeof fn !== 'function') return 0;
+    mobListDetail.lastKind = kind || '';
+    mobListDetail.t = setTimeout(function () {
+      mobListDetail.t = 0; mobListDetail.fireCount++;
+      try { fn(); } catch (e) {}
+    }, MOB_LIST_DETAIL_MS);
+    return mobListDetail.t;
+  }
+  /* 모바일 시트를 54/56px 접힘 미니바로 내려 지도가 3초간 보이게 (전용 #dedSheet · 담배소매인 #tbPanel) */
+  function mobPreviewSheet(kind) {
+    try {
+      if (typeof isMobileViewport !== 'function' || !isMobileViewport()) return;
+      if (kind === 'tb') {
+        var p = $('tbPanel'); if (!p || p.classList.contains('hidden')) return;
+        if (p.classList.contains('dedaway')) p.classList.remove('dedaway');
+        if (!p.classList.contains('collapsed')) {
+          p.classList.add('collapsed');
+          var fb = $('tbFoldBtn'); if (fb) fb.setAttribute('aria-expanded', 'false');
+          try { document.body.classList.add('ded-folded'); } catch (e0) {}
+          try { document.documentElement.style.setProperty('--ded-h', '54px'); } catch (e1) {}
+          try { fitRail(); } catch (e2) {}
+          try { syncTbPanelSide(); } catch (e3) {}
+        }
+      } else if (kind === 'ded') {
+        var sh = $('dedSheet'); if (!sh || sh.classList.contains('hidden')) return;
+        if (sh.classList.contains('dedaway')) sh.classList.remove('dedaway');
+        if (!sh.classList.contains('collapsed')) { try { dedSheetFold(true); } catch (e4) {} }
+        try { dedApplySheetMetrics(); } catch (e5) {}
+      }
+    } catch (e) {}
+  }
+  /* 분석지도(상권분석) 연계 조건 — 분석 완료(SITE·그리드 존재) 상태일 때만 거리 점선 화살표 허용. 단품 직접 접속은 화살표 제외 */
+  function analysisLinkedOn() {
+    try { return !!(state && state.active && state.dataset && state.center && isFinite(Number(state.center.lat)) && isFinite(Number(state.center.lng))); } catch (e) { return false; }
+  }
+  /* =========================================================
      v21.9.30.29 (#85714) — 모바일 「상권 인프라」 전 항목 공통 탭 규칙
      ① 1번째 탭 = 상세 카드(#detail) 열지 않음 · 시트 접힘(54px) + SITE→항목 화살표 · 5초(5000ms) → 원래 리스트(스크롤·펼친 아코디언 그대로) 자동 복귀
      ② 같은 항목 한 번 더 탭(5초 미리보기 중 또는 방금 포커스된 동일 항목) = 5초 타이머 취소 + 상세 카드 오픈 · 카드 닫기(×) → 리스트 복귀
@@ -25327,8 +25488,11 @@
     try {
       ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) {
         document.addEventListener(ev, function (e) {
-          if (!sheetAutoR.t) return;
           var t = e.target;
+          if (t && t.closest && t.closest('#map')) {
+            try { if (typeof mobListDetailCancel === 'function') mobListDetailCancel(); } catch (eMlc) {}   /* v21.9.30.69 — 지도 드래그·탭 시 모바일 3초 카드 타이머 취소 */
+          }
+          if (!sheetAutoR.t) return;
           if (t && t.closest && t.closest('#map')) sheetAutoRCancel();   /* 지도 드래그·핀치·클릭 → 자동 복귀 취소 */
         }, true);
       });
@@ -25753,7 +25917,7 @@
     var dy = (Number(lat2) - Number(lat1));
     return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
   }
-  function showTargetFocus(lat, lng, bid, kind) {
+  function showTargetFocus(lat, lng, bid, kind, noDir) {
     lat = Number(lat); lng = Number(lng);
     if (!ENGINE || !isFinite(lat) || !isFinite(lng)) return false;
     try { if (typeof dedViewLockUserHit === 'function') dedViewLockUserHit(); } catch (eVLF) {}   /* v21.9.30.52 (#89016) — 선택 강조 = 사용자 주도 이동 */
@@ -25792,11 +25956,14 @@
         }, 460);
       } catch (eT) {}
     }
-    /* 중심 핀 기준점: 반경 모드 = state.center · 다각형 모드 = 후보 물건 핀(state.polyCenter, 없으면 방향선 생략) */
+    /* 중심 핀 기준점: 반경 모드 = state.center · 다각형 모드 = 후보 물건 핀(state.polyCenter, 없으면 방향선 생략)
+       v21.9.30.69 (#92425) — noDir=true(단품 접속 등 분석지도 미연계)면 점선 화살표 없이 링만 */
     var ref = null;
-    if (state.mode === 'polygon') {
-      if (state.polyCenter && state.polyCenter.length === 2) ref = { lat: Number(state.polyCenter[0]), lng: Number(state.polyCenter[1]) };
-    } else if (state.center && isFinite(state.center.lat) && isFinite(state.center.lng)) ref = { lat: Number(state.center.lat), lng: Number(state.center.lng) };
+    if (!noDir) {
+      if (state.mode === 'polygon') {
+        if (state.polyCenter && state.polyCenter.length === 2) ref = { lat: Number(state.polyCenter[0]), lng: Number(state.polyCenter[1]) };
+      } else if (state.center && isFinite(state.center.lat) && isFinite(state.center.lng)) ref = { lat: Number(state.center.lat), lng: Number(state.center.lng) };
+    }
     if (ref && isFinite(ref.lat) && isFinite(ref.lng)) {
       var distM = haversine(ref.lat, ref.lng, lat, lng);
       if (isFinite(distM) && distM > 0) {
@@ -25837,6 +26004,7 @@
     /* v21.9.30.29 (#85714) — 모바일: 같은 항목을 한 번 더 탭하면 5초 자동 복귀 타이머를 취소하고 상세 카드(#detail) 오픈 */
     if (__mobF && __ofF && mobPreviewIsSame(__pkF)) {
       try { sheetAutoRCancel(); } catch (eF0) {}
+      try { mobListDetailCancel(); } catch (eF0m) {}
       try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eF1) {}
       mobDetailReturnArm();
       if (state.sheetOpen) { try { setSheet(false); } catch (eF2) {} }
@@ -25864,6 +26032,12 @@
       if (!state.sheetCollapsed) setCollapsed(true);
       /* v21.9.30.29 (#85714) — 3초 → 5초 유지 · 같은 항목 2번째 탭 = 상세 카드 */
       mobPreviewArm(__pkF, function () { sheetAutoRRestoreAnalysis(__scI, __wasOpenI); });
+      /* v21.9.30.69 (#92420) — 모바일: 3초 열람 뒤 상세 카드 자동 오픈 (재탭·지도 드래그·모드 전환 시 취소) */
+      if (__ofF) mobListDetailSchedule(function () {
+        try { sheetAutoRCancel(); } catch (eF8) {}
+        mobDetailReturnArm();
+        try { __ofF(); } catch (eF9) {}
+      }, n);
     } else if (state.sheetCollapsed) {
       try { setCollapsed(false); } catch (eFcPC) {}
     }
@@ -25921,6 +26095,7 @@
           var __bldB = storeBldDetailObjForStore(firstB);
           if (__bldB) {
             try { sheetAutoRCancel(); } catch (eB0) {}
+            try { mobListDetailCancel(); } catch (eB0m) {}
             try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eB1) {}
             mobDetailReturnArm();
             if (state.sheetOpen) { try { setSheet(false); } catch (eB2) {} }
@@ -25947,6 +26122,12 @@
                 if (state.sheetOpen) setSheet(false);
                 if (!state.sheetCollapsed) setCollapsed(true);
                 if (__pkB) mobPreviewArm(__pkB, function () { sheetAutoRRestoreAnalysis(__scB, __wasOpenB); });   /* v21.9.30.29 (#85714) — 5초 뒤 리스트 복귀 */
+                if (__pkB) mobListDetailSchedule(function () {   /* v21.9.30.69 (#92420) — 모바일 3초 뒤 건물 업소 상세 카드 자동 오픈 */
+                  var __bldS = storeBldDetailObjForStore(firstB); if (!__bldS) return;
+                  try { sheetAutoRCancel(); } catch (eB10) {}
+                  mobDetailReturnArm();
+                  try { showStoreListDetail(__bldS); } catch (eB11) {}
+                }, 'storeBld');
               } else if (state.sheetCollapsed) { try { setCollapsed(false); } catch (eFCb) {} }
               var zB = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 17); if (!isFinite(zB) || zB < 17) zB = 17;   /* 건물이 SITE 가까이 있어도 화살표가 보이도록 최소 17 */
               ENGINE.setView(Number(firstB.lat), Number(firstB.lng), zB, true);
@@ -26167,6 +26348,7 @@
     /* v21.9.30.29 (#85714) — 모바일: 같은 항목을 한 번 더 탭하면 5초 자동 복귀 타이머를 취소하고 상세 카드(#detail) 오픈 */
     if (__mobL && typeof item.open === 'function' && mobPreviewIsSame(__pkL)) {
       try { sheetAutoRCancel(); } catch (eL0) {}
+      try { mobListDetailCancel(); } catch (eL0m) {}
       try { if (detailEl && !detailEl.classList.contains('hidden') && !detailEl.classList.contains('d-closing')) { mobDetailBack = null; hideDetail(); } } catch (eL1) {}
       mobDetailReturnArm();
       if (state.sheetOpen) { try { setSheet(false); } catch (eL2) {} }
@@ -26193,6 +26375,12 @@
       if (!state.sheetCollapsed) setCollapsed(true);
       /* v21.9.30.29 (#85714) — 3초 → 5초 유지 · 같은 항목 2번째 탭 = 상세 카드 */
       mobPreviewArm(__pkL, function () { sheetAutoRRestoreAnalysis(__scL, __wasOpenL); });
+      /* v21.9.30.69 (#92420) — 모바일: 3초 열람 뒤 해당 레이어 상세 카드 자동 오픈 */
+      if (typeof item.open === 'function') mobListDetailSchedule(function () {
+        try { sheetAutoRCancel(); } catch (eL8) {}
+        mobDetailReturnArm();
+        try { item.open(); } catch (eL9) {}
+      }, k);
     } else if (state.sheetCollapsed) {
       try { setCollapsed(false); } catch (eFcPC2) {}
     }
@@ -30781,12 +30969,60 @@
     for (var i = 0; i < DEV_BRANDS.length; i++) if (DEV_BRANDS[i].id === d.brand) return DEV_BRANDS[i];
     return null;
   }
+  /* =========================================================
+     v21.9.30.69 (#92333·#92335·#92339) — 전국 실측 담배소매인 거리제한 조례 (data/tobacco-ordinance.json · 255/255 law.go.kr 원문 확인 · verified:true)
+     · devTobLookup() 이 실측 JSON(items[full])을 최우선 참조하고, 로드 전/실패 시에만 기존 DEV_TOB_ORDS 최소 폴백
+     · mixed(지역 차등: 읍면 50m / 그 외 100m) · unknown(미확인) 구분 유지
+     ========================================================= */
+  var TOB_ORD = { url: './data/tobacco-ordinance.json?v=219369', byFull: {}, count: 0, loaded: false, error: '', updatedAt: '', baseLaw: null, _p: null };
+  function tobOrdLoad() {
+    if (TOB_ORD._p) return TOB_ORD._p;
+    TOB_ORD._p = fetch(TOB_ORD.url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var items = (d && d.items) || {}, map = {}, n = 0;
+      for (var k in items) {
+        if (!Object.prototype.hasOwnProperty.call(items, k)) continue;
+        var v = items[k];
+        if (!v || v.verified !== true) continue;
+        map[k] = v; n++;
+        if (k.indexOf('세종특별자치시') === 0 && !map['세종특별자치시']) map['세종특별자치시'] = v;   /* 세종시 키 별칭(devRegionFull 은 '세종특별자치시') */
+      }
+      TOB_ORD.byFull = map; TOB_ORD.count = n; TOB_ORD.loaded = true; TOB_ORD.error = '';
+      TOB_ORD.updatedAt = (d && d.updatedAt) || ''; TOB_ORD.baseLaw = (d && d.baseLaw) || null;
+      try { tobOrdAfterLoad(); } catch (e0) {}
+      return map;
+    }).catch(function (e) {
+      TOB_ORD._p = null; TOB_ORD.error = String((e && e.message) || e) || 'network';
+      return null;
+    });
+    return TOB_ORD._p;
+  }
+  function tobOrdKick() { if (!TOB_ORD.loaded && !TOB_ORD._p) { try { tobOrdLoad(); } catch (e) {} } }
+  function tobOrdAfterLoad() {
+    try { if (typeof tbSelState !== 'undefined' && tbSelState && tbSelState.on && tbSelState.it) tbSelCircleShow(tbSelState.it); } catch (e1) {}
+    try { if (typeof tbPeek !== 'undefined' && tbPeek && tbPeek.detailOpen && tbPeek.lastDetail) { var el = document.getElementById('tbOrdinLine'); if (el && el.parentNode) { var h = document.createElement('div'); h.innerHTML = tbOrdinanceLine(tbPeek.lastDetail); if (h.firstChild) el.parentNode.replaceChild(h.firstChild, el); } } } catch (e2) {}
+    try { if (state.tab === 'dev') renderTabPanel(); } catch (e3) {}
+  }
   function devTobLookup(full) {
-    var o = DEV_TOB_ORDS[full];
+    var key = String(full || '');
+    var j = TOB_ORD.byFull[key];
+    if (!j && key.indexOf('세종특별자치시') === 0) j = TOB_ORD.byFull['세종특별자치시'];
+    if (j) {
+      var jm = Number(j.m) || 50;
+      return {
+        m: jm, src: j.rule || '', known: true, by: 'json', mixed: !!j.mixed,
+        conservative: j.mixed ? (Number(j.conservative) || 100) : null,
+        variants: j.variants || null, note: j.note || '', rule: j.rule || '', article: j.article || '',
+        effective: j.effective || '', url: j.url || ''
+      };
+    }
+    var o = DEV_TOB_ORDS[key];
     if (o) return { m: o.m, src: o.src, known: true, by: 'rule' };
-    var sd = String(full || '').split(' ')[0];
+    var sd = key.split(' ')[0];
     if (DEV_TOB_SIDO_DEFAULT[sd]) return { m: DEV_TOB_SIDO_DEFAULT[sd], src: sd + ' 기준', known: true, by: 'sido' };
-    return { m: 100, src: '', known: false, by: 'none' };   /* 미확인 지자체 — 보수적으로 100m · 확인 필요 */
+    return { m: 100, src: '', known: false, by: 'none' };   /* 미확인 지자체 — 보수적 폴백(표시는 「미확인」) */
   }
   function devTobResolve() {
     var d = devProfile(), geo = devGeoStored();
@@ -30799,8 +31035,9 @@
     var unknown = rows.filter(function (x) { return !x.known; });
     var autoM = gRow ? gRow.m : (known.length ? Math.max.apply(null, known.map(function (x) { return x.m; })) : 100);
     var mixed = known.some(function (x) { return x.m !== autoM; });
-    var m = d.tobMode === 'manual' ? d.tobManual : autoM;
-    return { m: m, mode: d.tobMode, per: rows, geo: gRow, unknown: unknown, autoM: autoM, autoKnown: rows.length > 0 && unknown.length === 0, mixed: mixed, saved: per };
+    /* v21.9.30.69 (#92354) — 내정보 「담배 거리제한」 카드 삭제 — 저장된 수동값과 무관하게 항상 실측 조례 자동 매칭만 사용 */
+    var m = autoM;
+    return { m: m, mode: 'auto', per: rows, geo: gRow, unknown: unknown, autoM: autoM, autoKnown: rows.length > 0 && unknown.length === 0, mixed: mixed, saved: per };
   }
   function devTobLimit() { return devTobResolve(); }
   function devApplyStoredRadius() {
@@ -30945,31 +31182,6 @@
       '<div class="dev-row"><input type="text" id="devRadiusIn" data-dev="radiusIn" inputmode="numeric" maxlength="4" value="' + d.radius + '" aria-label="기본 분석 반경 직접 입력 (100~1000m)"><button type="button" class="dev-go" data-dev-act="radiusGo">적용</button></div>' +
       '<div class="dev-sub">지도 「반경」 권역과 실시간 동기화됩니다. (100~1000m)</div>';
   }
-  function devTobBoxHtml() {
-    var t = devTobResolve(), mode = t.mode, label;
-    if (mode === 'manual') label = '수동 설정 · ' + t.m + 'm';
-    else if (t.geo && !t.geo.known) label = '기본 100m · 확인 필요 · 현재 위치 기준';
-    else if (t.geo && t.geo.known) label = '조례 확인됨 · 현재 위치 기준 · ' + t.m + 'm';
-    else if (!t.saved.length) label = '기본 100m · 확인 필요';
-    else if (t.autoKnown && !t.mixed) label = '조례 자동 매칭 · ' + t.m + 'm';
-    else if (t.unknown.length) label = '기본 ' + t.autoM + 'm · ' + t.unknown.length + '곳 확인 필요';
-    else if (t.mixed) label = '지역별 기준 상이 · 최대 ' + t.m + 'm 적용';
-    else label = '조례 자동 매칭 · ' + t.m + 'm';
-    var rows = t.per.length ? t.per.map(function (x) {
-      if (!x.known) return '<div class="trow"><small class="warn">확인 필요</small><span>' + esc(devRegionShort(x.r)) + (x.geo ? ' · 현재 위치' : '') + ' — 조례 확인 전이라 보수적으로 100m 적용 (수동 선택 가능)</span></div>';
-      return '<div class="trow"><small>' + x.m + 'm</small><span>' + esc(devRegionShort(x.r)) + (x.geo ? ' · 현재 위치' : '') + ' · 확인됨' + (x.src ? ' · ' + esc(x.src) : '') + '</span></div>';
-    }).join('') : '<div class="trow"><span>현재 위치나 담당지역이 확인되면 해당 지자체 조례를 자동 매칭합니다. 확인되지 않은 지자체는 보수적으로 100m로 안내합니다.</span></div>';
-    return '<div class="tbig"><b>' + t.m + 'm</b><span>' + esc(label) + '</span></div>' +
-      '<div class="dev-seg" role="radiogroup" aria-label="조례 적용 방식">' +
-        '<button type="button" class="' + (mode === 'auto' ? 'on' : '') + '" data-dev-act="tobMode" data-v="auto" role="radio" aria-checked="' + (mode === 'auto' ? 'true' : 'false') + '">자동 매칭</button>' +
-        '<button type="button" class="' + (mode === 'manual' ? 'on' : '') + '" data-dev-act="tobMode" data-v="manual" role="radio" aria-checked="' + (mode === 'manual' ? 'true' : 'false') + '">수동 조정</button>' +
-      '</div>' +
-      '<div class="dev-chips">' +
-        '<button type="button" class="dev-chip sm' + ((mode === 'manual' && t.m === 50) ? ' on' : '') + '" data-dev-act="tobManual" data-v="50">50m 수동</button>' +
-        '<button type="button" class="dev-chip sm' + ((mode === 'manual' && t.m === 100) ? ' on' : '') + '" data-dev-act="tobManual" data-v="100">100m 수동</button>' +
-      '</div>' +
-      '<div style="margin-top:6px">' + rows + '</div>';
-  }
   function devPanelHtml() {
     var d = devProfile();
     var R = devRegionInfo();
@@ -31027,10 +31239,6 @@
         '<div class="dev-chips" id="devSelRegions">' + selChips + '</div>' +
       '</div>' +
       '<div class="tp-card cvs-stats" id="devCvsStats">' + cvsStatCardInnerHtml() + '</div>' +
-      '<div class="tp-card" id="devTobacco">' +
-        '<div class="dev-cap"><div class="tp-cap">4 · 담배소매인 거리 제한 조례</div><span class="cnt">자동 + 수동</span></div>' +
-        '<div class="dev-tobbox" id="devTobBox">' + devTobBoxHtml() + '</div>' +
-      '</div>' +
       '';
   }
   function devOnClick(e) {
@@ -31061,13 +31269,6 @@
       if (!raw) { toast('반경을 입력해 주세요. (100~1000m)', 2200); return; }
       devSetRadius(Number(raw));
       toast('기본 분석 반경을 ' + clampRadius(Number(raw)) + 'm로 설정했어요', 2000);
-    } else if (act === 'tobMode') {
-      d.tobMode = v === 'manual' ? 'manual' : 'auto'; devSaveProfile(); renderTabPanel();
-      try { tbDirRefresh(); } catch (eTD1) {}
-    } else if (act === 'tobManual') {
-      d.tobMode = 'manual'; d.tobManual = Number(v) === 100 ? 100 : 50; devSaveProfile(); renderTabPanel();
-      try { tbDirRefresh(); } catch (eTD2) {}
-      toast('담배소매인 거리 기준을 ' + d.tobManual + 'm(수동)로 설정했어요', 2200);
     } else if (act === 'cvsOpen') {
       cvsReportOpen();
     } else if (act === 'idPick') {
@@ -34241,6 +34442,7 @@
 
   function boot() {
     setTimeout(function () { hideSplash(); }, SPLASH_BOOT_TIMEOUT_MS);
+    try { tobOrdKick(); } catch (eTobOrdBoot) {}   /* v21.9.30.69 — 전국 실측 담배소매인 거리제한 조례 JSON 선로드 */
     var useOsm = /[?&]osm=1\b/.test(location.search);
     if (useOsm) {
       loadLeafletScript(function (ok) {
@@ -35168,8 +35370,10 @@
     dedTobRenderPins();
     try { dedKeepSheetOnPc(); } catch (eTk1) {}
     if (isMobileViewport()) {
-      dedShowTobDetail(row.n);
+      /* v21.9.30.69 (#92420) — 모바일: 시트 접기 + 지도 핀 3초 열람 뒤 담배공고 상세 카드 자동 오픈 */
       dedTobFocus(id, true);
+      mobPreviewSheet('ded');
+      mobListDetailSchedule(function () { try { dedShowTobDetail(row.n); } catch (eTbDm0) {} }, 'tobacco-notice');
     } else {
       /* v21.9.30.64 (#91557·#91565·#91586) — PC(≥900px)·담배공고: 선택 핀 강조 + 열린 지도 영역 중앙 상단으로 이동 → 3초 뒤 상세 카드(공통 타이머) */
       var fbT = false;
@@ -36053,10 +36257,16 @@
     dedKinMarkRows();
     if (rec.lat != null && rec.lng != null && isFinite(Number(rec.lat)) && isFinite(Number(rec.lng))) {
       dedKinRenderPins();
-      dedKinShowDetail(rec);
       try { dedKeepSheetOnPc(); } catch (eKk1) {}
       dedFocusPoint(Number(rec.lat), Number(rec.lng), true);
-      dedKinPrecise(rec);   /* v21.4.7 — 상세 오픈 시 도로명주소 지오코딩으로 핀셋 위치 정밀 보정(50m 이상 차이 시) */
+      if (isMobileViewport()) {
+        /* v21.9.30.69 (#92420) — 모바일: 시트 접기 + 지도 핀 3초 열람 뒤 노유자 상세 카드 자동 오픈 */
+        mobPreviewSheet('ded');
+        mobListDetailSchedule(function () { try { dedKinShowDetail(rec); dedKinPrecise(rec); } catch (eKinDm) {} }, 'kinder');
+      } else {
+        dedKinShowDetail(rec);
+        dedKinPrecise(rec);   /* v21.4.7 — 상세 오픈 시 도로명주소 지오코딩으로 핀셋 위치 정밀 보정(50m 이상 차이 시) */
+      }
       return;
     }
     if (rec.kind === 'daycare') {
@@ -36559,9 +36769,15 @@
     DED.selId = String(id);
     dedNaMarkRows();
     dedNaRenderPins();
-    dedNaShowDetail(row);
     try { dedKeepSheetOnPc(); } catch (eNk1) {}
     dedNaFocus(id, true);
+    if (isMobileViewport()) {
+      /* v21.9.30.69 (#92420) — 모바일: 시트 접기 + 지도 핀 3초 열람 뒤 신축APT 상세 카드 자동 오픈 (PC 하위 4모드 즉시 유지) */
+      mobPreviewSheet('ded');
+      mobListDetailSchedule(function () { try { dedNaShowDetail(row); } catch (eNaDm) {} }, 'newapt');
+    } else {
+      dedNaShowDetail(row);
+    }
   }
   /* v21.9.3 (#75639) — 신축APT 입주예정 연월 1일 기준 D-day (예: 2027-02 → D-33 · 해당 월 진입 시 「입주 중」 · 지난 연월은 D+N) */
   function naDdayOf(ym) {
@@ -37142,8 +37358,10 @@
     try { dedKeepSheetOnPc(); } catch (eEk1) {}
     var pins = (DED.lastItems || []).filter(function (x) { return x.kind === 'exp' && String(x.id) === String(id); });
     if (isMobileViewport()) {
-      dedExpShowDetail(P);
+      /* v21.9.30.69 (#92420) — 모바일: 시트 접기 + 지도 핀 3초 열람 뒤 만료점검 상세 카드 자동 오픈 */
       if (pins.length) dedNaFocusPoint(pins[0].lat, pins[0].lng, true);
+      mobPreviewSheet('ded');
+      mobListDetailSchedule(function () { try { dedExpShowDetail(P); } catch (eExDm) {} }, 'exp');
     } else {
       /* v21.9.30.64 (#91557·#91565·#91586) — PC(≥900px)·만료점검: 선택 핀 강조 + 열린 지도 영역 중앙 상단으로 이동 → 3초 뒤 상세 카드(공통 타이머) */
       var fbE = false;
@@ -37933,8 +38151,10 @@
     dedClosedRenderPins();
     try { dedKeepSheetOnPc(); } catch (eCk1) {}
     if (isMobileViewport()) {
-      dedClosedShowDetail(P);
+      /* v21.9.30.69 (#92420) — 모바일: 시트 접기 + 지도 핀 3초 열람 뒤 폐점점검 상세 카드 자동 오픈 */
       if (P.hasCoord) { var gS = clClosedGeoOf(P); dedNaFocusPoint(gS.lat, gS.lng, true); }
+      mobPreviewSheet('ded');
+      mobListDetailSchedule(function () { try { dedClosedShowDetail(P); } catch (eClDm) {} }, 'closed');
     } else {
       /* v21.9.30.64 (#91557·#91565·#91586) — PC(≥900px)·폐점점검: 선택 핀 강조 + 열린 지도 영역 중앙 상단으로 이동 → 3초 뒤 상세 카드(공통 타이머) */
       var fbC = false;
@@ -38555,9 +38775,15 @@
     dedRedevMarkRows();
     dedRedevRenderPins();
     try { syncSharedZoneGrid(); } catch (eSgR1) {}
-    dedRedevShowDetail(P);
     try { dedKeepSheetOnPc(); } catch (eRk1) {}
     if (P.hasCoord) dedNaFocusPoint(P.lat, P.lng, true);
+    if (isMobileViewport()) {
+      /* v21.9.30.69 (#92420) — 모바일: 시트 접기 + 지도 핀 3초 열람 뒤 정비구역 상세 카드 자동 오픈 */
+      mobPreviewSheet('ded');
+      mobListDetailSchedule(function () { try { dedRedevShowDetail(P); } catch (eRdDm) {} }, 'redev');
+    } else {
+      dedRedevShowDetail(P);
+    }
     dedScrollRowSel();
   }
   function dedRedevShowDetail(P) {
@@ -39225,9 +39451,15 @@
     dedArchMarkRows();
     dedArchRenderPins();
     try { syncSharedZoneGrid(); } catch (eSg) {}
-    if (!sameOpen) dedArchShowDetail(P);
     try { dedKeepSheetOnPc(); } catch (eK) {}
     if (P.hasCoord) dedNaFocusPoint(P.lat, P.lng, true);
+    if (isMobileViewport() && P.hasCoord && !sameOpen) {
+      /* v21.9.30.69 (#92420) — 모바일: 시트 접기 + 지도 핀 3초 열람 뒤 건축인허가 상세 카드 자동 오픈 */
+      mobPreviewSheet('ded');
+      mobListDetailSchedule(function () { try { dedArchShowDetail(P); } catch (eArDm) {} }, 'arch');
+    } else if (!sameOpen) {
+      dedArchShowDetail(P);
+    }
     dedScrollRowSel();
     /* 위치 미확인이던 행을 눌렀으면 그 주소만 다시 지오코딩 시도 */
     if (!P.hasCoord) {
@@ -40053,7 +40285,7 @@
     var col = pcFixed ? false : ((force == null) ? !sh.classList.contains('collapsed') : !!force);
     if (force != null && col === sh.classList.contains('collapsed')) { try { dedSheetSyncFold(); } catch (eFd0) {} return; }   /* v21.9.30.33 — 같은 상태 재적용 no-op */
     sh.classList.toggle('collapsed', col);
-    if (!col) { try { sheetAutoRCancel(); } catch (eCanDF) {} }
+    if (!col) { try { sheetAutoRCancel(); } catch (eCanDF) {} try { mobListDetailCancel(); } catch (eMlcDF) {} }
     if (col) { var pk = $('dsPicker'); if (pk) pk.classList.add('hidden'); }
     dedSheetSyncFold();
     try { syncDedDetailSide(); } catch (eFold0) {}   /* v21.9.25 (#79127) — 시트 접힘/펼침에 따라 상세 카드 left 16px ↔ 436px */
@@ -40497,6 +40729,7 @@
   function enterDedicated(mode) {
     try { if (typeof anaPeekClose === 'function') anaPeekClose(true); } catch (eApk0) {}   /* v21.9.30.66 (#91703) — [지도 보기] 중 전용 모드로 이동하면 복귀 버튼·원 정리 */
     try { pcListDetailCancel(); } catch (ePcED0) {}   /* v21.9.30.64 (#91586) — 모드 전환 시 대기 중인 PC 3초 카드 타이머 취소 */
+    try { mobListDetailCancel(); } catch (eMlcED0) {}   /* v21.9.30.69 — 모드 전환 시 모바일 3초 카드 타이머 취소 */
     if (mode !== 'tobacco' && mode !== 'kinder' && mode !== 'newapt' && mode !== 'exp' && mode !== 'closed' && mode !== 'redev' && mode !== 'arch') return;   /* CLOSED-MODE hook */
     if (DED.mode === mode) { exitDedicated(); return; }
     if (!ENGINE) { try { toast('지도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.'); } catch (e0) {} return; }
@@ -40595,6 +40828,7 @@
   }
   function exitDedicated() {
     try { pcListDetailCancel(); } catch (ePcED1) {}   /* v21.9.30.64 (#91586) — 모드 복귀 시 대기 중인 PC 3초 카드 타이머 취소 */
+    try { mobListDetailCancel(); } catch (eMlcED1) {}   /* v21.9.30.69 — 모드 복귀 시 모바일 3초 카드 타이머 취소 */
     if (!dedActive()) return;
     try { dedAutoFitSuppress = false; dedViewLock = null; } catch (eVLX) {}   /* v21.9.30.52 (#89016) — 분석지도 복귀 시 전환 잠금 해제 */
     DED.mode = ''; DED.selId = ''; DED.lastItems = []; DED.outerSel = false;
@@ -40931,11 +41165,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.02-v21.9.30.68';
+  var APP_VERSION = '2027.01.02-v21.9.30.69';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.02-v21.9.30.69 — (#92333·#92335·#92339·#92354·#92368·#92373·#92378·#92420·#92425) 4건 통합: ① (#92333·#92335·#92339) 전국 실측 담배소매인 거리제한 조례 data/tobacco-ordinance.json(255/255 law.go.kr 원문 확인 · verified:true) 연결 — devTobLookup()/tbSelRuleOf() 가 실측 JSON(items[full]) 최우선 참조(로드 전·실패 시에만 기존 DEV_TOB_ORDS 최소 폴백) · 양양군 50m(양양군 담배소매인 지정기준에 관한 규칙 제3조) · 서울·아산·강릉 등 100m · mixed 18곳(인제군·창원 5구 등)은 기본 원 50m + 배지 「반경 50~100m (차등)」 + 상세 카드 1줄 · 미확인 지자체는 100m 단정 없이 「미확인」 표기 ② (#92354) 내정보 탭 「담배 거리제한」 카드 삭제(번호 1·2·3 정렬 유지 · 내부 계산 함수는 유지) ③ (#92368·#92373·#92378) 전 9모드 현위치 마커에 블루 방위각 화살표(부채꼴) — iOS Safari는 내위치 버튼 클릭(사용자 제스처) 시 나침반 권한 1회 요청 + webkitCompassHeading, Android/기타는 deviceorientationabsolute/deviceorientation(360-alpha) 자동 수신, 이동 중 coords.heading(speed>0.5m/s)은 나침반 미수신 시 폴백 회전 · PC·센서 미지원은 파란 점만 ④ (#92420·#92425) 모바일(<900px) 상단 9모드 목록 항목 탭 → 시트 접기 + 지도 핀·원 3초 열람 뒤 상세 카드(#detail) 자동 오픈(재탭·지도 드래그·모드 전환 시 취소) · 거리 점선 화살표 「직선 약 Nm」 는 분석지도(상권분석) 연계 조건일 때만, 단품 직접 접속은 링만 · PC 기존 .64/.66/.67 규칙 유지 · ?v=219369',
     '2027.01.02-v21.9.30.68 — (#92161·#92173·#92184·#92222·#92233·#92244·#92255·#92267·#92278) 담배소매인 단품 선택 점포 두 동심원 + 분석지도 250m 자율규약 참고 원 + 특이사항 250m 경고 카드: ① (#92161·#92173) 담배소매인 단품 점포 선택 시 조례 거리제한 원 반경을 내정보 담당지역 설정과 무관하게 선택 점포 실제 주소·지자체(devGeoResolveText + devTobLookup) 기준으로 결정(양양군 100m · 대전 유성구 50m · 미확인 지자체 100m) + 원 6시(180°) 「반경 50m」/「반경 100m」 빨간 배지(흰 글씨 on #DC2626 · opacity 1 · 마커/카드 겹치면 360° 빈 각도 자동 이동 · 설명선 없음) ② (#92184·#92222·#92233) 바깥 250m 자율규약(동일 브랜드 영업지역 보호) 원 — 흰색 얇은 점선(짙은 슬레이트 언더스트로크로 밝은 지도 가시성 확보) + 「반경:자율규약:250m」 배지(흰 배경 #FFFFFF · 검은 테두리 1px #111827 · 검은 글씨 #111827 · opacity 1) · 원 닫기(×)·다른 점포 선택·모드 전환 시 두 원·두 배지 모두 제거·갱신 ③ (#92244) 원 음영(채움) 60% 불투명(#DC2626 · #FFFFFF 0.6) · 배지 텍스트는 opacity 1 유지 ④ (#92222·#92255) 분석지도 상권분석 시 SITE 기준 250m 자율규약 참고 원·배지 항상 표시(반경 200m·300m·도보·차량·다각형 포함) — 원형 반경을 250m로 직접 설정한 경우 기존 파란 250m 분석 그리드를 그대로 유지하고 흰 원은 추가하지 않음(배지만 표시) · 기존 파란 분석 원·배지·점검체크 유지 · 전용 모드·다른 탭에서는 숨김 ⑤ (#92267·#92278) 특이사항에 반경 250m 안 편의점이 있으면 붉은 음영 경고 카드 「동일 브랜드 영업지역 (250m)」 — 브랜드·점포명·직선 거리 + 「같은 브랜드 그리드 내 존재 · 동의서 수취 필요 (동의서 점검 필요)」 · 0곳이면 미노출 · ?v=219368',
     '2027.01.02-v21.9.30.67 — (#91904·#91919·#91931·#91938·#91965·#92037·#92052·#92069·#92090) 특이사항 [점검체크] 깨끗한 점검 지도 + 담당지역 시·군·구 실시간 합산 + 전용 8모드 직접 접속 규칙 + 인허가 FORM 심플화: ① (#91931·#91938·#91965) 특이사항 상위 4종 버튼 [지도 보기]→[점검체크] · 클릭 시 같은 지도 위치에서 왼쪽 목록(#sheet·#tbPanel·#dedSheet)과 주택/건물 세대점·상가/레이어 핀 등 노이즈 핀을 숨기고 SITE 핀 + 파란 분석 원/폴리곤 + 빨간 50m/100m 점선 원 + 직선 약 Nm 점선 + 해당 종류(담배거리·폐점·만료·공고) 점포 핀만 표시 · 복귀 pill 을 상단 주소 검색창 바로 아래 [↩ 분석지도 돌아가기]로 이동(200m 배지·상단 칩 겹침 0) · 1탭 원복(그리드·주택 핀·특이사항 스크롤) ② (#91931·#91938·#91965) 전용 8모드(+담배소매인) 직접 접속: GPS 기준 가까운 순(없을 때만 지도 중심) + 연파랑·흰 테두리 현위치 마커 기본 표시 · 직접 이용 담배소매인은 선택 마커 기준 주황 50/100m 점선 원만(분석 후 연계 이동은 SITE 빨간 원·직선 유지) · PC 왼쪽 목록 상시 고정 + 상세 카드 우측 하단 나란히 ③ (#91919) 내정보 › 담당지역 편의점 통계: 2 · 개발 담당지역에서 선택한 시·군·구만 tobacco-all·tobacco-closed 원천으로 실시간 합산(총 운영·브랜드별·신규 지정·실제 폐점·순증·증감율·폐점율) · 선택 변경 즉시 재계산 · 기준일 유지 ④ (#91904) 인허가 FORM 남은 부연·중복 안내 문구 삭제(브라우저 안에서만 처리·현재 기기 보관 안내·가매장 도움말·형식 태그·각주 등) — 입력 → 서식 선택 → PDF 생성 동선 유지 · (#92037·#92052) 전용 모드 단품 접속에서 SITE 핀·라벨·분석 원/폴리곤·회색 음영 마스크를 모두 제거해 전체 지도를 밝게(연파랑+흰 테두리 현위치 마커만) · 담배소매인 선택 점포 50m/100m 원은 주황 대신 원래 빨간 점선 원(#DC2626) · 연계 점검체크는 SITE+파란 원+빨간 50/100m 유지 · (#92069·#92090) 전용 8모드 전체 직접 접근 시 SITE 마커 없이 state.gps(현위치)가 있으면 진입 즉시 현위치로 지도 자동 복귀 + 연파랑·흰 테두리 현위치 마커 표시',
     '2027.01.02-v21.9.30.66 — (#91664·#91680·#91703·#91714·#91726·#91737·#91746·#91767·#91778·#91791·#91807·#91816·#91824·#91832·#91842·#91874) 신축~노유자 PC 카드 고정 + 특이사항 [지도 보기]→[← 분석 복귀] + 전용 8모드 정렬 토글 통일: ① (#91664·#91680) PC(≥900px) 신축APT·노유자시설(점검) 진입 시 맨 위 1번 물건이 파란 선택 테두리(.sel)로 자동 선택되면 그 상세 카드(#detail)도 함께 고정 표시(리스트 유지 + 오른쪽 카드) · 상세 카드가 화면 밖으로 밀리면 높이를 뷰포트 안에 자동 클램프(detailClampViewportPC) · 클릭 시에도 리스트 유지 + 카드 즉시 ② (#91703·#91714) 특이사항 상위 4종(담배거리 주의·과거 자사 폐점 이력·그리드 내 만료 예정 점포·담배공고) 카드에만 [지도 보기] 버튼 → 시트를 아래로 숨겨 지도만 표시(SITE 50m/100m 빨간 점선 원 + 문제의 최근접 편의점 빨간 링·방향 점선) + 하단 [← 분석 복귀] 1탭 → 원·강조 제거 + 시트 복원(특이사항 위치 스크롤) · state 분석 조건은 그대로 ③ (#91726) v21.9.30.65 4종 요약 바로가기 칩 행(sumJumpRow) 삭제 · 담배소매인 주황 점선 원·단품 1줄 안내 칩([이 위치로 분석])은 유지 ④ (#91737·#91746·#91767·#91778) 전용 8모드(+담배소매인)에서는 분석 여부와 무관하게 분석 그리드 선(원·다각형·도보/차량)·회색 마스크 숨김(gridShowOnMap) — 분석지도 복귀 시 원래 SITE 조건·그리드·마스크 그대로 복원 ⑤ (#91807·#91816·#91824·#91832·#91842·#91791) 전용 8모드+담배소매인 공통 정렬 토글(가까운순 기본 · 분석 전 GPS / 분석 후 SITE · 대안: 담배소매인 만료순 · 폐점점검 폐점순 · 만료점검 만료순 · 담배공고 마감순 · 신축APT 입주순 · 건축인허가 최신순 · 정비구역 규모순 · 노유자 위험순) · 만료점검 토글도 같은 위치·스타일로 통일 ⑥ (#91874·#91890) 인허가 FORM 정리 — 서식 선택 목록 「담배소매인 지정 (신규)」→「담배소매인 지정」 · 각 서식 줄 준비물 설명 줄(↳ 신분증·임대차계약서 …) 삭제 · 「공통 준비물 1회만 표시」 블록(신청자·위임자 신분증 · 사업자등록증 사본 · 임대차계약서 사본 + [첨부]) 삭제 · ?v=219366',
@@ -42507,6 +42742,7 @@
     var rows = tbPeek.sorted || [], r0 = rows[idx]; if (!r0) return;
     var it = r0.it;
     try { pcListDetailCancel(); } catch (ePcT0) {}   /* v21.9.30.64 (#91586) — 이전 목록 클릭의 3초 카드 타이머 취소 */
+    try { mobListDetailCancel(); } catch (eMlcT0) {}   /* v21.9.30.69 — 모바일 3초 카드 타이머 리셋 */
     tbPeek.selId = String(it.id || (it.name + '|' + it.addr));
     try { tbSelCircleShow(it); } catch (eScl0) {}   /* v21.9.30.65 (#91612) — 왼쪽 리스트 클릭 즉시 선택된 담배소매인 마커 기준 조례 제한 반경(50/100m) 주황 점선 원 */
     /* v21.9.30 (#81188) — 목록에서 그리드 바깥 항목을 고르면 SITE 핀·바이 마스크 해제(안쪽이면 유지) */
@@ -42518,12 +42754,18 @@
       if (ENGINE) { if (!__mobTb && pcFocusView(Number(it.lat), Number(it.lng), z, true)) {} else ENGINE.setView(Number(it.lat), Number(it.lng), z, true); }   /* v21.9.30.64 (#91565) — PC: 열린 지도 영역 중앙 상단 */
     } catch (e0) {}
     /* v21.9.30.52 (#88993) — 리스트에서 누른 항목: SITE→해당 핀 화살표·점선을 마커 위(맨 위)로 띄워 경로·거리를 한눈에 보여 주고
-       5초 뒤 자동 해제(clearFocusPulse) → 평소에는 마커가 화살표보다 위(정적 담배 점선 z 1 < 마커 940~1200) */
-    try { showTargetFocus(Number(it.lat), Number(it.lng), '', 'tobacco'); } catch (eTf0) {}
+       5초 뒤 자동 해제(clearFocusPulse) → 평소에는 마커가 화살표보다 위(정적 담배 점선 z 1 < 마커 940~1200)
+       v21.9.30.69 (#92425) — 거리 점선 화살표는 분석지도(상권분석) 연계 조건일 때만 · 단품 직접 접속에서는 링만 표시 */
+    try { showTargetFocus(Number(it.lat), Number(it.lng), '', 'tobacco', !analysisLinkedOn()); } catch (eTf0) {}
     if (__mobTb) {
-      try { tbShowDetail(it); } catch (e1) {}
-      try { syncTbPanelSide(); } catch (e2) {}
-      try { setTimeout(syncTbPanelSide, 80); setTimeout(syncTbPanelSide, 260); } catch (e2b) {}
+      /* v21.9.30.69 (#92420·#92425) — 모바일: 시트 접기 + 지도 핀·원 3초 열람 뒤 상세 카드 자동 오픈 */
+      mobPreviewSheet('tb');
+      mobListDetailSchedule(function () {
+        try { tbShowDetail(it); } catch (eTbDm) {}
+        try { syncTbPanelSide(); } catch (eTbS0) {}
+        try { setTimeout(syncTbPanelSide, 80); setTimeout(syncTbPanelSide, 260); } catch (eTbS0b) {}
+        try { syncDetailOpenClass(); } catch (eTbS0c) {}
+      }, 'tobacco');
     } else {
       /* v21.9.30.64 (#91557·#91586) — PC(≥900px): 핀·화살표 강조 3초 뒤 상세 카드(공통 3000ms 타이머) */
       pcListDetailSchedule(function () {
@@ -42663,7 +42905,7 @@
   var tbSelState = { on: false, key: '', lat: 0, lng: 0, lim: 100, region: '', known: false, src: '' };
   var TB_SEL_ANGLES = [180, 165, 195, 150, 210, 135, 225, 120, 240, 105, 255, 90, 270, 75, 285, 60, 300, 45, 315, 30, 330, 15, 345, 0];
   function tbSelRuleOf(it) {
-    var out = { m: 100, src: '', known: false, region: '' };
+    var out = { m: 100, src: '', known: false, region: '', mixed: false, conservative: null, variants: null, note: '', rule: '', article: '', effective: '', url: '' };
     try {
       var txt = [it && it.addr, it && it.sido, it && it.sigungu].filter(Boolean).join(' ');
       var r = txt ? devGeoResolveText(txt) : null;
@@ -42674,9 +42916,31 @@
         if (lk && Number(lk.m) > 0) out.m = Number(lk.m);
         out.src = (lk && lk.src) || '';
         out.known = !!(lk && lk.known);
+        out.mixed = !!(lk && lk.mixed);
+        out.conservative = (lk && lk.conservative) ? Number(lk.conservative) : null;
+        out.variants = (lk && lk.variants) || null;
+        out.note = (lk && lk.note) || '';
+        out.rule = (lk && lk.rule) || out.src || '';
+        out.article = (lk && lk.article) || '';
+        out.effective = (lk && lk.effective) || '';
+        out.url = (lk && lk.url) || '';
       }
     } catch (e) {}
     return out;
+  }
+  /* v21.9.30.69 (#92339) — 담배소매인 상세 카드 1줄: 실측 조례 반경 (mixed = 50~100m 지역 차등 · 미확인 = 미확인 표기) */
+  function tbOrdinanceLine(it) {
+    try {
+      var r = tbSelRuleOf(it);
+      if (!r || !r.region) return '';
+      if (!r.known) return '<div class="tbb-ordin unk" id="tbOrdinLine"><i></i>담배 거리제한 <b>미확인</b> · 지자체 규칙 확인 필요</div>';
+      if (r.mixed) {
+        var hi = Number(r.conservative) || 100;
+        var vs = (r.variants || []).map(function (v) { return String(v.area || '') + ' ' + v.m + 'm'; }).join(' / ');
+        return '<div class="tbb-ordin mix" id="tbOrdinLine"><i></i>담배 거리제한 <b>' + Math.round(r.m) + '~' + hi + 'm (지역 차등)</b>' + (vs ? ' · ' + esc(vs) : '') + (r.rule ? ' · ' + esc(r.rule + (r.article ? ' ' + r.article : '')) : '') + '</div>';
+      }
+      return '<div class="tbb-ordin" id="tbOrdinLine"><i></i>담배 거리제한 <b>' + Math.round(r.m) + 'm</b>' + (r.rule ? ' · ' + esc(r.rule + (r.article ? ' ' + r.article : '')) : '') + '</div>';
+    } catch (e) { return ''; }
   }
   function tbSelCircleHide() {
     if (tbSelCircle) { try { tbSelCircle.remove(); } catch (e0) {} tbSelCircle = null; }
@@ -42749,12 +43013,20 @@
     }
     return cur;
   }
+  function tbSelBadgeText() {
+    try {
+      var lim = Number(tbSelState.lim) || 100;
+      if (!tbSelState.known) return '반경 미확인';   /* v21.9.30.69 (#92339) — 미확인 지자체는 100m 로 단정하지 않음 */
+      if (tbSelState.mixed) { var hi = Number(tbSelState.conservative) || 100; return '반경 ' + Math.round(lim) + '~' + hi + 'm (차등)'; }
+      return '반경 ' + Math.round(lim) + 'm';
+    } catch (e) { return '반경 ' + Math.round(Number(tbSelState.lim) || 100) + 'm'; }
+  }
   function tbSelBadgeSync(force) {
     try {
       if (!tbSelState.on || !(tbPeek && tbPeek.on) || !ENGINE || !ENGINE.addMarker || !ENGINE.latLngToPage || typeof tbLimBearingPoint !== 'function') return;
       var la = tbSelState.lat, ln = tbSelState.lng, lim = Number(tbSelState.lim) || 100;
       if (force) { if (tbSelBadge) { try { tbSelBadge._key = ''; } catch (eF0) {} } if (tbSelAgreeBadge) { try { tbSelAgreeBadge._key = ''; } catch (eF1) {} } }
-      tbSelBadge = tbSelBadgePlace(tbSelBadge, la, ln, lim, '반경 ' + Math.round(lim) + 'm', 'tbselb-wrap', 'tbselb-badge', 946);
+      tbSelBadge = tbSelBadgePlace(tbSelBadge, la, ln, lim, tbSelBadgeText(), 'tbselb-wrap', 'tbselb-badge', 946);
       tbSelAgreeBadge = tbSelBadgePlace(tbSelAgreeBadge, la, ln, TB_SEL_AGREE_M, TB_SEL_AGREE_LABEL, 'tbselb-wrap agree', 'tbselb-badge agree', 945);
     } catch (e) {}
   }
@@ -42786,7 +43058,7 @@
       } else { tbSelAgreeLine.setCenter(la, ln); tbSelAgreeLine.setRadius(TB_SEL_AGREE_M); }
       try { tbSelAgreeLine._info = { id: idKey, lat: la, lng: ln, radius: TB_SEL_AGREE_M, strokeColor: '#FFFFFF', haloColor: '#334155', fillOpacity: TB_SEL_SHADE_A, label: TB_SEL_AGREE_LABEL }; } catch (eI2) {}
       var same = tbSelState.on && tbSelState.key === key;
-      tbSelState = { on: true, key: key, lat: la, lng: ln, lim: lim, region: rule.region, known: rule.known, src: rule.src };
+      tbSelState = { on: true, key: key, lat: la, lng: ln, lim: lim, region: rule.region, known: rule.known, src: rule.src, mixed: !!rule.mixed, conservative: rule.conservative, variants: rule.variants, note: rule.note, rule: rule.rule, article: rule.article, it: it };
       tbSelBadgeSync(!same);
       try { setTimeout(function () { try { tbSelBadgeSync(false); } catch (eTS) {} }, 140); } catch (eT0) {}
       try { setTimeout(function () { try { tbSelBadgeSync(false); } catch (eTS1) {} }, 480); } catch (eT1) {}
@@ -43330,7 +43602,8 @@
     var cpr = $('cpReport'); if (cpr) cpr.classList.add('hidden');
     var stR = $('stReport'); if (stR) stR.classList.add('hidden');
     var tbR = $('tbReport');
-    if (tbR) { tbR.innerHTML = tbBlockInner(it, { noCycle: true }) + tbGeoLine(it); tbR.classList.remove('hidden'); }   /* v21.9.30.55 (#89362) — 담배소매인 모드는 담배권 확인 정보만(만료 추정 줄 제거) */
+    if (tbR) { tbR.innerHTML = tbBlockInner(it, { noCycle: true }) + tbGeoLine(it) + tbOrdinanceLine(it); tbR.classList.remove('hidden'); }   /* v21.9.30.55 (#89362) — 담배소매인 모드는 담배권 확인 정보만(만료 추정 줄 제거) · v21.9.30.69 조례 실측 반경 1줄 */
+    try { tbPeek.lastDetail = it; } catch (eLdTb) {}
     tbPeek.detailOpen = true;
     try { tbPeek.selId = String(it.id || (it.name + '|' + it.addr)); } catch (eSel) {}
     try { tbSyncOuterDim(); } catch (eDim0) {}
@@ -43353,6 +43626,7 @@
   function tbPeekSet(on) {
     on = !!on;
     try { pcListDetailCancel(); } catch (ePcTP0) {}   /* v21.9.30.64 (#91586) — 담배소매인 모드 진입/종료 시 대기 중인 PC 3초 카드 타이머 취소 */
+    try { mobListDetailCancel(); } catch (eMlcTP0) {}   /* v21.9.30.69 — 담배소매인 모드 진입/종료 시 모바일 3초 카드 타이머 취소 */
     if (on === tbPeek.on) return;
     var btn = $('railTobacPeek');
     if (on) {
@@ -43493,7 +43767,7 @@
       }
       tbP.classList.toggle('collapsed');
       var ex = !tbP.classList.contains('collapsed');
-      if (ex) { try { sheetAutoRCancel(); } catch (eCanTF) {} }
+      if (ex) { try { sheetAutoRCancel(); } catch (eCanTF) {} try { mobListDetailCancel(); } catch (eMlcTF) {} }
       if (tbFb) tbFb.setAttribute('aria-expanded', ex ? 'true' : 'false');
       try { document.body.classList.toggle('ded-folded', !ex); } catch (eDf1) {}
       try { document.documentElement.style.setProperty('--ded-h', Math.ceil(tbP.getBoundingClientRect().height) + 'px'); } catch (eH3) {}
@@ -44257,7 +44531,7 @@
     landModalOpen: landModalOpen,
     landState: function () { try { var b = document.getElementById('landBody'); var le = document.getElementById('landEum'); var lp = document.getElementById('landPrint'); return { open: landModalOpen(), seq: landMSt.seq, eumHref: le ? le.href : '', printDisabled: lp ? !!lp.disabled : null, title: (document.querySelector('#landModal .bldm-ttl b') || {}).textContent || '', bodyText: b ? (b.innerText || '').replace(/\s+/g, ' ').trim() : '', bodyHtmlLen: b ? b.innerHTML.length : 0 }; } catch (ePl3) { return null; } },
     gpsDot: function () { try { var w = gpsMarker && gpsMarker.wrap; return { ask: gpsDotAsk, has: !!w, off: !!(w && w.classList.contains('gps-off')), dup: !!(w && w.classList.contains('gps-dup')), vis: !!(w && w.getBoundingClientRect && w.getBoundingClientRect().width > 0 && getComputedStyle(w).display !== 'none' && getComputedStyle(w).visibility !== 'hidden'), display: w ? getComputedStyle(w).display : '', gps: state.gps ? { lat: state.gps.lat, lng: state.gps.lng } : null, center: state.center ? { lat: state.center.lat, lng: state.center.lng } : null }; } catch (ePl4) { return null; } },
-    gpsMarkerEl: function () { try { return gpsMarker && gpsMarker.wrap ? gpsMarker.wrap : null; } catch (ePl5) { return null; } },
+    gpsMarkerEl: function () { try { return gpsMarker && gpsMarker.wrap ? gpsMarker.wrap : null; } catch (ePl5) { return null; } }, gpsHeadingDebug: gpsHeadDebug,
     bldModalOpen: bldModalOpen,
     bldFloorsForPk: bldFloorsForPk,
     bldFloor1Summary: bldFloor1Summary,
