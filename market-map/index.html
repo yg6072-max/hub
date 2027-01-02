@@ -12795,26 +12795,8 @@
     } catch (e) {}
   }
   function siteAgreeSync() {
-    try {
-      if (!ENGINE || !ENGINE.addCircle) return;
-      var ok = !!(state && state.active && state.tab === 'map' && state.center && isFinite(Number(state.center.lat)) && isFinite(Number(state.center.lng)) && !(typeof tbPeek !== 'undefined' && tbPeek && tbPeek.on) && !(typeof dedActive === 'function' && dedActive()));
-      if (!ok) { siteAgreeHide(); return; }
-      var la = Number(state.center.lat), ln = Number(state.center.lng);
-      var dupBlue = false;
-      try { dupBlue = !!(state.mode === 'radius' && state.zoneMode === 'radius' && Number(state.radius) === SITE_AGREE_M && !(typeof zonePolyActive === 'function' && zonePolyActive())); } catch (eSP) {}
-      if (dupBlue) {
-        if (siteAgreeHalo) { try { siteAgreeHalo.remove(); } catch (eH0) {} siteAgreeHalo = null; }
-        if (siteAgreeLine) { try { siteAgreeLine.remove(); } catch (eC0) {} siteAgreeLine = null; }
-      } else {
-        if (!siteAgreeHalo) siteAgreeHalo = ENGINE.addCircle({ lat: la, lng: ln, radius: SITE_AGREE_M, strokeColor: '#334155', strokeWeight: 2.2, strokeOpacity: 0.6, strokeStyle: 'solid', fillColor: '#FFFFFF', fillOpacity: 0.6, zIndex: 0 });
-        else { siteAgreeHalo.setCenter(la, ln); siteAgreeHalo.setRadius(SITE_AGREE_M); }
-        if (!siteAgreeLine) siteAgreeLine = ENGINE.addCircle({ lat: la, lng: ln, radius: SITE_AGREE_M, strokeColor: '#FFFFFF', strokeWeight: 1.6, strokeOpacity: 1, strokeStyle: 'dash', fillColor: '#FFFFFF', fillOpacity: 0, zIndex: 0 });
-        else { siteAgreeLine.setCenter(la, ln); siteAgreeLine.setRadius(SITE_AGREE_M); }
-      }
-      siteAgreeState = { on: true, lat: la, lng: ln, dupBlue: dupBlue };
-      siteAgreeBadgeSync();
-      try { setTimeout(function () { try { siteAgreeBadgeSync(); } catch (eTS) {} }, 160); } catch (eT) {}
-    } catch (e) {}
+    /* v21.9.30.70 (#92523) — 분석지도 SITE 기준 「반경:자율규약:250m」 흰 점선 원·배지 제거(사용자: 너무 안보인다) · 기존 파란 분석 원·배지·사용자 250m 원형 그리드는 그대로 유지 */
+    try { siteAgreeHide(); } catch (e) {}
   }
   function updateZoneUI() {
     /* v21.7.0 (#72760) — 권역 모드 3단 탭(.zsegbtn)은 레일 왼쪽 확장 알약(#zoneExp .rexopt)이 대신한다(선택 하이라이트는 railExpSyncSel) */
@@ -41165,11 +41147,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.02-v21.9.30.69';
+  var APP_VERSION = '2027.01.03-v21.9.30.70';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.03-v21.9.30.70 — (#92523) 「반경:자율규약:250m」 흰 점선 원·배지 제거(사용자: "바로 반경 자율 규약은 빼줘 / 너무 안보인다"): ① 담배소매인 선택 점포의 바깥 250m 자율규약 흰 점선 원·짙은 언더스트로크·흰색 음영·「반경:자율규약:250m」 배지 렌더 제거 — 조례 실측 빨간 점선 원(반경 50m·100m·50~100m 차등·미확인)과 배지만 표시 ② 분석지도 SITE 기준 250m 자율규약 참고 원·배지 제거 · 사용자가 직접 선택한 250m 원형 그리드·파란 분석 원·배지·점검체크는 유지 ③ 특이사항 「동일 브랜드 영업지역 (250m)」 동의서 점검 경고 카드와 내부 250m 거리 계산은 그대로 유지 · ?v=219370',
     '2027.01.02-v21.9.30.69 — (#92333·#92335·#92339·#92354·#92368·#92373·#92378·#92420·#92425) 4건 통합: ① (#92333·#92335·#92339) 전국 실측 담배소매인 거리제한 조례 data/tobacco-ordinance.json(255/255 law.go.kr 원문 확인 · verified:true) 연결 — devTobLookup()/tbSelRuleOf() 가 실측 JSON(items[full]) 최우선 참조(로드 전·실패 시에만 기존 DEV_TOB_ORDS 최소 폴백) · 양양군 50m(양양군 담배소매인 지정기준에 관한 규칙 제3조) · 서울·아산·강릉 등 100m · mixed 18곳(인제군·창원 5구 등)은 기본 원 50m + 배지 「반경 50~100m (차등)」 + 상세 카드 1줄 · 미확인 지자체는 100m 단정 없이 「미확인」 표기 ② (#92354) 내정보 탭 「담배 거리제한」 카드 삭제(번호 1·2·3 정렬 유지 · 내부 계산 함수는 유지) ③ (#92368·#92373·#92378) 전 9모드 현위치 마커에 블루 방위각 화살표(부채꼴) — iOS Safari는 내위치 버튼 클릭(사용자 제스처) 시 나침반 권한 1회 요청 + webkitCompassHeading, Android/기타는 deviceorientationabsolute/deviceorientation(360-alpha) 자동 수신, 이동 중 coords.heading(speed>0.5m/s)은 나침반 미수신 시 폴백 회전 · PC·센서 미지원은 파란 점만 ④ (#92420·#92425) 모바일(<900px) 상단 9모드 목록 항목 탭 → 시트 접기 + 지도 핀·원 3초 열람 뒤 상세 카드(#detail) 자동 오픈(재탭·지도 드래그·모드 전환 시 취소) · 거리 점선 화살표 「직선 약 Nm」 는 분석지도(상권분석) 연계 조건일 때만, 단품 직접 접속은 링만 · PC 기존 .64/.66/.67 규칙 유지 · ?v=219369',
     '2027.01.02-v21.9.30.68 — (#92161·#92173·#92184·#92222·#92233·#92244·#92255·#92267·#92278) 담배소매인 단품 선택 점포 두 동심원 + 분석지도 250m 자율규약 참고 원 + 특이사항 250m 경고 카드: ① (#92161·#92173) 담배소매인 단품 점포 선택 시 조례 거리제한 원 반경을 내정보 담당지역 설정과 무관하게 선택 점포 실제 주소·지자체(devGeoResolveText + devTobLookup) 기준으로 결정(양양군 100m · 대전 유성구 50m · 미확인 지자체 100m) + 원 6시(180°) 「반경 50m」/「반경 100m」 빨간 배지(흰 글씨 on #DC2626 · opacity 1 · 마커/카드 겹치면 360° 빈 각도 자동 이동 · 설명선 없음) ② (#92184·#92222·#92233) 바깥 250m 자율규약(동일 브랜드 영업지역 보호) 원 — 흰색 얇은 점선(짙은 슬레이트 언더스트로크로 밝은 지도 가시성 확보) + 「반경:자율규약:250m」 배지(흰 배경 #FFFFFF · 검은 테두리 1px #111827 · 검은 글씨 #111827 · opacity 1) · 원 닫기(×)·다른 점포 선택·모드 전환 시 두 원·두 배지 모두 제거·갱신 ③ (#92244) 원 음영(채움) 60% 불투명(#DC2626 · #FFFFFF 0.6) · 배지 텍스트는 opacity 1 유지 ④ (#92222·#92255) 분석지도 상권분석 시 SITE 기준 250m 자율규약 참고 원·배지 항상 표시(반경 200m·300m·도보·차량·다각형 포함) — 원형 반경을 250m로 직접 설정한 경우 기존 파란 250m 분석 그리드를 그대로 유지하고 흰 원은 추가하지 않음(배지만 표시) · 기존 파란 분석 원·배지·점검체크 유지 · 전용 모드·다른 탭에서는 숨김 ⑤ (#92267·#92278) 특이사항에 반경 250m 안 편의점이 있으면 붉은 음영 경고 카드 「동일 브랜드 영업지역 (250m)」 — 브랜드·점포명·직선 거리 + 「같은 브랜드 그리드 내 존재 · 동의서 수취 필요 (동의서 점검 필요)」 · 0곳이면 미노출 · ?v=219368',
     '2027.01.02-v21.9.30.67 — (#91904·#91919·#91931·#91938·#91965·#92037·#92052·#92069·#92090) 특이사항 [점검체크] 깨끗한 점검 지도 + 담당지역 시·군·구 실시간 합산 + 전용 8모드 직접 접속 규칙 + 인허가 FORM 심플화: ① (#91931·#91938·#91965) 특이사항 상위 4종 버튼 [지도 보기]→[점검체크] · 클릭 시 같은 지도 위치에서 왼쪽 목록(#sheet·#tbPanel·#dedSheet)과 주택/건물 세대점·상가/레이어 핀 등 노이즈 핀을 숨기고 SITE 핀 + 파란 분석 원/폴리곤 + 빨간 50m/100m 점선 원 + 직선 약 Nm 점선 + 해당 종류(담배거리·폐점·만료·공고) 점포 핀만 표시 · 복귀 pill 을 상단 주소 검색창 바로 아래 [↩ 분석지도 돌아가기]로 이동(200m 배지·상단 칩 겹침 0) · 1탭 원복(그리드·주택 핀·특이사항 스크롤) ② (#91931·#91938·#91965) 전용 8모드(+담배소매인) 직접 접속: GPS 기준 가까운 순(없을 때만 지도 중심) + 연파랑·흰 테두리 현위치 마커 기본 표시 · 직접 이용 담배소매인은 선택 마커 기준 주황 50/100m 점선 원만(분석 후 연계 이동은 SITE 빨간 원·직선 유지) · PC 왼쪽 목록 상시 고정 + 상세 카드 우측 하단 나란히 ③ (#91919) 내정보 › 담당지역 편의점 통계: 2 · 개발 담당지역에서 선택한 시·군·구만 tobacco-all·tobacco-closed 원천으로 실시간 합산(총 운영·브랜드별·신규 지정·실제 폐점·순증·증감율·폐점율) · 선택 변경 즉시 재계산 · 기준일 유지 ④ (#91904) 인허가 FORM 남은 부연·중복 안내 문구 삭제(브라우저 안에서만 처리·현재 기기 보관 안내·가매장 도움말·형식 태그·각주 등) — 입력 → 서식 선택 → PDF 생성 동선 유지 · (#92037·#92052) 전용 모드 단품 접속에서 SITE 핀·라벨·분석 원/폴리곤·회색 음영 마스크를 모두 제거해 전체 지도를 밝게(연파랑+흰 테두리 현위치 마커만) · 담배소매인 선택 점포 50m/100m 원은 주황 대신 원래 빨간 점선 원(#DC2626) · 연계 점검체크는 SITE+파란 원+빨간 50/100m 유지 · (#92069·#92090) 전용 8모드 전체 직접 접근 시 SITE 마커 없이 state.gps(현위치)가 있으면 진입 즉시 현위치로 지도 자동 복귀 + 연파랑·흰 테두리 현위치 마커 표시',
@@ -43025,9 +43008,10 @@
     try {
       if (!tbSelState.on || !(tbPeek && tbPeek.on) || !ENGINE || !ENGINE.addMarker || !ENGINE.latLngToPage || typeof tbLimBearingPoint !== 'function') return;
       var la = tbSelState.lat, ln = tbSelState.lng, lim = Number(tbSelState.lim) || 100;
-      if (force) { if (tbSelBadge) { try { tbSelBadge._key = ''; } catch (eF0) {} } if (tbSelAgreeBadge) { try { tbSelAgreeBadge._key = ''; } catch (eF1) {} } }
+      if (force) { if (tbSelBadge) { try { tbSelBadge._key = ''; } catch (eF0) {} } }
       tbSelBadge = tbSelBadgePlace(tbSelBadge, la, ln, lim, tbSelBadgeText(), 'tbselb-wrap', 'tbselb-badge', 946);
-      tbSelAgreeBadge = tbSelBadgePlace(tbSelAgreeBadge, la, ln, TB_SEL_AGREE_M, TB_SEL_AGREE_LABEL, 'tbselb-wrap agree', 'tbselb-badge agree', 945);
+      /* v21.9.30.70 (#92523) — 「반경:자율규약:250m」 흰 원·배지 제거 (조례 50/100m 빨간 원·배지만 표시) */
+      if (tbSelAgreeBadge) { try { tbSelAgreeBadge.remove(); } catch (eF1) {} tbSelAgreeBadge = null; }
     } catch (e) {}
   }
   function tbSelCircleShow(it) {
@@ -43049,14 +43033,9 @@
         try { tbSelCircle._info = { id: idKey, lat: la, lng: ln, radius: lim, color: '#DC2626', fillOpacity: TB_SEL_SHADE_A, region: rule.region, ordinanceKnown: rule.known, ordinanceSrc: rule.src }; } catch (eI) {}
         tbSelCircleKey = key;
       }
-      /* 바깥 250m 자율규약(동일 브랜드 영업지역 보호) — 흰색 얇은 점선 + 밝은 지도 가시성용 짙은 언더스트로크 · 흰색 음영 60% */
-      if (!tbSelAgreeHalo) {
-        tbSelAgreeHalo = ENGINE.addCircle({ lat: la, lng: ln, radius: TB_SEL_AGREE_M, strokeColor: '#334155', strokeWeight: 2.2, strokeOpacity: TB_SEL_SHADE_A, strokeStyle: 'solid', fillColor: '#FFFFFF', fillOpacity: TB_SEL_SHADE_A, zIndex: 0 });
-      } else { tbSelAgreeHalo.setCenter(la, ln); tbSelAgreeHalo.setRadius(TB_SEL_AGREE_M); }
-      if (!tbSelAgreeLine) {
-        tbSelAgreeLine = ENGINE.addCircle({ lat: la, lng: ln, radius: TB_SEL_AGREE_M, strokeColor: '#FFFFFF', strokeWeight: 1.6, strokeOpacity: 1, strokeStyle: 'dash', fillColor: '#FFFFFF', fillOpacity: 0, zIndex: 0 });
-      } else { tbSelAgreeLine.setCenter(la, ln); tbSelAgreeLine.setRadius(TB_SEL_AGREE_M); }
-      try { tbSelAgreeLine._info = { id: idKey, lat: la, lng: ln, radius: TB_SEL_AGREE_M, strokeColor: '#FFFFFF', haloColor: '#334155', fillOpacity: TB_SEL_SHADE_A, label: TB_SEL_AGREE_LABEL }; } catch (eI2) {}
+      /* v21.9.30.70 (#92523) — 바깥 250m 자율규약 흰 점선 원·음영 제거(사용자: 너무 안보인다) · 조례 50/100m 빨간 원만 표시 · 특이사항 250m 경고 카드·내부 거리 계산은 유지 */
+      if (tbSelAgreeHalo) { try { tbSelAgreeHalo.remove(); } catch (eI2a) {} tbSelAgreeHalo = null; }
+      if (tbSelAgreeLine) { try { tbSelAgreeLine.remove(); } catch (eI2b) {} tbSelAgreeLine = null; }
       var same = tbSelState.on && tbSelState.key === key;
       tbSelState = { on: true, key: key, lat: la, lng: ln, lim: lim, region: rule.region, known: rule.known, src: rule.src, mixed: !!rule.mixed, conservative: rule.conservative, variants: rule.variants, note: rule.note, rule: rule.rule, article: rule.article, it: it };
       tbSelBadgeSync(!same);
