@@ -29210,10 +29210,24 @@
       f.cvCount = cvs.length; f.cvNear = cvs.length ? cvs[0].dist : null; f.cvNearName = cvs.length ? compTitle(cvs[0]) : '';
       f.cvNearLat = cvs.length ? cvs[0].lat : null; f.cvNearLng = cvs.length ? cvs[0].lng : null;   /* v21.9.30.66 (#91703) — 특이사항 담배거리 주의 [지도 보기] 대상 점포 좌표 */
       f.cvNearBrand = cvs.length ? String(cvs[0].brand || '') : '';   /* v21.9.30.67 (#91965) — [점검체크] 대상 점포 핀 브랜드 */
-      /* v21.9.30.68 (#92267·#92278) — 반경 250m(자율규약 영업지역) 안 편의점 전부(브랜드·점포명·직선 거리) → 특이사항 붉은 음영 경고 카드 */
-      var cv250All = cvs.filter(function (x) { return Number(x.dist) <= 250; });
+      /* v21.9.30.68 (#92267·#92278) — 반경 250m(자율규약 영업지역) 안 편의점 → 특이사항 붉은 음영 경고 카드
+         v21.9.30.71 (#92702·IMG_0294) — 담당설정 「내 소속 브랜드」와 같은 브랜드만 표시 · 타 브랜드 혼합 금지 · 브랜드 미설정이면 카드 숨김 */
+      var _wMyCode = '';
+      try {
+        var _wBd = (typeof devProfile === 'function') ? devProfile() : null;
+        if (_wBd && _wBd.brand) _wMyCode = ({ e24: 'E24', gs25: 'GS', cu: 'CU', se7: 'SE' })[_wBd.brand] || '';
+      } catch (eWM) { _wMyCode = ''; }
+      var cv250All = _wMyCode ? cvs.filter(function (x) { return Number(x.dist) <= 250 && String(x.brand || '') === _wMyCode; }) : [];
       f.cv250Total = cv250All.length;
-      f.cv250 = cv250All.slice(0, 4).map(function (x) { return { title: compTitle(x), dist: Number(x.dist) || 0 }; });
+      f.cv250 = cv250All.slice(0, 4).map(function (x) { return { title: compTitle(x), dist: Number(x.dist) || 0, lat: Number(x.lat), lng: Number(x.lng), brand: String(x.brand || '') }; });
+      /* v21.9.30.71 (#92538·#92549·#92554·#92702) — SITE ↔ 가까운 내 소속 브랜드 일치 점포 1곳 (보행 거리 TMAP · 250m 동의서 체크 대상에서만) */
+      try {
+        var _wSite = (cp && isFinite(cp.lat) && isFinite(cp.lng)) ? { lat: Number(cp.lat), lng: Number(cp.lng) } : null;
+        var _wT = cv250All.length ? cv250All[0] : null;
+        f.cv250Walk = (_wMyCode && _wSite && _wT && isFinite(Number(_wT.lat)) && isFinite(Number(_wT.lng)))
+          ? { site: _wSite, target: { title: compTitle(_wT), dist: Number(_wT.dist) || 0, lat: Number(_wT.lat), lng: Number(_wT.lng), brand: String(_wT.brand || '') } }
+          : null;
+      } catch (eW0) { f.cv250Walk = null; }
       f.martCount = marts.length; f.martNear = marts.length ? marts[0].dist : null; f.martNearName = marts.length ? compTitle(marts[0]) : '';
       f.martNearBrand = marts.length ? marts[0].brand : '';
       f.ssmNh = marts.filter(function (x) { return x.brand === 'SSM'; }).length;   /* v21.9.30.27 (#85470) — NH(농협·하나로마트) 는 SSM 집계에서 제외 */
@@ -29371,6 +29385,66 @@
   function schoolShortNm(n) {
     return String(n || '').replace(/\s+/g, ' ').trim();
   }
+  /* =========================================================
+     v21.9.30.71 (#92538·#92549·#92554) — SITE ↔ 가까운 동일 브랜드 보행 거리 (TMAP 보행자 경로안내 · Worker /api/walk-dist 프록시)
+     · 하루 1,000건 무료 한도 보호: SITE·대상 좌표 쌍(소수 5자리)마다 이 페이지에서 1회만 호출 (walkDistMem 캐시 · 실패도 재시도 안 함)
+     · Worker 응답 { ok, distance(m), time(초), cached } — 실패·한도 초과 시 조용히 직선 거리만 표시(오류 팝업 없음)
+     ========================================================= */
+  var walkDistMem = {}, walkDistActiveKey = '', walkDistTimer = null;
+  function walkDistKey(slat, slng, tlat, tlng) {
+    return Number(slat).toFixed(5) + ',' + Number(slng).toFixed(5) + '>' + Number(tlat).toFixed(5) + ',' + Number(tlng).toFixed(5);
+  }
+  function walkDistFmtDist(d) { d = Number(d) || 0; return Math.max(0, Math.round(d)) + 'm'; }
+  function walkDistFmtMin(sec, dist) {
+    var s = Number(sec);
+    if (isFinite(s) && s >= 0) return Math.max(1, Math.round(s / 60)) + '분';
+    return Math.max(1, Math.round((Number(dist) || 0) / 67)) + '분';   /* time 없을 때만 도보 약 67m/분 보수 추정 */
+  }
+  function walkDistFetch(key, slat, slng, tlat, tlng) {
+    var rec = { status: 'loading', distance: null, time: null, at: Date.now() };
+    walkDistMem[key] = rec;
+    var u = WORKER_BASE + '/api/walk-dist?sx=' + Number(slng).toFixed(5) + '&sy=' + Number(slat).toFixed(5)
+      + '&ex=' + Number(tlng).toFixed(5) + '&ey=' + Number(tlat).toFixed(5);
+    try {
+      fetch(u, { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
+        .then(function (d) {
+          if (d && d.ok && isFinite(Number(d.distance))) {
+            rec.status = 'ok';
+            rec.distance = Number(d.distance);
+            rec.time = (d.time != null && isFinite(Number(d.time))) ? Number(d.time) : null;
+            try { if (state && state.active) refreshSheetAi(true); } catch (eWR1) {}
+          } else { rec.status = 'fail'; }
+        })
+        .catch(function () { rec.status = 'fail'; });
+    } catch (eWF) { rec.status = 'fail'; }
+    return rec;
+  }
+  /* 조사·요약 로딩 중에는 좌표가 미세하게 보정될 수 있어 700ms 디바운스 뒤 1회만 호출 (같은 캐시 키 재렌더는 중복 예약 안 함) */
+  function walkDistSchedule(key, slat, slng, tlat, tlng) {
+    walkDistActiveKey = key;
+    if (walkDistTimer) { try { clearTimeout(walkDistTimer); } catch (eWC) {} walkDistTimer = null; }
+    walkDistTimer = setTimeout(function () {
+      walkDistTimer = null;
+      if (walkDistActiveKey !== key) return;
+      if (walkDistMem[key]) return;
+      var busy = false;
+      try { busy = document.body.classList.contains('survey-busy') || !!(state && state.summaryLoading); } catch (eWB) { busy = false; }
+      if (busy) { walkDistSchedule(key, slat, slng, tlat, tlng); return; }
+      walkDistFetch(key, slat, slng, tlat, tlng);
+      try { if (state && state.active) refreshSheetAi(true); } catch (eWR0) {}
+    }, 700);
+  }
+  function walkDistGet(slat, slng, tlat, tlng) {
+    try {
+      if (!isFinite(Number(slat)) || !isFinite(Number(slng)) || !isFinite(Number(tlat)) || !isFinite(Number(tlng))) return null;
+      var key = walkDistKey(slat, slng, tlat, tlng);
+      var rec = walkDistMem[key];
+      if (rec) return rec;
+      if (walkDistActiveKey !== key || !walkDistTimer) walkDistSchedule(key, slat, slng, tlat, tlng);
+      return null;
+    } catch (eWG) { return null; }
+  }
   /* 특이사항 — 실무에서 진짜 중요한 것만 깔끔한 칩으로 (최대 5개) */
   function aiInsight(f) {
     var notes = [];
@@ -29387,9 +29461,17 @@
     }
     /* v21.9.30.68 (#92267·#92278) — 반경 250m(자율규약 영업지역) 안에 편의점이 있으면 붉은 음영 경고 카드 · 0곳이면 미노출 */
     if (f.cv250 && f.cv250.length) {
-      var c250Txt = f.cv250.map(function (x) { return String(x.title || '') + ' ' + compDistTxt(Number(x.dist) || 0); }).join(' · ');
+      /* v21.9.30.71 (#92538·#92549·#92554) — 직선 거리 유지 + 가까운 동일 브랜드 1곳의 TMAP 보행 거리(참고) 3번째 줄 */
+      var c250Txt = f.cv250.map(function (x) { return String(x.title || '') + ' 직선 ' + compDistTxt(Number(x.dist) || 0); }).join(' · ');
       if (f.cv250Total > f.cv250.length) c250Txt += ' 외 ' + (f.cv250Total - f.cv250.length) + '곳';
-      add('warn', '동일 브랜드 영업지역 (250m) — ' + c250Txt + '\n같은 브랜드 그리드 내 존재 · 동의서 수취 필요 (동의서 점검 필요)', { cv250: true });
+      var c250WalkLine = '';
+      if (f.cv250Walk) {
+        var _wr = walkDistGet(f.cv250Walk.site.lat, f.cv250Walk.site.lng, f.cv250Walk.target.lat, f.cv250Walk.target.lng);
+        if (_wr && _wr.status === 'ok' && isFinite(Number(_wr.distance))) {
+          c250WalkLine = '\n보행 약 ' + walkDistFmtDist(_wr.distance) + ' · ' + walkDistFmtMin(_wr.time, _wr.distance) + ' (TMAP 참고 · ' + f.cv250Walk.target.title + ' 기준)';
+        }
+      }
+      add('warn', '동일 브랜드 영업지역 (250m) — ' + c250Txt + '\n동일 브랜드 250m 내 존재 · 동의서 점검 필요' + c250WalkLine, { cv250: true });
     }
     if (f.storesOk && f.multiN >= 2 && f.multiShare >= 0.5) add('info', '집합건물 상가가 다수(건물 ' + fmt(f.multiN) + '곳 · 업소 비중 ' + Math.round(f.multiShare * 100) + '%) — 상주인원은 점검 필요');
     if (f.martCount > 0 && f.martNear != null && f.martNear <= 300) {
@@ -41147,11 +41229,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.03-v21.9.30.70';
+  var APP_VERSION = '2027.01.03-v21.9.30.71';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.03-v21.9.30.71 — (#92538·#92549·#92554·#92644·#92702·IMG_0292·IMG_0294) TMAP 보행 거리 연동 + 담배소매인 빨간 원 음영 제거 + 250m 동일 브랜드 필터: ① (#92538·#92549·#92554) SITE ↔ 가까운 동일 브랜드 편의점 보행 거리 자동 표시 — SK open API TMAP 보행자 경로안내(최단 · searchOption 10)를 Cloudflare Worker 비밀키 프록시 GET /api/walk-dist(좌표 소수 5자리 쌍 24시간 엣지 캐시 · 무료 1,000건/일 보호)로 호출 · 특이사항 「동일 브랜드 영업지역 (250m)」 경고 카드 1줄에 각 점포 「직선 Nm」 표기 + 가장 가까운 일치 점포 1곳의 「보행 약 Nm · N분 (TMAP 참고 · 점포명 기준)」 3번째 줄 표시 · 프런트 메모리 캐시 + 700ms 디바운스로 같은 좌표 쌍은 1회만 호출 · API 실패·한도 초과 시 조용히 직선 거리만 표시(오류 팝업 없음) · 지자체 현장 실측 기준 아님(참고용) ② (#92702·IMG_0294) 250m 경고 카드는 담당설정 「내 소속 브랜드」와 일치하는 점포만 표시(타 브랜드 혼합 금지 · 일치 0곳 또는 브랜드 미설정이면 카드 숨김 · 보행 대상도 일치 점포 1곳) + 안내 줄 「동일 브랜드 250m 내 존재 · 동의서 점검 필요」 ③ (#92644·IMG_0292) 담배소매인 선택 조례 반경 빨간 점선 원(반경 50m·100m·차등) 내부 붉은 반투명 채우기 제거(fillOpacity 0 → 점선 테두리만 · 안쪽 지도 글자 선명) · ?v=219371',
     '2027.01.03-v21.9.30.70 — (#92523) 「반경:자율규약:250m」 흰 점선 원·배지 제거(사용자: "바로 반경 자율 규약은 빼줘 / 너무 안보인다"): ① 담배소매인 선택 점포의 바깥 250m 자율규약 흰 점선 원·짙은 언더스트로크·흰색 음영·「반경:자율규약:250m」 배지 렌더 제거 — 조례 실측 빨간 점선 원(반경 50m·100m·50~100m 차등·미확인)과 배지만 표시 ② 분석지도 SITE 기준 250m 자율규약 참고 원·배지 제거 · 사용자가 직접 선택한 250m 원형 그리드·파란 분석 원·배지·점검체크는 유지 ③ 특이사항 「동일 브랜드 영업지역 (250m)」 동의서 점검 경고 카드와 내부 250m 거리 계산은 그대로 유지 · ?v=219370',
     '2027.01.02-v21.9.30.69 — (#92333·#92335·#92339·#92354·#92368·#92373·#92378·#92420·#92425) 4건 통합: ① (#92333·#92335·#92339) 전국 실측 담배소매인 거리제한 조례 data/tobacco-ordinance.json(255/255 law.go.kr 원문 확인 · verified:true) 연결 — devTobLookup()/tbSelRuleOf() 가 실측 JSON(items[full]) 최우선 참조(로드 전·실패 시에만 기존 DEV_TOB_ORDS 최소 폴백) · 양양군 50m(양양군 담배소매인 지정기준에 관한 규칙 제3조) · 서울·아산·강릉 등 100m · mixed 18곳(인제군·창원 5구 등)은 기본 원 50m + 배지 「반경 50~100m (차등)」 + 상세 카드 1줄 · 미확인 지자체는 100m 단정 없이 「미확인」 표기 ② (#92354) 내정보 탭 「담배 거리제한」 카드 삭제(번호 1·2·3 정렬 유지 · 내부 계산 함수는 유지) ③ (#92368·#92373·#92378) 전 9모드 현위치 마커에 블루 방위각 화살표(부채꼴) — iOS Safari는 내위치 버튼 클릭(사용자 제스처) 시 나침반 권한 1회 요청 + webkitCompassHeading, Android/기타는 deviceorientationabsolute/deviceorientation(360-alpha) 자동 수신, 이동 중 coords.heading(speed>0.5m/s)은 나침반 미수신 시 폴백 회전 · PC·센서 미지원은 파란 점만 ④ (#92420·#92425) 모바일(<900px) 상단 9모드 목록 항목 탭 → 시트 접기 + 지도 핀·원 3초 열람 뒤 상세 카드(#detail) 자동 오픈(재탭·지도 드래그·모드 전환 시 취소) · 거리 점선 화살표 「직선 약 Nm」 는 분석지도(상권분석) 연계 조건일 때만, 단품 직접 접속은 링만 · PC 기존 .64/.66/.67 규칙 유지 · ?v=219369',
     '2027.01.02-v21.9.30.68 — (#92161·#92173·#92184·#92222·#92233·#92244·#92255·#92267·#92278) 담배소매인 단품 선택 점포 두 동심원 + 분석지도 250m 자율규약 참고 원 + 특이사항 250m 경고 카드: ① (#92161·#92173) 담배소매인 단품 점포 선택 시 조례 거리제한 원 반경을 내정보 담당지역 설정과 무관하게 선택 점포 실제 주소·지자체(devGeoResolveText + devTobLookup) 기준으로 결정(양양군 100m · 대전 유성구 50m · 미확인 지자체 100m) + 원 6시(180°) 「반경 50m」/「반경 100m」 빨간 배지(흰 글씨 on #DC2626 · opacity 1 · 마커/카드 겹치면 360° 빈 각도 자동 이동 · 설명선 없음) ② (#92184·#92222·#92233) 바깥 250m 자율규약(동일 브랜드 영업지역 보호) 원 — 흰색 얇은 점선(짙은 슬레이트 언더스트로크로 밝은 지도 가시성 확보) + 「반경:자율규약:250m」 배지(흰 배경 #FFFFFF · 검은 테두리 1px #111827 · 검은 글씨 #111827 · opacity 1) · 원 닫기(×)·다른 점포 선택·모드 전환 시 두 원·두 배지 모두 제거·갱신 ③ (#92244) 원 음영(채움) 60% 불투명(#DC2626 · #FFFFFF 0.6) · 배지 텍스트는 opacity 1 유지 ④ (#92222·#92255) 분석지도 상권분석 시 SITE 기준 250m 자율규약 참고 원·배지 항상 표시(반경 200m·300m·도보·차량·다각형 포함) — 원형 반경을 250m로 직접 설정한 경우 기존 파란 250m 분석 그리드를 그대로 유지하고 흰 원은 추가하지 않음(배지만 표시) · 기존 파란 분석 원·배지·점검체크 유지 · 전용 모드·다른 탭에서는 숨김 ⑤ (#92267·#92278) 특이사항에 반경 250m 안 편의점이 있으면 붉은 음영 경고 카드 「동일 브랜드 영업지역 (250m)」 — 브랜드·점포명·직선 거리 + 「같은 브랜드 그리드 내 존재 · 동의서 수취 필요 (동의서 점검 필요)」 · 0곳이면 미노출 · ?v=219368',
@@ -42881,7 +42964,7 @@
      · 원 음영(채움)은 60% 불투명(#92244 — 0.6) · 배지 텍스트는 opacity 1 유지
      · 배지 기본 6시(180°) · 마커/카드와 겹치면 기존 배지 회피 원칙대로 360° 빈 각도로 자동 이동(설명선 없음)
      · 분석(SITE) 없이 단품으로 담배소매인만 이용할 때도 선택 마커 기준으로 정상 동작 */
-  var TB_SEL_AGREE_M = 250, TB_SEL_SHADE_A = 0.6, TB_SEL_AGREE_LABEL = '반경:자율규약:250m';
+  var TB_SEL_AGREE_M = 250, TB_SEL_SHADE_A = 0, TB_SEL_AGREE_LABEL = '반경:자율규약:250m';   /* v21.9.30.71 (#92644·IMG_0292) — 채움(음영) 제거(fillOpacity 0) · 점선 테두리만 */
   var tbSelCircle = null, tbSelCircleKey = '';
   var tbSelAgreeHalo = null, tbSelAgreeLine = null;
   var tbSelBadge = null, tbSelAgreeBadge = null;
@@ -43026,7 +43109,7 @@
       var key = idKey + '|' + la.toFixed(6) + ',' + ln.toFixed(6) + '|' + lim;
       if (!tbSelCircle || tbSelCircleKey !== key) {
         if (!tbSelCircle) {
-          tbSelCircle = ENGINE.addCircle({ lat: la, lng: ln, radius: lim, strokeColor: '#DC2626', strokeWeight: 2.2, strokeOpacity: 0.95, strokeStyle: 'shortdash', fillColor: '#DC2626', fillOpacity: TB_SEL_SHADE_A, zIndex: 2 });   /* v21.9.30.68 (#92244) — 음영 60% 불투명 · #DC2626 점선 유지 */
+          tbSelCircle = ENGINE.addCircle({ lat: la, lng: ln, radius: lim, strokeColor: '#DC2626', strokeWeight: 2.2, strokeOpacity: 0.95, strokeStyle: 'shortdash', fillColor: '#DC2626', fillOpacity: TB_SEL_SHADE_A, zIndex: 2 });   /* v21.9.30.71 (#92644·IMG_0292) — 내부 붉은 음영 제거(fillOpacity 0) · #DC2626 점선 테두리만 */
         } else {
           tbSelCircle.setCenter(la, ln); tbSelCircle.setRadius(lim);
         }
