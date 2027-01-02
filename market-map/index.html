@@ -9697,6 +9697,7 @@
   }
   function focusCompetitor(c) {
     if (!c || !ENGINE) return;
+    try { pcListDetailCancel(); } catch (ePcC1) {}   /* v21.9.30.64 (#91586) */
     setTab('map');
     var z = ENGINE.getZoom ? ENGINE.getZoom() : 16;
     if (z < 16) z = 16;
@@ -9728,10 +9729,11 @@
       try { showTargetFocus(la, ln, '', 'competitors'); } catch (e4) {}
       mobPreviewArm(__pkC, function () { sheetAutoRRestoreAnalysis(__scC, __wasOpenC); });
     } else {
-      /* PC: 카드(left 436px) 옆 가시 지도 영역으로 이동 → 화살표·링 → 카드 즉시 */
-      try { compPinPan(la, ln, z, true); } catch (e7) {}
+      /* PC: 카드(left 436px) 옆 열린 지도 영역 중앙 상단으로 이동 → 화살표·링 → v21.9.30.64 (#91586) 3초 뒤 카드 오픈(공통 타이머) */
+      var __ccFocused = false; try { __ccFocused = pcFocusView(la, ln, z, true); } catch (ePcC2) {}
+      if (!__ccFocused) { try { compPinPan(la, ln, z, true); } catch (e7) {} }
       try { showTargetFocus(la, ln, '', 'competitors'); } catch (e8) {}
-      try { showCompetitorDetail(c); } catch (e9) {}
+      pcListDetailSchedule(function () { try { showCompetitorDetail(c); } catch (e9) {} });
     }
   }
   function selectPoi(p) {
@@ -11567,6 +11569,8 @@
   }
   var detailHideTimer = 0;
   function detailShowBegin() {
+    /* v21.9.30.64 (#91586) — 어떤 경로든 상세 카드가 열리면(지도 핀 직접 클릭 · 다른 목록 등) 대기 중인 PC 3초 카드 타이머는 취소 */
+    try { if (typeof pcListDetailCancel === 'function') pcListDetailCancel(); } catch (ePcC0) {}
     if (detailHideTimer) { try { clearTimeout(detailHideTimer); } catch (eD0) {} detailHideTimer = 0; }
     try { detailEl.classList.remove('d-closing', 'hidden', 'tbre-detail'); } catch (eD1) {}
     /* v21.9.30.63 (#91475·#91480·#91485) — PC(≥900px)는 상세 카드가 열려도 왼쪽 사이드 패널(분석지도 #sheet · 전용 #dedSheet · 담배소매인 #tbPanel)을 숨기거나 접지 않는다(모바일 dedaway·접힘 기존 유지) */
@@ -15332,6 +15336,7 @@
     } catch (e) { return false; }
   }
   function fitToArea(animate) {
+    try { pcListDetailCancel(); } catch (ePcFA0) {}   /* v21.9.30.64 (#91586) — 재분석·영역 변경(fit) 시 대기 중인 PC 3초 카드 타이머 취소 */
     try { if (typeof dedViewLockUserHit === 'function') dedViewLockUserHit(); } catch (eVLFA) {}   /* v21.9.30.52 (#89016) — 새 분석·검색 등 사용자 주도 fit 은 시점 보존 잠금 해제 */
     if (!ENGINE) return;
     /* v21.9.30 (#80976) — 순수 동/읍/면/리 이름 검색: 해당 동 전체가 보이는 광역 줌(14~15) 유지, 자동 재분석·강제 줌인 덮어쓰기 방지 */
@@ -25322,6 +25327,67 @@
      그 외 레이어는 좌표의 기존 마커 DOM(.lymk 등)에 같은 빨간 링(.aptfocus) · 마커를 못 찾으면 .aptfocus-ring만 표시 */
   var focusPulseMk = null, focusPulseTimer = 0;
   var FOCUS_PULSE_MS = 5000;
+  /* =========================================================
+     v21.9.30.64 (#91557·#91565·#91586) — 상위 5개 메뉴(분석지도·담배소매인·폐점점검·만료점검·담배공고) PC(≥900px) 왼쪽 목록 클릭 공통 규칙
+     · 클릭 즉시 핀/화살표 강조 + 열린 지도 영역(좌측 패널 · 3초 뒤 열릴 상세 카드 컬럼 · 상단 칩 바 · 우측 레일 · 하단 탭 바 제외) 중앙 상단으로 이동
+     · 상세 카드(#detail)는 3000ms 뒤 오픈(공통 타이머 1개) · 지도 핀 직접 클릭은 기존대로 즉시
+     · 3초 안에 다른 항목 클릭 · 모드/탭 전환 · 레이어 토글 · 재분석(fitToArea) · 다른 상세 카드 열기(핀 직접 클릭 포함) 시 이전 타이머 clearTimeout
+     · 모바일(≤899px)은 기존 동작 유지
+     ========================================================= */
+  var PC_LIST_DETAIL_DELAY_MS = 3000;
+  var pcListDetailTimer = 0, pcListDetailFireCount = 0, pcListDetailCancelCount = 0;
+  function pcListDetailCancel() {
+    if (pcListDetailTimer) { try { clearTimeout(pcListDetailTimer); } catch (ePcC) {} pcListDetailTimer = 0; pcListDetailCancelCount++; }
+  }
+  function pcListDetailSchedule(fn) {
+    pcListDetailCancel();
+    if (typeof fn !== 'function') return 0;
+    pcListDetailTimer = setTimeout(function () {
+      pcListDetailTimer = 0;
+      pcListDetailFireCount++;
+      try { fn(); } catch (ePcD) {}
+    }, PC_LIST_DETAIL_DELAY_MS);
+    return pcListDetailTimer;
+  }
+  /* PC 열린 지도 영역: 좌측 패널(16~420) + 3초 뒤 열릴 상세 카드 컬럼(436~ · 폭 min(404, 100vw-512)) + 상단 칩 바 + 우측 레일 + 하단 탭 바 제외 */
+  function pcOpenMapRect() {
+    var W = window.innerWidth || 1280, H = window.innerHeight || 900;
+    var x0 = 444, x1 = W - 84, y0 = 102, y1 = H - tabH() - 24;
+    try {
+      var tp = (topEl && topEl.getBoundingClientRect) ? topEl.getBoundingClientRect() : null;
+      if (tp && tp.width > 0) x0 = Math.round(tp.right) + 24;
+      var bar = document.getElementById('topModeBar');
+      if (bar) { var br = bar.getBoundingClientRect(); if (br.height > 0) y0 = Math.round(br.bottom) + 24; }
+      var rc = document.querySelector('#mapRail .rrail-col');
+      if (rc) { var rr = rc.getBoundingClientRect(); if (rr.width > 0) x1 = Math.round(rr.left) - 24; }
+      var tb = document.getElementById('tabbar');
+      if (tb) { var tr = tb.getBoundingClientRect(); if (tr.height > 0) y1 = Math.round(tr.top) - 24; }
+    } catch (ePmR) {}
+    var cardW = Math.min(404, Math.max(0, W - 436 - 76));
+    var cardEdge = cardW > 0 ? (436 + cardW + 16) : 0;
+    if (x1 - cardEdge >= 220) x0 = Math.max(x0, cardEdge);
+    if (x1 - x0 < 160) { x0 = Math.max(x0, Math.round(W * 0.5) - 80); x1 = Math.max(x0 + 80, Math.min(x1, x0 + 160)); }
+    if (y1 - y0 < 160) { y0 = Math.max(64, Math.round(H * 0.12)); y1 = Math.max(y0 + 120, H - 100); }
+    var cx = Math.round((x0 + x1) / 2);
+    var cy = Math.round(y0 + (y1 - y0) * 0.42);   /* 중앙보다 살짝 위(중앙 상단) */
+    return { x0: x0, x1: x1, y0: y0, y1: y1, cx: cx, cy: cy };
+  }
+  function pcFocusView(lat, lng, z, animate) {
+    try {
+      lat = Number(lat); lng = Number(lng);
+      if (!ENGINE || !ENGINE.setView || !isFinite(lat) || !isFinite(lng)) return false;
+      if (isMobileViewport()) { ENGINE.setView(lat, lng, z, animate !== false); return true; }
+      if (!isFinite(z)) z = 16;
+      z = Math.round(z);
+      try { if (typeof dedViewLockUserHit === 'function') dedViewLockUserHit(); } catch (ePcVl) {}
+      var rc = pcOpenMapRect();
+      var W = window.innerWidth || 1280, H = window.innerHeight || 900;
+      var wx = lngToWorldX(lng, z) - (rc.cx - W / 2);
+      var wy = latToWorldY(lat, z) - (rc.cy - H / 2);
+      ENGINE.setView(worldYToLat(wy, z), worldXToLng(wx, z), z, animate !== false);
+      return true;
+    } catch (ePcV) { return false; }
+  }
   /* v21.8.5 (#74633) → v21.8.8 전 레이어 공통 — 선택 강조 상태: 기존 마커 빨간 링(.aptfocus) 또는 빨간 정적 링(.aptfocus-ring) + 중심 핀→대상 점선 방향선 + 화살표 */
   var aptFocusState = null;
   /* v21.9.12 (#76830·#76850) — 방향 점선·화살촉 SVG 오버레이(전 레이어 공통). #mapWrap 안에 1개만 만들어 재사용한다 */
@@ -25618,6 +25684,7 @@
   /* 항목 클릭 — ① 시트를 미니바로 축소 ② 지도를 좌표로 부드럽게 이동 ③ 강조(전 레이어 공통: 기존 마커 빨간 링 + 중심 핀→대상 방향선·화살표, 마커 없으면 빨간 정적 링) */
   function focusInfraItem(n, item) {
     if (!item || !ENGINE || !isFinite(item.lat) || !isFinite(item.lng)) return;
+    try { pcListDetailCancel(); } catch (ePcI0) {}   /* v21.9.30.64 (#91586) — 이전 목록 클릭의 3초 카드 타이머 취소 */
     var __mobF = isMobileViewport();
     var __zMinF = __mobF ? 17 : 16;   /* v21.9.30.29 (#85714) — 모바일 미리보기는 최소 17: 항목이 가깝고 이름표가 넓어도 SITE→항목 화살표가 또렷하게 보이도록 */
     var __zF = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
@@ -25664,12 +25731,17 @@
       lodgingRevealSet('one', ldIt);
       try { if (state.active) renderLayerMarkers('lodging'); } catch (eLdR) {}
     }
-    ENGINE.setView(Number(item.lat), Number(item.lng), z, true);   /* Naver map.morph(350ms) 부드러운 panTo */
+    if (__mobF) {
+      ENGINE.setView(Number(item.lat), Number(item.lng), z, true);   /* Naver map.morph(350ms) 부드러운 panTo */
+    } else {
+      /* v21.9.30.64 (#91565) — PC: 좌측 패널(16~420)·3초 뒤 열릴 상세 카드 컬럼(436~)을 비운 열린 지도 영역 중앙 상단으로 이동(드래그 없이 핀·화살표가 바로 보이게) */
+      if (!pcFocusView(Number(item.lat), Number(item.lng), z, true)) { try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (ePcPV) {} }
+    }
     showTargetFocus(item.lat, item.lng, item.bid, n);
-    /* v21.9.30.63 (#91462·#91475·#91480) — PC(≥900px)도 상권 인프라 목록 항목 클릭 시 상세 카드를 연다(숙박업 → 펜션·민박과 같은 openLayerDetail 양식 · 왼쪽 시트는 그대로 유지 · 모바일은 기존 1탭 미리보기 · 2탭 카드 유지) */
+    /* v21.9.30.64 (#91557·#91586) — PC(≥900px) 상권 인프라 목록 클릭: 핀·화살표 강조를 3초 보여준 뒤 상세 카드를 연다(공통 3000ms 타이머 · 다른 클릭·모드 전환·핀 직접 클릭 시 취소). 모바일은 기존 1탭 미리보기 · 2탭 카드 유지 */
     if (!__mobF && typeof mobInfraItemOpenFn === 'function') {
       var __ofPc = mobInfraItemOpenFn(n, item);
-      if (typeof __ofPc === 'function') setTimeout(function () { try { __ofPc(); } catch (eOfPc) {} }, 80);
+      if (typeof __ofPc === 'function') pcListDetailSchedule(function () { try { __ofPc(); } catch (eOfPc) {} });
     }
   }
   Array.prototype.forEach.call(document.querySelectorAll('.infradetail'), function (panel) {
@@ -25946,6 +26018,7 @@
   }
   function focusOnLayerItem(k, item) {
     if (!item || !ENGINE) return;
+    try { pcListDetailCancel(); } catch (ePcL0) {}   /* v21.9.30.64 (#91586) — 이전 목록 클릭의 3초 카드 타이머 취소 */
     var __mobL = isMobileViewport();
     var __pkL = mobPreviewKey('ol', k + ':' + (item.name || ''), item.lat, item.lng);
     /* v21.9.30.29 (#85714) — 모바일: 같은 항목을 한 번 더 탭하면 5초 자동 복귀 타이머를 취소하고 상세 카드(#detail) 오픈 */
@@ -25984,12 +26057,14 @@
     var z = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16);
     if (!isFinite(z) || z < zMinL) z = zMinL;
     if (isFinite(item.lat) && isFinite(item.lng)) {
-      try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (e1) {}
+      if (__mobL) { try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (e1) {} }
+      else if (!pcFocusView(Number(item.lat), Number(item.lng), z, true)) { try { ENGINE.setView(Number(item.lat), Number(item.lng), z, true); } catch (e1b) {} }   /* v21.9.30.64 (#91565) — PC: 열린 지도 영역 중앙 상단 */
       /* v21.8.8 (#74796·#74812) — 전 레이어 동일: 기존 마커 빨간 링(.aptfocus) + 중심 핀→대상 점선·화살표, 마커를 못 찾으면 빨간 정적 링(.aptfocus-ring) */
       showTargetFocus(item.lat, item.lng, item.bid, k);
     }
-    /* v21.9.30.29 (#85714) — 모바일 1번째 탭은 상세 카드를 열지 않는다(5초 미리보기 → 리스트 복귀 · 같은 항목 2번째 탭 또는 지도 핀 직접 탭 = 카드) · PC(≥900px)는 기존처럼 상세 카드 자동 열림 유지 */
-    if (!__mobL && typeof item.open === 'function') setTimeout(function () { try { item.open(); } catch (e2) {} }, 80);
+    /* v21.9.30.29 (#85714) — 모바일 1번째 탭은 상세 카드를 열지 않는다(5초 미리보기 → 리스트 복귀 · 같은 항목 2번째 탭 또는 지도 핀 직접 탭 = 카드)
+       v21.9.30.64 (#91557·#91586) — PC(≥900px)는 핀·화살표 강조 3초 뒤 상세 카드(공통 3000ms 타이머) */
+    if (!__mobL && typeof item.open === 'function') pcListDetailSchedule(function () { try { item.open(); } catch (e2) {} });
   }
   (function bindOnLayerRows() {
     var wrap = document.getElementById('onLayerRows');
@@ -26700,6 +26775,7 @@
   /* 레이어 ON/OFF — 범례 체크박스 · 환경설정 토글 · 상권 인프라가 같은 경로를 쓴다 */
   function setLayerOn(name, on) {
     on = !!on;
+    try { pcListDetailCancel(); } catch (ePcLO0) {}   /* v21.9.30.64 (#91586) — 레이어 토글 시 대기 중인 PC 3초 카드 타이머 취소 */
     /* v21.9.30.10 — 부채꼴 단독 필터 중 범례·환경설정에서 선택 그룹을 끄거나 다른 레이어를 켜면 단독 필터 종료(원래 레이어 복원) */
     if (state.viewOnly && !viewApplying) {
       var vsk = viewOnlyKey(state.viewOnly);
@@ -26891,6 +26967,7 @@
     }
   }
   function setViewMode(mode) {
+    try { pcListDetailCancel(); } catch (ePcVM0) {}   /* v21.9.30.64 (#91586) — 보기 모드 전환 시 대기 중인 PC 3초 카드 타이머 취소 */
     /* v21.9.30.11 (#83941) — 경쟁점('comp') 제거: 레거시 'comp' 요청은 전체('all')로 폴백 */
     if (mode === 'comp') mode = 'all';
     if (mode !== 'all' && mode !== 'hh' && mode !== 'shop' && mode !== 'acad') return;
@@ -28478,6 +28555,7 @@
   }
   var TAB_IDS = { map: 'tabMap', permit: 'tabPermit', dev: 'tabDev', cfg: 'tabCfg' };   /* v21.9.30 — 담당설정 4번째 탭 추가 */
   function setTab(name) {
+    try { pcListDetailCancel(); } catch (ePcST0) {}   /* v21.9.30.64 (#91586) — 탭 전환 시 대기 중인 PC 3초 카드 타이머 취소 */
     if (name !== 'permit' && name !== 'dev' && name !== 'cfg' && name !== 'src') name = 'map';
     if (name !== 'permit' && name !== state.tab) { try { pmOnLeave(); } catch (ePM0) {} }
     state.tab = name;
@@ -34584,12 +34662,27 @@
     var row = null;
     for (var i = 0; i < (T.rows || []).length; i++) if (T.rows[i].n.id === id) { row = T.rows[i]; break; }
     if (!row) return;
+    try { pcListDetailCancel(); } catch (ePcTb0) {}   /* v21.9.30.64 (#91586) — 이전 목록 클릭의 3초 카드 타이머 취소 */
     DED.selId = id;
     dedTobMarkRows();
     dedTobRenderPins();
-    dedShowTobDetail(row.n);
     try { dedKeepSheetOnPc(); } catch (eTk1) {}
-    dedTobFocus(id, true);
+    if (isMobileViewport()) {
+      dedShowTobDetail(row.n);
+      dedTobFocus(id, true);
+    } else {
+      /* v21.9.30.64 (#91557·#91565·#91586) — PC(≥900px)·담배공고: 선택 핀 강조 + 열린 지도 영역 중앙 상단으로 이동 → 3초 뒤 상세 카드(공통 타이머) */
+      var fbT = false;
+      try {
+        var pinsT = (DED.lastItems || []).filter(function (x) { return x.kind === 'tobacco' && x.id === id; });
+        if (pinsT.length && ENGINE) {
+          var zT = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16); if (!isFinite(zT)) zT = 16; zT = Math.max(15, Math.min(17, zT));
+          fbT = pcFocusView(pinsT[0].lat, pinsT[0].lng, zT, true);
+        }
+      } catch (eTbF0) {}
+      if (!fbT) { try { dedTobFocus(id, true); } catch (eTbF1) {} }
+      pcListDetailSchedule(function () { try { dedShowTobDetail(row.n); } catch (eTbD0) {} });
+    }
   }
 
   /* ---------- v21.4.6 (#70187·IMG_9974·#70199) — 담배공고 상세 카드: 첨부파일 · 상세일정 미니 달력 · 리스트 복귀 ---------- */
@@ -36424,13 +36517,27 @@
   function dedExpSelect(id) {
     var P = dedExpFindRow(id);
     if (!P) return;
+    try { pcListDetailCancel(); } catch (ePcE0) {}   /* v21.9.30.64 (#91586) — 이전 목록 클릭의 3초 카드 타이머 취소 */
     DED.selId = String(id);
     dedExpMarkRows();
     dedExpRenderPins();
-    dedExpShowDetail(P);
     try { dedKeepSheetOnPc(); } catch (eEk1) {}
     var pins = (DED.lastItems || []).filter(function (x) { return x.kind === 'exp' && String(x.id) === String(id); });
-    if (pins.length) dedNaFocusPoint(pins[0].lat, pins[0].lng, true);
+    if (isMobileViewport()) {
+      dedExpShowDetail(P);
+      if (pins.length) dedNaFocusPoint(pins[0].lat, pins[0].lng, true);
+    } else {
+      /* v21.9.30.64 (#91557·#91565·#91586) — PC(≥900px)·만료점검: 선택 핀 강조 + 열린 지도 영역 중앙 상단으로 이동 → 3초 뒤 상세 카드(공통 타이머) */
+      var fbE = false;
+      try {
+        if (pins.length && ENGINE) {
+          var zE = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16); if (!isFinite(zE)) zE = 16; zE = Math.max(15, Math.min(17, zE));
+          fbE = pcFocusView(pins[0].lat, pins[0].lng, zE, true);
+        }
+      } catch (eExF0) {}
+      if (!fbE && pins.length) { try { dedNaFocusPoint(pins[0].lat, pins[0].lng, true); } catch (eExF1) {} }
+      pcListDetailSchedule(function () { try { dedExpShowDetail(P); } catch (eExD0) {} });
+    }
     dedScrollRowSel();
   }
   function dedExpShowDetail(P) {
@@ -37190,12 +37297,29 @@
   function dedClosedSelect(id) {
     var P = dedClosedFindRow(id);
     if (!P) return;
+    try { pcListDetailCancel(); } catch (ePcCl0) {}   /* v21.9.30.64 (#91586) — 이전 목록 클릭의 3초 카드 타이머 취소 */
     DED.selId = String(id);
     dedClosedMarkRows();
     dedClosedRenderPins();
-    dedClosedShowDetail(P);
     try { dedKeepSheetOnPc(); } catch (eCk1) {}
-    if (P.hasCoord) { var gS = clClosedGeoOf(P); dedNaFocusPoint(gS.lat, gS.lng, true); }
+    if (isMobileViewport()) {
+      dedClosedShowDetail(P);
+      if (P.hasCoord) { var gS = clClosedGeoOf(P); dedNaFocusPoint(gS.lat, gS.lng, true); }
+    } else {
+      /* v21.9.30.64 (#91557·#91565·#91586) — PC(≥900px)·폐점점검: 선택 핀 강조 + 열린 지도 영역 중앙 상단으로 이동 → 3초 뒤 상세 카드(공통 타이머) */
+      var fbC = false;
+      try {
+        if (P.hasCoord) {
+          var gC = clClosedGeoOf(P);
+          if (gC && isFinite(gC.lat) && isFinite(gC.lng) && ENGINE) {
+            var zC = (ENGINE.getZoom ? Number(ENGINE.getZoom()) : 16); if (!isFinite(zC)) zC = 16; zC = Math.max(15, Math.min(17, zC));
+            fbC = pcFocusView(gC.lat, gC.lng, zC, true);
+            if (!fbC) dedNaFocusPoint(gC.lat, gC.lng, true);
+          }
+        }
+      } catch (eClF0) {}
+      pcListDetailSchedule(function () { try { dedClosedShowDetail(P); } catch (eClD0) {} });
+    }
     dedClosedScrollRowSel();
   }
   /* =========================================================
@@ -39707,6 +39831,7 @@
     } catch (e0) {}
   })();
   function enterDedicated(mode) {
+    try { pcListDetailCancel(); } catch (ePcED0) {}   /* v21.9.30.64 (#91586) — 모드 전환 시 대기 중인 PC 3초 카드 타이머 취소 */
     if (mode !== 'tobacco' && mode !== 'kinder' && mode !== 'newapt' && mode !== 'exp' && mode !== 'closed' && mode !== 'redev' && mode !== 'arch') return;   /* CLOSED-MODE hook */
     if (DED.mode === mode) { exitDedicated(); return; }
     if (!ENGINE) { try { toast('지도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.'); } catch (e0) {} return; }
@@ -39798,6 +39923,7 @@
     setTimeout(function () { try { dedApplySheetMetrics(); } catch (e11b) {} }, 380);
   }
   function exitDedicated() {
+    try { pcListDetailCancel(); } catch (ePcED1) {}   /* v21.9.30.64 (#91586) — 모드 복귀 시 대기 중인 PC 3초 카드 타이머 취소 */
     if (!dedActive()) return;
     try { dedAutoFitSuppress = false; dedViewLock = null; } catch (eVLX) {}   /* v21.9.30.52 (#89016) — 분석지도 복귀 시 전환 잠금 해제 */
     DED.mode = ''; DED.selId = ''; DED.lastItems = []; DED.outerSel = false;
@@ -40131,11 +40257,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.02-v21.9.30.63';
+  var APP_VERSION = '2027.01.02-v21.9.30.64';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.02-v21.9.30.64 — (#91557·#91565·#91586) PC(≥900px) 목록 클릭 → 핀·화살표 3초 강조 뒤 상세 카드 팝업 통일: ① 상위 5개 메뉴(분석지도 = 상권 인프라·옵션/켜진 레이어·경쟁점 목록 · 담배소매인 · 폐점점검 · 만료점검 · 담배공고) 공통 규칙 — 왼쪽 목록 항목 클릭 즉시 핀/화살표/callout 강조 + 열린 지도 영역 이동, 상세 카드(#detail)는 공통 3000ms 타이머(pcListDetailSchedule) 뒤 오픈 ② 이동은 좌측 패널(16~420)·3초 뒤 열릴 상세 카드 컬럼(436~)·상단 칩 바·우측 레일·하단 탭 바를 뺀 열린 지도 영역 중앙 상단(pcFocusView · pcOpenMapRect) → 카드·패널에 핀이 가려 지도를 드래그하던 불편 해소 ③ 안전 가드 — 3초 안에 다른 항목 클릭 · 모드/탭 전환 · 레이어 토글 · 재분석(fitToArea) · 다른 상세 카드 열기(지도 핀 직접 클릭 포함) 시 이전 타이머 즉시 clearTimeout(엉뚱한 옛 카드가 뒤늦게 뜨지 않음) ④ 지도 핀 직접 클릭은 기존대로 즉시 상세 카드 ⑤ 화살표/링 강조 지속 5초(FOCUS_PULSE_MS) > 카드 3초 — 카드가 뜨기 전에 화살표가 꺼지지 않음 ⑥ 모바일(≤899px) 기존 1탭 미리보기(5초)·2탭 카드 유지 · MM.pcListDetailDebug · ?v=219364',
     '2027.01.02-v21.9.30.63 — (#91462·#91475·#91480·#91485) PC 9모드 리스트 클릭 시 왼쪽 사이드 패널 상시 고정 + 숙박업 상세 카드 펜션·민박 양식 통일: ① (#91475·#91480·#91485) PC(≥900px) 분석지도 · 전용 8모드 · 담배소매인 순간 보기에서 실제 리스트 항목을 눌러 상세 카드가 열려도 왼쪽 패널(#sheet·#dedSheet·#tbPanel)을 숨김(dedaway·hidden)·접힘(collapsed·isCollapsed)으로 만들지 않도록 detailShowBegin 에서 차단 — 상세 카드는 패널 오른쪽(left 436px) 겹침 0px · 모바일(≤899px)은 리스트 클릭 시 시트가 접혀(dedaway·54px) 상세 카드가 잘 보이는 기존 동작 그대로 ② (#91462) PC 분석지도 상권 인프라 목록(숙박업 등) 항목 클릭 시 지도 강조만 하고 카드가 열리지 않던 문제 — PC도 모바일 2번째 탭과 같은 상세 카드(openLayerDetail)를 열어 지도 핀 클릭 · 펜션·민박(위대한게스트) 카드와 같은 양식(헤더 [유형 배지]+상호+[거리뷰][×] · KPI 거리/객실수 · 유형/인허가일 · 주소)으로 통일 · 모바일 1탭 미리보기·2탭 카드 유지 · ?v=219363',
     '2027.01.02-v21.9.30.61 — (#91264·#91276·#91285·#91297·#91311·#91325·#91338·#91355·#91369·#91380·#91391·#91402·#91413) 유치원·어린이집 상세 카드 정리 + 폐점점검 실제 폐업만 + PC 9모드 사이드 패널 고정 + 인허가 문구·박스 정리: ① (#91264·#91276·#91285) 노유자 상세 카드(유치원 레이어·노유자 전용 모드 유치원/어린이집) — 제목 바로 아래 주소 1줄(.d-addr · KPI 위) · 하단 중복 주소 행 삭제 · 반기 추이 행·건물규모(교실·체육장) 행 삭제 · 전환 레이더에서 보기 버튼(.kd-go-row) 삭제 ② (#91297) 폐점점검 — 상태 필터 칩 행(실제 폐점·재취득(재운영)·브랜드 전환(교차)·동일 브랜드 재지정) 삭제 · 실제 폐업(closed)만 집계·연도 탭·목록·핀·상세 표시(재취득·브랜드 전환·재지정 완전 제외) ③ (#91311·#91325) PC(≥900px) 9모드 왼쪽 사이드 패널·우측 레일 고정 — 분석지도 #sheet·전용 8모드 #dedSheet·담배소매인 #tbPanel 항상 펼침(접힘 0 · 접기 버튼/그랩 숨김) · 지도 드래그·클릭 시 rail-hide·자동 접힘 0 · 모바일 390×844 접힘 54px 9모드 통일 유지 ④ (#91338) 건축물대장 — 상권 건물 데이터에 없는 필지(주청리 2-6 숙박시설)는 SITE 주소 지번 PNU로 필지 코드를 계산해 대장 조회(표제부·층별개요 표시) ⑤ (#91355·#91369·#91380·#91391·#91402) 인허가 불필요 안내·미리보기 삭제 — 신청자·위임자 안내 문구 · 상호 자동 조합 박스 · 종량제봉투 자동 매칭 안내 · 첨부파일 안내 · 서식/준비물/예상 수수료 요약 박스 · PDF 출력 순서 하위 부연 줄 ⑥ (#91413) PC 인허가 3단 가운데 칼럼 304px 확보 · 필요한 서식 준비물 줄 말줄임 → 자연 줄바꿈(10.5px · 가로 잘림 0) · ?v=219361',
     '2027.01.02-v21.9.30.60 — (#91174·#91177·IMG_0280·IMG_0281) 모바일 하단 접힘 카드 높이·하단 여백 전 모드 통일: ① 전용 8모드(#dedSheet·#tbPanel) 하단 시트 bottom 을 분석지도 요약 시트(#sheet)와 동일한 --tab-h + 8px 로 통일 — 기존 calc(var(--tab-h) + max(env(safe-area-inset-bottom), 8px)) 이 iPhone 안전영역(34px)을 이중 가산해 접힘 카드가 4탭 바보다 26px 높게 뜨고 © NAVER Corp.·NAVER 로고·빈 지도가 크게 벌어지던 문제 수정 ② 접힘 높이 56px → 54px(var(--sheet-collapsed-h)) 로 분석지도 접힘 미니바와 동일 — 접힘 상태 그랩 12px·헤더 30px·여백 8px 로 54px 안에 맞춤 ③ 전용 모드 우측 레일(.rrail)·상세 카드(#detail)·담배소매인 좌측 버튼(#viewSeg) 하단 기준도 +8px 로 재계산(--ded-h 54px) → 시트·레일·상세 카드 겹침 0px 유지 · PC(≥900px) 좌측 컬럼 레이아웃 그대로 · ?v=219360',
@@ -41686,20 +41813,32 @@
   function tbPanelSelect(idx) {
     var rows = tbPeek.sorted || [], r0 = rows[idx]; if (!r0) return;
     var it = r0.it;
+    try { pcListDetailCancel(); } catch (ePcT0) {}   /* v21.9.30.64 (#91586) — 이전 목록 클릭의 3초 카드 타이머 취소 */
     tbPeek.selId = String(it.id || (it.name + '|' + it.addr));
     /* v21.9.30 (#81188) — 목록에서 그리드 바깥 항목을 고르면 SITE 핀·바이 마스크 해제(안쪽이면 유지) */
     try { DED.outerSel = !!(state && state.active && typeof zoneInside === 'function' && !zoneInside(Number(it.lat), Number(it.lng))); syncSharedZoneGrid(); } catch (eOs2) {}
+    var __mobTb = isMobileViewport();
     try {
       var z = (ENGINE && ENGINE.getZoom) ? Number(ENGINE.getZoom()) : 16;
       if (!isFinite(z) || z < 16) z = 16;
-      if (ENGINE) ENGINE.setView(Number(it.lat), Number(it.lng), z, true);
+      if (ENGINE) { if (!__mobTb && pcFocusView(Number(it.lat), Number(it.lng), z, true)) {} else ENGINE.setView(Number(it.lat), Number(it.lng), z, true); }   /* v21.9.30.64 (#91565) — PC: 열린 지도 영역 중앙 상단 */
     } catch (e0) {}
-    try { tbShowDetail(it); } catch (e1) {}
     /* v21.9.30.52 (#88993) — 리스트에서 누른 항목: SITE→해당 핀 화살표·점선을 마커 위(맨 위)로 띄워 경로·거리를 한눈에 보여 주고
        5초 뒤 자동 해제(clearFocusPulse) → 평소에는 마커가 화살표보다 위(정적 담배 점선 z 1 < 마커 940~1200) */
     try { showTargetFocus(Number(it.lat), Number(it.lng), '', 'tobacco'); } catch (eTf0) {}
-    try { syncTbPanelSide(); } catch (e2) {}
-    try { setTimeout(syncTbPanelSide, 80); setTimeout(syncTbPanelSide, 260); } catch (e2b) {}
+    if (__mobTb) {
+      try { tbShowDetail(it); } catch (e1) {}
+      try { syncTbPanelSide(); } catch (e2) {}
+      try { setTimeout(syncTbPanelSide, 80); setTimeout(syncTbPanelSide, 260); } catch (e2b) {}
+    } else {
+      /* v21.9.30.64 (#91557·#91586) — PC(≥900px): 핀·화살표 강조 3초 뒤 상세 카드(공통 3000ms 타이머) */
+      pcListDetailSchedule(function () {
+        try { tbShowDetail(it); } catch (eTbD) {}
+        try { syncTbPanelSide(); } catch (eTbS1) {}
+        try { setTimeout(syncTbPanelSide, 80); setTimeout(syncTbPanelSide, 260); } catch (eTbS2) {}
+        try { syncDetailOpenClass(); } catch (eTbS3) {}
+      });
+    }
     try {
       var bs = document.querySelectorAll('#tbPanelBody .trow');
       for (var i = 0; i < bs.length; i++) { var _sP = bs[i].getAttribute('data-tbi') === String(idx); bs[i].classList.toggle('sel', _sP); bs[i].classList.toggle('sel-trace', _sP); }
@@ -42367,6 +42506,7 @@
   }
   function tbPeekSet(on) {
     on = !!on;
+    try { pcListDetailCancel(); } catch (ePcTP0) {}   /* v21.9.30.64 (#91586) — 담배소매인 모드 진입/종료 시 대기 중인 PC 3초 카드 타이머 취소 */
     if (on === tbPeek.on) return;
     var btn = $('railTobacPeek');
     if (on) {
@@ -43244,6 +43384,8 @@
     dragScrollState: function () { return Array.prototype.map.call(document.querySelectorAll('.st-midline, #topModeBar, .smx-chips, .xinfo-chips, .ds-chips, #storeMixDock, .cp-chips, .cp-stats'), function (el) { return { id: el.id || String(el.className || '').slice(0, 24), ds: !!el.__dragScroll, sw: el.scrollWidth, cw: el.clientWidth }; }); },
     detailAero: function () { var a = $('btnDetailAero'), r = $('dPanoRow'); return { url: detailAeroUrl, href: a ? a.getAttribute('href') : '', hidden: a ? a.classList.contains('hidden') : null, rowHidden: r ? r.classList.contains('hidden') : null }; },
     dedDetailSide: function () { var d = $('detail'); return { cls: document.body.classList.contains('ded-sheet-side'), left: d ? getComputedStyle(d).left : '', hidden: d ? d.classList.contains('hidden') : null }; },
+    /* v21.9.30.64 검증용 — PC 목록 클릭 3초 카드 타이머 · 열린 지도 영역 pan 계산 */
+    pcListDetailDebug: function () { return { armed: !!pcListDetailTimer, fireCount: pcListDetailFireCount, cancelCount: pcListDetailCancelCount, delayMs: PC_LIST_DETAIL_DELAY_MS, rect: pcOpenMapRect(), mobile: isMobileViewport(), pulseMs: FOCUS_PULSE_MS }; },
     toastState: function () { return { cls: toastEl.className, html: toastEl.innerHTML }; },
     railTips: function () { return { tips: document.querySelectorAll('#mapRail .rrail-col [data-tip]').length, titles: document.querySelectorAll('#mapRail .rrail-col [title]').length }; },
     updateInfra: updateInfra,
