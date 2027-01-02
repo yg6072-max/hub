@@ -35902,7 +35902,14 @@
      · 기존의 곱셈형 토글(유치원/어린이집/폐원추정 유형 · 단지·상가 · 제외 시설 포함) 전부 제거
      · 단일 선택: 전체(기본) · 고위험 · 주의 · 양호 · 폐원 · 아파트 내(단지 내 시설) */
   function dedKinTypePass(K, r) { return true; }
-  function dedKinAllowed(K, r) { return true; }
+  /* v21.9.30.72 (#92725) — 「노유자점검에서 학교 병설 유치원은 빼줘야지」
+     초등학교 병설유치원(이름에 '병설' 포함 또는 설립구분 '공립(병설)' · 사립 학교병설 · 폐원 추정 명단 포함 = kinIsByeongseol → exclReason '병설유치원')은
+     편의점 전환 대상이 아니므로 노유자시설(점검)의 목록·지도 마커·필터 건수에서 항상 제외한다(데이터는 삭제하지 않음). */
+  function dedKinAllowed(K, r) {
+    if (r && r.exclReason === '병설유치원') return false;
+    if (K && K.onlyApt && !r.aptKind) return false;
+    return true;
+  }
   function dedKinSortApply(K, rows) {
     if (!rows || rows.length < 2) return rows;
     var i = 0;
@@ -36020,7 +36027,8 @@
     }
     var allRaw = dedKinBuildRows(K);
     K.allRaw = allRaw;
-    /* v21.4.7 — 전환 가능 필터: 제외 대상(병설·가정·세대내·학교내)은 기본 숨김 + 카운트에서 제외, '제외 시설 포함' OFF 기본(데이터 미삭제) */
+    /* v21.4.7 — 전환 가능 필터: 제외 대상(병설·가정·세대내·학교내) 분류 집계(데이터 미삭제)
+       v21.9.30.72 (#92725) — 이 중 병설유치원(exclBy.bye)만 dedKinAllowed 에서 항상 제외해 목록·마커·건수에서 빠진다 */
     var exclCnt = 0, exclBy = { bye: 0, home: 0, unit: 0, school: 0 };
     for (var e0 = 0; e0 < allRaw.length; e0++) {
       var exr = allRaw[e0].exclReason;
@@ -36031,6 +36039,7 @@
       else if (exr === '아파트 세대 내') exclBy.unit++;
       else if (exr === '학교 내') exclBy.school++;
     }
+    K.exclBye = exclBy.bye;   /* v21.9.30.72 (#92725) — 이번 렌더에서 제외된 병설유치원 수(검증·디버그용) */
     var all = [];
     for (var e1 = 0; e1 < allRaw.length; e1++) if (dedKinAllowed(K, allRaw[e1])) all.push(allRaw[e1]);
     K.allRows = all;
@@ -40965,7 +40974,7 @@
       redev: RD ? { region: RD.region, loading: !!RD.loading, err: RD.err, all: (RD.all || []).length, rows: (RD.rows || []).length, withCoord: (RD.rows || []).filter(function (r) { return r.hasCoord; }).length, show: RD.show, rowsDom: document.querySelectorAll('#dsBody .rd-row').length, pinCards: document.querySelectorAll('#map .dm-wrap .dmpin.rdv').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, fitNext: !!RD.fitNext, pickerOpen: !!(function () { var p = document.getElementById('dsPicker'); return p && !p.classList.contains('hidden'); })() } : null,
       na: A ? { ready: A.ready, loading: A.loading, err: A.err, curYm: A.curYm || (typeof naCurYm === 'function' ? naCurYm() : ''), rawCount: A.rawCount, pastCount: A.pastCount, items: (A.items || []).length, region: A.region, ymFrom: A.ymFrom, ymTo: A.ymTo, yearFilter: A.yearFilter, tierFilter: A.tierFilter, sortKey: A.sortKey, sortDir: A.sortDir, rows: (A.rows || []).length, hh: naHh, clusters: document.querySelectorAll('#map .dm-wrap .dmcl').length, pinDots: document.querySelectorAll('#map .dm-wrap .tp-dot').length, pinPills: document.querySelectorAll('#map .dm-wrap .dmpin.na').length, pinCards: document.querySelectorAll('#map .dm-wrap .dmpin.na .na-top').length, vis: (typeof naVisibleRect === 'function' ? naVisibleRect() : null) } : null,
       tob: T ? { ready: T.ready, loading: T.loading, err: T.err, rows: (T.rows || []).length, favs: T.favs, typeFilter: T.typeFilter, geo: Object.keys(T.geo || {}).length, geoFail: Object.keys(T.geoFail || {}).length, queue: T.geoQueue.length, pending: Object.keys(T.geoPending || {}).length, fitPend: !!T.fitPend, fitKey: T.fitKey || '' } : null,
-      kin: K ? { favs: K.favs, rows: (K.rows || []).length, all: (K.allRows || []).length, raw: (K.allRaw || []).length, excluded: (K.allRaw || []).filter(function (x) { return !!x.exclReason; }).length, apt: (K.allRows || []).filter(function (x) { return !!x.aptKind; }).length, onlyApt: !!K.onlyApt, includeExcluded: !!K.includeExcluded, precise: (K.allRows || []).filter(function (x) { return !!x.geoPrecise; }).length, preciseQueue: (K.preciseQueue || []).length, precisePending: Object.keys(K.precisePending || {}).length, riskFilter: K.riskFilter, typeFilter: K.typeFilter, red: (K.allRows || []).filter(function (x) { return x.risk === 'red'; }).length, amber: (K.allRows || []).filter(function (x) { return x.risk === 'amber'; }).length, green: (K.allRows || []).filter(function (x) { return x.risk === 'green'; }).length, geo: Object.keys(K.geo || {}).length, geoFail: Object.keys(K.geoFail || {}).length } : null
+      kin: K ? { favs: K.favs, rows: (K.rows || []).length, all: (K.allRows || []).length, raw: (K.allRaw || []).length, excluded: (K.allRaw || []).filter(function (x) { return !!x.exclReason; }).length, exclBye: K.exclBye || 0, byeAll: (K.allRows || []).filter(function (x) { return x.exclReason === '병설유치원'; }).length, byeRows: (K.rows || []).filter(function (x) { return x.exclReason === '병설유치원'; }).length, byePins: (DED.lastItems || []).filter(function (x) { return x.kind === 'kinder' && String(x.shortName || '').indexOf('병설') >= 0; }).length, apt: (K.allRows || []).filter(function (x) { return !!x.aptKind; }).length, onlyApt: !!K.onlyApt, includeExcluded: !!K.includeExcluded, precise: (K.allRows || []).filter(function (x) { return !!x.geoPrecise; }).length, preciseQueue: (K.preciseQueue || []).length, precisePending: Object.keys(K.precisePending || {}).length, riskFilter: K.riskFilter, typeFilter: K.typeFilter, red: (K.allRows || []).filter(function (x) { return x.risk === 'red'; }).length, amber: (K.allRows || []).filter(function (x) { return x.risk === 'amber'; }).length, green: (K.allRows || []).filter(function (x) { return x.risk === 'green'; }).length, geo: Object.keys(K.geo || {}).length, geoFail: Object.keys(K.geoFail || {}).length } : null
     };
   }
   function railFitDebug() {
@@ -41229,11 +41238,12 @@
   }
   try { MASCOT.init(); } catch (e) {}
 
-  var APP_VERSION = '2027.01.03-v21.9.30.71';
+  var APP_VERSION = '2027.01.03-v21.9.30.72';
   var APP_VERSION_KEY = 'spoton_last_seen_ver';
   /* v21.9.10 — 환경설정 › 버전 표기용 짧은 버전(v21.9.12) */
   function appVerShort() { var m = String(APP_VERSION || '').match(/v[0-9.]+$/); return m ? m[0] : String(APP_VERSION || ''); }
   var APP_CHANGELOG = [
+    '2027.01.03-v21.9.30.72 — (#92725) 노유자시설(점검) 학교 병설유치원 제외(사용자: "노유자점검에서 학교 병설 유치원은 빼줘야지"): ① 노유자시설(점검) 목록·지도 마커(유·폐원 핀)·필터 건수(전체·고위험·주의·양호·폐원·아파트 내)·상단 알약 건수에서 초등학교 병설유치원을 항상 제외 — 판정은 이름에 「병설」 포함 또는 설립구분 「공립(병설)」(유치원알리미 공시 · 폐원 추정 명단 공통, kinIsByeongseol) · 사립 학교병설 3곳(경주여자정보고등학교병설동도유치원·창녕여자중·고등학교병설창녕유치원·한영중고등학교병설한영유치원)도 병설 판정에 포함 ② 데이터는 삭제하지 않고 dedKinAllowed 에서만 걸러냄(원천 JSON 변경 0) · 사립·국공립 단설 유치원과 어린이집(가정·국공립·민간 등) 표시는 기존과 동일 · 분석지도 일반 학교/유치원 레이어·담배거리 학교정화구역 로직 무변경 · ?v=219372',
     '2027.01.03-v21.9.30.71 — (#92538·#92549·#92554·#92644·#92702·IMG_0292·IMG_0294) TMAP 보행 거리 연동 + 담배소매인 빨간 원 음영 제거 + 250m 동일 브랜드 필터: ① (#92538·#92549·#92554) SITE ↔ 가까운 동일 브랜드 편의점 보행 거리 자동 표시 — SK open API TMAP 보행자 경로안내(최단 · searchOption 10)를 Cloudflare Worker 비밀키 프록시 GET /api/walk-dist(좌표 소수 5자리 쌍 24시간 엣지 캐시 · 무료 1,000건/일 보호)로 호출 · 특이사항 「동일 브랜드 영업지역 (250m)」 경고 카드 1줄에 각 점포 「직선 Nm」 표기 + 가장 가까운 일치 점포 1곳의 「보행 약 Nm · N분 (TMAP 참고 · 점포명 기준)」 3번째 줄 표시 · 프런트 메모리 캐시 + 700ms 디바운스로 같은 좌표 쌍은 1회만 호출 · API 실패·한도 초과 시 조용히 직선 거리만 표시(오류 팝업 없음) · 지자체 현장 실측 기준 아님(참고용) ② (#92702·IMG_0294) 250m 경고 카드는 담당설정 「내 소속 브랜드」와 일치하는 점포만 표시(타 브랜드 혼합 금지 · 일치 0곳 또는 브랜드 미설정이면 카드 숨김 · 보행 대상도 일치 점포 1곳) + 안내 줄 「동일 브랜드 250m 내 존재 · 동의서 점검 필요」 ③ (#92644·IMG_0292) 담배소매인 선택 조례 반경 빨간 점선 원(반경 50m·100m·차등) 내부 붉은 반투명 채우기 제거(fillOpacity 0 → 점선 테두리만 · 안쪽 지도 글자 선명) · ?v=219371',
     '2027.01.03-v21.9.30.70 — (#92523) 「반경:자율규약:250m」 흰 점선 원·배지 제거(사용자: "바로 반경 자율 규약은 빼줘 / 너무 안보인다"): ① 담배소매인 선택 점포의 바깥 250m 자율규약 흰 점선 원·짙은 언더스트로크·흰색 음영·「반경:자율규약:250m」 배지 렌더 제거 — 조례 실측 빨간 점선 원(반경 50m·100m·50~100m 차등·미확인)과 배지만 표시 ② 분석지도 SITE 기준 250m 자율규약 참고 원·배지 제거 · 사용자가 직접 선택한 250m 원형 그리드·파란 분석 원·배지·점검체크는 유지 ③ 특이사항 「동일 브랜드 영업지역 (250m)」 동의서 점검 경고 카드와 내부 250m 거리 계산은 그대로 유지 · ?v=219370',
     '2027.01.02-v21.9.30.69 — (#92333·#92335·#92339·#92354·#92368·#92373·#92378·#92420·#92425) 4건 통합: ① (#92333·#92335·#92339) 전국 실측 담배소매인 거리제한 조례 data/tobacco-ordinance.json(255/255 law.go.kr 원문 확인 · verified:true) 연결 — devTobLookup()/tbSelRuleOf() 가 실측 JSON(items[full]) 최우선 참조(로드 전·실패 시에만 기존 DEV_TOB_ORDS 최소 폴백) · 양양군 50m(양양군 담배소매인 지정기준에 관한 규칙 제3조) · 서울·아산·강릉 등 100m · mixed 18곳(인제군·창원 5구 등)은 기본 원 50m + 배지 「반경 50~100m (차등)」 + 상세 카드 1줄 · 미확인 지자체는 100m 단정 없이 「미확인」 표기 ② (#92354) 내정보 탭 「담배 거리제한」 카드 삭제(번호 1·2·3 정렬 유지 · 내부 계산 함수는 유지) ③ (#92368·#92373·#92378) 전 9모드 현위치 마커에 블루 방위각 화살표(부채꼴) — iOS Safari는 내위치 버튼 클릭(사용자 제스처) 시 나침반 권한 1회 요청 + webkitCompassHeading, Android/기타는 deviceorientationabsolute/deviceorientation(360-alpha) 자동 수신, 이동 중 coords.heading(speed>0.5m/s)은 나침반 미수신 시 폴백 회전 · PC·센서 미지원은 파란 점만 ④ (#92420·#92425) 모바일(<900px) 상단 9모드 목록 항목 탭 → 시트 접기 + 지도 핀·원 3초 열람 뒤 상세 카드(#detail) 자동 오픈(재탭·지도 드래그·모드 전환 시 취소) · 거리 점선 화살표 「직선 약 Nm」 는 분석지도(상권분석) 연계 조건일 때만, 단품 직접 접속은 링만 · PC 기존 .64/.66/.67 규칙 유지 · ?v=219369',
